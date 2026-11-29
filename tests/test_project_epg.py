@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from iptv_builder.project_epg import create
+from tools.compare_epg import compare
 
 NOW = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
 
@@ -101,6 +102,22 @@ class ProjectEPGTests(unittest.TestCase):
         body = b'<tv><channel id="Film.in"/><programme channel="Film.in" start="202611270900 +0000" stop="202611271000 +0000"><title>old</title></programme><programme channel="A.us@HD" start="202611291100 +0000" stop="202611291300 +0000"><title>orphan</title></programme></tv>'
         with self.assertRaises(ValueError):
             self.generate({"stale": body})
+
+    def test_comparison_reuses_identical_data_and_measures_added_coverage(self):
+        bodies = {"base": guide("A.us@HD"), "extra": guide("C.de@SD", "Film.in")}
+        calls = []
+
+        def fetch(url, path):
+            calls.append(url)
+            path.write_bytes(bodies[url])
+
+        result = compare(self.paths, self.out, ["base"], ["extra"], fetch=fetch, now=NOW)
+        self.assertEqual(calls, ["base", "extra"])
+        self.assertEqual(result["playlists"]["main"]["before"], 1)
+        self.assertEqual(result["playlists"]["main"]["after"], 2)
+        self.assertEqual(result["playlists"]["indian"]["added"], 1)
+        self.assertEqual(result["candidates"][0]["channels"], 2)
+        self.assertFalse((self.out / "guide.xml.gz").exists())
 
     def test_real_sample_can_be_processed_without_network(self):
         # gzip support and a source error can coexist without inventing data.

@@ -100,7 +100,7 @@ jobs:
   epg-live-check:
     if: github.event_name == 'workflow_dispatch' && inputs.epg_live_check
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,28 +114,34 @@ jobs:
           ref: main
           path: .cache/epg-baseline
           persist-credentials: false
-      - name: Build isolated EPG from published playlists
-        run: python -m iptv_builder.project_epg --main .cache/epg-baseline/playlist.m3u --indian .cache/epg-baseline/indian/playlist.m3u --output .cache/epg-test
+      - name: Compare guides with the same playlists, sources and clock (no publication)
+        run: python -m tools.compare_epg --main .cache/epg-baseline/playlist.m3u --indian .cache/epg-baseline/indian/playlist.m3u --output .cache/epg-test
       - name: Expose safe aggregate coverage counts
         id: counts
         run: |
           python - <<'PY'
           import json, os
           from pathlib import Path
-          value = json.loads(Path('.cache/epg-test/coverage.json').read_text())
+          value = json.loads(Path('.cache/epg-test/comparison.json').read_text())
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
-              for name, key in [('main', 'main'), ('indian', 'indian')]:
-                  for field in ('covered', 'channels_with_id'):
-                      count = value['playlists'][key][field]
+              for name in ('main', 'indian'):
+                  for field in ('before', 'after', 'channels_with_id'):
+                      count = value['playlists'][name][field]
                       print(f'{name}_{field}={count if type(count) is int and 0 <= count <= 50000 else 0}', file=out)
-              for index, source in enumerate(value['sources']):
+              sources = []
+              for source in value['candidates']:
                   count = source.get('channels', 0)
-                  print(f'source_{index}={count if type(count) is int and 0 <= count <= 50000 else 0}', file=out)
+                  sources.append(str(count) if type(count) is int and 0 <= count <= 50000 else '0')
+                  if source.get('status') != 'ok':
+                      sources[-1] = 'f'
+              print('sources=' + '-'.join(sources), file=out)
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: epg-main-${{ steps.counts.outputs.main_covered }}-of-${{ steps.counts.outputs.main_channels_with_id }}-indian-${{ steps.counts.outputs.indian_covered }}-of-${{ steps.counts.outputs.indian_channels_with_id }}-sources-${{ steps.counts.outputs.source_0 }}-${{ steps.counts.outputs.source_1 }}-${{ steps.counts.outputs.source_2 }}-${{ steps.counts.outputs.source_3 }}-${{ steps.counts.outputs.source_4 }}-${{ steps.counts.outputs.source_5 }}-${{ steps.counts.outputs.source_6 }}
-          path: .cache/epg-test/coverage.json
+          name: epg-main-${{ steps.counts.outputs.main_before }}-to-${{ steps.counts.outputs.main_after }}-of-${{ steps.counts.outputs.main_channels_with_id }}-india-${{ steps.counts.outputs.indian_before }}-to-${{ steps.counts.outputs.indian_after }}-of-${{ steps.counts.outputs.indian_channels_with_id }}-sources-${{ steps.counts.outputs.sources }}
+          path: |
+            .cache/epg-test/coverage.json
+            .cache/epg-test/comparison.json
           include-hidden-files: true
           retention-days: 7
 
