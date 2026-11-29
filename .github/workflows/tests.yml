@@ -128,10 +128,13 @@ jobs:
                   for field in ('covered', 'channels_with_id'):
                       count = value['playlists'][key][field]
                       print(f'{name}_{field}={count if type(count) is int and 0 <= count <= 50000 else 0}', file=out)
+              for index, source in enumerate(value['sources']):
+                  count = source.get('channels', 0)
+                  print(f'source_{index}={count if type(count) is int and 0 <= count <= 50000 else 0}', file=out)
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: epg-main-${{ steps.counts.outputs.main_covered }}-of-${{ steps.counts.outputs.main_channels_with_id }}-indian-${{ steps.counts.outputs.indian_covered }}-of-${{ steps.counts.outputs.indian_channels_with_id }}
+          name: epg-main-${{ steps.counts.outputs.main_covered }}-of-${{ steps.counts.outputs.main_channels_with_id }}-indian-${{ steps.counts.outputs.indian_covered }}-of-${{ steps.counts.outputs.indian_channels_with_id }}-sources-${{ steps.counts.outputs.source_0 }}-${{ steps.counts.outputs.source_1 }}-${{ steps.counts.outputs.source_2 }}-${{ steps.counts.outputs.source_3 }}-${{ steps.counts.outputs.source_4 }}-${{ steps.counts.outputs.source_5 }}-${{ steps.counts.outputs.source_6 }}
           path: .cache/epg-test/coverage.json
           include-hidden-files: true
           retention-days: 7

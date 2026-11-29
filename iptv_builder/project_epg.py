@@ -6,6 +6,7 @@ are matched. The output goes to the Actions cache/Pages, never to Git history.
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import tempfile
@@ -24,11 +25,22 @@ SOURCES = (
     "https://fehmi.github.io/world-epg/guide.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/us.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/mx.xml.gz",
+    "https://raw.githubusercontent.com/mosesmrima/tv-epg/data/guide.xml.gz",
+    "https://raw.githubusercontent.com/marker718/iptv-guide/guide/guide.xml.gz",
+    "https://agpulkit95.github.io/ccgtv-epg/guide_in.xml.gz",
 )
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
 MAX_PROGRAMMES = 2000000
 MAX_OUTPUT = 256 * 1024 * 1024
+
+
+def file_digest(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(65536):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def targets(paths):
@@ -187,7 +199,12 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
         if not selected:
             raise ValueError("No current schedules matched; previous guide preserved")
         old = read_json(destination / "coverage.json")
-        previous = old.get("covered", 0)
+        previous_file = destination / "guide.xml.gz"
+        previous = (
+            old.get("covered", 0)
+            if previous_file.is_file() and old.get("sha256") == file_digest(previous_file)
+            else 0
+        )
         if type(previous) is int and previous > 0 and len(selected) < previous * 0.7:
             raise ValueError("Guide coverage dropped by over 30%; previous guide preserved")
         report = {
@@ -222,6 +239,8 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                 while chunk := fragment.read(65536):
                     guide.write(chunk)
             guide.write(b"</tv>\n")
+        # The digest lets staging detect a crash between the two atomic replacements.
+        report["sha256"] = file_digest(output)
         # Gzip is fully finalized before replacement; last known good survives failures.
         os.replace(output, destination / "guide.xml.gz")
         atomic_write(destination / "coverage.json", json_text(report))

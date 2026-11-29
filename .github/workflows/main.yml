@@ -160,9 +160,18 @@ jobs:
           if [[ -f "$guide" ]] && gzip -t "$guide"; then
             mkdir -p .cache/pages-site/epg
             cp "$guide" .cache/pages-site/epg/guide.xml.gz
-            if [[ -f .cache/iptv/project-epg/coverage.json ]]; then
-              cp .cache/iptv/project-epg/coverage.json .cache/pages-site/epg/coverage.json
-            fi
+            python - <<'PY'
+          import shutil
+          from pathlib import Path
+          from iptv_builder.project_epg import file_digest
+          from iptv_builder.storage import read_json
+          directory = Path('.cache/iptv/project-epg')
+          report = read_json(directory / 'coverage.json')
+          if report.get('sha256') == file_digest(directory / 'guide.xml.gz'):
+              shutil.copyfile(directory / 'coverage.json', '.cache/pages-site/epg/coverage.json')
+          else:
+              print('::warning::EPG coverage report does not match the guide; omitting report.')
+          PY
           else
             echo '::warning::No valid project EPG is available yet; playlists remain usable.'
           fi
