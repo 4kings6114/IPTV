@@ -422,6 +422,18 @@ def _build(
     failures = _unavailable(channels, results, history)
     changes = channel_changes(old_channels, final, results, previous_history, previous_channels)
     if epg_report["enabled"]:
+        old_epg = {
+            row.get("identity"): row.get("epg")
+            for row in old_report.get("channel_catalog", [])
+            if isinstance(row, dict)
+        }
+        changes["epg_gained"] = [
+            {"identity": channel.identity, "name": channel.name}
+            for channel in final
+            if old_epg.get(channel.identity)
+            in {"missing_id", "no_id", "no_programmes", "stale", "future"}
+            and epg_status.get(channel.identity) == "covered"
+        ]
         selected_ids = {channel.identity for channel in final}
         epg_report["missing_channels"] = list(
             {

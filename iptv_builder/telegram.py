@@ -29,6 +29,26 @@ def message_text(
         f"لینک‌های ناموفق: {len(report.get('unavailable_links', []))}",
         f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
     ]
+    changes = report.get("changes", {})
+    for key, label in (
+        ("added_channels", "جدید"),
+        ("removed_channels", "حذف‌شده"),
+        ("name_changes", "تغییر نام"),
+        ("epg_gained", "دارای برنامهٔ جدید"),
+    ):
+        items = changes.get(key, [])
+        if isinstance(items, list) and items:
+
+            def clean(value):
+                return " ".join(str(value).split())[:70]
+
+            examples = [clean(item.get("name", "")) for item in items[:3] if isinstance(item, dict)]
+            if examples:
+                lines.append(
+                    f"{label}: "
+                    + "، ".join(examples)
+                    + (f" و {len(items) - 3} مورد دیگر" if len(items) > 3 else "")
+                )
     alternatives = report.get("alternatives", {})
     if alternatives:
         lines.append(
