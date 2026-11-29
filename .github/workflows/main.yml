@@ -30,8 +30,8 @@ jobs:
     # Dispatching an experimental branch must never publish its data to main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    # Main build (105m), Indian build (10m), tests, publication and notifications.
-    timeout-minutes: 135
+    # Main (105m), Indian (10m), project guide (8m), tests and publication.
+    timeout-minutes: 150
     permissions:
       contents: write
     outputs:
@@ -84,6 +84,11 @@ jobs:
           args=()
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
           timeout --signal=TERM --kill-after=30s 10m python build_indian.py "${args[@]}" 2>&1 | tee indian-build.log
+
+      - name: Build project XMLTV guide
+        id: project_epg
+        continue-on-error: true
+        run: timeout --signal=TERM --kill-after=30s 8m python -m iptv_builder.project_epg
 
       - name: Commit and push generated files only
         id: commit
@@ -147,6 +152,20 @@ jobs:
 
       - name: Stage Pages with latest telemetry and last meaningful publication
         run: python -m iptv_builder.site --root . --runtime .cache/iptv/last_run.json --output .cache/pages-site
+
+      - name: Include last valid project guide in Pages
+        run: |
+          set -euo pipefail
+          guide=.cache/iptv/project-epg/guide.xml.gz
+          if [[ -f "$guide" ]] && gzip -t "$guide"; then
+            mkdir -p .cache/pages-site/epg
+            cp "$guide" .cache/pages-site/epg/guide.xml.gz
+            if [[ -f .cache/iptv/project-epg/coverage.json ]]; then
+              cp .cache/iptv/project-epg/coverage.json .cache/pages-site/epg/coverage.json
+            fi
+          else
+            echo '::warning::No valid project EPG is available yet; playlists remain usable.'
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

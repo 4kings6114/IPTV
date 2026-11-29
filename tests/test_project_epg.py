@@ -1,0 +1,109 @@
+"""Project guide: conservative ID matching, filtering, source failures and guards."""
+
+import gzip
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+from iptv_builder.project_epg import create
+
+NOW = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
+
+
+def guide(*ids):
+    root = ET.Element("tv")
+    for identifier in ids:
+        ch = ET.SubElement(root, "channel", {"id": identifier})
+        ET.SubElement(ch, "display-name").text = identifier
+        p = ET.SubElement(
+            root,
+            "programme",
+            {
+                "channel": identifier,
+                "start": "20261129110000 +0000",
+                "stop": "20261129130000 +0000",
+            },
+        )
+        ET.SubElement(p, "title").text = "Real schedule"
+    # XMLTV normally declares all channels before programmes.
+    root[:] = sorted(root, key=lambda item: item.tag != "channel")
+    return ET.tostring(root, encoding="utf-8")
+
+
+class ProjectEPGTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.p = Path(self.tmp.name)
+        self.main = self.p / "main.m3u"
+        self.indian = self.p / "in.m3u"
+        self.main.write_text(
+            '#EXTM3U\n#EXTINF:-1 tvg-id="A.us@HD",A\nhttps://a.test/x\n#EXTINF:-1 tvg-id="B.us@East",B\nhttps://b.test/x\n#EXTINF:-1 tvg-id="123" x-original-tvg-id="C.de@SD",C\nhttps://c.test/x\n'
+        )
+        self.indian.write_text('#EXTM3U\n#EXTINF:-1 tvg-id="Film.in",Film\nhttps://in.test/x\n')
+        self.paths = {"main": self.main, "indian": self.indian}
+        self.out = self.p / "output"
+
+    def generate(self, inputs):
+        def fetch(url, path):
+            body = inputs[url]
+            if isinstance(body, Exception):
+                raise body
+            path.write_bytes(body)
+
+        return create(self.paths, self.out, inputs.keys(), NOW, fetch)
+
+    def test_exact_quality_variants_alias_and_regional_safety(self):
+        body = guide("A.us@SD", "B.us@West", "C.de", "Film.in@SD", "Other.in")
+        report = self.generate({"one": gzip.compress(body)})
+        self.assertEqual(report["covered"], 3)
+        self.assertEqual(report["playlists"]["main"]["covered"], 2)
+        self.assertEqual(report["playlists"]["indian"]["covered"], 1)
+        root = ET.fromstring(gzip.decompress((self.out / "guide.xml.gz").read_bytes()))
+        ids = {e.get("id") for e in root.findall("channel")}
+        self.assertEqual(ids, {"A.us@HD", "123", "Film.in"})
+        self.assertEqual({e.get("channel") for e in root.findall("programme")}, ids)
+
+    def test_source_priority_and_resolution_duplicate_does_not_duplicate_programmes(self):
+        report = self.generate(
+            {"one": guide("A.us@SD", "A.us@HD"), "two": guide("A.us@HD", "Film.in")}
+        )
+        root = ET.fromstring(gzip.decompress((self.out / "guide.xml.gz").read_bytes()))
+        self.assertEqual(
+            len([x for x in root.findall("programme") if x.get("channel") == "A.us@HD"]), 1
+        )
+        self.assertEqual(report["covered"], 2)
+
+    def test_failed_or_stale_source_and_mass_drop_preserve_previous_guide(self):
+        self.generate({"ok": guide("A.us@HD", "C.de", "Film.in")})
+        before = (self.out / "guide.xml.gz").read_bytes()
+        for inputs in (
+            {"invalid": b"<tv>broken"},
+            {"failure": OSError()},
+            {"small": guide("Film.in")},
+        ):
+            with self.assertRaises(ValueError):
+                self.generate(inputs)
+            self.assertEqual((self.out / "guide.xml.gz").read_bytes(), before)
+
+    def test_dtd_and_external_entity_rejected(self):
+        with self.assertRaises(ValueError):
+            self.generate({"unsafe": b'<!DOCTYPE tv [<!ENTITY x "evil">]><tv></tv>'})
+        self.assertFalse((self.out / "guide.xml.gz").exists())
+
+    def test_orphan_and_stale_programmes_are_not_published(self):
+        body = b'<tv><channel id="Film.in"/><programme channel="Film.in" start="202611270900 +0000" stop="202611271000 +0000"><title>old</title></programme><programme channel="A.us@HD" start="202611291100 +0000" stop="202611291300 +0000"><title>orphan</title></programme></tv>'
+        with self.assertRaises(ValueError):
+            self.generate({"stale": body})
+
+    def test_real_sample_can_be_processed_without_network(self):
+        # gzip support and a source error can coexist without inventing data.
+        report = self.generate({"bad": OSError(), "good": gzip.compress(guide("Film.in"))})
+        self.assertEqual([x["status"] for x in report["sources"]], ["failed", "ok"])
+        self.assertEqual(report["playlists"]["indian"]["covered"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
