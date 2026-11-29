@@ -180,7 +180,11 @@
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
     "https://epg.pw/xmltv/epg_US.xml",
     "https://epg.pw/xmltv/epg_GB.xml",
-    "https://epg.pw/xmltv/epg_DE.xml"
+    "https://epg.pw/xmltv/epg_DE.xml",
+    "https://epg.pw/xmltv/epg_FR.xml",
+    "https://epg.pw/xmltv/epg_TR.xml",
+    "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz"
   ],
   "check_links": true,
   "drop_dead": true,
