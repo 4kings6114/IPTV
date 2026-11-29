@@ -5,9 +5,11 @@ import re
 from pathlib import Path
 
 from .alternatives import ALTERNATIVES_FILE
+from .compatibility_export import export as export_compatible
 from .dashboard import render_dashboard
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
+from .site_extras import guide_programmes, stage_indian
 from .storage import atomic_write, json_text, read_json
 
 BASE_PLAYLISTS = (
@@ -108,6 +110,39 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
         rendered = render_m3u(public, guides)
         validate_output(rendered, len(public))
         atomic_write(destination / name, rendered)
+    # Dashboard enrichment is read-only and separate from the primary playlist.
+    indian = stage_indian(root, destination)
+    # The one-guide variant only changes the header of already privacy-filtered
+    # Pages exports. It never touches published source playlists or directives.
+    compatible = []
+    for source, target in (
+        ("playlist.m3u", "playlist-compatible.m3u"),
+        (ALTERNATIVES_FILE, "playlist-alternatives-compatible.m3u"),
+        ("indian/playlist.m3u", "indian/playlist-compatible.m3u"),
+        ("indian/playlist-alternatives.m3u", "indian/playlist-alternatives-compatible.m3u"),
+    ):
+        if (destination / source).is_file():
+            try:
+                export_compatible(destination / source, destination / target)
+                compatible.append(target)
+            except (OSError, UnicodeError, ValueError):
+                # Optional compatibility variants must not block primary Pages.
+                pass
+    report["site"]["compatible_playlists"] = compatible
+    report["indian_catalog"] = indian
+    report["site"]["indian_alternatives"] = (
+        destination / "indian/playlist-alternatives.m3u"
+    ).is_file()
+    ids = {c.attrs.get("tvg-id", "") for c in original}
+    ids.update(c.get("tvg_id", "") for c in indian)
+    programmes = guide_programmes(root / ".cache/iptv/project-epg", ids - {""})
+    ids_by_identity = {c.identity: c.attrs.get("tvg-id", "") for c in original}
+    for row in report.get("channel_catalog", []):
+        row["programmes"] = programmes.get(ids_by_identity.get(row.get("identity"), ""), [])
+    for row in indian:
+        row["programmes"] = programmes.get(row.get("tvg_id", ""), [])
+    # Program titles and Indian metadata also come from third parties.
+    report = public_data(report)
     stats = root / "build_stats.txt"
     if stats.is_file() and not stats.is_symlink():
         atomic_write(destination / stats.name, stats.read_text(encoding="utf-8"))

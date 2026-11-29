@@ -21,7 +21,7 @@ def channel_changes(
 ) -> dict:
     old = {channel.identity: channel for channel in previous}
     new = {channel.identity: channel for channel in current}
-    added, removed, urls, quality, recovered, unverified_returns = [], [], [], [], [], []
+    added, removed, urls, quality, recovered, unverified_returns, names = [], [], [], [], [], [], []
     for identity in sorted(old.keys() - new.keys()):
         removed.append({"identity": identity, "name": old[identity].name, "url": old[identity].url})
     for identity, channel in sorted(new.items()):
@@ -58,6 +58,15 @@ def channel_changes(
                 )
             continue
         before = old[identity]
+        if before.name != channel.name:
+            names.append(
+                {
+                    "identity": identity,
+                    "name": channel.name,
+                    "before": before.name,
+                    "after": channel.name,
+                }
+            )
         if before.url != channel.url or before.probe_key != channel.probe_key:
             urls.append(
                 {
@@ -85,6 +94,7 @@ def channel_changes(
         "removed_channels": removed,
         "url_changes": urls,
         "quality_changes": quality,
+        "name_changes": names,
         "recovered_channels": recovered,
         "returned_unverified_channels": unverified_returns,
     }

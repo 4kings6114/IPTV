@@ -14,6 +14,7 @@ _LANGUAGE_ALIASES = {
     "persian": "fa",
     "farsi": "fa",
     "فارسی": "fa",
+    "پارسی": "fa",
     "fas": "fa",
     "per": "fa",
     "english": "en",
@@ -35,9 +36,13 @@ _LANGUAGE_ALIASES = {
     "pashto": "ps",
     "pus": "ps",
     "dari": "fa",
+    "دری": "fa",
     "prs": "fa",
     "turkish": "tr",
     "tur": "tr",
+    "hindi": "hi",
+    "hin": "hi",
+    "हिन्दी": "hi",
 }
 
 
@@ -265,9 +270,25 @@ def prepare_channels(
             if resolution and not res_of(name):
                 name += f" ({resolution}p)"
             channel = channel.renamed(name)
-        logo = override.get("logo") or channel.attrs.get("tvg-logo") or metadata.get("logo")
+        # Invalid upstream logos should not shadow a verified reference logo.
+        # Preserve a valid manual/source logo rather than guessing from names.
+        logos = (
+            override.get("logo", ""),
+            channel.attrs.get("tvg-logo", ""),
+            metadata.get("logo", ""),
+        )
+        logo = next(
+            (
+                value
+                for value in logos
+                if isinstance(value, str) and http_url(value) and '"' not in value
+            ),
+            "",
+        )
         if logo:
             channel = channel.with_attribute("tvg-logo", logo)
+        elif channel.attrs.get("tvg-logo"):
+            channel = channel.with_attribute("tvg-logo", "")
         attrs = channel.attrs
         code = country_code(
             override.get("country")
