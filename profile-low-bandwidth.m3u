@@ -201,6 +201,8 @@ https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12LH_WEST_A1/
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_WC_A1/.swne66d6b1f-b83e-49dc-a09c-000000000000apple2apple/.rate_1336516/index_new_v_1336516_0.m3u8
 #EXTINF:-1 tvg-id="News12PlusLongIsland.us@HD" tvg-logo="https://i.ibb.co/p6FPNcCk/news12plus-LI.jpg" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی",News12+ Long Island (360p)
 https://mdc4.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12LH_WEST_A1/.swnc4b6c46d-384b-4109-89cb-caa49ffaebfeapple2apple/.rate_1657580/index_new_v_1657580_2.m3u8?lbhdk=291996944&sn=&corp=&lineupid=&fipscode=
+#EXTINF:-1 tvg-id="News12PlusNewJersey.us@HD" tvg-logo="https://i.ibb.co/qYCVcWDV/news12plus-NJ.jpg" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی",News12+ New Jersey (360p)
+https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_NJ_A1/.swneb40f33c-909c-457f-b675-000000000000apple2apple/.rate_1638080/index_new_v_1638080_2.m3u8
 #EXTINF:-1 tvg-id="News12PlusNewYork.us@HD" tvg-logo="https://i.ibb.co/tThKYM09/news12plus-NYC.jpg" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی",News12+ New York (360p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_NYC_A1/.swn8bb0180e-f129-4090-bf1a-000000000000apple2apple/.rate_1638080/index_new_v_1638080_2.m3u8
 #EXTINF:-1 tvg-id="Newsmax2.us@SD" tvg-name="Newsmax 2" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/iE1izWq.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p",Newsmax 2 (240p)
@@ -1006,6 +1008,8 @@ https://dw2m7yrngfg8c.cloudfront.net/480p-vtt/index.m3u8
 https://janus.xpbroadcasting.com:8443/hls/xptv1_mid.m3u8
 #EXTINF:-1 tvg-id="13Festival.cl@SD" tvg-logo="https://i.imgur.com/Ymk6j5o.png" tvg-country="cl" tvg-language="es" group-title="موزیک - آمریکای لاتین",13 Festival (480p)
 https://dai.google.com/linear/hls/pa/event/Nftd0fM2SXasfDlRphvUsg/stream/31614e75-0af1-4ba4-90cc-d112fbe49694:CHS/variant/c46ba5969c6706373de2f08ae989aa0b/bandwidth/1376115.m3u8
+#EXTINF:-1 tvg-id="AtlantisRadioTV.pe@SD" tvg-logo="https://i.imgur.com/1eB9roP.png" tvg-country="pe" tvg-language="es" group-title="موزیک - آمریکای لاتین",Atlantis Radio TV (720p)
+https://live-evg8.tv360.bitel.com.pe/bitel/atlantisSRT/chunks.m3u8
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="AzaharesRadiovisualMultimedia.ar@SD" tvg-logo="https://i.imgur.com/g1BFoSs.png" tvg-country="ar" tvg-language="es",Azahares Radio Multimedia (720p)
 https://streamyes.alsolnet.com/azaharesfm/live/playlist.m3u8
 #EXTINF:-1 tvg-id="BluRadio.co@SD" tvg-logo="https://i.imgur.com/w2t8CGT.png" tvg-country="co" tvg-language="es" group-title="موزیک - آمریکای لاتین",Blu Radio (360p)
@@ -1512,8 +1516,8 @@ https://cdn-atxn-01.vos360.video/Content/HLS/Live/channel(616d6f49-eaec-6f7e-718
 https://cdn-atxn-01.vos360.video/Content/HLS/Live/channel(f97b5ddc-b7e4-dff8-9f10-8c16d0833639)/01.m3u8
 #EXTINF:-1 tvg-id="ATXN3.us@SD" tvg-logo="https://i.imgur.com/tSMtDlz.png" tvg-country="us" tvg-language="en" group-title="سرگرمی - انگلیسی‌زبان",ATXN3 (270p)
 https://cdn-atxn-01.vos360.video/Content/HLS/Live/channel(c55d1594-ad62-7434-aa17-4d71adb80f99)/01.m3u8
-#EXTINF:-1 tvg-id="AWEInternational.us@SD" tvg-name="AWE International" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/VhxtMUQ.png" group-title="سرگرمی - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p",AWE International (240p)
-https://a-cdn.klowdtv.com/live1/aweint/live/aweint_240p/chunks.m3u8
+#EXTINF:-1 tvg-id="AWEInternational.us@SD" tvg-name="AWE International" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/VhxtMUQ.png" group-title="سرگرمی - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p",AWE International (480p)
+https://a-cdn.klowdtv.com/live1/aweint/live/aweint_480p/chunks.m3u8
 #EXTINF:-1 tvg-id="AWEPlus.us@SD" tvg-name="AWE Plus" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/hL8i7Ar.png" group-title="سرگرمی - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p",AWE Plus (480p)
 https://aweencore-vizio.amagi.tv/playlist480p.m3u8
 #EXTINF:-1 tvg-id="AWEPlus.us@KPVMLD" tvg-logo="https://i.imgur.com/hL8i7Ar.png" tvg-country="us" tvg-language="en" group-title="سرگرمی - انگلیسی‌زبان",AWE Plus (484p)
@@ -2182,6 +2186,8 @@ https://d3b73b34o7cvkq.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da
 https://fr.crystalweb.net:1936/aigaiotv/aigaiotv/chunklist_w1291514627.m3u8
 #EXTINF:-1 tvg-id="AlcarriaTV.es@SD" tvg-logo="https://i.imgur.com/pzJAYan.png" tvg-country="es" tvg-language="es" group-title="سرگرمی - اروپا",Alcarria TV (576p)
 https://cls.alcarria.tv/alcarriatv/livestream/playlist.m3u8
+#EXTINF:-1 tvg-id="AlephBusiness.ro@SD" tvg-logo="https://i.imgur.com/IqvZBeo.png" tvg-country="ro" tvg-language="ron" group-title="سرگرمی - اروپا",Aleph Business (720p)
+https://streamw.m.ro/Aleph/ngrp:Alephbiz.stream_all/chunklist_b1398304.m3u8
 #EXTINF:-1 tvg-name="Alert" tvg-logo="https://i.imgur.com/xqa87lG.png" tvg-id="alert.gr" tvg-chno="32" tvg-country="gr" group-title="سرگرمی - اروپا",Alert (576p)
 https://itv.streams.ovh/ALEERT/ALEERT/chunklist_w452656276.m3u8
 #EXTINF:-1 tvg-id="AlexBerlin.de@SD" tvg-logo="https://i.imgur.com/eTmHk4e.png" tvg-country="de" tvg-language="de" group-title="سرگرمی - اروپا",Alex Berlin (360p)
@@ -2322,6 +2328,8 @@ https://ovp-live.akamaized.net/ac115_live/canale3.smil/playlist.m3u8
 https://ovp-live.akamaized.net/ac115_live/canale3.smil/chunklist_b1100000.m3u8
 #EXTINF:-1 tvg-name="Casa Sanremo Tv" tvg-logo="https://i.imgur.com/WL3SFTs.png" tvg-country="it" group-title="سرگرمی - اروپا",Casa Sanremo Tv
 https://router.xdevel.com/video0s975911-633/stream/playlist_dvr.m3u8
+#EXTINF:-1 tvg-name="Castrovillari Tv" tvg-logo="https://i.imgur.com/V0kjYNG.png" tvg-country="it" group-title="سرگرمی - اروپا",Castrovillari Tv (360p)
+http://msh0062.stream.seeweb.it/live/flv:stream00.sdp/chunklist_w1810970329.m3u8
 #EXTINF:-1 tvg-name="Samiaki TV" tvg-logo="https://i.imgur.com/aV5QoNG.png" tvg-id="CenterTV.gr" tvg-chno="121" tvg-country="gr" group-title="سرگرمی - اروپا" tvg-language="ell",Center TV (540p)
 http://live.cast-control.eu:1935/samiaki/samiaki/chunklist_w1197030182.m3u8
 #EXTINF:-1 tvg-id="Channel10.ru@SD" tvg-logo="https://i.imgur.com/k8JjFDw.png" tvg-country="ru" tvg-language="rus" group-title="سرگرمی - اروپا",Channel 10 (360p)
@@ -3516,6 +3524,8 @@ http://45.5.118.152:8000/play/a03r/87111509.m3u8
 https://live-evg5.tv360.bitel.com.pe/bitel/mediatv/chunks.m3u8
 #EXTINF:-1 tvg-id="Mega.cl@SD" tvg-logo="https://i.imgur.com/RlZfR84.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",Mega (432p)
 http://ats-edge-iqui-1.live.clarovtrcdn.vtrplay.com/megahdchi/vxfmt=dp/h_5333d3d2e99392ba324d47eeb73eed18/var2600000/vid/playlist.m3u8?device_profile=hls_hlsdrm_verimatrix
+#EXTINF:-1 tvg-id="MisionesCuatro.ar@SD" tvg-logo="https://i.imgur.com/HXRpRlK.png" tvg-country="ar" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",Misiones Cuatro (720p)
+https://iptv.ixfo.com.ar:30443/live-HD/MISIONES4/chunks.m3u8?nimblesessionid=170877282
 #EXTINF:-1 tvg-id="" tvg-country="pe" group-title="سرگرمی - آمریکای لاتین",MO Channel (720p)
 https://cloudvideo.servers10.com:8081/8070/index.m3u8
 #EXTINF:-1 tvg-id="NETTV.ar@SD" tvg-logo="https://i.imgur.com/IhJ0BjF.png" tvg-country="ar" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",NET TV (480p)
@@ -3618,6 +3628,8 @@ https://video02.logicahost.com.br/tvguara23/tvguara23/main_stream.m3u8
 http://186.219.52.187/tv_justica/index.m3u8
 #EXTINF:-1 tvg-id="TVMaanaim.br@SD" tvg-logo="https://i.imgur.com/PZhdHvf.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی - آمریکای لاتین",TV Maanaim (480p)
 https://cpbr.appflux.com.br:2000/hls/maranatalive1/480p.m3u8
+#EXTINF:-1 tvg-id="TVMAR.pe@SD" tvg-logo="https://i.imgur.com/VXvbNjT.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",TV MAR (720p)
+https://live-evg11.tv360.bitel.com.pe/bitel/tvmarSRT/chunks.m3u8
 #EXTINF:-1 tvg-id="TVMarLaPaz.mx@SD" tvg-logo="https://i.imgur.com/z9iVlMn.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",TV Mar La Paz (720p)
 https://5fc584f3f19c9.streamlock.net/tvmarlapaz/smil:tvmarlapaz.smil/chunklist_w285877521_b1428000_sleng.m3u8
 #EXTINF:-1 tvg-id="TVMetropole.br@SD" tvg-logo="https://i.imgur.com/bJyjLpg.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی - آمریکای لاتین",TV Metropole (720p)
@@ -3778,14 +3790,10 @@ https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/537787e477cb491b8cf
 https://newidco-babysharktv-1-us.roku.wurl.tv/512.m3u8
 #EXTINF:-1 tvg-id="BabyFirst.us@US" tvg-logo="https://i.imgur.com/WxLHBwu.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان",BabyFirst (540p)
 https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest/2.m3u8
-#EXTINF:-1 tvg-id="Boomerang.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Boomerang_2014_logo.svg/960px-Boomerang_2014_logo.svg.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان",Boomerang (720p)
-http://212.5.144.156:8080/boomerang/index.m3u8
 #EXTINF:-1 tvg-id="BratTV.us@SD" tvg-logo="https://i.imgur.com/Kkcp9Bk.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان",Brat TV (480p)
 https://streams2.sofast.tv/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/04072b68-dc6a-4d5e-98af-f356ba8d5063/1348a97367d41fabc23a1089ea1cabe2/2.m3u8
 #EXTINF:-1 tvg-id="CampSpoopy.us@SD" tvg-logo="https://img2.static-ottera.com/prod/tg/linear_channel/logo/640x360/camp-spoopy-2021_1920-x-1080_option-5.jpg" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان",Camp Spoopy (540p)
 https://stream.ads.ottera.tv/cl/261129dc6009nl7uuc739ol120/960x540_900000_4_f.m3u8?i=475_269
-#EXTINF:-1 tvg-id="CartoonNetwork.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان",Cartoon Network (1080p)
-http://212.5.144.156:8080/cartoon/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-country="ca" group-title="کودک و کارتون - انگلیسی‌زبان",CBC Kids Channel [Geo-blocked] (480p)
 https://amagi-streams.akamaized.net/hls/live/2120483/cbckids/480p-en-cc/index.m3u8
 #EXTINF:-1 tvg-id="ChristianYouthChannelCYC.us@SD" tvg-logo="https://i.imgur.com/61eV77C.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان",Christian Youth Channel CYC (720p)
@@ -4137,7 +4145,7 @@ https://edge-fast3.evrideo.tv/bfdbb576-83f7-11f0-9f89-0200170e3e04_1000028043_HL
 https://ssai.aniview.com/api/v1/hls/streams/sessions/4e1162d7d73d4e4998670efd33105155/media/manifest.m3u8/3.m3u8
 #EXTINF:-1 tvg-name="Food Network" tvg-logo="https://i.imgur.com/i60OYr9.png" tvg-id="Food.Network.it" tvg-chno="33" tvg-country="it" group-title="سبک زندگی، آشپزی و سفر",Food Network (360p)
 https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/FOODNETWORK/CMAF/index__4.m3u8
-#EXTINF:-1 tvg-id="Foodxp.uk" tvg-logo="https://i.imgur.com/zOWog5j.png" tvg-country="uk" tvg-language="hin" group-title="سبک زندگی، آشپزی و سفر" x-original-tvg-id="Foodxp.uk@SD",Foodxp (480p)
+#EXTINF:-1 tvg-id="Foodxp.uk" tvg-logo="https://i.imgur.com/zOWog5j.png" tvg-country="uk" tvg-language="hi" group-title="سبک زندگی، آشپزی و سفر" x-original-tvg-id="Foodxp.uk@SD",Foodxp (480p)
 https://techtraveleat.in/stream.php?proxy=on&url=aHR0cHM6Ly9hbWcwMDQxNi1hbWcwMDQxNmMxMC1zYW1zdW5nLWluLTQ4ODMucGxheW91dHMubm93LmFtYWdpLnR2L3RzLWFwLXMxLW4xL3BsYXlsaXN0L2FtZzAwNDE2LXRyYXZlbHhwLWZvb2R4cC1zYW1zdW5naW4veTFNNEYyVnhZNUNhMUQ5RWo0d2Y2b0phUHRCSU5jbzFmN0l6eml1VlFCN0dySS1uX1VydmRseVVEN2s0Vkd0VlZuZURIOXBsRWJhZU92UUVVeWxGRDhQY3JYN2FuZ3dLdE1nWFVWTFhCMkpON2xKTWkzQkRWZHpxRVFmTWZaWnhGeHpsRENFSFk5anpXYk4yVE1XUWFkb3BlTW4wd21RNmVrUmNtVTlKNXZaY29QZmtWVUhGT2ZQa0dsV1VMaFBtbnhPZmhVcW1oOVpjeWtPQUpLQVdtcGI1NlpncXZiNVg3TlI5Z0IwbkdrZFVsNFJ3a3JzeTNMaTdXa2xYOWJVa1pESEhzSnJfTkU3dTlLS29tNDJna1dUcEdvNmtNSXhpTnJKQzdTZEd4cWNaeUNTUG15V05yTFBlVUVBcXJOQkpZRzNJajhiZXFtVmg3RGFwNElHM0FrVEFJcnh1S1pwTm9jWHNEenF2N3lha2lYbTNwU3FFLTBJU05NdVFVWnFuZi1LRnY2QkZoaXpHeV9YWGFBd2VJMHcxajFPbWxYcklhZk5NNko5RGJ3d1dCSnFUVzVMU2doNG9OQnZQd0hfRUF4ZTg3STZCOUFjdmhUVklEYVl6anh0TlItUUFRVkNwYmZXVE4ybkpBUS1HUGpLeUdCYUlVUE8xS2JyMmlyQklhX3VPaVJLX1hPNnpDOERfVGZ3LWF4ZFI1WUJaTlM5N2RON3FhUm9qT1pJVmxyVGsxVGRZVUtLbnQ3MnFOUjhJTmhCZUNmR1N4SGlKZ2Mwc1hWdUJaQzl1Y0I4QWhVYXhUZG9UUWhRaDJSU3dfVjBoWldlcTN6WWZXVEE3Q2VLeEY3UjFiOWdIZXhwMllMZy8xNDUvODU0eDQ4MF8xNTAwMDAwL2luZGV4Lm0zdTg=|referer=https%3A%2F%2Fbhoomtv.org%2F&user-agent=Mozilla%2F5.0+%28Windows+NT+10.0+Win64+x64%29+AppleWebKit%2F537.36+%28KHTML+like+Gecko%29+Chrome%2F154.0.0.0+Safari%2F537.36
 #EXTINF:-1 tvg-id="FunRoads.us@SD" tvg-logo="https://i.imgur.com/2Q6TENm.png" tvg-country="us" tvg-language="en" group-title="سبک زندگی، آشپزی و سفر",Fun Roads (288p)
 http://104.143.4.5:2080/288/funroads288SCTE35.m3u8
@@ -4285,11 +4293,11 @@ https://bucharest.zeuscdn724.com/lb0/H1/480p/index.m3u8?s=46f73afa85146cf4ca80ce
 https://livefta.malimarcdn.com/ftaedge00/cvabroadcasting.stream/chunklist.m3u8
 #EXTINF:-1 tvg-id="HopeChannelInterAmerica.us@SD" tvg-logo="https://i.imgur.com/wzvgAch.png" tvg-country="us" tvg-language="es" group-title="سایر",Hope Channel Inter-America (480p)
 https://cdn-us-mia.b-cdn.net/hcorg_5KvEYXJfYD0/s/jsl_EC0Mq0i6HJU/480p/main.m3u8
-#EXTINF:-1 tvg-id="HyderTV.ca@SD" tvg-logo="https://i.imgur.com/reHjjRZ.png" tvg-country="ca" tvg-language="hin" group-title="سایر",Hyder TV (480p)
+#EXTINF:-1 tvg-id="HyderTV.ca@SD" tvg-logo="https://i.imgur.com/reHjjRZ.png" tvg-country="ca" tvg-language="hi" group-title="سایر",Hyder TV (480p)
 https://cdn.live247stream.com/hyder/tv/hyder/stream2/chunks.m3u8
 #EXTINF:-1 tvg-id="" tvg-country="us" group-title="سایر",Jewelry Television Espanol (240p)
 https://82934cf9c8696bd2.mediapackage.us-east-1.amazonaws.com/out/v1/72b5a55e4c35445f9e742871aa0aefa2/index_4.m3u8
-#EXTINF:-1 tvg-id="KanshiTV.uk@SD" tvg-logo="https://i.imgur.com/w6uXMrK.png" tvg-country="uk" tvg-language="hin" group-title="سایر",Kanshi TV (480p)
+#EXTINF:-1 tvg-id="KanshiTV.uk@SD" tvg-logo="https://i.imgur.com/w6uXMrK.png" tvg-country="uk" tvg-language="hi" group-title="سایر",Kanshi TV (480p)
 https://live.kanshitv.co.uk/mobile/kanshitvkey_480p.m3u8
 #EXTINF:-1 tvg-id="KIIOLD104.us@SD" tvg-name="KIIO-LD 10.4" tvg-country="us" tvg-language="armenian" tvg-logo="https://i.imgur.com/Spu4s89.png" group-title="سایر" x-tier="community" x-status="verified" x-quality="sd",KIIO-LD 10.4
 https://streamer1.connectto.com/AABC_WEB_1201/index.m3u8
@@ -4307,7 +4315,7 @@ https://brightstar-korean-pull-secure.akamaized.net/brightstarkorean/stream.m3u8
 https://brightstar-latino-pull-secure.akamaized.net/brightstarlatino/stream.m3u8
 #EXTINF:-1 tvg-id="LLBNTVRomanian.us@SD" tvg-logo="https://i.imgur.com/WsOfy19.png" tvg-country="us" tvg-language="ron" group-title="سایر",LLBN TV Romanian (480p)
 https://brightstar-romanian-pull-secure.akamaized.net/brightstarromanian/stream.m3u8
-#EXTINF:-1 tvg-id="LLBNTVSouthAsia.us@SD" tvg-logo="https://i.imgur.com/WsOfy19.png" tvg-country="us" tvg-language="hin" group-title="سایر",LLBN TV South Asia (480p)
+#EXTINF:-1 tvg-id="LLBNTVSouthAsia.us@SD" tvg-logo="https://i.imgur.com/WsOfy19.png" tvg-country="us" tvg-language="hi" group-title="سایر",LLBN TV South Asia (480p)
 https://brightstar-southasia-pull-secure.akamaized.net/brightstarsouthasia/stream.m3u8
 #EXTINF:-1 tvg-id="Maxcine.us@HD" tvg-logo="https://gia.tv/streams/pptv/208138.png" tvg-country="us" tvg-language="es" group-title="سایر",Maxcine (720p)
 https://183.giatvcdn.com/giatvplayout7/giatv-208138/playlist.m3u8
@@ -4325,7 +4333,7 @@ https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-usa/cd8d40acdab28aac0582faa3bd3983f1/manifest/video/468p750kbps/video.m3u8
 #EXTINF:-1 tvg-id="MrBeanAnimated.uk@IT" tvg-name="Mr Bean Animated (IT)" tvg-country="uk" tvg-language="italian" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="سایر" x-tier="community" x-status="verified" x-quality="1080p",Mr Bean Animated (480p)
 https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb54391c6573628d84cb3764cef047a2f91c1fde1d6988693eb5518975d1070adae1b192a912bd3409940f9e3d5b240d04248f048c2345d8d864a84826681427cf99b279da980f5ce08d0f372bb22c1f4cf60d41d43802248fb8480b8165e22a5c12dae50f3c4ae53ca2604478f7e56999424cd5f499346d6d391bce1908a6827699cd9f2c6545b86c833675eb7007a3da52b88949f9d9870ab462be82618cafb0caff865392fbce3af702f1766630a4fc51e20bf1e07cccbeb3662e9d3b4f2c7b00b6f0c3a91c75eecf242d6fea4b43145237eef0c4e5c5d8ea07afefc4f7ef21c528aae45ca9aeba90614930a7c55c6e1df98feaa7f42f3ab16afaedbc93233cd1f51b7557c879d120273dcbbddb1885da199fa537c8b666097796df15d2efd2f986f2ea6e9936c1d3fb8837201b32e46331c36d220b2f5ad2217cfa5cfeaca0c474ea2a101e/51/848x480_1686360/index.m3u8
-#EXTINF:-1 tvg-id="MTA2Europe.uk@SD" tvg-logo="https://i.imgur.com/aVts0sz.png" tvg-country="uk" tvg-language="hin" group-title="سایر",MTA2 Europe (480p)
+#EXTINF:-1 tvg-id="MTA2Europe.uk@SD" tvg-logo="https://i.imgur.com/aVts0sz.png" tvg-country="uk" tvg-language="hi" group-title="سایر",MTA2 Europe (480p)
 https://chlivemta1.akamaized.net/hls/live/2008145/mta2/playlist_1050.m3u8
 #EXTINF:-1 tvg-id="MTA3AlArabia.uk@SD" tvg-logo="https://i.imgur.com/m3PEldJ.png" tvg-country="uk" tvg-language="ar" group-title="سایر",MTA3 Al-Arabia (216p)
 https://dq1c55erlhlb2.cloudfront.net/out/v1/prod-mtai-live-shared/prod_mta1_world_main/prod_mta1_world_main-origin-v1/index-hls_video_384_216.m3u8
@@ -4355,7 +4363,7 @@ https://stream9.xdevel.com/video0s976916-1685/stream/chunks_dvr.m3u8?nimblesessi
 https://gto2000-sportoutdoortv-1-it.samsung.wurl.tv/1200.m3u8
 #EXTINF:-1 tvg-id="SUMtvLatino.us@SD" tvg-logo="https://i.imgur.com/ZObFN8Z.png" tvg-country="us" tvg-language="es" group-title="سایر",SUMtv Latino (720p)
 https://bozztv.com/uni10rtmp/ssstv2-cdn/smil:ssstv2web.smil/chunklist_b1152000.m3u8
-#EXTINF:-1 tvg-id="TAGTV.ca@SD" tvg-logo="https://i.imgur.com/4PA2adF.png" tvg-country="ca" tvg-language="hin" group-title="سایر",TAG TV (720p)
+#EXTINF:-1 tvg-id="TAGTV.ca@SD" tvg-logo="https://i.imgur.com/4PA2adF.png" tvg-country="ca" tvg-language="hi" group-title="سایر",TAG TV (720p)
 http://cdn11.live247stream.com/tag/tv/backup/stream/chunks.m3u8
 #EXTINF:-1 tvg-id="TeReo.nz@SD" tvg-logo="https://i.imgur.com/3CNvYUN.png" tvg-country="nz" tvg-language="mri" group-title="سایر",Te Reo (540p)
 https://fastly.live.brightcove.com/6387958116112/ap-southeast-2/1614493167001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiZmE3M3BkLmVncmVzcy56c3d6N28iLCJhY2NvdW50X2lkIjoiMTYxNDQ5MzE2NzAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyIxNjE0NDkzMTY3MDAxIl0sImp0aSI6IjYzODc5NTgxMTYxMTIifQ.FY57UON15hakQEHWRWe9yFFw00cLowzDooSkmfdJQSY/chunklist__2.m3u8
@@ -4383,7 +4391,7 @@ https://streaming-live-fcdn.api.prd.univisionnow.com/kuvn/kuvn.isml/hls/kuvn-aud
 https://streaming-live-fcdn.api.prd.univisionnow.com/kmex/kmex.isml/hls/kmex-audio_eng=64000-video=700000.m3u8
 #EXTINF:-1 tvg-id="Univision.us@WLTVDT" tvg-logo="https://i.imgur.com/Sr3EoK5.png" tvg-country="us" tvg-language="es" group-title="سایر",Univision (432p)
 https://streaming-live-fcdn.api.prd.univisionnow.com/wltv/wltv.isml/hls/wltv-audio_eng=64000-video=700000.m3u8
-#EXTINF:-1 tvg-id="UtsavPlus.uk@SD" tvg-logo="https://i.imgur.com/TERVtWT.png" tvg-country="uk" tvg-language="hin" group-title="سایر",Utsav Plus (360p)
+#EXTINF:-1 tvg-id="UtsavPlus.uk@SD" tvg-logo="https://i.imgur.com/TERVtWT.png" tvg-country="uk" tvg-language="hi" group-title="سایر",Utsav Plus (360p)
 https://d1rc86nwwc9fag.cloudfront.net/260723/starplusuk_800/chunklist.m3u8
 #EXTINF:-1 tvg-id="VBSTV.us@SD" tvg-logo="https://i.imgur.com/OkslYzP.png" tvg-country="us" tvg-language="vie" group-title="سایر",VBS TV (480p)
 https://tgn.bozztv.com/vbstvcdn/vbstv/ngrp:vbstv_all/chunklist_w1941069986_b928000.m3u8?nimblesessionid=2030629438

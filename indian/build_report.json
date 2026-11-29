@@ -7,10 +7,11 @@
     "max_links_per_channel": 2,
     "switching": "manual"
   },
-  "cached_links": 76,
+  "cached_links": 77,
   "changed_urls": 0,
   "changes": {
     "added_channels": [],
+    "name_changes": [],
     "quality_changes": [],
     "recovered_channels": [],
     "removed_channels": [],
@@ -45,7 +46,7 @@
     {
       "bitrate": 5160000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-11-29T11:25:33.826748+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1532,7 +1533,7 @@
     }
   ],
   "channels": 63,
-  "checked_links": 16,
+  "checked_links": 15,
   "dashboard_revision": "",
   "downgraded": 0,
   "editor": {
@@ -4640,7 +4641,7 @@
     "enabled": false
   },
   "fresh_healthy_watched": [],
-  "generated_at": "2026-11-29T11:25:27.301104+00:00",
+  "generated_at": "2026-11-29T13:09:07.241289+00:00",
   "groups": {
     "فیلم هندی و بالیوود": 22,
     "موزیک هندی": 41
