@@ -28,6 +28,19 @@ SOURCES = (
     "https://raw.githubusercontent.com/mosesmrima/tv-epg/data/guide.xml.gz",
     "https://raw.githubusercontent.com/marker718/iptv-guide/guide/guide.xml.gz",
     "https://agpulkit95.github.io/ccgtv-epg/guide_in.xml.gz",
+    # Lower-priority gap-fillers: existing verified channels keep their source.
+    "https://anclist.github.io/tv-guide/guide.xml.gz",
+    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/de.xml.gz",
+    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa.xml.gz",
+    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-fast.xml.gz",
+    "https://raw.githubusercontent.com/wizakorhd/iptv/main/guide.xml.gz",
+    "https://texassoftwarehub-dev.github.io/iptvmax-epg/in.xml.gz",
+    "https://texassoftwarehub-dev.github.io/iptvmax-epg/uk.xml.gz",
+    "https://tedwin-main.github.io/iptv-live/guide.xml.gz",
+    "https://andreiyurik.github.io/tvbox-iptv/en.xml.gz",
+    "https://andreiyurik.github.io/tvbox-iptv/ru.xml.gz",
+    "https://raw.githubusercontent.com/masonkarle/iptv/guide/guide.xml.gz",
+    "https://raw.githubusercontent.com/hadjiboyhmc-bit/my-tv/playlists/guides/guide.xml.gz",
 )
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
