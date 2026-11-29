@@ -36,7 +36,11 @@ SOURCES = (
     "https://raw.githubusercontent.com/wizakorhd/iptv/main/guide.xml.gz",
     "https://texassoftwarehub-dev.github.io/iptvmax-epg/in.xml.gz",
     "https://texassoftwarehub-dev.github.io/iptvmax-epg/uk.xml.gz",
-    "https://texassoftwarehub-dev.github.io/iptvmax-epg/us.xml.gz",
+    "https://tedwin-main.github.io/iptv-live/guide.xml.gz",
+    "https://andreiyurik.github.io/tvbox-iptv/en.xml.gz",
+    "https://andreiyurik.github.io/tvbox-iptv/ru.xml.gz",
+    "https://raw.githubusercontent.com/masonkarle/iptv/guide/guide.xml.gz",
+    "https://raw.githubusercontent.com/hadjiboyhmc-bit/my-tv/playlists/guides/guide.xml.gz",
 )
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
