@@ -119,6 +119,22 @@ class ProjectEPGTests(unittest.TestCase):
         self.assertEqual(result["candidates"][0]["channels"], 2)
         self.assertFalse((self.out / "guide.xml.gz").exists())
 
+    def test_comparison_reuses_failed_source_outcome_for_fair_baseline(self):
+        calls = []
+
+        def fetch(url, path):
+            calls.append(url)
+            if url == "unavailable":
+                raise OSError("temporary outage")
+            path.write_bytes(guide("A.us@HD" if url == "base" else "Film.in"))
+
+        result = compare(
+            self.paths, self.out, ["unavailable", "base"], ["extra"], fetch=fetch, now=NOW
+        )
+        self.assertEqual(calls.count("unavailable"), 1)
+        self.assertEqual(result["playlists"]["main"]["before"], 1)
+        self.assertEqual(result["playlists"]["indian"]["added"], 1)
+
     def test_real_sample_can_be_processed_without_network(self):
         # gzip support and a source error can coexist without inventing data.
         report = self.generate({"bad": OSError(), "good": gzip.compress(guide("Film.in"))})
