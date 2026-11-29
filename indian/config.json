@@ -4,6 +4,7 @@
   "blocked_keywords": [],
   "stream_template": "",
   "extra_sources": [],
+  "epg_urls": ["https://4kings6114.github.io/IPTV/epg/guide.xml.gz"],
   "manual_file": "channels.m3u",
   "check_links": true,
   "drop_dead": true,

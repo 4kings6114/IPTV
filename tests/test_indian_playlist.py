@@ -53,6 +53,11 @@ class IndianBuildTests(unittest.TestCase):
         self.assertEqual(len({c.identity for c in primary}), len(primary))
         self.assertEqual(len({c.request_url for c in primary}), len(primary))
         self.assertEqual(len(alternatives), 3)
+        guide = "https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
+        self.assertIn(guide, (self.output / "playlist.m3u").read_text().splitlines()[0])
+        self.assertIn(
+            guide, (self.output / "playlist-alternatives.m3u").read_text().splitlines()[0]
+        )
         self.assertTrue(any("[جایگزین]" in c.name for c in alternatives))
         self.assertEqual({c.group for c in primary}, {"فیلم هندی", "موزیک هندی"})
         self.assertFalse((self.path / "playlist.m3u").exists())
