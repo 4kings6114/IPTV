@@ -1,6 +1,7 @@
 """Project guide: conservative ID matching, filtering, source failures and guards."""
 
 import gzip
+import hashlib
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -59,6 +60,9 @@ class ProjectEPGTests(unittest.TestCase):
         body = guide("A.us@SD", "B.us@West", "C.de", "Film.in@SD", "Other.in")
         report = self.generate({"one": gzip.compress(body)})
         self.assertEqual(report["covered"], 3)
+        self.assertEqual(
+            report["sha256"], hashlib.sha256((self.out / "guide.xml.gz").read_bytes()).hexdigest()
+        )
         self.assertEqual(report["playlists"]["main"]["covered"], 2)
         self.assertEqual(report["playlists"]["indian"]["covered"], 1)
         root = ET.fromstring(gzip.decompress((self.out / "guide.xml.gz").read_bytes()))
