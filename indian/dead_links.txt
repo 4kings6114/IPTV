@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 15
+# count: 16
 
 9X Jalwa (576p)
 https://mumt03.tangotv.in/Dsly5z3H9XJALWA/index.m3u8
@@ -75,4 +75,9 @@ Tabbar Hits (1080p)
 https://vglivessai.akamaized.net/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/e11b0319-52e8-4190-ab03-3931cc68eac9/index.m3u8
 invalid: Empty, HTML/JSON or unrecognized stream response
 last_success: unknown
+
+ZB Music (720p)
+https://server.zillarbarta.com/zbmusic/index.m3u8
+http_error: HTTP 404
+last_success: 2026-11-29T10:46:05.014125+00:00
 
