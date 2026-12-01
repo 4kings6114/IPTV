@@ -1,37 +1,66 @@
 {
   "added": 0,
   "alternatives": {
-    "channels_with_alternative": 13,
-    "entries": 76,
+    "channels_with_alternative": 12,
+    "entries": 75,
     "file": "playlist-alternatives.m3u",
     "max_links_per_channel": 2,
     "switching": "manual"
   },
   "cached_links": 0,
-  "changed_urls": 0,
+  "changed_urls": 1,
   "changes": {
     "added_channels": [],
-    "name_changes": [],
+    "name_changes": [
+      {
+        "after": "B4U Music (576p)",
+        "before": "B4U Music (1080p)",
+        "identity": "id:b4umusic.in",
+        "name": "B4U Music (576p)"
+      }
+    ],
     "quality_changes": [
       {
         "after": 720,
         "before": 1080,
         "direction": "down",
+        "identity": "id:b4umusic.in",
+        "name": "B4U Music (576p)"
+      },
+      {
+        "after": 1080,
+        "before": 720,
+        "direction": "up",
         "identity": "id:zbmusic.in",
         "name": "ZB Music (720p)"
       }
     ],
-    "recovered_channels": [],
+    "recovered_channels": [
+      {
+        "identity": "id:zbmusic.in",
+        "kind": "health_restored",
+        "name": "ZB Music (720p)",
+        "url": "https://server.zillarbarta.com/zbmusic/index.m3u8"
+      }
+    ],
     "removed_channels": [],
     "returned_unverified_channels": [],
-    "url_changes": []
+    "url_changes": [
+      {
+        "after": "https://mumbai-edge.smartplaytv.in/B4uMusic/index.m3u8",
+        "before": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8",
+        "headers_changed": false,
+        "identity": "id:b4umusic.in",
+        "name": "B4U Music (576p)"
+      }
+    ]
   },
   "channel_catalog": [
     {
-      "bitrate": 2360000,
+      "bitrate": 2670000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:56.909959+00:00",
+      "checked_at": "2026-12-01T20:31:13.855582+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -41,9 +70,9 @@
       "name": "7S Music (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -52,10 +81,10 @@
       "url": "https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8"
     },
     {
-      "bitrate": 5250000,
+      "bitrate": 6090000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.414065+00:00",
+      "checked_at": "2026-12-01T20:31:09.129211+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -65,9 +94,9 @@
       "name": "7X Music (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 11,
-        "observed_days": 11,
-        "score": 75,
+        "observations": 12,
+        "observed_days": 12,
+        "score": 77,
         "window_days": 30
       },
       "resolution": 1080,
@@ -79,7 +108,7 @@
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.132255+00:00",
+      "checked_at": "2026-12-01T20:31:09.042242+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -89,9 +118,9 @@
       "name": "9X Jalwa (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -103,7 +132,7 @@
       "bitrate": 4716800,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.385402+00:00",
+      "checked_at": "2026-12-01T20:31:04.717228+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -113,9 +142,9 @@
       "name": "9X Jhakaas (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -127,7 +156,7 @@
       "bitrate": 4716800,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.503875+00:00",
+      "checked_at": "2026-12-01T20:31:05.300740+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -137,9 +166,9 @@
       "name": "9X Tashan (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -151,7 +180,7 @@
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:55.419801+00:00",
+      "checked_at": "2026-12-01T20:31:10.050421+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -161,9 +190,9 @@
       "name": "9XM (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -172,10 +201,10 @@
       "url": "https://wiselp.wiseplayout.com/9XM/master.m3u8"
     },
     {
-      "bitrate": 7050000,
+      "bitrate": 7120000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:57.242489+00:00",
+      "checked_at": "2026-12-01T20:31:12.745005+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -185,9 +214,9 @@
       "name": "Aaryaa TV (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -196,10 +225,10 @@
       "url": "https://stream.ottlive.co.in/aryatvtamil/index.m3u8"
     },
     {
-      "bitrate": 2169286,
+      "bitrate": 2259123,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:53.950909+00:00",
+      "checked_at": "2026-12-01T20:31:09.127899+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -209,9 +238,9 @@
       "name": "Alankar TV (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -220,10 +249,10 @@
       "url": "https://livetv.tarangplus.in/alankar-origin/live/playlist.m3u8"
     },
     {
-      "bitrate": 2700000,
+      "bitrate": 2790000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.778145+00:00",
+      "checked_at": "2026-12-01T20:31:04.749613+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -233,9 +262,9 @@
       "name": "All Time Movies (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -247,7 +276,7 @@
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:48.800828+00:00",
+      "checked_at": "2026-12-01T20:31:03.971179+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -257,9 +286,9 @@
       "name": "B4U Bhojpuri (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -271,7 +300,7 @@
       "bitrate": 2550000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:57.821301+00:00",
+      "checked_at": "2026-12-01T20:31:17.607190+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -281,9 +310,9 @@
       "name": "B4U Kadak (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -292,10 +321,10 @@
       "url": "https://streams.tangotv.in/B4UKADAK/ORIGIN/index.m3u8"
     },
     {
-      "bitrate": 2570000,
+      "bitrate": 2550000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:54:02.049635+00:00",
+      "checked_at": "2026-12-01T20:31:15.752181+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -305,9 +334,9 @@
       "name": "B4U Movies (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -316,34 +345,34 @@
       "url": "https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8"
     },
     {
-      "bitrate": 6046040,
+      "bitrate": 2510000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.837683+00:00",
+      "checked_at": "2026-12-01T20:31:13.108970+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
       "identity": "id:b4umusic.in",
       "language": "",
       "logo": "",
-      "name": "B4U Music (1080p)",
+      "name": "B4U Music (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
-      "resolution": 1080,
+      "resolution": 720,
       "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
       "status": "healthy",
-      "url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8"
+      "url": "https://mumbai-edge.smartplaytv.in/B4uMusic/index.m3u8"
     },
     {
       "bitrate": 4025982,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.532399+00:00",
+      "checked_at": "2026-12-01T20:31:05.465814+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -353,9 +382,9 @@
       "name": "Balle Balle HD (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -367,7 +396,7 @@
       "bitrate": 3072000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.368876+00:00",
+      "checked_at": "2026-12-01T20:31:05.666631+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -377,9 +406,9 @@
       "name": "Bhojpuri Cinema (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -391,7 +420,7 @@
       "bitrate": 3128000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:57.690000+00:00",
+      "checked_at": "2026-12-01T20:31:13.503683+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -401,9 +430,9 @@
       "name": "Bollygold (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -415,7 +444,7 @@
       "bitrate": 5700000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.457183+00:00",
+      "checked_at": "2026-12-01T20:31:05.182108+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -425,9 +454,9 @@
       "name": "Bollywood Masala (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -436,10 +465,10 @@
       "url": "https://lamhas.net/bollywoodmasala/index.m3u8"
     },
     {
-      "bitrate": 2548882,
+      "bitrate": 2220368,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.421133+00:00",
+      "checked_at": "2026-12-01T20:31:05.441463+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -449,9 +478,9 @@
       "name": "Dhool TV (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 396,
@@ -460,10 +489,10 @@
       "url": "https://d1msejlow1t3l4.cloudfront.net/fta/subhartitv/playlist.m3u8"
     },
     {
-      "bitrate": 2520000,
+      "bitrate": 2640000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.123175+00:00",
+      "checked_at": "2026-12-01T20:31:08.844357+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -473,9 +502,9 @@
       "name": "Dhoom Music (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 11,
-        "observed_days": 11,
-        "score": 83,
+        "observations": 12,
+        "observed_days": 12,
+        "score": 85,
         "window_days": 30
       },
       "resolution": 720,
@@ -487,7 +516,7 @@
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.944023+00:00",
+      "checked_at": "2026-12-01T20:31:07.747234+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -497,9 +526,9 @@
       "name": "Epic Music Digital (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -511,7 +540,7 @@
       "bitrate": 6280560,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.726890+00:00",
+      "checked_at": "2026-12-01T20:31:07.380773+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -521,9 +550,9 @@
       "name": "ETV Beats (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -535,7 +564,7 @@
       "bitrate": 6280560,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.594787+00:00",
+      "checked_at": "2026-12-01T20:31:09.160735+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -545,9 +574,9 @@
       "name": "ETV Music (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -556,10 +585,10 @@
       "url": "https://cc-szivnms4rlah6.akamaized.net/WWBI/Amagi/ETV_Music_IN/playlist.m3u8"
     },
     {
-      "bitrate": 2520000,
+      "bitrate": 2190000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:59.958866+00:00",
+      "checked_at": "2026-12-01T20:31:14.731629+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -569,9 +598,9 @@
       "name": "Goldmines (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -583,7 +612,7 @@
       "bitrate": 2530000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:54:02.834485+00:00",
+      "checked_at": "2026-12-01T20:31:16.461326+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -593,9 +622,9 @@
       "name": "Goldmines Bollywood (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -607,7 +636,7 @@
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:54:04.937413+00:00",
+      "checked_at": "2026-12-01T20:31:14.048965+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -617,9 +646,9 @@
       "name": "Goldmines Movies (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -628,10 +657,10 @@
       "url": "https://streams.tangotv.in/GOLDMINEMOVIES/ORIGIN/index.m3u8"
     },
     {
-      "bitrate": 2300000,
+      "bitrate": 2070000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:56.153179+00:00",
+      "checked_at": "2026-12-01T20:31:11.198994+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -641,9 +670,9 @@
       "name": "HMTV (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 396,
@@ -652,10 +681,10 @@
       "url": "https://mumbai-edge.smartplaytv.in/HMTV/index.m3u8"
     },
     {
-      "bitrate": 1722921,
+      "bitrate": 1711392,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:47.797074+00:00",
+      "checked_at": "2026-12-01T20:31:04.468801+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -665,9 +694,9 @@
       "name": "Indywood TV (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -676,10 +705,10 @@
       "url": "https://43wrzjnpqoxe-hls-live.wmncdn.net/indywood/indywoodtv/index.m3u8"
     },
     {
-      "bitrate": 2191133,
+      "bitrate": 2215306,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:52.561429+00:00",
+      "checked_at": "2026-12-01T20:31:07.578805+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -689,9 +718,9 @@
       "name": "Insync (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 396,
@@ -700,10 +729,10 @@
       "url": "https://d1msejlow1t3l4.cloudfront.net/fta/insync/playlist.m3u8"
     },
     {
-      "bitrate": 2510000,
+      "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:54:04.125578+00:00",
+      "checked_at": "2026-12-01T20:31:19.351581+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -713,9 +742,9 @@
       "name": "Manoranjan Grand (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -724,10 +753,10 @@
       "url": "https://streams.tangotv.in/MANORANJANGRAND/ORIGIN/index.m3u8"
     },
     {
-      "bitrate": 2520000,
+      "bitrate": 2540000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:56.290813+00:00",
+      "checked_at": "2026-12-01T20:31:10.789924+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -737,9 +766,9 @@
       "name": "Manoranjan Movies (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -748,10 +777,10 @@
       "url": "https://mumt04.tangotv.in/m18aqlK4MANORANJANMOVIES/index.m3u8"
     },
     {
-      "bitrate": 1850000,
+      "bitrate": 1870000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.939533+00:00",
+      "checked_at": "2026-12-01T20:31:10.065474+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -761,9 +790,9 @@
       "name": "Mastiii (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -772,10 +801,10 @@
       "url": "https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8"
     },
     {
-      "bitrate": 4230000,
+      "bitrate": 4190000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.726862+00:00",
+      "checked_at": "2026-12-01T20:31:06.829242+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -785,9 +814,9 @@
       "name": "Mh 1 Music (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -799,7 +828,7 @@
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.451715+00:00",
+      "checked_at": "2026-12-01T20:31:09.326794+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -809,9 +838,9 @@
       "name": "Music India (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -823,7 +852,7 @@
       "bitrate": 5640800,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:56.399606+00:00",
+      "checked_at": "2026-12-01T20:31:12.310324+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -833,9 +862,9 @@
       "name": "NH BollyFlix (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -847,7 +876,7 @@
       "bitrate": 5640800,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.664691+00:00",
+      "checked_at": "2026-12-01T20:31:10.251378+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -857,9 +886,9 @@
       "name": "NH BollyRaga (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -868,10 +897,10 @@
       "url": "https://jmp2.uk/stvp-IN460001373"
     },
     {
-      "bitrate": 2370000,
+      "bitrate": 2360000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:53.542072+00:00",
+      "checked_at": "2026-12-01T20:31:08.303913+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -881,9 +910,9 @@
       "name": "Oscar Movies Bhojpuri (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -895,7 +924,7 @@
       "bitrate": 2470000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:52.356072+00:00",
+      "checked_at": "2026-12-01T20:31:07.001136+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -905,9 +934,9 @@
       "name": "Peppers TV (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -919,7 +948,7 @@
       "bitrate": 5000000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:52.107223+00:00",
+      "checked_at": "2026-12-01T20:31:06.839020+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -929,9 +958,9 @@
       "name": "Pitaara (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -940,10 +969,10 @@
       "url": "https://vg-pitaaratvlive.akamaized.net/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/playlist.m3u8"
     },
     {
-      "bitrate": 2500000,
+      "bitrate": 2550000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.895827+00:00",
+      "checked_at": "2026-12-01T20:31:06.538270+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -953,9 +982,9 @@
       "name": "PTC Chakde (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -967,7 +996,7 @@
       "bitrate": 3632644,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.189699+00:00",
+      "checked_at": "2026-12-01T20:31:06.462572+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -977,9 +1006,9 @@
       "name": "PTC Music (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -988,10 +1017,10 @@
       "url": "https://d2lk5u59tns74c.cloudfront.net/out/v1/f913cf893c594f73b114216e74a2efbc/index.m3u8"
     },
     {
-      "bitrate": 1850000,
+      "bitrate": 2340000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.943754+00:00",
+      "checked_at": "2026-12-01T20:31:09.548001+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -1001,9 +1030,9 @@
       "name": "Public Movies (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1015,7 +1044,7 @@
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.824680+00:00",
+      "checked_at": "2026-12-01T20:31:04.731547+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1025,9 +1054,9 @@
       "name": "Public Music (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1036,10 +1065,10 @@
       "url": "https://mumt04.tangotv.in/m18aqlK4PUBLICMUSIC/index.m3u8"
     },
     {
-      "bitrate": 6590000,
+      "bitrate": 6440000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:56.277803+00:00",
+      "checked_at": "2026-12-01T20:31:09.496868+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1049,9 +1078,9 @@
       "name": "Punjabi Hits (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1060,10 +1089,10 @@
       "url": "https://stream.ottlive.co.in/punjabihits/index.m3u8"
     },
     {
-      "bitrate": 2520000,
+      "bitrate": 2530000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:52.336536+00:00",
+      "checked_at": "2026-12-01T20:31:07.012059+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1073,9 +1102,9 @@
       "name": "Raj Musix Kannada (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1087,7 +1116,7 @@
       "bitrate": 2340800,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.797691+00:00",
+      "checked_at": "2026-12-01T20:31:05.196752+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1097,9 +1126,9 @@
       "name": "Raj Musix Malayalam (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 576,
@@ -1111,7 +1140,7 @@
       "bitrate": 6128000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:53.976492+00:00",
+      "checked_at": "2026-12-01T20:31:10.309680+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1121,9 +1150,9 @@
       "name": "Raj Musix Tamil (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1132,10 +1161,10 @@
       "url": "https://livestream.rajtv.tv/hlslive/Admin/px08241087/live/Raj_Musix/master_1.m3u8"
     },
     {
-      "bitrate": 2520000,
+      "bitrate": 2330000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.390346+00:00",
+      "checked_at": "2026-12-01T20:31:09.164675+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1145,9 +1174,9 @@
       "name": "Raj Musix Telugu (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1156,10 +1185,10 @@
       "url": "https://mumt07.tangotv.in/zHjX9OFlRAJMUSIXTELUGU/index.m3u8"
     },
     {
-      "bitrate": 6910000,
+      "bitrate": 6880000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.524223+00:00",
+      "checked_at": "2026-12-01T20:31:04.812612+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1169,9 +1198,9 @@
       "name": "Sana Plus (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1180,10 +1209,10 @@
       "url": "https://mumbai-edge.smartplaytv.in/SanaPlusHD/index.m3u8"
     },
     {
-      "bitrate": 2630000,
+      "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.869002+00:00",
+      "checked_at": "2026-12-01T20:31:04.755529+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1193,9 +1222,9 @@
       "name": "Sangeet Bangla (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1204,10 +1233,10 @@
       "url": "https://mumt05.tangotv.in/87NeALx2SANGEETBANGLA/index.m3u8"
     },
     {
-      "bitrate": 2510000,
+      "bitrate": 2460000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.276306+00:00",
+      "checked_at": "2026-12-01T20:31:08.864351+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1217,9 +1246,9 @@
       "name": "Sangeet Bhojpuri (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1228,10 +1257,10 @@
       "url": "https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8"
     },
     {
-      "bitrate": 2560000,
+      "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:55.389340+00:00",
+      "checked_at": "2026-12-01T20:31:10.185208+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1241,9 +1270,9 @@
       "name": "Sangeet Marathi (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1255,7 +1284,7 @@
       "bitrate": 2340800,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:54.706202+00:00",
+      "checked_at": "2026-12-01T20:31:09.877544+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -1265,9 +1294,9 @@
       "name": "Shemaroo Josh (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 576,
@@ -1279,7 +1308,7 @@
       "bitrate": 2079642,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.832684+00:00",
+      "checked_at": "2026-12-01T20:31:04.707303+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -1289,9 +1318,9 @@
       "name": "Shubh Cinema TV (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1303,7 +1332,7 @@
       "bitrate": 6046040,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.770038+00:00",
+      "checked_at": "2026-12-01T20:31:05.328746+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -1313,9 +1342,9 @@
       "name": "South Station (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1324,10 +1353,10 @@
       "url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/SS_IN.m3u8"
     },
     {
-      "bitrate": 7120000,
+      "bitrate": 6800000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:55.415400+00:00",
+      "checked_at": "2026-12-01T20:31:10.914783+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1337,9 +1366,9 @@
       "name": "Suriya TV (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1348,10 +1377,10 @@
       "url": "https://stream.ottlive.co.in/suryatvtamil/index.m3u8"
     },
     {
-      "bitrate": 2800000,
+      "bitrate": 2780000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:49.659046+00:00",
+      "checked_at": "2026-12-01T20:31:04.793789+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1361,9 +1390,9 @@
       "name": "Tabbar Hits (576p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1372,10 +1401,10 @@
       "url": "https://streams.tangotv.in/TABBARHITS/ORIGIN/index.m3u8"
     },
     {
-      "bitrate": 2370654,
+      "bitrate": 2171362,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.447693+00:00",
+      "checked_at": "2026-12-01T20:31:06.164756+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1385,9 +1414,9 @@
       "name": "Tarang Music (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1399,7 +1428,7 @@
       "bitrate": 6046040,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.052920+00:00",
+      "checked_at": "2026-12-01T20:31:06.947410+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "فیلم هندی و بالیوود",
@@ -1409,9 +1438,9 @@
       "name": "The Movie Club (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1423,7 +1452,7 @@
       "bitrate": 8210000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:53.002753+00:00",
+      "checked_at": "2026-12-01T20:31:10.670414+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1433,9 +1462,9 @@
       "name": "Ultimate TV (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1444,10 +1473,10 @@
       "url": "https://stream.ottlive.co.in/utvtamil/index.m3u8"
     },
     {
-      "bitrate": 813016,
+      "bitrate": 1122650,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.602945+00:00",
+      "checked_at": "2026-12-01T20:31:06.467910+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1457,9 +1486,9 @@
       "name": "Vaanavil TV (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1471,7 +1500,7 @@
       "bitrate": 5876488,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.885316+00:00",
+      "checked_at": "2026-12-01T20:31:06.026457+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1481,9 +1510,9 @@
       "name": "YRF Music (1080p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 1080,
@@ -1492,10 +1521,10 @@
       "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8"
     },
     {
-      "bitrate": 0,
-      "bitrate_source": "",
+      "bitrate": 3510000,
+      "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:51.636687+00:00",
+      "checked_at": "2026-12-01T20:31:07.613015+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1503,23 +1532,23 @@
       "language": "",
       "logo": "",
       "name": "ZB Music (720p)",
-      "reason": "HTTP 404",
+      "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 10,
-        "observed_days": 10,
-        "score": 66,
+        "observations": 11,
+        "observed_days": 11,
+        "score": 70,
         "window_days": 30
       },
-      "resolution": 720,
+      "resolution": 1080,
       "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-      "status": "http_error",
+      "status": "healthy",
       "url": "https://server.zillarbarta.com/zbmusic/index.m3u8"
     },
     {
       "bitrate": 1628000,
       "bitrate_source": "hls_master_max",
       "cached": false,
-      "checked_at": "2026-11-30T12:53:50.735295+00:00",
+      "checked_at": "2026-12-01T20:31:06.058136+00:00",
       "country": "in",
       "epg": "unchecked",
       "group": "موزیک هندی",
@@ -1529,9 +1558,9 @@
       "name": "Zoom (720p)",
       "reason": "Valid HLS master and sampled media playlists",
       "reliability": {
-        "observations": 9,
-        "observed_days": 9,
-        "score": 87,
+        "observations": 10,
+        "observed_days": 10,
+        "score": 88,
         "window_days": 30
       },
       "resolution": 720,
@@ -1592,7 +1621,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2360000,
+        "bitrate": 2670000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -1607,7 +1636,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2360000,
+        "bitrate": 2670000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -1622,7 +1651,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 5250000,
+        "bitrate": 6090000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -1637,7 +1666,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 5250000,
+        "bitrate": 6090000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -1652,7 +1681,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1540000,
+        "bitrate": 1620000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -1667,7 +1696,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 830000,
+        "bitrate": 860000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2012,7 +2041,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 7050000,
+        "bitrate": 7120000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -2027,7 +2056,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 7050000,
+        "bitrate": 7120000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2042,7 +2071,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 470828,
+        "bitrate": 470892,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2057,7 +2086,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 875874,
+        "bitrate": 893695,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2072,7 +2101,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2169286,
+        "bitrate": 2259123,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2087,7 +2116,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2169286,
+        "bitrate": 2259123,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2102,7 +2131,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2700000,
+        "bitrate": 2790000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2117,7 +2146,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2700000,
+        "bitrate": 2790000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2267,7 +2296,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2570000,
+        "bitrate": 2550000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2282,7 +2311,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2570000,
+        "bitrate": 2550000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2297,67 +2326,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 6046040,
-        "bitrate_source": "hls_peak",
-        "country": "in",
-        "group": "موزیک هندی",
-        "identity": "id:b4umusic.in",
-        "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"B4UMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",B4U Music (1080p)\nhttps://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/1080p/index.m3u8\n",
-        "name": "B4U Music (1080p)",
-        "request_url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/1080p/index.m3u8",
-        "resolution": 1080,
-        "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-        "stability": 17,
-        "status": "healthy"
-      },
-      {
-        "bitrate": 1057680,
-        "bitrate_source": "hls_peak",
-        "country": "in",
-        "group": "موزیک هندی",
-        "identity": "id:b4umusic.in",
-        "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"B4UMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",B4U Music (360p)\nhttps://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/360p/index.m3u8\n",
-        "name": "B4U Music (360p)",
-        "request_url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/360p/index.m3u8",
-        "resolution": 360,
-        "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-        "stability": 17,
-        "status": "healthy"
-      },
-      {
-        "bitrate": 1686360,
-        "bitrate_source": "hls_peak",
-        "country": "in",
-        "group": "موزیک هندی",
-        "identity": "id:b4umusic.in",
-        "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"B4UMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",B4U Music (480p)\nhttps://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/480p/index.m3u8\n",
-        "name": "B4U Music (480p)",
-        "request_url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/480p/index.m3u8",
-        "resolution": 480,
-        "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-        "stability": 17,
-        "status": "healthy"
-      },
-      {
-        "bitrate": 6046040,
-        "bitrate_source": "hls_master_max",
-        "country": "in",
-        "group": "موزیک هندی",
-        "identity": "id:b4umusic.in",
-        "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"B4UMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",B4U Music (1080p)\nhttps://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8\n",
-        "name": "B4U Music (1080p)",
-        "request_url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8",
-        "resolution": 1080,
-        "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-        "stability": 17,
-        "status": "healthy"
-      },
-      {
-        "bitrate": 2360000,
+        "bitrate": 2510000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -2372,7 +2341,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2360000,
+        "bitrate": 2510000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2393,7 +2362,7 @@
         "group": "موزیک هندی",
         "identity": "id:balleballe.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"BalleBalle.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Balle Balle (504p)\nhttps://mcncdndigital.com/balleballetv/504p/index.m3u8?s=30f3e011d331276ec96b526d\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"BalleBalle.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Balle Balle (504p)\nhttps://mcncdndigital.com/balleballetv/504p/index.m3u8?s=efe379f1148b7d8c3c2e9ef9\n",
         "name": "Balle Balle (504p)",
         "request_url": "https://mcncdndigital.com/balleballetv/504p/index.m3u8?[redacted]",
         "resolution": 504,
@@ -2408,7 +2377,7 @@
         "group": "موزیک هندی",
         "identity": "id:balleballe.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"BalleBalle.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Balle Balle (720p)\nhttps://mcncdndigital.com/balleballetv/720p/index.m3u8?s=30f3e011d331276ec96b526d\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"BalleBalle.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Balle Balle (720p)\nhttps://mcncdndigital.com/balleballetv/720p/index.m3u8?s=efe379f1148b7d8c3c2e9ef9\n",
         "name": "Balle Balle (720p)",
         "request_url": "https://mcncdndigital.com/balleballetv/720p/index.m3u8?[redacted]",
         "resolution": 720,
@@ -2438,7 +2407,7 @@
         "group": "موزیک هندی",
         "identity": "id:balleballe.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"BalleBalle.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Balle Balle (1080p)\nhttps://mcncdndigital.com/balleballetv/source/index.m3u8?s=30f3e011d331276ec96b526d\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"BalleBalle.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Balle Balle (1080p)\nhttps://mcncdndigital.com/balleballetv/source/index.m3u8?s=efe379f1148b7d8c3c2e9ef9\n",
         "name": "Balle Balle (1080p)",
         "request_url": "https://mcncdndigital.com/balleballetv/source/index.m3u8?[redacted]",
         "resolution": 1080,
@@ -2447,7 +2416,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2540000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -2462,7 +2431,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2540000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2537,7 +2506,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2380000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2552,7 +2521,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2380000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2573,9 +2542,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:bollygold.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Bollygold.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Bollygold (360p)\nhttps://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/1e6a280b-adc3-4da2-b621-ee148e780277/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Bollygold.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Bollygold (360p)\nhttps://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/27fb9640-24c7-447a-a9ca-778f34eb1a9d/0.m3u8\n",
         "name": "Bollygold (360p)",
-        "request_url": "https://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/1e6a280b-adc3-4da2-b621-ee148e780277/0.m3u8",
+        "request_url": "https://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/27fb9640-24c7-447a-a9ca-778f34eb1a9d/0.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2588,9 +2557,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:bollygold.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Bollygold.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Bollygold (576p)\nhttps://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/1e6a280b-adc3-4da2-b621-ee148e780277/1.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Bollygold.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Bollygold (576p)\nhttps://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/27fb9640-24c7-447a-a9ca-778f34eb1a9d/1.m3u8\n",
         "name": "Bollygold (576p)",
-        "request_url": "https://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/1e6a280b-adc3-4da2-b621-ee148e780277/1.m3u8",
+        "request_url": "https://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/27fb9640-24c7-447a-a9ca-778f34eb1a9d/1.m3u8",
         "resolution": 576,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2603,9 +2572,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:bollygold.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Bollygold.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Bollygold (1080p)\nhttps://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/1e6a280b-adc3-4da2-b621-ee148e780277/3.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Bollygold.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Bollygold (1080p)\nhttps://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/27fb9640-24c7-447a-a9ca-778f34eb1a9d/3.m3u8\n",
         "name": "Bollygold (1080p)",
-        "request_url": "https://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/1e6a280b-adc3-4da2-b621-ee148e780277/3.m3u8",
+        "request_url": "https://d3hhl0gm4nhbkv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ovyg974fme8fw/27fb9640-24c7-447a-a9ca-778f34eb1a9d/3.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2687,7 +2656,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2548882,
+        "bitrate": 2220368,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2702,7 +2671,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2548882,
+        "bitrate": 2220368,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -2717,7 +2686,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2640000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -2728,11 +2697,11 @@
         "request_url": "https://mumt06.tangotv.in/qYyB8fXVDHOOMMUSIC/index.m3u8",
         "resolution": 720,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-        "stability": 16,
+        "stability": 17,
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2640000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2743,7 +2712,7 @@
         "request_url": "https://mumt06.tangotv.in/qYyB8fXVDHOOMMUSIC/tracks-v1a1/mono.m3u8",
         "resolution": 720,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-        "stability": 16,
+        "stability": 17,
         "status": "healthy"
       },
       {
@@ -2753,9 +2722,9 @@
         "group": "موزیک هندی",
         "identity": "id:epicmusic.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"EpicMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Epic Music Digital (1080p)\nhttps://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/047cbf83-971b-49cf-a751-7d6093c757db/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"EpicMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Epic Music Digital (1080p)\nhttps://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/c0c131a2-a890-4325-8e78-ebb1f4769bb8/0.m3u8\n",
         "name": "Epic Music Digital (1080p)",
-        "request_url": "https://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/047cbf83-971b-49cf-a751-7d6093c757db/0.m3u8",
+        "request_url": "https://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/c0c131a2-a890-4325-8e78-ebb1f4769bb8/0.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2768,9 +2737,9 @@
         "group": "موزیک هندی",
         "identity": "id:epicmusic.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"EpicMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Epic Music Digital (480p)\nhttps://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/047cbf83-971b-49cf-a751-7d6093c757db/2.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"EpicMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Epic Music Digital (480p)\nhttps://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/c0c131a2-a890-4325-8e78-ebb1f4769bb8/2.m3u8\n",
         "name": "Epic Music Digital (480p)",
-        "request_url": "https://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/047cbf83-971b-49cf-a751-7d6093c757db/2.m3u8",
+        "request_url": "https://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/c0c131a2-a890-4325-8e78-ebb1f4769bb8/2.m3u8",
         "resolution": 480,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2783,9 +2752,9 @@
         "group": "موزیک هندی",
         "identity": "id:epicmusic.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"EpicMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Epic Music Digital (360p)\nhttps://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/047cbf83-971b-49cf-a751-7d6093c757db/3.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"EpicMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Epic Music Digital (360p)\nhttps://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/c0c131a2-a890-4325-8e78-ebb1f4769bb8/3.m3u8\n",
         "name": "Epic Music Digital (360p)",
-        "request_url": "https://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/047cbf83-971b-49cf-a751-7d6093c757db/3.m3u8",
+        "request_url": "https://cc-3cyxq80qusspd.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/c0c131a2-a890-4325-8e78-ebb1f4769bb8/3.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2807,7 +2776,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2530000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -2822,7 +2791,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2530000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -2843,9 +2812,9 @@
         "group": "موزیک هندی",
         "identity": "id:etvbeats.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"ETVBeats.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ETV Beats (360p)\nhttps://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/bbd748e1-e183-4fc6-8c5e-eae9a3ce0296/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"ETVBeats.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ETV Beats (360p)\nhttps://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/5f3890dc-6752-477e-be35-7b84b0649fdb/0.m3u8\n",
         "name": "ETV Beats (360p)",
-        "request_url": "https://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/bbd748e1-e183-4fc6-8c5e-eae9a3ce0296/0.m3u8",
+        "request_url": "https://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/5f3890dc-6752-477e-be35-7b84b0649fdb/0.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2858,9 +2827,9 @@
         "group": "موزیک هندی",
         "identity": "id:etvbeats.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"ETVBeats.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ETV Beats (480p)\nhttps://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/bbd748e1-e183-4fc6-8c5e-eae9a3ce0296/1.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"ETVBeats.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ETV Beats (480p)\nhttps://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/5f3890dc-6752-477e-be35-7b84b0649fdb/1.m3u8\n",
         "name": "ETV Beats (480p)",
-        "request_url": "https://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/bbd748e1-e183-4fc6-8c5e-eae9a3ce0296/1.m3u8",
+        "request_url": "https://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/5f3890dc-6752-477e-be35-7b84b0649fdb/1.m3u8",
         "resolution": 480,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2873,9 +2842,9 @@
         "group": "موزیک هندی",
         "identity": "id:etvbeats.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"ETVBeats.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ETV Beats (1080p)\nhttps://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/bbd748e1-e183-4fc6-8c5e-eae9a3ce0296/3.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"ETVBeats.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ETV Beats (1080p)\nhttps://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/5f3890dc-6752-477e-be35-7b84b0649fdb/3.m3u8\n",
         "name": "ETV Beats (1080p)",
-        "request_url": "https://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/bbd748e1-e183-4fc6-8c5e-eae9a3ce0296/3.m3u8",
+        "request_url": "https://d3twdfe0ao4jf6.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-komovoahp2ara/5f3890dc-6752-477e-be35-7b84b0649fdb/3.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -2957,7 +2926,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2190000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -2972,7 +2941,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2190000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3047,7 +3016,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2300000,
+        "bitrate": 2070000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3062,7 +3031,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2300000,
+        "bitrate": 2070000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3077,7 +3046,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1722921,
+        "bitrate": 1711392,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3092,7 +3061,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1722921,
+        "bitrate": 1711392,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3107,7 +3076,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2191133,
+        "bitrate": 2215306,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3122,7 +3091,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2191133,
+        "bitrate": 2215306,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3137,7 +3106,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2510000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3152,7 +3121,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2510000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3167,7 +3136,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2540000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3182,7 +3151,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2540000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3197,7 +3166,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1850000,
+        "bitrate": 1870000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3212,7 +3181,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1850000,
+        "bitrate": 1870000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3227,7 +3196,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 4230000,
+        "bitrate": 4190000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3242,7 +3211,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 4230000,
+        "bitrate": 4190000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3293,9 +3262,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:nhbollyflix.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyFlix.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",NH BollyFlix (1080p)\nhttps://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/f2e6be99-c34d-460b-883e-db0823cfa776/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyFlix.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",NH BollyFlix (1080p)\nhttps://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/188e4b40-9305-4463-bf59-afd74cb59bf6/0.m3u8\n",
         "name": "NH BollyFlix (1080p)",
-        "request_url": "https://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/f2e6be99-c34d-460b-883e-db0823cfa776/0.m3u8",
+        "request_url": "https://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/188e4b40-9305-4463-bf59-afd74cb59bf6/0.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3308,9 +3277,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:nhbollyflix.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyFlix.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",NH BollyFlix (540p)\nhttps://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/f2e6be99-c34d-460b-883e-db0823cfa776/2.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyFlix.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",NH BollyFlix (540p)\nhttps://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/188e4b40-9305-4463-bf59-afd74cb59bf6/2.m3u8\n",
         "name": "NH BollyFlix (540p)",
-        "request_url": "https://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/f2e6be99-c34d-460b-883e-db0823cfa776/2.m3u8",
+        "request_url": "https://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/188e4b40-9305-4463-bf59-afd74cb59bf6/2.m3u8",
         "resolution": 540,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3323,9 +3292,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:nhbollyflix.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyFlix.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",NH BollyFlix (360p)\nhttps://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/f2e6be99-c34d-460b-883e-db0823cfa776/4.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyFlix.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",NH BollyFlix (360p)\nhttps://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/188e4b40-9305-4463-bf59-afd74cb59bf6/4.m3u8\n",
         "name": "NH BollyFlix (360p)",
-        "request_url": "https://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/f2e6be99-c34d-460b-883e-db0823cfa776/4.m3u8",
+        "request_url": "https://d1bnb20pevkrom.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-8xs28buuqfw19/188e4b40-9305-4463-bf59-afd74cb59bf6/4.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3353,9 +3322,9 @@
         "group": "موزیک هندی",
         "identity": "id:nhbollyraga.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyRaga.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",NH BollyRaga (1080p)\nhttps://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/b4b2f286-0746-4c1f-897b-cb95f8b36b46/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyRaga.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",NH BollyRaga (1080p)\nhttps://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/72bce7d0-8fd6-4ef1-8a44-a8aad5c7ffac/0.m3u8\n",
         "name": "NH BollyRaga (1080p)",
-        "request_url": "https://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/b4b2f286-0746-4c1f-897b-cb95f8b36b46/0.m3u8",
+        "request_url": "https://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/72bce7d0-8fd6-4ef1-8a44-a8aad5c7ffac/0.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3368,9 +3337,9 @@
         "group": "موزیک هندی",
         "identity": "id:nhbollyraga.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyRaga.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",NH BollyRaga (540p)\nhttps://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/b4b2f286-0746-4c1f-897b-cb95f8b36b46/2.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyRaga.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",NH BollyRaga (540p)\nhttps://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/72bce7d0-8fd6-4ef1-8a44-a8aad5c7ffac/2.m3u8\n",
         "name": "NH BollyRaga (540p)",
-        "request_url": "https://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/b4b2f286-0746-4c1f-897b-cb95f8b36b46/2.m3u8",
+        "request_url": "https://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/72bce7d0-8fd6-4ef1-8a44-a8aad5c7ffac/2.m3u8",
         "resolution": 540,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3383,9 +3352,9 @@
         "group": "موزیک هندی",
         "identity": "id:nhbollyraga.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyRaga.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",NH BollyRaga (360p)\nhttps://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/b4b2f286-0746-4c1f-897b-cb95f8b36b46/4.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"NHBollyRaga.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",NH BollyRaga (360p)\nhttps://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/72bce7d0-8fd6-4ef1-8a44-a8aad5c7ffac/4.m3u8\n",
         "name": "NH BollyRaga (360p)",
-        "request_url": "https://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/b4b2f286-0746-4c1f-897b-cb95f8b36b46/4.m3u8",
+        "request_url": "https://d3q7boydbwbbm0.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-herfuyvo6swzh/72bce7d0-8fd6-4ef1-8a44-a8aad5c7ffac/4.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3407,7 +3376,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2370000,
+        "bitrate": 2360000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3422,7 +3391,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2370000,
+        "bitrate": 2360000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3467,7 +3436,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1690000,
+        "bitrate": 2580000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3482,7 +3451,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1690000,
+        "bitrate": 2580000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3503,9 +3472,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:pitaara.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Pitaara.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Pitaara (1080p)\nhttps://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/53405f6c-ac1f-428f-b281-d595c14c6159/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Pitaara.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Pitaara (1080p)\nhttps://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/450cd27a-22db-4ac6-bf0d-2a3b65dd1595/0.m3u8\n",
         "name": "Pitaara (1080p)",
-        "request_url": "https://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/53405f6c-ac1f-428f-b281-d595c14c6159/0.m3u8",
+        "request_url": "https://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/450cd27a-22db-4ac6-bf0d-2a3b65dd1595/0.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3518,9 +3487,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:pitaara.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Pitaara.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Pitaara (504p)\nhttps://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/53405f6c-ac1f-428f-b281-d595c14c6159/2.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Pitaara.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Pitaara (504p)\nhttps://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/450cd27a-22db-4ac6-bf0d-2a3b65dd1595/2.m3u8\n",
         "name": "Pitaara (504p)",
-        "request_url": "https://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/53405f6c-ac1f-428f-b281-d595c14c6159/2.m3u8",
+        "request_url": "https://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/450cd27a-22db-4ac6-bf0d-2a3b65dd1595/2.m3u8",
         "resolution": 504,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3533,9 +3502,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:pitaara.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Pitaara.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Pitaara (360p)\nhttps://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/53405f6c-ac1f-428f-b281-d595c14c6159/3.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Pitaara.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",Pitaara (360p)\nhttps://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/450cd27a-22db-4ac6-bf0d-2a3b65dd1595/3.m3u8\n",
         "name": "Pitaara (360p)",
-        "request_url": "https://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/53405f6c-ac1f-428f-b281-d595c14c6159/3.m3u8",
+        "request_url": "https://vg-pitaaratvlive.akamaized.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/vglive-sk-583798/450cd27a-22db-4ac6-bf0d-2a3b65dd1595/3.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -3557,7 +3526,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2500000,
+        "bitrate": 2550000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3572,7 +3541,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2500000,
+        "bitrate": 2550000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3647,7 +3616,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2500000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3662,7 +3631,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2500000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3677,7 +3646,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1850000,
+        "bitrate": 2340000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3692,7 +3661,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1850000,
+        "bitrate": 2340000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -3737,7 +3706,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 6590000,
+        "bitrate": 6440000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3752,7 +3721,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 6590000,
+        "bitrate": 6440000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3767,7 +3736,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 870000,
+        "bitrate": 970000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3782,7 +3751,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 390000,
+        "bitrate": 430000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3797,7 +3766,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2530000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3812,7 +3781,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2530000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3932,7 +3901,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2330000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3947,7 +3916,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2520000,
+        "bitrate": 2330000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3962,7 +3931,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 6910000,
+        "bitrate": 6880000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -3977,7 +3946,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 6910000,
+        "bitrate": 6880000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -3992,7 +3961,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2630000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4007,7 +3976,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2630000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4022,7 +3991,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2510000,
+        "bitrate": 2460000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4037,7 +4006,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2510000,
+        "bitrate": 2460000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4052,7 +4021,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2560000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4067,7 +4036,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2560000,
+        "bitrate": 2520000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4178,9 +4147,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:southstation.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"SouthStation.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",South Station (360p)\nhttps://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/d4e7d893-3cb4-48a0-a2af-03c04d52e58a/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"SouthStation.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",South Station (360p)\nhttps://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/815c20d5-1bac-4baa-9e58-5b59743fec74/0.m3u8\n",
         "name": "South Station (360p)",
-        "request_url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/d4e7d893-3cb4-48a0-a2af-03c04d52e58a/0.m3u8",
+        "request_url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/815c20d5-1bac-4baa-9e58-5b59743fec74/0.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4193,9 +4162,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:southstation.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"SouthStation.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",South Station (480p)\nhttps://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/d4e7d893-3cb4-48a0-a2af-03c04d52e58a/1.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"SouthStation.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",South Station (480p)\nhttps://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/815c20d5-1bac-4baa-9e58-5b59743fec74/1.m3u8\n",
         "name": "South Station (480p)",
-        "request_url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/d4e7d893-3cb4-48a0-a2af-03c04d52e58a/1.m3u8",
+        "request_url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/815c20d5-1bac-4baa-9e58-5b59743fec74/1.m3u8",
         "resolution": 480,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4208,9 +4177,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:southstation.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"SouthStation.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",South Station (1080p)\nhttps://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/d4e7d893-3cb4-48a0-a2af-03c04d52e58a/3.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"SouthStation.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",South Station (1080p)\nhttps://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/815c20d5-1bac-4baa-9e58-5b59743fec74/3.m3u8\n",
         "name": "South Station (1080p)",
-        "request_url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/d4e7d893-3cb4-48a0-a2af-03c04d52e58a/3.m3u8",
+        "request_url": "https://cc-yw7ztecy8do3q.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yw7ztecy8do3q/815c20d5-1bac-4baa-9e58-5b59743fec74/3.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4232,7 +4201,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 7120000,
+        "bitrate": 6800000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4247,7 +4216,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 7120000,
+        "bitrate": 6800000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4262,7 +4231,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2800000,
+        "bitrate": 2780000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4277,7 +4246,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2800000,
+        "bitrate": 2780000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4292,7 +4261,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2370654,
+        "bitrate": 2171362,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4307,7 +4276,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 496202,
+        "bitrate": 472721,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4322,7 +4291,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 930619,
+        "bitrate": 872145,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4337,7 +4306,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2370654,
+        "bitrate": 2171362,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4358,9 +4327,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:themovieclub.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"TheMovieClub.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",The Movie Club (360p)\nhttps://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/55e5fc47-33cc-43a1-9419-2e9fd5ec9bb3/0.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"TheMovieClub.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",The Movie Club (360p)\nhttps://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/193074f7-e38e-41a7-872c-d2ba4b95fab0/0.m3u8\n",
         "name": "The Movie Club (360p)",
-        "request_url": "https://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/55e5fc47-33cc-43a1-9419-2e9fd5ec9bb3/0.m3u8",
+        "request_url": "https://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/193074f7-e38e-41a7-872c-d2ba4b95fab0/0.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4373,9 +4342,9 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:themovieclub.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"TheMovieClub.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",The Movie Club (480p)\nhttps://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/55e5fc47-33cc-43a1-9419-2e9fd5ec9bb3/1.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"TheMovieClub.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",The Movie Club (480p)\nhttps://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/193074f7-e38e-41a7-872c-d2ba4b95fab0/1.m3u8\n",
         "name": "The Movie Club (480p)",
-        "request_url": "https://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/55e5fc47-33cc-43a1-9419-2e9fd5ec9bb3/1.m3u8",
+        "request_url": "https://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/193074f7-e38e-41a7-872c-d2ba4b95fab0/1.m3u8",
         "resolution": 480,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4388,16 +4357,16 @@
         "group": "فیلم هندی و بالیوود",
         "identity": "id:themovieclub.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"TheMovieClub.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",The Movie Club (1080p)\nhttps://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/55e5fc47-33cc-43a1-9419-2e9fd5ec9bb3/3.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"TheMovieClub.in\" tvg-country=\"in\" group-title=\"فیلم هندی و بالیوود\",The Movie Club (1080p)\nhttps://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/193074f7-e38e-41a7-872c-d2ba4b95fab0/3.m3u8\n",
         "name": "The Movie Club (1080p)",
-        "request_url": "https://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/55e5fc47-33cc-43a1-9419-2e9fd5ec9bb3/3.m3u8",
+        "request_url": "https://d2tiq0lnb179mp.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gp7rpz72nscfl/193074f7-e38e-41a7-872c-d2ba4b95fab0/3.m3u8",
         "resolution": 1080,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
         "status": "healthy"
       },
       {
-        "bitrate": 1000000,
+        "bitrate": 990000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -4412,7 +4381,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 1000000,
+        "bitrate": 990000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "فیلم هندی و بالیوود",
@@ -4472,7 +4441,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 813016,
+        "bitrate": 1122650,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4487,7 +4456,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 813016,
+        "bitrate": 1122650,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4517,6 +4486,36 @@
         "status": "healthy"
       },
       {
+        "bitrate": 3510000,
+        "bitrate_source": "hls_master_max",
+        "country": "in",
+        "group": "موزیک هندی",
+        "identity": "id:zbmusic.in",
+        "language": "",
+        "m3u": "#EXTINF:-1 tvg-id=\"ZBMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ZB Music (720p)\nhttps://server.zillarbarta.com/zbmusic/index.m3u8\n",
+        "name": "ZB Music (720p)",
+        "request_url": "https://server.zillarbarta.com/zbmusic/index.m3u8",
+        "resolution": 1080,
+        "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
+        "stability": 14,
+        "status": "healthy"
+      },
+      {
+        "bitrate": 3510000,
+        "bitrate_source": "hls_peak",
+        "country": "in",
+        "group": "موزیک هندی",
+        "identity": "id:zbmusic.in",
+        "language": "",
+        "m3u": "#EXTINF:-1 tvg-id=\"ZBMusic.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",ZB Music (1080p)\nhttps://server.zillarbarta.com/zbmusic/tracks-v1a1/mono.m3u8\n",
+        "name": "ZB Music (1080p)",
+        "request_url": "https://server.zillarbarta.com/zbmusic/tracks-v1a1/mono.m3u8",
+        "resolution": 1080,
+        "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
+        "stability": 14,
+        "status": "healthy"
+      },
+      {
         "bitrate": 1628000,
         "bitrate_source": "hls_master_max",
         "country": "in",
@@ -4538,9 +4537,9 @@
         "group": "موزیک هندی",
         "identity": "id:zoom.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Zoom.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Zoom (480p)\nhttps://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/a6e52a31-6f8d-4bcb-b1f1-9e4029c9030c:DLS/variant/338b23ad2b353bf3f676c37b0bb6eb50/bandwidth/728000.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Zoom.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Zoom (480p)\nhttps://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/0e2aab44-6370-41c1-9282-086de511a94f:TUL/variant/338b23ad2b353bf3f676c37b0bb6eb50/bandwidth/728000.m3u8\n",
         "name": "Zoom (480p)",
-        "request_url": "https://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/a6e52a31-6f8d-4bcb-b1f1-9e4029c9030c:DLS/variant/338b23ad2b353bf3f676c37b0bb6eb50/bandwidth/728000.m3u8",
+        "request_url": "https://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/0e2aab44-6370-41c1-9282-086de511a94f:TUL/variant/338b23ad2b353bf3f676c37b0bb6eb50/bandwidth/728000.m3u8",
         "resolution": 480,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4553,9 +4552,9 @@
         "group": "موزیک هندی",
         "identity": "id:zoom.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Zoom.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Zoom (720p)\nhttps://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/a6e52a31-6f8d-4bcb-b1f1-9e4029c9030c:DLS/variant/b747bf7f16eca8387cf3b154486dd818/bandwidth/1628000.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Zoom.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Zoom (720p)\nhttps://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/0e2aab44-6370-41c1-9282-086de511a94f:TUL/variant/b747bf7f16eca8387cf3b154486dd818/bandwidth/1628000.m3u8\n",
         "name": "Zoom (720p)",
-        "request_url": "https://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/a6e52a31-6f8d-4bcb-b1f1-9e4029c9030c:DLS/variant/b747bf7f16eca8387cf3b154486dd818/bandwidth/1628000.m3u8",
+        "request_url": "https://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/0e2aab44-6370-41c1-9282-086de511a94f:TUL/variant/b747bf7f16eca8387cf3b154486dd818/bandwidth/1628000.m3u8",
         "resolution": 720,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
@@ -4568,16 +4567,16 @@
         "group": "موزیک هندی",
         "identity": "id:zoom.in",
         "language": "",
-        "m3u": "#EXTINF:-1 tvg-id=\"Zoom.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Zoom (360p)\nhttps://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/a6e52a31-6f8d-4bcb-b1f1-9e4029c9030c:DLS/variant/ef7396dca601d5f5dcefa35b43734dcb/bandwidth/1096000.m3u8\n",
+        "m3u": "#EXTINF:-1 tvg-id=\"Zoom.in\" tvg-country=\"in\" group-title=\"موزیک هندی\",Zoom (360p)\nhttps://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/0e2aab44-6370-41c1-9282-086de511a94f:TUL/variant/ef7396dca601d5f5dcefa35b43734dcb/bandwidth/1096000.m3u8\n",
         "name": "Zoom (360p)",
-        "request_url": "https://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/a6e52a31-6f8d-4bcb-b1f1-9e4029c9030c:DLS/variant/ef7396dca601d5f5dcefa35b43734dcb/bandwidth/1096000.m3u8",
+        "request_url": "https://dai.google.com/linear/hls/pa/event/JCAm25qkRXiKcK1AJMlvKQ/stream/0e2aab44-6370-41c1-9282-086de511a94f:TUL/variant/ef7396dca601d5f5dcefa35b43734dcb/bandwidth/1096000.m3u8",
         "resolution": 360,
         "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
         "stability": 17,
         "status": "healthy"
       },
       {
-        "bitrate": 2290000,
+        "bitrate": 2280000,
         "bitrate_source": "hls_master_max",
         "country": "in",
         "group": "موزیک هندی",
@@ -4592,7 +4591,7 @@
         "status": "healthy"
       },
       {
-        "bitrate": 2290000,
+        "bitrate": 2280000,
         "bitrate_source": "hls_peak",
         "country": "in",
         "group": "موزیک هندی",
@@ -4619,16 +4618,15 @@
     "enabled": false
   },
   "fresh_healthy_watched": [],
-  "generated_at": "2026-11-30T12:53:47.151919+00:00",
+  "generated_at": "2026-12-01T20:31:02.735587+00:00",
   "groups": {
     "فیلم هندی و بالیوود": 22,
     "موزیک هندی": 41
   },
   "health": {
     "healthy": 76,
-    "http_error": 1,
     "invalid": 2,
-    "network_error": 3,
+    "network_error": 4,
     "restricted": 9,
     "timeout": 1
   },
@@ -4704,9 +4702,9 @@
   },
   "previous_channels": 63,
   "previous_unique_identities": 63,
-  "recovered": 0,
+  "recovered": 1,
   "removed": 0,
-  "retained_unverified": 1,
+  "retained_unverified": 0,
   "returned_unverified": 0,
   "schema_version": 2,
   "sources": [],
@@ -4745,6 +4743,13 @@
       "reason": "Connection or DNS/TLS failure",
       "status": "network_error",
       "url": "https://amg00877-b4unew-amg00877c3-xiaomi-in-5474.playouts.now.amagi.tv/720p/index.m3u8"
+    },
+    {
+      "last_success": "2026-11-30T12:53:49.837683+00:00",
+      "name": "B4U Music (1080p)",
+      "reason": "Connection or DNS/TLS failure",
+      "status": "network_error",
+      "url": "https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8"
     },
     {
       "last_success": null,
@@ -4815,15 +4820,8 @@
       "reason": "Empty, HTML/JSON or unrecognized stream response",
       "status": "invalid",
       "url": "https://vglivessai.akamaized.net/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/e11b0319-52e8-4190-ab03-3931cc68eac9/index.m3u8"
-    },
-    {
-      "last_success": "2026-11-29T10:46:05.014125+00:00",
-      "name": "ZB Music (720p)",
-      "reason": "HTTP 404",
-      "status": "http_error",
-      "url": "https://server.zillarbarta.com/zbmusic/index.m3u8"
     }
   ],
-  "upgraded": 0,
+  "upgraded": 1,
   "watched_failures": []
 }

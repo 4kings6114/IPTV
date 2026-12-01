@@ -33,9 +33,7 @@ https://streams.tangotv.in/B4UKADAK/ORIGIN/index.m3u8
 https://cdn.pishow.tv/ott/live/227/master.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="B4UMovies.in" tvg-country="in",B4U Movies (576p)
 https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="B4UMusic.in" tvg-country="in",B4U Music (1080p)
-https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="B4UMusic.in" tvg-country="in" tvg-name="B4U Music (576p) [جایگزین]",B4U Music (576p) [جایگزین]
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="B4UMusic.in" tvg-country="in",B4U Music (576p)
 https://mumbai-edge.smartplaytv.in/B4uMusic/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="BalleBalle.in" tvg-country="in",Balle Balle HD (720p)
 https://mcncdndigital.com/balleballetv/index.m3u8
