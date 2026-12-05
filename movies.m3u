@@ -1,4 +1,4 @@
-#EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml,https://epg.pw/xmltv/epg_US.xml,https://epg.pw/xmltv/epg_GB.xml,https://epg.pw/xmltv/epg_DE.xml,https://epg.pw/xmltv/epg_FR.xml,https://epg.pw/xmltv/epg_CA.xml,https://epg.pw/xmltv/epg_AU.xml,https://epg.pw/xmltv/epg_BR.xml,https://epg.pw/xmltv/epg_RU.xml,https://epg.pw/xmltv/epg_NZ.xml,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz"
+#EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml,https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz,https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz,https://epg.pw/xmltv/epg_US.xml,https://epg.pw/xmltv/epg_GB.xml,https://epg.pw/xmltv/epg_DE.xml,https://epg.pw/xmltv/epg_FR.xml,https://epg.pw/xmltv/epg_CA.xml,https://epg.pw/xmltv/epg_AU.xml,https://epg.pw/xmltv/epg_BR.xml,https://epg.pw/xmltv/epg_RU.xml,https://epg.pw/xmltv/epg_NZ.xml,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz"
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="247BoxTV.ir@SD" tvg-logo="https://i.imgur.com/t5AUthL.png" tvg-country="ir" tvg-language="fa",247 Box TV
 https://hls.247box.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="4UFamily.tr" tvg-name="4U Family" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/4UFamily.tr.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="HD" tvg-country="tr",4U Family | فور یو خانواده
@@ -19,39 +19,33 @@ https://moviethls.wns.live/hls/stream.m3u8
 https://gcinemahls.wns.live/hls/stream.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="iFilm2.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/c/ce/Ifilm2logo.png" tvg-country="ir" tvg-language="fa",iFilm 2
 https://live.presstv.co.uk/hls/ifilm2.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="iFilmPersian.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" tvg-country="ir" tvg-language="fa",iFilm Persian
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="iFilmPersian.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" tvg-country="ir" tvg-language="fa" x-original-tvg-id="iFilmPersian.ir@SD",iFilm Persian
 https://live.presstv.co.uk/hls/ifilmfa.m3u8
-#EXTINF:-1 tvg-id="IRIB2.ir" tvg-name="IRIB TV2" tvg-logo="https://i.imgur.com/FKiTd3O.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",IRIB 2
-https://live-aburayhan1113.telewebion.ir/ek/tv2/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="IRIB3.ir" tvg-name="IRIB TV3" tvg-logo="https://i.imgur.com/6cIaH0c.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",IRIB 3
-https://live-aburayhan1110.telewebion.ir/ek/tv3/live/108050p/index.m3u8
 #EXTINF:-1 tvg-id="MetaFilmTV.ir@SD" tvg-logo="" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa",Meta Film TV
 https://metafilmhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="NamayeshTV.ir" tvg-name="IRIB Namayesh" tvg-logo="https://i.imgur.com/Nq0pCGr.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",Namayesh TV
 https://live-aburayhan1109.telewebion.ir/ek/namayesh/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="Nasim.ir" tvg-name="IRIB Nasim" tvg-logo="https://i.imgur.com/EqjQN83.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",Nasim
-https://live-aburayhan1112.telewebion.ir/ek/nasim/live/1080p/index.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="OXIRTV.ir@SD" tvg-logo="https://i.imgur.com/MGMhUDx.png" tvg-country="ir" tvg-language="fa",OXIR TV
 https://hls.oxir.live/hls/stream.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="PBCTapeshTV.us@SD" tvg-logo="https://i.imgur.com/50JzsmH.png" tvg-country="us" tvg-language="fa",PBC Tapesh TV (720p)
 https://iptv.tapesh.tv/tapesh/playlist.m3u8
 #EXTINF:-1 tvg-id="PersianaChina.fr" tvg-name="Persiana China" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaChina.fr.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="HD" tvg-country="fr",Persiana China | پرشیانا چین
 https://chinahls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaCinema.fr@SD" tvg-logo="https://i.imgur.com/hgIro9r.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Cinema
+#EXTINF:-1 tvg-id="cinema" tvg-logo="https://i.imgur.com/hgIro9r.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaCinema.fr@SD",Persiana Cinema
 https://cinehls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaComedy.fr@SD" tvg-logo="https://i.imgur.com/DBZ3Pi5.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Comedy
+#EXTINF:-1 tvg-id="comedy" tvg-logo="https://i.imgur.com/DBZ3Pi5.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaComedy.fr@SD",Persiana Comedy
 https://comedyhls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaFamily.fr@SD" tvg-logo="https://i.imgur.com/lMZsuWi.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Family
+#EXTINF:-1 tvg-id="family" tvg-logo="https://i.imgur.com/lMZsuWi.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaFamily.fr@SD",Persiana Family
 https://familyhls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="PersianaIranian.fr@SD" tvg-logo="https://i.imgur.com/vqrrpBi.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Iranian
 https://irhls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaKorea.fr@SD" tvg-logo="https://i.imgur.com/si2ZnIA.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Korea
+#EXTINF:-1 tvg-id="korea" tvg-logo="https://i.imgur.com/si2ZnIA.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaKorea.fr@SD",Persiana Korea
 https://korhls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="PersianaNostalgia.fr@SD" tvg-logo="https://i.imgur.com/SWO9CKA.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Nostalgia
 https://noshls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaPlus.fr@SD" tvg-logo="https://i.imgur.com/0xttibX.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Plus
+#EXTINF:-1 tvg-id="plus" tvg-logo="https://i.imgur.com/0xttibX.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaPlus.fr@SD",Persiana Plus
 https://euhls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaSeries.fr@HD" tvg-logo="" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa",Persiana Series
+#EXTINF:-1 tvg-id="series" tvg-logo="" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaSeries.fr@HD",Persiana Series
 https://onehls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="SL1.ir@SD" tvg-logo="https://i.imgur.com/n9cuM2W.jpg" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa",SL 1
 https://slonehls.wns.live/hls/stream.m3u8
@@ -230,6 +224,8 @@ http://50.7.120.34:8080/AXN_BLACK/index.m3u8
 http://92.114.85.87:8015/play/a00f/index.m3u8
 #EXTINF:-1 tvg-id="BomCine.es@SD" tvg-logo="https://bomcine.com/img/ico/logo-bom-negro.svg" tvg-country="es" tvg-language="es" group-title="فیلم - اروپا",Bom Cine (576p)
 https://squirrel.cdn.plenitas.pro/bomcine/hls/master.m3u8
+#EXTINF:-1 tvg-id="CanalPlusActionEurope.nl@Magyar" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Canal%2B_Action_2024.svg/1920px-Canal%2B_Action_2024.svg.png" tvg-country="nl" tvg-language="hun" group-title="فیلم - اروپا",Canal+ Action Europe
+http://193.33.39.108:9016/play/a02n
 #EXTINF:-1 tvg-id="CineFriki.es@SD" tvg-name="Cine Friki" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/b3Ospym.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p",Cine Friki
 https://zylo-cinefriki-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="CineNanar.fr@SD" tvg-name="Cine Nanar" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/YnUZd3W.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p",Cine Nanar
@@ -252,9 +248,6 @@ http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI
 https://stream8.cinerama.uz/1227/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-name="Cinema Italiano – Pluto TV" tvg-logo="https://i.imgur.com/drDX5DC.png" tvg-id="PlutoTVCinemaItalianoItaly.it" group-title="فیلم - اروپا" tvg-country="it",Cinema Italiano – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/608aa7d8359b270007861489/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="CineMaraton.ro@SD" tvg-logo="https://i.imgur.com/BY8UZa0.png" tvg-country="ro" tvg-language="ron" group-title="فیلم - اروپا",CineMaraton
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36
-https://dokagents.site/live/cinemaraton/mono.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="CinemaratonPlus.ro@HD" tvg-logo="https://assets.antenaplay.ro/2026/03/10/RMNdkVBCTNfsogsYqHaB.png" tvg-country="ro" tvg-language="ron",Cinemaraton Plus (1080i)
 https://hls02ns.antenaplay.ro/hls/cinemaraton-plus-hd/index.m3u8
 #EXTINF:-1 tvg-id="Cinemax.cz@Czechia" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Cinemax_2016.svg/960px-Cinemax_2016.svg.png" tvg-country="cz" tvg-language="ces" group-title="فیلم - اروپا",Cinemax
@@ -265,6 +258,10 @@ https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/xmas1/usergendx27y4
 http://88.212.15.50/live/test_cinemax2_hd_hevc/playlist.m3u8
 #EXTINF:-1 tvg-id="Cinemax2.cz@Romania" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Cinemax_2_%282016%29.png/960px-Cinemax_2_%282016%29.png" tvg-country="cz" tvg-language="ron" group-title="فیلم - اروپا",Cinemax 2
 https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/xmas2/usergendxt1v8klq6rnd.m3u8
+#EXTINF:-1 tvg-id="Cinemax2CentralEurope.hu@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Cinemax_2_%282016%29.png/960px-Cinemax_2_%282016%29.png" tvg-country="hu" tvg-language="en" group-title="فیلم - اروپا",Cinemax 2 Central Europe
+http://193.33.39.108:9009/play/a024
+#EXTINF:-1 tvg-id="CinemaxCentralEurope.hu@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Cinemax_2016.svg/960px-Cinemax_2016.svg.png" tvg-country="hu" tvg-language="en" group-title="فیلم - اروپا",Cinemax Central Europe
+http://193.33.39.108:9023/play/a01b
 #EXTINF:-1 tvg-id="CineWow.ro@SD" tvg-logo="https://cdn.gamma.app/tfnglu66dwji8hw/d36b2d5c45a544749b3739d46fb119cc/original/CineWow.png" tvg-country="ro" tvg-language="ron" group-title="فیلم - اروپا",CineWow
 https://hls01ns.antenaplay.ro/hls/cinewow-sd/index.m3u8
 #EXTINF:-1 tvg-id="CityEdenKinoAction.ru@HD" tvg-name="City Eden KinoAction" tvg-country="ru" tvg-language="russian" tvg-logo="https://i.imgur.com/uuzuvD0.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p",City Eden KinoAction
@@ -687,8 +684,6 @@ https://30a-tv.com/feeds/720p/63.m3u8
 https://dai.google.com/linear/hls/event/JUr94WL2QAiVpGNHY5n5dA/master.m3u8
 #EXTINF:-1 tvg-id="5minuttishiny.ru@SD" tvg-logo="https://cdn2-static.ntv.ru/home/promo/24740/5minut_live.jpg" tvg-country="ru" tvg-language="rus" group-title="سریال و کمدی",5 minut tishiny (1080p)
 https://cdn-dvr.ntv.ru/5_minut_tishiny/index.m3u8
-#EXTINF:-1 tvg-id="A2.ru@SD" tvg-logo="https://i.imgur.com/NqHla2V.png" tvg-country="ru" tvg-language="rus" group-title="سریال و کمدی",A2 (576p)
-http://58.147.140.106:8000/play/a0jj/index.m3u8
 #EXTINF:-1 tvg-id="AFV.us@SD" tvg-name="AFV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/TOB9vmW.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="720p",AFV
 https://linear-12.frequency.stream/dist/plex/12/hls/master/playlist.m3u8
 #EXTINF:-1 tvg-id="AllRealitybyWEtv.us@SD" tvg-name="All Reality by WE tv" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/hbJAs8h.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="720p",All Reality by WE tv

@@ -1,39 +1,39 @@
-#EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml,https://epg.pw/xmltv/epg_US.xml,https://epg.pw/xmltv/epg_GB.xml,https://epg.pw/xmltv/epg_DE.xml,https://epg.pw/xmltv/epg_FR.xml,https://epg.pw/xmltv/epg_CA.xml,https://epg.pw/xmltv/epg_AU.xml,https://epg.pw/xmltv/epg_BR.xml,https://epg.pw/xmltv/epg_RU.xml,https://epg.pw/xmltv/epg_NZ.xml,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz"
-#EXTINF:-1 tvg-id="AbadanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/3/39/Abadan_tv.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Abadan TV (576p)
+#EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml,https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz,https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz,https://epg.pw/xmltv/epg_US.xml,https://epg.pw/xmltv/epg_GB.xml,https://epg.pw/xmltv/epg_DE.xml,https://epg.pw/xmltv/epg_FR.xml,https://epg.pw/xmltv/epg_CA.xml,https://epg.pw/xmltv/epg_AU.xml,https://epg.pw/xmltv/epg_BR.xml,https://epg.pw/xmltv/epg_RU.xml,https://epg.pw/xmltv/epg_NZ.xml,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz"
+#EXTINF:-1 tvg-id="AbadanTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/3/39/Abadan_tv.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="AbadanTV.ir@SD",Abadan TV (576p)
 https://live-aburayhan1112.telewebion.ir/ek/abadan/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="AflakTV.ir@SD" tvg-logo="https://i.imgur.com/LkLCHpf.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Aflak TV (576p)
 https://live-aburayhan1107.telewebion.ir/ek/aflak/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="AftabTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/6/6e/Arak_AFTAB.svg/960px-Arak_AFTAB.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Aftab TV (480p)
+#EXTINF:-1 tvg-id="AftabTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/6/6e/Arak_AFTAB.svg/960px-Arak_AFTAB.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="AftabTV.ir@SD",Aftab TV (480p)
 https://live-aburayhan1103.telewebion.ir/ek/aftab/live/480p/index.m3u8
 #EXTINF:-1 tvg-id="AlMahdiTV.us@SD" tvg-logo="https://i.imgur.com/S1YM83i.png" tvg-country="us" tvg-language="fa" group-title="فارسی - تلویزیون",Al-Mahdi TV (720p)
 https://iptv.almahditv.com/almahditv/playlist_mid/index.m3u8
-#EXTINF:-1 tvg-id="AlborzTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Alborz_TV_logo.svg/960px-Alborz_TV_logo.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Alborz TV (480p)
+#EXTINF:-1 tvg-id="AlborzTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Alborz_TV_logo.svg/960px-Alborz_TV_logo.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="AlborzTV.ir@SD",Alborz TV (480p)
 https://live-aburayhan1101.telewebion.ir/ek/alborz/live/480p/index.m3u8
-#EXTINF:-1 tvg-id="AraTV.ir@SD" tvg-logo="https://i.ibb.co/dwSHt2SG/Ara.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Ara TV (720p)
+#EXTINF:-1 tvg-id="AraTV.ir" tvg-logo="https://i.ibb.co/dwSHt2SG/Ara.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="AraTV.ir@SD",Ara TV (720p)
 https://live-aburayhan1113.telewebion.ir/ek/ara/live/720p/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="AsilTV.ir@SD" tvg-logo="https://i.imgur.com/gROQqFD.png" tvg-country="ir" tvg-language="ar",Asil TV (576p)
 https://live.asil.tv/asiltv/index.m3u8
-#EXTINF:-1 tvg-id="AtrakTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/2/28/Bojnourd_ATRAK_TV.svg/960px-Bojnourd_ATRAK_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Atrak TV (576p)
+#EXTINF:-1 tvg-id="AtrakTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/2/28/Bojnourd_ATRAK_TV.svg/960px-Bojnourd_ATRAK_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="AtrakTV.ir@SD",Atrak TV (576p)
 https://live-aburayhan1106.telewebion.ir/ek/atrak/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="AVAFamily.ir@SD" tvg-country="ir" tvg-language="fa" group-title="فارسی - تلویزیون",AVA Family (720p)
 https://familyhls.avatv.live/hls/stream_hd.m3u8
-#EXTINF:-1 tvg-id="BaranTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/b/b9/TV_Baran.svg/500px-TV_Baran.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Baran TV (480p)
+#EXTINF:-1 tvg-id="BaranTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/b/b9/TV_Baran.svg/500px-TV_Baran.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="BaranTV.ir@SD",Baran TV (480p)
 https://live-aburayhan1103.telewebion.ir/ek/baran/live/480p/index.m3u8
 #EXTINF:-1 tvg-id="BoushehrTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/9/94/Bushehr_TV.svg/500px-Bushehr_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Boushehr TV (576p)
 https://live-aburayhan1113.telewebion.ir/ek/bushehr/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="DenaTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/1/1c/Yasuj_DENA.svg/960px-Yasuj_DENA.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Dena TV (576p)
+#EXTINF:-1 tvg-id="DenaTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/1/1c/Yasuj_DENA.svg/960px-Yasuj_DENA.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="DenaTV.ir@SD",Dena TV (576p)
 https://live-aburayhan1111.telewebion.ir/ek/dena/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="EshraghNetwork.ir@SD" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3AM7W8mE877olzjDXmTN_Sxn_cmR_WAlDKPmE62G8E3cJPJwKdRnIa42quYie9z71Lwo&usqp=CAU" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Eshragh Network (480p)
+#EXTINF:-1 tvg-id="EshraghNetwork.ir" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3AM7W8mE877olzjDXmTN_Sxn_cmR_WAlDKPmE62G8E3cJPJwKdRnIa42quYie9z71Lwo&usqp=CAU" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="EshraghNetwork.ir@SD",Eshragh Network (480p)
 https://live-aburayhan1104.telewebion.ir/ek/eshragh/live/480p/index.m3u8
-#EXTINF:-1 tvg-id="FarsTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/7/7b/Iribfars.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Fars TV (576p)
+#EXTINF:-1 tvg-id="FarsTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/7/7b/Iribfars.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="FarsTV.ir@SD",Fars TV (576p)
 https://live-aburayhan1101.telewebion.ir/ek/fars/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="GolkhaneTv.ir@SD" tvg-logo="https://static.telewebion.com/channelsLogo/686599d8-c1ee-4557-aa72-b1293a21906d/default" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Golkhane Tv (720p)
 https://live-aburayhan1107.telewebion.ir/ek/golkhane/live/720p/index.m3u8
-#EXTINF:-1 tvg-id="HamedanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/IRIB_Hamadan_tv.svg/960px-IRIB_Hamadan_tv.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Hamedan TV (576p)
+#EXTINF:-1 tvg-id="HamedanTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/IRIB_Hamadan_tv.svg/960px-IRIB_Hamadan_tv.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="HamedanTV.ir@SD",Hamedan TV (576p)
 https://live-aburayhan1101.telewebion.ir/ek/sina/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="HamoonTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/b/bc/Zahedan_Hamoon.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Hamoon TV (576p)
+#EXTINF:-1 tvg-id="HamoonTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/b/bc/Zahedan_Hamoon.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="HamoonTV.ir@SD",Hamoon TV (576p)
 https://live-aburayhan1108.telewebion.ir/ek/hamoon/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="IlamTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Ilam_TV.png/960px-Ilam_TV.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Ilam TV (576p)
+#EXTINF:-1 tvg-id="IlamTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Ilam_TV.png/960px-Ilam_TV.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="IlamTV.ir@SD",Ilam TV (576p)
 https://live-aburayhan1111.telewebion.ir/ek/ilam/live/576p/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="IranJewishTV.ir@SD" tvg-logo="https://i.ibb.co/JWXs7csN/en.png" tvg-country="ir" tvg-language="fa",Iran Jewish TV
 http://iran620.com:1935/live/IranJewishTv/playlist.m3u8
@@ -53,11 +53,11 @@ https://ncdn.telewebion.ir/salamat/live/playlist.m3u8
 https://live-aburayhan1102.telewebion.ir/ek/tv1plus/live/480p/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-name="IRIB TV4" tvg-logo="https://i.imgur.com/fsdz81l.png" tvg-id="IRIB4.ir" tvg-chno="4" tvg-country="ir"  tvg-language="fa",IRIB TV4
 https://ncdn.telewebion.ir/tv4/live/playlist.m3u8
-#EXTINF:-1 tvg-name="IRIB TV5/Tehran TV" tvg-logo="https://i.imgur.com/VdOFcN4.png" tvg-id="IRIB5.ir" tvg-chno="5" tvg-country="ir" group-title="فارسی - تلویزیون",IRIB TV5/Tehran TV Ⓢ (480p)
+#EXTINF:-1 tvg-name="IRIB TV5/Tehran TV" tvg-logo="https://i.imgur.com/VdOFcN4.png" tvg-id="TehranTV.ir" tvg-chno="5" tvg-country="ir" group-title="فارسی - تلویزیون" x-original-tvg-id="IRIB5.ir",IRIB TV5/Tehran TV Ⓢ (480p)
 https://live-aburayhan1109.telewebion.ir/ek/tehran/live/480p/index.m3u8
-#EXTINF:-1 tvg-id="IsfahanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/IsfahanTV.svg/960px-IsfahanTV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Isfahan TV (576p)
+#EXTINF:-1 tvg-id="IsfahanTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/IsfahanTV.svg/960px-IsfahanTV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="IsfahanTV.ir@SD",Isfahan TV (576p)
 https://live-aburayhan1104.telewebion.ir/ek/esfahan/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="JahanbinTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/4/4a/Shahrekord_Jahanbin.svg/960px-Shahrekord_Jahanbin.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Jahanbin TV (576p)
+#EXTINF:-1 tvg-id="JahanbinTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/4/4a/Shahrekord_Jahanbin.svg/960px-Shahrekord_Jahanbin.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="JahanbinTV.ir@SD",Jahanbin TV (576p)
 https://live-aburayhan1112.telewebion.ir/ek/jahanbin/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KalemehTV.uk" tvg-name="Kalemeh TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KalemehTV.uk.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="uk",Kalemeh TV (360p)
 https://player.kalemeh.tv/live/ngrp:kalemeh_all/chunklist_w828154590_b430000.m3u8
@@ -65,21 +65,21 @@ https://player.kalemeh.tv/live/ngrp:kalemeh_all/chunklist_w828154590_b430000.m3u
 https://live-aburayhan1110.telewebion.ir/ek/karoon/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KermanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Kerman_irib_logo_%28blue_version%29.png/960px-Kerman_irib_logo_%28blue_version%29.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Kerman TV (576p)
 https://live-aburayhan1101.telewebion.ir/ek/kerman/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="KhalijeFarsTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/7/7c/Bandar_KHALI_J_e_FARS_TV.svg/960px-Bandar_KHALI_J_e_FARS_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Khalij-e Fars TV (576p)
+#EXTINF:-1 tvg-id="KhalijeFarsTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/7/7c/Bandar_KHALI_J_e_FARS_TV.svg/960px-Bandar_KHALI_J_e_FARS_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="KhalijeFarsTV.ir@SD",Khalij-e Fars TV (576p)
 https://live-aburayhan1112.telewebion.ir/ek/khalijefars/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KhavaranTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/8/86/KHAVARAN_tv.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Khavaran TV (576p)
 https://live-aburayhan1108.telewebion.ir/ek/khavaran/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="KhorasanRazaviTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/b/bd/%D9%84%D9%88%DA%AF%D9%88_%D8%B4%D8%A8%DA%A9%D9%87_%D8%AE%D8%B1%D8%A7%D8%B3%D8%A7%D9%86_%D8%B1%D8%B6%D9%88%DB%8C.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Khorasan Razavi TV (576p)
+#EXTINF:-1 tvg-id="KhorasanRazaviTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/b/bd/%D9%84%D9%88%DA%AF%D9%88_%D8%B4%D8%A8%DA%A9%D9%87_%D8%AE%D8%B1%D8%A7%D8%B3%D8%A7%D9%86_%D8%B1%D8%B6%D9%88%DB%8C.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="KhorasanRazaviTV.ir@SD",Khorasan Razavi TV (576p)
 https://live-aburayhan1108.telewebion.ir/ek/khorasanrazavi/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KhozestanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/9/9a/Ahwaz_TV.svg/960px-Ahwaz_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Khozestan TV (576p)
 https://live-aburayhan1104.telewebion.ir/ek/khoozestan/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KishTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/1/14/Kish_tv.svg/960px-Kish_tv.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Kish TV (576p)
 https://ncdn.telewebion.ir/kish/live/playlist.m3u8
-#EXTINF:-1 tvg-id="KordestanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/2/2c/Sanandaj_KORDESTAN.svg/960px-Sanandaj_KORDESTAN.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Kordestan TV (576p)
+#EXTINF:-1 tvg-id="KordestanTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/2/2c/Sanandaj_KORDESTAN.svg/960px-Sanandaj_KORDESTAN.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="KordestanTV.ir@SD",Kordestan TV (576p)
 https://ncdn.telewebion.ir/kordestan/live/playlist.m3u8
 #EXTINF:-1 tvg-id="LabbaykTV.ir@SD" tvg-logo="https://static.telewebion.com/channelsLogo/ZDVlODRiYjI3NWUyOTFmOGJmYjIwOTQyMDAyMzRkMmUzYjVmOGUyMTBhNTE0MGI5ZDAyOTMzZDdmZDQyNDM5OA/default" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",LabbaykTV (720p)
 https://live-aburayhan1104.telewebion.ir/ek/labbayk/live/720p/index.m3u8
-#EXTINF:-1 tvg-id="MahabadTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/c/cb/Mahabad_tv.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Mahabad TV (576p)
+#EXTINF:-1 tvg-id="MahabadTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/c/cb/Mahabad_tv.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="MahabadTV.ir@SD",Mahabad TV (576p)
 https://live-aburayhan1105.telewebion.ir/ek/mahabad/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="MakranTV.ir" tvg-name="Makran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MakranTV.ir.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",Makran | شبکه مکران (480p)
 https://live-aburayhan1104.telewebion.ir/ek/makran/live/480p/index.m3u8
@@ -95,21 +95,21 @@ https://livestream.5centscdn.com/pwocchurchweb1/cebac1e921182acff008ab1222f0c916
 https://livestream.5centscdn.com/parstvtvweb1/e8ac8f595b3003ea3d22178c05c67593.sdp/chunks.m3u8
 #EXTINF:-1 tvg-id="PBCTapeshTV.us@SD" tvg-logo="https://i.imgur.com/50JzsmH.png" tvg-country="us" tvg-language="fa" group-title="فارسی - تلویزیون",PBC Tapesh TV (720p)
 https://iptv.tapesh.tv/tapesh/playlist_mid/index.m3u8
-#EXTINF:-1 tvg-id="QazvinTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/QazvinTV.svg/960px-QazvinTV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Qazvin TV (576p)
+#EXTINF:-1 tvg-id="QazvinTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/QazvinTV.svg/960px-QazvinTV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="QazvinTV.ir@SD",Qazvin TV (576p)
 https://live-aburayhan1105.telewebion.ir/ek/qazvin/live/576p/index.m3u8
 #EXTINF:-1 tvg-name="IRIB Quran" tvg-logo="https://i.imgur.com/nmOKBaK.png" tvg-id="QuranTV.ir" tvg-chno="8" tvg-country="ir" group-title="فارسی - تلویزیون" tvg-language="fa",Quran TV (480p)
 https://live-aburayhan1102.telewebion.ir/ek/quran/live/480p/index.m3u8
 #EXTINF:-1 tvg-id="RazaviTV.ir@SD" tvg-logo="https://static.telewebion.com/channelsLogo/85f466a7-7d17-4ce8-bee6-13da4ff5deb1/default" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Razavi TV (720p)
 https://live-aburayhan1106.telewebion.ir/ek/razavi/live/720p/index.m3u8
-#EXTINF:-1 tvg-id="RoyaTV.ir@SD" tvg-logo="https://static.telewebion.com/channelsLogo/0e3d7425-1a1b-47c4-b020-2e09a5fc2598/default" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Roya TV (720p)
+#EXTINF:-1 tvg-id="RoyaTV.ir" tvg-logo="https://static.telewebion.com/channelsLogo/0e3d7425-1a1b-47c4-b020-2e09a5fc2598/default" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="RoyaTV.ir@SD",Roya TV (720p)
 https://live-aburayhan1111.telewebion.ir/na/iribu/live/720p/index.m3u8
-#EXTINF:-1 tvg-id="SabalanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/f/f2/Ardabil_SABALAN.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Sabalan TV (576p)
+#EXTINF:-1 tvg-id="SabalanTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/f/f2/Ardabil_SABALAN.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="SabalanTV.ir@SD",Sabalan TV (576p)
 https://ncdn.telewebion.ir/sabalan/live/playlist.m3u8
 #EXTINF:-1 tvg-id="SabzTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Logo_Golestan.png/960px-Logo_Golestan.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Sabz TV (576p)
 https://live-aburayhan1107.telewebion.ir/ek/sabz/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="SahandTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/3/37/Tabriz_Sahand.svg/960px-Tabriz_Sahand.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Sahand TV (576p)
+#EXTINF:-1 tvg-id="SahandTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/3/37/Tabriz_Sahand.svg/960px-Tabriz_Sahand.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="SahandTV.ir@SD",Sahand TV (576p)
 https://live-aburayhan1112.telewebion.ir/ek/sahand/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="SemnanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/3/35/Semnan_TV.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Semnan TV (576p)
+#EXTINF:-1 tvg-id="SemnanTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/3/35/Semnan_TV.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="SemnanTV.ir@SD",Semnan TV (576p)
 https://live-aburayhan1108.telewebion.ir/ek/semnan/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="SimayeAzadi.uk" tvg-name="Simaye Azadi" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/SimayeAzadi.uk.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="uk",Simaye Azadi (540p)
 https://simaytv.akamaized.net/hls/live/a162cb6c-3be1-4e57-87dc-a75a50b3b8d9/simayhls/36/media.m3u8
@@ -117,17 +117,17 @@ https://simaytv.akamaized.net/hls/live/a162cb6c-3be1-4e57-87dc-a75a50b3b8d9/sima
 https://live-aburayhan1102.telewebion.ir/ek/tabarestan/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="TapeshIran.us" tvg-name="Tapesh Iran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TapeshIran.us.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="us",Tapesh Iran | تپش ایران (720p)
 https://iptv.tapesh.tv/tapeshiran/playlist_mid/index.m3u8
-#EXTINF:-1 tvg-id="TehranTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/IRIBTV5.svg/500px-IRIBTV5.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Tehran TV (240p)
+#EXTINF:-1 tvg-id="TehranTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/IRIBTV5.svg/500px-IRIBTV5.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="TehranTV.ir@SD",Tehran TV (240p)
 https://live-aburayhan1109.telewebion.ir/ek/tehran/live/240p/index.m3u8
 #EXTINF:-1 tvg-id="WestAzerbaijanTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/2/21/Urmia_TV.svg/960px-Urmia_TV.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",West Azerbaijan TV (576p)
 https://live-aburayhan1112.telewebion.ir/ek/azarbayjangharbi/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="YazdTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Yazd_taban.svg/960px-Yazd_taban.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Yazd TV (576p)
+#EXTINF:-1 tvg-id="YazdTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Yazd_taban.svg/960px-Yazd_taban.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="YazdTV.ir@SD",Yazd TV (576p)
 https://live-aburayhan1101.telewebion.ir/ek/taban/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="YourTimeTV.ir@SD" tvg-logo="https://i.imgur.com/X38vWJ1.png" tvg-country="ir" tvg-language="fa" group-title="فارسی - تلویزیون",YourTime TV (720p)
 https://live.yourtime.tv/hls/stream_hd.m3u8
-#EXTINF:-1 tvg-id="ZagrosTV.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/e/e4/Kermanshah_Zaghros.svg/960px-Kermanshah_Zaghros.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Zagros TV (576p)
+#EXTINF:-1 tvg-id="ZagrosTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/e/e4/Kermanshah_Zaghros.svg/960px-Kermanshah_Zaghros.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="ZagrosTV.ir@SD",Zagros TV (576p)
 https://live-aburayhan1103.telewebion.ir/ek/zagros/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="iFilmPersian.ir@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa",iFilm Persian (480p)
+#EXTINF:-1 tvg-id="iFilmPersian.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" x-original-tvg-id="iFilmPersian.ir@SD",iFilm Persian (480p)
 https://live-aburayhan1104.telewebion.ir/ek/ifilm/live/480p/index.m3u8
 #EXTINF:-1 tvg-name="IRIB Namayesh" tvg-logo="https://i.imgur.com/Nq0pCGr.png" tvg-id="NamayeshTV.ir" tvg-chno="10" tvg-country="ir" group-title="فارسی - فیلم و سریال" tvg-language="fa",Namayesh TV (480p)
 https://live-aburayhan1106.telewebion.ir/ek/namayesh/live/480p/index.m3u8
@@ -143,9 +143,9 @@ https://bozztv.com/1gbw5/tintv2/tintv2/playlist.m3u8
 https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/pc_hd_abr_v2.m3u8
 #EXTINF:-1 tvg-id="iranintl.iitv" tvg-logo="https://i.imgur.com/55RpaF3.png" tvg-country="uk" tvg-language="fa" group-title="اخبار - فارسی" x-original-tvg-id="IranInternational.uk@SD",Iran International (720p)
 https://dev-live.livetvstream.co.uk/LS-63503-4/chunklist_b1196000.m3u8
-#EXTINF:-1 tvg-id="IRINN.ir@SD" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-country="ir" tvg-language="fa",IRINN (480p)
+#EXTINF:-1 tvg-id="IRINN.ir" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-country="ir" tvg-language="fa" x-original-tvg-id="IRINN.ir@SD",IRINN (480p)
 https://live-aburayhan1110.telewebion.ir/ek/irinn/live/480p/index.m3u8
-#EXTINF:-1 tvg-id="IRINN2.ir@SD" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-country="ir" tvg-language="fa",IRINN 2 (480p)
+#EXTINF:-1 tvg-id="IRINN2.ir" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-country="ir" tvg-language="fa" x-original-tvg-id="IRINN2.ir@SD",IRINN 2 (480p)
 https://live-aburayhan1105.telewebion.ir/ek/irinn2/live/480p/index.m3u8
 #EXTINF:-1 tvg-id="MihanTV.ir@SD" tvg-logo="https://i.imgur.com/XEMsM7w.png" tvg-country="ir" tvg-language="fa" group-title="اخبار - فارسی",Mihan TV (720p)
 https://iptv.mihantv.com/mihantv/playlist_mid/index.m3u8
@@ -904,6 +904,8 @@ https://amg00056-amg00056c6-rakuten-uk-3235.playouts.now.amagi.tv/playlist640x36
 https://stream.4fun.tv:8888/hd/4fun_hd_med.m3u8
 #EXTINF:-1 tvg-id="51RadioTV.it@SD" tvg-logo="https://www.51news.it/images/loghi/logo_tv_radio_51news.png" tvg-country="it" tvg-language="ita" group-title="موزیک - اروپا",51 Radio TV (720p)
 https://59d7d6f47d7fc.streamlock.net/canale51/canale51/chunklist_w1508958110.m3u8
+#EXTINF:-1 tvg-id="A1.ru@SD" tvg-logo="https://i.imgur.com/2pAHdAi.png" tvg-country="ru" tvg-language="rus" group-title="موزیک - اروپا",A1 (576p)
+http://58.147.140.106:8000/play/a0ji/23264794.m3u8
 #EXTINF:-1 tvg-id="ActivaTV.es@SD" tvg-logo="https://i.imgur.com/VCUZKiw.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا",Activa TV (720p)
 https://streamtv.mediasector.es/hls/activatv/1_2/index.m3u8?tkn=4211838693
 #EXTINF:-1 tvg-id="AntenneKaernten.at@SD" tvg-logo="https://i.imgur.com/nUKFDsb.jpeg" tvg-country="at" tvg-language="de" group-title="موزیک - اروپا",Antenne Kaernten (480p)
@@ -1406,6 +1408,8 @@ https://amg00353-amg00353c40-xumo-us-4839.playouts.now.amagi.tv/240p-cc/index.m3
 https://pb-ffpxvjshv4rxx.akamaized.net/480p-vtt/index.m3u8
 #EXTINF:-1 tvg-id="DontTellTheBride.uk@SD" tvg-name="Don't Tell The Bride" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/h0bc3Fa.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p",Don't Tell The Bride (480p)
 https://lds-donttellbride-rakuten.amagi.tv/480p-cc/index.m3u8
+#EXTINF:-1 tvg-name="Donna TV" tvg-logo="https://i.imgur.com/Aa1Abme.png" tvg-id="DonnaTV.it" tvg-chno="62" tvg-country="it" group-title="سریال و کمدی" tvg-language="ita",Donna TV (576p)
+https://5f11919dca3bd.streamlock.net/donnatv/donnatv/chunklist_w486175524.m3u8
 #EXTINF:-1 tvg-name="Drybar Comedy" tvg-logo="https://i.imgur.com/EldlmTp.png" tvg-id="DryBarComedy.us" tvg-chno="2" tvg-country="us" group-title="سریال و کمدی",Drybar Comedy (360p)
 https://drybar-drybarcomedy-1-us.samsung.wurl.tv/1200.m3u8
 #EXTINF:-1 tvg-name="FailArmy Poland (720p)" tvg-logo="https://i.imgur.com/VIpQJxL.png" tvg-id="FailArmy.us" tvg-chno="51" tvg-country="us" group-title="سریال و کمدی" tvg-language="en",FailArmy (360p)
@@ -2970,7 +2974,7 @@ https://edge12.vedge.infomaniak.com/livecast/ik:puissancetelevision/chunklist_w7
 https://qrg.akamaized.net/hls/live/2017383/lsqvc1it/3/480p1000.m3u8
 #EXTINF:-1 tvg-id="QVC.de" tvg-logo="https://i.imgur.com/EybRtsI.png" tvg-country="de" tvg-language="de" group-title="سرگرمی - اروپا" x-original-tvg-id="QVC.de@SD",QVC (540p)
 https://qvcde-live.akamaized.net/hls/live/2097104/qvc/1/1.m3u8
-#EXTINF:-1 tvg-name="R101 TV" tvg-logo="https://i.imgur.com/mWeEa9T.png" tvg-id="R101TV.it" tvg-chno="67" tvg-country="it" group-title="سرگرمی - اروپا" tvg-language="ita",R101 TV (432p)
+#EXTINF:-1 tvg-name="R101 TV" tvg-logo="https://i.imgur.com/mWeEa9T.png" tvg-id="R101tv.it" tvg-chno="67" tvg-country="it" group-title="سرگرمی - اروپا" tvg-language="ita" x-original-tvg-id="R101TV.it",R101 TV (432p)
 https://live02-seg.msr.cdn.mediaset.net/live/ch-er/er-clr.isml/er-clr-video=1000000.m3u8
 #EXTINF:-1 tvg-id="R9.at@SD" tvg-logo="https://i.imgur.com/SVJiXxh.png" tvg-country="at" tvg-language="de" group-title="سرگرمی - اروپا",R9 (360p)
 https://ms01.w24.at/R9/smil:liveeventR9.smil/chunklist_w26604300_b1088000_slger.m3u8
@@ -3064,7 +3068,7 @@ https://StreamCdnE1-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tb
 https://s6.hopslan.com/superX/index.m3u8
 #EXTINF:-1 tvg-id="RTLZwei.de@Schweiz" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/RTLZWEI_Logo_2019.svg/960px-RTLZWEI_Logo_2019.svg.png" tvg-country="de" tvg-language="de" group-title="سرگرمی - اروپا",RTL Zwei (540p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/rtlzwei_ch/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="RTLZwei.de@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/RTLZWEI_Logo_2019.svg/960px-RTLZWEI_Logo_2019.svg.png" tvg-country="de" tvg-language="de" group-title="سرگرمی - اروپا",RTL Zwei (576p)
+#EXTINF:-1 tvg-id="RTLZWEI.de" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/RTLZWEI_Logo_2019.svg/960px-RTLZWEI_Logo_2019.svg.png" tvg-country="de" tvg-language="de" group-title="سرگرمی - اروپا" x-original-tvg-id="RTLZwei.de@HD",RTL Zwei (576p)
 https://s6.hopslan.com/rtl2q/index.m3u8
 #EXTINF:-1 tvg-id="RTLup.de" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/RTLup_Logo_2021.svg/960px-RTLup_Logo_2021.svg.png" tvg-country="de" tvg-language="de" group-title="سرگرمی - اروپا" x-original-tvg-id="RTLup.de@SD",RTLup (576p)
 https://s6.hopslan.com/rtltupz/index.m3u8
@@ -3974,10 +3978,6 @@ https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/chunks.m3u8?nimblesess
 https://tv-trt1.medya.trt.com.tr/master_360.m3u8
 #EXTINF:-1 tvg-id="TRTAvaz.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی - خاورمیانه",TRT Avaz (360p)
 https://tv-trtavaz.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-name="TRT EBA Ilkokul" tvg-logo="https://i.imgur.com/wDvZfk8.png" tvg-chno="14" tvg-country="tr" group-title="سرگرمی - خاورمیانه",TRT EBA Ilkokul (720p)
-https://tv-e-okul00.medya.trt.com.tr/master_720.m3u8
-#EXTINF:-1 tvg-name="TRT EBA Lise" tvg-logo="https://i.imgur.com/IebUZx1.png" tvg-chno="16" tvg-country="tr" group-title="سرگرمی - خاورمیانه",TRT EBA Lise (720p)
-https://tv-e-okul02.medya.trt.com.tr/master_720.m3u8
 #EXTINF:-1 tvg-id="TRTGenc.tr@SD" tvg-logo="https://i.imgur.com/fCHQYWS.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی - خاورمیانه",TRT Genc (360p)
 https://tv-trtgenc.medya.trt.com.tr/master_360.m3u8
 #EXTINF:-1 tvg-id="TRTKurdi.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/TRT_Kurd%C3%AE_logo.svg/960px-TRT_Kurd%C3%AE_logo.svg.png" tvg-country="tr" tvg-language="kur" group-title="سرگرمی - خاورمیانه",TRT Kurdi (360p)
@@ -4339,10 +4339,6 @@ https://fflive-darya-educationtv.b-cdn.net/media_2.m3u8
 https://53ff3982.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/4857f105-c364-43a9-9e1b-71c9bd6b9437/2.m3u8
 #EXTINF:-1 tvg-id="TheExplorers.ru@SD" tvg-logo="https://www.oreol.tv/img/news/Logo_The_Explorers_Bleu.png" tvg-country="ru" tvg-language="rus" group-title="مستند و علمی - سایر زبان‌ها",The Explorers (360p)
 https://sofast-yupptv.vgcdn.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/a92a11eebb5b93cd8d15d227f173fe7a/0.m3u8
-#EXTINF:-1 tvg-id="TRTEBAIlkokul.tr@SD" tvg-logo="https://i.imgur.com/CRBfZi4.png" tvg-country="tr" tvg-language="tr" group-title="مستند و علمی - سایر زبان‌ها",TRT EBA Ilkokul (720p)
-https://tv-e-okul00.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-id="TRTEBALise.tr@SD" tvg-logo="https://i.imgur.com/vj2L2L2.png" tvg-country="tr" tvg-language="tr" group-title="مستند و علمی - سایر زبان‌ها",TRT EBA Lise (720p)
-https://tv-e-okul02.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TVUsach.cl@SD" tvg-logo="https://i.imgur.com/KDC7IVl.png" tvg-country="cl" tvg-language="es" group-title="مستند و علمی - سایر زبان‌ها",TV Usach (360p)
 https://stv4.janus.cl/playlist/stream.m3u8?s=lq&t=3&id=dc3ab6d0-3682-d803-8a64-871fe9bce9e9&q=&d=u
 #EXTINF:-1 tvg-id="UMAGTV.cl@SD" tvg-logo="https://i.imgur.com/biXepTU.png" tvg-country="cl" tvg-language="es" group-title="مستند و علمی - سایر زبان‌ها",UMAGTV (360p)
@@ -4579,8 +4575,6 @@ https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-usa/cd8d40acdab28aac0582faa3bd3983f1/manifest/video/468p750kbps/video.m3u8
 #EXTINF:-1 tvg-id="MrBeanAnimated.uk@IT" tvg-name="Mr Bean Animated (IT)" tvg-country="uk" tvg-language="italian" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="سایر" x-tier="community" x-status="verified" x-quality="1080p",Mr Bean Animated (480p)
 https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb513f007f707b8f9fcd2164d1d35add844c3bdd0b61cb3071aa448f269e4219d4f8a891b11ee4781cc34e973d532e154035945dc17a1fc7c768bc00307b417c9f9be3668f991b5cafd90e7c2bae721b05ab1314d226062adce84309d03cb14b05799061effdafefc76bc81540f8e554d23b7cdfbdbe2568390f1cbd7567d7de2f8362359077f251dfee5e0ccd3f34bad70090874d91b0ce6b9c55beaec6354e075b7fc3c0f0f6b8abca8427cf1d608237f6a17496db54b5dbd54a3195722941116fbfc9d9d341268f4b4f5db7aa85ef25b710c1843580743eb90c9d14c420866ab305aef25aedafb4cb0d1777f48d29015dc9a7c7aefe2638a969eba88a8c21257997b2f1e8710b249d06eac5c52fac69ce0c6c9d714364/129/848x480_1686360/index.m3u8
-#EXTINF:-1 tvg-id="MTA1World.uk@SD" tvg-logo="https://i.imgur.com/bYiRfAg.png" tvg-country="uk" tvg-language="urd" group-title="سایر",MTA1 World (480p)
-https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist_1050.m3u8
 #EXTINF:-1 tvg-id="MTA2Europe.uk@SD" tvg-logo="https://i.imgur.com/aVts0sz.png" tvg-country="uk" tvg-language="hi" group-title="سایر",MTA2 Europe (480p)
 https://chlivemta1.akamaized.net/hls/live/2008145/mta2/playlist_1050.m3u8
 #EXTINF:-1 tvg-id="MTA3AlArabia.uk@SD" tvg-logo="https://i.imgur.com/m3PEldJ.png" tvg-country="uk" tvg-language="ar" group-title="سایر",MTA3 Al-Arabia (216p)
