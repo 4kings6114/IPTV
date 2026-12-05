@@ -107,8 +107,11 @@ class IndianBuildTests(unittest.TestCase):
     def test_repository_input_excludes_known_secret_patterns(self):
         text = (ROOT / "indian/channels.m3u").read_text(encoding="utf-8")
         self.assertTrue(valid_source(text))
-        self.assertEqual(len(parse(text)), 92)
-        self.assertTrue(all(exportable_channel(c) for c in parse(text)))
+        entries = parse(text)
+        self.assertEqual(len(entries), 213)
+        self.assertEqual(len({c.request_url for c in entries}), len(entries))
+        self.assertEqual({c.group for c in entries}, {"فیلم هندی و بالیوود", "موزیک هندی"})
+        self.assertTrue(all(exportable_channel(c) for c in entries))
         self.assertEqual(
             json.loads((ROOT / "config.json").read_text())["blocked_countries"].count("in"), 1
         )
