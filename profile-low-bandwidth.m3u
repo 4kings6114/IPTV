@@ -360,6 +360,8 @@ https://live-cdn-bfmtvlyo-euw1.bfmtv.bct.nextradiotv.com/m5/media.m3u8
 https://live-cdn-stream-euw1.bfmtv.bct.nextradiotv.com/m5/media.m3u8?bpkio_serviceid=7de32147a4f1055b7ea82c2886420955&bpkio_sessionid=10a0b138d146-c0b2660c-e692-46ef-9510-d74888352655&category=all&mm_sp
 #EXTINF:-1 tvg-id="BFM2.fr" tvg-logo="https://alloforfait.fr/wp-content/uploads/2024/03/logo-bfm2-300x200.jpg" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="BFM2.fr@HD",BFM2 (540p)
 https://d1ib1gsg71oarf.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-scp7wda722jph/899639f8-6186-4c04-93e0-39311e582330/2.m3u8
+#EXTINF:-1 tvg-id="CanalN.pe@SD" tvg-logo="https://i.imgur.com/Xytvw3J.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها",Canal N (576p)
+http://190.108.91.206:9050/play/a0bd/36726887.m3u8
 #EXTINF:-1 tvg-id="CatamarcaTV.ar@SD" tvg-logo="https://i.imgur.com/CEuPoqG.png" tvg-country="ar" tvg-language="es" group-title="اخبار - سایر زبان‌ها",Catamarca TV (720p)
 https://stream.arcast.com.ar/canal7catamarca/ngrp:canal7catamarca_all/chunklist_w715219905_b1528000.m3u8
 #EXTINF:-1 tvg-id="Channel24.ua@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/24_Group_Ukraine_04.png/960px-24_Group_Ukraine_04.png" tvg-country="ua" tvg-language="uk" group-title="اخبار - سایر زبان‌ها",Channel 24 (720p)
@@ -874,6 +876,8 @@ https://5929b138b139d.streamlock.net/CompanyTV/smil:CompanyTV.smil/master.m3u8
 https://swrdasdingvr-hls.akamaized.net/hls/live/2018681/dasdingvr/master-270p-828.m3u8
 #EXTINF:-1 tvg-id="DeluxeDance.de@SD" tvg-logo="https://i.imgur.com/Qu7t15Y.png" tvg-country="de" tvg-language="en" group-title="موزیک - اروپا",Deluxe Dance (480p)
 https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/2646b14294b8f217_33669357_2612050310_480p.m3u8
+#EXTINF:-1 tvg-id="DeluxeLounge.de@SD" tvg-logo="https://i.imgur.com/pgCA35z.png" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا",Deluxe Lounge (432p)
+https://3b2e4bb903c844b19644082fd2c9c096.mediatailor.eu-central-1.amazonaws.com/v1/manifest/81bfcafb76f9c947b24574657a9ce7fe14ad75c0/pegasus-prod/36e589a9-e887-4d1b-a92c-9742bd75b955/1.m3u8
 #EXTINF:-1 tvg-id="DeluxeMusic.de@SD" tvg-logo="https://i.imgur.com/HimuPPb.png" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا",Deluxe Music (360p)
 https://sdn-global-live-streaming-packager-cache.3qsdn.com/13456/2646b04fee639356_13018905_2611240305_3.m3u8
 #EXTINF:-1 tvg-name="DELUXE MUSIC DANCE BY KONTOR" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Deluxe_Dance_by_Kontor_Logo_2023.svg/500px-Deluxe_Dance_by_Kontor_Logo_2023.svg.png" tvg-id="DeluxeMusicDanceByKontor.de" tvg-chno="7" tvg-country="de" group-title="موزیک - اروپا",DELUXE MUSIC DANCE BY KONTOR (240p)
@@ -3649,6 +3653,8 @@ https://video10.logicahost.com.br/soutv/soutv/main_stream.m3u8
 https://mundial.cpustream.com:8081/sullanatv/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="SUMtvLatino.us@SD" tvg-logo="https://i.imgur.com/ZObFN8Z.png" tvg-country="us" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",SUMtv Latino (720p)
 https://bozztv.com/uni10rtmp/ssstv2-cdn/smil:ssstv2web.smil/chunklist_b1152000.m3u8
+#EXTINF:-1 tvg-id="SURTV.cl@SD" tvg-logo="https://i.imgur.com/wDCqoor.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",SUR TV (720p)
+https://surtv-2.mddsoluciones.cl/play/ZZZ-WEB-001:ULpj2JxXM9/live/surtvweb/playlist.m3u8
 #EXTINF:-1 tvg-name="T13 en vivo" tvg-logo="https://i.imgur.com/3CEijac.png" tvg-id="T13.cl" tvg-chno="16" tvg-country="cl" group-title="سرگرمی - آمریکای لاتین",T13 en vivo (360p)
 https://jireh-9-hls-video-us-isp.dps.live/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/t13/t13.smil/playlist_900.m3u8?dpssid=723b8740f602054c4b76b781&sid=1a870e0f79ad7febec95787a&ndvc=1
 #EXTINF:-1 tvg-id="TelePosadas.ar@SD" tvg-logo="https://i.imgur.com/sfUBb7I.jpeg" tvg-country="ar" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",Tele Posadas (640p)
@@ -3739,6 +3745,8 @@ https://streaming-live-fcdn.api.prd.univisionnow.com/wltv/wltv.isml/hls/wltv-aud
 https://live-evg8.tv360.bitel.com.pe/bitel/uranioyurimaguasSRT/chunks.m3u8
 #EXTINF:-1 group-title="سرگرمی - آمریکای لاتین" tvg-id="VBMediaTV.mx@SD" tvg-logo="https://i.imgur.com/5qlVblr.png" tvg-country="mx" tvg-language="es",VB Media TV (1080p)
 https://capomo01-enitv.eninetworks.com/locales_vbmedia_publico/index.m3u8
+#EXTINF:-1 tvg-id="ViaX.cl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d3/VIAX-oficial.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",Via X (576p)
+http://45.170.130.224:8000/play/a025/20868962.m3u8
 #EXTINF:-1 tvg-id="VidaMejorTV.us@SD" tvg-logo="https://i.imgur.com/1hJ16i0.png" tvg-country="us" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",Vida Mejor TV (480p)
 https://tgn.bozztv.com/betterlife/bettervida/bettervida/index.m3u8
 #EXTINF:-1 tvg-id="XHIJTDT.mx@SD" tvg-logo="https://i.imgur.com/oRudPXX.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی - آمریکای لاتین",XHIJ-TDT (720p)
@@ -4149,6 +4157,8 @@ https://wgtvdt3.lls.pbs.org/wgtvdt3-cmaf-hls_432p.m3u8
 https://world.lls.pbs.org/index_432p.m3u8
 #EXTINF:-1 tvg-id="AlHiwarTV.uk@SD" tvg-logo="https://i.imgur.com/UjOxwdd.png" tvg-country="uk" tvg-language="ar" group-title="مستند و علمی - سایر زبان‌ها",Al Hiwar TV (404p)
 https://mn-nl.mncdn.com/alhiwar_live/smil:alhiwar.smil/chunklist_b928000.m3u8
+#EXTINF:-1 tvg-id="AlternaTV.ar@HD" tvg-logo="https://tv.alterna.ar/alternatv.png" tvg-country="ar" tvg-language="es" group-title="مستند و علمی - سایر زبان‌ها",AlternaTV (720p)
+https://tv.alterna.ar/live.m3u8
 #EXTINF:-1 tvg-id="Animaux.fr" tvg-logo="https://i.imgur.com/FM9FVAG.png" tvg-country="fr" tvg-language="fr" group-title="مستند و علمی - سایر زبان‌ها" x-original-tvg-id="Animaux.fr@SD",Animaux (540p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/animaux/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
 #EXTINF:-1 tvg-id="ARDalpha.de@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/ARD_alpha.svg/960px-ARD_alpha.svg.png" tvg-country="de" tvg-language="de" group-title="مستند و علمی - سایر زبان‌ها",ARD-alpha (270p)
@@ -4163,6 +4173,8 @@ https://live.artidijitalmedya.com/artidijital_ciftcitv/ciftcitv/chunks.m3u8?nimb
 https://pop13-ec1-ateme.tv360.vn:443/tok_eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJleHAiOiIxNzk2NTI4MDgyIiwic2lwIjoiIiwicGF0aCI6Ii9saXZlL2Vkcy8xNzMvSExTX0NsZWFuX01ITF8ycy8iLCJzZXNzaW9uX2Nkbl9pZCI6IjhmZDJmMjBiNTMyNDUxMTMiLCJzZXNzaW9uX2lkIjoiIiwiY2xpZW50X2lkIjoiIiwiZGV2aWNlX2lkIjoiIiwibWF4X3Nlc3Npb25zIjowLCJzZXNzaW9uX2R1cmF0aW9uIjowLCJ1cmwiOiJodHRwczovLzE3Mi4yNC4xNzMuMTk2Iiwic2Vzc2lvbl90aW1lb3V0IjowLCJhdWQiOiIyNCIsInNvdXJjZXMiOls0OTVdfQ==.4LXNy3aeDn9IJ_LEAZCVYw6Z97GITwJVaVzvT4DRiMCFrc2CSUKj46OyhDw_lzHamydOJSOBdGl-OgkghVZppg==/live/eds/173/HLS_Clean_MHL_2s/173-avc1_1000000=10000-mp4a_214800_eng=20000.m3u8
 #EXTINF:-1 tvg-name="Discovery Channel" tvg-logo="https://i.imgur.com/5IxIFJ0.png" tvg-id="Discovery.Channel.it" tvg-chno="37" tvg-country="it" group-title="مستند و علمی - سایر زبان‌ها",Discovery Channel (360p)
 https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/DISCOVERYCHANNEL/CMAF/index__4.m3u8
+#EXTINF:-1 tvg-id="DiscoveryScienceLatinAmerica.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Discovery_science_new_logo_2017.png/960px-Discovery_science_new_logo_2017.png" tvg-country="us" tvg-language="es" group-title="مستند و علمی - سایر زبان‌ها",Discovery Science Latin America (720p)
+http://45.171.64.30:6060/play/a007/83344021.m3u8
 #EXTINF:-1 tvg-id="DiscoveryTurbo.it@SD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Discovery_Turbo_Italy.svg/1920px-Discovery_Turbo_Italy.svg.png" tvg-country="it" tvg-language="it" group-title="مستند و علمی - سایر زبان‌ها",Discovery Turbo (360p)
 https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/TURBO/CMAF/index__4.m3u8
 #EXTINF:-1 tvg-id="Doctor.ru@SD" tvg-logo="https://i.imgur.com/VNirxxn.png" tvg-country="ru" tvg-language="ru" group-title="مستند و علمی - سایر زبان‌ها",Doctor (576p)
