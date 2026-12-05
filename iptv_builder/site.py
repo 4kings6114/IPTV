@@ -9,6 +9,7 @@ from .compatibility_export import export as export_compatible
 from .dashboard import render_dashboard
 from .epg_gaps import gaps as epg_gaps_report
 from .formats_export import export_all as export_formats
+from .icons import write_icons
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
 from .project_epg import file_digest
@@ -227,6 +228,7 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     stats = root / "build_stats.txt"
     if stats.is_file() and not stats.is_symlink():
         atomic_write(destination / stats.name, stats.read_text(encoding="utf-8"))
+    report["site"]["icons"] = write_icons(destination / "icons")
     public_report = {key: value for key, value in report.items() if key != "editor"}
     atomic_write(destination / "build_report.json", compact_json_text(public_report))
     atomic_write(destination / "last_run.json", json_text(telemetry))

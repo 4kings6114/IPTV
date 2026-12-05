@@ -19,6 +19,7 @@ from .config import Settings, Source
 from .dashboard import dashboard_revision, render_dashboard
 from .epg import validate_epg
 from .health import ProbeResult, check_candidates, verify_segments
+from .icons import ensure_logos, is_fallback_logo
 from .m3u import Channel, parse, render_m3u, res_of, valid_source, validate_output
 from .metadata import load_metadata
 from .personalization import (
@@ -199,8 +200,19 @@ def select_channels(
         )
         chosen = chosen.with_group(metadata.group)
         for key in ("tvg-language", "tvg-country", "tvg-logo"):
-            if metadata.attrs.get(key):
-                chosen = chosen.with_attribute(key, metadata.attrs[key])
+            value = metadata.attrs.get(key, "")
+            if value and not (key == "tvg-logo" and is_fallback_logo(value)):
+                chosen = chosen.with_attribute(key, value)
+        current_logo = chosen.attrs.get("tvg-logo", "")
+        if not current_logo or is_fallback_logo(current_logo):
+            real_logos = [
+                item.attrs.get("tvg-logo", "")
+                for item in candidates
+                if item.attrs.get("tvg-logo", "") and not is_fallback_logo(item.attrs.get("tvg-logo", ""))
+            ]
+            if real_logos:
+                real_logos.sort(key=lambda u: (not u.lower().startswith("https://"), u))
+                chosen = chosen.with_attribute("tvg-logo", real_logos[0])
         selected.append(chosen)
         seen_urls.add(chosen.url)
         retained += int(unverified)
@@ -682,6 +694,25 @@ def _build(
             )
             if passed == len(updates):
                 break
+    final = ensure_logos(final)
+    alternative_entries = ensure_logos(alternative_entries)
+    real_logo_by_id = {
+        channel.identity: channel.attrs["tvg-logo"]
+        for channel in final
+        if channel.attrs.get("tvg-logo")
+    }
+    channels_with_logos = ensure_logos(
+        [
+            channel.with_attribute("tvg-logo", real_logo_by_id[channel.identity])
+            if (
+                not channel.attrs.get("tvg-logo")
+                or is_fallback_logo(channel.attrs.get("tvg-logo", ""))
+            )
+            and channel.identity in real_logo_by_id
+            else channel
+            for channel in channels
+        ]
+    )
     segment_report = (
         {
             "enabled": True,
@@ -801,7 +832,7 @@ def _build(
     report["playback"] = playback
     personal_outputs, personal_report = personalized_outputs(
         settings,
-        channels,
+        channels_with_logos,
         final,
         results,
         history,
@@ -839,7 +870,9 @@ def _build(
     for name in managed:
         personal_outputs.setdefault(name, render_m3u([], epg_urls))
     report["personalization"] = personal_report
-    report["editor"] = editor_manifest(channels, results, history, epg_urls, favorites, profiles)
+    report["editor"] = editor_manifest(
+        channels_with_logos, results, history, epg_urls, favorites, profiles
+    )
     report = public_data(report)
     runtime.update(report)
     outputs = {

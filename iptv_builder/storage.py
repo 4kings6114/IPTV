@@ -26,8 +26,7 @@ def compact_json_text(value: dict) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
 
 
-def atomic_write(path: Path, text: str) -> bool:
-    data = text.encode("utf-8")
+def atomic_write_bytes(path: Path, data: bytes) -> bool:
     if path.exists() and path.read_bytes() == data:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,6 +41,10 @@ def atomic_write(path: Path, text: str) -> bool:
         if os.path.exists(temporary):
             os.unlink(temporary)
     return True
+
+
+def atomic_write(path: Path, text: str) -> bool:
+    return atomic_write_bytes(path, text.encode("utf-8"))
 
 
 @contextmanager

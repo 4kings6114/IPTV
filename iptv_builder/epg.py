@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import budget
 from .classification import override_id
-from .config import Settings
+from .config import Settings, http_url
 from .m3u import Channel, stable_id
 from .resources import ResourceValidationError, fetch_resource
 
@@ -79,13 +79,29 @@ def parse_xmltv_stream(stream, max_expanded_bytes: int) -> dict:
                     and len(identifier) <= 256
                     and not any(char in identifier for char in '\r\n\x00"')
                 ):
-                    channels[identifier] = {
+                    icon_el = element.find("icon")
+                    icon_src = (
+                        icon_el.get("src", "").strip()
+                        if icon_el is not None and isinstance(icon_el.get("src"), str)
+                        else ""
+                    )
+                    if not (
+                        icon_src.lower().startswith("https://")
+                        and http_url(icon_src)
+                        and '"' not in icon_src
+                        and len(icon_src) <= 512
+                    ):
+                        icon_src = ""
+                    record = {
                         "names": [
                             child.text.strip()[:160]
                             for child in element.findall("display-name")[:3]
                             if child.text and child.text.strip()
                         ]
                     }
+                    if icon_src:
+                        record["icon"] = icon_src
+                    channels[identifier] = record
                 if len(channels) > 50000:
                     raise ResourceValidationError("XMLTV channel count exceeds limit")
                 element.clear()
@@ -220,7 +236,7 @@ def validate_epg(
 
     with ThreadPoolExecutor(max_workers=min(settings.source_workers, 6)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
-    guides, mapping, usable_urls = [], {}, []
+    guides, mapping, icons_map, usable_urls = [], {}, {}, []
     for resource in resources:
         value = resource.value or {}
         records = value.get("channels", {})
@@ -251,6 +267,17 @@ def validate_epg(
         for key, status in coverage.items():
             if key not in mapping or status == "covered":
                 mapping[key] = status
+            item = records.get(key)
+            if isinstance(item, dict):
+                icon = item.get("icon", "")
+                if (
+                    key not in icons_map
+                    and isinstance(icon, str)
+                    and icon.lower().startswith("https://")
+                    and http_url(icon)
+                    and '"' not in icon
+                ):
+                    icons_map[key] = icon
     folded_mapping: dict[str, str] = {}
     for key, status in mapping.items():
         folded = key.casefold()
@@ -262,10 +289,15 @@ def validate_epg(
         original_id = channel.channel_id
         alias = aliases.get(override_id(original_id)) or aliases.get(stable_id(original_id))
         base_id = original_id.split("@", 1)[0]
-        candidates = [alias] if alias else [channel.attrs.get("tvg-id", ""), original_id]
-        if not alias and stable_id(original_id) == stable_id(base_id):
-            candidates.append(base_id)
-        matched = next((key for key in candidates if key and key in mapping), "")
+        if alias:
+            candidates = [alias, channel.attrs.get("tvg-id", ""), original_id, base_id]
+        else:
+            candidates = [channel.attrs.get("tvg-id", ""), original_id]
+            if stable_id(original_id) == stable_id(base_id):
+                candidates.append(base_id)
+        matched = next((key for key in candidates if key and mapping.get(key) == "covered"), "")
+        if not matched:
+            matched = next((key for key in candidates if key and key in mapping), "")
         if not matched:
             matched = next(
                 (folded_mapping[key.casefold()] for key in candidates if key and key.casefold() in folded_mapping),
@@ -289,6 +321,8 @@ def validate_epg(
                 channel = channel.with_attribute("x-original-tvg-id", original_id)
             channel = channel.with_attribute("tvg-id", matched)
             changed += 1
+        if matched and not channel.attrs.get("tvg-logo") and matched in icons_map:
+            channel = channel.with_attribute("tvg-logo", icons_map[matched])
         rewritten.append(channel)
     dedup_missing = list(
         {

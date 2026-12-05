@@ -199,6 +199,8 @@ MUS_EU = "موزیک - اروپا"
 MUS_LATAM = "موزیک - آمریکای لاتین"
 MUS_ME = "موزیک - خاورمیانه"
 MUS_ROCK = "موزیک - راک"
+MUS_RETRO = "موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک"
+MUS_CONCERT = "موزیک - کنسرت و زنده"
 MUS_MTV = "موزیک - MTV"
 MUS_HIP = "موزیک - هیپ‌هاپ و رپ"
 MUS_OTHER = "موزیک - سایر"
@@ -239,6 +241,8 @@ ORDER = [
     MUS_LATAM,
     MUS_ME,
     MUS_ROCK,
+    MUS_RETRO,
+    MUS_CONCERT,
     MUS_MTV,
     MUS_HIP,
     MUS_OTHER,
@@ -267,7 +271,19 @@ ORDER = [
 SPLIT = {
     "persian.m3u": {FA_TV, FA_MOV, FA_MUS, FA_NEWS},
     "news.m3u": {FA_NEWS, EN_NEWS},
-    "music.m3u": {FA_MUS, MUS_EN, MUS_EU, MUS_LATAM, MUS_ME, MUS_ROCK, MUS_MTV, MUS_HIP, MUS_OTHER},
+    "music.m3u": {
+        FA_MUS,
+        MUS_EN,
+        MUS_EU,
+        MUS_LATAM,
+        MUS_ME,
+        MUS_ROCK,
+        MUS_RETRO,
+        MUS_CONCERT,
+        MUS_MTV,
+        MUS_HIP,
+        MUS_OTHER,
+    },
     "sports.m3u": {SPORT},
     "movies.m3u": {FA_MOV, MOV_EN, MOV_EU, MOV_LATAM, MOV_ME, MOV_ACT, MOV_HOR, MOV_CLASS, SERIES},
     "kids.m3u": {KIDS_EN, KIDS_EU, KIDS_LATAM, KIDS_ME},

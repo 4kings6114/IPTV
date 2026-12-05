@@ -19,7 +19,29 @@
     "iFilmEnglish.ir": {
       "group": "فیلم - انگلیسی‌زبان",
       "language": "en"
+    },
+    "PersianaSeries.fr": {
+      "logo": "https://www.persianagroup.tv/assets/logos/series.png"
+    },
+    "PersianaTurkiye.fr": {
+      "logo": "https://www.persianagroup.tv/assets/logos/turkey.png"
+    },
+    "PersianaFolk.fr": {
+      "logo": "https://www.persianagroup.tv/assets/logos/folk.png"
+    },
+    "PersianaFight.fr": {
+      "logo": "https://www.persianagroup.tv/assets/logos/fight.png"
+    },
+    "DHE.us": {
+      "logo": "https://i.imgur.com/nsttoEa.png"
     }
   },
-  "names": {}
+  "names": {
+    "Action Hollywood Movies": {
+      "logo": "https://papaji.freetvindia.com/media/action_hollywood_movie.png"
+    },
+    "GOD TV": {
+      "logo": "https://i.imgur.com/hW4g2oe.png"
+    }
+  }
 }
