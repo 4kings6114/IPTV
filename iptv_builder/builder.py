@@ -307,10 +307,51 @@ def summary_report(report: dict) -> dict:
             if isinstance(raw_guides, list)
             else []
         )
+        raw_missing = raw_epg.get("missing_channels", [])
+        missing_list = (
+            [m for m in raw_missing if isinstance(m, dict)]
+            if isinstance(raw_missing, list)
+            else []
+        )
+        no_id_count = sum(m.get("status") == "no_id" for m in missing_list)
+        missing_id_count = sum(m.get("status") == "missing_id" for m in missing_list)
+        suffix_counts: dict[str, int] = {}
+        for m in missing_list:
+            cid = str(m.get("id", "") or "").split("@", 1)[0]
+            if "." in cid:
+                sfx = cid.rsplit(".", 1)[-1].casefold()
+                suffix_counts[sfx] = suffix_counts.get(sfx, 0) + 1
+        top_missing_suffixes = dict(
+            sorted(suffix_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:15]
+        )
+        raw_catalog = report.get("channel_catalog", [])
+        group_missing: dict[str, int] = {}
+        persian_total = persian_covered = 0
+        if isinstance(raw_catalog, list):
+            for row in raw_catalog:
+                if not isinstance(row, dict):
+                    continue
+                grp = str(row.get("group", ""))
+                st = row.get("epg", "")
+                if grp.startswith("فارسی") or grp == "اخبار - فارسی":
+                    persian_total += 1
+                    if st == "covered":
+                        persian_covered += 1
+                if st and st != "covered":
+                    group_missing[grp] = group_missing.get(grp, 0) + 1
+        top_missing_groups = dict(
+            sorted(group_missing.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+        )
         epg_summary = {
             "enabled": True,
             "covered": raw_epg.get("covered", 0),
             "missing": raw_epg.get("missing", 0),
+            "no_id": no_id_count,
+            "missing_id": missing_id_count,
+            "persian_covered": persian_covered,
+            "persian_total": persian_total,
+            "missing_by_country": top_missing_suffixes,
+            "missing_by_group": top_missing_groups,
             "rewritten_ids": raw_epg.get("rewritten_ids", 0),
             "guides_total": len(guide_list),
             "guides_fresh": sum(g.get("status") == "fresh" for g in guide_list),
@@ -673,18 +714,32 @@ def _build(
             in {"missing_id", "no_id", "no_programmes", "stale", "future"}
             and epg_status.get(channel.identity) == "covered"
         ]
-        selected_ids = {channel.identity for channel in final}
-        epg_report["missing_channels"] = list(
-            {
-                item["identity"]: item
-                for item in epg_report["missing_channels"]
-                if item["identity"] in selected_ids
-            }.values()
-        )
-        epg_report["missing"] = len(epg_report["missing_channels"])
-        epg_report["covered"] = sum(
-            epg_status.get(channel.identity) == "covered" for channel in final
-        )
+        missing_by_id = {
+            item["identity"]: item
+            for item in epg_report["missing_channels"]
+            if isinstance(item, dict) and "identity" in item
+        }
+        final_missing = []
+        for channel in final:
+            st = epg_status.get(channel.identity, "missing_id" if channel.channel_id else "no_id")
+            if st == "covered":
+                continue
+            existing = missing_by_id.get(channel.identity)
+            if existing is not None:
+                final_missing.append(existing)
+            else:
+                final_missing.append(
+                    {
+                        "identity": channel.identity,
+                        "name": channel.name,
+                        "id": channel.channel_id,
+                        "target": "",
+                        "status": st,
+                    }
+                )
+        epg_report["missing_channels"] = final_missing
+        epg_report["missing"] = len(final_missing)
+        epg_report["covered"] = len(final) - len(final_missing)
         epg_report["rewritten_ids"] = sum(
             bool(channel.attrs.get("x-original-tvg-id")) for channel in final
         )

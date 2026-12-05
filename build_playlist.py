@@ -46,7 +46,10 @@ def main(argv: list[str] | None = None) -> int:
         settings = load_settings(args.config)
         if args.force_check:
             settings = replace(
-                settings, health_cache=replace(settings.health_cache, hours=0, dead_hours=0)
+                settings,
+                health_cache=replace(
+                    settings.health_cache, hours=0, dead_hours=0, restricted_hours=0
+                ),
             )
         if args.playback_checks:
             settings = replace(settings, playback=replace(settings.playback, enabled=True))

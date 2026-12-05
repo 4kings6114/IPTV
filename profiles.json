@@ -21,6 +21,14 @@
       ],
       "exclude_drm": true,
       "live_only": true
+    },
+    "https-hls": {
+      "https_only": true,
+      "protocols": [
+        "hls"
+      ],
+      "exclude_drm": true,
+      "live_only": true
     }
   }
 }
