@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
@@ -35,6 +35,7 @@ _MANIFEST_CONTENT_TYPES = frozenset(
 _KNOWN_PROTOCOLS = frozenset(
     {"", "hls", "dash", "smooth", "mpegts", "fmp4", "flv", "ogg", "webm", "audio", "media"}
 )
+KNOWN_PROTOCOLS = frozenset(_KNOWN_PROTOCOLS - {""})
 _BITRATE_SOURCES = frozenset(
     {"", "hls_peak", "hls_average", "hls_master_max", "dash_max", "smooth_max", "ffprobe"}
 )
@@ -86,6 +87,8 @@ class ProbeResult:
     protocol: str = ""
     drm: bool = False
     vod: bool = False
+    segment_url: str = field(default="", repr=False, compare=False)
+    segment_origin: str = field(default="", repr=False, compare=False)
 
     @property
     def healthy(self) -> bool:
@@ -694,6 +697,7 @@ def _inspect(
                     last_error = error
             if verified:
                 known = all(item.bitrate for item in variants)
+                sample_child = next((item for item in child_results if item.segment_url), None)
                 return ProbeResult(
                     "healthy",
                     "Valid HLS master and sampled media playlists",
@@ -704,6 +708,8 @@ def _inspect(
                     protocol="hls",
                     drm=master_drm or any(item.drm for item in child_results),
                     vod=all(item.vod for item in child_results),
+                    segment_url=sample_child.segment_url if sample_child else "",
+                    segment_origin=sample_child.segment_origin if sample_child else "",
                 )
             if last_error:
                 raise last_error
@@ -754,6 +760,8 @@ def _inspect(
             protocol="hls",
             drm=media_drm,
             vod=vod,
+            segment_url=playable_segments[-1],
+            segment_origin=final_url,
         )
     if not segment and (b"<MPD" in stripped[:500] or "dash+xml" in content_type.lower()):
         # DASH validation remains structural; no DRM/decoder claim.
@@ -895,3 +903,192 @@ def check_candidates(
                     flush=True,
                 )
     return results
+
+
+_SEGMENT_FRESH_SECONDS = 15.0
+
+
+def _extract_hls_latest_segment(data: bytes, final_url: str) -> str:
+    stripped = data.lstrip(b"\xef\xbb\xbf \r\n\t")
+    if not stripped.startswith(b"#EXTM3U"):
+        return ""
+    lines = [
+        line.strip()
+        for line in stripped.decode("utf-8", "replace").splitlines()
+        if line.strip()
+    ]
+    has_extinf = any(line.startswith("#EXTINF:") for line in lines)
+    part_segments = []
+    for line in lines:
+        if line.startswith("#EXT-X-PART:"):
+            uri = _hls_attrs(line.split(":", 1)[1]).get("URI", "").strip()
+            if uri:
+                part_segments.append(urljoin(final_url, uri))
+    segments = [urljoin(final_url, line) for line in lines if not line.startswith("#")]
+    playable = segments if has_extinf and segments else part_segments
+    if not playable:
+        return ""
+    candidate = playable[-1]
+    return candidate if http_url(candidate) else ""
+
+
+def _probe_segment_bytes(
+    url: str, headers: dict, settings: Settings, limiter: HostLimiter
+) -> ProbeResult:
+    if not http_url(url):
+        return ProbeResult("invalid", "Non-HTTP HLS segment URL")
+    for attempt in range(settings.link_attempts):
+        try:
+            fetched = _fetch(
+                url, headers, settings, limiter, limit=settings.segment_probe_bytes
+            )
+            if _binary_protocol(fetched.data, fetched.content_type, segment=True, icy=fetched.icy):
+                return ProbeResult("healthy", "Valid HLS segment sample")
+            return ProbeResult(
+                "invalid", _invalid_reason(fetched.data, fetched.content_type, fetched.final_url)
+            )
+        except ProbeFailure as error:
+            if not error.retryable or attempt + 1 == settings.link_attempts:
+                return error.result
+            budget.pause(max(error.retry_after, settings.retry_delay * (2**attempt)))
+    raise AssertionError("link_attempts must be positive")
+
+
+def _refresh_segment_url(
+    channel: Channel, origin: str, settings: Settings, limiter: HostLimiter
+) -> tuple[str, str]:
+    origin_headers = child_request_headers(channel.headers, channel.request_url, origin)
+    limit = _manifest_limit(settings)
+    fetched = _fetch(
+        origin,
+        origin_headers,
+        settings,
+        limiter,
+        limit=limit,
+        allow_range=limit == settings.probe_bytes,
+        accept_gzip=True,
+    )
+    if fetched.truncated:
+        raise ProbeFailure("invalid", "Refreshed HLS media playlist exceeded limit")
+    latest = _extract_hls_latest_segment(fetched.data, fetched.final_url)
+    if not latest:
+        raise ProbeFailure("invalid", "Refreshed HLS media playlist has no playable segments")
+    return latest, fetched.final_url
+
+
+def probe_selected_segment(
+    channel: Channel,
+    result: ProbeResult,
+    settings: Settings,
+    limiter: HostLimiter | None = None,
+    now: datetime | None = None,
+) -> ProbeResult:
+    """Verify one tiny byte-range of the newest segment for a freshly checked HLS channel.
+
+    Live HLS rolling windows often expire segments within ~20-30s; if the captured
+    segment URL is older than _SEGMENT_FRESH_SECONDS (or returns 404/410), refresh
+    the media playlist once to fetch the latest live segment before failing.
+    """
+    if not (result.healthy and not result.cached and result.segment_url) or settings.check_segments:
+        return result
+    limiter = limiter or HostLimiter(settings)
+    now = now or datetime.now(timezone.utc)
+    age = float("inf")
+    if result.checked_at:
+        try:
+            age = max(0.0, (now - datetime.fromisoformat(result.checked_at)).total_seconds())
+        except ValueError:
+            age = float("inf")
+    origin = result.segment_origin or channel.request_url
+    tried_url = ""
+    verdict: ProbeResult | None = None
+    if age <= _SEGMENT_FRESH_SECONDS:
+        tried_url = result.segment_url
+        origin_headers = child_request_headers(channel.headers, channel.request_url, origin)
+        seg_headers = child_request_headers(origin_headers, origin, tried_url)
+        verdict = _probe_segment_bytes(tried_url, seg_headers, settings, limiter)
+        if verdict.healthy:
+            return replace(
+                result,
+                reason="Valid HLS playlist and verified selected segment",
+                segment_url="",
+                segment_origin="",
+            )
+    if verdict is None or (verdict.status == "http_error" and verdict.reason in {"HTTP 404", "HTTP 410"}):
+        try:
+            latest, fresh_origin = _refresh_segment_url(channel, origin, settings, limiter)
+        except ProbeFailure as error:
+            verdict = verdict or error.result
+        else:
+            if latest != tried_url:
+                origin_headers = child_request_headers(
+                    channel.headers, channel.request_url, fresh_origin
+                )
+                seg_headers = child_request_headers(origin_headers, fresh_origin, latest)
+                verdict = _probe_segment_bytes(latest, seg_headers, settings, limiter)
+                if verdict.healthy:
+                    return replace(
+                        result,
+                        reason="Valid HLS playlist and verified selected segment",
+                        segment_url="",
+                        segment_origin="",
+                    )
+    assert verdict is not None
+    return ProbeResult(
+        verdict.status,
+        f"Segment check failed: {verdict.reason}",
+        checked_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+
+def verify_segments(
+    selected: list[Channel],
+    results: dict[str, ProbeResult],
+    settings: Settings,
+    verified_keys: set[str] | None = None,
+) -> dict[str, ProbeResult]:
+    """Verify one small segment slice for each freshly healthy, selected HLS channel."""
+    if not (settings.check_links and settings.verify_selected_segments) or settings.check_segments:
+        return {}
+    already = verified_keys or set()
+    pending_channels: dict[str, Channel] = {}
+    for channel in selected:
+        key = channel.probe_key
+        if key in already or key in pending_channels:
+            continue
+        res = results.get(key)
+        if res and res.healthy and not res.cached and res.segment_url:
+            pending_channels[key] = channel
+    if not pending_channels:
+        return {}
+    print(
+        f"Verifying 1 segment ({settings.segment_probe_bytes} B) for {len(pending_channels)} selected HLS streams..."
+    )
+    limiter = HostLimiter(settings)
+    hosts: dict[str, list[tuple[str, Channel]]] = {}
+    for key, channel in pending_channels.items():
+        hosts.setdefault(urlsplit(channel.request_url).netloc.casefold(), []).append((key, channel))
+    ordered: list[tuple[str, Channel]] = []
+    while hosts:
+        for host in list(hosts):
+            ordered.append(hosts[host].pop())
+            if not hosts[host]:
+                del hosts[host]
+    updated: dict[str, ProbeResult] = {}
+    with ThreadPoolExecutor(max_workers=settings.max_workers) as pool:
+        futures = {
+            pool.submit(probe_selected_segment, ch, results[key], settings, limiter): key
+            for key, ch in ordered
+        }
+        healthy = 0
+        for count, future in enumerate(as_completed(futures), start=1):
+            key = futures[future]
+            res = future.result()
+            updated[key] = res
+            healthy += int(res.healthy)
+            if count % 100 == 0 or count == len(futures):
+                print(
+                    f"  {count}/{len(futures)} segments verified | healthy: {healthy} | failed: {count - healthy}",
+                    flush=True,
+                )
+    return updated

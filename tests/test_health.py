@@ -459,3 +459,150 @@ class HealthTests(unittest.TestCase):
         fresh = check_candidates([item], cfg, corrupt)[item.probe_key]
         self.assertFalse(fresh.cached)
         self.assertEqual(mocked.call_count, 1)
+
+    @patch("iptv_builder.health.urlopen")
+    def test_probe_captures_newest_segment_in_memory_only(self, opened):
+        media = (
+            b"#EXTM3U\n#EXT-X-VERSION:3\n"
+            b"#EXTINF:4.0,\nseg-100.ts\n"
+            b"#EXTINF:4.0,\nseg-101.ts\n"
+            b"#EXTINF:4.0,\nseg-102.ts\n"
+        )
+        opened.return_value = Response(
+            media, "application/vnd.apple.mpegurl", url="https://cdn.test/live/index.m3u8"
+        )
+        res = probe(channel(url="https://cdn.test/live/index.m3u8"), settings())
+        self.assertTrue(res.healthy)
+        self.assertEqual(res.segment_url, "https://cdn.test/live/seg-102.ts")
+        self.assertEqual(res.segment_origin, "https://cdn.test/live/index.m3u8")
+        self.assertNotIn("seg-102.ts", repr(res))
+
+        master = b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720\nhd/media.m3u8\n"
+
+        def master_open(req, timeout):
+            if req.full_url.endswith("master.m3u8"):
+                return Response(master, "application/vnd.apple.mpegurl", url=req.full_url)
+            return Response(media, "application/vnd.apple.mpegurl", url=req.full_url)
+
+        opened.side_effect = master_open
+        mres = probe(channel(url="https://cdn.test/live/master.m3u8"), settings())
+        self.assertTrue(mres.healthy)
+        self.assertEqual(mres.segment_url, "https://cdn.test/live/hd/seg-102.ts")
+        self.assertEqual(mres.segment_origin, "https://cdn.test/live/hd/media.m3u8")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_selected_segment_verification_fresh_range_and_cross_origin_header_strip(self, opened):
+        from datetime import datetime, timezone
+
+        from iptv_builder.health import probe_selected_segment
+
+        seen_requests = []
+        ts_bytes = b"\x47" + b"\x00" * 187 + b"\x47" + b"\x00" * 187
+
+        def fake_open(req, timeout):
+            seen_requests.append((req.full_url, {k.lower(): v for k, v in req.header_items()}))
+            return Response(ts_bytes, "video/mp2t", status=206, headers={"Content-Range": "bytes 0-375/99999"})
+
+        opened.side_effect = fake_open
+        now = datetime.now(timezone.utc)
+        item = channel(
+            url="https://origin.test/live.m3u8|Authorization=secret&Cookie=sid&User-Agent=MyPlayer"
+        )
+        initial = ProbeResult(
+            "healthy",
+            "Valid HLS media playlist (segments not sampled)",
+            checked_at=now.isoformat(),
+            protocol="hls",
+            segment_url="https://other-cdn.test/seg-102.ts",
+            segment_origin="https://origin.test/live.m3u8",
+        )
+        cfg = settings(verify_selected_segments=True, segment_probe_bytes=4096)
+        verified = probe_selected_segment(item, initial, cfg, now=now)
+        self.assertTrue(verified.healthy)
+        self.assertEqual(verified.segment_url, "")
+        self.assertEqual(verified.segment_origin, "")
+        self.assertEqual(len(seen_requests), 1)
+        url, headers = seen_requests[0]
+        self.assertEqual(url, "https://other-cdn.test/seg-102.ts")
+        self.assertEqual(headers.get("range"), "bytes=0-4095")
+        self.assertEqual(headers.get("user-agent"), "MyPlayer")
+        self.assertNotIn("authorization", headers)
+        self.assertNotIn("cookie", headers)
+
+        cached = ProbeResult("healthy", "cached", cached=True, segment_url="https://other-cdn.test/seg-102.ts")
+        self.assertIs(probe_selected_segment(item, cached, cfg, now=now), cached)
+        self.assertEqual(len(seen_requests), 1)
+
+    @patch("iptv_builder.health.urlopen")
+    def test_selected_segment_verification_refreshes_stale_or_rotated_window(self, opened):
+        from datetime import datetime, timedelta, timezone
+        from urllib.error import HTTPError
+
+        from iptv_builder.health import probe_selected_segment
+
+        ts_bytes = b"\x47" + b"\x00" * 187 + b"\x47" + b"\x00" * 187
+        refreshed_media = b"#EXTM3U\n#EXTINF:4.0,\nseg-205.ts\n"
+        calls = []
+
+        def stale_open(req, timeout):
+            calls.append(req.full_url)
+            if req.full_url.endswith("index.m3u8"):
+                return Response(
+                    refreshed_media, "application/vnd.apple.mpegurl", url=req.full_url
+                )
+            if req.full_url.endswith("seg-205.ts"):
+                return Response(ts_bytes, "video/mp2t", url=req.full_url)
+            raise HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO())
+
+        opened.side_effect = stale_open
+        now = datetime.now(timezone.utc)
+        item = channel(url="https://cdn.test/live/index.m3u8")
+        cfg = settings(verify_selected_segments=True, segment_probe_bytes=2048)
+
+        # Case 1: aged > 15s refreshes playlist directly instead of hitting expired seg-100.ts
+        aged = ProbeResult(
+            "healthy",
+            "ok",
+            checked_at=(now - timedelta(seconds=45)).isoformat(),
+            protocol="hls",
+            segment_url="https://cdn.test/live/seg-100.ts",
+            segment_origin="https://cdn.test/live/index.m3u8",
+        )
+        res_aged = probe_selected_segment(item, aged, cfg, now=now)
+        self.assertTrue(res_aged.healthy)
+        self.assertEqual(calls, ["https://cdn.test/live/index.m3u8", "https://cdn.test/live/seg-205.ts"])
+
+        # Case 2: fresh segment returned 404 -> refreshes playlist and succeeds with seg-205.ts
+        calls.clear()
+        fresh_rotated = ProbeResult(
+            "healthy",
+            "ok",
+            checked_at=(now - timedelta(seconds=2)).isoformat(),
+            protocol="hls",
+            segment_url="https://cdn.test/live/seg-100.ts",
+            segment_origin="https://cdn.test/live/index.m3u8",
+        )
+        res_rot = probe_selected_segment(item, fresh_rotated, cfg, now=now)
+        self.assertTrue(res_rot.healthy)
+        self.assertEqual(
+            calls,
+            [
+                "https://cdn.test/live/seg-100.ts",
+                "https://cdn.test/live/index.m3u8",
+                "https://cdn.test/live/seg-205.ts",
+            ],
+        )
+
+        # Case 3: HTTP 403 on segment fails immediately without refreshing
+        calls.clear()
+
+        def forbidden_open(req, timeout):
+            calls.append(req.full_url)
+            raise HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO())
+
+        opened.side_effect = forbidden_open
+        failed = probe_selected_segment(item, fresh_rotated, cfg, now=now)
+        self.assertFalse(failed.healthy)
+        self.assertEqual(failed.status, "restricted")
+        self.assertIn("403", failed.reason)
+        self.assertEqual(calls, ["https://cdn.test/live/seg-100.ts"])

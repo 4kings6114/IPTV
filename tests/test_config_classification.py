@@ -34,7 +34,19 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(sum(expected in url for url in urls), 1)
         self.assertEqual(config.failure_threshold, 2)
         self.assertEqual(config.max_drop_ratio, 0.3)
-        self.assertEqual(config.manifest_bytes, 524288)
+        self.assertEqual(config.manifest_bytes, 2097152)
+        self.assertTrue(config.verify_selected_segments)
+        self.assertEqual(config.segment_probe_bytes, 4096)
+        for removed_epg in (
+            "https://epg.pw/xmltv/epg_TR.xml",
+            "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
+        ):
+            self.assertNotIn(removed_epg, config.epg_urls)
+        indian_config = load_settings(ROOT / "indian/config.json")
+        self.assertEqual(indian_config.manifest_bytes, 524288)
+        self.assertTrue(indian_config.verify_selected_segments)
+        self.assertEqual(indian_config.segment_probe_bytes, 4096)
 
     def test_country_alias_and_source_deduplication(self):
         config = self.load(
@@ -75,6 +87,11 @@ class ConfigTests(unittest.TestCase):
             {"manifest_bytes": -1},
             {"probe_bytes": 4096, "manifest_bytes": 1024},
             {"manifest_bytes": 2097153},
+            {"verify_selected_segments": "true"},
+            {"verify_selected_segments": 1},
+            {"segment_probe_bytes": True},
+            {"segment_probe_bytes": 256},
+            {"probe_bytes": 4096, "segment_probe_bytes": 8192},
         ]
         for value in cases:
             with self.subTest(value=value), self.assertRaises(ValueError):

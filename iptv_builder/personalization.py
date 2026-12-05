@@ -8,7 +8,7 @@ from urllib.parse import urlencode, urlsplit
 
 from .classification import infer_language, language_code
 from .config import Settings, country_code
-from .health import ProbeResult, child_request_headers
+from .health import KNOWN_PROTOCOLS, ProbeResult, child_request_headers
 from .m3u import Channel, render_m3u, res_of, stable_id, validate_output
 from .privacy import exportable_channel, sensitive_url
 from .reliability import reliability
@@ -82,10 +82,13 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
                 "include_unknown_bitrate",
                 "preferred_sources",
                 "favorites_only",
+                "exclude_drm",
+                "live_only",
+                "protocols",
             }
         ):
             raise ValueError(f"Invalid profile: {name}")
-        for key in ("languages", "countries", "preferred_sources"):
+        for key in ("languages", "countries", "preferred_sources", "protocols"):
             values = item.get(key, [])
             if not isinstance(values, list) or not all(
                 isinstance(value, str)
@@ -94,7 +97,13 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
                 for value in values
             ):
                 raise ValueError(f"Invalid profile {name}.{key}")
-        for key in ("include_unknown_resolution", "include_unknown_bitrate", "favorites_only"):
+        for key in (
+            "include_unknown_resolution",
+            "include_unknown_bitrate",
+            "favorites_only",
+            "exclude_drm",
+            "live_only",
+        ):
             if key in item and type(item[key]) is not bool:
                 raise ValueError(f"{name}.{key} must be boolean")
         height = item.get("max_resolution", 0)
@@ -106,12 +115,16 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
         countries = {country_code(value) for value in item.get("countries", [])}
         if any(not re.fullmatch(r"[a-z]{2}", value) for value in countries):
             raise ValueError(f"{name}.countries must contain two-letter codes")
+        protocols = sorted({value.strip().lower() for value in item.get("protocols", [])})
+        if any(value not in KNOWN_PROTOCOLS for value in protocols):
+            raise ValueError(f"{name}.protocols contains an unsupported protocol")
         validated[name] = {
             **item,
             "countries": sorted(countries),
             "languages": sorted({language_code(value) for value in item.get("languages", [])}),
             "max_resolution": height,
             "max_bitrate": bitrate,
+            **({"protocols": protocols} if "protocols" in item else {}),
         }
     return favorites, validated
 
@@ -139,17 +152,31 @@ def personalized_outputs(
     for name, options in sorted(profiles.items()):
         maximum = options["max_resolution"]
         max_bitrate = options.get("max_bitrate", 0)
+        exclude_drm = bool(options.get("exclude_drm", False))
+        live_only = bool(options.get("live_only", False))
+        allowed_protocols = {p.lower() for p in options.get("protocols", [])}
         filtered, unknown, too_high = [], set(), set()
         unknown_bitrate, high_bitrate = set(), set()
+        drm_omitted, vod_omitted, protocol_omitted = set(), set(), set()
         for channel in candidates:
-            bitrate = results[channel.probe_key].bitrate
+            res = results[channel.probe_key]
+            if exclude_drm and res.drm:
+                drm_omitted.add(channel.identity)
+                continue
+            if live_only and res.vod:
+                vod_omitted.add(channel.identity)
+                continue
+            if allowed_protocols and res.protocol.lower() not in allowed_protocols:
+                protocol_omitted.add(channel.identity)
+                continue
+            bitrate = res.bitrate
             if max_bitrate and not bitrate and not options.get("include_unknown_bitrate", False):
                 unknown_bitrate.add(channel.identity)
                 continue
             if max_bitrate and bitrate > max_bitrate:
                 high_bitrate.add(channel.identity)
                 continue
-            height = results[channel.probe_key].resolution or res_of(channel.name)
+            height = res.resolution or res_of(channel.name)
             if maximum and not height and not options.get("include_unknown_resolution", False):
                 unknown.add(channel.identity)
                 continue
@@ -184,6 +211,9 @@ def personalized_outputs(
             "over_limit_omitted": len(too_high - included),
             "unknown_bitrate_omitted": len(unknown_bitrate - included),
             "over_bitrate_omitted": len(high_bitrate - included),
+            "drm_omitted": len(drm_omitted - included),
+            "vod_omitted": len(vod_omitted - included),
+            "protocol_omitted": len(protocol_omitted - included),
             "unknown_bitrate_included": sum(
                 not results[channel.probe_key].bitrate for channel in subset
             ),
@@ -292,6 +322,9 @@ def editor_manifest(candidates, results, history, epg_urls, favorites, profiles)
                 "resolution": result.resolution or res_of(channel.name),
                 "bitrate": result.bitrate,
                 "bitrate_source": result.bitrate_source,
+                "protocol": result.protocol,
+                "drm": result.drm,
+                "vod": result.vod,
                 "status": result.status,
                 "stability": quality["score"] // 5 if quality["observed_days"] >= 3 else 10,
                 "m3u": "\n".join([*safe.ext, safe.url]) + "\n",

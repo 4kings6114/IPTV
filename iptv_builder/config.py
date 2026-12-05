@@ -174,6 +174,8 @@ class Settings:
     probe_bytes: int = 65536
     manifest_bytes: int = 0
     check_segments: bool = False
+    verify_selected_segments: bool = False
+    segment_probe_bytes: int = 4096
     failure_threshold: int = 2
     source_timeout: float = 30
     source_attempts: int = 3
@@ -265,7 +267,14 @@ def load_settings(path: Path) -> Settings:
             raise ValueError("preferred_sources must be a list of URL prefixes or hostnames")
         data["preferred_sources"] = tuple(data["preferred_sources"])
     settings = Settings(**data)
-    for key in ("check_links", "drop_dead", "check_segments", "save_backup", "dashboard"):
+    for key in (
+        "check_links",
+        "drop_dead",
+        "check_segments",
+        "verify_selected_segments",
+        "save_backup",
+        "dashboard",
+    ):
         if type(getattr(settings, key)) is not bool:
             raise ValueError(f"{key} must be a boolean")
     for key in (
@@ -288,6 +297,11 @@ def load_settings(path: Path) -> Settings:
         and not settings.probe_bytes <= settings.manifest_bytes <= 2097152
     ):
         raise ValueError("manifest_bytes must be 0 or between probe_bytes and 2 MiB")
+    if (
+        type(settings.segment_probe_bytes) is not int
+        or not 512 <= settings.segment_probe_bytes <= settings.probe_bytes
+    ):
+        raise ValueError("segment_probe_bytes must be between 512 and probe_bytes")
     for key, maximum in (
         ("max_workers", 64),
         ("source_workers", 16),
