@@ -184,7 +184,10 @@ def validate(
         playback_path = cache / "playback.json"
         playback_history = playback_path.read_bytes() if playback_path.exists() else None
         dry = run_build(
-            replace(sampled_settings, health_cache=replace(settings.health_cache, hours=0)),
+            replace(
+                sampled_settings,
+                health_cache=replace(settings.health_cache, hours=0, dead_hours=0),
+            ),
             output,
             inputs,
             dry_run=True,

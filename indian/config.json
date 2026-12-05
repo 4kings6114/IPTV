@@ -24,7 +24,14 @@
   "backup_keep": 7,
   "cache_dir": ".cache/iptv",
   "dashboard": false,
-  "health_cache": {"hours": 6, "max_hours": 24, "successes_per_step": 3},
+  "health_cache": {
+    "hours": 6,
+    "max_hours": 24,
+    "successes_per_step": 3,
+    "dead_hours": 72,
+    "dead_max_hours": 168,
+    "dead_after_failures": 5
+  },
   "host_limit": {"concurrent": 2, "interval": 0.15, "max_retry_after": 10},
   "budget": {"max_seconds": 540, "max_http_bytes": 134217728}
 }

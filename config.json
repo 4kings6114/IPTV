@@ -179,6 +179,8 @@
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
+    "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
+    "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
     "https://epg.pw/xmltv/epg_US.xml",
     "https://epg.pw/xmltv/epg_GB.xml",
     "https://epg.pw/xmltv/epg_DE.xml",
@@ -253,7 +255,10 @@
   "health_cache": {
     "hours": 6,
     "max_hours": 24,
-    "successes_per_step": 3
+    "successes_per_step": 3,
+    "dead_hours": 72,
+    "dead_max_hours": 168,
+    "dead_after_failures": 5
   },
   "host_limit": {
     "concurrent": 2,

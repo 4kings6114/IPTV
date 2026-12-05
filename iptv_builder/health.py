@@ -860,6 +860,38 @@ def _cached_result(old: dict, settings: Settings, now: datetime) -> ProbeResult 
     return None
 
 
+_BACKOFF_PERMANENT_STATUSES = frozenset({"invalid", "network_error"})
+_BACKOFF_HTTP_REASONS = frozenset({"HTTP 404", "HTTP 410"})
+
+
+def _cached_dead_result(old: dict, settings: Settings, now: datetime) -> ProbeResult | None:
+    """Negative-cache backoff for repeatedly failing permanent/structural dead links."""
+    options = settings.health_cache
+    if not options.dead_hours or not isinstance(old, dict):
+        return None
+    status = old.get("status")
+    reason = old.get("reason")
+    if not isinstance(status, str) or not isinstance(reason, str):
+        return None
+    eligible = status in _BACKOFF_PERMANENT_STATUSES or (
+        status == "http_error" and reason in _BACKOFF_HTTP_REASONS
+    )
+    if not eligible:
+        return None
+    try:
+        failures = old.get("consecutive_failures", 0)
+        if type(failures) is not int or failures < options.dead_after_failures:
+            return None
+        steps = min(4, (failures - options.dead_after_failures) // options.dead_after_failures)
+        hours = min(options.dead_max_hours, options.dead_hours * (2**steps))
+        age = (now - datetime.fromisoformat(old["checked_at"])).total_seconds()
+        if 0 <= age < hours * 3600:
+            return ProbeResult(status, reason, cached=True, checked_at=old["checked_at"])
+    except (KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
 def check_candidates(
     channels: list[Channel], settings: Settings, previous: dict | None = None
 ) -> dict[str, ProbeResult]:
@@ -868,14 +900,24 @@ def check_candidates(
         return {key: ProbeResult("unchecked", "Link checking disabled") for key in unique}
     now = datetime.now(timezone.utc)
     results, pending_channels = {}, {}
+    cached_ok = 0
+    cached_dead = 0
     for key, channel in unique.items():
-        cached = _cached_result((previous or {}).get(key, {}), settings, now)
+        prior = (previous or {}).get(key, {})
+        cached = _cached_result(prior, settings, now)
         if cached:
             results[key] = cached
+            cached_ok += 1
         else:
-            pending_channels[key] = channel
+            dead_cached = _cached_dead_result(prior, settings, now)
+            if dead_cached:
+                results[key] = dead_cached
+                cached_dead += 1
+            else:
+                pending_channels[key] = channel
+    backoff_note = f", {cached_dead} dead backoff" if cached_dead else ""
     print(
-        f"Checking {len(pending_channels)} distinct requests; {len(results)} cached successes ({settings.max_workers} workers)..."
+        f"Checking {len(pending_channels)} distinct requests; {cached_ok} cached successes{backoff_note} ({settings.max_workers} workers)..."
     )
     limiter = HostLimiter(settings)
     # Round-robin hosts so one busy origin is less likely to occupy every worker.

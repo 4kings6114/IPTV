@@ -57,12 +57,14 @@ function personalSelection() {
   const preferences = options.preferred_sources || [];
   const protocols = (options.protocols || []).map(p => String(p).toLowerCase());
   const isHttps = row => String(row.request_url || '').toLowerCase().startsWith('https://') ? 0 : 1;
+  const protoRank = p => ({hls: 0, dash: 2, smooth: 3}[String(p || '').toLowerCase()] ?? 1);
   const candidates = [...(editor.channels || [])].sort((a, b) =>
     (a.status === 'healthy' ? 0 : 1) - (b.status === 'healthy' ? 0 : 1) ||
     preferenceRank(a, preferences) - preferenceRank(b, preferences) ||
     (a.drm ? 1 : 0) - (b.drm ? 1 : 0) ||
     (a.vod ? 1 : 0) - (b.vod ? 1 : 0) ||
     b.stability - a.stability || b.resolution - a.resolution ||
+    protoRank(a.protocol) - protoRank(b.protocol) ||
     isHttps(a) - isHttps(b) || a.m3u.localeCompare(b.m3u));
   for (const row of candidates) {
     if (options.favorites_only && !favoritesSet.has(row.identity)) continue;
