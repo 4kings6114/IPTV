@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 2850
+# count: 2856
 
 .black (576p)
 http://stream.mcquack.net/263/index.m3u8
@@ -421,11 +421,6 @@ http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-progold/live_fullhd?[redacted]
 http_error: HTTP 400
 last_success: 2026-11-29T10:38:33.977501+00:00
 
-Acasa HD
-http://eb4b8dcf.kablakaka.ru/iptv/AE8BY6FHF5ZGAG/6988/index.m3u8
-http_error: HTTP 404
-last_success: 2026-11-30T12:42:23.715943+00:00
-
 ACC Network (720p)
 http://23.239.31.26:8989/accnetwork/index.m3u8
 timeout: Request timed out
@@ -561,6 +556,11 @@ http://151.0.207.99:1935/AlmaTv/AlmaTv/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
 
+Almeria 24h TV (1080p)
+https://broadcast1.radioponiente.org/almeria24h_aac/index.m3u8
+restricted: Segment check failed: HTTP 401
+last_success: 2026-12-05T13:51:48.866937+00:00
+
 Alpha Channel (720p)
 https://5b01a3d32b65c.streamlock.net:1936/tvalpha/tvalpha/playlist.m3u8
 timeout: Request timed out
@@ -608,7 +608,7 @@ last_success: unknown
 
 AMC Europe
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-01T20:20:04.034403+00:00
 
 AMC Latin America (1080p)
@@ -1006,6 +1006,11 @@ https://fs.uplink.kz/avto24/mono.m3u8?[redacted]
 restricted: HTTP 403
 last_success: 2026-11-22T10:45:09.265393+00:00
 
+Avtoradio Ukraine
+http://138.201.201.47//playlist.php?[redacted]
+http_error: HTTP 500
+last_success: 2026-12-05T13:57:22.284660+00:00
+
 AXN
 http://znty.dyndns.org:5010/hls/axn.m3u8
 timeout: Request timed out
@@ -1028,7 +1033,7 @@ last_success: 2026-11-26T11:49:48.019008+00:00
 
 AXN Black
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:51:56.825439+00:00
 
 AXN CEE
@@ -1158,7 +1163,7 @@ last_success: unknown
 
 Balcan Music TV
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:02:53.953251+00:00
 
 Balta TV (768p)
@@ -1233,12 +1238,12 @@ last_success: unknown
 
 BATV (480p)
 https://reflect-batv.cablecast.tv/live-5/live/live.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 BATV Government TV (480p)
 https://reflect-batv.cablecast.tv/live-3/live/live.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 Bayres TV (720p)
@@ -1273,7 +1278,7 @@ last_success: unknown
 
 BBC Earth
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:57:13.217686+00:00
 
 BBC Four
@@ -1353,7 +1358,7 @@ last_success: unknown
 
 BBC UHD 4
 http://45.14.84.37/bbc4/index.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 BBC World Service
@@ -2077,6 +2082,11 @@ timeout: Request timed out
 last_success: unknown
 
 Canal RCN (1080p)
+http://38.134.250.110:8000/play/a00i/index.m3u8
+http_error: Segment check failed: HTTP 404
+last_success: 2026-12-05T13:51:26.975450+00:00
+
+Canal RCN (1080p)
 http://45.173.231.22:8000/play/a00a/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-11-27T11:45:43.441444+00:00
@@ -2323,7 +2333,7 @@ last_success: unknown
 
 Cartoon Network CEE
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:55:57.468282+00:00
 
 Cartoon Network Latin America
@@ -2563,7 +2573,7 @@ last_success: unknown
 
 Channel One
 https://edge1.1internet.tv/dash-live2/streams/1tv-dvr/1tvdash.mpd
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Channel One
@@ -2838,7 +2848,7 @@ last_success: 2026-12-04T03:59:44.400589+00:00
 
 Comedy Central
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:02:12.004596+00:00
 
 Comercio TV (720p)
@@ -3046,6 +3056,11 @@ http://stream.mcquack.net/238/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
+Da Vinci Asia
+https://freem3u.xyz/api/live/play.m3u8?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-05T13:57:06.556692+00:00
+
 Da Vinci Asia (1080p)
 https://vmttv.dpdns.org/tv360?[redacted]
 network_error: Connection or DNS/TLS failure
@@ -3163,7 +3178,7 @@ last_success: unknown
 
 Digi 4K
 http://92.5.166.217:3000/direct/2467663593
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-03T01:19:42.431592+00:00
 
 Digi Animal World
@@ -3183,7 +3198,7 @@ last_success: 2026-12-04T04:02:49.916337+00:00
 
 Digi Sport 2
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:01:45.214445+00:00
 
 Dikaya okhota (1080p)
@@ -3223,7 +3238,7 @@ last_success: 2026-11-30T12:44:31.143045+00:00
 
 Discovery Channel
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:01:00.061592+00:00
 
 Discovery Channel (1080p)
@@ -3401,11 +3416,6 @@ https://rakuten-documentaries-6-eu.rakuten.wurl.tv/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Documentary+ International (1080p)
-https://1d153317c8db4250b3789601274e2402.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-887-DOCUMENTARYINTERNATIONAL-DOCUMENTARYPLUS/mt/documentaryplus/887/hls/master/playlist.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 Docurama
 https://cinedigm.vo.llnwd.net/conssui/amagi_hls_data_xumo1234A-docuramaA/CDN/master.m3u8
 network_error: Connection or DNS/TLS failure
@@ -3548,7 +3558,7 @@ last_success: unknown
 
 Duck TV
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:01:12.058410+00:00
 
 DumDum (720p)
@@ -3560,6 +3570,11 @@ Dushevnoe (1080p)
 http://stream.mcquack.net/213/index.m3u8
 restricted: HTTP 403
 last_success: unknown
+
+DW (1080p)
+https://freem3u.xyz/api/live/play.m3u8?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-05T13:56:29.052593+00:00
 
 DW (576p)
 http://stream.mcquack.net/440/index.m3u8
@@ -3605,6 +3620,11 @@ EEN
 https://live-vrt.rabah.net/groupc/live/8edf3bdf-7db3-41c3-a318-72cb7f82de66/live_aes.isml/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
+
+Egnatia TV (576p)
+https://video.streams.ovh:1936/egnatiatv/egnatiatv/index.m3u8
+restricted: Segment check failed: HTTP 403
+last_success: 2026-12-05T13:52:10.359498+00:00
 
 Egyker TV (1080p)
 https://iptv01.eurocable.co.hu/EC-EGYKERTVHD/index.m3u8
@@ -4106,11 +4126,6 @@ http://186.33.57.100:8000/play/a20k/index.m3u8
 http_error: Segment check failed: HTTP 404
 last_success: 2026-12-05T11:20:52.692209+00:00
 
-Exa TV
-http://190.61.90.17:40000/play/a0hk/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 Exitosa (ex-Karibeña)
 http://187.102.210.46/KARIBENA/index.m3u8
 timeout: Request timed out
@@ -4396,6 +4411,11 @@ https://tvsen7.aynascope.net/foxsports2/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
+France 24 (1080p)
+https://freem3u.xyz/api/live/play.m3u8?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-05T13:55:15.455517+00:00
+
 France 24 العربية Ⓨ
 https://www.youtube.com/c/FRANCE24Arabic/live
 invalid: Webpage URL, not a direct stream
@@ -4583,12 +4603,12 @@ last_success: unknown
 
 GEM Classic
 https://ca-rt.onetv.app/gemclassic/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 GEM Comedy
 https://ca-rt.onetv.app/gemcomedy/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 GEM Drama
@@ -4608,12 +4628,12 @@ last_success: unknown
 
 GEM Film
 https://ca-rt.onetv.app/gemfilm/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 GEM Fit
 https://ca-rt.onetv.app/gemfit/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 GEM Food
@@ -4623,7 +4643,7 @@ last_success: unknown
 
 GEM Junior
 https://ca-rt.onetv.app/gemjunior/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 GEM Kids
@@ -4648,12 +4668,12 @@ last_success: unknown
 
 GEM Nature
 https://ca-rt.onetv.app/gemnature/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM Onyx
 https://ca-rt.onetv.app/gemonyx/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM Pixel
@@ -4688,7 +4708,7 @@ last_success: unknown
 
 GEM Series +
 https://ca-rt.onetv.app/gemseriesplus/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM TV
@@ -5075,11 +5095,6 @@ Hogar TV (1080p)
 http://190.61.47.54:8000/play/a01n/index.m3u8
 restricted: HTTP 403
 last_success: 2026-11-25T12:03:49.970232+00:00
-
-HOLA! Play (1080p)
-https://hola-play-2108fd06-86d4-44e8-9867-c35b4895a1c1-es.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-LiveChannel-6433/master.m3u8
-http_error: HTTP 404
-last_success: unknown
 
 Hollywood Ukraine (576p)
 http://dtv.vol.net.ua/Hollywood-HD/index.m3u8
@@ -5483,7 +5498,7 @@ last_success: unknown
 
 JimJam (576p)
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:00:56.913784+00:00
 
 JimJam Europe (576p)
@@ -6236,6 +6251,11 @@ http://38.44.109.41:8003/play/a0he
 restricted: HTTP 403
 last_success: unknown
 
+Las Vegas Tonight with Dale Davidson
+https://cdn.vegasplus.us/vegas/lasvegastonight/playlist.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-05T13:56:12.766427+00:00
+
 Latina
 https://cablered.iptvperu.tv:1936/cablered/latina_new/playlist.m3u8
 restricted: HTTP 403
@@ -6245,6 +6265,11 @@ Latina Podcast (720p)
 https://redirector.rudo.video/hls-video/plus226/latina4/latina4.smil/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
+
+Latino Channel TV
+https://cdn.vegasplus.us/vegas/latch/playlist.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-05T13:54:52.961796+00:00
 
 Law TV (1080p)
 http://stream.mcquack.net/406/index.m3u8
@@ -6923,7 +6948,7 @@ last_success: unknown
 
 MLB Strike Zone (720p)
 http://23.237.104.106:8080/USA_MLB_STRIKE_ZONE/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 MM Somali TV
@@ -7356,11 +7381,6 @@ http://45.134.141.161:2200/ARG/Net_TV/index.m3u8
 restricted: HTTP 403
 last_success: 2026-11-30T12:48:59.097221+00:00
 
-Netmax TV (720p)
-https://es1.crystalweb.net:1936/netmaxtv/netmaxtv/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-11-25T11:54:19.134308+00:00
-
 NEW K-POP
 https://ads.its-newid.net/api/manifest.m3u8?[redacted]
 http_error: HTTP 400
@@ -7393,7 +7413,7 @@ last_success: 2026-12-01T20:19:21.125534+00:00
 
 News12 Conneticut (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12CH_FFLD_MILF_A1/index_new.m3u8?[redacted]
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 News12 Long Island (1080p)
@@ -7611,6 +7631,11 @@ http://stream.mcquack.net/157/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
+NOW
+https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_720p.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-05T13:53:43.535854+00:00
+
 Now 90s00s (576p)
 https://web-primeprimetv2026.onrender.com/playlist.m3u8
 http_error: HTTP 503
@@ -7823,7 +7848,7 @@ last_success: 2026-11-30T12:41:30.195568+00:00
 
 NYXT (1080p)
 https://reflect-stream-bronxnet.cablecast.tv/live-10/live/live.m3u8
-restricted: HTTP 403
+http_error: HTTP 502
 last_success: unknown
 
 O! (576p)
@@ -8523,17 +8548,17 @@ last_success: unknown
 
 Prima Sport 1 (720p)
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:00:06.386102+00:00
 
 Prima Sport 2 (720p)
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T04:00:03.019572+00:00
 
 Prima Sport 3 (720p)
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:59:58.975234+00:00
 
 Primantenna Torino
@@ -9701,16 +9726,6 @@ http://hls.tva.cdnvideo.ru/tva/tva.sdp/playlist.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-S Corby TV (480p)
-https://vodcdn.bamboo-cloud.com/livehls/6a9f89be0630445532152563/master.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-S Play Event (1080p)
-https://vodcdn.bamboo-cloud.com/livehls/6a9f929f0630443af52c7162/master.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 S Sport 2
 https://bcovlive-a.akamaihd.net/29c60f23ea4840ba8726925a77fcfd0b/eu-central-1/6415845530001/profile_0/chunklist.m3u8
 http_error: HTTP 400
@@ -9723,7 +9738,7 @@ last_success: unknown
 
 S4C (1080p)
 https://v2.uk.live.s4c-cdn.co.uk/out/v1/S4C/UK_TX/uk_live/uk-tx-hls.m3u8
-restricted: HTTP 403
+restricted: Segment check failed: HTTP 403
 last_success: 2026-12-05T11:24:49.399832+00:00
 
 Sahar Azeri
@@ -10936,6 +10951,11 @@ https://ncdn.telewebion.ir/tekyemadahi/live/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
 
+Tele 1
+https://tele1-live.ercdn.net/tele1/tele1.m3u8
+http_error: Segment check failed: HTTP 404
+last_success: 2026-12-05T13:53:42.782592+00:00
+
 TELE 4 Ojocaliente (720p)
 https://stream.oursnetworktv.com/latin/encoder53/playlist.m3u8
 network_error: Connection or DNS/TLS failure
@@ -11776,6 +11796,11 @@ http://158.172.155.130:8000/play/a0dp/index.m3u8
 restricted: HTTP 403
 last_success: 2026-11-22T10:35:39.332031+00:00
 
+TN Live
+https://sktv.mxnticek.eu/new/stream.php?[redacted]
+invalid: Segment check failed: JSON response instead of stream
+last_success: 2026-12-05T13:58:35.671295+00:00
+
 TN Todo Noticias Ⓨ
 https://www.youtube.com/c/todonoticias/live
 invalid: Webpage URL, not a direct stream
@@ -11830,6 +11855,11 @@ TNT Latin America
 https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/tnt/chunks.m3u8
 restricted: HTTP 403
 last_success: unknown
+
+TNT Latin America (1080p)
+http://181.78.211.244:8005/play/a09g/index.m3u8
+http_error: Segment check failed: HTTP 404
+last_success: 2026-12-05T13:51:26.205407+00:00
 
 TNT Latin America (1080p)
 http://45.134.141.161:2200/ARG/TNT/index.m3u8
@@ -12827,6 +12857,11 @@ network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 TV5Monde Asia (1080p)
+https://freem3u.xyz/api/live/play.m3u8?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-05T13:51:45.178643+00:00
+
+TV5Monde Asia (1080p)
 https://ott.tv5monde.com/Content/HLS/Live/channel(seasie)/variant.m3u8
 restricted: HTTP 403
 last_success: unknown
@@ -13015,11 +13050,6 @@ TVM Cordoba (1080p)
 http://teledifusion.tv/cordoba/cordobalive/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
-
-TVMarineret (1080p)
-http://sdream.info:8080/hls/livestream/index.m3u8
-network_error: Connection or DNS/TLS failure
-last_success: 2026-12-05T11:21:29.235470+00:00
 
 TVMatic Comedy (720p)
 http://cdn.tvmatic.net/comedy.m3u8
@@ -13583,7 +13613,7 @@ last_success: unknown
 
 Viasat Explore
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:59:07.749062+00:00
 
 Viasat Explore (576p)
@@ -13593,7 +13623,7 @@ last_success: unknown
 
 Viasat History
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:58:57.019085+00:00
 
 Viasat History (720p)
@@ -13608,7 +13638,7 @@ last_success: 2026-12-04T03:55:28.254318+00:00
 
 Viasat Nature
 https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: 2026-12-04T03:58:43.568198+00:00
 
 viaTelePaese (720p)
@@ -14111,7 +14141,7 @@ https://5f22d76e220e1.streamlock.net/zerounotvmusic/zerounotvmusic/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-ZFM Zoetermeer (720p)
+ZFM Zoetermeer TV (720p)
 https://zfmzoetermeer.nl/live/master.m3u8
 http_error: HTTP 404
 last_success: unknown
@@ -14158,7 +14188,7 @@ last_success: unknown
 
 Zoom News (720p)
 https://live.zoomnews.info/live/Zoom_playlist.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Zoopark (576p)
