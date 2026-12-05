@@ -345,3 +345,40 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
+
+  candidate-isolated-dry-run:
+    # Build candidates in separate scratch directories; no production publication.
+    if: github.event_name == 'workflow_dispatch' && inputs.indian_live_check
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [main, india]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - name: Checkout diagnostic code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout published baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          path: .cache/published-baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Build candidate list in dry-run mode
+        env:
+          KIND: ${{ matrix.kind }}
+        run: python -m tools.review_dry_run --kind "$KIND" --baseline .cache/published-baseline
+      - name: Upload sanitized summary only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-dry-run-${{ matrix.kind }}-${{ github.run_id }}
+          path: .cache/review-build/${{ matrix.kind }}/summary.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
