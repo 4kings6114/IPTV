@@ -37,7 +37,11 @@ def github_blob(repo, sha):
     payload = json.loads(data)
     if payload.get('sha') != sha or payload.get('encoding') != 'base64':
         raise ValueError('Source snapshot identity mismatch')
-    return base64.b64decode(payload['content'], validate=False).decode('utf-8-sig')
+    content = base64.b64decode(payload['content'], validate=False)
+    digest = hashlib.sha1(f'blob {len(content)}\0'.encode() + content).hexdigest()
+    if digest != sha:
+        raise ValueError('Source snapshot content hash mismatch')
+    return content.decode('utf-8-sig')
 
 
 def select(kind, rows, baseline):
@@ -91,8 +95,8 @@ def trial(kind, baseline, directory):
     settings = replace(settings, health_cache=replace(settings.health_cache, hours=0))
     try:
         result = run_build(settings, output, inputs, dry_run=True)
-    except BuildError as error:
-        result = {'status':'blocked', 'error':str(error)}
+    except BuildError:
+        result = {'status':'blocked', 'error':'Build guard blocked trial; details withheld.'}
     if hashlib.sha256((root / 'playlist.m3u').read_bytes()).hexdigest() != baseline_digest or (output / 'playlist.m3u').read_bytes() != baseline_bytes:
         raise RuntimeError('Baseline or scratch output playlist was modified')
     summary = {

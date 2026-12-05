@@ -40,6 +40,10 @@ on:
         description: Check the Indian playlist in an isolated dry run without publishing
         type: boolean
         default: false
+      candidate_dry_run:
+        description: Run reviewed candidate builds in isolation without publication
+        type: boolean
+        default: false
       epg_live_check:
         description: Check project EPG sources against fixture playlists without publishing
         type: boolean
@@ -348,7 +352,7 @@ jobs:
 
   candidate-isolated-dry-run:
     # Build candidates in separate scratch directories; no production publication.
-    if: github.event_name == 'workflow_dispatch' && inputs.indian_live_check
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_dry_run
     strategy:
       fail-fast: false
       matrix:
@@ -363,7 +367,7 @@ jobs:
       - name: Checkout published baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: main
+          ref: 3b2cb9d18cd5eb4bca09359b79f5bc2ab0ede133
           path: .cache/published-baseline
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
