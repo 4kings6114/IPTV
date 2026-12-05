@@ -10,6 +10,8 @@ LINKS = (
     ("📥 همهٔ کانال‌ها", "playlist.m3u"),
     ("🔁 اصلی + جایگزین دستی", "playlist-alternatives.m3u"),
     ("🇮🇷 فارسی", "persian.m3u"),
+    ("🇮🇷 فارسی پاک (زنده)", "profile-persian-clean.m3u"),
+    ("🔒 سازگار Apple/TV (HTTPS+HLS)", "profile-https-hls.m3u"),
     ("🇮🇳 هندی", "indian/playlist.m3u"),
     ("🇮🇳 هندی + جایگزین دستی", "indian/playlist-alternatives.m3u"),
     ("📰 اخبار", "news.m3u"),
@@ -27,6 +29,7 @@ MENU = {
         ["🎬 فیلم", "👶 کودک"],
         ["📥 همه لینک‌ها", "🔎 جستجو"],
         ["📊 آمار", "✅ وضعیت ساخت"],
+        ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
         ["📶 پروفایل‌ها", "🔄 آخرین تغییرات"],
         ["🔁 اصلی + جایگزین دستی", "🌐 داشبورد"],
         ["⚙️ راهنما"],
@@ -115,9 +118,27 @@ def _compact_report(data):
             else 0
             for key in ("total", "fresh", "cached", "failed")
         }
+    raw_health = data.get("health")
+    if isinstance(raw_health, dict):
+        result["health"] = {
+            clean(key, 40): value
+            for key, value in raw_health.items()
+            if type(value) is int and value >= 0
+        }
+    raw_seg = data.get("segment_verification")
+    if isinstance(raw_seg, dict) and raw_seg.get("enabled") is True:
+        result["segment_verification"] = {
+            "enabled": True,
+            **{
+                key: raw_seg[key]
+                if type(raw_seg.get(key)) is int and raw_seg[key] >= 0
+                else 0
+                for key in ("checked", "healthy", "failed", "replaced")
+            },
+        }
     raw_epg = data.get("epg")
     if isinstance(raw_epg, dict) and raw_epg.get("enabled") is True:
-        result["epg"] = {
+        epg_out = {
             "enabled": True,
             **{
                 key: raw_epg[key]
@@ -126,14 +147,33 @@ def _compact_report(data):
                 for key in (
                     "covered",
                     "missing",
+                    "no_id",
+                    "missing_id",
                     "rewritten_ids",
                     "persian_covered",
                     "persian_total",
                     "guides_total",
+                    "guides_fresh",
+                    "guides_cached",
                     "guides_failed",
                 )
             },
         }
+        mbc = raw_epg.get("missing_by_country")
+        if isinstance(mbc, dict):
+            epg_out["missing_by_country"] = {
+                clean(k, 16): v
+                for k, v in list(mbc.items())[:20]
+                if type(v) is int and v >= 0
+            }
+        mbg = raw_epg.get("missing_by_group")
+        if isinstance(mbg, dict):
+            epg_out["missing_by_group"] = {
+                clean(k, 80): v
+                for k, v in list(mbg.items())[:15]
+                if type(v) is int and v >= 0
+            }
+        result["epg"] = epg_out
     result["channel_catalog"] = [
         {
             key: clean(row.get(key, ""), 200)
@@ -292,10 +332,81 @@ def search(config, report, query):
     return "\n".join(lines)
 
 
+def epg_view(report):
+    epg = report.get("epg")
+    if not isinstance(epg, dict) or not epg.get("enabled"):
+        return "📺 گزارش EPG در آخرین تصویر منتشرشده فعال یا ثبت نشده است."
+    total = report.get("channels", 0) or 0
+    covered = epg.get("covered", 0) or 0
+    pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+    lines = [
+        "📺 گزارش پوشش EPG",
+        f"کل پوشش: {covered}/{total}{pct}",
+        f"بدون EPG: {epg.get('missing', 0)} (شناسه نامنطبق: {epg.get('missing_id', 0)} | بدون شناسه: {epg.get('no_id', 0)})",
+        f"شناسه‌های بازنویسی‌شده: {epg.get('rewritten_ids', 0)}",
+    ]
+    fa_total = epg.get("persian_total", 0) or 0
+    if fa_total:
+        fa_cov = epg.get("persian_covered", 0) or 0
+        lines.append(f"فارسی: {fa_cov}/{fa_total} ({100.0 * fa_cov / fa_total:.1f}%)")
+    if epg.get("guides_total"):
+        ok_guides = epg["guides_total"] - epg.get("guides_failed", 0)
+        lines.append(
+            f"فایل‌های گاید سالم: {ok_guides}/{epg['guides_total']}"
+            f" (ناموفق: {epg.get('guides_failed', 0)})"
+        )
+    mbc = epg.get("missing_by_country") or {}
+    if mbc:
+        top = "، ".join(f"{k}: {v}" for k, v in list(mbc.items())[:10])
+        lines.extend(("", "بیشترین پسوندهای بدون EPG:", top))
+    return "\n".join(lines)
+
+
+def health_view(report):
+    lines = [
+        "🩺 وضعیت سلامت لینک‌ها",
+        f"زمان: {report.get('generated_at', 'نامشخص')}",
+        f"شبکه‌های منتشرشده: {report['channels']} | لینک‌های ناموفق: {report.get('unavailable_count', 0)}",
+        (
+            f"تست‌شده: {report.get('checked_links', 0)}"
+            f" | کش سالم: {report.get('cached_links', 0)}"
+            f" | بک‌آف کش: {report.get('cached_dead_links', 0)}"
+        ),
+    ]
+    sources = report.get("sources")
+    if isinstance(sources, dict) and sources.get("total"):
+        lines.append(
+            f"منابع: {sources.get('fresh', 0)} تازه / {sources.get('cached', 0)} کش"
+            f" / {sources.get('failed', 0)} ناموفق (کل: {sources['total']})"
+        )
+    health = report.get("health") or {}
+    if health:
+        labels = (
+            ("healthy", "سالم"),
+            ("restricted", "محدود/ژئوبلاک (401/403/451)"),
+            ("http_error", "خطای HTTP"),
+            ("network_error", "خطای شبکه/DNS/TLS"),
+            ("timeout", "اتمام زمان"),
+            ("invalid", "محتوای نامعتبر"),
+        )
+        lines.append("")
+        for key, label in labels:
+            if key in health:
+                lines.append(f"• {label}: {health[key]}")
+    seg = report.get("segment_verification")
+    if isinstance(seg, dict) and seg.get("enabled"):
+        lines.append(
+            f"\nتست سگمنت: بررسی {seg.get('checked', 0)} | سالم {seg.get('healthy', 0)}"
+            f" | ناموفق {seg.get('failed', 0)} | جایگزین‌شده {seg.get('replaced', 0)}"
+        )
+    return "\n".join(lines)
+
+
 HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
-    "/stats — آمار\n/status — آخرین وضعیت Update playlist\n"
+    "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
+    "/status — آخرین وضعیت Update playlist\n"
     "/changes — آخرین تغییرات\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
     "این برنامه پلی‌لیست را نمی‌سازد و اجازهٔ تغییر مخزن ندارد.\n"

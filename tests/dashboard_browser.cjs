@@ -105,6 +105,10 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   assert.equal(window.iptvEditor.editorOptions().max_bitrate, 1234567);
   assert.deepEqual([...window.iptvEditor.editorOptions().protocols], ['hls']);
   assert.deepEqual([...window.iptvEditor.editorOptions().preferred_sources], ['streams.test']);
+  assert.equal(window.iptvEditor.editorOptions().https_only, false);
+  $('edit-https-only').checked = true; $('edit-https-only').dispatchEvent(new window.Event('change'));
+  assert.equal(window.iptvEditor.editorOptions().https_only, true);
+  $('edit-https-only').checked = false; $('edit-https-only').dispatchEvent(new window.Event('change'));
   $('download-profile').click();
   assert.deepEqual([...window.iptvEditor.editorOptions().preferred_sources], ['streams.test']);
   const file = {size: 32, text: async () => JSON.stringify({channels: ['Channel0.gb@HD', 'Local.us@East']})};
