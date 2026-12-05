@@ -12,7 +12,7 @@ import os
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -130,6 +130,94 @@ def programme_time(element, now):
     return start, stop
 
 
+def _extract_source(source_path_str, spool_path_str, wanted_keys, now):
+    """Single-pass atomic XMLTV validation and candidate programme spooling.
+
+    Parses the entire source stream once; any DTD, external entity, malformed
+    XML, decompression error, or programme-count overflow raises before the
+    caller accepts a single byte.
+    """
+    source_path = Path(source_path_str)
+    spool_path = Path(spool_path_str)
+    declared = set()
+    live_ids = set()
+    records = []
+    stable_cache = {}
+    window_end = now + timedelta(hours=24)
+    count = 0
+    spool_bytes = 0
+    max_spool = MAX_OUTPUT * 2
+    try:
+        with spool_path.open("wb") as spool:
+            for element in xml_events(source_path):
+                if element.tag == "channel":
+                    declared.add(element.get("id", ""))
+                    continue
+                count += 1
+                if count > MAX_PROGRAMMES:
+                    raise ValueError("Too many programmes")
+                identifier = element.get("channel", "")
+                if identifier not in declared:
+                    continue
+                sid = stable_cache.get(identifier)
+                if sid is None:
+                    sid = stable_id(identifier)
+                    stable_cache[identifier] = sid
+                if sid not in wanted_keys:
+                    continue
+                window = programme_time(element, now)
+                if not window:
+                    continue
+                if window[1] > now and window[0] <= window_end:
+                    live_ids.add(identifier)
+                body = ET.tostring(element, encoding="utf-8") + b"\n"
+                pos = spool_bytes
+                spool_bytes += len(body)
+                if spool_bytes > max_spool:
+                    raise ValueError("Guide spool exceeds limit")
+                spool.write(body)
+                records.append((identifier, pos, len(body)))
+        if not live_ids:
+            spool_path.unlink(missing_ok=True)
+            records = []
+        return sorted(live_ids), records
+    except BaseException:
+        spool_path.unlink(missing_ok=True)
+        raise
+    finally:
+        source_path.unlink(missing_ok=True)
+
+
+def _write_accepted(spool_path, records, id_to_targets, fragment):
+    """Emit winning programmes in source document order with atomic MAX_OUTPUT check."""
+    written = 0
+    if not id_to_targets or not records:
+        return 0
+    current = fragment.tell()
+    with spool_path.open("rb") as spool:
+        for identifier, pos, length in records:
+            targets_for_id = id_to_targets.get(identifier)
+            if not targets_for_id:
+                continue
+            spool.seek(pos)
+            raw_body = spool.read(length)
+            parsed = None
+            for target in targets_for_id:
+                if target == identifier:
+                    body = raw_body
+                else:
+                    if parsed is None:
+                        parsed = ET.fromstring(raw_body)
+                    parsed.set("channel", target)
+                    body = ET.tostring(parsed, encoding="utf-8") + b"\n"
+                if current + len(body) > MAX_OUTPUT:
+                    raise ValueError("Guide output exceeds limit")
+                fragment.write(body)
+                current += len(body)
+                written += 1
+    return written
+
+
 def create(paths, destination, sources=SOURCES, now=None, fetch=download):
     """Publish only after complete validation, retaining previous output on failure."""
     now = now or datetime.now(timezone.utc)
@@ -141,85 +229,63 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
     for output_id, item in requested.items():
         for key in item["keys"]:
             reverse.setdefault(key, set()).add(output_id)
+    wanted_keys = frozenset(reverse)
     selected, source_results = set(), []
     with tempfile.TemporaryDirectory(prefix="epg-", dir=destination) as temp:
         temp = Path(temp)
         fragments = temp / "programmes.xml"
         with fragments.open("wb") as fragment:
             parallel = fetch is download and len(sources) > 1
-            pool = ThreadPoolExecutor(max_workers=6) if parallel else None
+            dl_pool = ThreadPoolExecutor(max_workers=6) if parallel else None
+            cpu_pool = None
+            if parallel and os.name != "nt":
+                try:
+                    cpu_pool = ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 2))
+                except (OSError, PermissionError):
+                    cpu_pool = None
+
+            def fetch_and_extract(idx, src_url):
+                src_path = temp / f"source-{idx}"
+                spool_path = temp / f"spool-{idx}"
+                fetch(src_url, src_path)
+                if cpu_pool is not None:
+                    return cpu_pool.submit(
+                        _extract_source, str(src_path), str(spool_path), wanted_keys, now
+                    ).result()
+                return _extract_source(str(src_path), str(spool_path), wanted_keys, now)
+
             futures = (
-                {
-                    idx: pool.submit(fetch, src_url, temp / f"source-{idx}")
-                    for idx, src_url in enumerate(sources)
-                }
-                if pool
+                {idx: dl_pool.submit(fetch_and_extract, idx, u) for idx, u in enumerate(sources)}
+                if dl_pool
                 else {}
             )
             try:
                 for index, url in enumerate(sources):
                     path = temp / f"source-{index}"
+                    spool_path = temp / f"spool-{index}"
                     mark = fragment.tell()
                     try:
-                        if pool:
-                            futures[index].result()
+                        if dl_pool:
+                            live_ids, records = futures[index].result()
                         else:
                             fetch(url, path)
-                        declared, choices = set(), {}
-                        count = 0
-                        for element in xml_events(path):
-                            if element.tag == "channel":
-                                declared.add(element.get("id", ""))
-                            else:
-                                count += 1
-                                if count > MAX_PROGRAMMES:
-                                    raise ValueError("Too many programmes")
-                                identifier = element.get("channel", "")
-                                window = programme_time(element, now)
-                                if (
-                                    identifier in declared
-                                    and window
-                                    and window[1] > now
-                                    and window[0] <= now + timedelta(hours=24)
-                                ):
-                                    for target in (
-                                        reverse.get(stable_id(identifier), set()) - selected
-                                    ):
-                                        rank = (
-                                            identifier.casefold() not in requested[target]["exact"],
-                                            identifier,
-                                        )
-                                        if target not in choices or rank < choices[target][0]:
-                                            choices[target] = (rank, identifier)
+                            live_ids, records = _extract_source(
+                                str(path), str(spool_path), wanted_keys, now
+                            )
+                        choices = {}
+                        for identifier in live_ids:
+                            for target in reverse.get(stable_id(identifier), set()) - selected:
+                                rank = (
+                                    identifier.casefold() not in requested[target]["exact"],
+                                    identifier,
+                                )
+                                if target not in choices or rank < choices[target][0]:
+                                    choices[target] = (rank, identifier)
                         live = set(choices)
-                        written = 0
-                        if live:
-                            # A complete first pass is required before any source data is accepted.
-                            source_file = temp / f"accepted-{index}"
-                            with source_file.open("wb") as output:
-                                for element in xml_events(path):
-                                    if element.tag != "programme" or not programme_time(
-                                        element, now
-                                    ):
-                                        continue
-                                    identifier = element.get("channel", "")
-                                    if identifier not in declared:
-                                        continue
-                                    for target in sorted(
-                                        reverse.get(stable_id(identifier), set()) & live
-                                    ):
-                                        if choices[target][1] != identifier:
-                                            continue
-                                        element.set("channel", target)
-                                        body = ET.tostring(element, encoding="utf-8") + b"\n"
-                                        if fragment.tell() + output.tell() + len(body) > MAX_OUTPUT:
-                                            raise ValueError("Guide output exceeds limit")
-                                        output.write(body)
-                                        written += 1
-                            with source_file.open("rb") as accepted:
-                                while chunk := accepted.read(65536):
-                                    fragment.write(chunk)
-                            source_file.unlink(missing_ok=True)
+                        id_to_targets = {}
+                        for target in sorted(live):
+                            id_to_targets.setdefault(choices[target][1], []).append(target)
+                        written = _write_accepted(spool_path, records, id_to_targets, fragment)
                         selected.update(live)
                         source_results.append(
                             {
@@ -237,9 +303,12 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                         )
                     finally:
                         path.unlink(missing_ok=True)
+                        spool_path.unlink(missing_ok=True)
             finally:
-                if pool:
-                    pool.shutdown(wait=True)
+                if dl_pool:
+                    dl_pool.shutdown(wait=True)
+                if cpu_pool:
+                    cpu_pool.shutdown(wait=True)
         if not selected:
             raise ValueError("No current schedules matched; previous guide preserved")
         old = read_json(destination / "coverage.json")

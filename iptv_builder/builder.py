@@ -289,6 +289,50 @@ def summary_report(report: dict) -> dict:
             {"name": row.get("name", "")} for row in items[:30] if isinstance(row, dict)
         ]
     alt = report.get("alternatives", {})
+    raw_sources = report.get("sources", [])
+    src_list = raw_sources if isinstance(raw_sources, list) else []
+    sources_summary = {
+        "total": len(src_list),
+        "fresh": sum(isinstance(s, dict) and s.get("status") == "fresh" for s in src_list),
+        "cached": sum(isinstance(s, dict) and s.get("status") == "cached" for s in src_list),
+        "failed": sum(
+            isinstance(s, dict) and s.get("status") not in {"fresh", "cached"} for s in src_list
+        ),
+    }
+    raw_epg = report.get("epg", {})
+    if isinstance(raw_epg, dict) and raw_epg.get("enabled"):
+        raw_guides = raw_epg.get("guides", [])
+        guide_list = (
+            [g for g in raw_guides if isinstance(g, dict)]
+            if isinstance(raw_guides, list)
+            else []
+        )
+        epg_summary = {
+            "enabled": True,
+            "covered": raw_epg.get("covered", 0),
+            "missing": raw_epg.get("missing", 0),
+            "rewritten_ids": raw_epg.get("rewritten_ids", 0),
+            "guides_total": len(guide_list),
+            "guides_fresh": sum(g.get("status") == "fresh" for g in guide_list),
+            "guides_cached": sum(g.get("status") == "cached" for g in guide_list),
+            "guides_failed": sum(g.get("status") not in {"fresh", "cached"} for g in guide_list),
+            "guides": [
+                {
+                    "url": g.get("url", ""),
+                    "status": g.get("status", ""),
+                    "channels": g.get("channels", 0),
+                    "covered": (
+                        g["coverage"].get("covered", 0)
+                        if isinstance(g.get("coverage"), dict)
+                        else 0
+                    ),
+                }
+                for g in guide_list
+            ],
+        }
+    else:
+        epg_summary = {"enabled": False}
+    unavail = report.get("unavailable_links", [])
     return {
         "schema_version": 1,
         "generated_at": report.get("generated_at", ""),
@@ -300,7 +344,13 @@ def summary_report(report: dict) -> dict:
         "downgraded": report.get("downgraded", 0),
         "recovered": report.get("recovered", 0),
         "retained_unverified": report.get("retained_unverified", 0),
+        "checked_links": report.get("checked_links", 0),
+        "cached_links": report.get("cached_links", 0),
+        "cached_dead_links": report.get("cached_dead_links", 0),
+        "unavailable_count": len(unavail) if isinstance(unavail, list) else 0,
         "health": report.get("health", {}),
+        "sources": sources_summary,
+        "epg": epg_summary,
         "groups": report.get("groups", {}),
         "alternatives": {
             "channels_with_alternative": alt.get("channels_with_alternative", 0)
@@ -339,6 +389,14 @@ def _stats_text(report: dict) -> str:
         f"Retained unverified: {report['retained_unverified']}",
         f"Channels with manual alternative: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
     ]
+    epg = report.get("epg", {})
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = max(1, report.get("channels", 0))
+        covered = epg.get("covered", 0)
+        lines.append(
+            f"EPG: {covered}/{report.get('channels', 0)} covered ({100.0 * covered / total:.1f}%)"
+            f" | Missing: {epg.get('missing', 0)} | Rewritten IDs: {epg.get('rewritten_ids', 0)}"
+        )
     known = [group for group in ORDER if group in report["groups"]]
     extra = sorted(set(report["groups"]) - set(known))
     lines.extend(f"  {group}: {report['groups'][group]}" for group in (*known, *extra))
