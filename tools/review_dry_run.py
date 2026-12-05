@@ -7,9 +7,11 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import shutil
 from dataclasses import replace
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from iptv_builder.builder import BuildError, run_build
@@ -30,7 +32,10 @@ INDIA_IDS = {
 
 def github_blob(repo, sha):
     url = f'https://api.github.com/repos/{repo}/git/blobs/{sha}'
-    with urlopen(Request(url, headers={'User-Agent': 'IPTV-candidate-review/1.0', 'Accept': 'application/vnd.github+json'}), timeout=30) as response:
+    headers = {'User-Agent': 'IPTV-candidate-review/1.0', 'Accept': 'application/vnd.github+json'}
+    if token := os.environ.get('GITHUB_TOKEN'):
+        headers['Authorization'] = 'Bearer ' + token
+    with urlopen(Request(url, headers=headers), timeout=30) as response:
         data = response.read(4 * 1024 * 1024 + 1)
     if len(data) > 4 * 1024 * 1024:
         raise ValueError('Source snapshot exceeds limit')
@@ -121,7 +126,12 @@ def main():
     parser.add_argument('--baseline', type=Path, required=True)
     parser.add_argument('--output', type=Path, default=Path('.cache/review-build'))
     args=parser.parse_args()
-    return trial(args.kind, args.baseline, args.output)
+    try:
+        return trial(args.kind, args.baseline, args.output)
+    except Exception as error:
+        detail = f"HTTP {error.code}" if isinstance(error, HTTPError) else type(error).__name__
+        print(f"::error title=Candidate trial failed::{args.kind}: {detail}; details withheld to protect URLs.", flush=True)
+        return 1
 
 
 if __name__ == '__main__':

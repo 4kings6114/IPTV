@@ -44,6 +44,11 @@ on:
         description: Run reviewed candidate builds in isolation without publication
         type: boolean
         default: false
+      candidate_kind:
+        description: Choose isolated trial playlist
+        type: choice
+        options: [both, main, india]
+        default: both
       epg_live_check:
         description: Check project EPG sources against fixture playlists without publishing
         type: boolean
@@ -356,7 +361,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [main, india]
+        kind: ${{ fromJSON(inputs.candidate_kind == 'india' && '["india"]' || inputs.candidate_kind == 'main' && '["main"]' || '["main", "india"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     steps:
@@ -376,6 +381,7 @@ jobs:
       - name: Build candidate list in dry-run mode
         env:
           KIND: ${{ matrix.kind }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m tools.review_dry_run --kind "$KIND" --baseline .cache/published-baseline
       - name: Upload sanitized summary only
         if: always()
