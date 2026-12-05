@@ -172,6 +172,7 @@ class Settings:
     link_attempts: int = 2
     retry_delay: float = 0.5
     probe_bytes: int = 65536
+    manifest_bytes: int = 0
     check_segments: bool = False
     failure_threshold: int = 2
     source_timeout: float = 30
@@ -282,6 +283,11 @@ def load_settings(path: Path) -> Settings:
             raise ValueError(f"{key} must be a positive integer")
     if not 512 <= settings.probe_bytes <= 1048576:
         raise ValueError("probe_bytes must be between 512 and 1 MiB")
+    if type(settings.manifest_bytes) is not int or (
+        settings.manifest_bytes != 0
+        and not settings.probe_bytes <= settings.manifest_bytes <= 2097152
+    ):
+        raise ValueError("manifest_bytes must be 0 or between probe_bytes and 2 MiB")
     for key, maximum in (
         ("max_workers", 64),
         ("source_workers", 16),

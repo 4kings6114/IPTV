@@ -58,6 +58,7 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   assert.ok(document.querySelector('a[href="profile-slow.m3u"]'), 'managed profile download link works');
   assert.match(document.querySelector('a[href="playlist-alternatives.m3u"]').textContent, /12/);
   assert.notEqual($('published').textContent, $('last-run').textContent);
+  assert.deepEqual([...$('edit-resolution').options].map(o => o.value), ['0', '2160', '1080', '720', '480', '360']);
   assert.equal(window.iptvEditor.personalSelection().selected.length, 2);
   change('edit-profile', 'slow');
   let list = window.iptvEditor.personalPlaylist();

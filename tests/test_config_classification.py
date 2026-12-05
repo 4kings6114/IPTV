@@ -34,6 +34,7 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(sum(expected in url for url in urls), 1)
         self.assertEqual(config.failure_threshold, 2)
         self.assertEqual(config.max_drop_ratio, 0.3)
+        self.assertEqual(config.manifest_bytes, 524288)
 
     def test_country_alias_and_source_deduplication(self):
         config = self.load(
@@ -70,6 +71,10 @@ class ConfigTests(unittest.TestCase):
             {"epg_urls": ["https://epg.test/invalid\tpath"]},
             {"stream_template": "https://s.test/{country}/{unknown}"},
             {"stream_template": "https://s.test/{country}/{country.missing}"},
+            {"manifest_bytes": True},
+            {"manifest_bytes": -1},
+            {"probe_bytes": 4096, "manifest_bytes": 1024},
+            {"manifest_bytes": 2097153},
         ]
         for value in cases:
             with self.subTest(value=value), self.assertRaises(ValueError):

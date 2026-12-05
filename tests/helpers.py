@@ -36,9 +36,12 @@ class Response(io.BytesIO):
         body=b"",
         content_type="application/vnd.apple.mpegurl",
         url="https://streams.test/live.m3u8",
+        status=200,
+        headers=None,
     ):
         super().__init__(body)
-        self.headers = {"Content-Type": content_type}
+        self.status = status
+        self.headers = {"Content-Type": content_type, **(headers or {})}
         self.url = url
 
     def geturl(self):

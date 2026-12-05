@@ -150,6 +150,27 @@ class SelectionTests(unittest.TestCase):
         guard_output(settings(), 100, 70)
         guard_output(settings(max_drop_ratio=1), 100, 1)
 
+    def test_selection_prefers_non_drm_live_and_https_tiebreak(self):
+        drm = channel(name="Example (1080p)", url="https://a.test/drm")
+        vod = channel(name="Example (1080p)", url="https://b.test/vod")
+        plain_http = channel(name="Example (720p)", url="http://a.test/live")
+        plain_https = channel(name="Example (720p)", url="https://z.test/live")
+        results = {
+            drm.probe_key: ProbeResult("healthy", "hls", 1080, protocol="hls", drm=True),
+            vod.probe_key: ProbeResult("healthy", "hls", 1080, protocol="hls", vod=True),
+            plain_http.probe_key: ProbeResult("healthy", "hls", 720, protocol="hls"),
+            plain_https.probe_key: ProbeResult("healthy", "hls", 720, protocol="hls"),
+        }
+        chosen = select_channels(
+            [drm, vod, plain_http, plain_https], results, {}, [], settings()
+        ).channels[0]
+        self.assertEqual(chosen.url, plain_https.url)
+        # Higher live non-DRM resolution still beats HTTPS tie-breaker.
+        hd_http = channel(name="Example (1080p)", url="http://a.test/hd")
+        results[hd_http.probe_key] = ProbeResult("healthy", "hls", 1080, protocol="hls")
+        chosen = select_channels([plain_https, hd_http], results, {}, [], settings()).channels[0]
+        self.assertEqual(chosen.url, hd_http.url)
+
 
 class BuildTests(unittest.TestCase):
     def setUp(self):

@@ -6,6 +6,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import budget
 from .alerts import load_watch_ids, watched_failures
@@ -84,6 +85,9 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             "bitrate": result.bitrate,
             "bitrate_source": result.bitrate_source,
             "variants": [asdict(item) for item in result.variants],
+            "protocol": result.protocol,
+            "drm": result.drm,
+            "vod": result.vod,
             "daily": daily_observation(old, checked_at, result.healthy),
             "consecutive_successes": successes + 1 if result.healthy else 0,
             # Attempts within one build count as one failed observation.
@@ -114,11 +118,16 @@ def select_channels(
     retained = 0
 
     def rank(channel: Channel):
-        resolution = results[channel.probe_key].resolution or res_of(channel.name)
+        result = results[channel.probe_key]
+        resolution = result.resolution or res_of(channel.name)
+        scheme = urlsplit(channel.request_url).scheme.casefold()
         return (
             source_rank(channel, settings.preferred_sources),
+            result.drm,
+            result.vod,
             -stability_rank(history.get(channel.probe_key, {})),
             -resolution,
+            scheme != "https",
             not channel.manual,
             channel.source == "__previous__",
             channel.url,
@@ -258,6 +267,9 @@ def _catalog(channels, results, epg_status, now, history=None):
             "resolution": results[channel.probe_key].resolution or res_of(channel.name),
             "bitrate": results[channel.probe_key].bitrate,
             "bitrate_source": results[channel.probe_key].bitrate_source,
+            "protocol": results[channel.probe_key].protocol,
+            "drm": results[channel.probe_key].drm,
+            "vod": results[channel.probe_key].vod,
             "reliability": reliability((history or {}).get(channel.probe_key, {}), now),
             "status": results[channel.probe_key].status,
             "reason": results[channel.probe_key].reason,

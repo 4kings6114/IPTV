@@ -240,6 +240,9 @@ def expand_variants(candidates: list[Channel], results: dict, history: dict):
                 result.checked_at,
                 variant.bitrate,
                 variant.bitrate_source,
+                protocol=result.protocol,
+                drm=result.drm,
+                vod=result.vod,
             )
             records[child.probe_key] = history.get(channel.probe_key, {})
     return expanded, observations, records
