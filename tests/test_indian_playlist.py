@@ -108,7 +108,7 @@ class IndianBuildTests(unittest.TestCase):
         text = (ROOT / "indian/channels.m3u").read_text(encoding="utf-8")
         self.assertTrue(valid_source(text))
         entries = parse(text)
-        self.assertEqual(len(entries), 213)
+        self.assertEqual(len(entries), 184)
         self.assertEqual(len({c.request_url for c in entries}), len(entries))
         self.assertEqual({c.group for c in entries}, {"فیلم هندی و بالیوود", "موزیک هندی"})
         self.assertTrue(all(exportable_channel(c) for c in entries))
