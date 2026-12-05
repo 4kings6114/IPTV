@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 2856
+# count: 2850
 
 .black (576p)
 http://stream.mcquack.net/263/index.m3u8
@@ -342,11 +342,6 @@ http_error: HTTP 404
 last_success: unknown
 
 A2 (576p)
-http://58.147.140.106:8000/play/a0jj/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:27:49.713049+00:00
-
-A2 (576p)
 http://s7.merlive.am/Amedia2/index.m3u8
 http_error: HTTP 404
 last_success: unknown
@@ -613,7 +608,7 @@ last_success: unknown
 
 AMC Europe
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-01T20:20:04.034403+00:00
 
 AMC Latin America (1080p)
@@ -1033,7 +1028,7 @@ last_success: 2026-11-26T11:49:48.019008+00:00
 
 AXN Black
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:51:56.825439+00:00
 
 AXN CEE
@@ -1163,7 +1158,7 @@ last_success: unknown
 
 Balcan Music TV
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:02:53.953251+00:00
 
 Balta TV (768p)
@@ -1278,7 +1273,7 @@ last_success: unknown
 
 BBC Earth
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:57:13.217686+00:00
 
 BBC Four
@@ -1419,11 +1414,6 @@ last_success: unknown
 Beyaz TV (720p)
 https://mn-nl.mncdn.com/blutv_beyaztv2/live.m3u8
 network_error: Connection interrupted
-last_success: unknown
-
-BFM TV
-https://ncdn-live-bfm.pfd.sfr.net/shls/LIVE$BFM_TV/index.m3u8?[redacted]
-restricted: HTTP 403
 last_success: unknown
 
 Big Planet (576p)
@@ -2333,7 +2323,7 @@ last_success: unknown
 
 Cartoon Network CEE
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:55:57.468282+00:00
 
 Cartoon Network Latin America
@@ -2673,7 +2663,7 @@ last_success: 2026-12-04T03:59:48.492301+00:00
 
 Cine+ Frisson (1080p)
 http://99.27.51.147:8080/CineFrisson/index.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 Cine.Ar
@@ -2848,7 +2838,7 @@ last_success: 2026-12-04T03:59:44.400589+00:00
 
 Comedy Central
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:02:12.004596+00:00
 
 Comercio TV (720p)
@@ -3173,7 +3163,7 @@ last_success: unknown
 
 Digi 4K
 http://92.5.166.217:3000/direct/2467663593
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-03T01:19:42.431592+00:00
 
 Digi Animal World
@@ -3193,7 +3183,7 @@ last_success: 2026-12-04T04:02:49.916337+00:00
 
 Digi Sport 2
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:01:45.214445+00:00
 
 Dikaya okhota (1080p)
@@ -3233,7 +3223,7 @@ last_success: 2026-11-30T12:44:31.143045+00:00
 
 Discovery Channel
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:01:00.061592+00:00
 
 Discovery Channel (1080p)
@@ -3350,11 +3340,6 @@ Disney Junior (480p)
 http://tvsen7.aynascope.net/disneyjr/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Disney Junior (720p)
-https://chunk.tvnow247.today/api/proxy/playlist?[redacted]
-http_error: HTTP 502
-last_success: 2026-11-26T11:45:53.619116+00:00
 
 Distrito Comedia (1080p)
 http://190.61.47.54:8000/play/a028/index.m3u8
@@ -3563,7 +3548,7 @@ last_success: unknown
 
 Duck TV
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:01:12.058410+00:00
 
 DumDum (720p)
@@ -3675,11 +3660,6 @@ Elemental Channel (1080p)
 https://5d82644094cc0.streamlock.net/8116/8116/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Elsharq TV
-https://mn-nl.mncdn.com/elsharq_live/live/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-12-05T11:24:05.566249+00:00
 
 Eman Channel (576p)
 https://ap02.iqplay.tv:8082/iqb8002/3m9n/playlist.m3u8
@@ -4481,11 +4461,6 @@ https://freedom.cdn-01.cosmonova.net.ua/mobile-app/main/freedom/master.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Freeform (720p)
-https://chunk.tvnow247.today/api/proxy/playlist?[redacted]
-http_error: HTTP 503
-last_success: 2026-11-26T11:43:59.621891+00:00
-
 Friday! (576p)
 http://flussonic.linkintel.ru/Pyatnica/index.m3u8
 timeout: Request timed out
@@ -4608,7 +4583,7 @@ last_success: unknown
 
 GEM Classic
 https://ca-rt.onetv.app/gemclassic/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM Comedy
@@ -4633,12 +4608,12 @@ last_success: unknown
 
 GEM Film
 https://ca-rt.onetv.app/gemfilm/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM Fit
 https://ca-rt.onetv.app/gemfit/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM Food
@@ -4648,12 +4623,12 @@ last_success: unknown
 
 GEM Junior
 https://ca-rt.onetv.app/gemjunior/index-0.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 GEM Kids
 https://ca-rt.onetv.app/gemkids/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 GEM Life
@@ -5286,11 +5261,6 @@ http://176.118.197.101/Illuzion+/index.m3u8
 http_error: HTTP 404
 last_success: 2026-11-29T10:40:45.948625+00:00
 
-ILTV (720p)
-https://live.creacast.com/iltv/smil:iltv.smil/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
 Iman TV (480p)
 https://live.relentlessinnovations.net:1936/imantv/imantv/playlist.m3u8
 timeout: Request timed out
@@ -5513,7 +5483,7 @@ last_success: unknown
 
 JimJam (576p)
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:00:56.913784+00:00
 
 JimJam Europe (576p)
@@ -6583,7 +6553,7 @@ last_success: unknown
 
 Manoto
 https://ca-rt.onetv.app/manototv/index-0.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Maria Vision (1080p)
@@ -7008,7 +6978,7 @@ last_success: unknown
 
 Moselle TV (720p)
 https://live.creacast.com/mirabelletv/smil:mirabelletv.smil/playlist.m3u8
-restricted: HTTP 403
+http_error: HTTP 404
 last_success: unknown
 
 Mosfilm Gold Collection (576p)
@@ -7413,7 +7383,7 @@ last_success: unknown
 
 News12 Bronx
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12XH_A1/index_new.m3u8?[redacted]
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 News12 Brooklyn
@@ -7433,7 +7403,7 @@ last_success: 2026-11-29T10:36:16.905042+00:00
 
 News12 Westchester
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12WH_A1/index_new.m3u8?[redacted]
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T13:02:48.748649+00:00
 
 News12+ Connecticut (1080p)
@@ -7443,7 +7413,7 @@ last_success: 2026-12-01T20:21:15.736842+00:00
 
 News12+ New Jersey
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_NJ_A1/index_new.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T13:06:28.430812+00:00
 
 News12+ New York (1080p)
@@ -8553,17 +8523,17 @@ last_success: unknown
 
 Prima Sport 1 (720p)
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:00:06.386102+00:00
 
 Prima Sport 2 (720p)
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T04:00:03.019572+00:00
 
 Prima Sport 3 (720p)
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:59:58.975234+00:00
 
 Primantenna Torino
@@ -10853,7 +10823,7 @@ last_success: unknown
 
 Syfy
 http://99.27.51.147:8080/SYFY/index.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 SYFY (720p)
@@ -13613,7 +13583,7 @@ last_success: unknown
 
 Viasat Explore
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:59:07.749062+00:00
 
 Viasat Explore (576p)
@@ -13623,7 +13593,7 @@ last_success: unknown
 
 Viasat History
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:58:57.019085+00:00
 
 Viasat History (720p)
@@ -13638,7 +13608,7 @@ last_success: 2026-12-04T03:55:28.254318+00:00
 
 Viasat Nature
 https://rundle.tv/proxy5.php?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: 2026-12-04T03:58:43.568198+00:00
 
 viaTelePaese (720p)
