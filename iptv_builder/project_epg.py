@@ -23,6 +23,8 @@ from .storage import atomic_write, json_text, read_json
 
 SOURCES = (
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
+    "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
+    "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
     "https://fehmi.github.io/world-epg/guide.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/us.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/mx.xml.gz",
@@ -30,16 +32,14 @@ SOURCES = (
     "https://raw.githubusercontent.com/marker718/iptv-guide/guide/guide.xml.gz",
     "https://agpulkit95.github.io/ccgtv-epg/guide_in.xml.gz",
     # Lower-priority gap-fillers: existing verified channels keep their source.
-    "https://anclist.github.io/tv-guide/guide.xml.gz",
     "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/de.xml.gz",
     "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa.xml.gz",
     "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-fast.xml.gz",
+    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-local.xml.gz",
     "https://raw.githubusercontent.com/wizakorhd/iptv/main/guide.xml.gz",
-    "https://texassoftwarehub-dev.github.io/iptvmax-epg/in.xml.gz",
-    "https://texassoftwarehub-dev.github.io/iptvmax-epg/uk.xml.gz",
-    "https://tedwin-main.github.io/iptv-live/guide.xml.gz",
-    "https://andreiyurik.github.io/tvbox-iptv/en.xml.gz",
-    "https://andreiyurik.github.io/tvbox-iptv/ru.xml.gz",
+    "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
+    "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
+    "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
     "https://raw.githubusercontent.com/masonkarle/iptv/guide/guide.xml.gz",
     "https://raw.githubusercontent.com/hadjiboyhmc-bit/my-tv/playlists/guides/guide.xml.gz",
 )
@@ -89,7 +89,7 @@ def targets(paths):
 def download(url, path):
     request = Request(url, headers={"User-Agent": "IPTV-Project-EPG/1.0"})
     total = 0
-    with urlopen(request, timeout=45) as response, path.open("wb") as output:
+    with urlopen(request, timeout=25) as response, path.open("wb") as output:
         while True:
             chunk = response.read(65536)
             if not chunk:

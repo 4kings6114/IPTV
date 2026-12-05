@@ -11,7 +11,7 @@
   "max_workers": 32,
   "timeout": 5,
   "link_attempts": 2,
-  "retry_delay": 0.5,
+  "retry_delay": 0.25,
   "probe_bytes": 65536,
   "manifest_bytes": 524288,
   "check_segments": false,

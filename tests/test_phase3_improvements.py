@@ -7,15 +7,18 @@ import unittest
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.error import URLError
 
 from iptv_builder.builder import _stable_report, select_channels, update_history
-from iptv_builder.config import HealthCacheOptions, load_settings
+from iptv_builder.config import EPGOptions, HealthCacheOptions, load_settings
+from iptv_builder.epg import parse_xmltv, validate_epg
 from iptv_builder.health import ProbeResult, _cached_dead_result, check_candidates, probe
 from iptv_builder.m3u import display_separator, parse
 from iptv_builder.manual_audit import audit_manual, format_report, main as manual_audit_main
 from iptv_builder.personalization import load_personalization
+from iptv_builder.project_epg import SOURCES as PROJECT_EPG_SOURCES
 from tests.helpers import channel, settings
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -355,6 +358,57 @@ class PerformanceOptimizationTests(unittest.TestCase):
         self.assertEqual((updated.name, updated.group, updated.identity), ("New", "G2", "id:two.ir"))
         # Original remains untouched.
         self.assertEqual((ch.name, ch.group, ch.identity), ("Old", "G1", "id:one.ir"))
+
+    def test_epg_case_insensitive_exact_id_match_preserves_regional_safety(self):
+        now = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
+        xml = (
+            b'<?xml version="1.0" encoding="UTF-8"?><tv>'
+            b'<channel id="IFilmPersian.ir"><display-name>iFilm</display-name></channel>'
+            b'<programme start="20261205113000 +0000" stop="20261205130000 +0000" '
+            b'channel="IFilmPersian.ir"><title>Movie</title></programme>'
+            b"</tv>"
+        )
+        fake_resource = SimpleNamespace(
+            url="https://guide.test/tv.xml.gz",
+            status="fresh",
+            value=parse_xmltv(xml),
+            error="",
+        )
+        ch_match = channel(name="iFilm", tvg_id="iFilmPersian.ir@SD")
+        ch_region = channel(name="iFilm East", tvg_id="iFilmPersian.ir@East")
+        cfg = settings(
+            epg=EPGOptions(enabled=True),
+            epg_urls=("https://guide.test/tv.xml.gz",),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("iptv_builder.epg.fetch_resource", return_value=fake_resource):
+                rewritten, _urls, report, statuses = validate_epg(
+                    cfg, [ch_match, ch_region], root / "cache", root, now=now
+                )
+        self.assertEqual(report["covered"], 1)
+        self.assertEqual(statuses[ch_match.identity], "covered")
+        self.assertEqual(rewritten[0].attrs["tvg-id"], "IFilmPersian.ir")
+        self.assertEqual(rewritten[0].attrs["x-original-tvg-id"], "iFilmPersian.ir@SD")
+        self.assertEqual(statuses[ch_region.identity], "missing_id")
+
+    def test_project_epg_sources_drop_stale_and_include_verified_guides(self):
+        for expected in (
+            "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
+            "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+            "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-local.xml.gz",
+            "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
+            "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
+            "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
+        ):
+            self.assertIn(expected, PROJECT_EPG_SOURCES)
+        for stale in (
+            "anclist.github.io",
+            "texassoftwarehub-dev.github.io",
+            "tedwin-main.github.io",
+            "andreiyurik.github.io",
+        ):
+            self.assertFalse(any(stale in u for u in PROJECT_EPG_SOURCES), stale)
 
 
 if __name__ == "__main__":

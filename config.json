@@ -203,10 +203,10 @@
   ],
   "check_links": true,
   "drop_dead": true,
-  "max_workers": 48,
+  "max_workers": 56,
   "timeout": 5,
   "link_attempts": 2,
-  "retry_delay": 0.5,
+  "retry_delay": 0.25,
   "probe_bytes": 65536,
   "manifest_bytes": 2097152,
   "check_segments": false,
@@ -244,7 +244,7 @@
     "aliases_file": "epg_aliases.json",
     "keep_unverified": true,
     "max_expanded_bytes": 536870912,
-    "refresh_hours": 6
+    "refresh_hours": 12
   },
   "playback": {
     "enabled": false,
