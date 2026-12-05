@@ -268,6 +268,10 @@ class FormatsExportTests(unittest.TestCase):
             self.assertEqual(gaps_json["missing"], 1)
             self.assertEqual(gaps_json["channels"][0]["id"], "Music.uk")
             self.assertEqual(staged_report["segment_verification"]["checked"], 3)
+            self.assertNotIn("editor", staged_report)
+            self.assertEqual(
+                len((dest / "build_report.json").read_text(encoding="utf-8").splitlines()), 1
+            )
 
 
 class ProfileStreamFiltersAndRepoListsTests(unittest.TestCase):

@@ -11,8 +11,89 @@ def dashboard_revision() -> str:
     return hashlib.sha256(body.encode()).hexdigest()[:16]
 
 
+def _pack_editor(editor: dict) -> dict:
+    """Pack repeated source URLs and #EXTINF attribute prefixes losslessly for index.html."""
+    rows = editor.get("channels")
+    if not isinstance(rows, list) or not rows:
+        return editor
+    sources_map: dict[str, int] = {}
+    sources: list[str] = []
+    ext_map: dict[str, int] = {}
+    ext: list[str] = []
+    packed: list[list] = []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("m3u"), str):
+            return editor
+        raw_m3u = row["m3u"]
+        src = str(row.get("source", ""))
+        src_idx = sources_map.get(src)
+        if src_idx is None:
+            src_idx = len(sources)
+            sources_map[src] = src_idx
+            sources.append(src)
+        status = str(row.get("status", "healthy"))
+        flags = (1 if row.get("drm") else 0) | (2 if row.get("vod") else 0)
+        if status == "unchecked":
+            flags |= 4
+        lines = raw_m3u.rstrip("\n").split("\n")
+        if len(lines) == 2 and raw_m3u.endswith("\n") and "," in lines[0]:
+            attrs_part, _, disp_name = lines[0].partition(",")
+            ext_idx = ext_map.get(attrs_part)
+            if ext_idx is None:
+                ext_idx = len(ext)
+                ext_map[attrs_part] = ext_idx
+                ext.append(attrs_part)
+            entry = [
+                str(row.get("identity", "")),
+                src_idx,
+                str(row.get("country", "")),
+                str(row.get("language", "")),
+                row.get("resolution", 0) or 0,
+                row.get("bitrate", 0) or 0,
+                str(row.get("protocol", "")),
+                flags,
+                row.get("stability", 10),
+                ext_idx,
+                disp_name,
+                lines[1],
+            ]
+        else:
+            entry = [
+                str(row.get("identity", "")),
+                src_idx,
+                str(row.get("country", "")),
+                str(row.get("language", "")),
+                row.get("resolution", 0) or 0,
+                row.get("bitrate", 0) or 0,
+                str(row.get("protocol", "")),
+                flags,
+                row.get("stability", 10),
+                -1,
+                raw_m3u,
+                str(row.get("request_url", "")),
+            ]
+        if status not in {"healthy", "unchecked"}:
+            entry.append(status)
+        packed.append(entry)
+    return {
+        **{k: v for k, v in editor.items() if k != "channels"},
+        "sources": sources,
+        "ext": ext,
+        "packed": packed,
+    }
+
+
+def _pack_dashboard_report(report: dict) -> dict:
+    if not isinstance(report, dict):
+        return report
+    editor = report.get("editor")
+    if isinstance(editor, dict) and isinstance(editor.get("channels"), list):
+        return {**report, "editor": _pack_editor(editor)}
+    return report
+
+
 def render_dashboard(report: dict) -> str:
-    payload = json.dumps(report, ensure_ascii=False, separators=(",", ":"))
+    payload = json.dumps(_pack_dashboard_report(report), ensure_ascii=False, separators=(",", ":"))
     payload = (
         payload.replace("&", "\\u0026")
         .replace("<", "\\u003c")
