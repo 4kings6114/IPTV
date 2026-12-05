@@ -18,6 +18,8 @@ from .views import (
     MENU,
     compact_report,
     dashboard_url,
+    epg_view,
+    health_view,
     links_text,
     profiles,
     raw_url,
@@ -193,6 +195,10 @@ class Bot:
             )
         elif command == "/stats" or text == "📊 آمار":
             self.send(stats(self.report))
+        elif command == "/epg" or text == "📺 گزارش EPG":
+            self.send(epg_view(self.report))
+        elif command == "/health" or text == "🩺 سلامت لینک‌ها":
+            self.send(health_view(self.report))
         elif command == "/profiles" or text == "📶 پروفایل‌ها":
             self.send(profiles(self.config, self.report))
         elif command == "/changes" or text == "🔄 آخرین تغییرات":

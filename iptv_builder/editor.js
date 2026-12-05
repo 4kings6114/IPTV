@@ -39,6 +39,7 @@ function editorOptions() {
     favorites_only: $('edit-favorites-only').checked,
     exclude_drm: $('edit-exclude-drm').checked,
     live_only: $('edit-live-only').checked,
+    https_only: $('edit-https-only').checked,
     ...(current.protocols ? {protocols: current.protocols} : {}),
     ...(current.preferred_sources ? {preferred_sources: current.preferred_sources} : {})};
 }
@@ -71,6 +72,7 @@ function personalSelection() {
     if (options.languages.length && !options.languages.includes(row.language)) continue;
     if (options.countries.length && !options.countries.includes(row.country)) continue;
     if ((options.exclude_drm && row.drm) || (options.live_only && row.vod) ||
+      (options.https_only && isHttps(row) !== 0) ||
       (protocols.length && !protocols.includes(String(row.protocol || '').toLowerCase())) ||
       (row.status !== 'healthy' && !$('edit-unchecked').checked) ||
       (options.max_resolution && (row.resolution > options.max_resolution || (!row.resolution && !options.include_unknown_resolution))) ||
@@ -127,10 +129,10 @@ $('edit-profile').addEventListener('change', () => {
   const height = String(options.max_resolution || 0);
   if (![...$('edit-resolution').options].some(option => option.value === height)) { const option = node('option', height + 'p'); option.value = height; $('edit-resolution').append(option); }
   $('edit-resolution').value = height; $('edit-bitrate').value = String((options.max_bitrate || 0) / 1000);
-  for (const [id, key] of [['edit-unknown-quality','include_unknown_resolution'], ['edit-unknown-bitrate','include_unknown_bitrate'], ['edit-favorites-only','favorites_only'], ['edit-exclude-drm','exclude_drm'], ['edit-live-only','live_only']]) $(id).checked = Boolean(options[key]);
+  for (const [id, key] of [['edit-unknown-quality','include_unknown_resolution'], ['edit-unknown-bitrate','include_unknown_bitrate'], ['edit-favorites-only','favorites_only'], ['edit-exclude-drm','exclude_drm'], ['edit-live-only','live_only'], ['edit-https-only','https_only']]) $(id).checked = Boolean(options[key]);
   updateEditor();
 });
-for (const id of ['edit-language','edit-country','edit-resolution','edit-bitrate','edit-unknown-quality','edit-unknown-bitrate','edit-favorites-only','edit-exclude-drm','edit-live-only','edit-unchecked']) $(id).addEventListener('change', updateEditor);
+for (const id of ['edit-language','edit-country','edit-resolution','edit-bitrate','edit-unknown-quality','edit-unknown-bitrate','edit-favorites-only','edit-exclude-drm','edit-live-only','edit-https-only','edit-unchecked']) $(id).addEventListener('change', updateEditor);
 $('edit-bitrate').addEventListener('input', updateEditor);
 $('import-favorites').addEventListener('change', async () => {
   try {

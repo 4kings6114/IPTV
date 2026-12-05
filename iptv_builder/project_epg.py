@@ -42,6 +42,12 @@ SOURCES = (
     "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
     "https://raw.githubusercontent.com/masonkarle/iptv/guide/guide.xml.gz",
     "https://raw.githubusercontent.com/hadjiboyhmc-bit/my-tv/playlists/guides/guide.xml.gz",
+    # Live-verified epgshare01 country guides (run 47565789411).
+    "https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CL1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CO1.xml.gz",
 )
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024

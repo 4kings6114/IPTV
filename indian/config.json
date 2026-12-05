@@ -24,6 +24,16 @@
   "backup_keep": 7,
   "cache_dir": ".cache/iptv",
   "dashboard": false,
+  "metadata": {
+    "urls": [
+      "https://iptv-org.github.io/api/channels.json",
+      "https://iptv-org.github.io/api/feeds.json",
+      "https://iptv-org.github.io/api/logos.json"
+    ],
+    "cache_hours": 168,
+    "refresh_hours": 24,
+    "max_bytes": 33554432
+  },
   "health_cache": {
     "hours": 6,
     "max_hours": 48,
