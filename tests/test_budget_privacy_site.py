@@ -228,6 +228,27 @@ class SiteTests(unittest.TestCase):
             read_json(self.output / "build_report.json")["site"]["omitted_sensitive_streams"], 1
         )
 
+    def test_simple_exports_are_isolated_and_report_omissions(self):
+        main = channel(name="Main", tvg_id="Main.us", url="https://stream.test/main")
+        complex_item = channel(name="Needs header", tvg_id="Header.us", url="https://stream.test/header", directives=("#EXTVLCOPT:http-user-agent=Example",))
+        self.snapshot["channels"] = self.runtime["channels"] = 2
+        (self.source / "playlist.m3u").write_text(render_m3u([main, complex_item]))
+        indian = self.source / "indian"
+        indian.mkdir()
+        (indian / "playlist.m3u").write_text(render_m3u([channel(name="India", tvg_id="India.in", url="https://stream.test/india")]))
+        before = (self.source / "playlist.m3u").read_bytes()
+        self.write_reports()
+        self.stage()
+        report = read_json(self.output / "build_report.json")["site"]["simple_playlists"]
+        self.assertEqual(report["playlist-simple.m3u"]["omitted"], 1)
+        self.assertEqual(report["indian/playlist-simple.m3u"]["entries"], 1)
+        main_simple = (self.output / "playlist-simple.m3u").read_text()
+        india_simple = (self.output / "indian/playlist-simple.m3u").read_text()
+        self.assertNotIn("India", main_simple)
+        self.assertNotIn("Main", india_simple)
+        self.assertNotIn("EXTVLCOPT", main_simple)
+        self.assertEqual((self.source / "playlist.m3u").read_bytes(), before)
+
     def test_unsafe_profile_names_symlinks_and_repository_root_are_rejected(self):
         with self.assertRaises(ValueError):
             stage_site(self.source, self.source / "runtime.json", self.source)

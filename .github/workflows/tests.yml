@@ -40,6 +40,19 @@ on:
         description: Check the Indian playlist in an isolated dry run without publishing
         type: boolean
         default: false
+      candidate_dry_run:
+        description: Run reviewed candidate builds in isolation without publication
+        type: boolean
+        default: false
+      candidate_playback:
+        description: Briefly decode eight reviewed streams without publication
+        type: boolean
+        default: false
+      candidate_kind:
+        description: Choose isolated trial playlist
+        type: choice
+        options: [both, main, india]
+        default: both
       epg_live_check:
         description: Check project EPG sources against fixture playlists without publishing
         type: boolean
@@ -313,3 +326,104 @@ jobs:
         run: npm install --prefix .cache/ui-test --no-audit --no-fund jsdom@26.1.0
       - name: Verify static dashboard and local editor behaviour
         run: node tests/dashboard_browser.cjs
+
+  candidate-source-review:
+    # Reuse the existing, default-branch live_check switch for an isolated review.
+    # No secrets, production writes, publication or Telegram notifications.
+    if: github.event_name == 'workflow_dispatch' && inputs.live_check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout diagnostic code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout current published baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          path: .cache/published-baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check candidates, excluding all non-movie/music Indian groups
+        run: python -m tools.source_validation --baseline .cache/published-baseline
+      - name: Upload sanitized diagnostic report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-source-review-${{ github.run_id }}
+          path: .cache/source-review/report.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  candidate-isolated-dry-run:
+    # Build candidates in separate scratch directories; no production publication.
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_dry_run
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ${{ fromJSON(inputs.candidate_kind == 'india' && '["india"]' || inputs.candidate_kind == 'main' && '["main"]' || '["main", "india"]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - name: Checkout diagnostic code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout published baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3b2cb9d18cd5eb4bca09359b79f5bc2ab0ede133
+          path: .cache/published-baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Build candidate list in dry-run mode
+        env:
+          KIND: ${{ matrix.kind }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m tools.review_dry_run --kind "$KIND" --baseline .cache/published-baseline
+      - name: Upload sanitized summary only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-dry-run-${{ matrix.kind }}-${{ github.run_id }}
+          path: .cache/review-build/${{ matrix.kind }}/summary.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  candidate-short-decode:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_playback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Ensure decoder tools are available
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes ffmpeg
+          fi
+      - name: Decode only eight reviewed candidates (no publication)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m tools.review_playback
+      - name: Upload sanitized technical summary only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-short-decode-${{ github.run_id }}
+          path: .cache/candidate-playback/report.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

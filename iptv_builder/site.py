@@ -10,6 +10,7 @@ from .dashboard import render_dashboard
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
 from .site_extras import guide_programmes, stage_indian
+from .simple_export import export as export_simple
 from .storage import atomic_write, json_text, read_json
 
 BASE_PLAYLISTS = (
@@ -129,6 +130,23 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 # Optional compatibility variants must not block primary Pages.
                 pass
     report["site"]["compatible_playlists"] = compatible
+    # Simplified opt-in exports come only from already privacy-filtered Pages
+    # inputs and stay separate for main and India. Never alter source playlists.
+    simple_playlists = {}
+    for source, alternate, target in (
+        ("playlist.m3u", ALTERNATIVES_FILE, "playlist-simple.m3u"),
+        ("indian/playlist.m3u", "indian/playlist-alternatives.m3u", "indian/playlist-simple.m3u"),
+    ):
+        if (destination / source).is_file():
+            try:
+                alternate_path = destination / alternate
+                simple_playlists[target] = export_simple(
+                    destination / source, destination / target,
+                    alternate_path if alternate_path.is_file() else None,
+                )
+            except (OSError, UnicodeError, ValueError):
+                pass
+    report["site"]["simple_playlists"] = simple_playlists
     report["indian_catalog"] = indian
     report["site"]["indian_alternatives"] = (
         destination / "indian/playlist-alternatives.m3u"

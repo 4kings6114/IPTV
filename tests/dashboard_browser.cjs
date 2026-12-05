@@ -16,7 +16,7 @@ rows[0]['programmes'] = [{'start':(now-timedelta(minutes=5)).isoformat(),'stop':
 rows[1]['name'] = '</script><img src=x onerror="window.injected=true">'
 variants = [{'identity':'id:channel0.us','name':'Channel 0','country':'us','language':'en','resolution':height,'bitrate':rate,'status':'healthy','stability':10,'m3u':f'#EXTINF:-1 tvg-id="Channel0.us",Channel 0\\nhttps://streams.test/{height}.m3u8\\n'} for height,rate in [(1080,4000000),(360,800000)]]
 variants.append({'identity':'id:unknown.us','name':'Unknown','country':'us','language':'en','resolution':480,'bitrate':0,'status':'healthy','stability':10,'m3u':'#EXTINF:-1 tvg-id="Unknown.us",Unknown\\nhttps://streams.test/unknown.m3u8\\n'})
-report = {'site':{'indian_alternatives':True,'compatible_playlists':['playlist-compatible.m3u','indian/playlist-compatible.m3u']},'indian_catalog':[{'identity':'id:india.in','name':'India Music','group':'Music','country':'in','language':'hi','programmes':[{'start':(now-timedelta(minutes=5)).isoformat(),'stop':(now+timedelta(minutes=30)).isoformat(),'title':'India programme'}]}],'alternatives':{'channels_with_alternative':12},'channels':205,'generated_at':'2026-11-09T00:00:00Z','last_run':{'generated_at':'2026-11-10T00:00:00Z','status':'unchanged'},'channel_catalog':rows,'editor':{'channels':variants,'favorites':[],'epg_urls':[],'profiles':{'slow':{'languages':[],'countries':[],'max_resolution':720,'max_bitrate':1000000},'custom':{'languages':[],'countries':[],'max_resolution':540,'max_bitrate':1234567,'preferred_sources':['streams.test']}}},'personalization':{'profiles':{'slow':{'file':'profile-slow.m3u','channels':1}}}}
+report = {'site':{'simple_playlists':{'playlist-simple.m3u':{'entries':198,'omitted':7},'indian/playlist-simple.m3u':{'entries':1,'omitted':0}},'indian_alternatives':True,'compatible_playlists':['playlist-compatible.m3u','indian/playlist-compatible.m3u']},'indian_catalog':[{'identity':'id:india.in','name':'India Music','group':'Music','country':'in','language':'hi','programmes':[{'start':(now-timedelta(minutes=5)).isoformat(),'stop':(now+timedelta(minutes=30)).isoformat(),'title':'India programme'}]}],'alternatives':{'channels_with_alternative':12},'channels':205,'generated_at':'2026-11-09T00:00:00Z','last_run':{'generated_at':'2026-11-10T00:00:00Z','status':'unchanged'},'channel_catalog':rows,'editor':{'channels':variants,'favorites':[],'epg_urls':[],'profiles':{'slow':{'languages':[],'countries':[],'max_resolution':720,'max_bitrate':1000000},'custom':{'languages':[],'countries':[],'max_resolution':540,'max_bitrate':1234567,'preferred_sources':['streams.test']}}},'personalization':{'profiles':{'slow':{'file':'profile-slow.m3u','channels':1}}}}
 print(render_dashboard(report))
 `], {encoding: 'utf8', maxBuffer: 10 * 1024 * 1024});
 const errors = [], downloads = [];
@@ -38,6 +38,8 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   assert.match($('channels').textContent, /Current programme/);
   assert.match($('indian-rows').textContent, /India programme/);
   assert.ok(document.querySelector('a[href="indian/playlist.m3u"]'));
+  assert.match(document.querySelector('a[href="playlist-simple.m3u"]').textContent, /198.*7/);
+  assert.match(document.querySelector('a[href="indian/playlist-simple.m3u"]').textContent, /1.*0/);
   assert.ok(document.querySelector('a[href="playlist-compatible.m3u"]'));
   assert.ok(document.querySelector('a[href="indian/playlist-compatible.m3u"]'));
   assert.equal(document.querySelector('a[href="playlist-alternatives-compatible.m3u"]'), null);
