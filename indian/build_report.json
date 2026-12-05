@@ -2,47 +2,25 @@
   "added": 0,
   "alternatives": {
     "channels_with_alternative": 12,
-    "entries": 75,
+    "entries": 74,
     "file": "playlist-alternatives.m3u",
     "max_links_per_channel": 2,
     "switching": "manual"
   },
-  "cached_links": 0,
+  "cached_links": 75,
   "changed_urls": 0,
   "changes": {
     "added_channels": [],
     "name_changes": [],
-    "quality_changes": [
+    "quality_changes": [],
+    "recovered_channels": [],
+    "removed_channels": [
       {
-        "after": 614,
-        "before": 720,
-        "direction": "down",
-        "identity": "id:suriyatv.in",
-        "name": "Suriya TV (1080p)"
-      },
-      {
-        "after": 1080,
-        "before": 720,
-        "direction": "up",
-        "identity": "id:zbmusic.in",
-        "name": "ZB Music (720p)"
+        "identity": "id:indywoodtv.in",
+        "name": "Indywood TV (720p)",
+        "url": "https://43wrzjnpqoxe-hls-live.wmncdn.net/indywood/indywoodtv/index.m3u8"
       }
     ],
-    "recovered_channels": [
-      {
-        "identity": "id:sanaplus.in",
-        "kind": "health_restored",
-        "name": "Sana Plus (1080p)",
-        "url": "https://mumbai-edge.smartplaytv.in/SanaPlusHD/index.m3u8"
-      },
-      {
-        "identity": "id:zbmusic.in",
-        "kind": "health_restored",
-        "name": "ZB Music (720p)",
-        "url": "https://server.zillarbarta.com/zbmusic/index.m3u8"
-      }
-    ],
-    "removed_channels": [],
     "returned_unverified_channels": [],
     "url_changes": []
   },
@@ -50,7 +28,7 @@
     {
       "bitrate": 2640000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:24.070164+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -74,7 +52,7 @@
     {
       "bitrate": 6020000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:21.478304+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -98,7 +76,7 @@
     {
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.085979+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -122,7 +100,7 @@
     {
       "bitrate": 4716800,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.007425+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -146,7 +124,7 @@
     {
       "bitrate": 4716800,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.115494+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -170,7 +148,7 @@
     {
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:21.138274+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -194,7 +172,7 @@
     {
       "bitrate": 4900000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:25.364701+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -218,7 +196,7 @@
     {
       "bitrate": 1847502,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.049481+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -242,7 +220,7 @@
     {
       "bitrate": 2440000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.344289+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -266,7 +244,7 @@
     {
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:14.425140+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -290,7 +268,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:29.306654+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -314,7 +292,7 @@
     {
       "bitrate": 2490000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:27.345227+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -338,7 +316,7 @@
     {
       "bitrate": 2390000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:22.704168+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -362,7 +340,7 @@
     {
       "bitrate": 4025982,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.038320+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -386,7 +364,7 @@
     {
       "bitrate": 3072000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.977733+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -410,7 +388,7 @@
     {
       "bitrate": 3128000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:23.486652+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -434,7 +412,7 @@
     {
       "bitrate": 5700000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.108704+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -458,7 +436,7 @@
     {
       "bitrate": 2250346,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.844939+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -482,7 +460,7 @@
     {
       "bitrate": 2460000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.669225+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -506,7 +484,7 @@
     {
       "bitrate": 4000000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.328186+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -530,7 +508,7 @@
     {
       "bitrate": 6280560,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.388649+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -554,7 +532,7 @@
     {
       "bitrate": 6280560,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.179346+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -578,7 +556,7 @@
     {
       "bitrate": 2180000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:23.369304+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -602,7 +580,7 @@
     {
       "bitrate": 2530000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:29.987149+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -626,7 +604,7 @@
     {
       "bitrate": 2530000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:25.363140+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -650,7 +628,7 @@
     {
       "bitrate": 2480000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:21.977101+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -672,33 +650,9 @@
       "url": "https://mumbai-edge.smartplaytv.in/HMTV/index.m3u8"
     },
     {
-      "bitrate": 0,
-      "bitrate_source": "",
-      "cached": false,
-      "checked_at": "2026-12-05T11:38:13.843657+00:00",
-      "country": "in",
-      "epg": "unchecked",
-      "group": "فیلم هندی و بالیوود",
-      "identity": "id:indywoodtv.in",
-      "language": "",
-      "logo": "",
-      "name": "Indywood TV (720p)",
-      "reason": "Connection or DNS/TLS failure",
-      "reliability": {
-        "observations": 13,
-        "observed_days": 13,
-        "score": 77,
-        "window_days": 30
-      },
-      "resolution": 720,
-      "source": "/home/runner/work/IPTV/IPTV/indian/channels.m3u",
-      "status": "network_error",
-      "url": "https://43wrzjnpqoxe-hls-live.wmncdn.net/indywood/indywoodtv/index.m3u8"
-    },
-    {
       "bitrate": 2221448,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:18.063109+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -722,7 +676,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:26.055248+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -746,7 +700,7 @@
     {
       "bitrate": 2510000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:21.947006+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -770,7 +724,7 @@
     {
       "bitrate": 1790000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.619482+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -794,7 +748,7 @@
     {
       "bitrate": 4230000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.497426+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -818,7 +772,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.984157+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -842,7 +796,7 @@
     {
       "bitrate": 5640800,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:22.289339+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -866,7 +820,7 @@
     {
       "bitrate": 5640800,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.495859+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -890,7 +844,7 @@
     {
       "bitrate": 2370000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.385026+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -914,7 +868,7 @@
     {
       "bitrate": 2460000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.831019+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -938,7 +892,7 @@
     {
       "bitrate": 5000000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.016622+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -962,7 +916,7 @@
     {
       "bitrate": 2540000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.432615+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -986,7 +940,7 @@
     {
       "bitrate": 3632644,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.497871+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1010,7 +964,7 @@
     {
       "bitrate": 2610000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.915833+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1034,7 +988,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.472610+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1058,7 +1012,7 @@
     {
       "bitrate": 7800000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.836406+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1082,7 +1036,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.760359+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1106,7 +1060,7 @@
     {
       "bitrate": 2340800,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.438056+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1130,7 +1084,7 @@
     {
       "bitrate": 6128000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.444210+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1154,7 +1108,7 @@
     {
       "bitrate": 2260000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.016331+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1178,7 +1132,7 @@
     {
       "bitrate": 6040000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.227432+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1202,7 +1156,7 @@
     {
       "bitrate": 2720000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.462819+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1226,7 +1180,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:19.936223+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1250,7 +1204,7 @@
     {
       "bitrate": 2520000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:21.325292+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1274,7 +1228,7 @@
     {
       "bitrate": 2340800,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:20.485211+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1298,7 +1252,7 @@
     {
       "bitrate": 2079642,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.040938+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1322,7 +1276,7 @@
     {
       "bitrate": 6046040,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.955274+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1346,7 +1300,7 @@
     {
       "bitrate": 8770000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:21.707912+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1370,7 +1324,7 @@
     {
       "bitrate": 2690000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:15.124025+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1394,7 +1348,7 @@
     {
       "bitrate": 1722969,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.300157+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1418,7 +1372,7 @@
     {
       "bitrate": 6046040,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.717632+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1442,7 +1396,7 @@
     {
       "bitrate": 3530000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:22.716321+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1466,7 +1420,7 @@
     {
       "bitrate": 1100996,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:17.466293+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1490,7 +1444,7 @@
     {
       "bitrate": 5876488,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.400872+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1514,7 +1468,7 @@
     {
       "bitrate": 2850000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:18.506362+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1538,7 +1492,7 @@
     {
       "bitrate": 1628000,
       "bitrate_source": "hls_master_max",
-      "cached": false,
+      "cached": true,
       "checked_at": "2026-12-05T11:38:16.583624+00:00",
       "country": "in",
       "epg": "unchecked",
@@ -1560,10 +1514,10 @@
       "url": "https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8"
     }
   ],
-  "channels": 63,
-  "checked_links": 92,
+  "channels": 62,
+  "checked_links": 17,
   "dashboard_revision": "",
-  "downgraded": 1,
+  "downgraded": 0,
   "editor": {
     "channels": [
       {
@@ -4639,9 +4593,9 @@
     "enabled": false
   },
   "fresh_healthy_watched": [],
-  "generated_at": "2026-12-05T11:38:12.814910+00:00",
+  "generated_at": "2026-12-05T14:00:59.584664+00:00",
   "groups": {
-    "فیلم هندی و بالیوود": 22,
+    "فیلم هندی و بالیوود": 21,
     "موزیک هندی": 41
   },
   "health": {
@@ -4723,9 +4677,9 @@
   },
   "previous_channels": 63,
   "previous_unique_identities": 63,
-  "recovered": 2,
-  "removed": 0,
-  "retained_unverified": 1,
+  "recovered": 0,
+  "removed": 1,
+  "retained_unverified": 0,
   "returned_unverified": 0,
   "schema_version": 2,
   "sources": [],
@@ -4850,6 +4804,6 @@
       "url": "https://vglivessai.akamaized.net/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/e11b0319-52e8-4190-ab03-3931cc68eac9/index.m3u8"
     }
   ],
-  "upgraded": 1,
+  "upgraded": 0,
   "watched_failures": []
 }
