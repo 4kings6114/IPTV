@@ -144,22 +144,25 @@ def _topic(value: str, metadata: bool = False) -> str:
             "news",
             r"\b(?:news|cnn|euronews|irinn\d*|cgtn|press\s+tv|iran\s+international|bbc\s+persian|al\s+jazeera|france\s*24)\b|اخبار|خبر",
         ),
-        ("sport", r"\b(?:sports?|espn\w*|football|soccer|nba|nfl|mlb|nhl|olymp\w*)\b|ورزش"),
+        (
+            "sport",
+            r"\b(?:sports?|espn\w*|football|soccer|nba|nfl|mlb|nhl|olymp\w*|mma|ufc|boxing|wrestling|poker|motorsport|monster\s+jam|top\s+gear)\b|ورزش",
+        ),
         (
             "kids",
-            r"\b(?:kids?|children|child|cartoon\w*|disney\w*|nickelodeon|nick\s+jr|boomerang)\b|کودک|کارتون",
+            r"\b(?:kids?|children|child|cartoon\w*|disney\w*|nickelodeon|nick\s+jr|boomerang|anime|spongebob|rugrats|icarly|victorious|zoey\s+101|yu-gi-oh|teenage\s+mutant|fantagenitori)\b|(?:^|\s)super!\s|کودک|کارتون",
         ),
         (
             "animals",
-            r"\b(?:animals?|nature|wildlife|nat\s*geo|national\s+geographic)\b|حیوانات|طبیعت",
+            r"\b(?:animals?|nature|naturescape|wildlife|nat\s*geo|national\s+geographic|pet\s+collective)\b|حیوانات|طبیعت",
         ),
         (
             "documentary",
-            r"\b(?:doc|documentary|documentaries|discovery|history|science|education)\b|مستند|علمی",
+            r"\b(?:doc|docs|documentary|documentaries|discovery|history|storia|science|education|forensic)\b|مستند|علمی",
         ),
         (
             "lifestyle",
-            r"\b(?:lifestyle|cooking|food|travel|home|garden|fashion)\b|آشپزی|سبک زندگی|سفر",
+            r"\b(?:lifestyle|cooking|food|travel|viaggi|home|garden|fashion|boat\s+show|case\s+pazzesche|fireplace|affare\s+fatto)\b|آشپزی|سبک زندگی|سفر",
         ),
     )
     for topic, pattern in patterns:
@@ -175,18 +178,65 @@ def _topic(value: str, metadata: bool = False) -> str:
     # Movie names take precedence over generic words like 'Hits'.
     for topic, pattern in (
         ("horror", r"\b(?:horror|terror|scream)\b|ترسناک"),
-        ("action", r"\b(?:action|thriller)\b|اکشن"),
-        ("classic", r"\b(?:classic|vintage|retro\s+cinema)\b|کلاسیک"),
-        ("series", r"\b(?:series|serial|comedy|sitcom|soap)\b|سریال|کمدی"),
+        ("action", r"\b(?:action|thrillers?|crime\s+movies?|car\s+chase)\b|اکشن"),
+        (
+            "classic",
+            r"\b(?:classic|vintage|retro\s+cinema|westerns?|cult\s+films?|70s\s+cinema|80s\s+rewind|90s\s+throwback)\b|کلاسیک",
+        ),
+        (
+            "series",
+            r"\b(?:series|serial|comedy|sitcom|soap|drama|telenovelas?|doctor\s+who|macgyver|south\s+park|just\s+for\s+laughs|scherzi|ridiculousness|fail\s+army|jersey\s+shore|geordie\s+shore|ex\s+on\s+the\s+beach|teen\s+mom|catfish|pimp\s+my\s+ride|settimo\s+cielo|cobra\s+11|renegade|andromeda|mutant\s+x|sanctuary|tot[oò])\b|سریال|کمدی",
+        ),
         (
             "movies",
-            r"\b(?:movies?|cinema|film\w*|ifilm\w*|hollywood|hbo\w*|cinemax\w*|namayesh|tamasha|nasim)\b|فیلم",
+            r"\b(?:movies?|cinema|film\w*|ifilm\w*|hollywood|hbo\w*|cinemax\w*|amc|romance|fantastic|namayesh|tamasha)\b|فیلم",
         ),
-        ("music", r"\b(?:music|radio|hits|vevo|clubbing|avang|navahang)\b|موزیک|موسیقی"),
+        (
+            "music",
+            r"\b(?:music|radio|hits|vevo|vh1|k-pop|lounge|canzoni|clubbing|avang|navahang)\b|موزیک|موسیقی",
+        ),
     ):
         if re.search(pattern, lower):
             return topic
     return ""
+
+
+_SPECIFIC_NAME_TOPICS = frozenset(
+    {
+        "horror",
+        "action",
+        "classic",
+        "series",
+        "documentary",
+        "kids",
+        "animals",
+        "lifestyle",
+        "sport",
+        "mtv",
+        "rock",
+        "hiphop",
+    }
+)
+_LANG_FALLBACK_REGION = {
+    "es": "latam",
+    "pt": "latam",
+    "ar": "me",
+    "tr": "me",
+    "it": "eu",
+    "fr": "eu",
+    "de": "eu",
+    "ru": "eu",
+    "pl": "eu",
+    "ro": "eu",
+    "hu": "eu",
+    "nl": "eu",
+    "sv": "eu",
+    "el": "eu",
+    "cs": "eu",
+    "uk": "eu",
+    "bul": "eu",
+    "sqi": "eu",
+}
 
 
 def classify(name: str, code: str = "", language: str = "", category: str = "") -> str:
@@ -196,7 +246,12 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
     english = language == "en" or (not language and region == "en")
     if region == "en" and language and language != "en":
         region = "other"
-    topic = _topic(category, metadata=True) or _topic(name)
+    meta_topic = _topic(category, metadata=True)
+    name_topic = _topic(name)
+    if meta_topic == "movies" and name_topic in _SPECIFIC_NAME_TOPICS:
+        topic = name_topic
+    else:
+        topic = meta_topic or name_topic
     if language == "fa":
         if topic == "news":
             return g.FA_NEWS
@@ -230,16 +285,17 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
         return {"en": g.MUS_EN, "eu": g.MUS_EU, "latam": g.MUS_LATAM, "me": g.MUS_ME}.get(
             region, g.MUS_OTHER
         )
+    fallback_region = region if region != "other" else _LANG_FALLBACK_REGION.get(language, "other")
     if topic == "movies":
         return {"en": g.MOV_EN, "eu": g.MOV_EU, "latam": g.MOV_LATAM, "me": g.MOV_ME}.get(
-            region, g.OTHER
+            fallback_region, g.MOV_EN if "pluto tv" in name.casefold() else g.OTHER
         )
     if topic == "kids":
         return {"en": g.KIDS_EN, "eu": g.KIDS_EU, "latam": g.KIDS_LATAM, "me": g.KIDS_ME}.get(
-            region, g.OTHER
+            fallback_region, g.KIDS_EU if "– pluto tv" in name.casefold() else g.OTHER
         )
     return {"en": g.ENT_EN, "eu": g.ENT_EU, "latam": g.ENT_LATAM, "me": g.ENT_ME}.get(
-        region, g.OTHER
+        region, g.ENT_EU if "– pluto tv" in name.casefold() else g.OTHER
     )
 
 

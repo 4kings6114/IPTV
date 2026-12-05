@@ -25,10 +25,21 @@ def message_text(
         f"کانال‌ها: {report.get('channels', '?')}",
         f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
         f"تغییر آدرس: {report.get('changed_urls', 0)} | کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
-        f"بازیابی‌شده: {report.get('recovered', 0)} | نتیجهٔ سلامت از کش: {report.get('cached_links', 0)}",
+        f"بازیابی‌شده: {report.get('recovered', 0)} | نتیجهٔ سلامت از کش: {report.get('cached_links', 0)}"
+        + (
+            f" | بک‌آف مرده: {report['cached_dead_links']}"
+            if report.get("cached_dead_links")
+            else ""
+        ),
         f"لینک‌های ناموفق: {len(report.get('unavailable_links', []))}",
         f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
     ]
+    epg = report.get("epg", {})
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}")
     changes = report.get("changes", {})
     for key, label in (
         ("added_channels", "جدید"),
