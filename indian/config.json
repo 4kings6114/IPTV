@@ -4,7 +4,22 @@
   "blocked_keywords": [],
   "stream_template": "",
   "extra_sources": [],
-  "epg_urls": ["https://4kings6114.github.io/IPTV/epg/guide.xml.gz"],
+  "epg_urls": [
+    "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
+    "https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IN1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz"
+  ],
+  "epg": {
+    "enabled": true,
+    "cache_hours": 24,
+    "refresh_hours": 12,
+    "freshness_hours": 48,
+    "max_bytes": 67108864,
+    "max_expanded_bytes": 536870912,
+    "aliases_file": "epg_aliases.json",
+    "keep_unverified": true
+  },
   "manual_file": "channels.m3u",
   "check_links": true,
   "drop_dead": true,

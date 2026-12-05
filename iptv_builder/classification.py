@@ -38,8 +38,23 @@ _LANGUAGE_ALIASES = {
     "dari": "fa",
     "دری": "fa",
     "prs": "fa",
+    "prd": "fa",
     "turkish": "tr",
     "tur": "tr",
+    "azerbaijani": "az",
+    "aze": "az",
+    "armenian": "hy",
+    "hye": "hy",
+    "irish": "ga",
+    "gle": "ga",
+    "maori": "mi",
+    "mri": "mi",
+    "korean": "ko",
+    "kor": "ko",
+    "thai": "th",
+    "tha": "th",
+    "amharic": "am",
+    "amh": "am",
     "italian": "it",
     "ita": "it",
     "russian": "ru",
@@ -50,6 +65,7 @@ _LANGUAGE_ALIASES = {
     "czech": "cs",
     "ces": "cs",
     "cze": "cs",
+    "czh": "cs",
     "dutch": "nl",
     "nld": "nl",
     "dut": "nl",
@@ -194,15 +210,15 @@ def _topic(value: str, metadata: bool = False) -> str:
     patterns = (
         (
             "news",
-            r"\b(?:news|cnn|euronews|irinn\d*|cgtn|press\s+tv|iran\s+international|bbc\s+persian|al\s+jazeera|france\s*24)\b|اخبار|خبر",
+            r"\b(?:news|ntd\s+tv|cnn|euronews|irinn\d*|cgtn|press\s+tv|iran\s+international|bbc\s+persian|al\s+jazeera|france\s*24)\b|اخبار|خبر",
         ),
         (
             "sport",
-            r"\b(?:sports?|espn\w*|football|soccer|nba|nfl|mlb|nhl|olymp\w*|mma|ufc|boxing|wrestling|poker|motorsport|monster\s+jam|top\s+gear)\b|ورزش",
+            r"\b(?:sports?|sport2u|sportoutdoor\w*|espn\w*|football|soccer|nba|nfl|mlb|nhl|olymp\w*|mma|ufc|boxing|wrestling|poker|motorsport|monster\s+jam|top\s+gear)\b|ورزش",
         ),
         (
             "kids",
-            r"\b(?:kids?|children|child|cartoon\w*|disney\w*|nickelodeon|nick\s+jr|boomerang|anime|spongebob|rugrats|icarly|victorious|zoey\s+101|yu-gi-oh|teenage\s+mutant|fantagenitori)\b|(?:^|\s)super!\s|کودک|کارتون",
+            r"\b(?:kids?|children|child|cartoon\w*|disney\w*|nickelodeon|nick\s+jr|boomerang|anime|cbeebies|ducktv|cula4|spongebob|rugrats|icarly|victorious|zoey\s+101|yu-gi-oh|teenage\s+mutant|fantagenitori)\b|(?:^|\s)super!\s|کودک|کارتون",
         ),
         (
             "animals",
@@ -221,27 +237,40 @@ def _topic(value: str, metadata: bool = False) -> str:
         if re.search(pattern, lower):
             return topic
     if not metadata:
+        if re.search(
+            r"\b(?:concerts?|qello|iconcerts?|live\s*music|livexlive|mezzo|medici\.?tv|stingray\s*(?:classica|cmusic|djazz)|magenta\s*musik|qwest\s*tv|unplugged|festival\s*4k|clubbing\s*tv)\b",
+            lower,
+        ):
+            return "concert"
+        if re.search(
+            r"\b(?:rock|metal|heavy\s*metal|hard\s*rock|punk\s*rock|grunge|metaleitor\w*|kerrang|scuzz|headbanger\w*|radio\s*freccia|virgin\s*radio|rock\s*antenne)\b",
+            lower,
+        ):
+            return "rock"
         if re.search(r"\bmtv\w*\b", lower):
             return "mtv"
-        if re.search(r"\b(?:rock|metal)\b", lower):
-            return "rock"
+        if re.search(
+            r"(?:\b(?:now|that'?s|vevo)\s*['’]?(?:60|70|80|90|00|2k|2000)s?|\b(?:00s\s*replay|flashback\s*70s|remember\s*the\s*80s|everything\s*['’]?80s|nothin'?\s*but\s*90s|jukebox\s*oldies|italo\s*disco|greatest\s*hits|stingray\s*(?:y2k|nostalgie|franco\s*retro|pop\s*mexicano\s*80s)|bridge\s*classic|bet\s*throwbacks|vevo\s*country\s*rewind|rewind\s*tv)\b)",
+            lower,
+        ):
+            return "retro"
         if re.search(r"\b(?:hip[\s-]?hop|rap|r\s*&\s*b)\b", lower):
             return "hiphop"
     # Movie names take precedence over generic words like 'Hits'.
     for topic, pattern in (
         ("horror", r"\b(?:horror|terror|scream)\b|ترسناک"),
-        ("action", r"\b(?:action|thrillers?|crime\s+movies?|car\s+chase)\b|اکشن"),
+        ("action", r"\b(?:action|thrillers?|crime\s+movies?|car\s+chase|flicks\s+of\s+fury)\b|اکشن"),
         (
             "classic",
             r"\b(?:classic|vintage|retro\s+cinema|westerns?|cult\s+films?|70s\s+cinema|80s\s+rewind|90s\s+throwback)\b|کلاسیک",
         ),
         (
             "series",
-            r"\b(?:series|serial|comedy|sitcom|soap|drama|telenovelas?|doctor\s+who|macgyver|south\s+park|just\s+for\s+laughs|scherzi|ridiculousness|fail\s+army|jersey\s+shore|geordie\s+shore|ex\s+on\s+the\s+beach|teen\s+mom|catfish|pimp\s+my\s+ride|settimo\s+cielo|cobra\s+11|renegade|andromeda|mutant\s+x|sanctuary|tot[oò])\b|سریال|کمدی",
+            r"\b(?:series|serial|comedy|sitcom|soap|drama|telenovelas?|axn\s+white|people\s+are\s+awesome|fail\s*army|doctor\s+who|macgyver|south\s+park|just\s+for\s+laughs|scherzi|ridiculousness|jersey\s+shore|geordie\s+shore|ex\s+on\s+the\s+beach|teen\s+mom|catfish|pimp\s+my\s+ride|settimo\s+cielo|cobra\s+11|renegade|andromeda|mutant\s+x|sanctuary|tot[oò])\b|سریال|کمدی",
         ),
         (
             "movies",
-            r"\b(?:movies?|cinema|film\w*|ifilm\w*|hollywood|hbo\w*|cinemax\w*|amc|romance|fantastic|namayesh|tamasha)\b|فیلم",
+            r"\b(?:movies?|cinema|film\w*|ifilm\w*|hollywood|hbo\w*|cinemax\w*|amc|the\s+asylum|romance|fantastic|namayesh|tamasha)\b|فیلم",
         ),
         (
             "music",
@@ -266,14 +295,22 @@ _SPECIFIC_NAME_TOPICS = frozenset(
         "sport",
         "mtv",
         "rock",
+        "retro",
+        "concert",
         "hiphop",
     }
 )
+_SPECIFIC_MUSIC_TOPICS = frozenset({"mtv", "rock", "retro", "concert", "hiphop"})
 _LANG_FALLBACK_REGION = {
     "es": "latam",
     "pt": "latam",
     "ar": "me",
     "tr": "me",
+    "az": "me",
+    "ps": "me",
+    "hy": "eu",
+    "ga": "eu",
+    "mi": "en",
     "it": "eu",
     "fr": "eu",
     "de": "eu",
@@ -302,6 +339,8 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
     name_topic = _topic(name)
     if meta_topic == "movies" and name_topic in _SPECIFIC_NAME_TOPICS:
         topic = name_topic
+    elif meta_topic == "music" and name_topic in _SPECIFIC_MUSIC_TOPICS:
+        topic = name_topic
     else:
         topic = meta_topic or name_topic
     if language == "fa":
@@ -309,7 +348,7 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
             return g.FA_NEWS
         if topic in {"movies", "series", "classic", "horror", "action"}:
             return g.FA_MOV
-        if topic in {"music", "mtv", "rock", "hiphop"}:
+        if topic in {"music", "mtv", "rock", "retro", "concert", "hiphop"}:
             return g.FA_MUS
         if not topic:
             return g.FA_TV
@@ -323,10 +362,12 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
         return g.DOC if english else g.DOC_OTHER
     if topic == "lifestyle":
         return g.LIFE
-    if topic in {"mtv", "rock", "hiphop", "horror", "action", "classic", "series"}:
+    if topic in {"mtv", "rock", "retro", "concert", "hiphop", "horror", "action", "classic", "series"}:
         return {
             "mtv": g.MUS_MTV,
             "rock": g.MUS_ROCK,
+            "retro": g.MUS_RETRO,
+            "concert": g.MUS_CONCERT,
             "hiphop": g.MUS_HIP,
             "horror": g.MOV_HOR,
             "action": g.MOV_ACT,
@@ -339,13 +380,19 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
         )
     fallback_region = region if region != "other" else _LANG_FALLBACK_REGION.get(language, "other")
     if topic == "movies":
-        return {"en": g.MOV_EN, "eu": g.MOV_EU, "latam": g.MOV_LATAM, "me": g.MOV_ME}.get(
-            fallback_region, g.MOV_EN if "pluto tv" in name.casefold() else g.OTHER
-        )
+        if fallback_region in {"en", "eu", "latam", "me"}:
+            return {"en": g.MOV_EN, "eu": g.MOV_EU, "latam": g.MOV_LATAM, "me": g.MOV_ME}[fallback_region]
+        if (not language and not country_code(code)) or "pluto tv" in name.casefold():
+            return g.MOV_EN
+        return g.OTHER
     if topic == "kids":
-        return {"en": g.KIDS_EN, "eu": g.KIDS_EU, "latam": g.KIDS_LATAM, "me": g.KIDS_ME}.get(
-            fallback_region, g.KIDS_EU if "– pluto tv" in name.casefold() else g.OTHER
-        )
+        if fallback_region in {"en", "eu", "latam", "me"}:
+            return {"en": g.KIDS_EN, "eu": g.KIDS_EU, "latam": g.KIDS_LATAM, "me": g.KIDS_ME}[fallback_region]
+        if "– pluto tv" in name.casefold():
+            return g.KIDS_EU
+        if not language and not country_code(code):
+            return g.KIDS_EN
+        return g.OTHER
     return {"en": g.ENT_EN, "eu": g.ENT_EU, "latam": g.ENT_LATAM, "me": g.ENT_ME}.get(
         fallback_region, g.ENT_EU if "– pluto tv" in name.casefold() else g.OTHER
     )
@@ -380,9 +427,12 @@ def prepare_channels(
             channel = channel.renamed(name)
         # Invalid upstream logos should not shadow a verified reference logo.
         # Preserve a valid manual/source logo rather than guessing from names.
+        source_logo = channel.attrs.get("tvg-logo", "")
+        if source_logo.startswith("https://4kings6114.github.io/IPTV/icons/"):
+            source_logo = ""
         logos = (
             override.get("logo", ""),
-            channel.attrs.get("tvg-logo", ""),
+            source_logo,
             metadata.get("logo", ""),
         )
         logo = next(

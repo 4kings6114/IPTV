@@ -28,6 +28,7 @@ class IndianBuildTests(unittest.TestCase):
         self.config = self.input / "config.json"
         cfg_data = json.loads((ROOT / "indian/config.json").read_text(encoding="utf-8"))
         cfg_data.pop("metadata", None)
+        cfg_data.pop("epg", None)
         self.config.write_text(json.dumps(cfg_data), encoding="utf-8")
         self.source = self.input / "channels.m3u"
         self.source.write_text(

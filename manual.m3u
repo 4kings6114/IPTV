@@ -32,8 +32,6 @@ https://ncdn.telewebion.ir/tv4/live/playlist.m3u8
 https://ncdn.telewebion.ir/tehran/live/playlist.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-name="IRIB UHD-HDR" tvg-logo="https://i.imgur.com/qZ98jaa.png" tvg-id="IRIBUHD.ir" tvg-chno="19" tvg-country="IR" ,IRIB UHD-HDR
 https://ncdn.telewebion.ir/faratar/live/playlist.m3u8
-#EXTINF:-1 group-title="فارسی - تلویزیون" tvg-name="IRIB Varzesh" tvg-logo="https://i.imgur.com/tRLSrxa.png" tvg-id="VarzeshTV.ir" tvg-chno="12" tvg-country="IR" ,IRIB Varzesh
-https://ncdn.telewebion.ir/varzesh/live/playlist.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="PooyaTV.ir@SD",Pooya TV
 https://tgn.bozztv.com/eshgtv-dvrfl05/gin-iribpooya/tracks-v1a1/mono.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="TamadonTV.af@SD",Tamadon TV (720p)
@@ -86,8 +84,6 @@ http://185.9.2.18/chid_926/index.m3u8
 https://playout395.livestreamingcdn.com/live/Stream1/playlist.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="PressTV.ir@SD",Press TV
 https://live.presstv.co.uk/hls/presstv.m3u8
-#EXTINF:-1 group-title="اخبار - فارسی" tvg-id="SimayeAzadi.uk@SD",Simaye Azadi (1080p)
-https://simaytv.akamaized.net/hls/live/2043550/simayhls/index.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="SNNTV.ir@SD",SNN TV [Not 24/7]
 https://live2.snn.ir/hls/snn2_hd720/index.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="ToloTV.af@SD",Tolo TV
@@ -170,8 +166,6 @@ https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8
 https://na.linear.zype.com/e0bd0e23-a958-4e43-8164-4f2fef8876a8/fd3614bd-90bf-4530-a277-65ae3a1720c8-zype/live.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="ElevenSports1.pl@SD",Eleven Sports 1
 http://92.114.85.87:8002/play/a00e/index.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="ESPN.us@SD",ESPN (432p)
-http://tvsen7.aynascope.net/espn/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="ESPN2.us@HD",ESPN 2 HD (720p)
 http://85.237.89.160:9590/usa-s/ESPN-2-HD/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="ESPN.us@HD",ESPN HD (720p)
@@ -257,8 +251,6 @@ https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8
 https://mumbai-edge.smartplaytv.in/TraceSport/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="TraceSportStars.fr@Russia",Trace Sport Stars Russia (720p)
 https://stream8.cinerama.uz/1274/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="TraceSportStars.fr@SD",Trace Sport Stars SD
-https://channels.trace.plus/Traceprod/TRACE_SPORT_STARS_sd/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="TSNTheOcho.ca@SD",TSN The Ocho (1080p)
 https://d3pnbvng3bx2nj.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rds8g35qfqrnv/TSN_The_Ocho.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="TVSBowlingNetwork.us@SD",TVS Bowling Network (720p)
@@ -267,8 +259,6 @@ https://rpn.bozztv.com/gusa/gusa-tvsbowling/index.m3u8
 https://rpn.bozztv.com/gusa/gusa-tvssportsbureau/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="TVSWomenSports.us@SD",TVS Women Sports (720p)
 https://rpn.bozztv.com/gusa/gusa-tvswsn/index.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="Willow.us@SD",Willow (720p)
-http://tvsen5.aynascope.net/willowhd/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="WillowSports.us@HD",Willow Sports (1080p)
 https://d36r8jifhgsk5j.cloudfront.net/Willow_TV1080p.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="WWENetwork.us@SD",WWE Network (1080p)
@@ -293,8 +283,6 @@ http://tvsen7.aynascope.net/hbo/index.m3u8
 http://tvsen7.aynascope.net/hbo2/index.m3u8
 #EXTINF:-1 group-title="سریال و کمدی" tvg-id="JustforLaughsGags.us@SD",Just for Laughs Gags (1080p)
 https://streams2.sofast.tv/ptnr-yupptv/title-JUST_FOR_LAUGHS_GAGS_YUPPTV/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/2790d143-5874-4146-bf91-9063c52b2f15/manifest.m3u8
-#EXTINF:-1 group-title="سریال و کمدی" tvg-id="Laff.us@SD",Laff (576p)
-http://tvsen7.aynascope.net/laff/index.m3u8
 #EXTINF:-1 group-title="سریال و کمدی" tvg-id="SNLVault.us@SD",SNL Vault (1080p)
 https://d4whmvwm0rdvi.cloudfront.net/10007/99993017/hls/master.m3u8?ads.xumo_channelId=99993017
 #EXTINF:-1 group-title="سریال و کمدی" tvg-id="StarzComedy.us@East",Starz Comedy (1080p)
@@ -332,8 +320,6 @@ https://ef79b15c8c7c46c7a9de9d33001dbd07.mediatailor.us-west-2.amazonaws.com/v1/
 http://92.114.85.87:8006/play/a00a/index.m3u8
 #EXTINF:-1 group-title="مستند و علمی - انگلیسی" tvg-id="WedoBigStories.ch@SD",Wedo Big Stories (1080p)
 https://amg00735-videosolutionsa-wedobigdocs-ono-0urlz.amagi.tv/playlist/amg00735-videosolutionsa-wedobigdocs-ono/playlist.m3u8
-#EXTINF:-1 group-title="حیوانات و طبیعت" tvg-id="AnimalPlanet.us@East",Animal Planet (720p)
-http://23.239.31.26:8989/animalplanet/index.m3u8
 #EXTINF:-1 group-title="حیوانات و طبیعت" tvg-id="BetterLifeNatureChannel.us@SD",Better Life Nature Channel (480p)
 https://tgn.bozztv.com/betterlife/betternature/betternature/index.m3u8
 #EXTINF:-1 group-title="حیوانات و طبیعت" tvg-id="DuckHuntingTV.us@SD",Duck Hunting TV (1080p)
@@ -408,8 +394,6 @@ https://brightstar-sls-pull-secure.akamaized.net/brightstarsls/stream.m3u8
 https://fl718492-exthls-p1.flovp.com/fl718492/live/live.m3u8
 #EXTINF:-1 group-title="سبک زندگی، آشپزی و سفر" tvg-id="Motorvision.de@SD",Motorvision TV (720p)
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=535
-#EXTINF:-1 group-title="سبک زندگی، آشپزی و سفر" tvg-id="Okhotairybalka.ru@SD",Okhota i rybalka (576p)
-http://stream.mcquack.net/155/index.m3u8
 #EXTINF:-1 group-title="سبک زندگی، آشپزی و سفر" tvg-id="OutdoorChannel.us@HD",Outdoor Channel HD (720p)
 http://23.237.104.106:8080/USA_OUTDOOR/index.m3u8
 #EXTINF:-1 group-title="سبک زندگی، آشپزی و سفر" tvg-id="OWN.us@East",OWN (720p)
@@ -485,16 +469,6 @@ https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2229
 https://dbrb49pjoymg4.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/master.m3u8?ads.xumo_channelId=99991709
 #EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="IFC.us@East",IFC (1080p)
 http://23.237.104.106:8080/USA_IFC/index.m3u8
-#EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="Maxcine.us@HD",Maxcine (720p)
-https://live20.bozztv.com/giatvplayout7/giatv-208138/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="Maxcine2.us@HD",Maxcine 2 (720p)
-https://live20.bozztv.com/giatvplayout7/giatv-209163/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="MaxcineComedy.us@HD",Maxcine Comedy (720p)
-https://live20.bozztv.com/giatvplayout7/giatv-208730/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="MaxcineFamily.us@HD",Maxcine Family (720p)
-https://live20.bozztv.com/giatvplayout7/giatv-208817/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="MaxcineKids.us@HD",Maxcine Kids (720p)
-https://live20.bozztv.com/giatvplayout7/giatv-209909/playlist.m3u8
 #EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="Movies.us@KPVMLD",Movies! KPVM-LD
 https://2-fss-2.streamhoster.com/pl_120/206858-4412962-1/playlist.m3u8
 #EXTINF:-1 group-title="فیلم - انگلیسی‌زبان" tvg-id="StarChannelLatinAmerica.us@Panregional",Star Channel Latin America (1080p)
@@ -535,17 +509,10 @@ http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI
 #EXTVLCOPT:http-referrer=http://live.tvstitch.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
 http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI0MTo3MDAwL2NoMzQvdHJhY2tzLXYxYTEvbW9uby5tM3U4P2xpdmU9MSZpcD0xNzguMTM2LjQyLjIyMCZpZD05NDg4NjUmc2VjcmV0PW4xdTd1aTA2JnNzbD0xJjIxeW89MCZlPTE3OTA3NTI2Mzgmc3Q9RHdRc3AyN2l6V3J1dllqUEZ5aS1yUQ%3D%3D&master=568
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Cinema.ru@SD",Cinema (576p)
-http://flussonic.linkintel.ru/cinema/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="CinemaratonPlus.ro@HD",Cinemaraton Plus (1080i)
 https://hls02ns.antenaplay.ro/hls/cinemaraton-plus-hd/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Domkino.ru@SD",Dom kino (576p)
-http://stream.mcquack.net/236/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Dorama.ru@SD",Dorama (576p)
 https://fs.uplink.kz/dorama/mono.m3u8?token=onlinetv
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Dorama.ru@HD",Dorama HD (1080p)
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
-http://stream.mcquack.net/412/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Evrokino.ru@HD",Evrokino HD (1080p)
 http://stream.mcquack.net/385/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="FILMBOXPlusComedy.pl@Poland",FILMBOX+ Comedy (720p)
@@ -567,9 +534,6 @@ https://nosignal1.antenaplay.ro/hls/fb-hits-sd/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="FILMBOXPlusOne.pl@Romania",FILMBOX+ One Romania (576p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
 https://nosignal1.antenaplay.ro/hls/fb-one-sd/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="FilmUADrama.ua@SD",FilmUADrama (1080p)
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3
-http://88.99.215.227/FilmUADrama/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="HorosheeKino.ru@SD",Horoshee Kino (720p)
 https://live-rian.cdnvideo.ru/rian/rus-radio/playlist.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="IndiyskoyeKino.ru@SD",Indiyskoye Kino (576p)
@@ -580,21 +544,11 @@ http://stream.mcquack.net/395/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kino2.ua@SD",Kino 2 (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://stream.mcquack.net/465/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="KinoTV.ru@SD",Kino TV (576p)
-http://flussonic.linkintel.ru/kino-tv/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="KinoTV.ru@SD",Kino TV SD (576p)
-http://stream.mcquack.net/221/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kinoliving.ua@SD",Kinoliving (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
 http://stream.mcquack.net/445/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kinomix.ru@SD",Kinomix (576p)
 http://93.170.254.17/Kinomiks/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kinopokaz.ru@SD",Kinopokaz (576p)
-http://stream.mcquack.net/64/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kinosemja.ru@SD",Kinosemja (576p)
-http://stream.mcquack.net/170/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kinouzhas.ru@SD",Kinouzhas (576p)
-http://stream.mcquack.net/278/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Kinowood.ua@SD",Kinowood (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
 http://stream.mcquack.net/446/index.m3u8
@@ -602,8 +556,6 @@ http://stream.mcquack.net/446/index.m3u8
 https://w2.manasat.com/kcine/smil:kcine.smil/playlist.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="MAX4.hu@SD",MAX4 (1080p)
 http://141.94.193.53:80/MAX4_HD/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Muzhskoekino.ru@SD",Muzhskoe kino (576p)
-http://stream.mcquack.net/107/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="MyCinemaEurope.ch@SD",My Cinema Europe
 https://op-group1-densxvisionhd-1.dens.tv/h/h18/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Nashe.ru@HD",Nashe HD (576p)
@@ -621,14 +573,10 @@ http://92.63.196.180:8080/live/74173747597177/7vfxky4rjx3j/10208.m3u8?token=Q0Fa
 http://stream.mcquack.net/421/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="ProCinema.ro@SD",Pro Cinema (1080p)
 http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-procinema/live_fullhd?offsetSeconds=0
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="RodnoeKino.ru@SD",Rodnoe Kino (576p)
-http://stream.mcquack.net/242/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="RusskiyBestseller.ru@SD",Russkiy Bestseller (576p)
 http://stream.mcquack.net/208/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="RusskiyDetektiv.ru@SD",Russkiy Detektiv (576p)
 http://stream.mcquack.net/204/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Russkiyroman.ru@SD",Russkiy roman (576p)
-http://stream.mcquack.net/266/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Shokiruyushchee.ru@HD",Shokiruyushchee HD (1080p)
 http://stream.mcquack.net/75/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Smotrim100Klassika.ru@SD",Smotrim 100% Klassika (720p)
@@ -659,10 +607,6 @@ http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI
 #EXTVLCOPT:http-referrer=http://live.tvstitch.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
 http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI0MTo3MDAwL2NoNDUvdHJhY2tzLXYyYTEvbW9uby5tM3U4P2xpdmU9MSZpcD0xNzguMTM2LjQyLjIyMCZpZD05NDg4NjUmc2VjcmV0PW4xdTd1aTA2JnNzbD0xJjIxeW89MCZlPTE3OTA2MDExNzAmc3Q9VS12czVHQmhOdF9WQXJ4bHVYVzR2dw%3D%3D&master=599
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="vijuTV1000.ru@SD",viju TV1000 (576p)
-http://stream.mcquack.net/110/index.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="vijuTV1000action.ru@SD",viju TV1000 action (576p)
-http://stream.mcquack.net/100/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="vijuPlusMegahit.ru@HD",viju+ Megahit HD (1080p)
 http://stream.mcquack.net/200/index.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="vijuPlusPremiere.ru@HD",viju+ Premiere HD (1080p)
@@ -720,8 +664,6 @@ http://38.224.231.176:8000/play/a01j/index.m3u8
 http://38.134.250.110:8000/play/a003/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="DiscoveryKidsLatinAmerica.us@Mexico",Discovery Kids Latin America Mexico (1080p)
 http://38.65.175.84:8000/play/a0an/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="DisneyJunior.us@East",Disney Junior (480p)
-http://tvsen5.aynascope.net/disney/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="DreamWorksChannelLatinAmerica.us@SD",DreamWorks Channel Latin America (1080p)
 http://138.121.15.230:9002/DREAMWORKS/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="GiggleMug.us@SD",Giggle Mug (576p)
@@ -782,8 +724,6 @@ https://d3b73b34o7cvkq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68
 http://178.134.1.158:8081/babytime/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Carousel.ru@Plus4",Carousel (720p)
 http://185.37.150.46/Karusel/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Carousel.ru@SD",Carousel SD (576p)
-http://stream.mcquack.net/120/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="CBeebies.pl@SD",CBeebies (576p)
 http://92.114.85.87:8017/play/a004/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Clan.es@SD",Clan (1080p)
@@ -805,19 +745,11 @@ http://stream.mcquack.net/420/index.m3u8
 http://99.27.51.147:8080/Gulli/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="GulliGirl.ru@SD",Gulli Girl (720p)
 https://stream8.cinerama.uz/1445/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="KapitanFantastika.ru@SD",Kapitan Fantastika (1080p)
-http://stream.mcquack.net/144/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="KinoKazka.es@SD",KinoKazka (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://stream.mcquack.net/167/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="KuriakosKids.pt@SD",Kuriakos Kids (1080p)
 https://w2.manasat.com/kkids/smil:kkids.smil/playlist.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Mama.ru@SD",Mama (576p)
-http://stream.mcquack.net/79/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Mult.ru@SD",Mult (576p)
-http://stream.mcquack.net/232/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="NickJr.ru@SD",Nick Jr. (576p)
-http://stream.mcquack.net/220/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Nickelodeon.de@SD",Nickelodeon
 https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="NicktoonsScandinavia.nl@SD",Nicktoons Scandinavia
@@ -844,8 +776,6 @@ https://5d23269b3ec0c.streamlock.net/WEB_Smilik/ngrp:Smilik.stream-adaptive/play
 https://stream.smotrim.ru/hls/fasttv05/playlist_3.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Super.it@SD",Super!
 https://495c5a85d9074f29acffeaea9e0215eb.msvdn.net/super/super_main/super_main_hbbtv/playlist.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="TiJi.ru@SD",TiJi (576p)
-http://stream.mcquack.net/111/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="Tooku.ru@SD",Tooku (1080p)
 http://live-saha.cdnvideo.ru/saha/tooky/playlist.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="TraLaLaTV.ro@SD",TraLaLa TV
@@ -872,10 +802,6 @@ http://138.121.15.230:9002/DISNEY-CHANNEL/index.m3u8
 http://45.134.141.161:2200/ARG/Disney_Channel/index.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - آمریکای لاتین" tvg-id="DisneyJrLatinAmerica.ar@North",Disney Jr. Latin America (1080p)
 http://190.14.10.19:16000/play/a02d/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - آمریکای لاتین" tvg-id="DumDum.br@SD",DumDum (720p)
-http://45.162.64.114/ZOOMOO_KIDS/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - آمریکای لاتین" tvg-id="ElChavoTV.mx@HD",El Chavo TV (720p)
-https://live20.bozztv.com/giatvplayout7/giatv-211465/playlist.m3u8
 #EXTINF:-1 group-title="کودک و کارتون - آمریکای لاتین" tvg-id="FunBox.cl@SD",FunBox
 http://186.148.196.100:8000/play/a00d
 #EXTINF:-1 group-title="کودک و کارتون - آمریکای لاتین" tvg-id="LAMIL35TV.ar@SD",LAMIL35 TV (720p)
@@ -936,8 +862,6 @@ https://cdn1.live-tv.cloud/rivne1/rivne1-abr/playlist.m3u8
 https://2-fss-1.streamhoster.com/pl_122/206858-4412960-1/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="AfrobeatTVEntertainment.uk@SD",Afrobeats (1080p)
 https://stream.ecable.tv/afrobeats/index.m3u8
-#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="AXSTV.us@SD",AXS TV (720p)
-http://23.239.31.26:8989/axstv/index.m3u8
 #EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="BPXTVRadio.us@SD",BPX TV Radio
 https://video1.getstreamhosting.com:1936/8212/8212/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="CMCUSACountryMusicChannel.us@SD",CMC-USA Country Music Channel (720p)
@@ -1017,8 +941,6 @@ https://bibeltv03.iptv-playoutcenter.de/bibeltv03/bibeltv03.stream_1/playlist.m3
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="BoomTV.ro@HD",Boom TV (1080p)
 #EXTVLCOPT:http-referrer=https://tvboom.ro/
 https://tvboom.ro/live-tv/live.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="BRIDGE.ru@SD",BRIDGE (576p)
-http://stream.mcquack.net/318/index.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="BRIDGEClassic.ru@SD",BRIDGE Classic (576p)
 http://stream.mcquack.net/272/index.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="BRIDGEDeluxe.ru@HD",BRIDGE Deluxe HD (576p)
@@ -1119,8 +1041,6 @@ http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cHM6Ly9obHMtY2RuMS5keXZ
 https://cdn15.live-tv.cloud/ua_infinitas_tv/muzvar-abr/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="MuzykaLive.ru@SD",Muzyka Live (576p)
 http://stream.mcquack.net/303/index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="MuzykaPervogo.ru@SD",Muzyka Pervogo (576p)
-http://stream.mcquack.net/153/index.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="NASHEMusic.ua@SD",NASHE Music (720p)
 https://cdn15.live-tv.cloud/ua_infinitas_tv/nashemus-abr/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoBlack.cz@SD",Ocko Black
@@ -1173,8 +1093,6 @@ https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S27134503/0f9AhuwKlhnZ/p
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S38122967/2lyQRIAAGgRR/playlist_video.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025TV.it@SD",RTL 102.5 TV (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tbbP8T1ZRPBL/playlist_video.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RUTV.ru@SD",RU.TV SD (576p)
-http://stream.mcquack.net/109/index.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RussianMusicBox.ru@SD",Russian MusicBox (576p)
 http://stream.mcquack.net/319/index.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="ShansonTV.ru@SD",Shanson TV (576p)
@@ -1245,10 +1163,6 @@ https://v2.tustreaming.cl/fmplus/index.m3u8
 https://stream.neux.site/memfs/e3f59eec-6b93-45e1-a2ab-c82381c2a9ec.m3u8
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="GenialTV.cl@SD",Genial TV (720p)
 https://v1.tustreaming.cl/genialtv/index.m3u8
-#EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="Karibena.pe@SD",Karibena (720p)
-http://187.102.210.46/KARIBENA/index.m3u8
-#EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="KpopTVPlay.br@SD",KpopTV Play (576p)
-https://giatv.bozztv.com/giatv/giatv-kpoptvplay/kpoptvplay/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="La100.ar@SD",La 100 (1080p)
 https://mdstrm.com/live-stream-playlist/68b74fd1d6512526f1f7c75a.m3u8
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="LaClave.cl@SD",La Clave (720p)
@@ -1407,8 +1321,6 @@ https://fast-channels.sinclairstoryline.com/THENEST/index.m3u8
 http://d029dcec.kazmazpaz.ru/iptv/GVR4V8HYAGBS5V/1098/manifest.m3u8
 #EXTINF:-1 group-title="سرگرمی - انگلیسی‌زبان" tvg-id="YTATV.us@SD",YTA TV (720p)
 https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=16767
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="2x2.ru@SD",2x2 SD (576p)
-http://stream.mcquack.net/187/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="4everTheater.ua@SD",4ever Theater (1080p)
 http://stream.mcquack.net/259/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="7Gold.it@SD",7 Gold (1080p)
@@ -1422,10 +1334,6 @@ https://live77cdn2.antenaplay.ro/live2_fast/ch6/stream.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="AntenaHD.pl@SD",Antena HD
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36
 http://92.114.85.87:8010/play/a00g/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="AntenaStars.ro@SD",Antena Stars
-https://live4dai.antenaplay.ro/live2_sdi07/live2_sdi07_600k.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="AsiaExpressNonStop.ro@SD",Asia Express NonStop (576i)
-https://live4dai.antenaplay.ro/live2_sport05/live2_sport05_600k.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="BEATTV.nl@SD",BE@TTV (1080p)
 https://tv.beatfm.nl/live.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="BialogardzkaTelewizjaKablowa.pl@HD",Bialogardzka Telewizja Kablowa (1080p)
@@ -1450,27 +1358,16 @@ https://cloudvideo.servers10.com:8081/8024/index.m3u8
 https://cdn1.etbon.eus/etb2on/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="ExtraProNews.gr@SD",Extra ProNews (576p)
 http://62.1.176.18:8888/extra/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Friday.ru@SD",Friday! (576p)
-http://stream.mcquack.net/181/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="HappyChannel.ro@SD",Happy Channel
-https://live4dai.antenaplay.ro/live2_aws4_sdi12/live2_aws4_sdi12_600k.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Historia.es@HD",Historia HD (1080p)
 https://d1k3vzh2ivy22k.cloudfront.net/Historia1080.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="ICTV.ua@SD",ICTV (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://stream.mcquack.net/158/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="ICTV2.ua@SD",ICTV2 (1080p)
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
-http://stream.mcquack.net/368/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Insulanonstop.ro@SD",Insula non stop (576i)
-https://live4dai.antenaplay.ro/live2_sdi05/live2_sdi05_600k.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Jim.fi@SD",Jim (720p)
 https://live-fi.tvkaista.net/jim/live.m3u8?hd=true
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="K1.ua@SD",K1 (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://stream.mcquack.net/270/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="K2.ua@SD",K2 (1080p)
-http://stream.mcquack.net/324/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Liv.fi@SD",Liv (720p)
 https://live-fi.tvkaista.net/liv/live.m3u8?hd=true
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="M6.fr@HD",M6 (1080p)
@@ -1522,26 +1419,18 @@ https://livestar.siliconweb.com/starvod/star_int/star_inthd.m3u8
 http://livestar.siliconweb.com/starvod/star4/star4.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="StarChannelInternational.gr@HD",STAR International (720p)
 https://livestar.siliconweb.com/starvod/star_int/star_int.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Subbota.ru@HD",Subbota! HD (1080p)
-http://stream.mcquack.net/269/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Svarozhychy.ua@SD",Svarozhychy
 http://svarozhichi.cdn-03.cosmonova.net.ua/mobile-app/main/svarozhichi/master.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="TNT.ru@SD",TNT (576p)
-http://flussonic.linkintel.ru/tnt/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="TNTInternational.ru@Belarus",TNT International Belarus (1080p)
 http://05cea6e8.ucomist.net/iptv/VK7YCHHWNDD8XC/15230/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="TNT4.ru@SD",TNT4 (576p)
 http://flussonic.linkintel.ru/tnt4/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="TV3.ru@HD",TV-3 HD (1080p)
-http://stream.mcquack.net/136/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="UniversTV.es@SD",Univers TV (720p)
 https://cloud2.streaminglivehd.com:1936/universfaller/universfaller/playlist.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="VerginaTV.gr@SD",Vergina TV (1080p)
 https://verginanews.gr:8443/hls_live/stream1.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="VoprosyiOtvety.ru@SD",Voprosy i Otvety (576p)
 http://stream.mcquack.net/76/index.m3u8
-#EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="W9.fr@SD",W9 (1086p)
-http://5.180.164.197:8080/W9/index.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="XPTV2.es@SD",XPTV2 (720p)
 https://janus.xpbroadcasting.com:8443/hls/xptv2.m3u8
 #EXTINF:-1 group-title="سرگرمی - اروپا" tvg-id="Friday.ru@SD",Пятница! (576p)
@@ -1618,3 +1507,145 @@ https://capomo01-enitv.eninetworks.com/locales_vbmedia_publico/index.m3u8
 https://cloud.fastchannel.es/mic/manifiest/hls/zaztv/zaztv.m3u8
 #EXTINF:-1 group-title="سرگرمی - آمریکای لاتین" tvg-id="ZonaPlayTV.cl@SD",Zona Play TV (720p)
 https://tv1.mediacp.eu:3131/live/dilxbgxylive.m3u8
+
+# === Retro Music (70s/80s/90s/00s), Rock/Metal & Live Concerts ===
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo70s.us" tvg-logo="https://images.pluto.tv/channels/5f32f26bcd8aea00071240e5/featuredImage.jpg",Vevo '70s (1080p)
+https://d341pfs1smb2ef.cloudfront.net/Vevo_70s.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo70s.us" tvg-logo="https://images.pluto.tv/channels/5f32f26bcd8aea00071240e5/featuredImage.jpg",Vevo '70s (Pluto TV)
+https://jmp2.uk/plu-5f32f26bcd8aea00071240e5.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo80s.us" tvg-logo="https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",Vevo '80s (1080p)
+https://d3svsvgc81yfe1.cloudfront.net/Vevo_80s.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo80s.us" tvg-logo="https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",Vevo '80s (Pluto TV)
+https://jmp2.uk/plu-5fd7b8bf927e090007685853.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo90s.us" tvg-logo="https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg",Vevo '90s (1080p)
+https://d29u7uq3k6xqk0.cloudfront.net/Vevo_90s.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo90s.us" tvg-logo="https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg",Vevo '90s (Pluto TV)
+https://jmp2.uk/plu-5fd7bb1f86d94a000796e2c2.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo2K.us" tvg-logo="https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg",Vevo 2K (1080p)
+https://d3150hggbcolbo.cloudfront.net/Vevo_2K.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo2K.us" tvg-logo="https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg",Vevo 2K (Pluto TV)
+https://jmp2.uk/plu-5fd7bca3e0a4ee0007a38e8c.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo 2010s (1080p)
+https://d3j50s1rkjmwi9.cloudfront.net/Vevo_2010s.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo '70s & '80s (1080p)
+https://d38e11bvtr8xdq.cloudfront.net/Vevo70sand80s_GB.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo '90s & '00s (1080p)
+https://d1cj21il6keqa2.cloudfront.net/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo '90s & '00s Italy (1080p)
+https://amg00056-amg00056c12-rakuten-it-3240.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo Country Rewind (1080p)
+https://dtpafgv4jlncv.cloudfront.net/mt/rsu/v1/channel/AZlegsFKILvcvwCBYqT4vQ-V2/index.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="VevoTrueSchoolHipHop.us" tvg-logo="https://i.imgur.com/owUXUih.png",Vevo True School Hip-Hop
+https://jmp2.uk/plu-61d4c2817a823d00070ba53e.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Now70s.uk" tvg-logo="https://i.imgur.com/qiCCX5X.png",Now 70s (720p)
+https://amg01076-amg01076c1-samsung-gb-6682.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Now70s.uk" tvg-logo="https://i.imgur.com/qiCCX5X.png",Now 70s (Rakuten 720p)
+https://lightning-now70s-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Now80s.uk" tvg-logo="https://i.imgur.com/YyPnMeB.png",Now 80s (Rakuten 1080p)
+https://lightning-now80s-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Now80s.uk" tvg-logo="https://i.imgur.com/YyPnMeB.png",Now 80s (AU 1080p)
+https://lightningnow80-samsungau.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Now90s00s.uk" tvg-logo="https://images.pluto.tv/channels/660c209e19ca71000846cf38/colorLogoPNG.png",Now 90s & 00s (1080p)
+https://amg01076-amg01076c19-samsung-gb-6683.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Thats70s.uk" tvg-logo="https://i.imgur.com/j2q53JQ.png",That's 70s (720p)
+https://jmp2.uk/plu-69ef53e12f4d2b4f9c582e76.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Thats80s.uk",That's 80s (720p)
+https://jmp2.uk/plu-69ef54f3c700cf0140272def.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",That's 90s/00s (720p)
+https://jmp2.uk/plu-69ef55c3b80e144b55d74e36.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="00sReplay.us" tvg-logo="https://images.pluto.tv/channels/62ba60f059624e000781c436/colorLogoSVG.svg",00s Replay (Pluto TV)
+https://jmp2.uk/plu-62ba60f059624e000781c436.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MTVClassic.us" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/MTV_Classic_US.svg/960px-MTV_Classic_US.svg.png",MTV Classic (720p)
+https://jmp2.uk/plu-654100b4bdf3cf0008aa49c7.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MTVClassic.us" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/MTV_Classic_US.svg/960px-MTV_Classic_US.svg.png",MTV Classic BR (720p)
+https://jmp2.uk/plu-66a01dcb8561260008b0a41d.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MTVCLASSICS.de" tvg-logo="https://images.pluto.tv/channels/5f92b56a367e170007cd43f4/colorLogoSVG.svg",MTV Classics FR
+https://jmp2.uk/plu-5f92b56a367e170007cd43f4.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="StingrayFlashback70s.ca" tvg-logo="https://i.imgur.com/jf5C9QF.png",Stingray Flashback 70s (1080p)
+https://lotus.stingray.com/manifest/ose-115ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="StingrayRememberthe80s.ca" tvg-logo="https://i.imgur.com/duwc8E8.png",Stingray Remember the 80s (1080p)
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883071
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="StingrayGreatestHits.ca",Stingray Greatest Hits (1080p)
+https://lotus.stingray.com/manifest/ose-455ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="StingrayGreatestHits.ca",Stingray Greatest Hits (Rakuten 1080p)
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883053
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="StingrayJukeboxOldies.ca" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png",Stingray Jukebox Oldies (1080p)
+https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Stingray Y2K (1080p)
+https://lotus.stingray.com/manifest/ose-232ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Stingray Italo Disco (1080p)
+https://lotus.stingray.com/manifest/ose-311ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Stingray Nostalgie (1080p)
+https://lotus.stingray.com/manifest/ose-014ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Stingray Franco Retro (1080p)
+https://lotus.stingray.com/manifest/ose-043ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Stingray Pop Mexicano 80s (1080p)
+https://lotus.stingray.com/manifest/ose-218ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="BETThrowbacks.us" tvg-logo="https://images.pluto.tv/channels/61326275b3c86a00078e4833/colorLogoSVG_1759340008909.svg",BET Throwbacks
+https://jmp2.uk/plu-61326275b3c86a00078e4833.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="RewindTV.cl" tvg-logo="https://i.imgur.com/OG0RC2e.png",Rewind TV (1080p)
+https://tls-cl.cdnz.cl/rewindtv/live/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="BRIDGEClassic.ru" tvg-logo="https://i.imgur.com/JJTQq81.png",BRIDGE Classic (576p)
+http://5.188.159.128:8070/Bridge_TV_Classic/index.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MCMPop.fr" tvg-logo="https://i.imgur.com/j31lBL7.png",MCM Pop
+http://176.65.153.78:8201/play/a070/index.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MCMTop.fr" tvg-logo="https://i.imgur.com/EVtWQLd.png",MCM Top
+http://185.228.163.146:8000/play/a00g/index.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="YoMTV.us" tvg-logo="https://images.pluto.tv/channels/654102ed770cf1000866c307/colorLogoSVG.svg",Yo! MTV (1080p)
+https://jmp2.uk/plu-654102ed770cf1000866c307.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="VevoRetroRock.us" tvg-logo="https://i.imgur.com/H1Aap4E.png",Vevo Retro Rock (1080p)
+https://d2hdqrshyzxswl.cloudfront.net/Vevo_Retro_Rock.m3u8
+#EXTINF:-1 group-title="موزیک - راک",Vevo Rock (Pluto TV)
+https://jmp2.uk/plu-61d4b38226b8a50007fe03a6.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="StingrayClassicRock.ca" tvg-logo="https://i.imgur.com/FBgu8yB.png",Stingray Classic Rock (1080p)
+https://lotus.stingray.com/manifest/ose-101ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="StingrayRockAlternative.ca" tvg-logo="https://i.imgur.com/mt8ulVX.png",Stingray Rock Alternative (1080p)
+https://lotus.stingray.com/manifest/ose-102ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="NOWRock.uk" tvg-logo="https://i.imgur.com/GuM4GnX.png",NOW Rock (AU 720p)
+https://lightningnow90-samsungau.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="NOWRock.uk" tvg-logo="https://i.imgur.com/GuM4GnX.png",NOW Rock (SE 720p)
+https://lightning-now90s-samsungse.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="NOWRock.uk" tvg-logo="https://i.imgur.com/GuM4GnX.png",NOW Rock (Rakuten 480p)
+https://lightning-now90s-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - راک",Metal Rocks (720p)
+https://jmp2.uk/plu-686cd8bb9d079f48dbbdfecb.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="MTVRocks.us" tvg-logo="https://images.pluto.tv/channels/66a01e07d2d50d0008100d6a/colorLogoSVG.svg",MTV Rocks (Pluto TV)
+https://jmp2.uk/plu-66a01e07d2d50d0008100d6a.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-id="MTVRocks.us" tvg-logo="https://images.pluto.tv/channels/66a01e07d2d50d0008100d6a/colorLogoSVG.svg",MTV Rocks LatAm
+https://jmp2.uk/plu-66a01b52a4ee27000808ea36.m3u8
+#EXTINF:-1 group-title="موزیک - راک",That's Rock (720p)
+https://jmp2.uk/plu-69ef5682980899a9edf1a884.m3u8
+#EXTINF:-1 group-title="موزیک - راک",Rock TV Macedonia (1080p)
+https://stream.nasatv.com.mk/rocktv/hls/rocktv_live.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QelloConcertsbyStingray.ca" tvg-logo="https://i.imgur.com/IRyFTWq.png",Qello Concerts by Stingray (1080p)
+https://lotus.stingray.com/manifest/qello-qello001-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QelloConcertsbyStingray.ca" tvg-logo="https://i.imgur.com/IRyFTWq.png",Qello Concerts (Rakuten 1080p)
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883052
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QelloConcertsbyStingray.ca" tvg-logo="https://i.imgur.com/IRyFTWq.png",Qello Concerts (Pluto US 720p)
+https://jmp2.uk/plu-696998915a0ae9e1b563f0c6.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QelloConcertsbyStingray.ca" tvg-logo="https://i.imgur.com/IRyFTWq.png",Qello Concerts (Pluto CA)
+https://jmp2.uk/plu-64240d3d466225000827412b.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="MagentaMusik360.de" tvg-logo="https://i.imgur.com/R74gG7U.png",Magenta Musik 360 (1080p)
+https://streaming.magentamusik.de/csm/573870/magentamusik1/index.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="LiveMusic.us" tvg-logo="https://images.pluto.tv/channels/5873fc21cad696fb37aa9054/colorLogoSVG.svg",Live Music (Pluto TV)
+https://jmp2.uk/plu-5873fc21cad696fb37aa9054.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QwestTV.fr" tvg-logo="https://i.imgur.com/DjgNNHK.png",Qwest TV (1080p)
+https://qwestjazz-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-qwestjazz-rakuten/CDN/master.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="Classica.us" tvg-logo="https://i.imgur.com/bLjmQTU.png",Classica (720p)
+https://jmp2.uk/plu-5f779951372da90007fd45e8.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="Mezzo.fr" tvg-logo="https://i.imgur.com/auNdGeW.png",Mezzo
+http://92.180.26.103/stream/62/index.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="MovieMusicbyStingray.ca" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png",Stingray Movie Music (1080p)
+https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="StingrayDJAZZ.ca" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stingray_Djazz.png/960px-Stingray_Djazz.png",Stingray DJAZZ (Pluto TV)
+https://jmp2.uk/plu-696689d13b9ce349c9be3a18.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="ClubbingTV.us" tvg-logo="https://i.imgur.com/MyiA92q.png",Clubbing TV France (1080p)
+https://d1j2csarxnwazk.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-uze1m6xh4fiyr-ssai-prd/master.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="YleX.fi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/YleX.svg/960px-YleX.svg.png",YleX Studio Live (720p)
+https://ylestudiolive.akamaized.net/hls/live/2007826/ylestudiolive-YleX/master.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده",Jazz TV (1080p)
+https://stream.nasatv.com.mk/jazztv/hls/jazztv_live.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="ClubbingTV.us" tvg-logo="https://i.imgur.com/MyiA92q.png",Clubbing TV (1080p)
+https://clubbingtv-samsunguk.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="DeluxeLounge.de" tvg-logo="https://i.imgur.com/pgCA35z.png",Deluxe Lounge HD
+https://d46c0ebf9ef94053848fdd7b1f2f6b90.mediatailor.eu-central-1.amazonaws.com/v1/master/81bfcafb76f9c947b24574657a9ce7fe14ad75c0/live-prod/9f58b8c3-80c1-11eb-908d-533d39655269/0/master.m3u8
