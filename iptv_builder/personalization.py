@@ -84,6 +84,7 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
                 "favorites_only",
                 "exclude_drm",
                 "live_only",
+                "https_only",
                 "protocols",
             }
         ):
@@ -103,6 +104,7 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
             "favorites_only",
             "exclude_drm",
             "live_only",
+            "https_only",
         ):
             if key in item and type(item[key]) is not bool:
                 raise ValueError(f"{name}.{key} must be boolean")
@@ -154,10 +156,11 @@ def personalized_outputs(
         max_bitrate = options.get("max_bitrate", 0)
         exclude_drm = bool(options.get("exclude_drm", False))
         live_only = bool(options.get("live_only", False))
+        https_only = bool(options.get("https_only", False))
         allowed_protocols = {p.lower() for p in options.get("protocols", [])}
         filtered, unknown, too_high = [], set(), set()
         unknown_bitrate, high_bitrate = set(), set()
-        drm_omitted, vod_omitted, protocol_omitted = set(), set(), set()
+        drm_omitted, vod_omitted, http_omitted, protocol_omitted = set(), set(), set(), set()
         for channel in candidates:
             res = results[channel.probe_key]
             if exclude_drm and res.drm:
@@ -165,6 +168,9 @@ def personalized_outputs(
                 continue
             if live_only and res.vod:
                 vod_omitted.add(channel.identity)
+                continue
+            if https_only and not channel.request_url.lower().startswith("https://"):
+                http_omitted.add(channel.identity)
                 continue
             if allowed_protocols and res.protocol.lower() not in allowed_protocols:
                 protocol_omitted.add(channel.identity)
@@ -213,6 +219,7 @@ def personalized_outputs(
             "over_bitrate_omitted": len(high_bitrate - included),
             "drm_omitted": len(drm_omitted - included),
             "vod_omitted": len(vod_omitted - included),
+            "http_omitted": len(http_omitted - included),
             "protocol_omitted": len(protocol_omitted - included),
             "unknown_bitrate_included": sum(
                 not results[channel.probe_key].bitrate for channel in subset

@@ -21,7 +21,16 @@ def attributes(line: str) -> dict[str, str]:
     return {match[1].lower(): match[3] for match in _ATTRIBUTE.finditer(header)}
 
 
+_BASE_RES = re.compile(r"\s*\(?\d{3,4}\s*p\)?", re.I)
+_BASE_BRACKET = re.compile(r"\s*\[.*?\]")
+_BASE_TAG = re.compile(r"\b(?:FHD|UHD|HD|4K|SD)\b", re.I)
+_WHITESPACE = re.compile(r"\s+")
+_RES_P = re.compile(r"\b(\d{3,4})\s*p\b", re.I)
+
+
 def display_separator(line: str) -> int:
+    if '"' not in line and "'" not in line:
+        return line.find(",")
     for match in _DISPLAY_SEPARATOR.finditer(line):
         if match.lastindex == 1:
             return match.start(1)
@@ -34,14 +43,14 @@ def name_of(ext: tuple[str, ...] | list[str]) -> str:
 
 
 def base_name(name: str) -> str:
-    name = re.sub(r"\s*\(?\d{3,4}\s*p\)?", "", name, flags=re.I)
-    name = re.sub(r"\s*\[.*?\]", "", name)
-    name = re.sub(r"\b(?:FHD|UHD|HD|4K|SD)\b", "", name, flags=re.I)
-    return re.sub(r"\s+", " ", name).strip().casefold()
+    name = _BASE_RES.sub("", name)
+    name = _BASE_BRACKET.sub("", name)
+    name = _BASE_TAG.sub("", name)
+    return _WHITESPACE.sub(" ", name).strip().casefold()
 
 
 def res_of(name: str) -> int:
-    match = re.search(r"\b(\d{3,4})\s*p\b", name, re.I)
+    match = _RES_P.search(name)
     if match:
         return int(match[1])
     for pattern, height in (

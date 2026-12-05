@@ -109,6 +109,14 @@
     "zm",
     "zw"
   ],
+  "blocked_languages": [
+    "hi",
+    "ben",
+    "pan",
+    "tam",
+    "mal",
+    "urd"
+  ],
   "blocked_keywords": [
     "india",
     "indian",
@@ -190,16 +198,25 @@
     "https://epg.pw/xmltv/epg_BR.xml",
     "https://epg.pw/xmltv/epg_RU.xml",
     "https://epg.pw/xmltv/epg_NZ.xml",
+    "https://epgshare01.online/epgshare01/epg_ripper_US1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CA1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz"
+    "https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CL1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_AR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_HU1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CO1.xml.gz"
   ],
   "check_links": true,
   "drop_dead": true,
@@ -258,7 +275,8 @@
     "successes_per_step": 3,
     "dead_hours": 72,
     "dead_max_hours": 168,
-    "dead_after_failures": 5
+    "dead_after_failures": 5,
+    "restricted_hours": 24
   },
   "host_limit": {
     "concurrent": 4,

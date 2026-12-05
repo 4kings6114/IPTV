@@ -879,25 +879,31 @@ _BACKOFF_HTTP_REASONS = frozenset({"HTTP 404", "HTTP 410"})
 
 
 def _cached_dead_result(old: dict, settings: Settings, now: datetime) -> ProbeResult | None:
-    """Negative-cache backoff for repeatedly failing permanent/structural dead links."""
+    """Negative-cache backoff for repeatedly failing permanent or geo-restricted links."""
     options = settings.health_cache
-    if not options.dead_hours or not isinstance(old, dict):
+    if not isinstance(old, dict):
         return None
     status = old.get("status")
     reason = old.get("reason")
     if not isinstance(status, str) or not isinstance(reason, str):
         return None
-    eligible = status in _BACKOFF_PERMANENT_STATUSES or (
-        status == "http_error" and reason in _BACKOFF_HTTP_REASONS
+    is_restricted = status == "restricted" and options.restricted_hours > 0
+    is_dead = options.dead_hours > 0 and (
+        status in _BACKOFF_PERMANENT_STATUSES
+        or (status == "http_error" and reason in _BACKOFF_HTTP_REASONS)
     )
-    if not eligible:
+    if not (is_dead or is_restricted):
         return None
     try:
         failures = old.get("consecutive_failures", 0)
         if type(failures) is not int or failures < options.dead_after_failures:
             return None
         steps = min(4, (failures - options.dead_after_failures) // options.dead_after_failures)
-        hours = min(options.dead_max_hours, options.dead_hours * (2**steps))
+        if is_restricted:
+            cap = min(options.dead_max_hours, options.restricted_hours * 2)
+            hours = min(cap, options.restricted_hours * (2**steps))
+        else:
+            hours = min(options.dead_max_hours, options.dead_hours * (2**steps))
         age = (now - datetime.fromisoformat(old["checked_at"])).total_seconds()
         if 0 <= age < hours * 3600:
             return ProbeResult(status, reason, cached=True, checked_at=old["checked_at"])

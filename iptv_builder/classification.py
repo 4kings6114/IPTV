@@ -295,7 +295,7 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
             fallback_region, g.KIDS_EU if "– pluto tv" in name.casefold() else g.OTHER
         )
     return {"en": g.ENT_EN, "eu": g.ENT_EU, "latam": g.ENT_LATAM, "me": g.ENT_ME}.get(
-        region, g.ENT_EU if "– pluto tv" in name.casefold() else g.OTHER
+        fallback_region, g.ENT_EU if "– pluto tv" in name.casefold() else g.OTHER
     )
 
 
@@ -375,7 +375,13 @@ def prepare_channels(
             or source.language
         )
         if language:
-            channel = channel.with_attribute("tvg-language", language_code(language))
+            normalized_lang = language_code(language)
+            if not manual and normalized_lang in settings.blocked_languages:
+                continue
+            channel = channel.with_attribute("tvg-language", normalized_lang)
+        elif not manual and settings.blocked_languages:
+            if infer_language(channel.name, "") in settings.blocked_languages:
+                continue
         group = override.get("group") or (attrs.get("group-title") if manual else "")
         if not group:
             group = classify(

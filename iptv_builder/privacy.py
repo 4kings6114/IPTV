@@ -63,6 +63,9 @@ def exportable_channel(channel) -> bool:
     )
 
 
+_URL_TEXT = re.compile(r"https?://[^\s<>\"']+")
+
+
 def public_data(value):
     if isinstance(value, dict):
         # 'm3u' is generated only from exportable_channel-approved entries;
@@ -71,5 +74,7 @@ def public_data(value):
     if isinstance(value, (list, tuple)):
         return [public_data(item) for item in value]
     if isinstance(value, str):
-        return re.sub(r"https?://[^\s<>\"']+", lambda match: public_url(match[0]), value)
+        if "://" not in value:
+            return value
+        return _URL_TEXT.sub(lambda match: public_url(match[0]), value)
     return value

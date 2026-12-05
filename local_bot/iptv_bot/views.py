@@ -100,9 +100,40 @@ def _compact_report(data):
         "downgraded",
         "recovered",
         "retained_unverified",
+        "checked_links",
+        "cached_links",
+        "cached_dead_links",
+        "unavailable_count",
     ):
         value = data.get(key, 0)
         result[key] = value if type(value) is int and value >= 0 else 0
+    raw_sources = data.get("sources")
+    if isinstance(raw_sources, dict):
+        result["sources"] = {
+            key: raw_sources[key]
+            if type(raw_sources.get(key)) is int and raw_sources[key] >= 0
+            else 0
+            for key in ("total", "fresh", "cached", "failed")
+        }
+    raw_epg = data.get("epg")
+    if isinstance(raw_epg, dict) and raw_epg.get("enabled") is True:
+        result["epg"] = {
+            "enabled": True,
+            **{
+                key: raw_epg[key]
+                if type(raw_epg.get(key)) is int and raw_epg[key] >= 0
+                else 0
+                for key in (
+                    "covered",
+                    "missing",
+                    "rewritten_ids",
+                    "persian_covered",
+                    "persian_total",
+                    "guides_total",
+                    "guides_failed",
+                )
+            },
+        }
     result["channel_catalog"] = [
         {
             key: clean(row.get(key, ""), 200)
@@ -153,6 +184,29 @@ def summary(config, report, sha, initial=False):
         f"کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
         f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
     ]
+    if report.get("checked_links") or report.get("cached_links") or report.get("cached_dead_links"):
+        lines.append(
+            f"تست‌شده: {report.get('checked_links', 0)}"
+            f" | کش سالم: {report.get('cached_links', 0)}"
+            f" | بک‌آف کش: {report.get('cached_dead_links', 0)}"
+        )
+    if report.get("unavailable_count"):
+        lines.append(f"لینک‌های ناموفق: {report['unavailable_count']}")
+    epg = report.get("epg")
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(
+            f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}"
+            f" | بازنویسی ID: {epg.get('rewritten_ids', 0)}"
+        )
+    sources = report.get("sources")
+    if isinstance(sources, dict) and sources.get("total"):
+        lines.append(
+            f"منابع: {sources.get('fresh', 0)} تازه / {sources.get('cached', 0)} کش"
+            f" / {sources.get('failed', 0)} ناموفق (کل: {sources['total']})"
+        )
     for key, title in (("added_channels", "جدید"), ("removed_channels", "حذف‌شده")):
         names = report.get("changes", {}).get(key, [])[:5]
         if names:
@@ -180,6 +234,23 @@ def stats(report):
         f"زمان: {report.get('generated_at', 'نامشخص')}",
         f"شبکه‌ها: {report['channels']} | دارای جایگزین: {report.get('alternatives', 0)}",
     ]
+    epg = report.get("epg")
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}")
+    sources = report.get("sources")
+    if isinstance(sources, dict) and sources.get("total"):
+        lines.append(
+            f"منابع سالم: {sources.get('fresh', 0) + sources.get('cached', 0)}/{sources['total']}"
+            f" | ناموفق: {sources.get('failed', 0)}"
+        )
+    if report.get("cached_dead_links") or report.get("unavailable_count"):
+        lines.append(
+            f"بک‌آف کش: {report.get('cached_dead_links', 0)}"
+            f" | لینک ناموفق: {report.get('unavailable_count', 0)}"
+        )
     lines.extend(f"{name}: {count}" for name, count in list(report.get("groups", {}).items())[:60])
     return "\n".join(lines)
 

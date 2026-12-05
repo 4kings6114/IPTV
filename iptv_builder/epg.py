@@ -272,8 +272,9 @@ def validate_epg(
                 "",
             )
         status = mapping.get(matched, "missing_id" if original_id else "no_id")
-        channel_status[channel.identity] = status
-        if status != "covered":
+        if channel_status.get(channel.identity) != "covered":
+            channel_status[channel.identity] = status
+        if status != "covered" and channel_status[channel.identity] != "covered":
             missing.append(
                 {
                     "identity": channel.identity,
@@ -289,12 +290,19 @@ def validate_epg(
             channel = channel.with_attribute("tvg-id", matched)
             changed += 1
         rewritten.append(channel)
+    dedup_missing = list(
+        {
+            item["identity"]: item
+            for item in missing
+            if channel_status.get(item["identity"]) != "covered"
+        }.values()
+    )
     report = {
         "enabled": True,
         "guides": guides,
         "covered": sum(status == "covered" for status in channel_status.values()),
-        "missing": len(missing),
-        "missing_channels": missing,
+        "missing": len(dedup_missing),
+        "missing_channels": dedup_missing,
         "rewritten_ids": changed,
         "header_policy": "keep_unverified" if options.keep_unverified else "verified_only",
     }

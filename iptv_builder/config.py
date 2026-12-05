@@ -3,6 +3,7 @@
 import json
 import re
 from dataclasses import dataclass, field, fields
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,6 +18,7 @@ def country_code(value: str) -> str:
 _BAD_URL_CHAR = re.compile(r"[\s\x00-\x1f]")
 
 
+@lru_cache(maxsize=16384)
 def http_url(value: str) -> bool:
     try:
         if _BAD_URL_CHAR.search(value):
@@ -76,6 +78,7 @@ class HealthCacheOptions:
     dead_hours: float = 0
     dead_max_hours: float = 168
     dead_after_failures: int = 5
+    restricted_hours: float = 0
 
 
 @dataclass(frozen=True)
@@ -141,7 +144,11 @@ def _load_options(name: str, data: dict):
                 raise ValueError(f"{label} must be a finite non-negative number")
             if item.type is int and type(value) is not int:
                 raise ValueError(f"{label} must be an integer")
-            if item.name not in {"hours", "dead_hours", "interval", "max_retry_after"} and value <= 0:
+            if (
+                item.name
+                not in {"hours", "dead_hours", "restricted_hours", "interval", "max_retry_after"}
+                and value <= 0
+            ):
                 raise ValueError(f"{label} must be positive")
     options = cls(**data)
     if name == "budget" and (options.max_seconds > 86400 or options.max_http_bytes > 4294967296):
@@ -151,6 +158,8 @@ def _load_options(name: str, data: dict):
             raise ValueError("health_cache.hours must not exceed max_hours")
         if options.dead_hours > options.dead_max_hours:
             raise ValueError("health_cache.dead_hours must not exceed dead_max_hours")
+        if options.restricted_hours > options.dead_max_hours:
+            raise ValueError("health_cache.restricted_hours must not exceed dead_max_hours")
         if options.dead_max_hours > 720:
             raise ValueError("health_cache.dead_max_hours must not exceed 720")
         if not 2 <= options.dead_after_failures <= 50:
@@ -172,6 +181,7 @@ def _load_options(name: str, data: dict):
 class Settings:
     allowed_countries: tuple[str, ...] = tuple(sorted(ALLOWED_COUNTRIES))
     blocked_countries: tuple[str, ...] = tuple(sorted(BLOCKED_COUNTRIES))
+    blocked_languages: tuple[str, ...] = ()
     blocked_keywords: tuple[str, ...] = tuple(BLOCK_KEYWORDS)
     stream_template: str = (
         "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/{country}.m3u"
@@ -234,7 +244,13 @@ def load_settings(path: Path) -> Settings:
     if unknown:
         raise ValueError(f"Unknown configuration keys: {', '.join(sorted(unknown))}")
 
-    for key in ("allowed_countries", "blocked_countries", "blocked_keywords", "epg_urls"):
+    for key in (
+        "allowed_countries",
+        "blocked_countries",
+        "blocked_languages",
+        "blocked_keywords",
+        "epg_urls",
+    ):
         if key not in data:
             continue
         if not isinstance(data[key], list) or not all(isinstance(item, str) for item in data[key]):
@@ -245,6 +261,12 @@ def load_settings(path: Path) -> Settings:
             data[key] = tuple(sorted({country_code(code) for code in data[key]}))
             if any(not re.fullmatch(r"[a-z]{2}", code) for code in data[key]):
                 raise ValueError(f"{key} must contain two-letter country codes")
+    if "blocked_languages" in data:
+        data["blocked_languages"] = tuple(
+            sorted({code.strip().lower() for code in data["blocked_languages"]})
+        )
+        if any(not re.fullmatch(r"[a-z]{2,3}", code) for code in data["blocked_languages"]):
+            raise ValueError("blocked_languages must contain 2- or 3-letter language codes")
 
     if "extra_sources" in data:
         if not isinstance(data["extra_sources"], list):
