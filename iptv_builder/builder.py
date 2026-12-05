@@ -17,7 +17,7 @@ from .classification import load_excludes, load_overrides, prepare_channels
 from .config import Settings, Source
 from .dashboard import dashboard_revision, render_dashboard
 from .epg import validate_epg
-from .health import ProbeResult, check_candidates
+from .health import ProbeResult, check_candidates, verify_segments
 from .m3u import Channel, parse, render_m3u, res_of, valid_source, validate_output
 from .metadata import load_metadata
 from .personalization import (
@@ -303,6 +303,7 @@ def _stable_report(report: dict) -> dict:
         "budget",
         "checked_links",
         "cached_links",
+        "segment_verification",
     }
     stable = deepcopy({key: value for key, value in report.items() if key not in excluded})
     for resources in (
@@ -428,9 +429,72 @@ def _build(
     )
     runtime["epg"] = epg_report
     results = check_candidates(channels, settings, previous_history)
+    seg_enabled = bool(
+        settings.check_links and settings.verify_selected_segments and not settings.check_segments
+    )
+    verified_keys: set[str] = set()
+    seg_checked = seg_healthy = seg_failed = seg_replaced = 0
     history = update_history(results, previous_history, runtime["generated_at"])
     selection = select_channels(channels, results, history, previous, settings)
+    if seg_enabled:
+        initial_primary = {channel.identity: channel.probe_key for channel in selection.channels}
+        for _ in range(3):
+            updates = verify_segments(selection.channels, results, settings, verified_keys)
+            if not updates:
+                break
+            verified_keys.update(updates)
+            seg_checked += len(updates)
+            passed = sum(item.healthy for item in updates.values())
+            seg_healthy += passed
+            seg_failed += len(updates) - passed
+            results.update(updates)
+            history = update_history(results, previous_history, runtime["generated_at"])
+            selection = select_channels(channels, results, history, previous, settings)
+            if passed == len(updates):
+                break
+        seg_replaced = sum(
+            1
+            for channel in selection.channels
+            if initial_primary.get(channel.identity)
+            and initial_primary[channel.identity] != channel.probe_key
+        )
     final = selection.channels
+    alternative_entries, alternative_report = manual_alternatives(
+        channels, final, results, history, settings, select_channels
+    )
+    if seg_enabled:
+        primary_keys = {channel.probe_key for channel in final}
+        for _ in range(2):
+            alt_only = [
+                channel for channel in alternative_entries if channel.probe_key not in primary_keys
+            ]
+            updates = verify_segments(alt_only, results, settings, verified_keys)
+            if not updates:
+                break
+            verified_keys.update(updates)
+            seg_checked += len(updates)
+            passed = sum(item.healthy for item in updates.values())
+            seg_healthy += passed
+            seg_failed += len(updates) - passed
+            results.update(updates)
+            history = update_history(results, previous_history, runtime["generated_at"])
+            alternative_entries, alternative_report = manual_alternatives(
+                channels, final, results, history, settings, select_channels
+            )
+            if passed == len(updates):
+                break
+    segment_report = (
+        {
+            "enabled": True,
+            "segment_probe_bytes": settings.segment_probe_bytes,
+            "checked": seg_checked,
+            "healthy": seg_healthy,
+            "failed": seg_failed,
+            "replaced": seg_replaced,
+        }
+        if seg_enabled
+        else {"enabled": False}
+    )
     failures = _unavailable(channels, results, history)
     changes = channel_changes(old_channels, final, results, previous_history, previous_channels)
     if epg_report["enabled"]:
@@ -461,11 +525,9 @@ def _build(
         epg_report["rewritten_ids"] = sum(
             bool(channel.attrs.get("x-original-tvg-id")) for channel in final
         )
-    alternative_entries, alternative_report = manual_alternatives(
-        channels, final, results, history, settings, select_channels
-    )
     report = {
         "alternatives": alternative_report,
+        "segment_verification": segment_report,
         "schema_version": 2,
         "dashboard_revision": dashboard_revision() if settings.dashboard else "",
         "generated_at": runtime["generated_at"],

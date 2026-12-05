@@ -284,3 +284,107 @@ class BuildTests(unittest.TestCase):
         self.build(channels=[self.item, new])
         final = parse((self.root / "playlist.m3u").read_text())
         self.assertEqual([item.name for item in final], ["New Channel"])
+
+    def test_verify_selected_segments_promotes_backup_and_hides_segment_urls(self):
+        from iptv_builder.builder import _stable_report
+
+        primary = channel(
+            name="Example (1080p)", tvg_id="Example.us", url="https://a.test/live.m3u8"
+        )
+        backup = channel(
+            name="Example (720p)", tvg_id="Example.us", url="https://b.test/live.m3u8"
+        )
+        alt_bad = channel(
+            name="Example (480p)", tvg_id="Example.us", url="https://c.test/live.m3u8"
+        )
+        alt_good = channel(
+            name="Example (360p)", tvg_id="Example.us", url="https://d.test/live.m3u8"
+        )
+        initial = {
+            primary.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                1080,
+                protocol="hls",
+                segment_url="https://a.test/secret-seg.ts",
+                segment_origin="https://a.test/live.m3u8",
+            ),
+            backup.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                720,
+                protocol="hls",
+                segment_url="https://b.test/good-seg.ts",
+                segment_origin="https://b.test/live.m3u8",
+            ),
+            alt_bad.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                480,
+                protocol="hls",
+                segment_url="https://c.test/bad-seg.ts",
+                segment_origin="https://c.test/live.m3u8",
+            ),
+            alt_good.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                360,
+                protocol="hls",
+                segment_url="https://d.test/good-seg.ts",
+                segment_origin="https://d.test/live.m3u8",
+            ),
+        }
+
+        def fake_verify(selected, results, cfg, verified_keys=None):
+            already = verified_keys or set()
+            out = {}
+            for item in selected:
+                key = item.probe_key
+                if key in already or key in out:
+                    continue
+                if key in {primary.probe_key, alt_bad.probe_key}:
+                    out[key] = ProbeResult("http_error", "Segment check failed: HTTP 403")
+                else:
+                    out[key] = replace(
+                        results[key],
+                        reason="Valid HLS playlist and verified selected segment",
+                        segment_url="",
+                        segment_origin="",
+                    )
+            return out
+
+        cfg = replace(self.config, check_links=True, verify_selected_segments=True)
+        with (
+            patch("iptv_builder.builder.check_candidates", return_value=dict(initial)),
+            patch("iptv_builder.builder.verify_segments", side_effect=fake_verify),
+        ):
+            report = self.build(channels=[primary, backup, alt_bad, alt_good], config=cfg)
+
+        final = parse((self.root / "playlist.m3u").read_text(encoding="utf-8"))
+        self.assertEqual([item.request_url for item in final], ["https://b.test/live.m3u8"])
+        alts = parse((self.root / "playlist-alternatives.m3u").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [item.request_url for item in alts],
+            ["https://b.test/live.m3u8", "https://d.test/live.m3u8"],
+        )
+        self.assertEqual(
+            report["segment_verification"],
+            {
+                "enabled": True,
+                "segment_probe_bytes": 4096,
+                "checked": 4,
+                "healthy": 2,
+                "failed": 2,
+                "replaced": 1,
+            },
+        )
+        # In-memory segment URLs must never leak into persisted history or reports
+        report_text = (self.root / "build_report.json").read_text(encoding="utf-8")
+        history_text = (self.root / ".cache/iptv/link-health.json").read_text(encoding="utf-8")
+        self.assertNotIn("secret-seg.ts", report_text)
+        self.assertNotIn("secret-seg.ts", history_text)
+        self.assertNotIn("segment_url", history_text)
+        self.assertEqual(
+            _stable_report({**report, "segment_verification": {"enabled": True, "checked": 1}}),
+            _stable_report({**report, "segment_verification": {"enabled": True, "checked": 99}}),
+        )

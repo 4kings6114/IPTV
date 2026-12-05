@@ -22,6 +22,9 @@ function editorOptions() {
     max_resolution: Number($('edit-resolution').value), max_bitrate: Math.round(Number($('edit-bitrate').value || 0) * 1000),
     include_unknown_resolution: $('edit-unknown-quality').checked, include_unknown_bitrate: $('edit-unknown-bitrate').checked,
     favorites_only: $('edit-favorites-only').checked,
+    exclude_drm: $('edit-exclude-drm').checked,
+    live_only: $('edit-live-only').checked,
+    ...(current.protocols ? {protocols: current.protocols} : {}),
     ...(current.preferred_sources ? {preferred_sources: current.preferred_sources} : {})};
 }
 function preferenceRank(row, preferences) {
@@ -37,15 +40,22 @@ function preferenceRank(row, preferences) {
 function personalSelection() {
   const options = editorOptions(), choices = new Map(), omitted = new Set();
   const preferences = options.preferred_sources || [];
+  const protocols = (options.protocols || []).map(p => String(p).toLowerCase());
+  const isHttps = row => String(row.request_url || '').toLowerCase().startsWith('https://') ? 0 : 1;
   const candidates = [...(editor.channels || [])].sort((a, b) =>
     (a.status === 'healthy' ? 0 : 1) - (b.status === 'healthy' ? 0 : 1) ||
     preferenceRank(a, preferences) - preferenceRank(b, preferences) ||
-    b.stability - a.stability || b.resolution - a.resolution || a.m3u.localeCompare(b.m3u));
+    (a.drm ? 1 : 0) - (b.drm ? 1 : 0) ||
+    (a.vod ? 1 : 0) - (b.vod ? 1 : 0) ||
+    b.stability - a.stability || b.resolution - a.resolution ||
+    isHttps(a) - isHttps(b) || a.m3u.localeCompare(b.m3u));
   for (const row of candidates) {
     if (options.favorites_only && !favoritesSet.has(row.identity)) continue;
     if (options.languages.length && !options.languages.includes(row.language)) continue;
     if (options.countries.length && !options.countries.includes(row.country)) continue;
-    if ((row.status !== 'healthy' && !$('edit-unchecked').checked) ||
+    if ((options.exclude_drm && row.drm) || (options.live_only && row.vod) ||
+      (protocols.length && !protocols.includes(String(row.protocol || '').toLowerCase())) ||
+      (row.status !== 'healthy' && !$('edit-unchecked').checked) ||
       (options.max_resolution && (row.resolution > options.max_resolution || (!row.resolution && !options.include_unknown_resolution))) ||
       (options.max_bitrate && (row.bitrate > options.max_bitrate || (!row.bitrate && !options.include_unknown_bitrate)))) { omitted.add(row.identity); continue; }
     if (!choices.has(row.identity)) choices.set(row.identity, row);
@@ -100,10 +110,10 @@ $('edit-profile').addEventListener('change', () => {
   const height = String(options.max_resolution || 0);
   if (![...$('edit-resolution').options].some(option => option.value === height)) { const option = node('option', height + 'p'); option.value = height; $('edit-resolution').append(option); }
   $('edit-resolution').value = height; $('edit-bitrate').value = String((options.max_bitrate || 0) / 1000);
-  for (const [id, key] of [['edit-unknown-quality','include_unknown_resolution'], ['edit-unknown-bitrate','include_unknown_bitrate'], ['edit-favorites-only','favorites_only']]) $(id).checked = Boolean(options[key]);
+  for (const [id, key] of [['edit-unknown-quality','include_unknown_resolution'], ['edit-unknown-bitrate','include_unknown_bitrate'], ['edit-favorites-only','favorites_only'], ['edit-exclude-drm','exclude_drm'], ['edit-live-only','live_only']]) $(id).checked = Boolean(options[key]);
   updateEditor();
 });
-for (const id of ['edit-language','edit-country','edit-resolution','edit-bitrate','edit-unknown-quality','edit-unknown-bitrate','edit-favorites-only','edit-unchecked']) $(id).addEventListener('change', updateEditor);
+for (const id of ['edit-language','edit-country','edit-resolution','edit-bitrate','edit-unknown-quality','edit-unknown-bitrate','edit-favorites-only','edit-exclude-drm','edit-live-only','edit-unchecked']) $(id).addEventListener('change', updateEditor);
 $('edit-bitrate').addEventListener('input', updateEditor);
 $('import-favorites').addEventListener('change', async () => {
   try {

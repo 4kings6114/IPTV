@@ -7,10 +7,13 @@ from pathlib import Path
 from .alternatives import ALTERNATIVES_FILE
 from .compatibility_export import export as export_compatible
 from .dashboard import render_dashboard
+from .epg_gaps import gaps as epg_gaps_report
+from .formats_export import export_all as export_formats
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
-from .site_extras import guide_programmes, stage_indian
+from .project_epg import file_digest
 from .simple_export import export as export_simple
+from .site_extras import guide_programmes, stage_indian
 from .storage import atomic_write, json_text, read_json
 
 BASE_PLAYLISTS = (
@@ -49,6 +52,7 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     for key in (
         "channel_catalog",
         "alternatives",
+        "segment_verification",
         "checked_links",
         "cached_links",
         "health",
@@ -77,6 +81,7 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 "checked_links",
                 "cached_links",
                 "health",
+                "segment_verification",
                 "budget",
                 "changed_files",
             )
@@ -147,6 +152,56 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
             except (OSError, UnicodeError, ValueError):
                 pass
     report["site"]["simple_playlists"] = simple_playlists
+    extra_formats: dict[str, int] = {}
+    for source, target_dir, prefix, rows, title in (
+        (
+            "playlist.m3u",
+            destination,
+            "",
+            report.get("channel_catalog"),
+            "IPTV Playlist",
+        ),
+        (
+            "indian/playlist.m3u",
+            destination / "indian",
+            "indian/",
+            indian,
+            "IPTV Indian Playlist",
+        ),
+    ):
+        if (destination / source).is_file():
+            try:
+                extra_formats.update(
+                    export_formats(
+                        destination / source,
+                        target_dir,
+                        prefix=prefix,
+                        catalog_rows=rows,
+                        generated_at=str(report.get("generated_at", "")),
+                        title=title,
+                    )
+                )
+            except (OSError, UnicodeError, ValueError):
+                pass
+    report["site"]["extra_formats"] = extra_formats
+    epg_dir = root / ".cache/iptv/project-epg"
+    guide_file = epg_dir / "guide.xml.gz"
+    coverage_file = epg_dir / "coverage.json"
+    if (
+        not guide_file.is_symlink()
+        and guide_file.is_file()
+        and not coverage_file.is_symlink()
+        and coverage_file.is_file()
+        and (destination / "playlist.m3u").is_file()
+    ):
+        try:
+            cov = read_json(coverage_file)
+            if cov.get("sha256") == file_digest(guide_file):
+                gap_data = epg_gaps_report(destination / "playlist.m3u", coverage_file, "main")
+                atomic_write(destination / "epg/gaps.json", json_text(public_data(gap_data)))
+                report["site"]["epg_gaps_file"] = "epg/gaps.json"
+        except (OSError, UnicodeError, ValueError, TypeError):
+            pass
     report["indian_catalog"] = indian
     report["site"]["indian_alternatives"] = (
         destination / "indian/playlist-alternatives.m3u"
