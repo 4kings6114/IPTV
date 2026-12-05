@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 3222
+# count: 2911
 
 .black (576p)
 http://stream.mcquack.net/263/index.m3u8
@@ -38,7 +38,7 @@ last_success: unknown
 
 1-2-3.tv (270p)
 https://123tv-mx1.flex-cdn.net/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 10 Shake
@@ -98,7 +98,7 @@ last_success: unknown
 
 1HD Music Television (1080p)
 http://176.118.197.101/1HD/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:41:01.333874+00:00
 
 2+2
@@ -126,29 +126,9 @@ https://mdstrm.com/live-stream-playlist/689ba606ecfe7915e1f8f741.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-24 Horas (720p)
-https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-24 Horas (720p)
-https://ztnr.rtve.es/ztnr/1694255.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 24 Horas Canarias (1080p)
 http://185.47.212.25:8080/24h_HD/index.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-24 Horas Canarias (720p)
-https://rtvelivestream.rtve.es/rtvesec/can/24h_can_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-24 Horas Catalunya (720p)
-https://rtvelivestream.rtve.es/rtvesec/cat/24h_cat_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 24 TV (720p)
@@ -173,7 +153,7 @@ last_success: unknown
 
 2x2 (576p)
 http://176.118.197.101/2x2/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:56.716884+00:00
 
 2x2 (576p)
@@ -276,11 +256,6 @@ http://stream.mcquack.net/291/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-5 minut tishiny (1080p)
-https://cdn-dvr.ntv.ru/5_minut_tishiny/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:27:06.976481+00:00
-
 6 sotok (1080p)
 http://stream.mcquack.net/405/index.m3u8
 restricted: HTTP 403
@@ -308,7 +283,7 @@ last_success: unknown
 
 9Gem
 https://i.mjh.nz/.r/gem-nsw.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 9Gem (720p)
@@ -318,7 +293,7 @@ last_success: unknown
 
 9Go!
 https://i.mjh.nz/.r/go-nsw.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 9Go! (720p)
@@ -328,7 +303,7 @@ last_success: unknown
 
 9Life
 https://i.mjh.nz/.r/life-nsw.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 9Life (720p)
@@ -338,7 +313,7 @@ last_success: unknown
 
 9Rush
 https://i.mjh.nz/.r/rush-nsw.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 A Punt
@@ -373,12 +348,12 @@ last_success: unknown
 
 A24
 https://www.youtube.com/c/A24com/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 A24 (1080p)
 http://138.59.227.20:8000/play/a05u/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-11-25T12:01:16.538928+00:00
 
 A24 (720p)
@@ -428,7 +403,7 @@ last_success: unknown
 
 ABC News
 https://www.youtube.com/@abcnewsaustralia/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Abc Tv
@@ -557,31 +532,6 @@ network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Al-Kawthar TV
-https://live-aburayhan1111.telewebion.ir/na/kawthar/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Al-Kawthar TV
-https://live-aburayhan1111.telewebion.ir/na/kawthar/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Al-Kawthar TV
-https://ncdn.telewebion.ir/kawthar/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-23T11:43:13.877182+00:00
-
-Al-Kawthar TV
-https://ncdn.telewebion.ir/kawthar/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-22T10:43:29.399135+00:00
-
-Al-Kawthar TV
-https://ncdn.telewebion.ir/kawthar/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-23T11:43:20.911600+00:00
-
-Al-Kawthar TV
 https://s1-cloud.irib.ir/securelive3/alkawtharsd/alkawtharsd.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
@@ -595,11 +545,6 @@ Alanya Posta TV (1080p)
 https://api-tv3.yayin.com.tr/postatv/postatv/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-11-29T10:31:02.697406+00:00
-
-Aleph Business
-https://streamw.m.ro/Aleph/ngrp:Alephbiz.stream_all/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:23:18.368651+00:00
 
 Alerta Bogota (720p)
 https://mdstrm.com/live-stream-playlist/69b2cdf98815b9b6c48c2532.m3u8
@@ -695,41 +640,6 @@ America Television (1080p)
 http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/america.stream/playlist.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Amouzesh TV
-https://live-aburayhan1103.telewebion.ir/ek/amouzesh/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-26T11:48:47.192097+00:00
-
-Amouzesh TV
-https://live-aburayhan1111.telewebion.ir/ek/amouzesh/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-26T11:49:44.877325+00:00
-
-Amouzesh TV
-https://live-aburayhan1113.telewebion.ir/ek/amouzesh/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Amouzesh TV
-https://live-aburayhan1113.telewebion.ir/ek/amouzesh/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Amouzesh TV
-https://ncdn.telewebion.ir/amouzesh/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-26T11:50:01.741759+00:00
-
-Amouzesh TV
-https://ncdn.telewebion.ir/amouzesh/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-26T11:50:02.185829+00:00
-
-Amouzesh TV
-https://ncdn.telewebion.ir/amouzesh/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-26T11:50:15.237049+00:00
 
 Andina RTV (720p)
 https://live-evg8.tv360.bitel.com.pe/bitel/andinatvSRT/playlist.m3u8
@@ -866,11 +776,6 @@ https://59d8c0cee6f3d.streamlock.net/antennatreveneto/antennatreveneto.stream/pl
 timeout: Request timed out
 last_success: unknown
 
-Antenne Reunion (720p)
-https://live-antenne-reunion.zeop.tv/live/c3eds/antreunihd/hls_fta/antreunihd.m3u8?[redacted]
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 Antenne Vorarlberg (720p)
 https://5857db5306b83.streamlock.net/antennevorarlberg-live/_definst_/mp4:livestream/playlist.m3u8
 network_error: Connection or DNS/TLS failure
@@ -879,31 +784,6 @@ last_success: unknown
 Antenne Vorarlberg (720p)
 https://5857db5306b83.streamlock.net/antennevorarlberg-live/mp4:livestream/playlist.m3u8
 network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-Ara TV
-https://live-aburayhan1105.telewebion.ir/ek/ara/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ara TV
-https://live-aburayhan1105.telewebion.ir/ek/ara/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ara TV
-https://ncdn.telewebion.ir/ara/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ara TV
-https://ncdn.telewebion.ir/ara/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ara TV
-https://ncdn.telewebion.ir/ara/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Aragon TV
@@ -918,7 +798,7 @@ last_success: 2026-12-04T03:48:48.267595+00:00
 
 Argentina/12
 https://www.youtube.com/c/IPNoticiasEnVivo/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Arica TV (480p)
@@ -996,11 +876,6 @@ https://v2.tustreaming.cl/atacamatv/index.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-ATL 26
-https://securestream11.champds.com/LIVE/AtlantaGALIVE/AtlantaGALIVE.m3u8
-timeout: Request timed out
-last_success: 2026-12-04T03:56:13.781642+00:00
-
 ATR (1080p)
 http://stream.mcquack.net/244/index.m3u8
 restricted: HTTP 403
@@ -1028,7 +903,7 @@ last_success: unknown
 
 ATV (1080p)
 http://212.186.45.34:9981/stream/channelid/692531719?[redacted]
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 ATV (160p)
@@ -1078,7 +953,7 @@ last_success: unknown
 
 ATV+
 https://www.youtube.com/c/ATVNoticiasOficial/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 ATV+ (1080p)
@@ -1120,11 +995,6 @@ Avto24 (576p)
 https://fs.uplink.kz/avto24/mono.m3u8?[redacted]
 restricted: HTTP 403
 last_success: 2026-11-22T10:45:09.265393+00:00
-
-AWE
-https://a-cdn.klowdtv.com/live1/awe_720p/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-04T03:59:59.779278+00:00
 
 AXN
 http://znty.dyndns.org:5010/hls/axn.m3u8
@@ -1243,12 +1113,12 @@ last_success: unknown
 
 Baden TV (1080p)
 http://badentv-stream2.siebnich.info/rtplive/btv.stream/live.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Baden TV (1080p)
 http://badentv-stream2.siebnich.info/rtplive/btv.stream/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Baden TV (1080p)
@@ -1263,13 +1133,8 @@ last_success: unknown
 
 Bailen TV (720p)
 http://cpd.bailen.tv:8080/Playlist_CANAL_24H/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
-
-Balabol (1080p)
-https://cdn-dvr.ntv.ru/Balabol/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-04T03:57:12.168851+00:00
 
 Balcan Music TV
 https://rundle.tv/proxy5.php?[redacted]
@@ -1333,7 +1198,7 @@ last_success: unknown
 
 Barricada TV
 https://www.youtube.com/channel/UC6YundoLrEuBJaPp_oEPWaA/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Bashkortostan 24
@@ -1348,12 +1213,12 @@ last_success: unknown
 
 BATV (480p)
 https://reflect-batv.cablecast.tv/live-5/live/live.m3u8
-http_error: HTTP 503
+restricted: HTTP 403
 last_success: unknown
 
 BATV Government TV (480p)
 https://reflect-batv.cablecast.tv/live-3/live/live.m3u8
-http_error: HTTP 503
+restricted: HTTP 403
 last_success: unknown
 
 Bayres TV (720p)
@@ -1363,7 +1228,7 @@ last_success: unknown
 
 BBC Alba
 https://cdn.stmify.com/bbc/stream/BBC_ALBA/hevc_iptv_mse_v0.mpd
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 BBC Alba
@@ -1383,7 +1248,7 @@ last_success: unknown
 
 BBC Earth
 https://nord.ayakkabiparti.lol/bbc/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 BBC Earth
@@ -1393,7 +1258,7 @@ last_success: 2026-12-04T03:57:13.217686+00:00
 
 BBC Four
 https://cdn.stmify.com/bbc/stream/BBC_FOUR/hevc_iptv_mse_v0.mpd
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 BBC Four
@@ -1468,7 +1333,7 @@ last_success: unknown
 
 BBC UHD 4
 http://45.14.84.37/bbc4/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 BBC World Service
@@ -1513,7 +1378,7 @@ last_success: unknown
 
 Benguturk TV (1080p)
 http://185.234.111.229:8000/play/a05u
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Berente TV
@@ -1613,7 +1478,7 @@ last_success: unknown
 
 Blue Sky
 https://www.youtube.com/channel/UCBuEruzW_f-Qpj_sABmuYSg/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 BNN Bloomberg
@@ -1675,11 +1540,6 @@ Bom Cine (576p)
 https://cdn78-at.azotosolutions.com/cdnedge39/Canale3/master.m3u8
 timeout: Request timed out
 last_success: 2026-11-24T13:13:25.048899+00:00
-
-Boomerang (720p)
-http://212.5.144.156:8080/boomerang/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:58:26.213305+00:00
 
 Bouke
 https://tvlocales-live.freecaster.com/live/95d2f70d-9229-478b-9aed-bc4fa220316d/95d2f70d-9229-478b-9aed-bc4fa220316d.isml/master.m3u8
@@ -1838,7 +1698,7 @@ last_success: unknown
 
 C5N
 https://www.youtube.com/c/c5n/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Cabo Frio TV (720p)
@@ -1865,11 +1725,6 @@ Calabria Uno Tv
 https://635320cd397eb.streamlock.net/live/calabriaunolive/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-California Medios TV (720p)
-https://s5.mexside.net:1936/medios/medios/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-12-01T20:19:34.016339+00:00
 
 Canal 1 (1080p)
 http://200.122.223.13:55000/play/canal-1-tdt/index.m3u8
@@ -1978,7 +1833,7 @@ last_success: unknown
 
 Canal 2 de Ushuaia (1080p)
 https://nd106.republicaservers.com:4433/hls/c6611/index.m3u8
-timeout: Request timed out
+invalid: HLS playlist has no playable variants or segments
 last_success: unknown
 
 Canal 2000 (720p)
@@ -2011,11 +1866,6 @@ https://rpn3.bozztv.com/ssh101/ssh101/canal30mx/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-Canal 4 Mancha Centro
-https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-04T03:52:01.649540+00:00
-
 Canal 4 Posadas (1080p)
 http://190.128.214.97:64333/play/a06l/index.m3u8
 restricted: HTTP 403
@@ -2033,7 +1883,7 @@ last_success: unknown
 
 Canal 5 (576p)
 http://206.135.11.174:8010/play/a0fl/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Canal 5 TV Chepes
@@ -2053,7 +1903,7 @@ last_success: 2026-12-01T20:13:56.612188+00:00
 
 Canal 7 TV (576p)
 https://k-fra32.x10.network/Clrs/test/hls/1158394/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Canal 8 San Juan (720p)
@@ -2138,7 +1988,7 @@ last_success: unknown
 
 Canal Infantil (1080p)
 http://179.1.196.222:9000/play/a02y/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-12-03T01:20:53.647741+00:00
 
 Canal Infantil (1080p)
@@ -2199,11 +2049,6 @@ last_success: unknown
 Canal Mundo Vision (720p)
 https://video.ejeserver.com/live/mundovisiontv.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-Canal Parlamento
-https://congresodirecto.akamaized.net/hls/live/2037973/canalparlamento/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Canal PyC (720p)
@@ -2281,11 +2126,6 @@ https://liveingesta118.cdnmedia.tv/canaltro2live/smil:troplus.smil/playlist.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Canal Womtv (720p)
-https://live.amelbatv.co:81/womtvlive/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:54:52.732825+00:00
-
 Canal Z (1080p)
 https://d1hz1p2gea2zy4.cloudfront.net/live/rmgtv/RMG-TRENDSZFR-LIVE/index.m3u8
 restricted: HTTP 403
@@ -2349,11 +2189,6 @@ last_success: unknown
 Cancionero TV (360p)
 http://89.140.229.5/hls1/cancionero.m3u8
 timeout: Request timed out
-last_success: unknown
-
-Canela TV
-https://d3cx6yargdnl7q.cloudfront.net/canelatv.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
 last_success: unknown
 
 Capital 21 (1080p)
@@ -2481,11 +2316,6 @@ http://185.227.34.104/stream/122/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Cartoon Network (1080p)
-http://212.5.144.156:8080/cartoon/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:58:10.539253+00:00
-
 Cartoon Network CEE
 http://193.33.39.108:9007/play/a00l
 timeout: Request timed out
@@ -2505,11 +2335,6 @@ Cartoon Network Latin America
 https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/cartoonnetwork.stream/chunks.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Cartoon Network Latin America
-https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/tracks-v1a1/mono.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:23:35.813602+00:00
 
 Cartoon Network Latin America (1080p)
 http://45.173.12.70:8000/play/a0fj
@@ -2553,7 +2378,7 @@ last_success: unknown
 
 CBBC (720p)
 https://cdn.stmify.com/bbc/stream/CBBC/hevc_iptv_mse_v0.mpd
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 CBC News Network
@@ -2653,7 +2478,7 @@ last_success: unknown
 
 CBeebies (720p)
 https://cdn.stmify.com/bbc/stream/CBEEBIES/hevc_iptv_mse_v0.mpd
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 CBS News
@@ -2728,27 +2553,27 @@ last_success: 2026-11-22T10:45:04.577891+00:00
 
 Channel 8 (576p)
 http://v4.proofix.ru/okino-tv/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Channel 9 (720p)
 https://9now-livestreams-fhd-t.akamaized.net/u/prod/simulcast/adl/ch9/hls/r1/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Channel 9 (720p)
 https://9now-livestreams-fhd-t.akamaized.net/u/prod/simulcast/bne/ch9/hls/r1/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Channel 9 (720p)
 https://9now-livestreams-fhd-t.akamaized.net/u/prod/simulcast/per/ch9/hls/r1/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Channel 9 (720p)
 https://9now-livestreams-fhd-t.akamaized.net/u/prod/simulcast/syd/ch9/hls/r1/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Channel One
@@ -2773,12 +2598,12 @@ last_success: 2026-11-22T10:45:03.230007+00:00
 
 CHCH
 http://152.89.62.111:8080/nXyAiP3DNp/QgOuvocpGv/222841
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 CHCH-DT (720p)
 http://185.246.209.113/CHCHHD/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 CHCO-TV (720p)
@@ -2893,7 +2718,7 @@ last_success: unknown
 
 CineLatino (720p)
 http://206.135.11.174:8010/play/a0lq/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Cinema
@@ -2928,7 +2753,7 @@ last_success: 2026-11-27T11:36:34.170782+00:00
 
 Cinturao Verde
 https://play.redecinturaoverde.com.br/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Cira TV
@@ -2949,16 +2774,6 @@ last_success: unknown
 Ciudad Magica (720p)
 https://lbgo.bozztv.com/ssh101/ssh101/verycoolfgr/playlist.m3u8
 network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-Clan
-https://rtvelivestream.rtve.es/rtvesec/clan/clan_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Clan (1080p)
-https://ztnr.rtve.es/ztnr/5466990.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Clan Internacional (1080p)
@@ -2998,7 +2813,7 @@ last_success: unknown
 
 CNBC
 https://www.youtube.com/c/CNBC/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 CNC Medellin (1080p)
@@ -3018,13 +2833,8 @@ last_success: unknown
 
 CNews
 https://www.dailymotion.com/video/x3b68jn
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
-
-CNN (720p)
-http://212.5.144.156:8080/cnn/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:57:53.373393+00:00
 
 CNN International
 http://103.253.74.210:7070/stream/115/index.m3u8
@@ -3038,7 +2848,7 @@ last_success: unknown
 
 Comarca TV
 https://www.youtube.com/c/ComarcaTV/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Combate (720p)
@@ -3113,7 +2923,7 @@ last_success: unknown
 
 Cottage Life (720p)
 http://185.246.209.113/CottageLife/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Couleur 3 (720p)
@@ -3129,11 +2939,6 @@ last_success: unknown
 CPAC French
 https://bcsecurelivehls-i.akamaihd.net/hls/live/680604/1242843915001_3/master.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-Create
-https://create.lls.pbs.org/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
 last_success: unknown
 
 Credo TV (720p)
@@ -3158,7 +2963,7 @@ last_success: unknown
 
 Cronica TV
 https://www.youtube.com/c/cronicatv/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 CS Film
@@ -3173,7 +2978,7 @@ last_success: unknown
 
 CS Mystery
 https://sktv.mxnticek.eu/new/stream.php?[redacted]
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Csurgo TV (720p)
@@ -3223,7 +3028,7 @@ last_success: unknown
 
 CTV News Channel
 https://www.youtube.com/c/CTVNews/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Cuatro
@@ -3273,22 +3078,12 @@ last_success: 2026-11-22T10:45:01.738753+00:00
 
 Da Vinci Asia (1080p)
 https://vmttv.dpdns.org/tv360?[redacted]
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: 2026-12-03T01:17:47.069678+00:00
 
 Daru TV (720p)
 https://5cd03f21c7193.streamlock.net/darutv/darutvlive/playlist.m3u8
 timeout: Request timed out
-last_success: unknown
-
-Das Erste
-https://daserste-live.ard-mcdn.de/daserste/live/hls/de/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-04T03:45:40.520591+00:00
-
-DASDING 90.8
-https://swrdasdingvr-hls.akamaized.net/hls/live/2018681/dasdingvr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Datis TV
@@ -3358,7 +3153,7 @@ last_success: unknown
 
 Den Haag TV (1080p)
 http://wowza5.video-streams.nl:1935/denhaag/denhaag/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 DeporTV
@@ -3378,7 +3173,7 @@ last_success: 2026-11-24T13:13:16.836061+00:00
 
 Detvora+ (1080p)
 https://cdn.rostelekom-tv.xyz/live/WAYU4PTJ_VVz4wAQ.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 DHE (1080p)
@@ -3438,7 +3233,7 @@ last_success: unknown
 
 Dion TV
 https://www.youtube.com/@diontileorash/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Discovery Channel
@@ -3450,11 +3245,6 @@ Discovery Channel
 https://rundle.tv/proxy5.php?[redacted]
 restricted: HTTP 403
 last_success: 2026-12-04T04:01:00.061592+00:00
-
-Discovery Channel (1080p)
-http://212.5.144.156:8080/discovery/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:57:33.229484+00:00
 
 Discovery Channel (1080p)
 http://stream.mcquack.net/177/index.m3u8
@@ -3513,7 +3303,7 @@ last_success: unknown
 
 Disney Channel Latin America (1080p)
 http://138.59.227.20:8000/play/a06w/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-11-25T12:00:37.952261+00:00
 
 Disney Channel Latin America (1080p)
@@ -3570,11 +3360,6 @@ Disney Junior (480p)
 http://tvsen7.aynascope.net/disneyjr/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Disney Junior (576p)
-http://212.5.144.156/disneyjr/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:53:06.187083+00:00
 
 Disney Junior (720p)
 https://chunk.tvnow247.today/api/proxy/playlist?[redacted]
@@ -3893,7 +3678,7 @@ last_success: unknown
 
 El Destape
 https://www.youtube.com/c/eldestapetv/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 El Nueve
@@ -3928,17 +3713,17 @@ last_success: unknown
 
 Emisora Comunitaria 104.1 FM
 https://104florencia.co/wp-admin/admin-ajax.php?[redacted]
-restricted: HTTP 403
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Encuentro
 https://www.youtube.com/user/encuentro/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Encuentro (720p)
 http://138.59.227.20:8000/play/a05s/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-11-25T11:59:39.232948+00:00
 
 Encuentro (720p)
@@ -3958,7 +3743,7 @@ last_success: unknown
 
 Energy (1080p)
 https://ncdn.telewebion.ir/baenergy/live/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Enter-Film
@@ -4008,7 +3793,7 @@ last_success: unknown
 
 ErdélyTV Ⓨ
 https://www.youtube.com/channel/UCS5t4xWMT6lIZ9tcPROUd5A/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 ERT1
@@ -4050,11 +3835,6 @@ ESPN (720p)
 http://190.83.2.182:8090/ESPN/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-ESPN (720p)
-http://212.5.144.156:8080/espn/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:57:11.943850+00:00
 
 ESPN 2 Latin America
 https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/espn2-mux/playlist.m3u8
@@ -4206,11 +3986,6 @@ https://live20.bozztv.com/akamaissh101/ssh101/eurotvlive/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Eurochannel
-http://45.186.240.164:9000/stream/54/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:49:25.392344+00:00
-
 euronews
 https://euronews-live-spa-es.fast.rakuten.tv/[redacted]
 http_error: HTTP 404
@@ -4218,42 +3993,42 @@ last_success: 2026-11-22T10:31:22.304148+00:00
 
 Euronews English
 https://www.youtube.com/euronews/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews French
 https://www.youtube.com/euronewsfr/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews German
 https://www.youtube.com/euronewsde/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews Greek
 https://www.youtube.com/euronewsGreek/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews Italian
 https://www.youtube.com/user/euronewsit/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews Portuguese
 https://www.youtube.com/euronewspt/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews Romania
 https://www.youtube.com/euronewsro/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews Russian
 https://www.youtube.com/euronewsru/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Euronews Russian (576p)
@@ -4263,7 +4038,7 @@ last_success: unknown
 
 Euronews Spanish
 https://www.youtube.com/euronewses/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Europa Europa (1080p)
@@ -4351,16 +4126,6 @@ https://video01.logicahost.com.br/ypetv/ypetv/playlist.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Eveo
-https://live-fi.tvkaista.net/eveo/live.m3u8?[redacted]
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-20T17:02:52.481004+00:00
-
-Eveo
-https://live-fi.tvkaista.net/tapahtumatv-eveo/live.m3u8?[redacted]
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-20T16:57:55.965853+00:00
-
 Evolucion TV (576p)
 https://edgectc.com/CTC_SAN_RAFAEL/index.m3u8
 restricted: HTTP 403
@@ -4373,7 +4138,7 @@ last_success: unknown
 
 Evrokino (576p)
 http://176.118.197.101/Evrokino/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:51.589741+00:00
 
 Evrokino (576p)
@@ -4491,11 +4256,6 @@ http://stream.mcquack.net/401/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-FB TV
-http://1hskrdto.rocketcdn.com/fenerbahcetv.smil/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 Feel Good TV (720p)
 https://58c04fb1d143f.streamlock.net/feel_good_radio_1/feel_good_radio_1/playlist.m3u8
 network_error: Connection or DNS/TLS failure
@@ -4505,11 +4265,6 @@ Fehervar TV (360p)
 https://cloudfront44.lexanetwork.com:1344/freerelay/fehervartv.sdp/playlist.m3u8
 invalid: HLS playlist has no playable variants or segments
 last_success: unknown
-
-FGTV
-https://securestream11.champds.com/LIVE/FultonCoGALIVE/FultonCoGALIVE.m3u8
-timeout: Request timed out
-last_success: 2026-12-04T03:55:28.524589+00:00
 
 Fiesta TV
 https://panelvideo1.intermediahost.co:3286/live/ruzfpkqklive.m3u8
@@ -4606,11 +4361,6 @@ https://fixhd.tv:8082/fix/1080i/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Flowers TV USA
-https://yuppmedtaorire.akamaized.net/v1/master/a0d007312bfd99c47f76b77ae26b1ccdaae76cb1/flowers_nim_https/050522/flowers/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 FM Tv Marche
 https://bbtv.intvstream.net:3988/hybrid/play.m3u8
 timeout: Request timed out
@@ -4620,11 +4370,6 @@ FMH Kids (720p)
 http://38.87.224.19:2220/play/a03u/index.m3u8
 timeout: Request timed out
 last_success: 2026-11-30T12:43:37.003923+00:00
-
-FNX
-https://fnx.lls.pbs.org/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
 
 Focus
 https://live02-seg.msf.cdn.mediaset.net/live/ch-fu/fu-clr.isml/index.m3u8
@@ -4646,11 +4391,6 @@ http://stream.mcquack.net/317/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-FON TV (1080p)
-https://fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:19:57.552220+00:00
-
 Food Network (1080p)
 http://stream.mcquack.net/298/index.m3u8
 restricted: HTTP 403
@@ -4660,11 +4400,6 @@ Food Network (576p)
 http://s7.merlive.am/FoodNetwork/index.m3u8
 restricted: HTTP 403
 last_success: 2026-11-30T12:52:01.301095+00:00
-
-Food Network (720p)
-http://212.5.144.156:8080/foodnetwork/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:56:46.433471+00:00
 
 FoodTime (1080p)
 http://stream.mcquack.net/216/index.m3u8
@@ -4718,7 +4453,7 @@ last_success: unknown
 
 Fox Sports (1080p)
 http://138.59.227.20:8000/play/a085/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-11-25T11:57:57.588041+00:00
 
 Fox Sports (1080p)
@@ -4736,29 +4471,24 @@ https://tvsen7.aynascope.net/foxsports2/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Fox Sports News
-https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 France 24 العربية Ⓨ
 https://www.youtube.com/c/FRANCE24Arabic/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 France 24 Ⓨ
 https://www.youtube.com/c/FRANCE24/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 France 24 Ⓨ
 https://www.youtube.com/c/france24english/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 France 24 Ⓨ
 https://www.youtube.com/france24english/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 France 3 (1080p)
@@ -4778,12 +4508,12 @@ last_success: unknown
 
 France Inter
 https://www.youtube.com/c/FranceInter/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Franceinfo
 https://www.youtube.com/c/franceinfo/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Francophonie24 (1080p)
@@ -4896,11 +4626,6 @@ http://stream.mcquack.net/458/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Galactica TV
-https://stream.neux.site/memfs/e3f59eec-6b93-45e1-a2ab-c82381c2a9ec.m3u8
-http_error: HTTP 404
-last_success: 2026-11-20T16:53:01.049992+00:00
-
 Galavision (720p)
 http://200.115.120.1:8000/play/ca128/index.m3u8
 network_error: Connection or DNS/TLS failure
@@ -4923,7 +4648,7 @@ last_success: 2026-12-01T20:12:35.350180+00:00
 
 GB News
 https://www.youtube.com/channel/UC0vn8ISa4LKMunLbzaXLnOQ/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Geekdot (720p)
@@ -5061,21 +4786,6 @@ https://stmv.video.expressolider.com.br/ghostv/ghostv/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Gillette Public Access Television Channel 189
-https://securestream11.champds.com/LIVE/GilletteWYLIVE3/GilletteWYLIVE3.m3u8
-timeout: Request timed out
-last_success: 2026-12-04T03:54:29.887925+00:00
-
-Gillette Public Access Television Channel 190
-https://securestream11.champds.com/LIVE/GilletteWYLIVE/GilletteWYLIVE.m3u8
-timeout: Request timed out
-last_success: 2026-12-04T03:53:04.671190+00:00
-
-Gillette Public Access Television Channel 192
-https://securestream11.champds.com/LIVE/GilletteWYLIVE2/GilletteWYLIVE2.m3u8
-timeout: Request timed out
-last_success: 2026-12-04T03:49:38.047639+00:00
-
 Giovanni Paolo Tv
 https://media2021.rtvweb.com/giovannipaolotv/web/chunklist_w663456797.m3u8
 network_error: Connection or DNS/TLS failure
@@ -5123,7 +4833,7 @@ last_success: unknown
 
 Globoplay Novelas (1080p)
 http://170.82.202.31/Viva/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Gloob (576p)
@@ -5143,7 +4853,7 @@ last_success: unknown
 
 GNT (1080p)
 http://170.82.202.31/GNT/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 GO-TV Canale 163
@@ -5158,7 +4868,7 @@ last_success: 2026-11-29T10:31:40.776764+00:00
 
 Gold TV (576p)
 https://streaming.softwarecreation.it/GoldTv/GoldTv/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Gold TV Sat (576p)
@@ -5263,7 +4973,7 @@ last_success: unknown
 
 Gulli Girl (576p)
 https://live-3.otcnet.ru/GulliGirl/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Guneydogu TV (720p)
@@ -5285,46 +4995,6 @@ H!t Music Channel (480p)
 http://hitmusic.hu/hitmusic.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Habib TV
-https://live-aburayhan1101.telewebion.ir/na/habib/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Habib TV
-https://live-aburayhan1101.telewebion.ir/na/habib/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Habib TV
-https://live-aburayhan1108.telewebion.ir/na/habib/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Habib TV
-https://live-aburayhan1108.telewebion.ir/na/habib/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Habib TV
-https://ncdn.telewebion.ir/habib/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Habib TV
-https://ncdn.telewebion.ir/habib/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Habib TV
-https://ncdn.telewebion.ir/habib/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Hala London (1080p)
-https://halalondon-live.ercdn.net/halalondon/halalondon.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:49:31.527209+00:00
 
 Hamburg 1 (1080p)
 https://stream.hamburg1.de/live_abr/hamburg1_abr/playlist.m3u8
@@ -5442,11 +5112,6 @@ network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 History (720p)
-http://212.5.144.156:8080/history/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:56:09.620388+00:00
-
-History (720p)
 http://45.177.114.114/HISTORY/index.m3u8
 timeout: Request timed out
 last_success: unknown
@@ -5513,12 +5178,12 @@ last_success: unknown
 
 Hope Channel Australia (1080p)
 https://videodelivery.net/9fb3596948ddf463fde0ec4b85625b24/manifest/video.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Hope Channel German (1080p)
 https://customer-x8zydurm357k8j9p.cloudflarestream.com/5b46490d20cdd87fcac238b0027813e0/manifest/video.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Hope Channel Ukraine (576p)
@@ -5530,16 +5195,6 @@ Horse TV (576p)
 https://cdn78-at.azotosolutions.com/cdnedge39/Canale4/master.m3u8
 timeout: Request timed out
 last_success: 2026-11-24T13:10:35.507556+00:00
-
-hr-fernsehen
-https://hrhls.akamaized.net/hls/live/2024525/hrhls/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-hr-fernsehen
-https://hrhlsde.akamaized.net/hls/live/2024526/hrhlsde/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
 
 HTR TV (720p)
 https://ms7.mx-cd.net/tv/286-3043214/HTR_Media_TV.smil/playlist.m3u8
@@ -5583,7 +5238,7 @@ last_success: unknown
 
 IB3
 https://www.youtube.com/c/ib3/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 ICC plus (1080p)
@@ -5681,49 +5336,9 @@ https://ms2.mx-cd.net/dtv-09/236-2051366/Ideaal_TV.smil/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-iFilm Persian
-https://live-aburayhan1111.telewebion.ir/ek/ifilm/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-iFilm Persian
-https://live-aburayhan1112.telewebion.ir/ek/ifilm/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-iFilm Persian
-https://live-aburayhan1112.telewebion.ir/ek/ifilm/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-iFilm Persian
-https://live-aburayhan1113.telewebion.ir/ek/ifilm/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-iFilm Persian
-https://ncdn.telewebion.ir/ifilm/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-iFilm Persian
-https://ncdn.telewebion.ir/ifilm/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-iFilm Persian
-https://ncdn.telewebion.ir/ifilm/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IIPC TV (480p)
-https://uni10rtmp.tulix.tv/iipctv/iipctv.smil/playlist.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:44:58.311594+00:00
-
 Illusion+ (576p)
 http://176.118.197.101/Illuzion+/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:45.948625+00:00
 
 ILTV (720p)
@@ -5735,11 +5350,6 @@ Iman TV (480p)
 https://live.relentlessinnovations.net:1936/imantv/imantv/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Impact Network
-https://edge1.lifestreamcdn.com/live/impactroku1/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:53:06.778136+00:00
 
 Indiyskoye Kino (576p)
 http://stream.mcquack.net/104/index.m3u8
@@ -5801,20 +5411,10 @@ http://stream.mcquack.net/174/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-InTouch+
-https://amg01540-amg01540c1-amgplt0095.playout.now3.amagi.tv/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 Investigation Discovery
 http://192.99.186.30/stream/81/index.m3u8
 http_error: HTTP 404
 last_success: 2026-11-30T12:42:43.959726+00:00
-
-Investigation Discovery (1080p)
-http://212.5.144.156:8080/id/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:55:23.565475+00:00
 
 Investigation Discovery (1080p)
 http://stream.mcquack.net/205/index.m3u8
@@ -5851,384 +5451,79 @@ https://live1.presstv.ir/live/iranpress/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-IRIB 1
-https://live-aburayhan1108.telewebion.ir/ek/tv1/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 1
-https://live-aburayhan1108.telewebion.ir/ek/tv1/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 1
-https://ncdn.telewebion.ir/tv1/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 1
-https://ncdn.telewebion.ir/tv1/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 1
-https://ncdn.telewebion.ir/tv1/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://live-aburayhan1105.telewebion.ir/ek/tv2/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://live-aburayhan1111.telewebion.ir/ek/tv2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://live-aburayhan1113.telewebion.ir/ek/tv2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://live-aburayhan1113.telewebion.ir/ek/tv2/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://ncdn.telewebion.ir/tv2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://ncdn.telewebion.ir/tv2/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 2
-https://ncdn.telewebion.ir/tv2/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 IRIB 3
 https://live-aburayhan1107.telewebion.ir/ek/tv3/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB 3
 https://live-aburayhan1110.telewebion.ir/ek/tv3/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB 3
 https://live-aburayhan1110.telewebion.ir/ek/tv3/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB 3
 https://live-aburayhan1112.telewebion.ir/ek/tv3/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB 3
 https://ncdn.telewebion.ir/tv3/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB 3
 https://ncdn.telewebion.ir/tv3/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB 3
 https://ncdn.telewebion.ir/tv3/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://live-aburayhan1109.telewebion.ir/ek/tv4/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://live-aburayhan1109.telewebion.ir/ek/tv4/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://live-aburayhan1112.telewebion.ir/ek/tv4/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://live-aburayhan1112.telewebion.ir/ek/tv4/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://ncdn.telewebion.ir/tv4/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://ncdn.telewebion.ir/tv4/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB 4
-https://ncdn.telewebion.ir/tv4/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://live-aburayhan1104.telewebion.ir/ek/mostanad/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://live-aburayhan1104.telewebion.ir/ek/mostanad/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://live-aburayhan1105.telewebion.ir/ek/mostanad/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://live-aburayhan1105.telewebion.ir/ek/mostanad/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://ncdn.telewebion.ir/mostanad/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://ncdn.telewebion.ir/mostanad/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Mostanad
-https://ncdn.telewebion.ir/mostanad/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Namayesh
-https://ncdn.telewebion.ir/namayesh/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Nasim
-https://ncdn.telewebion.ir/nasim/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Ofogh
-https://ncdn.telewebion.ir/ofogh/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://live-aburayhan1103.telewebion.ir/ek/omid/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://live-aburayhan1103.telewebion.ir/ek/omid/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://live-aburayhan1107.telewebion.ir/ek/omid/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://live-aburayhan1111.telewebion.ir/ek/omid/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://ncdn.telewebion.ir/omid/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://ncdn.telewebion.ir/omid/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Omid
-https://ncdn.telewebion.ir/omid/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Pooya & Nahal
-https://ncdn.telewebion.ir/pooya/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Salamat
-https://ncdn.telewebion.ir/salamat/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB Tamasha
-https://ncdn.telewebion.ir/hdtest/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://live-aburayhan1105.telewebion.ir/ek/tv1plus/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://live-aburayhan1105.telewebion.ir/ek/tv1plus/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://live-aburayhan1109.telewebion.net/ek/tv1plus/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://live-aburayhan1109.telewebion.net/ek/tv1plus/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://ncdn.telewebion.ir/tv1plus/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://ncdn.telewebion.ir/tv1plus/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV1 + | شبکه یک پلاس
-https://ncdn.telewebion.ir/tv1plus/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRIB TV5 (Tehran)
-https://ncdn.telewebion.ir/tehran/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://live-aburayhan1104.telewebion.ir/ek/faratar/live/2160p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://live-aburayhan1108.telewebion.ir/ek/faratar/live/1440p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://live-aburayhan1108.telewebion.ir/ek/faratar/live/2160p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://live-aburayhan1111.telewebion.ir/ek/faratar/live/1440p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://ncdn.telewebion.ir/faratar/live/1440p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://ncdn.telewebion.ir/faratar/live/2160p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB UHD
 https://ncdn.telewebion.ir/faratar/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 IRIB Varzesh
 https://ncdn.telewebion.ir/varzesh/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://live-aburayhan1102.telewebion.ir/ek/irinn/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://live-aburayhan1102.telewebion.ir/ek/irinn/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://live-aburayhan1106.telewebion.ir/ek/irinn/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://live-aburayhan1111.telewebion.ir/ek/irinn/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://ncdn.telewebion.ir/irinn/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://ncdn.telewebion.ir/irinn/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN
-https://ncdn.telewebion.ir/irinn/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://live-aburayhan1110.telewebion.ir/ek/irinn2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://live-aburayhan1110.telewebion.ir/ek/irinn2/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://live-aburayhan1111.telewebion.ir/ek/irinn2/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://live-aburayhan1112.telewebion.ir/ek/irinn2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://ncdn.telewebion.ir/irinn2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://ncdn.telewebion.ir/irinn2/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-IRINN 2
-https://ncdn.telewebion.ir/irinn2/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Iris
@@ -6293,7 +5588,7 @@ last_success: unknown
 
 Italia 7
 https://5f11919dca3bd.streamlock.net/italia7/italia7/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Italia 7 (576p)
@@ -6318,22 +5613,22 @@ last_success: unknown
 
 ITV1
 http://45.14.84.37/itv1/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 ITV2
 http://45.14.84.37/itv2/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 ITV3
 http://45.14.84.37/itv3/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 ITV4
 http://45.14.84.37/itv4/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Jaszsagi Tersegi TV (440p)
@@ -6355,11 +5650,6 @@ JimJam Europe (576p)
 http://stream.mcquack.net/150/index.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-JimJam Europe (720p)
-http://212.5.144.156:8080/jimjam/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:58:40.526406+00:00
 
 JN 19 (1080p)
 https://servilive.com:3028/live/jntv19live.m3u8
@@ -6408,7 +5698,7 @@ last_success: unknown
 
 Jus One (1080p)
 http://103.154.3.101:5001/live/961.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Jus Punjabi (1080p)
@@ -6419,16 +5709,6 @@ last_success: unknown
 Justicia TV (1080p)
 http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/justicia.stream/playlist.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-Juwelo (480p)
-https://sdn-global-live-streaming-packager-cache.3qsdn.com/7841/7841_264_live.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Juwelo (720p)
-https://sdn-global-live-streaming-packager-cache.3qsdn.com/7441/7441_264_live.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 K1
@@ -6483,7 +5763,7 @@ last_success: unknown
 
 Kanal 10 Norway
 https://www.youtube.com/c/Kanal10Norge/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Kanal 3 (1080p)
@@ -6561,46 +5841,6 @@ http://201.77.61.226:8000/play/a0qd/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Karibena
-https://iptv-pe-x-7-g3s-video.egostreaming.pe/karibenatv_685a-pe-a5676-584412/index.fmp4.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:47:50.871237+00:00
-
-Karoon TV
-https://live-aburayhan1108.telewebion.ir/ek/karoon/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Karoon TV
-https://live-aburayhan1108.telewebion.ir/ek/karoon/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Karoon TV
-https://live-aburayhan1111.telewebion.net/ek/karoon/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Karoon TV
-https://live-aburayhan1111.telewebion.net/ek/karoon/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Karoon TV
-https://ncdn.telewebion.ir/karoon/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Karoon TV
-https://ncdn.telewebion.ir/karoon/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Karoon TV
-https://ncdn.telewebion.ir/karoon/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 Kartoon Channel! (720p)
 https://rarelivetv8080.neocities.org/USA_KARTOON_CHANNEL/index.m3u8
 http_error: HTTP 404
@@ -6608,7 +5848,7 @@ last_success: unknown
 
 Katun 24
 https://ok.ru/video/1166706155179
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 KaufBei TV (576p)
@@ -6673,7 +5913,7 @@ last_success: 2026-11-23T11:34:46.298030+00:00
 
 KHL (576p)
 http://176.118.197.101/KHL/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:38.954203+00:00
 
 KHL (576p)
@@ -6721,24 +5961,9 @@ https://ncdn.telewebion.ir/khorasanrazavi/live/720p/index.m3u8
 http_error: HTTP 404
 last_success: 2026-12-04T04:01:25.462655+00:00
 
-Khorasan Razavi TV
-https://ncdn.telewebion.ir/khorasanrazavi/live/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-04T04:02:31.982962+00:00
-
 KidOO (1080p)
 http://15.204.246.24:8080/KidooHD/index.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-KiKA
-https://kikageohls.akamaized.net/hls/live/2022693/livetvkika_de/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-KiKA
-https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Kineko (1080p)
@@ -6763,7 +5988,7 @@ last_success: unknown
 
 Kino TV (1080p)
 http://176.118.197.101/KinoTvHD/playlist.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:30.419358+00:00
 
 Kino TV (576p)
@@ -6938,7 +6163,7 @@ last_success: unknown
 
 Komedia (576p)
 http://176.118.197.101/Komediya/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:21.123810+00:00
 
 Komedia (576p)
@@ -6993,7 +6218,7 @@ last_success: 2026-11-30T12:51:44.733354+00:00
 
 Kuban 24
 https://ok.ru/video/4157442498242
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Kuhnya (576p)
@@ -7028,12 +6253,12 @@ last_success: unknown
 
 L'Equipe
 https://www.dailymotion.com/video/x2lefik
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 L'Equipe
 https://www.youtube.com/@lequipe/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 L1 (1080p)
@@ -7044,31 +6269,6 @@ last_success: unknown
 L1 Max
 https://cablered.iptvperu.tv:1936/cablered/liga1max.stream/playlist.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-La 1
-https://rtvelivestream.rtve.es/rtvesec/la1/la1_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-La 1 Canarias
-https://rtvelivestream.rtve.es/rtvesec/can/la1_can_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-La 1 Catalunya
-https://rtvelivestream.rtve.es/rtvesec/cat/la1_cat_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-La 2
-https://rtvelivestream.rtve.es/rtvesec/la2/la2_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-La 2 Catalunya
-https://rtvelivestream.rtve.es/rtvesec/cat/la2_cat_main_dvr.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 La 5 Ⓖ
@@ -7093,7 +6293,7 @@ last_success: unknown
 
 La Nacion +
 https://www.youtube.com/c/LaNacionMas/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 La Nuova Tv
@@ -7144,41 +6344,6 @@ last_success: unknown
 LA7d (720p)
 https://d15umi5iaezxgx.cloudfront.net/LA7D/CLN/HLS-B/Live.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-LabbaykTV
-https://live-aburayhan1102.telewebion.ir/ek/labbayk/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-LabbaykTV
-https://live-aburayhan1102.telewebion.ir/ek/labbayk/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-LabbaykTV
-https://live-aburayhan1108.telewebion.ir/ek/labbayk/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-LabbaykTV
-https://live-aburayhan1108.telewebion.ir/ek/labbayk/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-LabbaykTV
-https://ncdn.telewebion.ir/labbayk/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-LabbaykTV
-https://ncdn.telewebion.ir/labbayk/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-LabbaykTV
-https://ncdn.telewebion.ir/labbayk/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 labor14 (720p)
@@ -7268,7 +6433,7 @@ last_success: unknown
 
 LCP
 https://lcp.fr/le-live-lcp-tnt-5433
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 LDPR TV (1080p)
@@ -7284,16 +6449,6 @@ last_success: unknown
 LDPR TV (720p)
 http://46.46.143.222:1935/live/mp4:ldpr.stream_720p/playlist.m3u8
 timeout: Request timed out
-last_success: unknown
-
-Le Cronache Lucane Tv
-http://stucazz.com:8888/hls/cronache.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Le Cronache TV (720p)
-http://77.68.40.210:8888/hls/cronache.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Legendarnyy 24
@@ -7393,7 +6548,7 @@ last_success: unknown
 
 Lokal-TV Uddevalla / Fyrbodal-TV Ⓨ
 https://www.youtube.com/@LtvuSeTube/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Lokale Omroep Zeewolde (720p)
@@ -7473,7 +6628,7 @@ last_success: unknown
 
 M2
 http://141.94.193.53:80/M2_HD/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-23T11:43:22.912954+00:00
 
 M2
@@ -7513,7 +6668,7 @@ last_success: unknown
 
 Mad Ⓨ
 https://www.youtube.com/c/madtvgreece/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Maestrat TV (1080p)
@@ -7578,7 +6733,7 @@ last_success: unknown
 
 Match!
 https://streaming.televizor-24-tochka.ru/live/6.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Match! Arena (576p)
@@ -7683,7 +6838,7 @@ last_success: unknown
 
 MBC Brasil TV
 https://play.mbcbrasil.tv.br/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 MCM Pop
@@ -7806,19 +6961,9 @@ http://5.188.159.128:8070/megogo_sport/index.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-Meltem TV
-https://vhxyrsly.rocketcdn.com/meltemtv/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-04T03:48:57.711481+00:00
-
 Mesogeios TV
 https://rtmp.win:3793/live/mesogeiostvlive.m3u8
 http_error: HTTP 500
-last_success: unknown
-
-MeTV Toons
-https://sr-live-weigel1.akamaized.net/out/v1/0d1dbf29e64e47bc991796cc24fbeb97/index_2.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Mezokovesdi Televizio (360p)
@@ -7856,14 +7001,9 @@ http://168.228.44.241:9999/play/a054/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Military History (720p)
-https://frndly.keralive.workers.dev/v1/master/840a24ccd7c75076211d060179b3ad0c64fdc6ca/militaryhistory_live_nr/ab44a8245afe413db1169317ee5cda08/index.m3u8?[redacted]
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 Millet (720p)
 https://live1.1tvcrimea.ru/milletlive.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Mini Disco (720p)
@@ -7873,7 +7013,7 @@ last_success: 2026-11-25T11:59:02.149045+00:00
 
 Minimax
 http://141.94.193.53:80/Minimax/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Mir (540p)
@@ -7908,17 +7048,17 @@ last_success: 2026-11-30T12:51:32.171649+00:00
 
 Mir Seriala (576p)
 http://176.118.197.101/MirSeriala/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:10.326635+00:00
 
 Mission TV (1080p)
 https://6096a9cf11ae5.streamlock.net:1943/live/missiontv/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-12-03T01:21:03.434445+00:00
 
 Mission TV (720p)
 http://stream.missiontv.com:1935/live/missiontv_720p/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-12-03T01:21:03.497760+00:00
 
 Misto+ (360p)
@@ -7943,12 +7083,12 @@ last_success: unknown
 
 MLB Strike Zone (720p)
 http://23.237.104.106:8080/USA_MLB_STRIKE_ZONE/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 MM Somali TV
 https://www.youtube.com/@mmsomalitv/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 MMA-TV.com (576p)
@@ -8059,11 +7199,6 @@ last_success: 2026-11-22T10:43:36.632365+00:00
 Moya stikhiya (1080p)
 http://stream.mcquack.net/141/index.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-MTA1 World (720p)
-https://chlivemta1.akamaized.net/hls/live/2008145/mta1/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 MTA6 Asia (1080p)
@@ -8226,36 +7361,6 @@ http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/nacionaltv_peru.stream/playlist.m3u
 restricted: HTTP 403
 last_success: unknown
 
-Namayesh TV
-https://live-aburayhan1105.telewebion.ir/ek/namayesh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Namayesh TV
-https://live-aburayhan1107.telewebion.ir/ek/namayesh/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Namayesh TV
-https://live-aburayhan1109.telewebion.ir/ek/namayesh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Namayesh TV
-https://live-aburayhan1109.telewebion.ir/ek/namayesh/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Namayesh TV
-https://ncdn.telewebion.ir/namayesh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Namayesh TV
-https://ncdn.telewebion.ir/namayesh/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 Nano (576p)
 http://stream.mcquack.net/419/index.m3u8
 restricted: HTTP 403
@@ -8286,36 +7391,6 @@ http://stream.mcquack.net/362/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Nasim
-https://live-aburayhan1110.telewebion.ir/ek/nasim/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Nasim
-https://live-aburayhan1111.telewebion.ir/ek/nasim/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Nasim
-https://live-aburayhan1112.telewebion.ir/ek/nasim/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Nasim
-https://live-aburayhan1112.telewebion.ir/ek/nasim/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Nasim
-https://ncdn.telewebion.ir/nasim/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Nasim
-https://ncdn.telewebion.ir/nasim/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 National Geographic (1080p)
 http://46.32.176.50/NationalGeographicHD/index.m3u8
 timeout: Request timed out
@@ -8342,18 +7417,13 @@ restricted: HTTP 403
 last_success: 2026-11-22T10:43:27.735231+00:00
 
 National Geographic (720p)
-http://212.5.144.156:8080/natgeo/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:54:21.107443+00:00
-
-National Geographic (720p)
 https://live-fi.tvkaista.net/national-geographic/live.m3u8?[redacted]
-http_error: HTTP 451
+restricted: HTTP 451
 last_success: unknown
 
 National Geographic Finland Ⓖ
 https://live-fi.tvkaista.net/national-geographic/live.m3u8?[redacted]
-http_error: HTTP 451
+restricted: HTTP 451
 last_success: unknown
 
 National Geographic Latin America (1080p)
@@ -8421,11 +7491,6 @@ https://cdn78-at.azotosolutions.com/cdnedge39/Canale2/master.m3u8
 timeout: Request timed out
 last_success: 2026-11-24T13:04:56.073874+00:00
 
-NBA TV
-http://rezofoot.tv/NBATV/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:53:08.664765+00:00
-
 NBC (1080p)
 http://stream.cammonitorplus.net/1785/index.m3u8
 timeout: Request timed out
@@ -8436,34 +7501,9 @@ http://stream.cammonitorplus.net/1800/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-NDR Fernsehen
-https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_hh/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-NDR Fernsehen
-https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_mv/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-NDR Fernsehen
-https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_nds/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-NDR Fernsehen
-https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_sh/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-NDR Fernsehen International
-https://ndrint.akamaized.net/hls/live/2020766/ndr_int/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 Neo TV (720p)
 http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/DigitalTV/playlist.m3u8
-http_error: HTTP 404
+restricted: HTTP 403
 last_success: unknown
 
 Neox
@@ -8485,11 +7525,6 @@ Netmax TV (720p)
 https://es1.crystalweb.net:1936/netmaxtv/netmaxtv/playlist.m3u8
 http_error: HTTP 404
 last_success: 2026-11-25T11:54:19.134308+00:00
-
-Nevskiy (1080p)
-https://cdn-dvr.ntv.ru/Nevskiy/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-04T03:56:46.635611+00:00
 
 NEW K-POP
 https://ads.its-newid.net/api/manifest.m3u8?[redacted]
@@ -8513,33 +7548,23 @@ last_success: unknown
 
 News12 Bronx
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12XH_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
+http_error: HTTP 404
 last_success: unknown
 
 News12 Brooklyn
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12KH_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
+http_error: HTTP 404
 last_success: 2026-12-01T20:19:21.125534+00:00
 
 News12 Conneticut (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12CH_FFLD_MILF_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
+http_error: HTTP 404
 last_success: unknown
-
-News12 Hudson Valley
-https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12HH_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
-last_success: 2026-11-26T11:47:25.221752+00:00
 
 News12 Long Island (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12LH_WEST_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
+http_error: HTTP 410
 last_success: 2026-11-29T10:36:16.905042+00:00
-
-News12 New Jersey
-https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12JH_CENT_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
-last_success: 2026-11-25T11:59:22.282968+00:00
 
 News12 Westchester
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12WH_A1/index_new.m3u8?[redacted]
@@ -8551,16 +7576,6 @@ https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_CT_A
 http_error: HTTP 408
 last_success: 2026-12-01T20:21:15.736842+00:00
 
-News12+ Hudson Valley
-https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_WC_A1/index_new.m3u8
-http_error: HTTP 408
-last_success: 2026-11-29T10:39:56.757084+00:00
-
-News12+ Long Island (1080p)
-https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_LI_A1/index_new.m3u8
-http_error: HTTP 408
-last_success: 2026-11-30T12:48:56.867841+00:00
-
 News12+ New Jersey
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_NJ_A1/index_new.m3u8
 http_error: HTTP 404
@@ -8568,27 +7583,12 @@ last_success: 2026-11-29T13:06:28.430812+00:00
 
 News12+ New York (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_NYC_A1/index_new.m3u8
-http_error: HTTP 408
+http_error: HTTP 404
 last_success: 2026-11-29T10:39:11.512146+00:00
-
-News24
-https://skynewsau-live-premium.akamaized.net/hls/live/2105299/skynews/live.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
 
 News24 City
 https://dc3.telesveva.com:4433/news24.mp4
 network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-News24 Weather
-https://skynewsau-live-premium.akamaized.net/hls/live/2105305/skynewsweather/live_540p.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-News24 World
-https://skynewsau-live-premium.akamaized.net/hls/live/2105306/skynewsextra/live_540p.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Newsmax Polska
@@ -8612,11 +7612,6 @@ restricted: HTTP 403
 last_success: unknown
 
 Nick Jr. (720p)
-http://212.5.144.156:8080/nickjr/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:52:49.876166+00:00
-
-Nick Jr. (720p)
 http://tvsen7.aynascope.net/nickjr/index.m3u8
 timeout: Request timed out
 last_success: unknown
@@ -8633,7 +7628,7 @@ last_success: unknown
 
 Nickelodeon
 http://185.77.12.179:9981/stream/channelid/788918401?[redacted]
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Nickelodeon
@@ -8698,7 +7693,7 @@ last_success: unknown
 
 NickOnline (720p)
 https://x1colegal.com/hls/stream.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Unrecognized stream response
 last_success: unknown
 
 NickOnline Bob Esponja
@@ -8733,7 +7728,7 @@ last_success: unknown
 
 Nine
 https://i.mjh.nz/.r/channel-9-nsw.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 NITV
@@ -8753,7 +7748,7 @@ last_success: 2026-11-22T10:31:20.160356+00:00
 
 Nostalgia (576p)
 http://176.118.197.101/Nostalgiya/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:40:01.255344+00:00
 
 Nostalgia (576p)
@@ -8903,7 +7898,7 @@ last_success: unknown
 
 NTV
 http://152.89.62.111:8080/nXyAiP3DNp/QgOuvocpGv/223012
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 NTV
@@ -8928,18 +7923,13 @@ last_success: 2026-11-28T11:14:37.187244+00:00
 
 NTV (576p)
 http://176.118.197.101/NTV/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:39:48.329919+00:00
 
 NTV (576p)
 http://45.153.24.78/NTV/index.m3u8
 http_error: HTTP 404
 last_success: unknown
-
-NTV (576p)
-https://cdn.ntv.ru/ntv-spb/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-11-23T11:36:36.328165+00:00
 
 NTV Law (576p)
 http://s7.merlive.am/ntvpravo/index.m3u8
@@ -8998,7 +7988,7 @@ last_success: 2026-11-30T12:41:30.195568+00:00
 
 NYXT (1080p)
 https://reflect-stream-bronxnet.cablecast.tv/live-10/live/live.m3u8
-http_error: HTTP 502
+restricted: HTTP 403
 last_success: unknown
 
 O! (576p)
@@ -9028,12 +8018,7 @@ last_success: unknown
 
 Odeon 24 (288p)
 https://streaming.softwarecreation.it/Odeon/Odeon/playlist.m3u8
-timeout: Request timed out
-last_success: unknown
-
-oe24.TV
-https://oe24.mdn.ors.at/live/eds/oe24tv_hd/hls_nodrm/oe24tv_hd-nodrm.m3u8
-invalid: HLS manifest exceeds probe_bytes
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 OF-TV Offenbach (720p)
@@ -9049,36 +8034,6 @@ last_success: unknown
 Ofanto Tv
 https://videostream.isgm.it:3276/live/tvofantolive.m3u8
 network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-Ofogh TV
-https://live-aburayhan1106.telewebion.ir/ek/ofogh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ofogh TV
-https://live-aburayhan1112.telewebion.ir/ek/ofogh/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ofogh TV
-https://live-aburayhan1113.telewebion.ir/ek/ofogh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ofogh TV
-https://live-aburayhan1113.telewebion.ir/ek/ofogh/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ofogh TV
-https://ncdn.telewebion.ir/ofogh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Ofogh TV
-https://ncdn.telewebion.ir/ofogh/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Ohotnik i rybolov (1080p)
@@ -9211,11 +8166,6 @@ http://stream.mcquack.net/493/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Oli TV (1080p)
-https://v4.tustreaming.cl/retroplaytv/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:54:49.652295+00:00
-
 Olympic Channel
 https://ocshls-2-olympicchannel.akamaized.net/ocshls/OCTV_32.m3u8
 restricted: HTTP 403
@@ -9333,7 +8283,7 @@ last_success: unknown
 
 OTR
 https://streaming.televizor-24-tochka.ru/live/12.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 OTR (576p)
@@ -9373,32 +8323,17 @@ last_success: unknown
 
 Pakapaka
 https://www.youtube.com/user/CanalPakapaka/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Pakapaka (1080p)
 http://138.59.227.20:8000/play/a05t/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-11-25T11:52:24.832345+00:00
 
 Pakapaka (576p)
 http://190.128.214.97:64333/play/a02r/index.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-Palestinetv
-https://ncdn.telewebion.ir/palestine/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Palestinetv
-https://ncdn.telewebion.ir/palestine/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Palestinetv
-https://ncdn.telewebion.ir/palestine/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Panamericana TV (1080p)
@@ -9471,21 +8406,6 @@ https://stream.smotrim.ru/hls2/static/playlist_4.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-PBS (1080p)
-https://kqeddt2.lls.pbs.org/kqeddt2-hls.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
-PBS (1080p)
-https://kviedt2.lls.pbs.org/kviedt2-hls.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
-PBS (1080p)
-https://wedqdt4.lls.pbs.org/wedqdt4-hls.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 PBS Kids (720p)
 https://tvsen7.aynascope.net/pbskids/index.m3u8
 timeout: Request timed out
@@ -9540,16 +8460,6 @@ Perviy Krymskiy (720p)
 https://live1.1tvcrimea.ru/1tvcrimea.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-Perviy otdel (1080p)
-https://cdn-dvr.ntv.ru/Perviy_otdel/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-11-30T12:46:12.720954+00:00
-
-Pes (1080p)
-https://cdn-dvr.ntv.ru/Pes/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-11-27T11:43:05.991847+00:00
 
 phoenix
 https://zdf-hls-19.akamaized.net/hls/live/2016502/de/high/master.m3u8
@@ -9718,48 +8628,18 @@ last_success: unknown
 
 Pontos
 https://www.youtube.com/@PontosTV/live
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
-Pooya TV
-https://live-aburayhan1106.telewebion.ir/ek/pooya/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Pooya TV
-https://live-aburayhan1106.telewebion.ir/ek/pooya/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Pooya TV
-https://live-aburayhan1112.telewebion.ir/ek/pooya/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Pooya TV
-https://ncdn.telewebion.ir/pooya/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Pooya TV
-https://ncdn.telewebion.ir/pooya/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Pooya TV Plus (576p)
 https://ncdn.telewebion.ir/javaneh/live/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Pop Tv
 https://stream1.aswifi.it/poptelevision/live/index.m3u8
 http_error: HTTP 404
 last_success: unknown
-
-Positiv TV (636p)
-http://trn03.bozztv.com/gin-positiv/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:49:55.980812+00:00
 
 Positiv TV (720p)
 https://cdn.jwplayer.com/v2/sites/fGLyccP5/media/FoWynVnP/ssai.m3u8?[redacted]
@@ -9810,11 +8690,6 @@ Prima Krimi
 https://sktv.mxnticek.eu/new/stream.php?[redacted]
 http_error: HTTP 404
 last_success: 2026-12-04T03:56:51.218923+00:00
-
-Prima Max
-https://sktv.mxnticek.eu/new/stream.php?[redacted]
-http_error: HTTP 404
-last_success: 2026-12-04T03:56:17.392614+00:00
 
 Prima Sport 1 (720p)
 https://rundle.tv/proxy5.php?[redacted]
@@ -9893,7 +8768,7 @@ last_success: unknown
 
 Public Sénat
 https://www.publicsenat.fr/direct
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Puls 2 (1080p)
@@ -9918,7 +8793,7 @@ last_success: unknown
 
 Qaf TV (1080p)
 https://customer-9vqui33qma2rownb.cloudflarestream.com/7792e558fe54e23bdd4b462ec275cdba/manifest/video.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Qmusic (720p)
@@ -9944,41 +8819,6 @@ last_success: 2026-11-22T10:37:28.329845+00:00
 Quiz TV (1080p)
 http://stream.mcquack.net/397/index.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-Quran TV
-https://live-aburayhan1110.telewebion.ir/ek/quran/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Quran TV
-https://live-aburayhan1111.telewebion.ir/ek/quran/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Quran TV
-https://live-aburayhan1112.telewebion.ir/ek/quran/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Quran TV
-https://live-aburayhan1112.telewebion.ir/ek/quran/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Quran TV
-https://ncdn.telewebion.ir/quran/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Quran TV
-https://ncdn.telewebion.ir/quran/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Quran TV
-https://ncdn.telewebion.ir/quran/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 QVC Beauty Ⓢ
@@ -10013,7 +8853,7 @@ last_success: unknown
 
 Race Central TV (720p) [Not 24/7]
 https://nrpus.bozztv.com/36bay2/gusa-racecentral/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Racing.com
@@ -10068,7 +8908,7 @@ last_success: 2026-12-01T20:14:20.880894+00:00
 
 Radio Colonna Tv Ⓨ
 https://www.youtube.com/radiocolonna/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Radio Contact (1080p)
@@ -10083,7 +8923,7 @@ last_success: unknown
 
 Radio Hit
 http://hithd.camsh.orsk.ru/hls/hithd.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 Radio Iglesias (576p)
@@ -10291,36 +9131,6 @@ http://stream.mcquack.net/464/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Razavi TV
-https://live-aburayhan1109.telewebion.ir/ek/razavi/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Razavi TV
-https://live-aburayhan1109.telewebion.ir/ek/razavi/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Razavi TV
-https://live-aburayhan1112.telewebion.ir/ek/razavi/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Razavi TV
-https://ncdn.telewebion.ir/razavi/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Razavi TV
-https://ncdn.telewebion.ir/razavi/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Razavi TV
-https://ncdn.telewebion.ir/razavi/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 RBB Berlin Ⓖ
 https://rbb-hls-berlin.akamaized.net/hls/live/2017824/rbb_berlin/master.m3u8
 restricted: HTTP 403
@@ -10338,7 +9148,7 @@ last_success: unknown
 
 RBC Ⓨ
 https://www.youtube.com/watch?[redacted]
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 RBK-TV
@@ -10348,7 +9158,7 @@ last_success: unknown
 
 RBK-TV (576p)
 http://176.118.197.101/RBK/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:39:34.691419+00:00
 
 RBK-TV (576p)
@@ -10488,7 +9298,7 @@ last_success: unknown
 
 Rede CNT Salvador
 http://168.205.87.198:8555/live/1368/123456/150.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Rede Globo (1080p)
@@ -10628,7 +9438,7 @@ last_success: unknown
 
 Retro (576p)
 http://176.118.197.101/Retro/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:39:19.212314+00:00
 
 Retro (576p)
@@ -10756,41 +9566,6 @@ https://5cbd3bc28341f.streamlock.net:444/rossinitv_live/944A-63A6-9EB8-4492/play
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Roya TV
-https://live-aburayhan1102.telewebion.ir/na/iribu/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:21:26.014480+00:00
-
-Roya TV
-https://live-aburayhan1102.telewebion.ir/na/iribu/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:21:36.459900+00:00
-
-Roya TV
-https://live-aburayhan1109.telewebion.ir/na/iribu/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:22:30.891292+00:00
-
-Roya TV
-https://live-aburayhan1109.telewebion.ir/na/iribu/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:22:34.072195+00:00
-
-Roya TV
-https://ncdn.telewebion.ir/iribu/live/480p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:29:03.619714+00:00
-
-Roya TV
-https://ncdn.telewebion.ir/iribu/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:29:04.273246+00:00
-
-Roya TV
-https://ncdn.telewebion.ir/iribu/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:29:42.861060+00:00
-
 RPP TV (1080p)
 http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/RPP/playlist.m3u8
 restricted: HTTP 403
@@ -10798,12 +9573,12 @@ last_success: unknown
 
 RSI La 1
 http://190.2.155.162/RSI1/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 RSI La 2
 http://190.2.155.162/RSI2/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 RT (1080p)
@@ -10811,44 +9586,9 @@ http://31.148.48.15/RT_HD/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-RT (720p)
-http://212.5.144.156:8080/rt/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:58:51.820334+00:00
-
-RT Arabic
-https://rt-arb.rttv.com/dvr/rtarab/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-RT Balkan (1080p)
-https://rt-srb.rttv.com/dvr/rtbalkan/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-RT DE (1080p)
-https://rt-ger.rttv.com/dvr/rtdeutsch/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-RT Documentary English Ⓖ
-https://rt-rtd.rttv.com/dvr/rtdoc/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-RT en Espanol
-https://rt-esp.rttv.com/dvr/rtesp/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 RT en Espanol (1080p)
 http://15.204.246.24:8080/RTHD/index.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-RT France
-https://rt-fra.rttv.com/dvr/rtfrance/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 RT Д Русский Ⓖ
@@ -10885,11 +9625,6 @@ RTI Calabria
 https://stream.ets-sistemi.it:8081/rticalabria/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-RTLup
-https://s6.hopslan.com/rtltupz/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:54:42.799047+00:00
 
 RTM+ (720p)
 https://www.rtmplus.cz/live/1-playlist.m3u8
@@ -10948,7 +9683,7 @@ last_success: unknown
 
 RTR-Planeta
 https://player.smotrim.ru/iframe/stream/live_id/63251
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 RTR99 Tv
@@ -11023,7 +9758,7 @@ last_success: unknown
 
 RU.TV Kids (720p)
 https://rutvkids.ru/live/efir/index.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Rumba TV (1080p)
@@ -11043,7 +9778,7 @@ last_success: 2026-11-30T12:45:08.539130+00:00
 
 Russia-1 (1080p)
 http://176.118.197.101/RossiyaHD/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:39:01.484183+00:00
 
 Russia-1 (576p)
@@ -11063,7 +9798,7 @@ last_success: unknown
 
 Russia-24 (576p)
 http://176.118.197.101/Rossiya24/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:38:41.742027+00:00
 
 Russia-24 (576p)
@@ -11148,7 +9883,7 @@ last_success: unknown
 
 S4C
 https://live-uk.s4c-cdn.co.uk/out/v1/a0134f1fd5a2461b9422b574566d4442/live_uk.m3u8
-http_error: HTTP 404
+restricted: HTTP 403
 last_success: unknown
 
 Sahar Azeri
@@ -11169,36 +9904,6 @@ last_success: unknown
 Sahar Urdu
 https://s1-cloud.irib.ir/securelive3/saharurdusd/saharurdusd.m3u8
 network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-Salamat TV
-https://live-aburayhan1103.telewebion.ir/ek/salamat/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Salamat TV
-https://live-aburayhan1104.telewebion.ir/ek/salamat/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Salamat TV
-https://live-aburayhan1104.telewebion.ir/ek/salamat/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Salamat TV
-https://live-aburayhan1107.telewebion.ir/ek/salamat/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Salamat TV
-https://ncdn.telewebion.ir/salamat/live/240p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Salamat TV
-https://ncdn.telewebion.ir/salamat/live/576p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Salt TV (1080p)
@@ -11273,18 +9978,13 @@ last_success: unknown
 
 Sarbedaran TV (720p)
 https://ncdn.telewebion.ir/sarbedaran/live/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Sardegna 1
 https://7e1cc2454f2242afabe05cc0a2f483cd.msvdn.net/live/S30721796/ZS3Xu8mn5f0J/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-SBN TV
-https://watch.sardius.media/channels/Ea867F3e1F56B06/site_c5402f016A/live.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-01T20:17:07.049748+00:00
 
 SBS Food
 https://i.mjh.nz/.r/sbs-3syd.m3u8
@@ -11318,7 +10018,7 @@ last_success: unknown
 
 SBT Nacional
 https://www.youtube.com/watch?[redacted]
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 SBT Nacional (576p)
@@ -11363,7 +10063,7 @@ last_success: unknown
 
 Sepehr TV (720p)
 https://ncdn.telewebion.ir/sepehr/live/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 Sertao TV (720p)
@@ -11461,11 +10161,6 @@ https://59nyqa5elwap-hls-live.5centscdn.com/Sharq/eec89088ee408b80387155272b1132
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Shef (1080p)
-https://cdn-dvr.ntv.ru/Shef/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:23:21.931833+00:00
-
 Sheffield Live TV (360p)
 http://tv.sheffieldlive.org/hls/main.m3u8
 http_error: HTTP 404
@@ -11551,11 +10246,6 @@ https://simf.1tvcrimea.ru/simferopol24.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Sion TV (1080p)
-https://tv.streamcasthd.com:3536/live/siontvlive.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 Siris TV (720p)
 https://cdn.streammy.events/siris/playout/playlist.m3u8
 restricted: HTTP 403
@@ -11603,7 +10293,7 @@ last_success: unknown
 
 Sky News International
 https://www.youtube.com/channel/UCoMdktPbSTixAyNGwb-UYkQ/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Sky Racing 1 (720p)
@@ -11663,12 +10353,12 @@ last_success: unknown
 
 Sky Sports F1 (720p)
 https://cdn.stmify.com/out/v1/SKY_SPORTS_F1/index.m3u8
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: 2026-11-24T13:12:21.440543+00:00
 
 Sky Sports News (576p)
 https://cdn.stmify.com/out/v1/SKY_SPORTS_PREMIER_LEAGUE/index.m3u8
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Sky Sports News (720p)
@@ -11678,7 +10368,7 @@ last_success: 2026-12-01T20:09:59.370412+00:00
 
 Sky Sports NFL (720p)
 https://cdn.stmify.com/out/v1/SKY_SPORTS_ACTION/index.m3u8
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Sky TG24 Ⓖ
@@ -11693,22 +10383,17 @@ last_success: unknown
 
 Slime (576p) [Not 24/7]
 https://slime.x1co.com.br/hls/stream.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Unrecognized stream response
 last_success: unknown
-
-Smart Radio
-https://streamw.m.ro/Regie/radio.stream/chunklist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:19:45.315416+00:00
 
 Smile TV
 https://5f05e059699ae.streamlock.net/WEB_Smilik/ngrp:Smilik.stream-adaptive/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Smile TV (720p)
 https://5d23269b3ec0c.streamlock.net/WEB_Smilik/ngrp:Smilik.stream-adaptive/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: 2026-12-01T20:15:30.717498+00:00
 
 SNN TV
@@ -11725,11 +10410,6 @@ SOL2 (1080p)
 https://live.streamteam.eu:8443/sol2playout/sol2/live/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Solar Television
-https://live-evg11.tv360.bitel.com.pe/bitel/solartvSRT/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:59:00.139875+00:00
 
 Solidaria TV (720p)
 https://canadaremar2.todostreaming.es/live/solidariatv-webhd.m3u8
@@ -11893,7 +10573,7 @@ last_success: unknown
 
 Sportitalia (1080p)
 https://edge-001.streamup.eu/sportitalia/sihd_abr/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Sportitalia (720p)
@@ -11918,7 +10598,7 @@ last_success: unknown
 
 Sportitalia Solocalcio (1080p)
 https://edge-001.streamup.eu/sportitalia/sisolocalcio_abr/playlist.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: 2026-11-27T11:37:03.955299+00:00
 
 Sportitalia Solocalcio (720p)
@@ -11961,11 +10641,6 @@ https://cdn78-at.azotosolutions.com/cdnedge39/Canale1/master.m3u8
 timeout: Request timed out
 last_success: 2026-11-24T13:12:20.254654+00:00
 
-SR Fernsehen
-https://srfs.akamaized.net/hls/live/689649/srfsgeo/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 SRF (1080p)
 https://58de7a369a9c4.streamlock.net/srf/stream_720p/playlist.m3u8
 timeout: Request timed out
@@ -11990,11 +10665,6 @@ Star Channel
 http://znty.dyndns.org:5010/hls/fox.m3u8
 timeout: Request timed out
 last_success: unknown
-
-STAR Channel
-https://live-fi.tvkaista.net/star-channel/live.m3u8?[redacted]
-http_error: HTTP 404
-last_success: 2026-12-04T03:59:44.630408+00:00
 
 STAR Channel
 https://live-fi.tvkaista.net/star-channel/live.m3u8?[redacted]
@@ -12043,7 +10713,7 @@ last_success: unknown
 
 START Air (1080p)
 http://176.118.197.101/START_AIR/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:38:16.587097+00:00
 
 START Air (576p)
@@ -12103,7 +10773,7 @@ last_success: unknown
 
 STS (576p)
 http://176.118.197.101/CTC/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:37:40.682221+00:00
 
 STS (576p)
@@ -12163,17 +10833,17 @@ last_success: unknown
 
 Sun RTV (720p)
 https://tr.socialsmart.tv/suntv/bant1/chunks.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 Sundance TV
 https://cdn.stmify.com/zapitv/stream/SUNDANCE_TV/sundance_hd.mpd
-http_error: HTTP 404
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Sundom TV
 https://www.youtube.com/@SundomTV/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Super Channel 12 (1080p)
@@ -12301,11 +10971,6 @@ https://svt-live-channel.akamaized.net/l6/se/svtb/manifest.mpd?[redacted]
 restricted: HTTP 403
 last_success: unknown
 
-SWR 3 Visual Radio
-https://swrswr3vr-hls.akamaized.net/hls/live/2018683/swr3vr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 SWR Fernsehen Baden-Wurttemberg
 https://swrbwd-hls.akamaized.net/hls/live/2018672/swrbwd/master.m3u8
 restricted: HTTP 403
@@ -12343,7 +11008,7 @@ last_success: unknown
 
 T+E (720p)
 http://185.246.209.113/T+E/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 T13 (720p)
@@ -12368,13 +11033,8 @@ last_success: 2026-11-22T10:43:11.807213+00:00
 
 T9
 https://streaming.softwarecreation.it/tnove/tnove/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-tagesschau24
-https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-12-04T03:45:53.568467+00:00
 
 Talkin Live Classics TV (480p)
 https://2-fss-1.streamhoster.com/pl_122/206338-3120682-1/playlist.m3u8
@@ -12384,36 +11044,6 @@ last_success: 2026-11-23T11:39:18.728664+00:00
 Talking Pictures TV
 http://92.114.85.72:8000/play/a0la
 restricted: HTTP 403
-last_success: unknown
-
-Tamasha
-https://live-aburayhan1104.telewebion.ir/ek/hdtest/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tamasha
-https://live-aburayhan1104.telewebion.ir/ek/hdtest/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tamasha
-https://live-aburayhan1105.telewebion.ir/ek/hdtest/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tamasha
-https://live-aburayhan1108.telewebion.ir/ek/hdtest/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tamasha
-https://ncdn.telewebion.ir/hdtest/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tamasha
-https://ncdn.telewebion.ir/hdtest/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Tapesh 2
@@ -12431,11 +11061,6 @@ https://livecdn.use1-0004.jwplive.com/live/sites/Yal8cmyO/media/fCGf6ROk/live.is
 http_error: HTTP 404
 last_success: unknown
 
-TBN (720p)
-http://212.5.144.156:8080/tbn/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:48:31.506251+00:00
-
 TBN Espana (576p)
 https://edge.xn--tbnespaa-j3a.es/LiveApp/streams/tbnlive.m3u8
 http_error: HTTP 404
@@ -12448,7 +11073,7 @@ last_success: unknown
 
 TBN Ukraine (720p)
 https://5d23269b3ec0c.streamlock.net/WEB_Ukraine24/ngrp:Ukraine24.stream-adaptive/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: 2026-12-01T20:11:34.206474+00:00
 
 Tci
@@ -12474,36 +11099,6 @@ last_success: unknown
 TeenNick (432p)
 http://tvsen7.aynascope.net/teennick/index.m3u8
 timeout: Request timed out
-last_success: unknown
-
-Tehran TV
-https://live-aburayhan1103.telewebion.ir/ek/tehran/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tehran TV
-https://live-aburayhan1106.telewebion.ir/ek/tehran/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tehran TV
-https://live-aburayhan1106.telewebion.ir/ek/tehran/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tehran TV
-https://live-aburayhan1108.telewebion.ir/ek/tehran/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tehran TV
-https://ncdn.telewebion.ir/tehran/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-Tehran TV
-https://ncdn.telewebion.ir/tehran/live/720p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Tekyemadahi
@@ -12773,7 +11368,7 @@ last_success: unknown
 
 Telecanal (720p)
 http://45.232.210.1:8029/play/a00s/index.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Telecaribe (1080p)
@@ -12998,7 +11593,7 @@ last_success: unknown
 
 TeleRadioStereo Ⓣ
 https://www.twitch.tv/teleradiostereo
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 TeleRegione
@@ -13033,7 +11628,7 @@ last_success: unknown
 
 Teleroma 56 Ⓣ
 https://www.twitch.tv/teleroma_56
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Telesangil (720p)
@@ -13098,7 +11693,7 @@ last_success: unknown
 
 Televisión Pública Ⓨ
 https://www.youtube.com/user/TVPublicaArgentina/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Televize Prerov (1080p)
@@ -13113,107 +11708,107 @@ last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://live-aburayhan1105.telewebion.net/ek/sport1/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://live-aburayhan1105.telewebion.net/ek/sport1/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://live-aburayhan1113.telewebion.ir/ek/sport1/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://live-aburayhan1113.telewebion.ir/ek/sport1/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://ncdn.telewebion.ir/sport1/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://ncdn.telewebion.ir/sport1/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://ncdn.telewebion.ir/sport1/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://live-aburayhan1112.telewebion.net/ek/sport2/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://live-aburayhan1112.telewebion.net/ek/sport2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://live-aburayhan1113.telewebion.ir/ek/sport2/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://live-aburayhan1113.telewebion.ir/ek/sport2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://ncdn.telewebion.ir/sport2/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://ncdn.telewebion.ir/sport2/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 2
 https://ncdn.telewebion.ir/sport2/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://live-aburayhan1109.telewebion.ir/ek/sport3/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://live-aburayhan1109.telewebion.ir/ek/sport3/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://live-aburayhan1113.telewebion.net/ek/sport3/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://live-aburayhan1113.telewebion.net/ek/sport3/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://ncdn.telewebion.ir/sport3/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://ncdn.telewebion.ir/sport3/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewebion Sport 3
 https://ncdn.telewebion.ir/sport3/live/playlist.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Telewizja Relax (1080p)
@@ -13321,11 +11916,6 @@ https://cyclingtv.playout.vju.tv/cyclingtv/main.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-The Explorers
-https://sofast-yupptv.vgcdn.net/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/manifest.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 The Guardian
 https://rakuten-guardian-1-ie.samsung.wurl.tv/playlist.m3u8
 network_error: Connection or DNS/TLS failure
@@ -13333,7 +11923,7 @@ last_success: unknown
 
 Thessalia TV
 https://www.youtube.com/c/thessaliatv1/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Thraki Net TV (1080p)
@@ -13378,7 +11968,7 @@ last_success: unknown
 
 TiJi (576p)
 https://live-3.otcnet.ru/Tiji/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 TikTok Radio Brasil (1080p)
@@ -13468,7 +12058,7 @@ last_success: 2026-11-22T10:35:39.332031+00:00
 
 TN Todo Noticias Ⓨ
 https://www.youtube.com/c/todonoticias/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 TNE (720p)
@@ -13493,7 +12083,7 @@ last_success: 2026-11-30T12:49:18.668130+00:00
 
 TNT (576p)
 http://176.118.197.101/THT/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:36:57.545018+00:00
 
 TNT (576p)
@@ -13505,11 +12095,6 @@ TNT (576p)
 http://stream.mcquack.net/135/index.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-TNT (720p)
-http://212.5.144.156/tnt/index.m3u8
-restricted: HTTP 403
-last_success: 2026-12-04T03:49:43.124459+00:00
 
 TNT International (480p)
 http://91.228.35.249:8001/1:0:1:6a7:3138:13e:820000:0:0:0:
@@ -13578,7 +12163,7 @@ last_success: unknown
 
 TNT4 (576p)
 http://176.118.197.101/TNT4/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 TNT4 (576p)
@@ -13758,7 +12343,7 @@ last_success: unknown
 
 TRM h24
 https://www.youtube.com/user/trmh24/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 Trofei (1080p)
@@ -13768,7 +12353,7 @@ last_success: unknown
 
 TRT 1
 https://tv-trt1.medya.trt.com.tr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 TRT 2
@@ -13786,14 +12371,9 @@ https://tv-trt3.live.trt.com.tr/master.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-TRT Arabi
-https://tv-trtarabi.medya.trt.com.tr/master.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 TRT Avaz
 https://tv-trtavaz.medya.trt.com.tr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 TRT Belgesel
@@ -13808,17 +12388,7 @@ last_success: unknown
 
 TRT Diyanet Cocuk (720p)
 https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
-TRT EBA Ilkokul
-https://tv-e-okul00.medya.trt.com.tr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: 2026-11-29T11:15:36.786356+00:00
-
-TRT EBA Lise
-https://tv-e-okul02.medya.trt.com.tr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 TRT Spor
@@ -13837,13 +12407,8 @@ restricted: HTTP 403
 last_success: unknown
 
 TRT World
-https://tv-trtworld.medya.trt.com.tr/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-TRT World
 https://www.youtube.com/channel/UC7fWeaHhqgM4Ry-RMpM2YYw/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 TSN TeleSondrio News (480p)
@@ -13868,7 +12433,7 @@ last_success: 2026-11-27T11:39:30.424525+00:00
 
 TUDN (1080p)
 https://streaming.alwaysdata.net/tudn.php
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 TurkHaber TV (720p)
@@ -13988,7 +12553,7 @@ last_success: unknown
 
 TV Bahia
 http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8
-timeout: Request timed out
+invalid: HLS playlist has no playable variants or segments
 last_success: 2026-11-29T10:27:29.218848+00:00
 
 TV Birigui (320p)
@@ -14178,7 +12743,7 @@ last_success: unknown
 
 TV Evangelizar (480p)
 https://5f593df7851db.streamlock.net/evangelizar/tv/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 TV Evangelizar (720p)
@@ -14406,11 +12971,6 @@ https://stream2.live-stream.ro/WebRTCApp/streams/118334672595255049029831.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-TV Sul Bahia
-https://live.cdn.upx.com/00046/myStream.sdp/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-12-03T01:17:08.379414+00:00
-
 TV Sul de Minas (720p)
 https://5cf4a2c2512a2.streamlock.net/tvsuldeminas/tvsuldeminas/playlist.m3u8
 http_error: HTTP 404
@@ -14424,11 +12984,6 @@ last_success: unknown
 TV Thathi (720p)
 https://cdn-grupo-10049.ciclano.io:1443/grupo-10049/grupo-10049/playlist.m3u8
 network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-TV Trwam
-https://live-ch1.trwam.cf.insyscd.net/out/v1/b99041a282774d4a8fe84a54243af5de/trwamtv-live-ch1.mpd
-invalid: Malformed DASH manifest
 last_success: unknown
 
 TV UFG (720p)
@@ -14448,7 +13003,7 @@ last_success: unknown
 
 Tv Uno
 http://ftp.tiscali.it/francescovernata/TVUNO/monoscopioTvUNOint-1.wmv
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 TV Warehouse (720p)
@@ -14458,7 +13013,7 @@ last_success: unknown
 
 TV-3
 https://streaming.televizor-24-tochka.ru/live/18.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 TV-3 (1080p)
@@ -14468,7 +13023,7 @@ last_success: unknown
 
 TV-3 (576p)
 http://176.118.197.101/TB3/index.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-29T10:34:27.748065+00:00
 
 TV-3 (576p)
@@ -14583,7 +13138,7 @@ last_success: unknown
 
 TV5Monde Europe (1080p)
 http://45.14.84.37/tv5monde/index.m3u8
-network_error: Connection or DNS/TLS failure
+timeout: Request timed out
 last_success: unknown
 
 TV5Monde Europe (1080p)
@@ -14688,7 +13243,7 @@ last_success: unknown
 
 TVA Nava (720p)
 https://ncdn.telewebion.ir/nava/live/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Empty stream response
 last_success: unknown
 
 TVAgro (1080p)
@@ -14715,11 +13270,6 @@ TVE Bahia (1080p)
 http://selpro1348.procergs.com.br:1935/tve/stve/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-TVE Internacional America
-http://116.121.59.72:9981/stream/channel/75f703b52ec2465e4ed2934b98f0f77a
-timeout: Request timed out
-last_success: 2026-12-04T03:46:20.575550+00:00
 
 TVE Internacional America (720p)
 https://barinaslive1.boldmss.com/TVE/TVE.isml/index.m3u8
@@ -14848,7 +13398,7 @@ last_success: unknown
 
 TVR (360p)
 https://5924d3ad0efcf.streamlock.net/riojatv/riojatvlive/playlist.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-11-24T13:04:56.171838+00:00
 
 TVR (720p)
@@ -14888,7 +13438,7 @@ last_success: unknown
 
 TVS Film Noir Network (720p)
 https://rpn.bozztv.com/trn01/gusa-TVSFilmNoir/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 TVSN (1080p)
@@ -15098,7 +13648,7 @@ last_success: unknown
 
 Urbana TeVe
 https://www.youtube.com/channel/UCTnbbQUGmWEKeCq9wWoyN0g/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 USA Network (720p)
@@ -15163,32 +13713,32 @@ last_success: unknown
 
 Varzesh TV
 https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Varzesh TV
 https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Varzesh TV
 https://live-aburayhan1111.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Varzesh TV
 https://live-aburayhan1111.telewebion.ir/ek/varzesh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Varzesh TV
 https://ncdn.telewebion.ir/varzesh/live/108050p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Varzesh TV
 https://ncdn.telewebion.ir/varzesh/live/1080p/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HLS manifest exceeds manifest_bytes
 last_success: unknown
 
 Vastmanlands TV
@@ -15253,17 +13803,17 @@ last_success: unknown
 
 Velvet. Golden Collection (1080p)
 https://cdn.rostelekom-tv.xyz/live/v804qFZr0QVQ1s9Z.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Velvet. Mentovskiye Serialy (1080p)
 https://cdn.rostelekom-tv.xyz/live/tWQ0ge9rspBQhRst.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Velvet. Scary (1080p)
 https://cdn.rostelekom-tv.xyz/live/NImhIFLevxCbtcP-.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Velvet. Series Hits (1080p)
@@ -15293,7 +13843,7 @@ last_success: unknown
 
 Vera 24
 https://5f05e059699ae.streamlock.net/WEB_Vera24/ngrp:Vera24.stream-adaptive/playlist.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Vera TV (1080p)
@@ -15318,7 +13868,7 @@ last_success: unknown
 
 Viaplay TV
 https://live-fi.tvkaista.net/viaplay-tv/live.m3u8?[redacted]
-http_error: HTTP 451
+restricted: HTTP 451
 last_success: unknown
 
 Viasat Explore
@@ -15348,7 +13898,7 @@ last_success: 2026-12-04T03:58:57.019085+00:00
 
 Viasat History (720p)
 https://nord.ayakkabiparti.lol/viasathistory/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Viasat Kino
@@ -15556,11 +14106,6 @@ https://5cd03f21c7193.streamlock.net/volgyhidtv/mediakft/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Volleyball (1080p)
-https://fonbet.mediacdn.ru/live/volleyball/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: 2026-12-03T01:19:59.173903+00:00
-
 Volver (576p)
 http://138.121.113.175:8000/play/a04r/index.m3u8
 restricted: HTTP 403
@@ -15570,11 +14115,6 @@ Voprosy i Otvety (576p)
 http://stream.mcquack.net/76/index.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Voxup
-https://s6.hopslan.com/voxupz/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-04T03:44:21.851288+00:00
 
 Vremya (576p)
 http://88.212.15.50/live/test_vremya/playlist.m3u8
@@ -15633,72 +14173,7 @@ last_success: unknown
 
 Wairarapa TV (1080p)
 https://stream1.np.co.nz/WAITVABR/WAITVABR/playlist.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
-WDR 1 Live
-https://wdrfsww247.akamaized.net/hls/live/2009628/wdr_msl4_fs247ww/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR 1 Live (720p)
-https://wdrfs247.akamaized.net/hls/live/681509/wdr_msl4_fs247/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018019-b/wdrlz_aachen/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018020-b/wdrlz_siegen/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018021-b/wdrlz_bonn/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018022-b/wdrlz_dortmund/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018023-b/wdrlz_duesseldorf/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018024-b/wdrlz_duisburg/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018025-b/wdrlz_muensterland/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018026-b/wdrlz_bielefeld/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018027-b/wdrlz_essen/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen
-https://wdrlokalzeit.akamaized.net/hls/live/2018028-b/wdrlz_wuppertal/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
-WDR Fernsehen (720p)
-https://wdrlokalzeit.akamaized.net/hls/live/2023550-b/wdrlz_koeln/master.m3u8
-invalid: HLS manifest exceeds probe_bytes
+invalid: HTML response instead of stream
 last_success: unknown
 
 Webcom Tv
@@ -15761,19 +14236,9 @@ http://d029dcec.kazmazpaz.ru/iptv/GVR4V8HYAGBS5V/1098/manifest.m3u8
 restricted: HTTP 401
 last_success: unknown
 
-World Channel
-https://world.lls.pbs.org/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
-World Channel (1080p)
-https://wgtvdt3.lls.pbs.org/wgtvdt3-cmaf-hls.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 WorTV
 https://www.youtube.com/@wor-tvr.f.4461/live
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: Webpage URL, not a direct stream
 last_success: unknown
 
 WP
@@ -15836,11 +14301,6 @@ https://ms7.mx-cd.net/tv/113-474263/EdeTV.smil/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-Yachting TV
-https://streams2.sofast.tv/vglive-sk-461164/index.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
-last_success: unknown
-
 Yamato Animation
 https://yamatovideo-yamatoanimation-1-it.samsung.wurl.tv/playlist.m3u8
 network_error: Connection or DNS/TLS failure
@@ -15856,11 +14316,6 @@ https://yletv.akamaized.net/hls/live/622367/yletvteemafemfin/playlist.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Yle Teema & Fem (1080p)
-https://yletvworld.akamaized.net/hls/live/622547/yletvteemafemw/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 Yle TV1
 https://yletv.akamaized.net/hls/live/622365/yletv1fin/index.m3u8
 restricted: HTTP 403
@@ -15869,11 +14324,6 @@ last_success: unknown
 Yle TV1 (1080p)
 https://yletv.akamaized.net/hls/live/622365/yletv1fin/playlist.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-Yle TV1 (1080p)
-https://yletvworld.akamaized.net/hls/live/622540/yletv1w/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
 last_success: unknown
 
 Yle TV2
@@ -15886,11 +14336,6 @@ https://yletv.akamaized.net/hls/live/622366/yletv2fin/playlist.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Yle TV2 (1080p)
-https://yletvworld.akamaized.net/hls/live/622541/yletv2w/index.m3u8
-invalid: HLS manifest exceeds probe_bytes
-last_success: unknown
-
 YleX
 https://ylestudiolive.akamaized.net/hls/live/2007826/ylestudiolive-YleX/master.m3u8
 http_error: HTTP 400
@@ -15898,7 +14343,7 @@ last_success: unknown
 
 YourTime TV
 https://hls.yourtime.live/hls/stream.m3u8
-invalid: Empty, HTML/JSON or unrecognized stream response
+invalid: HTML response instead of stream
 last_success: unknown
 
 Yuvelirochka (576p)
@@ -16088,7 +14533,7 @@ last_success: unknown
 
 Пятница! Ⓢ
 https://streaming.televizor-24-tochka.ru/live/19.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Пятый канал Ⓢ
