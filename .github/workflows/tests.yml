@@ -400,7 +400,7 @@ jobs:
   candidate-short-decode:
     if: github.event_name == 'workflow_dispatch' && inputs.candidate_playback
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -408,6 +408,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+      - name: Ensure decoder tools are available
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes ffmpeg
+          fi
       - name: Decode only eight reviewed candidates (no publication)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

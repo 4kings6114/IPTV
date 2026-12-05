@@ -1,6 +1,7 @@
 """Decode eight reviewed streams briefly; do not save media or publish playlists."""
 import json
 import os
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -23,6 +24,8 @@ def candidates():
 
 def main():
     try:
+        if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
+            raise RuntimeError('Decoder tools unavailable')
         items = candidates()
         # Media decoders do not need the read-only GitHub token.
         os.environ.pop('GITHUB_TOKEN', None)
