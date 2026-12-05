@@ -313,3 +313,35 @@ jobs:
         run: npm install --prefix .cache/ui-test --no-audit --no-fund jsdom@26.1.0
       - name: Verify static dashboard and local editor behaviour
         run: node tests/dashboard_browser.cjs
+
+  candidate-source-review:
+    # Reuse the existing, default-branch live_check switch for an isolated review.
+    # No secrets, production writes, publication or Telegram notifications.
+    if: github.event_name == 'workflow_dispatch' && inputs.live_check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout diagnostic code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout current published baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          path: .cache/published-baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check candidates, excluding all non-movie/music Indian groups
+        run: python -m tools.source_validation --baseline .cache/published-baseline
+      - name: Upload sanitized diagnostic report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-source-review-${{ github.run_id }}
+          path: .cache/source-review/report.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
