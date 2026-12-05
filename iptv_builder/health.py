@@ -4,6 +4,7 @@ import gzip
 import io
 import re
 import socket
+import ssl
 import time
 import xml.etree.ElementTree as ET
 import zlib
@@ -22,6 +23,11 @@ from . import budget
 from .config import Settings, http_url
 from .m3u import Channel
 
+_NON_RETRYABLE_GAI_ERRNOS = frozenset(
+    code
+    for name in ("EAI_NONAME", "EAI_NODATA")
+    if (code := getattr(socket, name, None)) is not None
+)
 _MANIFEST_CONTENT_TYPES = frozenset(
     {
         "application/vnd.apple.mpegurl",
@@ -315,9 +321,17 @@ def _fetch(
         except TimeoutError as error:
             raise ProbeFailure("timeout", "Request timed out", True) from error
         except URLError as error:
-            if isinstance(error.reason, (socket.timeout, TimeoutError)):
+            reason = error.reason
+            if isinstance(reason, (socket.timeout, TimeoutError)):
                 raise ProbeFailure("timeout", "Request timed out", True) from error
-            raise ProbeFailure("network_error", "Connection or DNS/TLS failure", True) from error
+            retryable = not (
+                isinstance(reason, ssl.SSLCertVerificationError)
+                or (
+                    isinstance(reason, socket.gaierror)
+                    and reason.errno in _NON_RETRYABLE_GAI_ERRNOS
+                )
+            )
+            raise ProbeFailure("network_error", "Connection or DNS/TLS failure", retryable) from error
         except (OSError, HTTPException) as error:
             raise ProbeFailure("network_error", "Connection interrupted", True) from error
         except ValueError as error:
@@ -860,6 +874,60 @@ def _cached_result(old: dict, settings: Settings, now: datetime) -> ProbeResult 
     return None
 
 
+_BACKOFF_PERMANENT_STATUSES = frozenset({"invalid", "network_error"})
+_BACKOFF_HTTP_REASONS = frozenset({"HTTP 404", "HTTP 410"})
+
+
+def _cached_dead_result(old: dict, settings: Settings, now: datetime) -> ProbeResult | None:
+    """Negative-cache backoff for repeatedly failing permanent/structural dead links."""
+    options = settings.health_cache
+    if not options.dead_hours or not isinstance(old, dict):
+        return None
+    status = old.get("status")
+    reason = old.get("reason")
+    if not isinstance(status, str) or not isinstance(reason, str):
+        return None
+    eligible = status in _BACKOFF_PERMANENT_STATUSES or (
+        status == "http_error" and reason in _BACKOFF_HTTP_REASONS
+    )
+    if not eligible:
+        return None
+    try:
+        failures = old.get("consecutive_failures", 0)
+        if type(failures) is not int or failures < options.dead_after_failures:
+            return None
+        steps = min(4, (failures - options.dead_after_failures) // options.dead_after_failures)
+        hours = min(options.dead_max_hours, options.dead_hours * (2**steps))
+        age = (now - datetime.fromisoformat(old["checked_at"])).total_seconds()
+        if 0 <= age < hours * 3600:
+            return ProbeResult(status, reason, cached=True, checked_at=old["checked_at"])
+    except (KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
+_FAST_RETRY_FAILURE_THRESHOLD = 3
+
+
+def _is_repeat_failure(prior: dict, settings: Settings) -> bool:
+    """Use a single probe attempt for links already failing repeatedly in cache.
+
+    Never skips probing (so recoveries still succeed on attempt 1) and stays off
+    when caching is disabled (e.g. --force-check, full audit, diagnostics).
+    """
+    cache_enabled = settings.health_cache.hours > 0 or settings.health_cache.dead_hours > 0
+    if not cache_enabled or settings.link_attempts <= 1 or not isinstance(prior, dict):
+        return False
+    status = prior.get("status")
+    failures = prior.get("consecutive_failures", 0)
+    return (
+        isinstance(status, str)
+        and status not in {"", "healthy", "unchecked"}
+        and type(failures) is int
+        and failures >= _FAST_RETRY_FAILURE_THRESHOLD
+    )
+
+
 def check_candidates(
     channels: list[Channel], settings: Settings, previous: dict | None = None
 ) -> dict[str, ProbeResult]:
@@ -868,28 +936,51 @@ def check_candidates(
         return {key: ProbeResult("unchecked", "Link checking disabled") for key in unique}
     now = datetime.now(timezone.utc)
     results, pending_channels = {}, {}
+    fast_keys: set[str] = set()
+    cached_ok = 0
+    cached_dead = 0
     for key, channel in unique.items():
-        cached = _cached_result((previous or {}).get(key, {}), settings, now)
+        prior = (previous or {}).get(key, {})
+        cached = _cached_result(prior, settings, now)
         if cached:
             results[key] = cached
+            cached_ok += 1
         else:
-            pending_channels[key] = channel
+            dead_cached = _cached_dead_result(prior, settings, now)
+            if dead_cached:
+                results[key] = dead_cached
+                cached_dead += 1
+            else:
+                pending_channels[key] = channel
+                if _is_repeat_failure(prior, settings):
+                    fast_keys.add(key)
+    backoff_note = f", {cached_dead} dead backoff" if cached_dead else ""
+    fast_note = f", {len(fast_keys)} single-attempt rechecks" if fast_keys else ""
     print(
-        f"Checking {len(pending_channels)} distinct requests; {len(results)} cached successes ({settings.max_workers} workers)..."
+        f"Checking {len(pending_channels)} distinct requests; {cached_ok} cached successes"
+        f"{backoff_note}{fast_note} ({settings.max_workers} workers)..."
     )
     limiter = HostLimiter(settings)
-    # Round-robin hosts so one busy origin is less likely to occupy every worker.
-    hosts = {}
+    # Schedule largest hosts first in round-robin so high-count origins start at t=0
+    # and overlap with small hosts instead of stalling workers in a long tail.
+    hosts: dict[str, list[tuple[str, Channel]]] = {}
     for key, channel in pending_channels.items():
         hosts.setdefault(urlsplit(channel.request_url).netloc.casefold(), []).append((key, channel))
+    sorted_hosts = dict(sorted(hosts.items(), key=lambda item: len(item[1]), reverse=True))
     ordered = []
-    while hosts:
-        for host in list(hosts):
-            ordered.append(hosts[host].pop())
-            if not hosts[host]:
-                del hosts[host]
+    while sorted_hosts:
+        for host in list(sorted_hosts):
+            ordered.append(sorted_hosts[host].pop())
+            if not sorted_hosts[host]:
+                del sorted_hosts[host]
+    fast_settings = replace(settings, link_attempts=1) if fast_keys else settings
     with ThreadPoolExecutor(max_workers=settings.max_workers) as pool:
-        pending = {pool.submit(probe, channel, settings, limiter): key for key, channel in ordered}
+        pending = {
+            pool.submit(
+                probe, channel, fast_settings if key in fast_keys else settings, limiter
+            ): key
+            for key, channel in ordered
+        }
         healthy = 0
         for checked, future in enumerate(as_completed(pending), start=1):
             result = future.result()

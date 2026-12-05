@@ -14,9 +14,12 @@ def country_code(value: str) -> str:
     return "uk" if code == "gb" else code
 
 
+_BAD_URL_CHAR = re.compile(r"[\s\x00-\x1f]")
+
+
 def http_url(value: str) -> bool:
     try:
-        if any(char.isspace() or ord(char) < 32 for char in value):
+        if _BAD_URL_CHAR.search(value):
             return False
         parsed = urlsplit(value)
         # Accessing .port also validates malformed/non-numeric port numbers.
@@ -70,6 +73,9 @@ class HealthCacheOptions:
     hours: float = 0
     max_hours: float = 24
     successes_per_step: int = 3
+    dead_hours: float = 0
+    dead_max_hours: float = 168
+    dead_after_failures: int = 5
 
 
 @dataclass(frozen=True)
@@ -135,13 +141,20 @@ def _load_options(name: str, data: dict):
                 raise ValueError(f"{label} must be a finite non-negative number")
             if item.type is int and type(value) is not int:
                 raise ValueError(f"{label} must be an integer")
-            if item.name not in {"hours", "interval", "max_retry_after"} and value <= 0:
+            if item.name not in {"hours", "dead_hours", "interval", "max_retry_after"} and value <= 0:
                 raise ValueError(f"{label} must be positive")
     options = cls(**data)
     if name == "budget" and (options.max_seconds > 86400 or options.max_http_bytes > 4294967296):
         raise ValueError("budget limits: max_seconds <= 86400, max_http_bytes <= 4 GiB")
-    if name == "health_cache" and options.hours > options.max_hours:
-        raise ValueError("health_cache.hours must not exceed max_hours")
+    if name == "health_cache":
+        if options.hours > options.max_hours:
+            raise ValueError("health_cache.hours must not exceed max_hours")
+        if options.dead_hours > options.dead_max_hours:
+            raise ValueError("health_cache.dead_hours must not exceed dead_max_hours")
+        if options.dead_max_hours > 720:
+            raise ValueError("health_cache.dead_max_hours must not exceed 720")
+        if not 2 <= options.dead_after_failures <= 50:
+            raise ValueError("health_cache.dead_after_failures must be between 2 and 50")
     if name in {"metadata", "epg"} and options.refresh_hours > options.cache_hours:
         raise ValueError(f"{name}.refresh_hours must not exceed cache_hours")
     if name in {"epg", "metadata"} and not 512 <= options.max_bytes <= 67108864:

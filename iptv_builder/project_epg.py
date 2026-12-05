@@ -12,6 +12,7 @@ import os
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -22,6 +23,8 @@ from .storage import atomic_write, json_text, read_json
 
 SOURCES = (
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
+    "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
+    "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
     "https://fehmi.github.io/world-epg/guide.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/us.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/mx.xml.gz",
@@ -29,16 +32,14 @@ SOURCES = (
     "https://raw.githubusercontent.com/marker718/iptv-guide/guide/guide.xml.gz",
     "https://agpulkit95.github.io/ccgtv-epg/guide_in.xml.gz",
     # Lower-priority gap-fillers: existing verified channels keep their source.
-    "https://anclist.github.io/tv-guide/guide.xml.gz",
     "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/de.xml.gz",
     "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa.xml.gz",
     "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-fast.xml.gz",
+    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-local.xml.gz",
     "https://raw.githubusercontent.com/wizakorhd/iptv/main/guide.xml.gz",
-    "https://texassoftwarehub-dev.github.io/iptvmax-epg/in.xml.gz",
-    "https://texassoftwarehub-dev.github.io/iptvmax-epg/uk.xml.gz",
-    "https://tedwin-main.github.io/iptv-live/guide.xml.gz",
-    "https://andreiyurik.github.io/tvbox-iptv/en.xml.gz",
-    "https://andreiyurik.github.io/tvbox-iptv/ru.xml.gz",
+    "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
+    "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
+    "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
     "https://raw.githubusercontent.com/masonkarle/iptv/guide/guide.xml.gz",
     "https://raw.githubusercontent.com/hadjiboyhmc-bit/my-tv/playlists/guides/guide.xml.gz",
 )
@@ -88,7 +89,7 @@ def targets(paths):
 def download(url, path):
     request = Request(url, headers={"User-Agent": "IPTV-Project-EPG/1.0"})
     total = 0
-    with urlopen(request, timeout=45) as response, path.open("wb") as output:
+    with urlopen(request, timeout=25) as response, path.open("wb") as output:
         while True:
             chunk = response.read(65536)
             if not chunk:
@@ -145,70 +146,100 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
         temp = Path(temp)
         fragments = temp / "programmes.xml"
         with fragments.open("wb") as fragment:
-            for index, url in enumerate(sources):
-                path = temp / f"source-{index}"
-                mark = fragment.tell()
-                try:
-                    fetch(url, path)
-                    declared, choices = set(), {}
-                    count = 0
-                    for element in xml_events(path):
-                        if element.tag == "channel":
-                            declared.add(element.get("id", ""))
+            parallel = fetch is download and len(sources) > 1
+            pool = ThreadPoolExecutor(max_workers=6) if parallel else None
+            futures = (
+                {
+                    idx: pool.submit(fetch, src_url, temp / f"source-{idx}")
+                    for idx, src_url in enumerate(sources)
+                }
+                if pool
+                else {}
+            )
+            try:
+                for index, url in enumerate(sources):
+                    path = temp / f"source-{index}"
+                    mark = fragment.tell()
+                    try:
+                        if pool:
+                            futures[index].result()
                         else:
-                            count += 1
-                            if count > MAX_PROGRAMMES:
-                                raise ValueError("Too many programmes")
-                            identifier = element.get("channel", "")
-                            window = programme_time(element, now)
-                            if (
-                                identifier in declared
-                                and window
-                                and window[1] > now
-                                and window[0] <= now + timedelta(hours=24)
-                            ):
-                                for target in reverse.get(stable_id(identifier), set()) - selected:
-                                    rank = (
-                                        identifier.casefold() not in requested[target]["exact"],
-                                        identifier,
-                                    )
-                                    if target not in choices or rank < choices[target][0]:
-                                        choices[target] = (rank, identifier)
-                    live = set(choices)
-                    # A complete first pass is required before any source data is accepted.
-                    source_file = temp / f"accepted-{index}"
-                    written = 0
-                    with source_file.open("wb") as output:
+                            fetch(url, path)
+                        declared, choices = set(), {}
+                        count = 0
                         for element in xml_events(path):
-                            if element.tag != "programme" or not programme_time(element, now):
-                                continue
-                            identifier = element.get("channel", "")
-                            if identifier not in declared:
-                                continue
-                            for target in sorted(reverse.get(stable_id(identifier), set()) & live):
-                                if choices[target][1] != identifier:
-                                    continue
-                                element.set("channel", target)
-                                body = ET.tostring(element, encoding="utf-8") + b"\n"
-                                if fragment.tell() + output.tell() + len(body) > MAX_OUTPUT:
-                                    raise ValueError("Guide output exceeds limit")
-                                output.write(body)
-                                written += 1
-                    with source_file.open("rb") as accepted:
-                        while chunk := accepted.read(65536):
-                            fragment.write(chunk)
-                    selected.update(live)
-                    source_results.append(
-                        {"url": url, "status": "ok", "channels": len(live), "programmes": written}
-                    )
-                except (OSError, ValueError, ET.ParseError, EOFError, zlib.error) as exc:
-                    fragment.seek(mark)
-                    fragment.truncate()
-                    source_results.append(
-                        {"url": url, "status": "failed", "error": type(exc).__name__}
-                    )
-                finally:
-                    path.unlink(missing_ok=True)
+                            if element.tag == "channel":
+                                declared.add(element.get("id", ""))
+                            else:
+                                count += 1
+                                if count > MAX_PROGRAMMES:
+                                    raise ValueError("Too many programmes")
+                                identifier = element.get("channel", "")
+                                window = programme_time(element, now)
+                                if (
+                                    identifier in declared
+                                    and window
+                                    and window[1] > now
+                                    and window[0] <= now + timedelta(hours=24)
+                                ):
+                                    for target in (
+                                        reverse.get(stable_id(identifier), set()) - selected
+                                    ):
+                                        rank = (
+                                            identifier.casefold() not in requested[target]["exact"],
+                                            identifier,
+                                        )
+                                        if target not in choices or rank < choices[target][0]:
+                                            choices[target] = (rank, identifier)
+                        live = set(choices)
+                        written = 0
+                        if live:
+                            # A complete first pass is required before any source data is accepted.
+                            source_file = temp / f"accepted-{index}"
+                            with source_file.open("wb") as output:
+                                for element in xml_events(path):
+                                    if element.tag != "programme" or not programme_time(
+                                        element, now
+                                    ):
+                                        continue
+                                    identifier = element.get("channel", "")
+                                    if identifier not in declared:
+                                        continue
+                                    for target in sorted(
+                                        reverse.get(stable_id(identifier), set()) & live
+                                    ):
+                                        if choices[target][1] != identifier:
+                                            continue
+                                        element.set("channel", target)
+                                        body = ET.tostring(element, encoding="utf-8") + b"\n"
+                                        if fragment.tell() + output.tell() + len(body) > MAX_OUTPUT:
+                                            raise ValueError("Guide output exceeds limit")
+                                        output.write(body)
+                                        written += 1
+                            with source_file.open("rb") as accepted:
+                                while chunk := accepted.read(65536):
+                                    fragment.write(chunk)
+                            source_file.unlink(missing_ok=True)
+                        selected.update(live)
+                        source_results.append(
+                            {
+                                "url": url,
+                                "status": "ok",
+                                "channels": len(live),
+                                "programmes": written,
+                            }
+                        )
+                    except (OSError, ValueError, ET.ParseError, EOFError, zlib.error) as exc:
+                        fragment.seek(mark)
+                        fragment.truncate()
+                        source_results.append(
+                            {"url": url, "status": "failed", "error": type(exc).__name__}
+                        )
+                    finally:
+                        path.unlink(missing_ok=True)
+            finally:
+                if pool:
+                    pool.shutdown(wait=True)
         if not selected:
             raise ValueError("No current schedules matched; previous guide preserved")
         old = read_json(destination / "coverage.json")

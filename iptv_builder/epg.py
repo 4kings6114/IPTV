@@ -218,7 +218,7 @@ def validate_epg(
             stream_parser=lambda stream: parse_xmltv_stream(stream, options.max_expanded_bytes),
         )
 
-    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 4)) as pool:
+    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 6)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
     guides, mapping, usable_urls = [], {}, []
     for resource in resources:
@@ -251,6 +251,12 @@ def validate_epg(
         for key, status in coverage.items():
             if key not in mapping or status == "covered":
                 mapping[key] = status
+    folded_mapping: dict[str, str] = {}
+    for key, status in mapping.items():
+        folded = key.casefold()
+        existing = folded_mapping.get(folded)
+        if existing is None or (status == "covered" and mapping.get(existing) != "covered"):
+            folded_mapping[folded] = key
     rewritten, channel_status, missing, changed = [], {}, [], 0
     for channel in channels:
         original_id = channel.channel_id
@@ -260,6 +266,11 @@ def validate_epg(
         if not alias and stable_id(original_id) == stable_id(base_id):
             candidates.append(base_id)
         matched = next((key for key in candidates if key and key in mapping), "")
+        if not matched:
+            matched = next(
+                (folded_mapping[key.casefold()] for key in candidates if key and key.casefold() in folded_mapping),
+                "",
+            )
         status = mapping.get(matched, "missing_id" if original_id else "no_id")
         channel_status[channel.identity] = status
         if status != "covered":

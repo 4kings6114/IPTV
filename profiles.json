@@ -4,12 +4,23 @@
       "languages": [
         "fa",
         "en"
-      ]
+      ],
+      "exclude_drm": true,
+      "live_only": true
     },
     "low-bandwidth": {
       "max_resolution": 720,
       "include_unknown_resolution": false,
-      "max_bitrate": 2000000
+      "max_bitrate": 2000000,
+      "exclude_drm": true,
+      "live_only": true
+    },
+    "persian-clean": {
+      "languages": [
+        "fa"
+      ],
+      "exclude_drm": true,
+      "live_only": true
     }
   }
 }

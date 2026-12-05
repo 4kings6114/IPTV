@@ -179,6 +179,8 @@
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
+    "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
+    "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
     "https://epg.pw/xmltv/epg_US.xml",
     "https://epg.pw/xmltv/epg_GB.xml",
     "https://epg.pw/xmltv/epg_DE.xml",
@@ -201,10 +203,10 @@
   ],
   "check_links": true,
   "drop_dead": true,
-  "max_workers": 20,
-  "timeout": 7,
+  "max_workers": 56,
+  "timeout": 5,
   "link_attempts": 2,
-  "retry_delay": 0.5,
+  "retry_delay": 0.25,
   "probe_bytes": 65536,
   "manifest_bytes": 2097152,
   "check_segments": false,
@@ -213,7 +215,7 @@
   "failure_threshold": 2,
   "source_timeout": 30,
   "source_attempts": 3,
-  "source_workers": 4,
+  "source_workers": 8,
   "source_cache_max_age_hours": 168,
   "min_available_source_ratio": 0.8,
   "min_channels": 1,
@@ -242,7 +244,7 @@
     "aliases_file": "epg_aliases.json",
     "keep_unverified": true,
     "max_expanded_bytes": 536870912,
-    "refresh_hours": 6
+    "refresh_hours": 12
   },
   "playback": {
     "enabled": false,
@@ -252,12 +254,15 @@
   },
   "health_cache": {
     "hours": 6,
-    "max_hours": 24,
-    "successes_per_step": 3
+    "max_hours": 48,
+    "successes_per_step": 3,
+    "dead_hours": 72,
+    "dead_max_hours": 168,
+    "dead_after_failures": 5
   },
   "host_limit": {
-    "concurrent": 2,
-    "interval": 0.15,
+    "concurrent": 4,
+    "interval": 0.1,
     "max_retry_after": 10
   },
   "personalization": {

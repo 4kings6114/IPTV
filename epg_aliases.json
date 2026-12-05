@@ -1,7 +1,21 @@
 {
   "channels": {
-    "IranInternational.uk": "iranintl.iitv",
     "DasErste.de": "76674",
+    "IRIB5.ir": "TehranTV.ir",
+    "IranInternational.uk": "iranintl.iitv",
+    "PersianaCinema.fr": "cinema",
+    "PersianaComedy.fr": "comedy",
+    "PersianaDocs.fr": "docs",
+    "PersianaFamily.fr": "family",
+    "PersianaFight.fr": "fight",
+    "PersianaJunior.fr": "junior",
+    "PersianaKorea.fr": "korea",
+    "PersianaMedical.fr": "medical",
+    "PersianaPlus.fr": "plus",
+    "PersianaPodcast.fr": "Podcast",
+    "PersianaSeries.fr": "series",
+    "PersianaTurkiye.fr": "turkey",
+    "PersianaVoyage.fr": "Voyage",
     "ZDF.de": "76627"
   }
 }

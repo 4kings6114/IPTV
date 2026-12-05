@@ -112,6 +112,25 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
     )
 
 
+_PROTOCOL_COMPAT_RANK = {
+    "hls": 0,
+    "mpegts": 1,
+    "fmp4": 1,
+    "flv": 1,
+    "ogg": 1,
+    "webm": 1,
+    "audio": 1,
+    "media": 1,
+    "": 1,
+    "dash": 2,
+    "smooth": 3,
+}
+
+
+def _protocol_rank(protocol: str) -> int:
+    return _PROTOCOL_COMPAT_RANK.get(protocol.lower(), 1)
+
+
 def select_channels(
     channels: list[Channel],
     results: dict[str, ProbeResult],
@@ -136,6 +155,7 @@ def select_channels(
             result.vod,
             -stability_rank(history.get(channel.probe_key, {})),
             -resolution,
+            _protocol_rank(result.protocol),
             scheme != "https",
             not channel.manual,
             channel.source == "__previous__",
@@ -310,7 +330,12 @@ def _stats_text(report: dict) -> str:
         f"OK: {report['channels']} channels",
         f"Added: {report['added']} | Removed: {report['removed']} | Unavailable links: {len(report['unavailable_links'])}",
         f"URL changes: {report.get('changed_urls', 0)} | Quality up/down: {report.get('upgraded', 0)}/{report.get('downgraded', 0)} | Recovered: {report.get('recovered', 0)}",
-        f"Checked now: {report['checked_links']} | Cached successes: {report.get('cached_links', 0)}",
+        f"Checked now: {report['checked_links']} | Cached successes: {report.get('cached_links', 0)}"
+        + (
+            f" | Dead backoff: {report['cached_dead_links']}"
+            if report.get("cached_dead_links")
+            else ""
+        ),
         f"Retained unverified: {report['retained_unverified']}",
         f"Channels with manual alternative: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
     ]
@@ -375,6 +400,7 @@ def _stable_report(report: dict) -> dict:
         "budget",
         "checked_links",
         "cached_links",
+        "cached_dead_links",
         "segment_verification",
     }
     stable = deepcopy({key: value for key, value in report.items() if key not in excluded})
@@ -634,7 +660,10 @@ def _build(
         "checked_links": sum(
             result.status != "unchecked" and not result.cached for result in results.values()
         ),
-        "cached_links": sum(result.cached for result in results.values()),
+        "cached_links": sum(result.cached and result.healthy for result in results.values()),
+        "cached_dead_links": sum(
+            result.cached and not result.healthy for result in results.values()
+        ),
         "health": dict(sorted(Counter(result.status for result in results.values()).items())),
         "retained_unverified": selection.retained_unverified,
         "sources": runtime["sources"],
