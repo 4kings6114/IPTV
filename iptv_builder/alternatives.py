@@ -1,12 +1,18 @@
 """An opt-in M3U with adjacent primary/alternate entries for manual switching."""
 
 from collections import defaultdict
+from urllib.parse import urlsplit
 
 from .config import Settings
 from .health import ProbeResult
 from .m3u import Channel
+from .personalization import source_rank
 
 ALTERNATIVES_FILE = "playlist-alternatives.m3u"
+
+
+def _host_of(channel: Channel) -> str:
+    return (urlsplit(channel.request_url).hostname or "").casefold()
 
 
 def manual_alternatives(
@@ -19,10 +25,12 @@ def manual_alternatives(
 ) -> tuple[list[Channel], dict]:
     """Keep canonical selection untouched; add at most one healthy, distinct URL.
 
-    Reuse the canonical ranker (source preference, stability, quality), but never
-    use unchecked, failed or grace-retained requests as new alternates. URL pipe
-    headers do not make a second endpoint. Primary endpoints are reserved before
-    selecting alternates so one network cannot steal another's only entry.
+    Reuse the canonical ranker (source preference, stability, quality), while
+    preferring a distinct hostname at equal source preference so one origin
+    outage is less likely to break both entries. Never use unchecked, failed or
+    grace-retained requests as new alternates. URL pipe headers do not make a
+    second endpoint. Primary endpoints are reserved before selecting alternates
+    so one network cannot steal another's only entry.
     """
     primary_urls = {item.request_url for item in primary}
     candidates = defaultdict(list)
@@ -31,6 +39,7 @@ def manual_alternatives(
             candidates[item.identity].append(item)
     entries, used = [], set(primary_urls)
     count = 0
+    distinct_host_count = 0
     for item in primary:
         entries.append(item)
         if not results[item.probe_key].healthy:
@@ -40,10 +49,24 @@ def manual_alternatives(
             for candidate in candidates[item.identity]
             if candidate.request_url not in used
         ]
-        selection = select_channels(available, results, history, [], settings)
+        if not available:
+            continue
+        primary_host = _host_of(item)
+
+        def tier_of(candidate: Channel) -> tuple[int, bool, bool]:
+            res = results[candidate.probe_key]
+            return (source_rank(candidate, settings.preferred_sources), res.drm, res.vod)
+
+        best_tier = min(tier_of(c) for c in available)
+        top_tier = [c for c in available if tier_of(c) == best_tier]
+        different_host = [c for c in top_tier if _host_of(c) and _host_of(c) != primary_host]
+        pool = different_host or available
+        selection = select_channels(pool, results, history, [], settings)
         if not selection.channels:
             continue
         alternate = selection.channels[0]
+        if _host_of(alternate) and _host_of(alternate) != primary_host:
+            distinct_host_count += 1
         alternate = alternate.with_group(item.group)
         for key in ("tvg-language", "tvg-country", "tvg-logo"):
             if item.attrs.get(key):
@@ -59,6 +82,7 @@ def manual_alternatives(
     return entries, {
         "file": ALTERNATIVES_FILE,
         "channels_with_alternative": count,
+        "channels_with_distinct_host_alternative": distinct_host_count,
         "entries": len(entries),
         "max_links_per_channel": 2,
         "switching": "manual",

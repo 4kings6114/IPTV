@@ -181,6 +181,17 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("connect-src 'none'", html)
         self.assertIn('id="health"', html)
         self.assertIn('id="epg"', html)
+        self.assertIn(
+            '<select id="edit-resolution">'
+            '<option value="0">بدون سقف</option>'
+            '<option value="2160">2160p</option>'
+            '<option value="1080">1080p</option>'
+            '<option value="720">720p</option>'
+            '<option value="480">480p</option>'
+            '<option value="360">360p</option>'
+            "</select>",
+            html,
+        )
 
     def test_template_markers_and_csp_text_in_channel_names_remain_literal_data(self):
         report = {

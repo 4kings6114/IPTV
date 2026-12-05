@@ -1,9 +1,12 @@
+import gzip
 import io
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
-from iptv_builder.health import check_candidates, probe
+from iptv_builder.config import HealthCacheOptions
+from iptv_builder.health import ProbeResult, check_candidates, probe
 from tests.helpers import HLS, TS, Response, channel, settings
 
 
@@ -171,3 +174,288 @@ class HealthTests(unittest.TestCase):
     def test_disabled_checks_do_not_make_network_requests(self, opened):
         self.assertEqual(probe(channel(), settings(check_links=False)).status, "unchecked")
         opened.assert_not_called()
+
+    @patch("iptv_builder.health.urlopen")
+    def test_manifest_bytes_refetches_oversized_hls_without_range_and_accepts_gzip(self, opened):
+        large = HLS + b"# comment padding\n" * 60
+        self.assertGreater(len(large), 512)
+        opened.side_effect = [
+            Response(large),
+            Response(gzip.compress(large), headers={"Content-Encoding": "gzip"}),
+        ]
+        result = probe(channel(), settings(probe_bytes=512, manifest_bytes=4096))
+        self.assertTrue(result.healthy)
+        self.assertEqual(result.protocol, "hls")
+        self.assertEqual(opened.call_count, 2)
+        second_headers = {k.lower(): v for k, v in opened.call_args_list[1].args[0].header_items()}
+        self.assertNotIn("range", second_headers)
+        self.assertEqual(second_headers["accept-encoding"], "gzip")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_manifest_exceeding_manifest_bytes_is_rejected(self, opened):
+        huge = HLS + b"# comment padding\n" * 100
+        opened.side_effect = [Response(huge), Response(huge)]
+        result = probe(channel(), settings(probe_bytes=512, manifest_bytes=1024))
+        self.assertEqual(result.status, "invalid")
+        self.assertIn("manifest_bytes", result.reason)
+
+    @patch("iptv_builder.health.urlopen")
+    def test_gzip_bomb_and_corrupt_gzip_are_rejected(self, opened):
+        bomb = gzip.compress(HLS + b"# " + b"A" * 4096 + b"\n")
+        opened.side_effect = [
+            Response(bomb, headers={"Content-Encoding": "gzip"}),
+            Response(bomb, headers={"Content-Encoding": "gzip"}),
+        ]
+        result = probe(channel(), settings(probe_bytes=512, manifest_bytes=1024))
+        self.assertEqual(result.status, "invalid")
+        opened.reset_mock()
+        opened.side_effect = None
+        opened.return_value = Response(b"not-gzip", headers={"Content-Encoding": "gzip"})
+        self.assertEqual(probe(channel(), settings()).status, "invalid")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_large_binary_stream_and_html_do_not_trigger_manifest_refetch(self, opened):
+        opened.return_value = Response(TS * 5, "video/mp2t")
+        result = probe(channel(), settings(probe_bytes=512, manifest_bytes=4096))
+        self.assertTrue(result.healthy)
+        self.assertEqual(result.protocol, "mpegts")
+        self.assertEqual(opened.call_count, 1)
+
+        opened.reset_mock()
+        opened.return_value = Response(b"<!doctype html>" + b"x" * 1024, "text/html")
+        result = probe(channel(), settings(probe_bytes=512, manifest_bytes=4096))
+        self.assertEqual(result.status, "invalid")
+        self.assertEqual(opened.call_count, 1)
+
+    @patch("iptv_builder.health.urlopen")
+    def test_http_206_partial_content_truncation_is_detected(self, opened):
+        partial = (HLS + b"# " + b"x" * 600)[:512]
+        opened.return_value = Response(
+            partial, status=206, headers={"Content-Range": "bytes 0-511/2048"}
+        )
+        self.assertEqual(probe(channel(), settings(probe_bytes=512)).status, "invalid")
+
+        opened.return_value = Response(
+            partial, status=206, headers={"Content-Range": "bytes 0-511/*"}
+        )
+        self.assertEqual(probe(channel(), settings(probe_bytes=512)).status, "invalid")
+
+        opened.return_value = Response(
+            HLS, status=206, headers={"Content-Range": f"bytes 0-{len(HLS) - 1}/{len(HLS)}"}
+        )
+        self.assertTrue(probe(channel(), settings(probe_bytes=512)).healthy)
+
+        full = HLS + b"# pad\n" * 100
+        opened.side_effect = [
+            Response(full[:512], status=206, headers={"Content-Range": f"bytes 0-511/{len(full)}"}),
+            Response(full, status=200),
+        ]
+        self.assertTrue(probe(channel(), settings(probe_bytes=512, manifest_bytes=4096)).healthy)
+
+    @patch("iptv_builder.health.urlopen")
+    def test_http_400_falls_back_without_range_and_451_408_semantics(self, opened):
+        opened.side_effect = [http_error(400), Response(HLS)]
+        self.assertTrue(probe(channel(), settings()).healthy)
+        requests = [call.args[0] for call in opened.call_args_list]
+        self.assertIn("Range", dict(requests[0].header_items()))
+        self.assertNotIn("Range", dict(requests[1].header_items()))
+
+        opened.reset_mock()
+        opened.side_effect = http_error(451)
+        result = probe(channel(), settings())
+        self.assertEqual((result.status, result.reason), ("restricted", "HTTP 451"))
+        self.assertEqual(opened.call_count, 1)
+
+        opened.reset_mock()
+        opened.side_effect = [http_error(408), Response(HLS)]
+        self.assertTrue(probe(channel(), settings()).healthy)
+        self.assertEqual(opened.call_count, 2)
+
+    @patch("iptv_builder.health.urlopen")
+    def test_webpage_html_json_and_empty_reasons_are_distinct(self, opened):
+        opened.return_value = Response(
+            b"<!doctype html><html>YouTube</html>",
+            "text/html",
+            "https://www.youtube.com/watch?v=live",
+        )
+        yt = probe(channel(url="https://www.youtube.com/watch?v=live"), settings())
+        self.assertEqual((yt.status, yt.reason), ("invalid", "Webpage URL, not a direct stream"))
+
+        opened.return_value = Response(b"<html>Error</html>", "text/html")
+        self.assertEqual(probe(channel(), settings()).reason, "HTML response instead of stream")
+
+        opened.return_value = Response(b'{"error": true}', "application/json")
+        self.assertEqual(probe(channel(), settings()).reason, "JSON response instead of stream")
+
+        opened.return_value = Response(b"", "video/mp2t")
+        self.assertEqual(probe(channel(), settings()).reason, "Empty stream response")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_ll_hls_drm_and_vod_metadata(self, opened):
+        ll_hls = (
+            b'#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MAP:URI="init.mp4"\n'
+            b'#EXT-X-PART:DURATION=0.5,URI="part0.m4s"\n'
+        )
+        opened.side_effect = [
+            Response(ll_hls),
+            Response(b"\x00\x00\x00\x18moofdata", "video/mp4", "https://streams.test/part0.m4s"),
+        ]
+        res = probe(channel(), settings(check_segments=True))
+        self.assertTrue(res.healthy)
+        self.assertEqual((res.protocol, res.drm, res.vod), ("hls", False, False))
+
+        opened.side_effect = None
+        aes_hls = b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="https://keys.test/k"\n#EXTINF:6,\ns.ts\n'
+        opened.return_value = Response(aes_hls)
+        aes_res = probe(channel(), settings())
+        self.assertEqual((aes_res.healthy, aes_res.drm), (True, False))
+
+        drm_vod = (
+            b"#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n"
+            b'#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://fairplay.test/key"\n'
+            b"#EXTINF:6,\ns.ts\n#EXT-X-ENDLIST\n"
+        )
+        opened.return_value = Response(drm_vod)
+        flagged = probe(channel(), settings())
+        self.assertTrue(flagged.healthy)
+        self.assertTrue(flagged.drm)
+        self.assertTrue(flagged.vod)
+
+        master = b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000,RESOLUTION=1280x720\nchild.m3u8\n"
+        opened.side_effect = [Response(master), Response(drm_vod)]
+        master_res = probe(channel(), settings())
+        self.assertTrue((master_res.healthy, master_res.drm, master_res.vod) == (True, True, True))
+        opened.side_effect = None
+
+        bad_key = b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="file:///etc/passwd"\n#EXTINF:6,\ns.ts\n'
+        opened.return_value = Response(bad_key)
+        self.assertEqual(probe(channel(), settings()).status, "invalid")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_dash_extracts_quality_bitrate_drm_vod_and_rejects_dtd(self, opened):
+        mpd = (
+            b'<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static">'
+            b"<Period>"
+            b'<AdaptationSet contentType="video" height="1080">'
+            b'<ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011"/>'
+            b'<Representation id="v1" bandwidth="3500000"/>'
+            b'<Representation id="v2" height="720" bandwidth="1500000"/>'
+            b"</AdaptationSet>"
+            b'<AdaptationSet contentType="audio">'
+            b'<Representation id="a1" bandwidth="128000"/>'
+            b"</AdaptationSet>"
+            b"</Period></MPD>"
+        )
+        opened.return_value = Response(mpd, "application/dash+xml")
+        res = probe(channel(url="https://streams.test/live.mpd"), settings())
+        self.assertTrue(res.healthy)
+        self.assertEqual(res.protocol, "dash")
+        self.assertEqual(res.resolution, 1080)
+        self.assertEqual((res.bitrate, res.bitrate_source), (3500000, "dash_max"))
+        self.assertTrue(res.drm)
+        self.assertTrue(res.vod)
+
+        huge = "9" * 5000
+        opened.return_value = Response(
+            f'<MPD><Period><AdaptationSet><Representation height="{huge}" bandwidth="{huge}"/></AdaptationSet></Period></MPD>'.encode(),
+            "application/dash+xml",
+        )
+        safe = probe(channel(url="https://streams.test/live.mpd"), settings())
+        self.assertTrue(safe.healthy)
+        self.assertEqual((safe.resolution, safe.bitrate), (0, 0))
+
+        dtd = b'<!DOCTYPE MPD [<!ENTITY x "boom">]><MPD><Period><Representation id="1"/></Period></MPD>'
+        opened.return_value = Response(dtd, "application/dash+xml")
+        self.assertEqual(probe(channel(url="https://streams.test/live.mpd"), settings()).status, "invalid")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_smooth_streaming_manifest_and_dtd_rejection(self, opened):
+        ism = (
+            b'<SmoothStreamingMedia MajorVersion="2" MinorVersion="2" IsLive="FALSE">'
+            b"<Protection><ProtectionHeader/></Protection>"
+            b'<StreamIndex Type="video">'
+            b'<QualityLevel Bitrate="2400000" MaxWidth="1280" MaxHeight="720"/>'
+            b"</StreamIndex>"
+            b'<StreamIndex Type="audio">'
+            b'<QualityLevel Bitrate="128000"/>'
+            b"</StreamIndex>"
+            b"</SmoothStreamingMedia>"
+        )
+        opened.return_value = Response(ism, "application/vnd.ms-sstr+xml")
+        res = probe(channel(url="https://streams.test/live.ism/Manifest"), settings())
+        self.assertTrue(res.healthy)
+        self.assertEqual(res.protocol, "smooth")
+        self.assertEqual(res.resolution, 720)
+        self.assertEqual((res.bitrate, res.bitrate_source), (2400000, "smooth_max"))
+        self.assertTrue(res.drm)
+        self.assertTrue(res.vod)
+
+        opened.return_value = Response(
+            b'<!DOCTYPE SmoothStreamingMedia><SmoothStreamingMedia><StreamIndex><QualityLevel Bitrate="1000"/></StreamIndex></SmoothStreamingMedia>',
+            "application/vnd.ms-sstr+xml",
+        )
+        self.assertEqual(probe(channel(), settings()).status, "invalid")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_additional_binary_stream_signatures_and_icecast_headers(self, opened):
+        adts_frame = bytes([0xFF, 0xF1, 0x50, 0x80, 0x02, 0x00, 0xFC]) + b"\x00" * 9
+        adts_two = adts_frame + adts_frame
+        # MPEG-1 Layer III 128 kbps @ 44100 Hz -> frame length = 417 bytes.
+        mp3_hdr = bytes([0xFF, 0xFB, 0x90, 0x00])
+        mp3_two = mp3_hdr + b"\x00" * 413 + mp3_hdr + b"\x00" * 16
+        cases = [
+            (b"FLV\x01\x05\x00\x00\x00\x09", "text/plain", {}, "flv"),
+            (b"OggS\x00\x02" + b"\x00" * 20, "text/plain", {}, "ogg"),
+            (b"\x1a\x45\xdf\xa3" + b"\x00" * 20, "text/plain", {}, "webm"),
+            (adts_two, "text/plain", {}, "audio"),
+            (mp3_two, "text/plain", {}, "audio"),
+            (b"\x01\x02\x03\x04radio", "text/plain", {"icy-name": "Live Radio"}, "audio"),
+        ]
+        for body, ctype, extra, expected_proto in cases:
+            with self.subTest(proto=expected_proto):
+                opened.return_value = Response(body, ctype, headers=extra)
+                res = probe(channel(), settings())
+                self.assertTrue(res.healthy)
+                self.assertEqual(res.protocol, expected_proto)
+
+    @patch("iptv_builder.health.probe")
+    def test_cache_supports_legacy_entries_and_new_protocol_flags(self, mocked):
+        item = channel()
+        now = datetime.now(timezone.utc).isoformat()
+        legacy = {
+            item.probe_key: {
+                "status": "healthy",
+                "reason": "legacy",
+                "checked_at": now,
+                "resolution": 720,
+                "consecutive_successes": 1,
+            }
+        }
+        cfg = settings(health_cache=HealthCacheOptions(hours=6))
+        cached_legacy = check_candidates([item], cfg, legacy)[item.probe_key]
+        self.assertTrue(cached_legacy.cached)
+        self.assertEqual((cached_legacy.protocol, cached_legacy.drm, cached_legacy.vod), ("", False, False))
+
+        rich = {
+            item.probe_key: {
+                **legacy[item.probe_key],
+                "bitrate": 2000000,
+                "bitrate_source": "dash_max",
+                "protocol": "dash",
+                "drm": True,
+                "vod": True,
+            }
+        }
+        cached_rich = check_candidates([item], cfg, rich)[item.probe_key]
+        self.assertTrue(cached_rich.cached)
+        self.assertEqual(
+            (cached_rich.protocol, cached_rich.drm, cached_rich.vod, cached_rich.bitrate_source),
+            ("dash", True, True, "dash_max"),
+        )
+        mocked.assert_not_called()
+
+        corrupt = {item.probe_key: {**rich[item.probe_key], "drm": "yes"}}
+        mocked.return_value = ProbeResult("healthy", "fresh")
+        fresh = check_candidates([item], cfg, corrupt)[item.probe_key]
+        self.assertFalse(fresh.cached)
+        self.assertEqual(mocked.call_count, 1)

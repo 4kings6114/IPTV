@@ -209,6 +209,7 @@
   "link_attempts": 2,
   "retry_delay": 0.5,
   "probe_bytes": 65536,
+  "manifest_bytes": 524288,
   "check_segments": false,
   "failure_threshold": 2,
   "source_timeout": 30,
