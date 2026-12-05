@@ -4,11 +4,14 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, replace
+from functools import cached_property
 from urllib.parse import parse_qsl
 
 from .config import country_code, http_url
 
 _ATTRIBUTE = re.compile(r"([\w-]+)\s*=\s*([\"'])(.*?)\2")
+_DISPLAY_SEPARATOR = re.compile(r'"[^"]*"|\'[^\']*\'|["\'].*$|(,)', re.S)
+_HEADER_NAME = re.compile(r"[A-Za-z0-9-]+")
 _QUALITY_SUFFIX = re.compile(r"(?:sd|hd|fhd|uhd|4k|\d{3,4}p)", re.I)
 
 
@@ -19,15 +22,9 @@ def attributes(line: str) -> dict[str, str]:
 
 
 def display_separator(line: str) -> int:
-    quote = ""
-    for index, char in enumerate(line):
-        if char in {'"', "'"}:
-            if not quote:
-                quote = char
-            elif quote == char:
-                quote = ""
-        elif char == "," and not quote:
-            return index
+    for match in _DISPLAY_SEPARATOR.finditer(line):
+        if match.lastindex == 1:
+            return match.start(1)
     return -1
 
 
@@ -92,24 +89,24 @@ class Channel:
     manual: bool = False
     metadata_priority: int = 0
 
-    @property
+    @cached_property
     def name(self) -> str:
         return name_of(self.ext)
 
-    @property
+    @cached_property
     def attrs(self) -> dict[str, str]:
         return attributes(self.ext[0])
 
-    @property
+    @cached_property
     def group(self) -> str:
         return self.attrs.get("group-title", "")
 
-    @property
+    @cached_property
     def channel_id(self) -> str:
         # A guide-specific ID must not change the channel's stable identity.
         return self.attrs.get("x-original-tvg-id") or self.attrs.get("tvg-id", "")
 
-    @property
+    @cached_property
     def identity(self) -> str:
         tvg_id = self.channel_id
         if tvg_id:
@@ -117,7 +114,7 @@ class Channel:
         code = country_code(self.attrs.get("tvg-country", ""))
         return f"name:{code}:{base_name(self.name)}"
 
-    @property
+    @cached_property
     def headers(self) -> dict[str, str]:
         headers = {}
         options = {
@@ -143,14 +140,14 @@ class Channel:
         return {
             key.lower(): value
             for key, value in headers.items()
-            if re.fullmatch(r"[A-Za-z0-9-]+", key) and not any(char in value for char in "\r\n")
+            if _HEADER_NAME.fullmatch(key) and not any(char in value for char in "\r\n")
         }
 
-    @property
+    @cached_property
     def request_url(self) -> str:
         return self.url.split("|", 1)[0]
 
-    @property
+    @cached_property
     def probe_key(self) -> str:
         value = json.dumps([self.request_url, sorted(self.headers.items())], ensure_ascii=False)
         return hashlib.sha256(value.encode()).hexdigest()

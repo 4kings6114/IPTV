@@ -218,7 +218,7 @@ def validate_epg(
             stream_parser=lambda stream: parse_xmltv_stream(stream, options.max_expanded_bytes),
         )
 
-    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 4)) as pool:
+    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 6)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
     guides, mapping, usable_urls = [], {}, []
     for resource in resources:

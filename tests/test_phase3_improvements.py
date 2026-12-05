@@ -1,17 +1,20 @@
 import io
 import json
+import socket
+import ssl
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
 
 from iptv_builder.builder import _stable_report, select_channels, update_history
 from iptv_builder.config import HealthCacheOptions, load_settings
-from iptv_builder.health import ProbeResult, _cached_dead_result, check_candidates
+from iptv_builder.health import ProbeResult, _cached_dead_result, check_candidates, probe
+from iptv_builder.m3u import display_separator, parse
 from iptv_builder.manual_audit import audit_manual, format_report, main as manual_audit_main
-from iptv_builder.m3u import parse
 from iptv_builder.personalization import load_personalization
 from tests.helpers import channel, settings
 
@@ -282,6 +285,76 @@ class ManualAuditTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             parsed = json.loads(buf.getvalue())
             self.assertEqual(parsed["failing_counts"]["likely_dead"], 1)
+
+
+class PerformanceOptimizationTests(unittest.TestCase):
+    def test_repeat_failures_use_single_attempt_unless_force_checked(self):
+        flaky = channel(name="Slow TV", url="https://slow.test/live.m3u8")
+        fresh = channel(name="Fresh TV", url="https://fresh.test/live.m3u8")
+        checked_at = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat()
+        previous = {
+            flaky.probe_key: {
+                "status": "timeout",
+                "reason": "Request timed out",
+                "consecutive_failures": 3,
+                "checked_at": checked_at,
+            }
+        }
+        seen_attempts = {}
+
+        def fake_probe(ch, cfg, _limiter):
+            seen_attempts[ch.name] = cfg.link_attempts
+            return ProbeResult("timeout", "Request timed out")
+
+        cached_cfg = settings(
+            check_links=True,
+            link_attempts=2,
+            health_cache=HealthCacheOptions(hours=6, max_hours=48),
+        )
+        with patch("iptv_builder.health.probe", side_effect=fake_probe), redirect_stdout(
+            io.StringIO()
+        ):
+            check_candidates([flaky, fresh], cached_cfg, previous)
+        self.assertEqual(seen_attempts, {"Slow TV": 1, "Fresh TV": 2})
+
+        # With --force-check (hours=0, dead_hours=0), full retries are preserved.
+        seen_attempts.clear()
+        forced_cfg = settings(
+            check_links=True,
+            link_attempts=2,
+            health_cache=HealthCacheOptions(hours=0, dead_hours=0),
+        )
+        with patch("iptv_builder.health.probe", side_effect=fake_probe), redirect_stdout(
+            io.StringIO()
+        ):
+            check_candidates([flaky, fresh], forced_cfg, previous)
+        self.assertEqual(seen_attempts, {"Slow TV": 2, "Fresh TV": 2})
+
+    def test_permanent_dns_and_tls_errors_do_not_retry(self):
+        ch = channel(name="Bad Host", url="https://nonexistent.invalid/live.m3u8")
+        cfg = settings(check_links=True, link_attempts=3)
+        for reason in (
+            ssl.SSLCertVerificationError(1, "cert verify failed"),
+            socket.gaierror(socket.EAI_NONAME, "Name or service not known"),
+        ):
+            with patch("iptv_builder.health._open_read", side_effect=URLError(reason)) as mocked:
+                result = probe(ch, cfg)
+            self.assertEqual(result.status, "network_error")
+            self.assertEqual(mocked.call_count, 1)
+
+    def test_display_separator_and_cached_channel_properties_on_replace(self):
+        s1 = '#EXTINF:-1 tvg-name="A, B",Show, Live'
+        self.assertEqual(s1[display_separator(s1) + 1 :], "Show, Live")
+        s2 = "#EXTINF:-1 tvg-name='A, \"B\"',Show"
+        self.assertEqual(s2[display_separator(s2) + 1 :], "Show")
+        self.assertEqual(display_separator('#EXTINF:-1 tvg-name="unclosed,comma'), -1)
+
+        ch = channel(name="Old", group="G1", tvg_id="One.ir")
+        self.assertEqual((ch.name, ch.group, ch.identity), ("Old", "G1", "id:one.ir"))
+        updated = ch.with_group("G2").with_attribute("tvg-id", "Two.ir").renamed("New")
+        self.assertEqual((updated.name, updated.group, updated.identity), ("New", "G2", "id:two.ir"))
+        # Original remains untouched.
+        self.assertEqual((ch.name, ch.group, ch.identity), ("Old", "G1", "id:one.ir"))
 
 
 if __name__ == "__main__":

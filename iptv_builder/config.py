@@ -14,9 +14,12 @@ def country_code(value: str) -> str:
     return "uk" if code == "gb" else code
 
 
+_BAD_URL_CHAR = re.compile(r"[\s\x00-\x1f]")
+
+
 def http_url(value: str) -> bool:
     try:
-        if any(char.isspace() or ord(char) < 32 for char in value):
+        if _BAD_URL_CHAR.search(value):
             return False
         parsed = urlsplit(value)
         # Accessing .port also validates malformed/non-numeric port numbers.
