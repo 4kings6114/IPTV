@@ -6,6 +6,10 @@ htmlcov/
 .iptv-stage-*/
 .iptv-build.lock
 build.log
+/build_report.json
+/index.html
+/indian/build_report.json
+/indian/build_summary.json
 .venv/
 live-validation.log
 full-audit.log

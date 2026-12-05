@@ -1,5 +1,20 @@
 // Entirely local: no requests, analytics, player, credentials or backend.
 const editor = report.editor || {channels: [], favorites: [], profiles: {}, epg_urls: []};
+if (!Array.isArray(editor.channels) && Array.isArray(editor.packed)) {
+  const srcs = editor.sources || [], exts = editor.ext || [];
+  editor.channels = editor.packed.map(r => {
+    const extIdx = r[9], m3u = extIdx >= 0 ? exts[extIdx] + ',' + r[10] + '\n' + r[11] + '\n' : r[10];
+    const reqUrl = extIdx >= 0 ? String(r[11]).split('|', 1)[0] : (r[11] || String(m3u).trim().split('\n').at(-1).split('|', 1)[0]);
+    const flags = r[7] || 0;
+    return {
+      identity: r[0], source: srcs[r[1]] || '', country: r[2], language: r[3],
+      resolution: r[4], bitrate: r[5], protocol: r[6],
+      drm: Boolean(flags & 1), vod: Boolean(flags & 2),
+      status: r.length > 12 ? r[12] : ((flags & 4) ? 'unchecked' : 'healthy'),
+      stability: r[8], request_url: reqUrl, m3u
+    };
+  });
+}
 const favoritesSet = new Set(editor.favorites || []);
 let profileDefinitions = {...(editor.profiles || {})};
 const selectedOptions = id => [...$(id).selectedOptions].map(option => option.value);

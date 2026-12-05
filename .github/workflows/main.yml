@@ -107,9 +107,9 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          names = ["playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u", "build_stats.txt", "build_report.json",
+          names = ["playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u", "build_stats.txt", "build_summary.json",
                    "persian.m3u", "news.m3u", "music.m3u", "sports.m3u", "movies.m3u", "kids.m3u",
-                   "dead_links.txt", "favorites.m3u", "index.html"]
+                   "dead_links.txt", "favorites.m3u"]
           report = json.loads(Path("build_report.json").read_text(encoding="utf-8"))
           for name in report["personalization"]["managed_files"]:
               if not re.fullmatch(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u", name):
@@ -118,7 +118,7 @@ jobs:
           if os.environ.get("INDIAN_BUILD_OUTCOME") == "success":
               names.extend("indian/" + name for name in (
                   "playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u",
-                  "build_report.json", "build_stats.txt", "dead_links.txt",
+                  "build_stats.txt", "dead_links.txt",
               ))
           subprocess.run(["git", "add", "--", *[name for name in names if Path(name).is_file()]], check=True)
           PY
@@ -193,6 +193,7 @@ jobs:
             .cache/iptv/last_run.json
             indian/.cache/iptv/last_run.json
             build_report.json
+            indian/build_report.json
             index.html
           include-hidden-files: true
           if-no-files-found: ignore

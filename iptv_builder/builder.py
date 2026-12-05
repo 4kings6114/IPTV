@@ -1,5 +1,6 @@
 """Build orchestration: collect -> probe alternatives -> guard -> publish."""
 
+import hashlib
 import re
 from collections import Counter, defaultdict
 from copy import deepcopy
@@ -31,7 +32,15 @@ from .playback import sample_channels
 from .privacy import public_data, public_url
 from .reliability import daily_observation, reliability, stability_rank
 from .sources import fetch_sources
-from .storage import archive_playlist, atomic_write, build_lock, json_text, publish_files, read_json
+from .storage import (
+    archive_playlist,
+    atomic_write,
+    build_lock,
+    compact_json_text,
+    json_text,
+    publish_files,
+    read_json,
+)
 
 
 class BuildError(RuntimeError):
@@ -233,6 +242,69 @@ def _dead_text(failures: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _stable_digest(report: dict) -> str:
+    return hashlib.sha256(compact_json_text(_stable_report(report)).encode("utf-8")).hexdigest()
+
+
+def summary_report(report: dict) -> dict:
+    """Compact public summary (~0.6 MB) suitable for Git tracking and local_bot."""
+    profiles = {}
+    raw_profiles = report.get("personalization", {}).get("profiles", {})
+    if isinstance(raw_profiles, dict):
+        for name, item in raw_profiles.items():
+            if isinstance(item, dict) and isinstance(item.get("file"), str):
+                profiles[name] = {"file": item["file"], "channels": item.get("channels", 0)}
+    managed = report.get("personalization", {}).get("managed_files", [])
+    changes_in = report.get("changes", {})
+    changes_out = {}
+    for key in (
+        "added_channels",
+        "removed_channels",
+        "url_changes",
+        "quality_changes",
+        "recovered_channels",
+    ):
+        items = changes_in.get(key, []) if isinstance(changes_in, dict) else []
+        changes_out[key] = [
+            {"name": row.get("name", "")} for row in items[:30] if isinstance(row, dict)
+        ]
+    alt = report.get("alternatives", {})
+    return {
+        "schema_version": 1,
+        "generated_at": report.get("generated_at", ""),
+        "channels": report.get("channels", 0),
+        "added": report.get("added", 0),
+        "removed": report.get("removed", 0),
+        "changed_urls": report.get("changed_urls", 0),
+        "upgraded": report.get("upgraded", 0),
+        "downgraded": report.get("downgraded", 0),
+        "recovered": report.get("recovered", 0),
+        "retained_unverified": report.get("retained_unverified", 0),
+        "health": report.get("health", {}),
+        "groups": report.get("groups", {}),
+        "alternatives": {
+            "channels_with_alternative": alt.get("channels_with_alternative", 0)
+            if isinstance(alt, dict)
+            else 0
+        },
+        "segment_verification": report.get("segment_verification", {"enabled": False}),
+        "personalization": {
+            "favorites": report.get("personalization", {}).get("favorites", 0),
+            "managed_files": list(managed) if isinstance(managed, list) else [],
+            "profiles": profiles,
+        },
+        "changes": changes_out,
+        "channel_catalog": [
+            {
+                key: row.get(key, "")
+                for key in ("name", "group", "identity", "status", "language")
+            }
+            for row in report.get("channel_catalog", [])
+            if isinstance(row, dict)
+        ],
+    }
+
+
 def _stats_text(report: dict) -> str:
     lines = [
         f"OK: {report['channels']} channels",
@@ -353,6 +425,8 @@ def _build(
     old_text = _read_text(output_dir / "playlist.m3u")
     old_channels = parse(old_text)
     old_report = read_json(output_dir / "build_report.json")
+    old_summary = read_json(output_dir / "build_summary.json")
+    report_state = read_json(cache_dir / "report-state.json")
     state = read_json(cache_dir / "link-health.json")
     previous_history = state.get("links", {})
     previous_channels = state.get("channels", {})
@@ -498,11 +572,16 @@ def _build(
     failures = _unavailable(channels, results, history)
     changes = channel_changes(old_channels, final, results, previous_history, previous_channels)
     if epg_report["enabled"]:
-        old_epg = {
-            row.get("identity"): row.get("epg")
-            for row in old_report.get("channel_catalog", [])
-            if isinstance(row, dict)
-        }
+        if old_report.get("channel_catalog"):
+            old_epg = {
+                row.get("identity"): row.get("epg")
+                for row in old_report.get("channel_catalog", [])
+                if isinstance(row, dict)
+            }
+        elif isinstance(report_state.get("epg"), dict):
+            old_epg = report_state["epg"]
+        else:
+            old_epg = {}
         changes["epg_gained"] = [
             {"identity": channel.identity, "name": channel.name}
             for channel in final
@@ -592,12 +671,22 @@ def _build(
     )
     old_personalization = old_report.get("personalization", {})
     old_managed = (
-        old_personalization.get("managed_files", [])
+        old_personalization.get("managed_files")
         if isinstance(old_personalization, dict)
-        else []
+        else None
     )
     if not isinstance(old_managed, list):
-        old_managed = []
+        cached_managed = report_state.get("managed_files")
+        summary_managed = (
+            old_summary.get("personalization", {}).get("managed_files")
+            if isinstance(old_summary.get("personalization"), dict)
+            else None
+        )
+        old_managed = (
+            cached_managed
+            if isinstance(cached_managed, list)
+            else (summary_managed if isinstance(summary_managed, list) else [])
+        )
     managed = {
         name
         for name in old_managed
@@ -624,17 +713,39 @@ def _build(
         validate_output(outputs[filename], len(subset))
     outputs["dead_links.txt"] = _dead_text(report["unavailable_links"])
     content_changed = any(_read_text(output_dir / name) != text for name, text in outputs.items())
-    if (
+    current_digest = _stable_digest(report)
+    if old_report:
+        report_changed = _stable_report(old_report) != _stable_report(report)
+    else:
+        prior_digest = report_state.get("stable_sha256", "")
+        report_changed = not (isinstance(prior_digest, str) and prior_digest == current_digest)
+    meaningful_change = (
         content_changed
-        or _stable_report(old_report) != _stable_report(report)
+        or report_changed
         or not (output_dir / "build_stats.txt").exists()
-        or settings.dashboard
-        and not (output_dir / "index.html").exists()
-    ):
-        outputs["build_report.json"] = json_text(report)
+        or not (output_dir / "build_summary.json").exists()
+    )
+    report_missing = not (output_dir / "build_report.json").exists()
+    dashboard_missing = settings.dashboard and not (output_dir / "index.html").exists()
+    if meaningful_change:
+        outputs["build_report.json"] = compact_json_text(report)
+        outputs["build_summary.json"] = compact_json_text(summary_report(report))
         outputs["build_stats.txt"] = _stats_text(report)
         if settings.dashboard:
             outputs["index.html"] = render_dashboard(report)
+    elif report_missing or dashboard_missing:
+        # Regenerate untracked local/Pages report files on a fresh checkout
+        # without touching committed summary/stats or faking a publication date.
+        prior_stamp = (
+            old_summary.get("generated_at")
+            if isinstance(old_summary.get("generated_at"), str) and old_summary.get("generated_at")
+            else report["generated_at"]
+        )
+        hydrated = {**report, "generated_at": prior_stamp}
+        if report_missing:
+            outputs["build_report.json"] = compact_json_text(hydrated)
+        if dashboard_missing:
+            outputs["index.html"] = render_dashboard(hydrated)
     main_changed = outputs["playlist.m3u"] != old_text
     if settings.save_backup and main_changed and valid_source(old_text):
         outputs["playlist-backup.m3u"] = old_text
@@ -649,10 +760,25 @@ def _build(
             archive_playlist(cache_dir / "backups", old_text, settings.backup_keep)
         changed = publish_files(output_dir, outputs)
         runtime["changed_files"] = changed
-        runtime["status"] = "published" if changed else "unchanged"
+        runtime["status"] = "published" if (changed and meaningful_change) else "unchanged"
+        atomic_write(
+            cache_dir / "report-state.json",
+            compact_json_text(
+                {
+                    "schema_version": 1,
+                    "stable_sha256": current_digest,
+                    "managed_files": personal_report["managed_files"],
+                    "epg": {
+                        row["identity"]: row["epg"]
+                        for row in report.get("channel_catalog", [])
+                        if isinstance(row, dict) and "identity" in row and "epg" in row
+                    },
+                }
+            ),
+        )
         atomic_write(
             cache_dir / "link-health.json",
-            json_text(
+            compact_json_text(
                 {
                     "schema_version": 3,
                     "links": history,
@@ -691,4 +817,4 @@ def run_build(
             raise
         finally:
             runtime["budget"] = meter.summary()
-            atomic_write(cache_dir / "last_run.json", json_text(public_data(runtime)))
+            atomic_write(cache_dir / "last_run.json", compact_json_text(public_data(runtime)))

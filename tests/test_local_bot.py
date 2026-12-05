@@ -199,7 +199,8 @@ class LocalNetworkTests(unittest.TestCase):
         with patch("local_bot.iptv_bot.network.request_json", return_value=published()) as request:
             GitHub(Config(TOKEN)).report(SHA_A)
         self.assertIn(SHA_A, request.call_args.args[1])
-        self.assertEqual(request.call_args.kwargs["maximum"], 32 * 1024 * 1024)
+        self.assertIn("build_summary.json", request.call_args.args[1])
+        self.assertEqual(request.call_args.kwargs["maximum"], 8 * 1024 * 1024)
         with self.assertRaises(ServiceError):
             GitHub(Config(TOKEN)).report("main?anything")
 
@@ -454,6 +455,6 @@ class LocalPackageTests(unittest.TestCase):
             self.assertNotIn(TOKEN, first.read_bytes().decode("latin1"))
 
     def test_checked_in_report_can_be_compacted_without_runtime_dependencies(self):
-        report = compact_report(json.loads((ROOT / "build_report.json").read_text()))
+        report = compact_report(json.loads((ROOT / "build_summary.json").read_text(encoding="utf-8")))
         self.assertEqual(report["channels"], len(report["channel_catalog"]))
-        self.assertLess(len(json.dumps(report)), 8 * 1024 * 1024)
+        self.assertLess(len(json.dumps(report)), 2 * 1024 * 1024)

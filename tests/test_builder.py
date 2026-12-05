@@ -388,3 +388,37 @@ class BuildTests(unittest.TestCase):
             _stable_report({**report, "segment_verification": {"enabled": True, "checked": 1}}),
             _stable_report({**report, "segment_verification": {"enabled": True, "checked": 99}}),
         )
+
+    def test_fresh_checkout_without_heavy_report_files_does_not_churn_summary(self):
+        from local_bot.iptv_bot.views import compact_report
+
+        first = self.build()
+        self.assertEqual(first["status"], "published")
+        summary_path = self.root / "build_summary.json"
+        stats_path = self.root / "build_stats.txt"
+        report_path = self.root / "build_report.json"
+        html_path = self.root / "index.html"
+        self.assertTrue(summary_path.is_file())
+        # Compact JSON has no pretty-print indentation whitespace across lines.
+        self.assertEqual(len(report_path.read_text(encoding="utf-8").splitlines()), 1)
+        self.assertEqual(len(summary_path.read_text(encoding="utf-8").splitlines()), 1)
+        summary_data = read_json(summary_path)
+        compacted = compact_report(summary_data)
+        self.assertEqual(compacted["channels"], 1)
+        self.assertNotIn("editor", summary_data)
+
+        summary_before = summary_path.read_bytes()
+        stats_before = stats_path.read_bytes()
+        first_stamp = summary_data["generated_at"]
+
+        # Simulate a fresh CI checkout where heavy report/index files are not in Git,
+        # while .cache/iptv/ (containing report-state.json) is restored from cache.
+        report_path.unlink()
+        html_path.unlink()
+        second = self.build()
+        self.assertEqual(second["status"], "unchanged")
+        self.assertEqual(summary_path.read_bytes(), summary_before)
+        self.assertEqual(stats_path.read_bytes(), stats_before)
+        self.assertTrue(report_path.is_file())
+        self.assertTrue(html_path.is_file())
+        self.assertEqual(read_json(report_path)["generated_at"], first_stamp)

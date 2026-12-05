@@ -125,7 +125,7 @@ class GitHub:
         self.base = f"https://api.github.com/repos/{config.repository}"
 
     def commits(self):
-        query = urlencode({"path": "build_report.json", "sha": self.config.branch, "per_page": 20})
+        query = urlencode({"path": "build_summary.json", "sha": self.config.branch, "per_page": 20})
         rows = request_json("GitHub", f"{self.base}/commits?{query}")
         if not isinstance(rows, list) or any(
             not isinstance(row, dict)
@@ -140,12 +140,11 @@ class GitHub:
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ServiceError("GitHub")
         query = urlencode({"ref": sha})
-        # Raw media type supports the current >1 MiB report; base64 Contents
-        # responses do not include content for files of this size.
+        # Lightweight summary report committed to main (raw media type keeps >1 MiB safe).
         return request_json(
             "GitHub",
-            f"{self.base}/contents/build_report.json?{query}",
-            maximum=32 * 1024 * 1024,
+            f"{self.base}/contents/build_summary.json?{query}",
+            maximum=8 * 1024 * 1024,
             timeout=60,
         )
 
