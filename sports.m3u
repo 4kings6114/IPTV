@@ -358,6 +358,8 @@ https://freecast-lukentvlive.vgcdn.net/out/v1/a4f31f297fc5440f814bd2cffd77e689/i
 https://a-cdn.klowdtv.com/live2/rightnowtv_720p/playlist.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="SkyRacing1.au" tvg-logo="https://i.imgur.com/Hf0EiaW.png" tvg-country="au" tvg-language="en" x-original-tvg-id="SkyRacing1.au@SD",Sky Racing 1 (720p)
 https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8
+#EXTINF:-1 tvg-id="SkySportsFootball.uk@SD" tvg-logo="https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3838.png" tvg-country="uk" tvg-language="en" group-title="ورزشی",Sky Sports Football
+https://zzytv.ddns.net/stream/Sky-Sports-Football-HD.ts
 #EXTINF:-1 group-title="ورزشی" tvg-id="SlopesTV.us@SD" tvg-logo="https://i.imgur.com/8bzAfgK.png" tvg-country="us" tvg-language="en",Slopes TV (720p)
 https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2241
 #EXTINF:-1 tvg-id="Spiler1.hu@SD" tvg-logo="https://i.imgur.com/pbk8c4x.png" tvg-country="hu" tvg-language="hu" group-title="ورزشی",Spiler 1

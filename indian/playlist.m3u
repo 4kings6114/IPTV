@@ -49,8 +49,6 @@ https://lamhas.net/bollywoodmasala/index.m3u8
 https://yuppnimrestreammum.akamaized.net/181224/smil:bogglebollywood.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
 #EXTINF:-1 group-title="موزیک هندی" tvg-logo="https://britasia.tv/wp-content/uploads/2023/11/batv-all-in-one.gif",Brit Asia TV (1080p)
 https://hls.autopo.st/hls/britasiatv/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="DhoolTV.in" tvg-logo="https://i.ibb.co/Rk78p2LB/dhooltv.png" tvg-country="in" tvg-language="tam",Dhool TV (576p)
-https://d1msejlow1t3l4.cloudfront.net/fta/subhartitv/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="DhoomMusic.in" tvg-logo="https://dtil.tmsimg.com/assets/s142882_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="ben",Dhoom Music (576p)
 https://mumt06.tangotv.in/qYyB8fXVDHOOMMUSIC/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="EpicBhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0032BVJ8.png?lock=720x540" tvg-country="in" tvg-language="bho",Epic Bhojpuri Digital (1080p)
@@ -88,7 +86,7 @@ https://segment.yuppcdn.net/050522/murasu/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="KappaTV.in" tvg-logo="https://i.imgur.com/e9qTjgB.png" tvg-country="in" tvg-language="mal",Kappa TV (576p)
 https://cdn.pishow.tv/ott/live/1123/master.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="MahaMovie.in" tvg-logo="https://i.imgur.com/hpShFDL.png" tvg-country="in" tvg-language="hi",Maha Movie (576p)
-https://cdn.pishow.tv/ott/live/10007/master.m3u8
+https://fta.ektv.in/live/48/48_0.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="MahuaPlay.in" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Mahua_Play.png" tvg-country="in" tvg-language="bho",Mahua Play (1080p)
 https://cdn.ottlive.co.in/mahuaplay/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ManoranjanGrand.in" tvg-logo="https://dtil.tmsimg.com/assets/s143302_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi",Manoranjan Grand (576p)
