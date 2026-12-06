@@ -67,13 +67,17 @@ SOURCES = (
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz",
-    # --- Verified Round 1 winners (55 sources, +387 channels) ---
+    # --- Live-verified additional EPG feeds (58 sources, +418 marginal channels) ---
+    # Fresh daily GitHub XMLTV guides using iptv-org channel IDs (5 sources).
     "https://raw.githubusercontent.com/asbirdsell/tivimate-epg/main/guide.xml.gz",
     "https://raw.githubusercontent.com/jason50021-eng/iptv-epg/guide/guide.xml.gz",
     "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/EPG/epg-m3upt.xml.gz",
     "https://raw.githubusercontent.com/norbeex34/epg-argentina/main/epg/guia.xml.gz",
+    "https://kaimandura.github.io/epg-de/DE-MASTER.xml.gz",
+    # Additional Pluto TV FAST regions with exact hex24 channel IDs (2 sources).
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/ar.xml.gz",
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/se.xml.gz",
+    # Open-EPG daily country guides — fetched server-side 2x/day (30 sources).
     "https://www.open-epg.com/files/hungary.xml.gz",
     "https://www.open-epg.com/files/russia.xml.gz",
     "https://www.open-epg.com/files/unitedstates.xml.gz",
@@ -95,13 +99,16 @@ SOURCES = (
     "https://www.open-epg.com/files/switzerland.xml.gz",
     "https://www.open-epg.com/files/austria.xml.gz",
     "https://www.open-epg.com/files/chile.xml.gz",
+    "https://www.open-epg.com/files/bulgaria.xml.gz",
     "https://www.open-epg.com/files/netherlands.xml.gz",
     "https://www.open-epg.com/files/unitedkingdom.xml.gz",
     "https://www.open-epg.com/files/argentina.xml.gz",
+    "https://www.open-epg.com/files/romania.xml.gz",
     "https://www.open-epg.com/files/norway.xml.gz",
     "https://www.open-epg.com/files/finland.xml.gz",
     "https://www.open-epg.com/files/colombia.xml.gz",
     "https://www.open-epg.com/files/peru.xml.gz",
+    # IPTV-EPG.org daily country guides (14 sources).
     "https://iptv-epg.org/files/epg-ua.xml.gz",
     "https://iptv-epg.org/files/epg-us.xml.gz",
     "https://iptv-epg.org/files/epg-es.xml.gz",
@@ -116,6 +123,7 @@ SOURCES = (
     "https://iptv-epg.org/files/epg-gr.xml.gz",
     "https://iptv-epg.org/files/epg-ro.xml.gz",
     "https://iptv-epg.org/files/epg-it.xml.gz",
+    # Additional epgshare01 country feeds matched via canonical XMLTV IDs (7 sources).
     "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_RO2.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_HU1.xml.gz",
@@ -123,43 +131,6 @@ SOURCES = (
     "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
-    # --- Re-test with @Country / unseparated-HD / US-affiliate matching (20 sources) ---
-    "https://www.open-epg.com/files/romania.xml.gz",
-    "https://www.open-epg.com/files/portugal.xml.gz",
-    "https://www.open-epg.com/files/ireland.xml.gz",
-    "https://www.open-epg.com/files/sweden.xml.gz",
-    "https://www.open-epg.com/files/newzealand.xml.gz",
-    "https://www.open-epg.com/files/india.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_AR1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_NO1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_AT1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_UA1.xml.gz",
-    # --- New Round 2 candidates (15 sources) ---
-    "https://www.open-epg.com/files/bulgaria.xml.gz",
-    "https://www.open-epg.com/files/slovakia.xml.gz",
-    "https://www.open-epg.com/files/uruguay.xml.gz",
-    "https://www.open-epg.com/files/serbia.xml.gz",
-    "https://www.open-epg.com/files/croatia.xml.gz",
-    "https://www.open-epg.com/files/elsalvador.xml.gz",
-    "https://www.open-epg.com/files/costarica.xml.gz",
-    "https://www.open-epg.com/files/uae.xml.gz",
-    "https://www.open-epg.com/files/saudiarabia.xml.gz",
-    "https://iptv-epg.org/files/epg-bg.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_BG1.xml.gz",
-    "https://kaimandura.github.io/epg-de/DE-MASTER.xml.gz",
-    "https://epg.starlite.best/utc.xml.gz",
-    "https://www.tdtchannels.com/epg/TV.xml.gz",
-    "https://iptvx.one/epg/epg_lite.xml.gz",
 )
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
@@ -478,7 +449,7 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                 for key, ids in groups.items()
             },
             "sources": source_results,
-            "matching": "exact channel id, resolution-only feed variant, or same-country punctuation/diacritic canonical xmltv id; no fuzzy name matching",
+            "matching": "exact channel id, resolution-only variant, explicit country/FCC-affiliate feed variant, or canonical xmltv id; no fuzzy name matching",
         }
         output = temp / "guide.xml.gz"
         with (

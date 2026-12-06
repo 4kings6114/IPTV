@@ -331,7 +331,7 @@ def validate_epg(
                 (folded_mapping[key.casefold()] for key in candidates if key and key.casefold() in folded_mapping),
                 "",
             )
-        if not matched and original_id:
+        if mapping.get(matched) != "covered" and original_id:
             best_canon: tuple[int, str] | None = None
             for key in candidates:
                 if not key:
