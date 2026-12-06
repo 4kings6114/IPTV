@@ -1509,24 +1509,14 @@ https://cloud.fastchannel.es/mic/manifiest/hls/zaztv/zaztv.m3u8
 https://tv1.mediacp.eu:3131/live/dilxbgxylive.m3u8
 
 # === Retro Music (70s/80s/90s/00s), Rock/Metal & Live Concerts ===
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo70s.us" tvg-logo="https://images.pluto.tv/channels/5f32f26bcd8aea00071240e5/featuredImage.jpg",Vevo '70s (1080p)
-https://d341pfs1smb2ef.cloudfront.net/Vevo_70s.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo70s.us" tvg-logo="https://images.pluto.tv/channels/5f32f26bcd8aea00071240e5/featuredImage.jpg",Vevo '70s (Pluto TV)
 https://jmp2.uk/plu-5f32f26bcd8aea00071240e5.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo80s.us" tvg-logo="https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",Vevo '80s (1080p)
-https://d3svsvgc81yfe1.cloudfront.net/Vevo_80s.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo80s.us" tvg-logo="https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",Vevo '80s (Pluto TV)
 https://jmp2.uk/plu-5fd7b8bf927e090007685853.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo90s.us" tvg-logo="https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg",Vevo '90s (1080p)
-https://d29u7uq3k6xqk0.cloudfront.net/Vevo_90s.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo90s.us" tvg-logo="https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg",Vevo '90s (Pluto TV)
 https://jmp2.uk/plu-5fd7bb1f86d94a000796e2c2.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo2K.us" tvg-logo="https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg",Vevo 2K (1080p)
-https://d3150hggbcolbo.cloudfront.net/Vevo_2K.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo2K.us" tvg-logo="https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg",Vevo 2K (Pluto TV)
 https://jmp2.uk/plu-5fd7bca3e0a4ee0007a38e8c.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo 2010s (1080p)
-https://d3j50s1rkjmwi9.cloudfront.net/Vevo_2010s.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo '70s & '80s (1080p)
 https://d38e11bvtr8xdq.cloudfront.net/Vevo70sand80s_GB.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo '90s & '00s (1080p)
@@ -1535,7 +1525,7 @@ https://d1cj21il6keqa2.cloudfront.net/playlist.m3u8
 https://amg00056-amg00056c12-rakuten-it-3240.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Vevo Country Rewind (1080p)
 https://dtpafgv4jlncv.cloudfront.net/mt/rsu/v1/channel/AZlegsFKILvcvwCBYqT4vQ-V2/index.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="VevoTrueSchoolHipHop.us" tvg-logo="https://i.imgur.com/owUXUih.png",Vevo True School Hip-Hop
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoTrueSchoolHipHop.us" tvg-logo="https://i.imgur.com/owUXUih.png",Vevo True School Hip-Hop
 https://jmp2.uk/plu-61d4c2817a823d00070ba53e.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Now70s.uk" tvg-logo="https://i.imgur.com/qiCCX5X.png",Now 70s (720p)
 https://amg01076-amg01076c1-samsung-gb-6682.playouts.now.amagi.tv/playlist.m3u8
@@ -1583,18 +1573,8 @@ https://lotus.stingray.com/manifest/ose-043ads-montreal/samsungtvplus/master.m3u
 https://lotus.stingray.com/manifest/ose-218ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="BETThrowbacks.us" tvg-logo="https://images.pluto.tv/channels/61326275b3c86a00078e4833/colorLogoSVG_1759340008909.svg",BET Throwbacks
 https://jmp2.uk/plu-61326275b3c86a00078e4833.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="RewindTV.cl" tvg-logo="https://i.imgur.com/OG0RC2e.png",Rewind TV (1080p)
-https://tls-cl.cdnz.cl/rewindtv/live/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="BRIDGEClassic.ru" tvg-logo="https://i.imgur.com/JJTQq81.png",BRIDGE Classic (576p)
-http://5.188.159.128:8070/Bridge_TV_Classic/index.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MCMPop.fr" tvg-logo="https://i.imgur.com/j31lBL7.png",MCM Pop
-http://176.65.153.78:8201/play/a070/index.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="MCMTop.fr" tvg-logo="https://i.imgur.com/EVtWQLd.png",MCM Top
-http://185.228.163.146:8000/play/a00g/index.m3u8
-#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="YoMTV.us" tvg-logo="https://images.pluto.tv/channels/654102ed770cf1000866c307/colorLogoSVG.svg",Yo! MTV (1080p)
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="YoMTV.us" tvg-logo="https://images.pluto.tv/channels/654102ed770cf1000866c307/colorLogoSVG.svg",Yo! MTV (1080p)
 https://jmp2.uk/plu-654102ed770cf1000866c307.m3u8
-#EXTINF:-1 group-title="موزیک - راک" tvg-id="VevoRetroRock.us" tvg-logo="https://i.imgur.com/H1Aap4E.png",Vevo Retro Rock (1080p)
-https://d2hdqrshyzxswl.cloudfront.net/Vevo_Retro_Rock.m3u8
 #EXTINF:-1 group-title="موزیک - راک",Vevo Rock (Pluto TV)
 https://jmp2.uk/plu-61d4b38226b8a50007fe03a6.m3u8
 #EXTINF:-1 group-title="موزیک - راک" tvg-id="StingrayClassicRock.ca" tvg-logo="https://i.imgur.com/FBgu8yB.png",Stingray Classic Rock (1080p)
@@ -1625,27 +1605,177 @@ https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae0
 https://jmp2.uk/plu-696998915a0ae9e1b563f0c6.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QelloConcertsbyStingray.ca" tvg-logo="https://i.imgur.com/IRyFTWq.png",Qello Concerts (Pluto CA)
 https://jmp2.uk/plu-64240d3d466225000827412b.m3u8
-#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="MagentaMusik360.de" tvg-logo="https://i.imgur.com/R74gG7U.png",Magenta Musik 360 (1080p)
-https://streaming.magentamusik.de/csm/573870/magentamusik1/index.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="LiveMusic.us" tvg-logo="https://images.pluto.tv/channels/5873fc21cad696fb37aa9054/colorLogoSVG.svg",Live Music (Pluto TV)
 https://jmp2.uk/plu-5873fc21cad696fb37aa9054.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="QwestTV.fr" tvg-logo="https://i.imgur.com/DjgNNHK.png",Qwest TV (1080p)
 https://qwestjazz-rakuten.amagi.tv/hls/amagi_hls_data_rakutenAA-qwestjazz-rakuten/CDN/master.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="Classica.us" tvg-logo="https://i.imgur.com/bLjmQTU.png",Classica (720p)
 https://jmp2.uk/plu-5f779951372da90007fd45e8.m3u8
-#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="Mezzo.fr" tvg-logo="https://i.imgur.com/auNdGeW.png",Mezzo
-http://92.180.26.103/stream/62/index.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="MovieMusicbyStingray.ca" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png",Stingray Movie Music (1080p)
 https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="StingrayDJAZZ.ca" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stingray_Djazz.png/960px-Stingray_Djazz.png",Stingray DJAZZ (Pluto TV)
 https://jmp2.uk/plu-696689d13b9ce349c9be3a18.m3u8
-#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="ClubbingTV.us" tvg-logo="https://i.imgur.com/MyiA92q.png",Clubbing TV France (1080p)
-https://d1j2csarxnwazk.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-uze1m6xh4fiyr-ssai-prd/master.m3u8
-#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="YleX.fi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/YleX.svg/960px-YleX.svg.png",YleX Studio Live (720p)
-https://ylestudiolive.akamaized.net/hls/live/2007826/ylestudiolive-YleX/master.m3u8
 #EXTINF:-1 group-title="موزیک - کنسرت و زنده",Jazz TV (1080p)
 https://stream.nasatv.com.mk/jazztv/hls/jazztv_live.m3u8
-#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="ClubbingTV.us" tvg-logo="https://i.imgur.com/MyiA92q.png",Clubbing TV (1080p)
-https://clubbingtv-samsunguk.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="DeluxeLounge.de" tvg-logo="https://i.imgur.com/pgCA35z.png",Deluxe Lounge HD
-https://d46c0ebf9ef94053848fdd7b1f2f6b90.mediatailor.eu-central-1.amazonaws.com/v1/master/81bfcafb76f9c947b24574657a9ce7fe14ad75c0/live-prod/9f58b8c3-80c1-11eb-908d-533d39655269/0/master.m3u8
+
+# === Hip-Hop, Rap, R&B, Urban & VIVA-Style European Music TV ===
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoHipHop.us" tvg-logo="https://i.imgur.com/Lbc9cYw.png",Vevo Hip-Hop (US)
+https://jmp2.uk/stvp-USBC3600002EK
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD2300001C0_20250107T030829SQUARE.png",Vevo Hip-Hop & R&B (UK)
+https://jmp2.uk/stvp-GBBD2300001C0
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",Vevo Hip-Hop & R&B (UK Rakuten 1080p)
+https://amg00056-amg00056c26-rakuten-uk-3236.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100002JA_20241015T040410SQUARE.png",Vevo Hip-Hop & R&B (France)
+https://jmp2.uk/stvp-FRBC2100002JA
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",Vevo Hip-Hop et RnB (FR Rakuten 1080p)
+https://amg00056-amg00056c14-rakuten-fr-3244.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevohiphopandrbfr-rakutenfr/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoRB.us" tvg-logo="https://images.pluto.tv/channels/5da0d83f66c9700009b96d0e/featuredImage.jpg",Vevo R&B (Pluto TV)
+https://jmp2.uk/plu-5da0d83f66c9700009b96d0e.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoRB.us" tvg-logo="https://images.pluto.tv/channels/5da0d83f66c9700009b96d0e/featuredImage.jpg",Vevo R&B (Samsung TV+)
+https://jmp2.uk/stvp-USBC3900009K5
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD3000004VR_20250107T030629SQUARE.png",Def Jam (UK)
+https://jmp2.uk/stvp-GBBD3000004VR
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FR4000005KE_20261026T042258SQUARE.png",Skyrock (Rap & Hip-Hop FR)
+https://jmp2.uk/stvp-FR4000005KE
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBC11000108G_20241022T051632SQUARE.png",Hip Hop TV (Italy)
+https://jmp2.uk/stvp-ITBC11000108G
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="DeLuxeMusicRap.de" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD3800001QD_20250107T024317SQUARE.png",DELUXE RAP (Germany)
+https://jmp2.uk/stvp-DEBD3800001QD
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",Stingray Hip Hop R&B (1080p)
+https://lotus.stingray.com/manifest/ose-133ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3500010MT_20260421T141910SQUARE.png",Stingray Hip Hop (US)
+https://jmp2.uk/stvp-USBD3500010MT
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",Stingray Reggaeton (1080p)
+https://lotus.stingray.com/manifest/ose-176ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD330000948_20240716T002648SQUARE.png",XITE R&B Classic Jams (US)
+https://jmp2.uk/stvp-USBD330000948
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DE1300001XL_20250422T045303SQUARE.png",XITE R&B Classic Jams (DE)
+https://jmp2.uk/stvp-DE1300001XL
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="YoMTV.us" tvg-logo="https://images.pluto.tv/channels/654102ed770cf1000866c307/colorLogoSVG.svg",Yo! MTV (US Pluto TV)
+https://jmp2.uk/plu-5d14fc31252d35decbc4080b.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="YoMTV.us" tvg-logo="https://images.pluto.tv/channels/654102ed770cf1000866c307/colorLogoSVG.svg",Yo! MTV (US Samsung TV+)
+https://jmp2.uk/stvp-US3900009ZV
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="MTVFlowLatino.us" tvg-logo="https://images.pluto.tv/channels/62b218fc511d4b00070ddc0c/colorLogoSVG.svg",MTV Flow Latino (US Pluto TV)
+https://jmp2.uk/plu-5d3609cd6a6c78d7672f2a81.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceUrban.fr" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/DISTROTV/LIVECHANNEL/6669893cbac4421ebc53368b/images/logo_20231219_223537_68.png",Trace Urban (Germany)
+https://jmp2.uk/stvp-DEBA3300030O1
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",Trace Urban (France 1080p)
+https://channels.trace.plus/Traceprod/URBAN_FR_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",Trace Urban International (1080p)
+https://channels.trace.plus/Traceprod/URBAN_INTER_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC900001SC_20250107T025823SQUARE.png",Trace Urban (UK)
+https://jmp2.uk/stvp-GBBC900001SC
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceUK.uk" tvg-logo="https://a.jsrdn.com/hls/23073/trace-uk/logo_20240627_183320_70.png",Trace UK (1080p)
+https://channels.trace.plus/Traceprod/UK_FAST_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceUK.uk" tvg-logo="https://a.jsrdn.com/hls/23073/trace-uk/logo_20240627_183320_70.png",Trace UK (Samsung TV+)
+https://jmp2.uk/stvp-GBBD19000026B
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceNaija.fr" tvg-logo="https://i.imgur.com/Rguekcp.png",Trace Naija (1080p)
+https://channels.trace.plus/Traceprod/NAIJA_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceCaribbean.fr" tvg-logo="https://i.imgur.com/ZHD7Vxy.png",Trace Caribbean (1080p)
+https://channels.trace.plus/Traceprod/CARIBBEAN_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceMziki.fr" tvg-logo="https://i.imgur.com/l3X9Gg4.png",Trace Mziki (1080p)
+https://channels.trace.plus/Traceprod/MZIKI_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceKitoko.fr" tvg-logo="https://i.imgur.com/q6vkMrU.png",Trace Kitoko (1080p)
+https://channels.trace.plus/Traceprod/KITOKO_hd/index.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",AllHipHop (720p)
+https://stream.ads.ottera.tv/playlist.m3u8?content_livestream=1&network_id=11877
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",HIPTV (1080p)
+https://stream.ads.ottera.tv/playlist.m3u8?content_livestream=1&network_id=16993
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ",The Breakfast Club on iHeartRadio (1080p)
+https://aegis-cloudfront-1.tubi.video/94121431-038e-4a12-9634-3978765cde03/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US4600008JA_20260421T141748SQUARE.png",XITE Reggae Vibes (US)
+https://jmp2.uk/stvp-US4600008JA
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBA2200007V6_20251013T054833SQUARE.png",XITE Hits (Germany)
+https://jmp2.uk/stvp-DEBA2200007V6
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBB3800005QO_20260804T051900SQUARE.png",XITE Hits (UK)
+https://jmp2.uk/stvp-GBBB3800005QO
+#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300004RH_20260421T141846SQUARE.png",XITE Hits (US)
+https://jmp2.uk/stvp-USBD3300004RH
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/xite.png",XITE (NL)
+https://ms2.mx-cd.net/tv/226-1855782/XITE_NL.smil/chunklist.m3u8
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="DeluxeDance.de" tvg-logo="https://i.imgur.com/Qu7t15Y.png",Deluxe Dance By Kontor (DE)
+https://jmp2.uk/stvp-DE23000015Y
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBA150003050_20250107T024034SQUARE.png",Deluxe Deutschpop (DE)
+https://jmp2.uk/stvp-DEBA150003050
+#EXTINF:-1 group-title="موزیک - اروپا",Vevo Pop Germany (1080p)
+https://amg00056-amg00056c7-rakuten-de-3245.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100001YY_20241015T040412SQUARE.png",Vevo Pop France
+https://jmp2.uk/stvp-FRBC2100001YY
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC19000017V_20250107T025833SQUARE.png",Vevo Pop UK
+https://jmp2.uk/stvp-GBBC19000017V
+#EXTINF:-1 group-title="موزیک - اروپا",Stingray Euro Hits (1080p)
+https://lotus.stingray.com/manifest/ose-214ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="StingrayHitList.ca" tvg-logo="https://i.imgur.com/lgpIwId.png",Stingray Hitlist (1080p)
+https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883054
+#EXTINF:-1 group-title="موزیک - اروپا",Stingray Franco Pop (1080p)
+https://lotus.stingray.com/manifest/ose-013ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3000014RV_20260804T052303SQUARE.png",RTL 102.5 DISCO (IT)
+https://jmp2.uk/stvp-IT3000014RV
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3000012PW_20260804T052248SQUARE.png",RTL 102.5 BEST (IT)
+https://jmp2.uk/stvp-IT3000012PW
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT30000132N_20260707T052626SQUARE.png",RTL 102.5 Caliente (IT)
+https://jmp2.uk/stvp-IT30000132N
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/one1musictv.png",One 1 Music TV (DE)
+https://cdne.folxplay.tv/fxt/streams/ch-3/master.m3u8
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/zwei2musictv.png",Zwei 2 Music TV (DE)
+https://cdne.folxplay.tv/fxt/streams/ch-2/master.m3u8
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/tvm3.png",TVM3 (CH)
+https://edge16.vedge.infomaniak.com/livecast/tvm3/manifest.m3u8
+#EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVBiggestPop.us" tvg-logo="https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoSVG.svg",MTV Biggest Pop (US)
+https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8
+#EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVSpankinNew.us" tvg-logo="https://images.pluto.tv/channels/6541010f770cf1000866be98/colorLogoSVG.svg",MTV Spankin' New (US)
+https://jmp2.uk/plu-5d14fdb8ca91eedee1633117.m3u8
+#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان",Stingray TikTok Radio (1080p)
+https://lotus.stingray.com/manifest/ose-185ads-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-logo="https://images.pluto.tv/channels/69445a9a78c0c45b6c9aa8b9/colorLogoPNG_1771261855448.png",TikTok Radio (Pluto TV)
+https://jmp2.uk/plu-69445a9a78c0c45b6c9aa8b9.m3u8
+#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB2300003JZ_20240716T002652SQUARE.png",XITE Just Chill (US)
+https://jmp2.uk/stvp-USBB2300003JZ
+#EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="VevoLatino.us" tvg-logo="https://i.imgur.com/D7SwmuB.png",Vevo Latino (US)
+https://jmp2.uk/stvp-USBC3600015GF
+#EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300007PB_20260421T141851SQUARE.png",XITE Nuevo Latino (US)
+https://jmp2.uk/stvp-USBD3300007PB
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo70s.us" tvg-logo="https://images.pluto.tv/channels/5f32f26bcd8aea00071240e5/featuredImage.jpg",Vevo '70s (Samsung TV+)
+https://jmp2.uk/stvp-USBD300011KQ
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo80s.us" tvg-logo="https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",Vevo '80s (Samsung TV+)
+https://jmp2.uk/stvp-USBD300012YC
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo90s.us" tvg-logo="https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg",Vevo '90s (Samsung TV+)
+https://jmp2.uk/stvp-USBD3000133M
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="Vevo2K.us" tvg-logo="https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg",Vevo 2K (Samsung TV+)
+https://jmp2.uk/stvp-USBB4400015F5
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD120002431_20260303T094211SQUARE.png",Vevo 2010s (Samsung TV+)
+https://jmp2.uk/stvp-USBD120002431
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBD1900013CB_20250513T005804SQUARE.png",Vevo Rétro (France)
+https://jmp2.uk/stvp-FRBD1900013CB
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ESBD230000289_20250513T005434SQUARE.png",Vevo Retro (Spain)
+https://jmp2.uk/stvp-ESBD230000289
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD35000149S_20260421T143145SQUARE.png",Stingray Nothin' But 90s (US)
+https://jmp2.uk/stvp-USBD35000149S
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB320000647_20260512T070257SQUARE.png",XITE 80s Flashback (US)
+https://jmp2.uk/stvp-USBB320000647
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB3200007AK_20260512T070259SQUARE.png",XITE 90s Throwback (US)
+https://jmp2.uk/stvp-USBB3200007AK
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک" tvg-id="90sThrowback.us" tvg-logo="https://i.imgur.com/KoGko6M.png",90s Throwback (Pluto TV)
+https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",NOW 70's (UK Pluto TV)
+https://jmp2.uk/plu-64c37e710e086a0009e824ab.m3u8
+#EXTINF:-1 group-title="موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",Now 80's (UK Pluto TV)
+https://jmp2.uk/plu-6490254fd2c47c00083a5743.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-logo="https://images.pluto.tv/channels/623a1b5188ecdc0007c9ef5a/colorLogoPNG.png",XITE Rock x Metal (Pluto TV)
+https://jmp2.uk/plu-623a1b5188ecdc0007c9ef5a.m3u8
+#EXTINF:-1 group-title="موزیک - راک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB2300004KV_20240716T002654SQUARE.png",XITE Rock x Metal (Samsung TV+)
+https://jmp2.uk/stvp-USBB2300004KV
+#EXTINF:-1 group-title="موزیک - راک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3000145P_20260421T141843SQUARE.png",Vevo Rock (Samsung TV+)
+https://jmp2.uk/stvp-USBD3000145P
+#EXTINF:-1 group-title="موزیک - راک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GB4400002TN_20260609T043724SQUARE.png",Metal.Rocks (UK)
+https://jmp2.uk/stvp-GB4400002TN
+#EXTINF:-1 group-title="موزیک - راک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GB700007MV_20260707T052921SQUARE.png",Rolling Stones Takeover (UK)
+https://jmp2.uk/stvp-GB700007MV
+#EXTINF:-1 group-title="موزیک - راک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT300001586_20260811T045422SQUARE.png",RTL 102.5 Radio Freccia (IT)
+https://jmp2.uk/stvp-IT300001586
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-id="DeluxeLounge.de" tvg-logo="https://i.imgur.com/pgCA35z.png",Deluxe Lounge HD (DE)
+https://jmp2.uk/stvp-DEAH3904006A
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-logo="https://images.pluto.tv/channels/5f85ca40eda1b10007b967cd/colorLogoPNG.png",Conciertos por Stingray (Pluto TV)
+https://jmp2.uk/plu-5f85ca40eda1b10007b967cd.m3u8
+#EXTINF:-1 group-title="موزیک - کنسرت و زنده" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBA2200008IM_20251111T012413SQUARE.png",Radio Italia Live (IT)
+https://jmp2.uk/stvp-ITBA2200008IM
