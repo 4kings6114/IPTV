@@ -238,24 +238,27 @@ def _topic(value: str, metadata: bool = False) -> str:
             return topic
     if not metadata:
         if re.search(
-            r"\b(?:concerts?|qello|iconcerts?|live\s*music|livexlive|mezzo|medici\.?tv|stingray\s*(?:classica|cmusic|djazz)|magenta\s*musik|qwest\s*tv|unplugged|festival\s*4k|clubbing\s*tv)\b",
+            r"\b(?:concerts?|conciertos|qello|iconcerts?|live\s*music|livexlive|radio\s+italia\s+live|mezzo|medici\.?tv|stingray\s*(?:classica|cmusic|djazz)|magenta\s*musik|qwest\s*tv|unplugged|festival\s*4k|clubbing\s*tv)\b",
             lower,
         ):
             return "concert"
         if re.search(
-            r"\b(?:rock|metal|heavy\s*metal|hard\s*rock|punk\s*rock|grunge|metaleitor\w*|kerrang|scuzz|headbanger\w*|radio\s*freccia|virgin\s*radio|rock\s*antenne)\b",
+            r"\b(?:rock|metal|heavy\s*metal|hard\s*rock|punk\s*rock|grunge|metaleitor\w*|kerrang|scuzz|headbanger\w*|radio\s*freccia|virgin\s*radio|rock\s*antenne|rolling\s+stones)\b",
             lower,
         ):
             return "rock"
+        if re.search(
+            r"\b(?:hip[\s-]?hop|hiphop|allhiphop|hiptv|rap|r\s*&\s*b|rnb|trace\s+urban|def\s+jam|skyrock|yo!\s*mtv|mtv\s+flow\s+latino|bet\s+(?:jams|soul)|soul\s+storm|ocko\s+black|reggaeton|breakfast\s+club)\b",
+            lower,
+        ):
+            return "hiphop"
         if re.search(r"\bmtv\w*\b", lower):
             return "mtv"
         if re.search(
-            r"(?:\b(?:now|that'?s|vevo)\s*['’]?(?:60|70|80|90|00|2k|2000)s?|\b(?:00s\s*replay|flashback\s*70s|remember\s*the\s*80s|everything\s*['’]?80s|nothin'?\s*but\s*90s|jukebox\s*oldies|italo\s*disco|greatest\s*hits|stingray\s*(?:y2k|nostalgie|franco\s*retro|pop\s*mexicano\s*80s)|bridge\s*classic|bet\s*throwbacks|vevo\s*country\s*rewind|rewind\s*tv)\b)",
+            r"(?:\b(?:now|that'?s|vevo|xite)\s*['’]?(?:60|70|80|90|00|2k|2000)s?|\b(?:vevo\s+r[eé]tro|00s\s*replay|flashback\s*70s|remember\s*the\s*80s|everything\s*['’]?80s|nothin'?\s*but\s*90s|jukebox\s*oldies|italo\s*disco|greatest\s*hits|stingray\s*(?:y2k|nostalgie|franco\s*retro|pop\s*mexicano\s*80s)|bridge\s*classic|bet\s*throwbacks|vevo\s*country\s*rewind|rewind\s*tv)\b)",
             lower,
         ):
             return "retro"
-        if re.search(r"\b(?:hip[\s-]?hop|rap|r\s*&\s*b)\b", lower):
-            return "hiphop"
     # Movie names take precedence over generic words like 'Hits'.
     for topic, pattern in (
         ("horror", r"\b(?:horror|terror|scream)\b|ترسناک"),

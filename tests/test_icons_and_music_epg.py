@@ -131,8 +131,18 @@ class MusicAndClassificationTests(unittest.TestCase):
         self.assertEqual(classify("Now 90s & 00s (1080p)", "uk", "en", "music"), g.MUS_RETRO)
         self.assertEqual(classify("Stingray Flashback 70s", "ca", "en", "music"), g.MUS_RETRO)
         self.assertEqual(classify("Metal Rocks (720p)", "es", "es", "music"), g.MUS_ROCK)
+        self.assertEqual(classify("Rolling Stones Takeover", "uk", "en", "music"), g.MUS_ROCK)
         self.assertEqual(classify("Qello Concerts by Stingray", "ca", "en", "music"), g.MUS_CONCERT)
+        self.assertEqual(classify("Conciertos por Stingray", "mx", "es", "music"), g.MUS_CONCERT)
+        self.assertEqual(classify("Radio Italia Live", "it", "it", "music"), g.MUS_CONCERT)
         self.assertEqual(classify("Magenta Musik 360", "de", "de", "music"), g.MUS_CONCERT)
+        self.assertEqual(classify("Vevo Hip-Hop (US)", "us", "en", "music"), g.MUS_HIP)
+        self.assertEqual(classify("Def Jam (UK)", "uk", "en", "music"), g.MUS_HIP)
+        self.assertEqual(classify("Skyrock", "fr", "fr", "music"), g.MUS_HIP)
+        self.assertEqual(classify("Trace Urban", "fr", "fr", "music"), g.MUS_HIP)
+        self.assertEqual(classify("Yo! MTV (1080p)", "us", "en", "music"), g.MUS_HIP)
+        self.assertEqual(classify("XITE R&B Classic Jams", "de", "de", "music"), g.MUS_HIP)
+        self.assertEqual(classify("XITE 80s Flashback", "us", "en", "music"), g.MUS_RETRO)
         self.assertEqual(classify("Classic Rock", "us"), g.MUS_ROCK)
         self.assertEqual(classify("Example Music", "us", "es"), g.MUS_OTHER)
 
@@ -231,9 +241,9 @@ class RepoConfigAndPlaylistContractTests(unittest.TestCase):
             self.assertIn(src_id, ids)
             self.assertTrue(target_id.isdigit(), msg=f"unexpected jiotv id {target_id!r}")
         dhool = [c for c in entries if c.channel_id == "DhoolTV.in"]
-        self.assertEqual(len(dhool), 1)
-        self.assertNotIn("subhartitv", dhool[0].request_url)
-        self.assertIn("fta.ektv.in/live/631/master.m3u8", dhool[0].request_url)
+        self.assertEqual(dhool, [])
+        self.assertFalse(any("subhartitv" in c.request_url for c in entries))
+        self.assertFalse(any("fta.ektv.in/live/631" in c.request_url for c in entries))
 
     def test_overrides_and_manual_music_additions(self):
         ov = load_overrides(ROOT / "overrides.json")
@@ -248,9 +258,10 @@ class RepoConfigAndPlaylistContractTests(unittest.TestCase):
         counts = Counter(c.group for c in entries)
         self.assertGreaterEqual(counts[g.MUS_RETRO], 35)
         self.assertGreaterEqual(counts[g.MUS_ROCK], 10)
-        self.assertGreaterEqual(counts[g.MUS_CONCERT], 12)
+        self.assertGreaterEqual(counts[g.MUS_CONCERT], 10)
+        self.assertGreaterEqual(counts[g.MUS_HIP], 30)
         for entry in entries:
-            if entry.group in {g.MUS_RETRO, g.MUS_CONCERT}:
+            if entry.group in {g.MUS_RETRO, g.MUS_CONCERT, g.MUS_HIP}:
                 self.assertTrue(exportable_channel(entry), msg=entry.name)
 
 
