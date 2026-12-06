@@ -244,6 +244,29 @@ class DvrExportAndIndianGuideTests(unittest.TestCase):
             self.assertIn("Bollywood\nHits", body)
             self.assertNotIn('channel="Main.us"', body)
 
+    def test_xmltv_strips_only_standard_xmltv_dtd_prolog_and_rejects_all_other_doctypes(self):
+        from iptv_builder.epg import parse_xmltv
+        from iptv_builder.resources import ResourceValidationError
+
+        safe = (
+            b'<?xml version="1.0" encoding="UTF-8"?>'
+            b'<!DOCTYPE tv SYSTEM "xmltv.dtd">'
+            b'<tv><channel id="GBBC2300003ZQ"><display-name>Hub</display-name></channel></tv>'
+        )
+        parsed = parse_xmltv(safe)
+        self.assertIn("GBBC2300003ZQ", parsed["channels"])
+
+        for unsafe in (
+            b"<!DOCTYPE tv><tv/>",
+            b'<!DOCTYPE tv [<!ENTITY x "boom">]><tv/>',
+            b'<!DOCTYPE tv SYSTEM "http://evil.test/x.dtd"><tv/>',
+            b'<!DOCTYPE tv SYSTEM "xmltv.dtd" [<!ENTITY x "1">]><tv/>',
+            b'<!DOCTYPE tv SYSTEM "xmltv.dtd"><!DOCTYPE evil><tv/>',
+            b'<!DOCTYPE tv SYSTEM "xmltv.dtd"><tv><!ENTITY x "1"/></tv>',
+        ):
+            with self.assertRaises(ResourceValidationError):
+                parse_xmltv(unsafe)
+
 
 class ManualPlaylistAndWorkflowContractsTests(unittest.TestCase):
     def test_manual_m3u_clean_fast_tagged_and_mbc_persia_present(self):
