@@ -181,6 +181,7 @@ def summary_report(report: dict) -> dict:
     managed = report.get("personalization", {}).get("managed_files", [])
     changes_in = report.get("changes", {})
     changes_out = {}
+    full_change_keys = {"added_channels", "removed_channels", "recovered_channels"}
     for key in (
         "added_channels",
         "removed_channels",
@@ -189,8 +190,9 @@ def summary_report(report: dict) -> dict:
         "recovered_channels",
     ):
         items = changes_in.get(key, []) if isinstance(changes_in, dict) else []
+        selected = items if key in full_change_keys else items[:30]
         changes_out[key] = [
-            {"name": row.get("name", "")} for row in items[:30] if isinstance(row, dict)
+            {"name": row.get("name", "")} for row in selected if isinstance(row, dict)
         ]
     alt = report.get("alternatives", {})
     raw_sources = report.get("sources", [])
