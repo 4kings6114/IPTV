@@ -19,6 +19,7 @@ FILES = (
     "iptv_bot/__init__.py",
     "iptv_bot/config.py",
     "iptv_bot/network.py",
+    "iptv_bot/probe.py",
     "iptv_bot/views.py",
     "iptv_bot/app.py",
 )

@@ -274,6 +274,54 @@ def _compact_report(data):
                 if type(v) is int and v >= 0
             }
         result["epg"] = epg_out
+    raw_pb = data.get("playback")
+    if isinstance(raw_pb, dict) and raw_pb.get("enabled") is True:
+        raw_sum = raw_pb.get("summary") if isinstance(raw_pb.get("summary"), dict) else {}
+        pb_sum = {
+            k: raw_sum[k] if type(raw_sum.get(k)) is int and raw_sum[k] >= 0 else 0
+            for k in (
+                "decoded",
+                "timeout",
+                "failed",
+                "unavailable",
+                "black",
+                "frozen",
+                "silent",
+                "no_audio",
+                "repeated_issues",
+            )
+        }
+        pb_issues = []
+        for item in (raw_pb.get("issues") or [])[:30]:
+            if not isinstance(item, dict):
+                continue
+            row_out = {
+                "identity": clean(item.get("identity", ""), 100),
+                "name": clean(item.get("name", ""), 100),
+                "status": clean(item.get("status", ""), 24),
+            }
+            if isinstance(item.get("anomalies"), list):
+                row_out["anomalies"] = [
+                    clean(a, 24) for a in item["anomalies"][:6] if isinstance(a, str)
+                ]
+            if type(item.get("issue_streak")) is int and item["issue_streak"] > 0:
+                row_out["issue_streak"] = item["issue_streak"]
+            if item.get("repeated_issue") is True:
+                row_out["repeated_issue"] = True
+            if isinstance(item.get("backup_status"), str) and item["backup_status"]:
+                row_out["backup_status"] = clean(item["backup_status"], 24)
+            pb_issues.append(row_out)
+        result["playback"] = {
+            "enabled": True,
+            "sampled": raw_pb["sampled"]
+            if type(raw_pb.get("sampled")) is int and raw_pb["sampled"] >= 0
+            else 0,
+            "total_channels": raw_pb["total_channels"]
+            if type(raw_pb.get("total_channels")) is int and raw_pb["total_channels"] >= 0
+            else 0,
+            "summary": pb_sum,
+            "issues": pb_issues,
+        }
     result["channel_catalog"] = [
         {
             key: clean(row.get(key, ""), 200)
@@ -313,6 +361,30 @@ def _compact_report(data):
     return result
 
 
+def _playback_line(report):
+    pb = report.get("playback")
+    if not isinstance(pb, dict) or not pb.get("enabled"):
+        return ""
+    ps = pb.get("summary") if isinstance(pb.get("summary"), dict) else {}
+    line = (
+        f"تست واقعی ffmpeg: {ps.get('decoded', 0)}/{pb.get('sampled', 0)} سالم"
+        f" | timeout: {ps.get('timeout', 0)} | ناموفق: {ps.get('failed', 0)}"
+    )
+    anoms = [
+        f"{lbl}: {ps.get(k, 0)}"
+        for k, lbl in (
+            ("black", "سیاه"),
+            ("frozen", "فریز"),
+            ("silent", "بی‌صدا"),
+            ("no_audio", "بدون صدا"),
+        )
+        if ps.get(k, 0)
+    ]
+    if anoms:
+        line += " | هشدار (" + "، ".join(anoms) + ")"
+    return line
+
+
 def summary(config, report, sha, initial=False):
     title = "📌 آخرین تصویر منتشرشده (شروع پایش محلی)" if initial else "✅ انتشار جدید پلی‌لیست"
     lines = [
@@ -347,6 +419,9 @@ def summary(config, report, sha, initial=False):
             f"منابع: {sources.get('fresh', 0)} تازه / {sources.get('cached', 0)} کش"
             f" / {sources.get('failed', 0)} ناموفق (کل: {sources['total']})"
         )
+    pb_line = _playback_line(report)
+    if pb_line:
+        lines.append(pb_line)
     for key, title in (("added_channels", "جدید"), ("removed_channels", "حذف‌شده")):
         names = report.get("changes", {}).get(key, [])[:5]
         if names:
@@ -499,6 +574,9 @@ def health_view(report):
             f"\nتست سگمنت: بررسی {seg.get('checked', 0)} | سالم {seg.get('healthy', 0)}"
             f" | ناموفق {seg.get('failed', 0)} | جایگزین‌شده {seg.get('replaced', 0)}"
         )
+    pb_line = _playback_line(report)
+    if pb_line:
+        lines.append(pb_line)
     return "\n".join(lines)
 
 
@@ -627,28 +705,55 @@ def now_playing_page(catalog, filter_key="all", page=0, now_epoch=None, per_page
 
 def alerts_view(report):
     items = report.get("watched_failures")
-    if not isinstance(items, list) or not items:
+    pb = report.get("playback") if isinstance(report.get("playback"), dict) else {}
+    pb_issues = pb.get("issues") if pb.get("enabled") and isinstance(pb.get("issues"), list) else []
+    has_watched = isinstance(items, list) and bool(items)
+    if not has_watched and not pb_issues:
         return "🚨 هشدار شبکه‌های مهم: همهٔ شبکه‌های فهرست important_channels.json سالم هستند (یا خطایی ثبت نشده)."
-    lines = [f"🚨 {len(items)} شبکهٔ مهم در آخرین بررسی ناموفق بوده‌اند:"]
-    for item in items[:25]:
-        name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
-        status = clean(item.get("status", ""), 32)
-        reason = clean(item.get("reason", ""), 100)
-        detail = f"{status}: {reason}" if reason else status
-        lines.append(f"• {name}" + (f" — {detail}" if detail else ""))
+    lines = []
+    if has_watched:
+        lines.append(f"🚨 {len(items)} شبکهٔ مهم در آخرین بررسی ناموفق بوده‌اند:")
+        for item in items[:25]:
+            name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+            status = clean(item.get("status", ""), 32)
+            reason = clean(item.get("reason", ""), 100)
+            detail = f"{status}: {reason}" if reason else status
+            lines.append(f"• {name}" + (f" — {detail}" if detail else ""))
+    else:
+        lines.append("✅ همهٔ شبکه‌های مهم از نظر بررسی لینک سالم هستند.")
+    if pb_issues:
+        anom_fa = {
+            "black": "سیاه",
+            "frozen": "فریز",
+            "silent": "بی‌صدا",
+            "no_audio": "بدون صدا",
+        }
+        lines.append(f"\n🎞️ موارد نیازمند بررسی در تست ffmpeg ({len(pb_issues)} مورد):")
+        for row in pb_issues[:15]:
+            name = clean(row.get("name") or row.get("identity") or "نامشخص", 80)
+            parts = [clean(row.get("status", ""), 24)]
+            anoms = row.get("anomalies") or []
+            if anoms:
+                parts.append("، ".join(anom_fa.get(a, clean(a, 24)) for a in anoms))
+            if row.get("repeated_issue"):
+                parts.append(f"تکراری ×{row.get('issue_streak', 2)}")
+            if row.get("backup_status"):
+                parts.append(f"بکاپ: {clean(row['backup_status'], 24)}")
+            lines.append(f"• {name} — " + " · ".join(p for p in parts if p))
     return "\n".join(lines)
 
 
 HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
+    "/probe [snap] <نام یا #شماره> — تست زنده ffmpeg (رزولوشن، FPS، کدک، سیاه/فریز/بی‌صدا + عکس لحظه‌ای)\n"
     "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)\n"
     "/now [نام] — برنامهٔ الآن در پخش و بعدی با فیلتر گروه و صفحه‌بندی (EPG)\n"
-    "/alerts — وضعیت خرابی شبکه‌های مهم (important_channels.json)\n"
+    "/alerts — وضعیت خرابی شبکه‌های مهم و هشدارهای ffmpeg\n"
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
     "/status — آخرین وضعیت Update playlist\n"
     "/changes — آخرین تغییرات\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
-    "/trigger [force] — اجرای دستی ساخت (اختیاری؛ پیش‌فرض غیرفعال با allow_workflow_dispatch=false)\n"
+    "/trigger [force|playback] — اجرای دستی ساخت (اختیاری؛ پیش‌فرض غیرفعال با allow_workflow_dispatch=false)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."
 )

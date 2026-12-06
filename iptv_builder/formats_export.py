@@ -318,8 +318,8 @@ _URL_HD_PATH_RE = re.compile(
 )
 
 
-def _is_hd_channel(ch: Channel) -> bool:
-    if res_of(ch.name) >= 720:
+def _is_hd_channel(ch: Channel, meta_resolution: int = 0) -> bool:
+    if meta_resolution >= 720 or res_of(ch.name) >= 720:
         return True
     path = urlsplit(ch.request_url).path
     return bool(path and _URL_HD_PATH_RE.search(path))
@@ -332,8 +332,18 @@ def _guide_sort_key(row: dict) -> tuple[int, int, str]:
     return (1, 0, num)
 
 
-def to_lineup_json(channels: list[Channel]) -> tuple[str, int]:
+def to_lineup_json(
+    channels: list[Channel], catalog_rows: list[dict] | None = None
+) -> tuple[str, int]:
     """Render an HDHomeRun-style lineup.json sorted numerically by GuideNumber."""
+    res_by_id: dict[str, int] = {}
+    for row in catalog_rows or ():
+        if not isinstance(row, dict):
+            continue
+        ident = row.get("identity")
+        res = row.get("resolution")
+        if isinstance(ident, str) and type(res) is int and res > 0:
+            res_by_id[ident] = res
     rows = []
     for ch in channels:
         if not exportable_channel(ch) or sensitive_url(ch.request_url):
@@ -344,7 +354,7 @@ def to_lineup_json(channels: list[Channel]) -> tuple[str, int]:
                 "GuideNumber": str(chno),
                 "GuideName": ch.name,
                 "URL": ch.url,
-                "HD": 1 if _is_hd_channel(ch) else 0,
+                "HD": 1 if _is_hd_channel(ch, res_by_id.get(ch.identity, 0)) else 0,
                 "Favorite": 1 if str(chno).isdigit() and 1 <= int(chno) < 100 else 0,
                 "Tags": [ch.group] if ch.group else [],
                 "TvgId": ch.attrs.get("tvg-id", ""),
@@ -378,7 +388,7 @@ def export_all(
         ("playlist.xspf", lambda: to_xspf(channels, title=title)),
         ("playlist-tvbox.txt", lambda: to_tvbox_txt(channels)),
         ("playlist-dvr.m3u", lambda: to_dvr_m3u(channels, epg_url=epg_ref)),
-        ("lineup.json", lambda: to_lineup_json(channels)),
+        ("lineup.json", lambda: to_lineup_json(channels, catalog_rows)),
     )
     written: dict[str, int] = {}
     for filename, build in builders:

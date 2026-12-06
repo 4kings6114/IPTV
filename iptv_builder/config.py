@@ -66,6 +66,8 @@ class PlaybackOptions:
     max_channels: int = 10
     seconds: float = 3
     timeout: float = 20
+    workers: int = 1
+    detect_anomalies: bool = True
     ffmpeg: str = "ffmpeg"
     ffprobe: str = "ffprobe"
 
@@ -171,9 +173,14 @@ def _load_options(name: str, data: dict):
     if name == "epg" and not options.max_bytes <= options.max_expanded_bytes <= 536870912:
         raise ValueError("epg.max_expanded_bytes must be between max_bytes and 512 MiB")
     if name == "playback" and (
-        options.seconds > 30 or options.timeout > 120 or options.max_channels > 100
+        options.seconds > 30
+        or options.timeout > 120
+        or options.max_channels > 100
+        or options.workers > 8
     ):
-        raise ValueError("Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100")
+        raise ValueError(
+            "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, workers <= 8"
+        )
     return options
 
 
