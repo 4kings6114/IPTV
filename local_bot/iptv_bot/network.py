@@ -24,17 +24,23 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def request_json(service, url, *, payload=None, maximum=2 * 1024 * 1024, timeout=35):
-    headers = {"User-Agent": "IPTV-Local-Bot/1.0", "Accept": "application/vnd.github.raw+json"}
-    body = None
-    if payload is not None:
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        headers["Content-Type"] = "application/json"
-        headers["Accept"] = "application/json"
-    request = Request(url, data=body, headers=headers)
+def request_bytes(
+    service,
+    url,
+    *,
+    body=None,
+    headers=None,
+    method=None,
+    maximum=2 * 1024 * 1024,
+    timeout=35,
+):
+    req_headers = {"User-Agent": "IPTV-Local-Bot/1.0"}
+    if headers:
+        req_headers.update(headers)
+    request = Request(url, data=body, headers=req_headers, method=method)
     deadline = time.monotonic() + timeout
     try:
-        # No redirects: do not forward Telegram tokens to another endpoint.
+        # No redirects: do not forward Telegram or GitHub tokens to another endpoint.
         with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
             chunks, size = [], 0
             while True:
@@ -47,7 +53,7 @@ def request_json(service, url, *, payload=None, maximum=2 * 1024 * 1024, timeout
                 size += len(chunk)
                 if size > maximum:
                     raise ServiceError(service)
-            return json.loads(b"".join(chunks))
+            return b"".join(chunks)
     except HTTPError as error:
         code = error.code
         wait = 900 if service == "GitHub" and code in {403, 429} else 30
@@ -66,6 +72,20 @@ def request_json(service, url, *, payload=None, maximum=2 * 1024 * 1024, timeout
         error.close()
         raise ServiceError(service, code, wait) from None
     except (URLError, OSError, ValueError, HTTPException):
+        raise ServiceError(service) from None
+
+
+def request_json(service, url, *, payload=None, maximum=2 * 1024 * 1024, timeout=35):
+    headers = {"Accept": "application/vnd.github.raw+json"}
+    body = None
+    if payload is not None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+        headers["Accept"] = "application/json"
+    raw = request_bytes(service, url, body=body, headers=headers, maximum=maximum, timeout=timeout)
+    try:
+        return json.loads(raw)
+    except ValueError:
         raise ServiceError(service) from None
 
 
@@ -103,6 +123,46 @@ class Telegram:
             if keyboard:
                 payload["reply_markup"] = keyboard
             self.call("sendMessage", payload)
+
+    def send_document(self, chat_id, filename, data, caption=""):
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", str(filename)).lstrip(".") or "playlist.m3u"
+        if not isinstance(data, (bytes, bytearray)) or len(data) > 4 * 1024 * 1024:
+            raise ServiceError("Telegram")
+        boundary = f"----IPTVBot{int(time.time() * 1000)}"
+        parts = [
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode(),
+        ]
+        if caption:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:900]}\r\n".encode()
+            )
+        parts.append(
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="document"; filename="{safe_name}"\r\n'
+                f"Content-Type: audio/x-mpegurl\r\n\r\n"
+            ).encode()
+        )
+        parts.append(bytes(data))
+        parts.append(f"\r\n--{boundary}--\r\n".encode())
+        body = b"".join(parts)
+        raw = request_bytes(
+            "Telegram",
+            self._base + "sendDocument",
+            body=body,
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "Accept": "application/json",
+            },
+            timeout=60,
+        )
+        try:
+            result = json.loads(raw)
+        except ValueError:
+            raise ServiceError("Telegram") from None
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            raise ServiceError("Telegram")
+        return result.get("result")
 
     def updates(self, offset):
         result = self.call(
@@ -169,3 +229,52 @@ class GitHub:
         return {
             key: row.get(key) for key in ("id", "status", "conclusion", "run_attempt", "updated_at")
         }
+
+    def playlist_file(self, filename, *, maximum=4 * 1024 * 1024):
+        if not re.fullmatch(r"(?:indian/)?[A-Za-z0-9][A-Za-z0-9._-]{0,60}\.m3u8?", filename):
+            raise ServiceError("GitHub")
+        if filename.endswith("playlist-dvr.m3u"):
+            owner, repo = self.config.repository.split("/")
+            url = f"https://{owner}.github.io/{repo}/{filename}"
+            return request_bytes("GitHub", url, maximum=maximum, timeout=45)
+        query = urlencode({"ref": self.config.branch})
+        return request_bytes(
+            "GitHub",
+            f"{self.base}/contents/{filename}?{query}",
+            headers={"Accept": "application/vnd.github.raw+json"},
+            maximum=maximum,
+            timeout=45,
+        )
+
+    def pages_report(self, *, maximum=8 * 1024 * 1024):
+        owner, repo = self.config.repository.split("/")
+        url = f"https://{owner}.github.io/{repo}/build_report.json"
+        return request_json("GitHub", url, maximum=maximum, timeout=45)
+
+    def dispatch_workflow(self, token, *, force_check=False, playback_checks=False):
+        if not token or not self.config.allow_workflow_dispatch:
+            raise ServiceError("GitHub", 403)
+        body = json.dumps(
+            {
+                "ref": self.config.branch,
+                "inputs": {
+                    "force_check": bool(force_check),
+                    "playback_checks": bool(playback_checks),
+                },
+            }
+        ).encode("utf-8")
+        request_bytes(
+            "GitHub",
+            f"{self.base}/actions/workflows/main.yml/dispatches",
+            body=body,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+            method="POST",
+            maximum=65536,
+            timeout=30,
+        )
+        return True

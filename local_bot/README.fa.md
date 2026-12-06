@@ -46,11 +46,17 @@ sh bot_run.sh
   کودک، علاقه‌مندی‌های پروژه و نسخهٔ قبلی پلی‌لیست
 - `/search bbc`: جستجو در آخرین گزارش؛ حداکثر ۱۰ نتیجه و لینک فهرست پلیر.
   دکمهٔ جستجو را هم می‌توانید بزنید و نام شبکه را بفرستید.
+- `/get <نام>`: ارسال مستقیم فایل `.m3u` در تلگرام (`persian`, `smart-tv`, `music-pack`, `cinema-hd`, `4k-fhd`, `https-hls`, `low-bandwidth`, `music`, `movies`, `news`, `sports`, `kids`, `indian`, `favorites`, `dvr`, `all`, `alt`)
+- `/now [نام]`: نمایش برنامهٔ در حال پخش و برنامهٔ بعدی شبکه‌ها از راهنمای EPG منتشرشده روی Pages
+- `/alerts`: گزارش خرابی شبکه‌های مهم (`important_channels.json`) در آخرین بررسی
 - `/stats`: آمار و دسته‌بندی‌ها
+- `/epg`: گزارش پوشش EPG (فارسی، کل و پسوندهای بدون راهنما)
+- `/health`: وضعیت سلامت لینک‌ها، کش و راستی‌آزمایی سگمنت
 - `/status`: آخرین وضعیت workflow به نام Update playlist، با لینک GitHub
 - `/changes`: خلاصهٔ آخرین انتشار دریافت‌شده
-- `/profiles`: پروفایل‌های منتشرشده مانند فارسی/انگلیسی و کم‌مصرف
+- `/profiles`: پروفایل‌های منتشرشده (`smart-tv`، `music-pack`، `cinema-hd`، `4k-fhd`، `https-hls`، `persian-clean`، `fa-en`، `low-bandwidth`)
 - `/dashboard`: آدرس GitHub Pages؛ فقط در صورت فعال‌بودن Pages قابل دسترس است
+- `/trigger [force] [playback]`: *(اختیاری؛ پیش‌فرض غیرفعال با `allow_workflow_dispatch: false`)* اجرای دستی `Update playlist` فقط برای مالک جفت‌شده با فاصلهٔ حداقل ۵ دقیقه؛ برای فعال‌سازی، در فایل محلی `data/config.json` دو کلید `"allow_workflow_dispatch": true` و `"github_token"` (با مجوز `actions:write`) را تنظیم کنید.
 
 منوی «🇮🇳 هندی» و «هندی + جایگزین دستی» لینک‌های پلی‌لیست مستقل هندی را
 نشان می‌دهد؛ این لینک‌ها فقط پس از ادغام قابلیت و اولین انتشار موفق وجود دارند.

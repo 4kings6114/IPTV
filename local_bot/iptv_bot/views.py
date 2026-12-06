@@ -11,7 +11,11 @@ LINKS = (
     ("🔁 اصلی + جایگزین دستی", "playlist-alternatives.m3u"),
     ("🇮🇷 فارسی", "persian.m3u"),
     ("🇮🇷 فارسی پاک (زنده)", "profile-persian-clean.m3u"),
+    ("📺 تلویزیون هوشمند (Smart TV)", "profile-smart-tv.m3u"),
     ("🔒 سازگار Apple/TV (HTTPS+HLS)", "profile-https-hls.m3u"),
+    ("🎵 پک موزیک (HD/پاک)", "profile-music-pack.m3u"),
+    ("🎬 سینما HD (720p+)", "profile-cinema-hd.m3u"),
+    ("✨ 4K / Full HD (1080p+)", "profile-4k-fhd.m3u"),
     ("🇮🇳 هندی", "indian/playlist.m3u"),
     ("🇮🇳 هندی + جایگزین دستی", "indian/playlist-alternatives.m3u"),
     ("📰 اخبار", "news.m3u"),
@@ -21,12 +25,50 @@ LINKS = (
     ("👶 کودک", "kids.m3u"),
     ("⭐ علاقه‌مندی‌های پروژه", "favorites.m3u"),
 )
+DOWNLOAD_ALIASES = {
+    "all": "playlist.m3u",
+    "main": "playlist.m3u",
+    "alt": "playlist-alternatives.m3u",
+    "alternatives": "playlist-alternatives.m3u",
+    "fa": "persian.m3u",
+    "persian": "persian.m3u",
+    "persian-clean": "profile-persian-clean.m3u",
+    "smart-tv": "profile-smart-tv.m3u",
+    "smarttv": "profile-smart-tv.m3u",
+    "tv": "profile-smart-tv.m3u",
+    "https-hls": "profile-https-hls.m3u",
+    "hls": "profile-https-hls.m3u",
+    "low-bandwidth": "profile-low-bandwidth.m3u",
+    "low": "profile-low-bandwidth.m3u",
+    "fa-en": "profile-fa-en.m3u",
+    "music-pack": "profile-music-pack.m3u",
+    "cinema-hd": "profile-cinema-hd.m3u",
+    "cinema": "profile-cinema-hd.m3u",
+    "4k-fhd": "profile-4k-fhd.m3u",
+    "fhd": "profile-4k-fhd.m3u",
+    "4k": "profile-4k-fhd.m3u",
+    "music": "music.m3u",
+    "movies": "movies.m3u",
+    "news": "news.m3u",
+    "sports": "sports.m3u",
+    "sport": "sports.m3u",
+    "kids": "kids.m3u",
+    "favorites": "favorites.m3u",
+    "fav": "favorites.m3u",
+    "indian": "indian/playlist.m3u",
+    "in": "indian/playlist.m3u",
+    "indian-alt": "indian/playlist-alternatives.m3u",
+    "dvr": "playlist-dvr.m3u",
+    "jellyfin": "playlist-dvr.m3u",
+    "plex": "playlist-dvr.m3u",
+}
 MENU = {
     "keyboard": [
-        ["🇮🇷 فارسی", "📰 اخبار"],
-        ["🎵 موسیقی", "⚽ ورزشی"],
-        ["🇮🇳 هندی", "🇮🇳 هندی + جایگزین دستی"],
-        ["🎬 فیلم", "👶 کودک"],
+        ["🇮🇷 فارسی", "📺 تلویزیون هوشمند (Smart TV)"],
+        ["📰 اخبار", "🎵 موسیقی"],
+        ["⚽ ورزشی", "🎬 فیلم"],
+        ["👶 کودک", "🇮🇳 هندی"],
+        ["📺 الآن در پخش", "🚨 هشدار شبکه‌ها"],
         ["📥 همه لینک‌ها", "🔎 جستجو"],
         ["📊 آمار", "✅ وضعیت ساخت"],
         ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
@@ -125,6 +167,16 @@ def _compact_report(data):
             for key, value in raw_health.items()
             if type(value) is int and value >= 0
         }
+    raw_watched = data.get("watched_failures")
+    if isinstance(raw_watched, list):
+        result["watched_failures"] = [
+            {
+                key: clean(item.get(key, ""), 120)
+                for key in ("identity", "name", "status", "reason")
+            }
+            for item in raw_watched[:100]
+            if isinstance(item, dict)
+        ]
     raw_seg = data.get("segment_verification")
     if isinstance(raw_seg, dict) and raw_seg.get("enabled") is True:
         result["segment_verification"] = {
@@ -402,13 +454,85 @@ def health_view(report):
     return "\n".join(lines)
 
 
+def resolve_download(query):
+    key = (query or "").strip().lower().lstrip("/")
+    return DOWNLOAD_ALIASES.get(key, "")
+
+
+def now_playing_view(catalog, query="", now_epoch=None):
+    """Render live Now & Next EPG entries from a published Pages report catalog."""
+    import time as _time
+    from datetime import datetime as _dt
+
+    now = _time.time() if now_epoch is None else float(now_epoch)
+    term = normalized(query) if query and query.strip() else ""
+    matches = []
+    for row in catalog or []:
+        if not isinstance(row, dict):
+            continue
+        progs = row.get("programmes")
+        if not isinstance(progs, list) or not progs:
+            continue
+        if term and term not in normalized(
+            f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
+        ):
+            continue
+        current = nxt = None
+        for p in progs:
+            if not isinstance(p, dict):
+                continue
+            try:
+                st = _dt.fromisoformat(str(p.get("start", "")).replace("Z", "+00:00")).timestamp()
+                en = _dt.fromisoformat(str(p.get("stop", "")).replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+            if st <= now < en:
+                current = p
+            elif st > now and nxt is None:
+                nxt = p
+        if current or nxt:
+            matches.append((row, current, nxt))
+    if not matches:
+        if term:
+            return "📺 برنامهٔ فعالی برای این شبکه در راهنمای فعلی پیدا نشد."
+        return (
+            "📺 هنوز دادهٔ برنامهٔ «الآن در پخش» در دسترس نیست.\n"
+            "از دستور /now <نام شبکه> پس از انتشار راهنمای EPG در GitHub Pages استفاده کنید."
+        )
+    lines = [f"📺 الآن در پخش ({len(matches)} شبکه دارای جدول؛ نمایش حداکثر ۱۲ مورد):"]
+    for row, cur, nxt in matches[:12]:
+        lines.append(f"\n• {clean(row.get('name', ''), 80)} ({clean(row.get('group', ''), 50)})")
+        if cur:
+            lines.append(f"  ▶ اکنون: {clean(cur.get('title', ''), 120)}")
+        if nxt:
+            lines.append(f"  ⏭ بعدی: {clean(nxt.get('title', ''), 120)}")
+    return "\n".join(lines)
+
+
+def alerts_view(report):
+    items = report.get("watched_failures")
+    if not isinstance(items, list) or not items:
+        return "🚨 هشدار شبکه‌های مهم: همهٔ شبکه‌های فهرست important_channels.json سالم هستند (یا خطایی ثبت نشده)."
+    lines = [f"🚨 {len(items)} شبکهٔ مهم در آخرین بررسی ناموفق بوده‌اند:"]
+    for item in items[:25]:
+        name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+        status = clean(item.get("status", ""), 32)
+        reason = clean(item.get("reason", ""), 100)
+        detail = f"{status}: {reason}" if reason else status
+        lines.append(f"• {name}" + (f" — {detail}" if detail else ""))
+    return "\n".join(lines)
+
+
 HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
+    "/get persian — ارسال مستقیم فایل M3U (مثلاً smart-tv, music-pack, cinema-hd, 4k-fhd, indian, dvr)\n"
+    "/now [نام] — برنامهٔ الآن در پخش و بعدی (EPG)\n"
+    "/alerts — وضعیت خرابی شبکه‌های مهم (important_channels.json)\n"
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
     "/status — آخرین وضعیت Update playlist\n"
     "/changes — آخرین تغییرات\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
+    "/trigger [force] — اجرای دستی ساخت (اختیاری؛ پیش‌فرض غیرفعال با allow_workflow_dispatch=false)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
-    "این برنامه پلی‌لیست را نمی‌سازد و اجازهٔ تغییر مخزن ندارد.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."
 )

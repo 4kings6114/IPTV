@@ -2,12 +2,11 @@
 
 import hashlib
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from . import budget
 from .alerts import load_watch_ids, watched_failures
@@ -27,11 +26,24 @@ from .personalization import (
     editor_manifest,
     load_personalization,
     personalized_outputs,
-    source_rank,
 )
 from .playback import sample_channels
 from .privacy import public_data, public_url
-from .reliability import daily_observation, reliability, stability_rank
+from .reliability import daily_observation, reliability
+from .selection import (
+    assign_channel_numbers,
+    disambiguate_names,
+    select_channels,
+)
+from .selection import (
+    _PROTOCOL_COMPAT_RANK as _PROTOCOL_COMPAT_RANK,
+)
+from .selection import (
+    _protocol_rank as _protocol_rank,
+)
+from .selection import (
+    Selection as Selection,
+)
 from .sources import fetch_sources
 from .storage import (
     archive_playlist,
@@ -46,12 +58,6 @@ from .storage import (
 
 class BuildError(RuntimeError):
     """An unsafe build was rejected without replacing published outputs."""
-
-
-@dataclass(frozen=True)
-class Selection:
-    channels: list[Channel]
-    retained_unverified: int
 
 
 def update_history(results: dict[str, ProbeResult], previous: dict, now: str) -> dict:
@@ -111,120 +117,6 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             reverse=True,
         )[:25000]
     )
-
-
-_PROTOCOL_COMPAT_RANK = {
-    "hls": 0,
-    "mpegts": 1,
-    "fmp4": 1,
-    "flv": 1,
-    "ogg": 1,
-    "webm": 1,
-    "audio": 1,
-    "media": 1,
-    "": 1,
-    "dash": 2,
-    "smooth": 3,
-}
-
-
-def _protocol_rank(protocol: str) -> int:
-    return _PROTOCOL_COMPAT_RANK.get(protocol.lower(), 1)
-
-
-def select_channels(
-    channels: list[Channel],
-    results: dict[str, ProbeResult],
-    history: dict,
-    previous: list[Channel],
-    settings: Settings,
-) -> Selection:
-    groups = defaultdict(list)
-    for channel in channels:
-        groups[channel.identity].append(channel)
-    old_keys = {channel.probe_key for channel in previous}
-    selected, seen_urls = [], set()
-    retained = 0
-
-    def rank(channel: Channel):
-        result = results[channel.probe_key]
-        resolution = result.resolution or res_of(channel.name)
-        scheme = urlsplit(channel.request_url).scheme.casefold()
-        return (
-            source_rank(channel, settings.preferred_sources),
-            result.drm,
-            result.vod,
-            -stability_rank(history.get(channel.probe_key, {})),
-            -resolution,
-            _protocol_rank(result.protocol),
-            scheme != "https",
-            not channel.manual,
-            channel.source == "__previous__",
-            channel.url,
-        )
-
-    for identity in sorted(groups):
-        candidates = sorted(groups[identity], key=rank)
-        healthy = [channel for channel in candidates if results[channel.probe_key].healthy]
-        unchecked = [
-            channel for channel in candidates if results[channel.probe_key].status == "unchecked"
-        ]
-        eligible = healthy or unchecked
-        unverified = False
-        if not eligible and not settings.drop_dead:
-            eligible = candidates
-            unverified = True
-        if not eligible:
-            eligible = [
-                channel
-                for channel in candidates
-                if channel.probe_key in old_keys
-                and history[channel.probe_key]["consecutive_failures"] < settings.failure_threshold
-            ]
-            unverified = bool(eligible)
-        if not eligible:
-            continue
-        # A URL shared by different IDs is emitted once. Try another healthy
-        # alternative before dropping a channel because of such a collision.
-        chosen = next((channel for channel in eligible if channel.url not in seen_urls), None)
-        if chosen is None:
-            continue
-        metadata = min(
-            candidates,
-            key=lambda channel: (
-                channel.source == "__previous__",
-                -channel.metadata_priority,
-                not channel.manual,
-                channel.url,
-            ),
-        )
-        chosen = chosen.with_group(metadata.group)
-        for key in ("tvg-language", "tvg-country", "tvg-logo"):
-            value = metadata.attrs.get(key, "")
-            if value and not (key == "tvg-logo" and is_fallback_logo(value)):
-                chosen = chosen.with_attribute(key, value)
-        current_logo = chosen.attrs.get("tvg-logo", "")
-        if not current_logo or is_fallback_logo(current_logo):
-            real_logos = [
-                item.attrs.get("tvg-logo", "")
-                for item in candidates
-                if item.attrs.get("tvg-logo", "") and not is_fallback_logo(item.attrs.get("tvg-logo", ""))
-            ]
-            if real_logos:
-                real_logos.sort(key=lambda u: (not u.lower().startswith("https://"), u))
-                chosen = chosen.with_attribute("tvg-logo", real_logos[0])
-        selected.append(chosen)
-        seen_urls.add(chosen.url)
-        retained += int(unverified)
-    order = {group: index for index, group in enumerate(ORDER)}
-    selected.sort(
-        key=lambda channel: (
-            order.get(channel.group, len(order)),
-            channel.name.casefold(),
-            channel.url,
-        )
-    )
-    return Selection(selected, retained)
 
 
 def guard_output(settings: Settings, old_count: int, new_count: int) -> None:
@@ -411,6 +303,14 @@ def summary_report(report: dict) -> dict:
             else 0
         },
         "segment_verification": report.get("segment_verification", {"enabled": False}),
+        "watched_failures": [
+            {
+                key: item.get(key, "")
+                for key in ("identity", "name", "status", "reason")
+            }
+            for item in (report.get("watched_failures") or [])[:100]
+            if isinstance(item, dict)
+        ],
         "personalization": {
             "favorites": report.get("personalization", {}).get("favorites", 0),
             "managed_files": list(managed) if isinstance(managed, list) else [],
@@ -465,6 +365,7 @@ def _catalog(channels, results, epg_status, now, history=None):
     return [
         {
             "identity": channel.identity,
+            "chno": channel.attrs.get("tvg-chno", ""),
             "name": channel.name,
             "url": channel.url,
             "source": channel.source,
@@ -695,6 +596,8 @@ def _build(
             if passed == len(updates):
                 break
     final = ensure_logos(final)
+    final = disambiguate_names(final)
+    final = assign_channel_numbers(final, set(favorites))
     alternative_entries = ensure_logos(alternative_entries)
     real_logo_by_id = {
         channel.identity: channel.attrs["tvg-logo"]
@@ -828,7 +731,9 @@ def _build(
     runtime.update(report)
     guard_output(settings, len(old_channels), len(final))
     playback_state = read_json(cache_dir / "playback.json")
-    playback, next_playback_state = sample_channels(final, settings, playback_state)
+    playback, next_playback_state = sample_channels(
+        final, settings, playback_state, priority_ids=watched
+    )
     report["playback"] = playback
     personal_outputs, personal_report = personalized_outputs(
         settings,

@@ -201,6 +201,14 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 gap_data = epg_gaps_report(destination / "playlist.m3u", coverage_file, "main")
                 atomic_write(destination / "epg/gaps.json", json_text(public_data(gap_data)))
                 report["site"]["epg_gaps_file"] = "epg/gaps.json"
+            indian_guide = epg_dir / "indian-guide.xml.gz"
+            if (
+                not indian_guide.is_symlink()
+                and indian_guide.is_file()
+                and cov.get("indian_sha256")
+                and cov.get("indian_sha256") == file_digest(indian_guide)
+            ):
+                report["site"]["indian_guide_file"] = "indian/guide.xml.gz"
         except (OSError, UnicodeError, ValueError, TypeError):
             pass
     report["indian_catalog"] = indian

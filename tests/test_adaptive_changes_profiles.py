@@ -117,13 +117,15 @@ class AdaptiveHealthTests(unittest.TestCase):
                     state["active"] += 1
                     state["maximum"] = max(state["maximum"], state["active"])
                     state["requests"] += 1
-                time.sleep(0.03)
+                try:
+                    time.sleep(0.03)
+                finally:
+                    with lock:
+                        state["active"] -= 1
                 self.send_response(200)
                 self.send_header("Content-Length", str(len(HLS)))
                 self.end_headers()
                 self.wfile.write(HLS)
-                with lock:
-                    state["active"] -= 1
 
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         thread = Thread(target=server.serve_forever, daemon=True)

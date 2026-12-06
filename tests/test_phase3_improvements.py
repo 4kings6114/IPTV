@@ -396,7 +396,9 @@ class PerformanceOptimizationTests(unittest.TestCase):
         for expected in (
             "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
             "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
-            "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-local.xml.gz",
+            "https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz",
+            "https://i.mjh.nz/PlutoTV/us.xml.gz",
+            "https://i.mjh.nz/SamsungTVPlus/us.xml.gz",
             "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
             "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
             "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
@@ -407,6 +409,7 @@ class PerformanceOptimizationTests(unittest.TestCase):
             "texassoftwarehub-dev.github.io",
             "tedwin-main.github.io",
             "andreiyurik.github.io",
+            "Kaimandura/epg-de",
         ):
             self.assertFalse(any(stale in u for u in PROJECT_EPG_SOURCES), stale)
 

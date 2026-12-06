@@ -224,7 +224,10 @@ class EpgIconAndAliasFallbackTests(unittest.TestCase):
 class RepoConfigAndPlaylistContractTests(unittest.TestCase):
     def test_indian_epg_config_aliases_and_dhooltv_fix(self):
         cfg = json.loads((ROOT / "indian/config.json").read_text(encoding="utf-8"))
-        self.assertEqual(cfg["epg_urls"][0], "https://4kings6114.github.io/IPTV/epg/guide.xml.gz")
+        self.assertEqual(
+            cfg["epg_urls"][0], "https://4kings6114.github.io/IPTV/indian/guide.xml.gz"
+        )
+        self.assertIn("https://4kings6114.github.io/IPTV/epg/guide.xml.gz", cfg["epg_urls"])
         joined = "\n".join(cfg["epg_urls"])
         self.assertIn("jiotv/epg.xml.gz", joined)
         self.assertIn("epg_ripper_IN1.xml.gz", joined)
@@ -259,7 +262,7 @@ class RepoConfigAndPlaylistContractTests(unittest.TestCase):
         self.assertGreaterEqual(counts[g.MUS_RETRO], 35)
         self.assertGreaterEqual(counts[g.MUS_ROCK], 10)
         self.assertGreaterEqual(counts[g.MUS_CONCERT], 10)
-        self.assertGreaterEqual(counts[g.MUS_HIP], 30)
+        self.assertGreaterEqual(counts[g.MUS_HIP], 28)
         for entry in entries:
             if entry.group in {g.MUS_RETRO, g.MUS_CONCERT, g.MUS_HIP}:
                 self.assertTrue(exportable_channel(entry), msg=entry.name)

@@ -219,7 +219,15 @@
     "https://epgshare01.online/epgshare01/epg_ripper_FI1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz"
+    "https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz",
+    "https://i.mjh.nz/PlutoTV/us.xml.gz",
+    "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/us.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/de.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/fr.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/it.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/es.xml.gz"
   ],
   "check_links": true,
   "drop_dead": true,
@@ -268,7 +276,7 @@
   },
   "playback": {
     "enabled": false,
-    "max_channels": 10,
+    "max_channels": 24,
     "seconds": 3,
     "timeout": 20
   },

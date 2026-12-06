@@ -20,7 +20,8 @@
         "fa"
       ],
       "exclude_drm": true,
-      "live_only": true
+      "live_only": true,
+      "exclude_not_24_7": true
     },
     "https-hls": {
       "https_only": true,
@@ -29,6 +30,66 @@
       ],
       "exclude_drm": true,
       "live_only": true
+    },
+    "smart-tv": {
+      "https_only": true,
+      "protocols": [
+        "hls"
+      ],
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "exclude_not_24_7": true,
+      "dedupe_names": true
+    },
+    "music-pack": {
+      "groups": [
+        "فارسی - موزیک",
+        "موزیک - انگلیسی‌زبان",
+        "موزیک - اروپا",
+        "موزیک - آمریکای لاتین",
+        "موزیک - خاورمیانه",
+        "موزیک - راک",
+        "موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک",
+        "موزیک - کنسرت و زنده",
+        "موزیک - MTV",
+        "موزیک - هیپ‌هاپ و رپ",
+        "موزیک - سایر"
+      ],
+      "https_only": true,
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_not_24_7": true,
+      "dedupe_names": true
+    },
+    "cinema-hd": {
+      "groups": [
+        "فارسی - فیلم و سریال",
+        "فیلم - انگلیسی‌زبان",
+        "فیلم - اروپا",
+        "فیلم - آمریکای لاتین",
+        "فیلم - خاورمیانه",
+        "فیلم اکشن",
+        "فیلم ترسناک",
+        "کلاسیک (فیلم و سریال قدیمی)",
+        "سریال و کمدی"
+      ],
+      "min_resolution": 720,
+      "include_unknown_resolution": false,
+      "https_only": true,
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "dedupe_names": true
+    },
+    "4k-fhd": {
+      "min_resolution": 1080,
+      "include_unknown_resolution": false,
+      "https_only": true,
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "dedupe_names": true
     }
   }
 }

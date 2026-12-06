@@ -16,13 +16,16 @@ from .views import (
     HELP,
     LINKS,
     MENU,
+    alerts_view,
     compact_report,
     dashboard_url,
     epg_view,
     health_view,
     links_text,
+    now_playing_view,
     profiles,
     raw_url,
+    resolve_download,
     search,
     stats,
     summary,
@@ -58,6 +61,9 @@ class Bot:
         self.pin = pairing_code or secrets.token_urlsafe(9)
         self.run_cache = {}
         self.run_checked = -float("inf")
+        self.pages_cache = []
+        self.pages_checked = -float("inf")
+        self.last_trigger = -float("inf")
         self.next_check = 0.0
         self._validate_state()
         self._validate_report_cache()
@@ -187,12 +193,102 @@ class Bot:
             except ServiceError:
                 text = "وضعیت GitHub فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید. گزارش قبلی حفظ شده است."
             self.send(text)
+        elif command == "/get":
+            target = resolve_download(argument)
+            if not target:
+                choices = ", ".join(
+                    sorted(
+                        {
+                            "persian",
+                            "smart-tv",
+                            "music-pack",
+                            "cinema-hd",
+                            "4k-fhd",
+                            "https-hls",
+                            "low-bandwidth",
+                            "music",
+                            "movies",
+                            "news",
+                            "sports",
+                            "kids",
+                            "indian",
+                            "favorites",
+                            "dvr",
+                            "all",
+                            "alt",
+                        }
+                    )
+                )
+                self.send(f"استفاده: /get <نام>\nمقادیر مجاز:\n{choices}")
+            else:
+                try:
+                    data = self.github.playlist_file(target)
+                    doc_name = target.replace("/", "-")
+                    self.telegram.send_document(
+                        self.config.owner_chat_id,
+                        doc_name,
+                        data,
+                        caption=f"📥 {target}",
+                    )
+                except ServiceError:
+                    self.send(
+                        f"دریافت مستقیم {target} ناموفق بود؛ لینک مستقیم:\n"
+                        + raw_url(self.config, target)
+                    )
+        elif command == "/now" or text == "📺 الآن در پخش":
+            now_mono = time.monotonic()
+            catalog = self.pages_cache
+            if now_mono - self.pages_checked >= 600:
+                try:
+                    full = self.github.pages_report()
+                    if isinstance(full, dict):
+                        catalog = list(full.get("channel_catalog") or []) + list(
+                            full.get("indian_catalog") or []
+                        )
+                        self.pages_cache = catalog
+                        self.pages_checked = now_mono
+                except (ServiceError, AttributeError):
+                    if not catalog and isinstance(self.report, dict):
+                        catalog = self.report.get("channel_catalog") or []
+            self.send(now_playing_view(catalog, argument))
+        elif command == "/trigger":
+            if not self.config.allow_workflow_dispatch:
+                self.send(
+                    "اجرای دستی workflow غیرفعال است (allow_workflow_dispatch=false).\n"
+                    "برای فعال‌سازی، در فایل محلی config.json مقدار "
+                    "\"allow_workflow_dispatch\": true و \"github_token\" را تنظیم کنید."
+                )
+            elif not self.config.github_token:
+                self.send("github_token در config.json محلی تنظیم نشده است.")
+            elif time.monotonic() - self.last_trigger < 300:
+                self.send("حداقل ۵ دقیقه بین دو اجرای دستی صبر کنید.")
+            else:
+                arg = argument.strip().lower()
+                force = "force" in arg
+                playback = "playback" in arg or "ffmpeg" in arg
+                try:
+                    self.github.dispatch_workflow(
+                        self.config.github_token,
+                        force_check=force,
+                        playback_checks=playback,
+                    )
+                    self.last_trigger = time.monotonic()
+                    self.send(
+                        "🚀 درخواست اجرای Update playlist ارسال شد"
+                        + (" (force_check)" if force else "")
+                        + (" (playback_checks)" if playback else "")
+                        + "."
+                    )
+                except ServiceError:
+                    self.send("ارسال درخواست workflow_dispatch به GitHub ناموفق بود.")
         elif text == "🔎 جستجو":
             self.send("نام شبکه را بفرستید؛ مثال: bbc\nیا از /search bbc استفاده کنید.")
         elif not self.report:
             self.send(
                 "گزارش هنوز دریافت نشده است؛ لینک‌ها آماده‌اند، دریافت گزارش به‌صورت خودکار تلاش می‌شود."
             )
+        elif command == "/alerts" or text == "🚨 هشدار شبکه‌ها":
+            self.send(alerts_view(self.report))
         elif command == "/stats" or text == "📊 آمار":
             self.send(stats(self.report))
         elif command == "/epg" or text == "📺 گزارش EPG":

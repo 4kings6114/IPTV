@@ -124,7 +124,25 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   const script = payload.split('<script>')[1].split('</script>')[0];
   const hash = createHash('sha256').update(script).digest('base64');
   assert.ok(payload.includes(`script-src 'sha256-${hash}'`));
+  // Verify new UX upgrades: theme toggle, offline SVG QR dialog, TV Guide panel, sorting, group editor, localStorage opt-in.
+  assert.ok($('app-setup-guide'));
+  assert.match($('guide-grid').textContent, /Current programme/);
+  assert.match($('guide-grid').textContent, /India programme/);
+  $('theme-toggle').click();
+  assert.ok(['light', 'dark'].includes(document.documentElement.getAttribute('data-theme')));
+  const qrBtn = document.querySelector('#downloads button[title="نمایش کد QR"]');
+  assert.ok(qrBtn, 'QR button rendered next to download link');
+  qrBtn.click();
+  assert.ok(document.querySelector('#qr-box svg path'), 'offline SVG QR path generated');
+  document.querySelector('button.sort-btn[data-sort="name"]').click();
+  assert.equal(document.querySelector('button.sort-btn[data-sort="name"]').parentElement.getAttribute('aria-sort'), 'ascending');
+  $('edit-remember-favs').checked = true;
+  $('edit-remember-favs').dispatchEvent(new window.Event('change'));
+  assert.ok(window.localStorage.getItem('iptv_dashboard_favorites_v1'));
+  $('edit-remember-favs').checked = false;
+  $('edit-remember-favs').dispatchEvent(new window.Event('change'));
+  assert.equal(window.localStorage.getItem('iptv_dashboard_favorites_v1'), null);
   assert.equal(errors.length, 0, errors.map(error => error.stack).join('\n'));
-  process.stdout.write('Dashboard DOM, filtering, pagination, local favorites/profile/M3U downloads, cap semantics, import limits, injection and CSP hash: PASS\n');
+  process.stdout.write('Dashboard DOM, filtering, pagination, local favorites/profile/M3U downloads, QR, theme, guide, sorting, cap semantics, import limits, injection and CSP hash: PASS\n');
   window.close();
 })().catch(error => { process.stderr.write(error.stack + '\n'); window.close(); process.exitCode = 1; });
