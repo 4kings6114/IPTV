@@ -106,6 +106,7 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
                 "exclude_raw_ip",
                 "exclude_not_24_7",
                 "dedupe_names",
+                "prefer_high_fps",
                 "protocols",
             }
         ):
@@ -129,6 +130,7 @@ def load_personalization(settings: Settings, input_dir: Path) -> tuple[set[str],
             "exclude_raw_ip",
             "exclude_not_24_7",
             "dedupe_names",
+            "prefer_high_fps",
         ):
             if key in item and type(item[key]) is not bool:
                 raise ValueError(f"{name}.{key} must be boolean")
@@ -174,6 +176,7 @@ def personalized_outputs(
     profiles: dict,
     epg_urls: tuple[str, ...],
     select,
+    playback_fps: dict[str, float] | None = None,
 ) -> tuple[dict[str, str], dict]:
     candidates, results, history = expand_variants(candidates, results, history)
     chosen_favorites = [channel for channel in final if channel.identity in favorites]
@@ -276,6 +279,17 @@ def personalized_outputs(
                     seen_names.add(key)
                 deduped.append(ch)
             subset = deduped
+        if options.get("prefer_high_fps") and playback_fps:
+            group_order: dict[str, int] = {}
+            for ch in subset:
+                group_order.setdefault(ch.group, len(group_order))
+            subset.sort(
+                key=lambda ch: (
+                    group_order.get(ch.group, 0),
+                    0 if (playback_fps.get(ch.probe_key, 0.0) >= 50.0) else 1,
+                    -playback_fps.get(ch.probe_key, 0.0),
+                )
+            )
         used_chnos: set[str] = set()
         fallback_chno = max(9000, max_main_chno + 1)
         numbered: list[Channel] = []

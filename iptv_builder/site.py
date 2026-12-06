@@ -24,6 +24,7 @@ BASE_PLAYLISTS = (
     "news.m3u",
     "music.m3u",
     "sports.m3u",
+    "gaming.m3u",
     "movies.m3u",
     "kids.m3u",
     "favorites.m3u",

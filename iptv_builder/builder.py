@@ -4,7 +4,7 @@ import hashlib
 import re
 from collections import Counter
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -821,6 +821,8 @@ def _build(
         alternatives=backup_by_id,
     )
     report["playback"] = playback
+    profile_results = dict(results)
+    playback_fps: dict[str, float] = {}
     if isinstance(next_playback_state, dict) and next_playback_state:
         probe_by_id = {ch.identity: next_playback_state.get(ch.probe_key) for ch in final}
         for row in report.get("channel_catalog", []):
@@ -836,17 +838,44 @@ def _build(
             if (not row.get("bitrate")) and type(pb_br) is int and pb_br > 0:
                 row["bitrate"] = pb_br
                 row["bitrate_source"] = "ffprobe"
+        for probe_key, pb_item in next_playback_state.items():
+            if not isinstance(pb_item, dict):
+                continue
+            fps_val = pb_item.get("fps")
+            if isinstance(fps_val, (int, float)) and type(fps_val) is not bool and fps_val > 0:
+                playback_fps[probe_key] = float(fps_val)
+            existing = profile_results.get(probe_key)
+            if existing is None or not existing.healthy:
+                continue
+            new_res = existing.resolution
+            pb_res = pb_item.get("resolution")
+            if not new_res and type(pb_res) is int and pb_res > 0:
+                new_res = pb_res
+            new_br = existing.bitrate
+            new_src = existing.bitrate_source
+            pb_br = pb_item.get("bitrate")
+            if not new_br and type(pb_br) is int and pb_br > 0:
+                new_br = pb_br
+                new_src = "ffprobe"
+            if new_res != existing.resolution or new_br != existing.bitrate:
+                profile_results[probe_key] = replace(
+                    existing,
+                    resolution=new_res,
+                    bitrate=new_br,
+                    bitrate_source=new_src,
+                )
     personal_outputs, personal_report = personalized_outputs(
         settings,
         channels_with_logos,
         final,
-        results,
+        profile_results,
         history,
         previous,
         favorites,
         profiles,
         epg_urls,
         select_channels,
+        playback_fps=playback_fps or None,
     )
     old_personalization = old_report.get("personalization", {})
     old_managed = (
@@ -877,7 +906,7 @@ def _build(
         personal_outputs.setdefault(name, render_m3u([], epg_urls))
     report["personalization"] = personal_report
     report["editor"] = editor_manifest(
-        channels_with_logos, results, history, epg_urls, favorites, profiles
+        channels_with_logos, profile_results, history, epg_urls, favorites, profiles
     )
     report = public_data(report)
     runtime.update(report)

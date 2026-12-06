@@ -222,6 +222,51 @@ class Telegram:
             raise ServiceError("Telegram")
         return result.get("result")
 
+    def send_video(self, chat_id, filename, data, caption="", duration=0):
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", str(filename)).lstrip(".") or "clip.mp4"
+        if not isinstance(data, (bytes, bytearray)) or not (0 < len(data) <= 12 * 1024 * 1024):
+            raise ServiceError("Telegram")
+        boundary = f"----IPTVBotVid{int(time.time() * 1000)}"
+        parts = [
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode(),
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"supports_streaming\"\r\n\r\ntrue\r\n".encode(),
+        ]
+        if type(duration) is int and 1 <= duration <= 60:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"duration\"\r\n\r\n{duration}\r\n".encode()
+            )
+        if caption:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:950]}\r\n".encode()
+            )
+        parts.append(
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="video"; filename="{safe_name}"\r\n'
+                f"Content-Type: video/mp4\r\n\r\n"
+            ).encode()
+        )
+        parts.append(bytes(data))
+        parts.append(f"\r\n--{boundary}--\r\n".encode())
+        body = b"".join(parts)
+        raw = request_bytes(
+            "Telegram",
+            self._base + "sendVideo",
+            body=body,
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "Accept": "application/json",
+            },
+            timeout=90,
+        )
+        try:
+            result = json.loads(raw)
+        except ValueError:
+            raise ServiceError("Telegram") from None
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            raise ServiceError("Telegram")
+        return result.get("result")
+
     def updates(self, offset):
         result = self.call(
             "getUpdates",
@@ -294,7 +339,7 @@ class GitHub:
             filename,
         ):
             raise ServiceError("GitHub")
-        if filename.endswith(("playlist-dvr.m3u", "lineup.json")):
+        if filename.endswith(("playlist-dvr.m3u", "playlist-en-groups.m3u", "lineup.json")):
             owner, repo = self.config.repository.split("/")
             url = f"https://{owner}.github.io/{repo}/{filename}"
             return request_bytes("GitHub", url, maximum=maximum, timeout=45)

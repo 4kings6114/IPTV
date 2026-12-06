@@ -148,9 +148,13 @@ def _parse_ffprobe(data: dict) -> dict:
     fmt = data.get("format") if isinstance(data.get("format"), dict) else {}
     bitrate = _parse_bitrate(fmt.get("bit_rate"))
     if not bitrate:
-        stream_sum = sum(_parse_bitrate(item.get("bit_rate")) for item in video + audio)
-        if 1_000 <= stream_sum <= 200_000_000:
-            bitrate = stream_sum
+        video_brs = [_parse_bitrate(item.get("bit_rate")) for item in video]
+        audio_brs = [_parse_bitrate(item.get("bit_rate")) for item in audio]
+        # Avoid storing audio-only bitrate as total stream bitrate when HLS/DASH omits video bitrate.
+        if (not video) or any(video_brs):
+            stream_sum = sum(video_brs) + sum(audio_brs)
+            if 1_000 <= stream_sum <= 200_000_000:
+                bitrate = stream_sum
     if bitrate:
         details["bitrate"] = bitrate
     audio_ch = max(

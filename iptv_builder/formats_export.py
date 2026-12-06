@@ -15,6 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from .catalog import ENGLISH_GROUPS
 from .m3u import Channel, attributes, parse, render_m3u, res_of, validate_output
 from .privacy import exportable_channel, sensitive_url
 from .storage import atomic_write, json_text, read_json
@@ -151,6 +152,17 @@ def _channel_records(
 def to_m3u8(text: str) -> tuple[str, int]:
     """Produce a UTF-8 .m3u8 playlist containing only exportable channels."""
     channels = _exportable_channels(text)
+    rendered = render_m3u(channels, _safe_guides(text))
+    validate_output(rendered, len(channels))
+    return rendered, len(channels)
+
+
+def to_english_groups_m3u(text: str) -> tuple[str, int]:
+    """Produce a public M3U with LTR English group-title labels for Smart TVs."""
+    channels = [
+        item.with_group(ENGLISH_GROUPS.get(item.group, item.group))
+        for item in _exportable_channels(text)
+    ]
     rendered = render_m3u(channels, _safe_guides(text))
     validate_output(rendered, len(channels))
     return rendered, len(channels)
@@ -382,6 +394,7 @@ def export_all(
     epg_ref = "indian/guide.xml.gz" if prefix == "indian/" else "epg/guide.xml.gz"
     builders = (
         ("playlist.m3u8", lambda: to_m3u8(text)),
+        ("playlist-en-groups.m3u", lambda: to_english_groups_m3u(text)),
         ("playlist-pipe.m3u", lambda: to_pipe_m3u(text)),
         ("channels.json", lambda: to_channels_json(channels, catalog_rows, generated_at)),
         ("channels.csv", lambda: to_channels_csv(channels, catalog_rows)),

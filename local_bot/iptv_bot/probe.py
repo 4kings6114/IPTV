@@ -29,6 +29,10 @@ _TEN_BIT_HINTS = ("10le", "10be", "p010", "12le", "12be", "p012")
 _PROTOCOL_WHITELIST = "http,https,tcp,tls,crypto,httpproxy"
 _STDERR_MAX_BYTES = 131072
 _MAX_PHOTO_BYTES = 2 * 1024 * 1024
+_MAX_VIDEO_BYTES = 12 * 1024 * 1024
+_MIN_CLIP_SECONDS = 5
+_MAX_CLIP_SECONDS = 15
+_DEFAULT_CLIP_SECONDS = 8
 
 _SPEED_RE = re.compile(r"^speed=\s*([0-9]+(?:\.[0-9]+)?)x", re.M)
 _BLACK_START_RE = re.compile(r"black_start:\s*([0-9]+(?:\.[0-9]+)?)")
@@ -305,10 +309,15 @@ def probe_stream(
             if any(str(s.get("field_order", "")).lower() in _INTERLACED_ORDERS for s in video):
                 details["interlaced"] = True
             fmt = data.get("format") if isinstance(data.get("format"), dict) else {}
-            br = _parse_bitrate(fmt.get("bit_rate")) or sum(
-                _parse_bitrate(s.get("bit_rate")) for s in video + audio
-            )
-            if 1_000 <= br <= 200_000_000:
+            br = _parse_bitrate(fmt.get("bit_rate"))
+            if not br:
+                v_brs = [_parse_bitrate(s.get("bit_rate")) for s in video]
+                a_brs = [_parse_bitrate(s.get("bit_rate")) for s in audio]
+                if (not video) or any(v_brs):
+                    stream_sum = sum(v_brs) + sum(a_brs)
+                    if 1_000 <= stream_sum <= 200_000_000:
+                        br = stream_sum
+            if br:
                 details["bitrate"] = br
             ach = max(
                 (s.get("channels", 0) for s in audio if type(s.get("channels")) is int), default=0
@@ -527,3 +536,204 @@ def format_probe_result(channel: dict, result: dict, total_matches: int = 1) -> 
     if total_matches > 1:
         lines.append(f"(از بین {total_matches} نتیجهٔ مشابه؛ برای دقت بیشتر شماره #کانال را بدهید)")
     return "\n".join(lines)
+
+
+def clamp_clip_seconds(raw) -> int:
+    """Clamp clip length strictly to [_MIN_CLIP_SECONDS, _MAX_CLIP_SECONDS]."""
+    try:
+        val = int(raw)
+    except (TypeError, ValueError):
+        return _DEFAULT_CLIP_SECONDS
+    return max(_MIN_CLIP_SECONDS, min(_MAX_CLIP_SECONDS, val))
+
+
+def parse_clip_argument(argument: str) -> tuple[str, int]:
+    """Parse '/clip <query> [seconds]' or '/clip [seconds] <query>' safely."""
+    raw = (argument or "").strip()
+    if not raw:
+        return "", _DEFAULT_CLIP_SECONDS
+    parts = raw.split()
+    if len(parts) >= 2:
+        if parts[-1].isdigit() and not parts[-1].startswith("#"):
+            sec = int(parts[-1])
+            if 1 <= sec <= 60:
+                return " ".join(parts[:-1]).strip(), clamp_clip_seconds(sec)
+        if parts[0].isdigit() and not parts[0].startswith("#"):
+            sec = int(parts[0])
+            if 1 <= sec <= 60:
+                return " ".join(parts[1:]).strip(), clamp_clip_seconds(sec)
+    return raw, _DEFAULT_CLIP_SECONDS
+
+
+def record_clip(
+    url: str,
+    headers: dict[str, str] | None = None,
+    *,
+    seconds: int = _DEFAULT_CLIP_SECONDS,
+    timeout: float = 45.0,
+) -> tuple[dict, bytes | None]:
+    """Record a short temporary MP4 test clip (5-15s, <=12 MB) and delete it immediately."""
+    if not _safe_http_url(url):
+        return {"status": "failed", "reason": "آدرس استریم معتبر نیست."}, None
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return {"status": "unavailable", "reason": "ffmpeg روی سیستم محلی نصب نیست."}, None
+
+    duration = clamp_clip_seconds(seconds)
+    network = [
+        "-protocol_whitelist",
+        _PROTOCOL_WHITELIST,
+        "-rw_timeout",
+        str(int(min(15.0, timeout) * 1_000_000)),
+    ]
+    clean_headers = {
+        k.lower(): v
+        for k, v in (headers or {}).items()
+        if k.lower() in _SAFE_HEADER_KEYS
+        and isinstance(v, str)
+        and v
+        and not any(ch in v for ch in "\r\n\x00")
+    }
+    if clean_headers:
+        network += [
+            "-headers",
+            "".join(f"{k}: {v}\r\n" for k, v in sorted(clean_headers.items())),
+        ]
+
+    started = time.monotonic()
+    deadline = started + max(15.0, float(timeout))
+    try:
+        with tempfile.TemporaryDirectory(prefix="iptv-clip-") as tmpdir:
+            clip_path = Path(tmpdir) / "clip.mp4"
+            attempts = (
+                (
+                    "copy",
+                    [
+                        ffmpeg,
+                        "-nostdin",
+                        "-v",
+                        "error",
+                        "-y",
+                        *network,
+                        "-i",
+                        url,
+                        "-t",
+                        str(duration),
+                        "-map",
+                        "0:v:0?",
+                        "-map",
+                        "0:a:0?",
+                        "-c",
+                        "copy",
+                        "-bsf:a",
+                        "aac_adtstoasc",
+                        "-movflags",
+                        "+faststart",
+                        "-fs",
+                        str(_MAX_VIDEO_BYTES),
+                        str(clip_path),
+                    ],
+                ),
+                (
+                    "transcode",
+                    [
+                        ffmpeg,
+                        "-nostdin",
+                        "-v",
+                        "error",
+                        "-y",
+                        *network,
+                        "-i",
+                        url,
+                        "-t",
+                        str(duration),
+                        "-map",
+                        "0:v:0?",
+                        "-map",
+                        "0:a:0?",
+                        "-c:v",
+                        "libx264",
+                        "-preset",
+                        "ultrafast",
+                        "-crf",
+                        "28",
+                        "-vf",
+                        "scale='min(854,iw)':-2",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        "96k",
+                        "-movflags",
+                        "+faststart",
+                        "-fs",
+                        str(_MAX_VIDEO_BYTES),
+                        str(clip_path),
+                    ],
+                ),
+            )
+            for mode, cmd in attempts:
+                remaining = deadline - time.monotonic()
+                if remaining < 5.0:
+                    break
+                if clip_path.exists():
+                    clip_path.unlink()
+                code, _, _ = _run_tool(cmd, remaining)
+                if code == 0 and clip_path.is_file():
+                    data = clip_path.read_bytes()
+                    if 0 < len(data) <= _MAX_VIDEO_BYTES:
+                        return {
+                            "status": "ok",
+                            "seconds": duration,
+                            "bytes": len(data),
+                            "mode": mode,
+                            "elapsed_ms": max(0, int((time.monotonic() - started) * 1000)),
+                        }, data
+            return {
+                "status": "failed",
+                "seconds": duration,
+                "reason": "ضبط کلیپ موقت ناموفق بود یا حجم فایل از ۱۲ مگابایت بیشتر شد.",
+            }, None
+    except subprocess.TimeoutExpired:
+        return {
+            "status": "timeout",
+            "seconds": duration,
+            "elapsed_ms": max(0, int((time.monotonic() - started) * 1000)),
+            "reason": "زمان ضبط کلیپ به پایان رسید (timeout).",
+        }, None
+    except (OSError, ValueError, TypeError):
+        return {
+            "status": "failed",
+            "seconds": duration,
+            "reason": "اجرای ffmpeg برای ضبط کلیپ ناموفق بود.",
+        }, None
+
+
+def format_clip_caption(channel: dict, result: dict, total_matches: int = 1) -> str:
+    """Format a safe Persian plain-text caption/message for /clip (never embeds URLs)."""
+    status = result.get("status", "failed")
+    if status == "unavailable":
+        return (
+            "⚠️ ابزار ffmpeg روی این سیستم نصب نیست.\n"
+            "برای فعال شدن دستور /clip یکی از دستورهای زیر را اجرا کنید:\n"
+            "• ویندوز: winget install Gyan.FFmpeg\n"
+            "• مک: brew install ffmpeg\n"
+            "• اوبونتو/دبیان: sudo apt install ffmpeg"
+        )
+    chno = f"#{channel['chno']} · " if channel.get("chno") else ""
+    name = channel.get("name", "نامشخص")
+    if status == "ok":
+        size_mb = result.get("bytes", 0) / (1024 * 1024)
+        mode_lbl = "کپی مستقیم" if result.get("mode") == "copy" else "تبدیل سریع H.264"
+        lines = [
+            f"🎬 کلیپ تست زنده: {chno}{name}",
+            f"مدت: {result.get('seconds', _DEFAULT_CLIP_SECONDS)} ثانیه · حجم: {size_mb:.2f} MB · حالت: {mode_lbl}",
+            "فایل موقت بلافاصله پس از ارسال حذف شد.",
+        ]
+        if total_matches > 1:
+            lines.append(f"(از بین {total_matches} نتیجهٔ مشابه؛ برای دقت بیشتر #شماره بدهید)")
+        return "\n".join(lines)
+    icon = "⏱️" if status == "timeout" else "❌"
+    reason = result.get("reason", "ضبط کلیپ ناموفق بود.")
+    return f"{icon} ضبط کلیپ ناموفق بود: {chno}{name}\nجزئیات: {reason}"

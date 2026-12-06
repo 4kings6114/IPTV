@@ -12,7 +12,14 @@ from pathlib import Path
 
 from .config import Config, ConfigurationError, atomic_json, instance_lock, load_config, read_json
 from .network import GitHub, ServiceError, Telegram
-from .probe import find_channel_in_m3u, format_probe_result, probe_stream
+from .probe import (
+    find_channel_in_m3u,
+    format_clip_caption,
+    format_probe_result,
+    parse_clip_argument,
+    probe_stream,
+    record_clip,
+)
 from .views import (
     HELP,
     LINKS,
@@ -167,7 +174,7 @@ class Bot:
                 caption=f"📥 {target}",
             )
         except ServiceError:
-            if target.endswith(("playlist-dvr.m3u", "lineup.json")):
+            if target.endswith(("playlist-dvr.m3u", "playlist-en-groups.m3u", "lineup.json")):
                 fallback = dashboard_url(self.config).rstrip("/") + "/" + target
             else:
                 fallback = raw_url(self.config, target)
@@ -211,12 +218,55 @@ class Bot:
         ):
             kb = {
                 "inline_keyboard": [
-                    [{"text": "📸 گرفتن اسکرین‌شات لحظه‌ای", "callback_data": f"probe:snap:{ch['chno']}"}]
+                    [
+                        {"text": "📸 اسکرین‌شات لحظه‌ای", "callback_data": f"probe:snap:{ch['chno']}"},
+                        {"text": "🎬 کلیپ ۸ ثانیه‌ای", "callback_data": f"probe:clip:{ch['chno']}"},
+                    ]
                 ]
             }
             self.telegram.send(self.config.owner_chat_id, msg, kb)
             return
         self.send(msg)
+
+    def _run_clip(self, argument, *, seconds=None):
+        if seconds is None:
+            term, duration = parse_clip_argument(argument)
+        else:
+            term, duration = (argument or "").strip(), seconds
+        if not term or len(term) > 128:
+            self.send(
+                "استفاده: /clip <نام یا #شماره> [ثانیه بین 5 تا 15]\n"
+                "مثال: /clip #1 8  یا  /clip irib 2 10"
+            )
+            return
+        try:
+            raw_m3u = self.github.playlist_file("playlist.m3u", maximum=4 * 1024 * 1024)
+            text = raw_m3u.decode("utf-8", "replace")
+        except ServiceError:
+            self.send("دریافت فهرست شبکه‌ها برای ضبط کلیپ ناموفق بود.")
+            return
+        ch, total = find_channel_in_m3u(text, term)
+        if not ch:
+            self.send("شبکه‌ای با این نام یا شماره در playlist.m3u پیدا نشد.")
+            return
+        result, video = record_clip(ch["url"], ch.get("headers"), seconds=duration)
+        caption = format_clip_caption(ch, result, total_matches=total)
+        if video:
+            send_video = getattr(self.telegram, "send_video", None)
+            if callable(send_video):
+                try:
+                    send_video(
+                        self.config.owner_chat_id,
+                        "clip.mp4",
+                        video,
+                        caption=caption,
+                        duration=int(result.get("seconds", duration)),
+                    )
+                    return
+                except ServiceError:
+                    self.send("❌ ارسال فایل ویدیویی به تلگرام ناموفق بود (فایل موقت حذف شد).")
+                    return
+        self.send(caption)
 
     def _handle_callback(self, callback):
         import re
@@ -279,6 +329,16 @@ class Bot:
                 except ServiceError:
                     pass
             self._run_probe(f"#{chno}", snapshot=True)
+            return
+        clip_match = re.fullmatch(r"probe:clip:([0-9]{1,6})", data)
+        if clip_match:
+            chno = clip_match.group(1)
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال ضبط کلیپ کوتاه ۸ ثانیه‌ای…")
+                except ServiceError:
+                    pass
+            self._run_clip(f"#{chno}", seconds=8)
 
     def handle_update(self, update):
         """Ignore every non-owner chat after pairing; never trust usernames."""
@@ -333,7 +393,13 @@ class Bot:
         elif text == "🌐 داشبورد" or command == "/dashboard":
             self.send("🌐 داشبورد (در صورت فعال بودن Pages):\n" + dashboard_url(self.config))
         elif text in dict(LINKS):
-            self.send(text + "\n" + raw_url(self.config, dict(LINKS)[text]))
+            fname = dict(LINKS)[text]
+            url = (
+                dashboard_url(self.config).rstrip("/") + "/" + fname
+                if fname.endswith(("playlist-dvr.m3u", "playlist-en-groups.m3u", "lineup.json"))
+                else raw_url(self.config, fname)
+            )
+            self.send(text + "\n" + url)
         elif command == "/status" or text == "✅ وضعیت ساخت":
             try:
                 text = run_text(self.config, self.latest_run(time.monotonic()))
@@ -365,6 +431,8 @@ class Bot:
                 self._run_probe(rest.strip(), snapshot=True)
             else:
                 self._run_probe(arg, snapshot=False)
+        elif command == "/clip":
+            self._run_clip(argument)
         elif command == "/trigger":
             if not self.config.allow_workflow_dispatch:
                 self.send(
