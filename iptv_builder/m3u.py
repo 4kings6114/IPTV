@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, replace
 from functools import cached_property
 from urllib.parse import parse_qsl
@@ -13,6 +14,37 @@ _ATTRIBUTE = re.compile(r"([\w-]+)\s*=\s*([\"'])(.*?)\2")
 _DISPLAY_SEPARATOR = re.compile(r'"[^"]*"|\'[^\']*\'|["\'].*$|(,)', re.S)
 _HEADER_NAME = re.compile(r"[A-Za-z0-9-]+")
 _QUALITY_SUFFIX = re.compile(r"(?:sd|hd|fhd|uhd|4k|\d{3,4}p)", re.I)
+_SEP_QUALITY_SUFFIX = re.compile(r"(?:[._-]+(?:hd|sd|fhd|uhd|4k))+$", re.I)
+_DUP_COUNTRY_SUFFIX = re.compile(r"^(.*)\.([a-z]{2})\.\2$", re.I)
+_ISO_CC = re.compile(r"[a-z]{2}")
+_ID_SEPARATORS = re.compile(r"[.\s_\-:/]+")
+_ID_WORD = re.compile(r"[\w]+")
+_SOURCE_COUNTRY_MAP = {"gb": "uk", "us2": "us", "ca2": "ca"}
+_CANONICAL_TRANS = str.maketrans(
+    {
+        "ß": "ss",
+        "ı": "i",
+        "İ": "i",
+        "ł": "l",
+        "Ł": "l",
+        "đ": "d",
+        "Đ": "d",
+        "ø": "o",
+        "Ø": "o",
+        "æ": "ae",
+        "Æ": "ae",
+        "œ": "oe",
+        "Œ": "oe",
+        "þ": "th",
+        "Þ": "th",
+        "ð": "d",
+        "Ð": "d",
+        "’": "",
+        "'": "",
+        "!": "",
+        "¡": "",
+    }
+)
 
 
 def attributes(line: str) -> dict[str, str]:
@@ -75,6 +107,80 @@ def stable_id(tvg_id: str) -> str:
     stem = re.sub(r"\.gb$", ".uk", stem)
     # Resolution variants are alternatives; regional/time-shift feeds are not.
     return stem if not separator or _QUALITY_SUFFIX.fullmatch(variant) else f"{stem}@{variant}"
+
+
+def _fold_xmltv_part(text: str) -> str:
+    # Preserve '+' as 'plus' and '&' as 'and' so Canal+/+1 feeds never collapse to base channels.
+    text = (
+        text.replace("&amp;", "and")
+        .replace("&", "and")
+        .replace("+", "plus")
+        .translate(_CANONICAL_TRANS)
+    )
+    decomposed = unicodedata.normalize("NFKD", text)
+    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    folded = _ID_SEPARATORS.sub("", stripped).casefold()
+    return folded if len(folded) >= 2 and _ID_WORD.fullmatch(folded) else ""
+
+
+def canonical_xmltv_ids(
+    tvg_id: str, *, allow_source_suffix: bool = False
+) -> tuple[tuple[str, bool], ...]:
+    """Strict same-country punctuation/diacritic keys for dotted `<name>.<cc>` XMLTV IDs.
+
+    Returns ``(canonical_key, quality_stripped)`` pairs without fuzzy name matching:
+    - Country suffix must stay identical (`.gb` -> `.uk`; source-only `.us2` -> `.us`, `.ca2` -> `.ca`).
+    - Non-quality `@variant` (region/timeshift/language/affiliate) is never dropped; it also emits
+      the concatenated `<name><variant>.<cc>` form used by Open-EPG/epgshare01 (e.g. `ABC.us@KGTV`
+      <-> `abckgtv.us`, `BBCOne.uk@London` <-> `BBCOneLondon.uk`).
+    - Digits, `plus`/`+1`, and non-separator punctuation (such as `(Pacific)`) are preserved.
+    """
+    value = tvg_id.strip()
+    if not value or "." not in value:
+        return ()
+    stem, separator, variant = value.partition("@")
+    variant = variant.strip()
+    if allow_source_suffix:
+        dup = _DUP_COUNTRY_SUFFIX.match(stem)
+        if dup:
+            stem = f"{dup.group(1)}.{dup.group(2)}"
+    name, dot, raw_cc = stem.rpartition(".")
+    if not dot or not name:
+        return ()
+    cc_low = raw_cc.casefold()
+    if allow_source_suffix and cc_low in _SOURCE_COUNTRY_MAP:
+        cc = _SOURCE_COUNTRY_MAP[cc_low]
+    elif cc_low == "gb":
+        cc = "uk"
+    elif _ISO_CC.fullmatch(cc_low):
+        cc = cc_low
+    else:
+        return ()
+    variants: list[tuple[str, bool]] = []
+    raw_folded = _fold_xmltv_part(name)
+    if raw_folded:
+        variants.append((raw_folded, False))
+    if allow_source_suffix:
+        cleaned = _SEP_QUALITY_SUFFIX.sub("", name)
+        if cleaned and cleaned != name:
+            cleaned_folded = _fold_xmltv_part(cleaned)
+            if cleaned_folded and cleaned_folded != raw_folded:
+                variants.append((cleaned_folded, True))
+    if not variants:
+        return ()
+    if separator and variant and not _QUALITY_SUFFIX.fullmatch(variant):
+        folded_var = _fold_xmltv_part(variant)
+        if not folded_var:
+            return ()
+        out: list[tuple[str, bool]] = []
+        seen: set[str] = set()
+        for base_part, q_stripped in variants:
+            for key in (f"{base_part}@{folded_var}.{cc}", f"{base_part}{folded_var}.{cc}"):
+                if key not in seen:
+                    seen.add(key)
+                    out.append((key, q_stripped))
+        return tuple(out)
+    return tuple((f"{base_part}.{cc}", q_stripped) for base_part, q_stripped in variants)
 
 
 def set_attribute(line: str, key: str, value: str) -> str:

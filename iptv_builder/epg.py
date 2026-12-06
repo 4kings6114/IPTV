@@ -12,7 +12,7 @@ from pathlib import Path
 from . import budget
 from .classification import override_id
 from .config import Settings, http_url
-from .m3u import Channel, stable_id
+from .m3u import Channel, canonical_xmltv_ids, stable_id
 from .resources import ResourceValidationError, fetch_resource
 
 
@@ -298,11 +298,20 @@ def validate_epg(
                 ):
                     icons_map[key] = icon
     folded_mapping: dict[str, str] = {}
+    canonical_mapping: dict[str, tuple[int, str]] = {}
     for key, status in mapping.items():
         folded = key.casefold()
         existing = folded_mapping.get(folded)
         if existing is None or (status == "covered" and mapping.get(existing) != "covered"):
             folded_mapping[folded] = key
+        if status == "covered":
+            for canon_key, quality_stripped in canonical_xmltv_ids(
+                key, allow_source_suffix=True
+            ):
+                rank = (1 if quality_stripped else 0, key)
+                prev = canonical_mapping.get(canon_key)
+                if prev is None or rank < prev:
+                    canonical_mapping[canon_key] = rank
     rewritten, channel_status, missing, changed = [], {}, [], 0
     for channel in channels:
         original_id = channel.channel_id
@@ -322,6 +331,17 @@ def validate_epg(
                 (folded_mapping[key.casefold()] for key in candidates if key and key.casefold() in folded_mapping),
                 "",
             )
+        if not matched and original_id:
+            best_canon: tuple[int, str] | None = None
+            for key in candidates:
+                if not key:
+                    continue
+                for canon_key, _ in canonical_xmltv_ids(key):
+                    hit = canonical_mapping.get(canon_key)
+                    if hit is not None and (best_canon is None or hit < best_canon):
+                        best_canon = hit
+            if best_canon is not None:
+                matched = best_canon[1]
         status = mapping.get(matched, "missing_id" if original_id else "no_id")
         if channel_status.get(channel.identity) != "covered":
             channel_status[channel.identity] = status
