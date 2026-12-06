@@ -279,6 +279,60 @@ def _write_new(source: Path, destination: Path, content: str) -> None:
     atomic_write(destination, content)
 
 
+def _safe_attr(value: str) -> str:
+    return (value or "").replace('"', "'").replace("\r", " ").replace("\n", " ").strip()
+
+
+def to_dvr_m3u(channels: list[Channel], *, epg_url: str = "epg/guide.xml.gz") -> tuple[str, int]:
+    """Render an M3U with channel-id/tvg-chno/tvc-guide-stationid for Jellyfin/Plex/Emby/DVR."""
+    lines = [f'#EXTM3U x-tvg-url="{_safe_attr(epg_url)}" url-tvg="{_safe_attr(epg_url)}"\n']
+    count = 0
+    for ch in channels:
+        if not exportable_channel(ch) or sensitive_url(ch.request_url):
+            continue
+        count += 1
+        chno = _safe_attr(ch.attrs.get("tvg-chno") or str(count))
+        tvg_id = _safe_attr(ch.attrs.get("tvg-id", "") or ch.identity)
+        tvg_name = _safe_attr(ch.attrs.get("tvg-name", "") or ch.name)
+        logo = _safe_attr(ch.attrs.get("tvg-logo", ""))
+        group = _safe_attr(ch.group)
+        parts = [
+            f'channel-id="{tvg_id}"',
+            f'channel-number="{chno}"',
+            f'tvg-chno="{chno}"',
+            f'tvg-id="{tvg_id}"',
+            f'tvg-name="{tvg_name}"',
+            f'tvc-guide-stationid="{tvg_id}"',
+        ]
+        if logo and not sensitive_url(logo):
+            parts.append(f'tvg-logo="{logo}"')
+        if group:
+            parts.append(f'group-title="{group}"')
+        lines.append(f"#EXTINF:-1 {' '.join(parts)},{ch.name}\n{ch.url}\n")
+    return "".join(lines), count
+
+
+def to_lineup_json(channels: list[Channel]) -> tuple[str, int]:
+    """Render an HDHomeRun-style lineup.json for Plex/Emby/Jellyfin/Channels DVR bridges."""
+    rows = []
+    for ch in channels:
+        if not exportable_channel(ch) or sensitive_url(ch.request_url):
+            continue
+        chno = ch.attrs.get("tvg-chno") or str(len(rows) + 1)
+        rows.append(
+            {
+                "GuideNumber": str(chno),
+                "GuideName": ch.name,
+                "URL": ch.url,
+                "HD": 1 if res_of(ch.name) >= 720 else 0,
+                "Favorite": 1 if str(chno).isdigit() and 1 <= int(chno) < 100 else 0,
+                "Tags": [ch.group] if ch.group else [],
+                "TvgId": ch.attrs.get("tvg-id", ""),
+            }
+        )
+    return json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n", len(rows)
+
+
 def export_all(
     source: Path,
     directory: Path,
@@ -294,6 +348,7 @@ def export_all(
     text = source.read_text(encoding="utf-8-sig")
     channels = _exportable_channels(text)
     directory.mkdir(parents=True, exist_ok=True)
+    epg_ref = "indian/guide.xml.gz" if prefix == "indian/" else "epg/guide.xml.gz"
     builders = (
         ("playlist.m3u8", lambda: to_m3u8(text)),
         ("playlist-pipe.m3u", lambda: to_pipe_m3u(text)),
@@ -301,6 +356,8 @@ def export_all(
         ("channels.csv", lambda: to_channels_csv(channels, catalog_rows)),
         ("playlist.xspf", lambda: to_xspf(channels, title=title)),
         ("playlist-tvbox.txt", lambda: to_tvbox_txt(channels)),
+        ("playlist-dvr.m3u", lambda: to_dvr_m3u(channels, epg_url=epg_ref)),
+        ("lineup.json", lambda: to_lineup_json(channels)),
     )
     written: dict[str, int] = {}
     for filename, build in builders:

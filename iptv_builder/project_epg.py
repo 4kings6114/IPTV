@@ -31,11 +31,20 @@ SOURCES = (
     "https://raw.githubusercontent.com/mosesmrima/tv-epg/data/guide.xml.gz",
     "https://raw.githubusercontent.com/marker718/iptv-guide/guide/guide.xml.gz",
     "https://agpulkit95.github.io/ccgtv-epg/guide_in.xml.gz",
+    # Dedicated Indian EPG feeds for compact indian/guide.xml.gz and dashboard Now/Next.
+    "https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IN1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz",
+    # Compact FAST channel guides (Pluto TV & Samsung TV+ matching jmp2.uk IDs).
+    "https://i.mjh.nz/PlutoTV/us.xml.gz",
+    "https://i.mjh.nz/PlutoTV/gb.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/us.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/gb.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/de.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/fr.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/it.xml.gz",
+    "https://i.mjh.nz/SamsungTVPlus/es.xml.gz",
     # Lower-priority gap-fillers: existing verified channels keep their source.
-    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/de.xml.gz",
-    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa.xml.gz",
-    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-fast.xml.gz",
-    "https://raw.githubusercontent.com/Kaimandura/epg-de/main/epg/usa-local.xml.gz",
     "https://raw.githubusercontent.com/wizakorhd/iptv/main/guide.xml.gz",
     "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
     "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
@@ -367,6 +376,34 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
             guide.write(b"</tv>\n")
         # The digest lets staging detect a crash between the two atomic replacements.
         report["sha256"] = file_digest(output)
+        # Also build a compact Indian-only XMLTV guide when Indian channels matched.
+        indian_ids = groups.get("indian", set()) & selected
+        if indian_ids:
+            indian_out = temp / "indian-guide.xml.gz"
+            with (
+                indian_out.open("wb") as raw_in,
+                gzip.GzipFile(filename="", mode="wb", fileobj=raw_in, mtime=0) as in_guide,
+                gzip.open(output, "rb") as src_guide,
+            ):
+                in_guide.write(
+                    b'<?xml version="1.0" encoding="UTF-8"?>\n'
+                    b'<tv generator-info-name="IPTV Project Indian EPG">\n'
+                )
+                for identifier in sorted(indian_ids):
+                    channel = ET.Element("channel", {"id": identifier})
+                    ET.SubElement(channel, "display-name").text = requested[identifier]["name"]
+                    in_guide.write(ET.tostring(channel, encoding="utf-8") + b"\n")
+                for _, elem in ET.iterparse(src_guide, events=("end",)):
+                    if elem.tag == "programme":
+                        if elem.attrib.get("channel") in indian_ids:
+                            in_guide.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                        elem.clear()
+                    elif elem.tag == "channel":
+                        elem.clear()
+                in_guide.write(b"</tv>\n")
+            report["indian_sha256"] = file_digest(indian_out)
+            report["indian_covered"] = len(indian_ids)
+            os.replace(indian_out, destination / "indian-guide.xml.gz")
         # Gzip is fully finalized before replacement; last known good survives failures.
         os.replace(output, destination / "guide.xml.gz")
         atomic_write(destination / "coverage.json", json_text(report))

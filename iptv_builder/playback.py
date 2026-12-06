@@ -168,17 +168,25 @@ def sample(channel: Channel, settings: Settings) -> dict:
 
 
 def sample_channels(
-    channels: list[Channel], settings: Settings, previous: dict
+    channels: list[Channel],
+    settings: Settings,
+    previous: dict,
+    priority_ids: set[str] | None = None,
 ) -> tuple[dict, dict]:
     if not settings.playback.enabled:
         return {"enabled": False}, previous
     known = {channel.probe_key: channel for channel in channels}
+    watched = priority_ids or set()
 
-    # Oldest observations first; no guarantee about unsampled channels.
+    # Important/watched channels first, then oldest observations first.
     def order(item):
         old = previous.get(item.probe_key, {})
         checked_at = old.get("checked_at", "") if isinstance(old, dict) else ""
-        return checked_at if isinstance(checked_at, str) else "", item.identity
+        return (
+            item.identity not in watched,
+            checked_at if isinstance(checked_at, str) else "",
+            item.identity,
+        )
 
     selected = sorted(known.values(), key=order)[: settings.playback.max_channels]
     records, state = (

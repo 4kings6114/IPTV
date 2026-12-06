@@ -2,7 +2,7 @@ name: Update playlist
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "0 3,15 * * *"
   workflow_dispatch:
     inputs:
       force_check:
@@ -67,11 +67,23 @@ jobs:
         env:
           FORCE_CHECK: ${{ inputs.force_check }}
           PLAYBACK_CHECKS: ${{ inputs.playback_checks }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           args=()
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
-          if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
+          weekly_playback=false
+          if [[ "$EVENT_NAME" == 'schedule' ]] && [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
+            weekly_playback=true
+          fi
+          if [[ "$PLAYBACK_CHECKS" == 'true' || "$weekly_playback" == 'true' ]]; then
+            if command -v ffmpeg >/dev/null 2>&1; then
+              args+=(--playback-checks)
+              echo "Bounded ffmpeg playback smoke checks enabled (weekly=$weekly_playback)."
+            else
+              echo "::warning::ffmpeg not installed on runner; skipping playback smoke checks."
+            fi
+          fi
           timeout --signal=TERM --kill-after=30s 105m python build_playlist.py "${args[@]}" 2>&1 | tee build.log
 
       - name: Build separate Indian playlist
@@ -171,6 +183,14 @@ jobs:
               shutil.copyfile(directory / 'coverage.json', '.cache/pages-site/epg/coverage.json')
           else:
               print('::warning::EPG coverage report does not match the guide; omitting report.')
+          indian_guide = directory / 'indian-guide.xml.gz'
+          if (
+              indian_guide.is_file()
+              and report.get('indian_sha256')
+              and report.get('indian_sha256') == file_digest(indian_guide)
+          ):
+              Path('.cache/pages-site/indian').mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(indian_guide, '.cache/pages-site/indian/guide.xml.gz')
           PY
           else
             echo '::warning::No valid project EPG is available yet; playlists remain usable.'
