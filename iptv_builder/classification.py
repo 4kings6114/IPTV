@@ -213,8 +213,12 @@ def _topic(value: str, metadata: bool = False) -> str:
             r"\b(?:news|ntd\s+tv|cnn|euronews|irinn\d*|cgtn|press\s+tv|iran\s+international|bbc\s+persian|al\s+jazeera|france\s*24)\b|اخبار|خبر",
         ),
         (
+            "gaming",
+            r"\b(?:pokergo|poker|world\s+poker\s+tour|triton\s+poker|wsop|wpt|e-?sports?|dota\s*2|counter[\s-]?strike|cs2|cs:?go|valorant|gametoon|ginx|team\s+liquid|video\s+game\w*|pixel\s+world|sensical\s+gaming|super!\s*gaming|ign\s+video\s+games|estv\s+esports|pocket\.watch\s+game-?on|dungeons\s*&\s*dragons\s+adventures|gaming)\b|گیمینگ|ورزش‌های الکترونیک|پوکر",
+        ),
+        (
             "sport",
-            r"\b(?:sports?|sport2u|sportoutdoor\w*|espn\w*|football|soccer|nba|nfl|mlb|nhl|olymp\w*|mma|ufc|boxing|wrestling|poker|motorsport|monster\s+jam|top\s+gear)\b|ورزش",
+            r"\b(?:sports?|sport2u|sportoutdoor\w*|espn\w*|football|soccer|nba|nfl|mlb|nhl|olymp\w*|mma|ufc|boxing|wrestling|motorsport|monster\s+jam|top\s+gear)\b|ورزش",
         ),
         (
             "kids",
@@ -295,6 +299,7 @@ _SPECIFIC_NAME_TOPICS = frozenset(
         "kids",
         "animals",
         "lifestyle",
+        "gaming",
         "sport",
         "mtv",
         "rock",
@@ -344,6 +349,8 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
         topic = name_topic
     elif meta_topic == "music" and name_topic in _SPECIFIC_MUSIC_TOPICS:
         topic = name_topic
+    elif name_topic == "gaming" and meta_topic in {"", "sport", "kids"}:
+        topic = "gaming"
     else:
         topic = meta_topic or name_topic
     if language == "fa":
@@ -357,6 +364,8 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
             return g.FA_TV
     if topic == "news":
         return g.EN_NEWS if english else g.WORLD_NEWS
+    if topic == "gaming":
+        return g.GAMING
     if topic == "sport":
         return g.SPORT
     if topic == "animals":

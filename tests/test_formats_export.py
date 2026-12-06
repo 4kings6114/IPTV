@@ -181,7 +181,8 @@ class FormatsExportTests(unittest.TestCase):
             src.write_text(self.text, encoding="utf-8")
             out = root / "out"
             summary = export_all(src, out, catalog_rows=self.catalog)
-            self.assertEqual(len(summary), 8)
+            self.assertEqual(len(summary), 9)
+            self.assertIn("playlist-en-groups.m3u", summary)
             self.assertIn("playlist-dvr.m3u", summary)
             self.assertIn("lineup.json", summary)
             self.assertTrue(all(v == 3 for v in summary.values()))

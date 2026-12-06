@@ -193,6 +193,7 @@ FA_NEWS = "اخبار - فارسی"
 
 EN_NEWS = "اخبار - انگلیسی"
 SPORT = "ورزشی"
+GAMING = "گیمینگ، ورزش‌های الکترونیک و پوکر"
 
 MUS_EN = "موزیک - انگلیسی‌زبان"
 MUS_EU = "موزیک - اروپا"
@@ -236,6 +237,7 @@ ORDER = [
     FA_NEWS,
     EN_NEWS,
     SPORT,
+    GAMING,
     MUS_EN,
     MUS_EU,
     MUS_LATAM,
@@ -285,6 +287,7 @@ SPLIT = {
         MUS_OTHER,
     },
     "sports.m3u": {SPORT},
+    "gaming.m3u": {GAMING},
     "movies.m3u": {FA_MOV, MOV_EN, MOV_EU, MOV_LATAM, MOV_ME, MOV_ACT, MOV_HOR, MOV_CLASS, SERIES},
     "kids.m3u": {KIDS_EN, KIDS_EU, KIDS_LATAM, KIDS_ME},
 }
@@ -296,3 +299,50 @@ DOC_OTHER = "مستند و علمی - سایر زبان‌ها"
 ORDER.insert(ORDER.index(EN_NEWS) + 1, WORLD_NEWS)
 ORDER.insert(ORDER.index(DOC) + 1, DOC_OTHER)
 SPLIT["news.m3u"].add(WORLD_NEWS)
+
+# English (LTR) group titles for Smart TVs and players that reverse RTL strings.
+ENGLISH_GROUPS: dict[str, str] = {
+    FA_TV: "Persian - TV",
+    FA_MOV: "Persian - Movies & Series",
+    FA_MUS: "Persian - Music",
+    FA_NEWS: "News - Persian",
+    EN_NEWS: "News - English",
+    WORLD_NEWS: "News - International",
+    SPORT: "Sports",
+    GAMING: "Gaming, Esports & Poker",
+    MUS_EN: "Music - English",
+    MUS_EU: "Music - Europe",
+    MUS_LATAM: "Music - Latin America",
+    MUS_ME: "Music - Middle East",
+    MUS_ROCK: "Music - Rock & Metal",
+    MUS_RETRO: "Music - 70s-2000s & Retro",
+    MUS_CONCERT: "Music - Concerts & Live",
+    MUS_MTV: "Music - MTV",
+    MUS_HIP: "Music - Hip-Hop & R&B",
+    MUS_OTHER: "Music - Other",
+    MOV_EN: "Movies - English",
+    MOV_EU: "Movies - Europe",
+    MOV_LATAM: "Movies - Latin America",
+    MOV_ME: "Movies - Middle East",
+    MOV_ACT: "Movies - Action",
+    MOV_HOR: "Movies - Horror",
+    MOV_CLASS: "Movies - Classic",
+    SERIES: "Series & Comedy",
+    ENT_EN: "Entertainment - English",
+    ENT_EU: "Entertainment - Europe",
+    ENT_LATAM: "Entertainment - Latin America",
+    ENT_ME: "Entertainment - Middle East",
+    KIDS_EN: "Kids - English",
+    KIDS_EU: "Kids - Europe",
+    KIDS_LATAM: "Kids - Latin America",
+    KIDS_ME: "Kids - Middle East",
+    DOC: "Documentary & Science - English",
+    DOC_OTHER: "Documentary & Science - International",
+    LIFE: "Lifestyle, Cooking & Travel",
+    ANIMALS: "Animals & Nature",
+    OTHER: "Other",
+    # Separate Indian playlist groups
+    "فیلم هندی و بالیوود": "Indian Movies & Bollywood",
+    "فیلم هندی": "Indian Movies",
+    "موزیک هندی": "Indian Music",
+}

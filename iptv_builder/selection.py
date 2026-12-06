@@ -39,6 +39,10 @@ _GENERIC_FEED_TOKENS = frozenset(
     {"sd", "hd", "fhd", "uhd", "4k", "2160p", "1080p", "720p", "576p", "540p", "480p", "360p", "240p"}
 )
 _RES_SUFFIX_RE = re.compile(r"(\s*\((?:2160p|1080p|720p|576p|540p|480p|360p|240p|4k|hd|sd)\))$", re.I)
+_URL_RES_PATH_RE = re.compile(
+    r"(?:^|[/_.-])(2160|1440|1080|720|576|540|480|360|240)(?:50|60)?p(?:$|[/_.-])", re.I
+)
+_HEVC_HINT_RE = re.compile(r"(?:^|[/_.-])(?:hevc|h\.?265)(?:$|[/_.-])", re.I)
 
 # Deterministic, non-colliding channel number block starts per group.
 _GROUP_CHNO_START: dict[str, int] = {
@@ -49,6 +53,7 @@ _GROUP_CHNO_START: dict[str, int] = {
     g.EN_NEWS: 450,
     g.WORLD_NEWS: 600,
     g.SPORT: 900,
+    g.GAMING: 1120,
     g.MOV_EN: 1200,
     g.MOV_ACT: 1320,
     g.MOV_HOR: 1380,
@@ -88,6 +93,31 @@ _GROUP_CHNO_START: dict[str, int] = {
 
 def _protocol_rank(protocol: str) -> int:
     return _PROTOCOL_COMPAT_RANK.get(protocol.lower(), 1)
+
+
+def _compat_penalty(url: str, protocol: str) -> int:
+    """Demote HEVC DASH and Smooth Streaming behind H.264/ABR HLS and MPEG-TS.
+
+    Smooth Streaming shares tier 1 so DASH still outranks Smooth via _protocol_rank.
+    """
+    proto = protocol.casefold()
+    if proto == "smooth":
+        return 1
+    parsed = urlsplit(url)
+    path_lower = parsed.path.casefold()
+    if proto == "dash" or path_lower.endswith(".mpd"):
+        if _HEVC_HINT_RE.search(path_lower) or _HEVC_HINT_RE.search(parsed.query.casefold()):
+            return 1
+    return 0
+
+
+def _url_resolution_hint(url: str) -> int:
+    """Extract explicit single-variant height token (e.g. /1080p/, /576p/, /240p/) from URL path."""
+    path = urlsplit(url).path
+    if not path:
+        return 0
+    matches = _URL_RES_PATH_RE.findall(path)
+    return max((int(m) for m in matches), default=0)
 
 
 def is_raw_ip_url(url: str) -> bool:
@@ -242,12 +272,16 @@ def select_channels(
 
     def rank(channel: Channel):
         result = results[channel.probe_key]
-        resolution = result.resolution or res_of(channel.name)
+        resolution = result.resolution or res_of(channel.name) or _url_resolution_hint(
+            channel.request_url
+        )
         scheme = urlsplit(channel.request_url).scheme.casefold()
         return (
             source_rank(channel, settings.preferred_sources),
             result.drm,
             result.vod,
+            _compat_penalty(channel.request_url, result.protocol),
+            0 < resolution <= 240,
             -stability_rank(history.get(channel.probe_key, {})),
             -resolution,
             _protocol_rank(result.protocol),

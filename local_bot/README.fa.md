@@ -47,15 +47,16 @@ sh bot_run.sh
 - `/search bbc`: جستجو در آخرین گزارش؛ حداکثر ۱۰ نتیجه و لینک فهرست پلیر.
   دکمهٔ جستجو را هم می‌توانید بزنید و نام شبکه را بفرستید.
 - `/probe [snap] <نام یا #شماره>`: تست زندهٔ تک‌کانال با `ffmpeg`/`ffprobe` محلی (نمایش رزولوشن، FPS، کدک، بیت‌ریت، تعداد کانال صدا، سازگاری با Smart TV، زمان بررسی و هشدارهای صفحه سیاه/فریز/بی‌صدا). با کلمهٔ `snap` (یا دکمهٔ شیشه‌ای زیر نتیجه) یک اسکرین‌شات موقت JPEG گرفته شده، ارسال می‌شود و بلافاصله از پوشهٔ موقت حذف می‌گردد (آدرس استریم در دیسک ذخیره نمی‌شود).
-- `/get [نام]`: ارسال مستقیم فایل `.m3u` / `playlist-dvr.m3u` / `lineup.json` در تلگرام؛ در صورت ارسال بدون آرگومان، **دکمه‌های شیشه‌ای (Inline Keyboard)** برای انتخاب سریع نمایش داده می‌شوند (`persian`, `smart-tv`, `music-pack`, `cinema-hd`, `4k-fhd`, `https-hls`, `low-bandwidth`, `music`, `movies`, `news`, `sports`, `kids`, `indian`, `favorites`, `dvr`, `lineup`, `indian-dvr`, `indian-lineup`, `all`, `alt`)
-- `/now [نام]`: برنامهٔ «الآن در پخش و بعدی» (EPG)؛ بدون آرگومان همراه با **دکمه‌های شیشه‌ای فیلتر گروه و صفحه‌بندی** (همه / فارسی / فیلم / موزیک / ورزش / خبر)
+- `/clip <نام یا #شماره> [ثانیه 5-15]`: ضبط و ارسال یک کلیپ کوتاه تست MP4 (پیش‌فرض ۸ ثانیه، بازهٔ مجاز ۵ تا ۱۵ ثانیه، حداکثر ۱۲ مگابایت؛ ابتدا کپی مستقیم بدون فشار CPU و در صورت نیاز تبدیل سریع H.264/AAC). همچنین از دکمهٔ شیشه‌ای «🎬 کلیپ ۸ ثانیه‌ای» زیر خروجی `/probe` قابل اجراست. فایل موقت بلافاصله پس از ارسال حذف و هیچ URL استریمی ذخیره نمی‌شود.
+- `/get [نام]`: ارسال مستقیم فایل `.m3u` / `playlist-en-groups.m3u` / `playlist-dvr.m3u` / `lineup.json` در تلگرام؛ در صورت ارسال بدون آرگومان، **دکمه‌های شیشه‌ای (Inline Keyboard)** برای انتخاب سریع نمایش داده می‌شوند (`persian`, `persian-hd`, `smart-tv`, `sports-hd`, `gaming`, `gaming-poker`, `en-groups`, `music-pack`, `cinema-hd`, `4k-fhd`, `https-hls`, `low-bandwidth`, `music`, `movies`, `news`, `sports`, `kids`, `indian`, `favorites`, `dvr`, `lineup`, `indian-dvr`, `indian-lineup`, `all`, `alt`)
+- `/now [نام]`: برنامهٔ «الآن در پخش و بعدی» (EPG)؛ بدون آرگومان همراه با **دکمه‌های شیشه‌ای فیلتر گروه و صفحه‌بندی** (همه / فارسی / فیلم / موزیک / ورزش / گیمینگ و پوکر / خبر)
 - `/alerts`: گزارش خرابی شبکه‌های مهم (`important_channels.json`) و موارد دارای خطا/هشدار در آخرین تست `ffmpeg`
 - `/stats`: آمار و دسته‌بندی‌ها
 - `/epg`: گزارش پوشش EPG (فارسی، کل و پسوندهای بدون راهنما)
 - `/health`: وضعیت سلامت لینک‌ها، کش و راستی‌آزمایی سگمنت
 - `/status`: آخرین وضعیت workflow به نام Update playlist، با لینک GitHub
 - `/changes`: خلاصهٔ آخرین انتشار دریافت‌شده
-- `/profiles`: پروفایل‌های منتشرشده (`smart-tv`، `music-pack`، `cinema-hd`، `4k-fhd`، `https-hls`، `persian-clean`، `fa-en`، `low-bandwidth`)
+- `/profiles`: پروفایل‌های منتشرشده (`smart-tv`، `persian-hd`، `sports-hd`، `gaming-poker`، `music-pack`، `cinema-hd`، `4k-fhd`، `https-hls`، `persian-clean`، `fa-en`، `low-bandwidth`)
 - `/dashboard`: آدرس GitHub Pages؛ فقط در صورت فعال‌بودن Pages قابل دسترس است
 - `/trigger [force] [playback]`: *(اختیاری؛ پیش‌فرض غیرفعال با `allow_workflow_dispatch: false`)* اجرای دستی `Update playlist` فقط برای مالک جفت‌شده با فاصلهٔ حداقل ۵ دقیقه؛ برای فعال‌سازی، در فایل محلی `data/config.json` دو کلید `"allow_workflow_dispatch": true` و `"github_token"` (با مجوز `actions:write`) را تنظیم کنید.
 

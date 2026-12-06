@@ -45,12 +45,16 @@ https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u
 | `news.m3u` | اخبار فارسی، انگلیسی و سایر زبان‌ها |
 | `music.m3u` | موسیقی |
 | `sports.m3u` | ورزش |
+| `gaming.m3u` | گیمینگ، ورزش‌های الکترونیک (Dota 2 / CS2 / مسابقات) و پوکر (فیدهای مستقیم و قانونی FAST/FTA) |
 | `movies.m3u` | فیلم و سریال |
 | `kids.m3u` | کودک و کارتون |
 | `favorites.m3u` | کانال‌های انتخاب‌شده در `favorites.json` (شماره‌های `1..99` در `tvg-chno`) |
 | `profile-fa-en.m3u` | کانال‌های زندهٔ بدون DRM دارای زبان فارسی/انگلیسی قابل‌شناسایی |
 | `profile-low-bandwidth.m3u` | نسخه‌های زندهٔ بدون DRM با حداکثر 720p و بیت‌ریت شناخته‌شدهٔ ۲ مگابیت |
 | `profile-persian-clean.m3u` | کانال‌های فارسی زنده، ۲۴/۷ و بدون DRM |
+| `profile-persian-hd.m3u` | کانال‌های فارسی HD به بالا (`720p+` با بهره‌گیری از رزولوشن واقعی `ffprobe`)، زنده، بدون DRM و بدون نام تکراری |
+| `profile-sports-hd.m3u` | کانال‌های ورزشی HD به بالا (`720p+` با اولویت نرخ فریم `50/60fps` در داده‌های `ffprobe`)، زنده و بدون تکرار |
+| `profile-gaming-poker.m3u` | کانال‌های گیمینگ، ورزش‌های الکترونیک و پوکر (زنده و بدون DRM) |
 | `profile-https-hls.m3u` | کانال‌های سازگار با Apple TV / iOS / Smart TV (فقط HTTPS و HLS، زنده و بدون DRM) |
 | `profile-smart-tv.m3u` | نسخهٔ تمیز تلویزیون هوشمند (HTTPS + HLS، بدون IP خام، بدون `[Not 24/7]`، بدون نام تکراری) |
 | `profile-music-pack.m3u` | مجموعهٔ شبکه‌های موسیقی (HTTPS، زنده، ۲۴/۷ و بدون تکرار) |
@@ -60,7 +64,7 @@ https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u
 | `index.html` *(GitHub Pages)* | داشبورد مستقل با تم روشن/تیره، کد QR آفلاین، جدول «الآن در پخش» (با فیلتر علاقه‌مندی‌ها، بازهٔ زمانی و نمایش بیشتر)، بج‌های فنی تست `ffmpeg` (`fps`، کدک، بیت‌ریت، سیاه/فریز/بی‌صدا)، مرتب‌سازی، کپی/دانلود تکی `.m3u` و ویرایشگر پیشرفته با پیش‌نمایش `#tvg-chno` و خروجی `personal-dvr.m3u` / `personal-lineup.json` |
 | `playlist-backup.m3u` | نسخهٔ قبلی پلی‌لیست اصلی، هنگام تغییر محتوای آن |
 
-روی **GitHub Pages** علاوه بر فایل‌های اصلی و `playlist-simple.m3u` / `playlist-compatible.m3u`، خروجی‌های چندفرمتی `playlist.m3u8`، `playlist-pipe.m3u`، `playlist-dvr.m3u` (مناسب **Jellyfin / Plex / Emby / Channels DVR** با `channel-id` و `tvg-chno`)، `lineup.json` (قالب HDHomeRun با مرتب‌سازی عددی `GuideNumber` و تشخیص HD از نام، مسیر URL و رزولوشن واقعی `ffprobe`)، `playlist.xspf`، `playlist-tvbox.txt`، `channels.json`، `channels.csv`، راهنمای فشردهٔ اصلی (`epg/guide.xml.gz` شامل EPG کانال‌های FAST Pluto TV و Samsung TV+ و استخراج خودکار شناسهٔ قطعی از URLهای Pluto TV / `jmp2.uk`)، راهنمای فشردهٔ مستقل هندی (`indian/guide.xml.gz`) و گزارش شکاف EPG (`epg/gaps.json`) نیز منتشر می‌شوند.
+روی **GitHub Pages** علاوه بر فایل‌های اصلی و `playlist-simple.m3u` / `playlist-compatible.m3u`، خروجی‌های چندفرمتی `playlist.m3u8`، `playlist-en-groups.m3u` (با نام گروه‌های انگلیسی LTR برای تلویزیون‌ها و پلیرهایی که متن راست‌به‌چپ را برعکس نمایش می‌دهند)، `playlist-pipe.m3u`، `playlist-dvr.m3u` (مناسب **Jellyfin / Plex / Emby / Channels DVR** با `channel-id` و `tvg-chno`)، `lineup.json` (قالب HDHomeRun با مرتب‌سازی عددی `GuideNumber` و تشخیص HD از نام، مسیر URL و رزولوشن واقعی `ffprobe`)، `playlist.xspf`، `playlist-tvbox.txt`، `channels.json`، `channels.csv`، راهنمای فشردهٔ اصلی (`epg/guide.xml.gz` شامل EPG کانال‌های FAST Pluto TV و Samsung TV+ و استخراج خودکار شناسهٔ قطعی از URLهای Pluto TV / `jmp2.uk`)، راهنمای فشردهٔ مستقل هندی (`indian/guide.xml.gz`) و گزارش شکاف EPG (`epg/gaps.json`) نیز منتشر می‌شوند.
 
 نام کانال‌های هم‌نام (مانند `FOX`، `Eurosport 1` و `WDR`) با برچسب فید/کشور (`[WTVT]`، `[DE]`) از هم متمایز شده و تمام کانال‌ها دارای شمارهٔ پایدار و یکتای `tvg-chno` بر اساس بلوک گروه هستند. آدرس‌های غیرمستقیم صفحات ویدئویی (مانند `youtube.com`، `twitch.tv` و `vimeo.com`) پیش از ارسال درخواست شبکه رد می‌شوند.
 

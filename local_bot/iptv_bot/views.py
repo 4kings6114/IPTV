@@ -11,11 +11,15 @@ LINKS = (
     ("🔁 اصلی + جایگزین دستی", "playlist-alternatives.m3u"),
     ("🇮🇷 فارسی", "persian.m3u"),
     ("🇮🇷 فارسی پاک (زنده)", "profile-persian-clean.m3u"),
+    ("🇮🇷 فارسی HD (720p+)", "profile-persian-hd.m3u"),
     ("📺 تلویزیون هوشمند (Smart TV)", "profile-smart-tv.m3u"),
     ("🔒 سازگار Apple/TV (HTTPS+HLS)", "profile-https-hls.m3u"),
+    ("⚽ ورزش HD (50/60fps)", "profile-sports-hd.m3u"),
+    ("🎮 گیمینگ، Esports و پوکر", "gaming.m3u"),
     ("🎵 پک موزیک (HD/پاک)", "profile-music-pack.m3u"),
     ("🎬 سینما HD (720p+)", "profile-cinema-hd.m3u"),
     ("✨ 4K / Full HD (1080p+)", "profile-4k-fhd.m3u"),
+    ("🌐 گروه‌های انگلیسی (LTR)", "playlist-en-groups.m3u"),
     ("🇮🇳 هندی", "indian/playlist.m3u"),
     ("🇮🇳 هندی + جایگزین دستی", "indian/playlist-alternatives.m3u"),
     ("📰 اخبار", "news.m3u"),
@@ -33,6 +37,8 @@ DOWNLOAD_ALIASES = {
     "fa": "persian.m3u",
     "persian": "persian.m3u",
     "persian-clean": "profile-persian-clean.m3u",
+    "persian-hd": "profile-persian-hd.m3u",
+    "fa-hd": "profile-persian-hd.m3u",
     "smart-tv": "profile-smart-tv.m3u",
     "smarttv": "profile-smart-tv.m3u",
     "tv": "profile-smart-tv.m3u",
@@ -44,6 +50,12 @@ DOWNLOAD_ALIASES = {
     "music-pack": "profile-music-pack.m3u",
     "cinema-hd": "profile-cinema-hd.m3u",
     "cinema": "profile-cinema-hd.m3u",
+    "sports-hd": "profile-sports-hd.m3u",
+    "sport-hd": "profile-sports-hd.m3u",
+    "gaming": "gaming.m3u",
+    "esports": "gaming.m3u",
+    "poker": "gaming.m3u",
+    "gaming-poker": "profile-gaming-poker.m3u",
     "4k-fhd": "profile-4k-fhd.m3u",
     "fhd": "profile-4k-fhd.m3u",
     "4k": "profile-4k-fhd.m3u",
@@ -58,6 +70,10 @@ DOWNLOAD_ALIASES = {
     "indian": "indian/playlist.m3u",
     "in": "indian/playlist.m3u",
     "indian-alt": "indian/playlist-alternatives.m3u",
+    "en-groups": "playlist-en-groups.m3u",
+    "ltr": "playlist-en-groups.m3u",
+    "en": "playlist-en-groups.m3u",
+    "indian-en": "indian/playlist-en-groups.m3u",
     "dvr": "playlist-dvr.m3u",
     "jellyfin": "playlist-dvr.m3u",
     "plex": "playlist-dvr.m3u",
@@ -73,6 +89,7 @@ NOW_FILTERS = (
     ("mov", "🎬 فیلم", "فیلم"),
     ("mus", "🎵 موزیک", "موزیک"),
     ("sport", "⚽ ورزش", "ورزش"),
+    ("game", "🎮 گیم/پوکر", "گیمینگ"),
     ("news", "📰 خبر", "اخبار"),
 )
 
@@ -87,6 +104,14 @@ def get_inline_keyboard():
             [
                 {"text": "🇮🇷 فارسی پاک", "callback_data": "get:persian-clean"},
                 {"text": "⭐ علاقه‌مندی‌ها", "callback_data": "get:favorites"},
+            ],
+            [
+                {"text": "🇮🇷 فارسی HD", "callback_data": "get:persian-hd"},
+                {"text": "⚽ ورزش HD", "callback_data": "get:sports-hd"},
+            ],
+            [
+                {"text": "🎮 گیمینگ و پوکر", "callback_data": "get:gaming"},
+                {"text": "🌐 گروه انگلیسی (LTR)", "callback_data": "get:en-groups"},
             ],
             [
                 {"text": "🎵 پک موزیک", "callback_data": "get:music-pack"},
@@ -147,10 +172,19 @@ def dashboard_url(config):
     return f"https://{owner}.github.io/{repo}/"
 
 
+_PAGES_ONLY_FILES = ("playlist-dvr.m3u", "playlist-en-groups.m3u", "lineup.json")
+
+
+def public_file_url(config, filename):
+    if filename.endswith(_PAGES_ONLY_FILES):
+        return dashboard_url(config).rstrip("/") + "/" + filename
+    return raw_url(config, filename)
+
+
 def links_text(config):
     parts = ["📥 پلی‌لیست‌های پروژه"]
     for title, filename in LINKS:
-        parts.extend(("", title, raw_url(config, filename)))
+        parts.extend(("", title, public_file_url(config, filename)))
     parts.extend(
         (
             "",
@@ -747,7 +781,8 @@ HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
     "/probe [snap] <نام یا #شماره> — تست زنده ffmpeg (رزولوشن، FPS، کدک، سیاه/فریز/بی‌صدا + عکس لحظه‌ای)\n"
-    "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)\n"
+    "/clip <نام یا #شماره> [ثانیه 5-15] — ضبط و ارسال کلیپ کوتاه تست MP4 (حداکثر ۱۲ مگابایت، حذف خودکار)\n"
+    "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json/en-groups (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)\n"
     "/now [نام] — برنامهٔ الآن در پخش و بعدی با فیلتر گروه و صفحه‌بندی (EPG)\n"
     "/alerts — وضعیت خرابی شبکه‌های مهم و هشدارهای ffmpeg\n"
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"

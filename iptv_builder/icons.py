@@ -42,6 +42,7 @@ _SPECS: tuple[tuple[str, tuple[int, int, int], tuple[int, int, int], tuple[int, 
     ("hiphop", (202, 138, 4), (15, 23, 42), (254, 240, 138), "eq"),
     ("news", (37, 99, 235), (23, 37, 84), (147, 197, 253), "globe"),
     ("sports", (22, 163, 74), (5, 46, 22), (187, 247, 208), "ring"),
+    ("gaming", (91, 33, 182), (15, 23, 42), (34, 211, 238), "bolt"),
     ("kids", (14, 165, 233), (7, 89, 133), (253, 224, 71), "star"),
     ("documentary", (13, 148, 136), (17, 52, 50), (153, 246, 228), "diamond"),
     ("animals", (21, 128, 61), (10, 34, 18), (163, 230, 53), "paw"),
@@ -61,6 +62,7 @@ _GROUP_TO_SLUG: dict[str, str] = {
     g.EN_NEWS: "news",
     g.WORLD_NEWS: "news",
     g.SPORT: "sports",
+    g.GAMING: "gaming",
     g.MUS_EN: "music",
     g.MUS_EU: "music",
     g.MUS_LATAM: "music",
@@ -116,6 +118,8 @@ def icon_slug_for(channel: Channel) -> str:
         return "music"
     if "فیلم" in group or "movie" in lower or "cinema" in lower:
         return "movies"
+    if "گیمینگ" in group or "پوکر" in group or "gaming" in lower or "esport" in lower or "poker" in lower:
+        return "gaming"
     if "ورزش" in group or "sport" in lower:
         return "sports"
     if "خبر" in group or "اخبار" in group or "news" in lower:
