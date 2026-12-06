@@ -1346,67 +1346,67 @@ https://squirrel.cdn.plenitas.pro/bomcine/hls/index.m3u8
 https://zylo-cinefriki-rakuten.amagi.tv/playlist360_p.m3u8
 #EXTINF:-1 tvg-id="CineNanar.fr@SD" tvg-name="Cine Nanar" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/YnUZd3W.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1663",Cine Nanar (480p)
 https://zylo-cinenanar-rakuten.amagi.tv/playlist480p.m3u8
-#EXTINF:-1 tvg-id="Domkino.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png/960px-%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1684",Dom kino (576p)
+#EXTINF:-1 tvg-id="Domkino.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png/960px-%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1686",Dom kino (576p)
 http://185.121.1.163:8083/DomKino/index.m3u8
-#EXTINF:-1 tvg-id="EmotionL.fr@SD" tvg-name="Emotion L" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/MP34aaj.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1686",Emotion L (480p)
+#EXTINF:-1 tvg-id="EmotionL.fr@SD" tvg-name="Emotion L" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/MP34aaj.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1688",Emotion L (480p)
 https://rakutenaa-zylo-emotional-rakuten-r1zkm.amagi.tv/ts-eu-w1-n2/playlist/rakutenAA-zylo-emotional-rakuten/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143207c46279f91e12dda844409e78a122b2be57b0303f60741cd2402708abe1f508168e4285221e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d7112aca1675ebce78d5bed06ab954f2e0b9bc4231a4f055cf61cd/63/854x480_1821600/index.m3u8
-#EXTINF:-1 tvg-id="FILMBOXPlusEmotion.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bemotion.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1704",FILMBOX+ Emotion (270p)
+#EXTINF:-1 tvg-id="FILMBOXPlusEmotion.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bemotion.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1706",FILMBOX+ Emotion (270p)
 https://webtvstream.bhtelecom.ba/hls7/filmbox_extra.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.3
-#EXTINF:-1 tvg-id="FILMBOXPlusFestival.pl@HD" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bfestival.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1705",FILMBOX+ Festival (270p)
+#EXTINF:-1 tvg-id="FILMBOXPlusFestival.pl@HD" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bfestival.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1707",FILMBOX+ Festival (270p)
 https://webtvstream.bhtelecom.ba/hls9/filmbox_arthouse.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="FILMBOXPlusHits.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bhits.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1711",FILMBOX+ Hits (270p)
+#EXTINF:-1 tvg-id="FILMBOXPlusHits.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bhits.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1713",FILMBOX+ Hits (270p)
 https://webtvstream.bhtelecom.ba/hls7/filmbox_premium.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.3
-#EXTINF:-1 tvg-id="FILMBOXPlusLoveCrime.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1716",FILMBOX+ Love & Crime (270p)
+#EXTINF:-1 tvg-id="FILMBOXPlusLoveCrime.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1718",FILMBOX+ Love & Crime (270p)
 https://webtvstream.bhtelecom.ba/hls7/filmbox_stars.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.3
-#EXTINF:-1 tvg-id="GroovyTV.gr@SD" tvg-logo="https://i.imgur.com/ZYNQuf1.png" tvg-country="gr" tvg-language="el" group-title="فیلم - اروپا" tvg-chno="1721",Groovy TV (528p)
+#EXTINF:-1 tvg-id="GroovyTV.gr@SD" tvg-logo="https://i.imgur.com/ZYNQuf1.png" tvg-country="gr" tvg-language="el" group-title="فیلم - اروپا" tvg-chno="1723",Groovy TV (528p)
 http://web.onair-radio.eu:1935/groovytv/groovytv/chunklist_w290671084.m3u8
-#EXTINF:-1 tvg-id="HBO3.pl" tvg-logo="https://i.imgur.com/3QIHh2V.png" tvg-country="pl" tvg-language="pl" group-title="فیلم - اروپا" x-original-tvg-id="HBO3.pl@SD" tvg-chno="1726",HBO 3 (576p)
+#EXTINF:-1 tvg-id="HBO3.pl" tvg-logo="https://i.imgur.com/3QIHh2V.png" tvg-country="pl" tvg-language="pl" group-title="فیلم - اروپا" x-original-tvg-id="HBO3.pl@SD" tvg-chno="1728",HBO 3 (576p)
 http://185.227.34.179:8080/hbo-3-hd/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="HorosheeKino.ru@SD" tvg-logo="https://i.imgur.com/ZbOqfy4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1728",Horoshee Kino (480p)
+#EXTINF:-1 tvg-id="HorosheeKino.ru@SD" tvg-logo="https://i.imgur.com/ZbOqfy4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1730",Horoshee Kino (480p)
 https://live-rian.cdnvideo.ru/rian/rus-radio/tracks-v3a1/mono.ts.m3u8?hls_proxy_host=5a1d3b5f5754e92f17cc47f3adee28f3
-#EXTINF:-1 tvg-id="IndiyskoyeKino.ru@SD" tvg-logo="https://i.imgur.com/LL8GyCh.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1729",Indiyskoye Kino (576p)
+#EXTINF:-1 tvg-id="IndiyskoyeKino.ru@SD" tvg-logo="https://i.imgur.com/LL8GyCh.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1731",Indiyskoye Kino (576p)
 http://185.121.1.163:8083/IndiyskoeKino/index.m3u8
-#EXTINF:-1 tvg-id="Kineko.ru@SD" tvg-logo="https://i.imgur.com/Otfvlmf.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1730",Kineko (576p)
+#EXTINF:-1 tvg-id="Kineko.ru@SD" tvg-logo="https://i.imgur.com/Otfvlmf.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1732",Kineko (576p)
 http://185.121.1.163:8083/Kineko/index.m3u8
-#EXTINF:-1 tvg-id="KinoTV.ru@SD" tvg-logo="https://i.imgur.com/sMpamNO.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1788",Kino TV (576p)
+#EXTINF:-1 tvg-id="KinoTV.ru@SD" tvg-logo="https://i.imgur.com/sMpamNO.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1790",Kino TV (576p)
 http://185.121.1.163:8083/KinoTV/index.m3u8
-#EXTINF:-1 tvg-id="Kinoman.ru@SD" tvg-logo="https://i.imgur.com/38yMv7L.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1733",Kinoman (576p)
+#EXTINF:-1 tvg-id="Kinoman.ru@SD" tvg-logo="https://i.imgur.com/38yMv7L.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1735",Kinoman (576p)
 http://185.121.1.163:8083/Kinoman/index.m3u8
-#EXTINF:-1 tvg-id="Kinomix.ru@SD" tvg-logo="https://i.imgur.com/D4q2XUT.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1734",Kinomix (576p)
+#EXTINF:-1 tvg-id="Kinomix.ru@SD" tvg-logo="https://i.imgur.com/D4q2XUT.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1736",Kinomix (576p)
 http://185.121.1.163:8083/Kinomiks/index.m3u8
-#EXTINF:-1 tvg-id="Kinouzhas.ru@SD" tvg-logo="https://i.imgur.com/mAcAAQF.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1740",Kinouzhas (576p)
+#EXTINF:-1 tvg-id="Kinouzhas.ru@SD" tvg-logo="https://i.imgur.com/mAcAAQF.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1742",Kinouzhas (576p)
 http://185.121.1.163:8083/Kinouzhas/index.m3u8
-#EXTINF:-1 tvg-id="KuriakosCine.pt@SD" tvg-logo="https://i.imgur.com/CZViCwB.jpg" tvg-country="pt" tvg-language="pt" group-title="فیلم - اروپا" tvg-chno="1741",Kuriakos Cine (720p)
+#EXTINF:-1 tvg-id="KuriakosCine.pt@SD" tvg-logo="https://i.imgur.com/CZViCwB.jpg" tvg-country="pt" tvg-language="pt" group-title="فیلم - اروپا" tvg-chno="1743",Kuriakos Cine (720p)
 https://w2.manasat.com/kcine/smil:kcine.smil/chunklist_w280632649_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="MosfilmGoldCollection.ru@SD" tvg-logo="https://i.imgur.com/95Y8jb6.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1745",Mosfilm Gold Collection (576p)
+#EXTINF:-1 tvg-id="MosfilmGoldCollection.ru@SD" tvg-logo="https://i.imgur.com/95Y8jb6.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1747",Mosfilm Gold Collection (576p)
 http://185.121.1.163:8083/Mosfilm/index.m3u8
-#EXTINF:-1 tvg-id="Muzhskoekino.ru@SD" tvg-logo="https://i.imgur.com/8RN3tQC.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1748",Muzhskoe kino (576p)
+#EXTINF:-1 tvg-id="Muzhskoekino.ru@SD" tvg-logo="https://i.imgur.com/8RN3tQC.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1750",Muzhskoe kino (576p)
 http://185.121.1.163:8083/MuzhskoeKino/index.m3u8
-#EXTINF:-1 tvg-id="MyCinemaEurope.ch@SD" tvg-logo="https://i.imgur.com/jz0d8tH.png" tvg-country="ch" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1750",My Cinema Europe (360p)
+#EXTINF:-1 tvg-id="MyCinemaEurope.ch@SD" tvg-logo="https://i.imgur.com/jz0d8tH.png" tvg-country="ch" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1752",My Cinema Europe (360p)
 https://op-group1-densxvisionhd-1.dens.tv/h/h18/02.m3u8
-#EXTINF:-1 tvg-id="MyTimeMovieNetwork.es@SD" tvg-name="MyTime Movie Network" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/pw4NZK1.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1751",MyTime Movie Network (480p)
+#EXTINF:-1 tvg-id="MyTimeMovieNetwork.es@SD" tvg-name="MyTime Movie Network" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/pw4NZK1.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1753",MyTime Movie Network (480p)
 https://appletree-mytimespain-rakuten.amagi.tv/480p/index.m3u8
-#EXTINF:-1 tvg-id="NasheNovoeKino.ru@SD" tvg-logo="https://i.imgur.com/IOxIsPj.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1752",Nashe Novoe Kino (576p)
+#EXTINF:-1 tvg-id="NasheNovoeKino.ru@SD" tvg-logo="https://i.imgur.com/IOxIsPj.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1754",Nashe Novoe Kino (576p)
 http://185.121.1.163:8083/NasheNovoeKino/index.m3u8
-#EXTINF:-1 tvg-name="Nova Cinema" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-cinema-cz.png" tvg-id="NovaCinema.cz" tvg-chno="1754" tvg-country="cz" group-title="فیلم - اروپا" tvg-language="cs",Nova Cinema (432p)
+#EXTINF:-1 tvg-name="Nova Cinema" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-cinema-cz.png" tvg-id="NovaCinema.cz" tvg-chno="1756" tvg-country="cz" group-title="فیلم - اروپا" tvg-language="cs",Nova Cinema (432p)
 https://sktv.mxnticek.eu/new/proxy.php?url=https%3A%2F%2Fnova-ott-live-avod-sec.ssl.cdn.cra.cz%2FGTYIGWHSHDH-kSye1heoqg%3D%3D%2C1796557288%2Fchannels%2Fnova_cinema_avod%2Fplaylist%2Fcze%2Flive_mq.m3u8%3FoffsetSeconds%3D0%26url%3D0&ref=https%3A%2F%2Fmedia.cms.nova.cz%2F
-#EXTINF:-1 tvg-id="RakutenTVFamilyMovies.es" tvg-name="Rakuten TV Family Movies" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/Meew6eX.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1757",Rakuten TV Family Movies (432p)
+#EXTINF:-1 tvg-id="RakutenTVFamilyMovies.es" tvg-name="Rakuten TV Family Movies" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/Meew6eX.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1759",Rakuten TV Family Movies (432p)
 https://family-rakuten-tv-pt.fast.rakuten.tv/v1/manifest/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-6213-playout/4bbd665f-6879-4770-9c39-6ab526afe706/2.m3u8
-#EXTINF:-1 tvg-id="RakutenTVTopMovies.es" tvg-name="Rakuten TV Top Movies" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/Meew6eX.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1758",Rakuten TV Top Movies (432p)
+#EXTINF:-1 tvg-id="RakutenTVTopMovies.es" tvg-name="Rakuten TV Top Movies" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/Meew6eX.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1760",Rakuten TV Top Movies (432p)
 https://top-movies-rakuten-tv-pt.fast.rakuten.tv/v1/manifest/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-6741-playout/aa76e975-0a02-42ff-911a-a3e9ae02ce06/2.m3u8
-#EXTINF:-1 tvg-id="ScreamIN.fr@SD" tvg-name="ScreamIN" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/tGmKbil.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1762",ScreamIN (480p)
+#EXTINF:-1 tvg-id="ScreamIN.fr@SD" tvg-name="ScreamIN" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/tGmKbil.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1764",ScreamIN (480p)
 https://rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv/ts-eu-w1-n2/playlist/rakutenAA-zylo-screamin-rakuten/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143207c46279e98e1738f844409e78a122b2be57b0358fe5c13cd2d5123dab91f0a806ee5785321e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d7102dcca7f419d440dc6044e6110484f2095aeac4e1f4365061fdee/151/854x480_1821600/index.m3u8
-#EXTINF:-1 tvg-id="SonyOneFavoris.fr@HD" tvg-logo="https://i.imgur.com/RO4AM4b.png" tvg-country="fr" tvg-language="fr" group-title="فیلم - اروپا" tvg-chno="1768",Sony One Favoris (576p)
+#EXTINF:-1 tvg-id="SonyOneFavoris.fr@HD" tvg-logo="https://i.imgur.com/RO4AM4b.png" tvg-country="fr" tvg-language="fr" group-title="فیلم - اروپا" tvg-chno="1770",Sony One Favoris (576p)
 https://49d735318d6b4c30a24a7997ea594e1b.mediatailor.us-west-2.amazonaws.com/v1/manifest/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-820-FR-SONYONEFAVORIS-LG_FR/d6aa219f-5e46-4710-a85c-3fb3fa45d6a8/2.m3u8
-#EXTINF:-1 tvg-id="SonyOneHitsComedie.fr@HD" tvg-logo="https://i.imgur.com/8sHuxxS.png" tvg-country="fr" tvg-language="fr" group-title="فیلم - اروپا" tvg-chno="1770",Sony One Hits Comedie (576p)
+#EXTINF:-1 tvg-id="SonyOneHitsComedie.fr@HD" tvg-logo="https://i.imgur.com/8sHuxxS.png" tvg-country="fr" tvg-language="fr" group-title="فیلم - اروپا" tvg-chno="1772",Sony One Hits Comedie (576p)
 https://7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com/v1/manifest/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-818-FR-SONYONEHITSCOMDIE-LG_FR/53c0a1ab-1960-4e87-a158-ecde1a3522eb/2.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="TV21.ru@SD" tvg-logo="https://i.imgur.com/nSmSnH6.png" tvg-country="ru" tvg-language="ru" tvg-chno="1774",TV 21 (576p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="TV21.ru@SD" tvg-logo="https://i.imgur.com/nSmSnH6.png" tvg-country="ru" tvg-language="ru" tvg-chno="1776",TV 21 (576p)
 http://178.134.1.158:8081/TVXXI/index.m3u8
-#EXTINF:-1 tvg-id="vijuTV1000.ru@SD" tvg-logo="https://i.imgur.com/ZMsyjSr.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1783",viju TV1000 (576p)
+#EXTINF:-1 tvg-id="vijuTV1000.ru@SD" tvg-logo="https://i.imgur.com/ZMsyjSr.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1785",viju TV1000 (576p)
 http://185.121.1.163:8083/TV1000/index.m3u8
-#EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1784",viju TV1000 russkoe (576p)
+#EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1786",viju TV1000 russkoe (576p)
 http://185.121.1.163:8083/TV1000RusskoeKino/index.m3u8
-#EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1787",wedotv Movies (480p)
+#EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1789",wedotv Movies (480p)
 https://videosolu-w4freemovies-samsunguk-jpmp3.amagi.tv/ts-eu-w1-n2/playlist/videosolu-w4freemovies-samsunguk/cb563f007f707b8f9fcd2167d3f262baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45362d11709291b379c4cf130cb4c50e2b7cb2674c07aa06088174067389eb1e5ad668e27c3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3bc249cf83aa5ccffaf8a22e9c842ca0284fa0f9181ca8b7a54/7/848x480_1686360/index.m3u8
 #EXTINF:-1 tvg-id="AMCenEspanol.us@SD" tvg-logo="https://i.imgur.com/L1h6W5Q.png" tvg-country="us" tvg-language="es" group-title="فیلم - آمریکای لاتین" tvg-chno="1851",AMC en Espanol (216p)
 https://amc-amcespanol-1-us.plex.wurl.tv/512.m3u8
@@ -1436,9 +1436,9 @@ https://run-rt-uh-roku.otteravision.com/run/rt_uh/rt_uh_480.m3u8
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
 #EXTINF:-1 tvg-name="Action Hollywood Movies" tvg-logo="https://papaji.freetvindia.com/media/action_hollywood_movie.png" group-title="فیلم اکشن" tvg-chno="1322",Action Hollywood Movies (480p)
 https://amg01076-lightningintern-actionhollywood-samsungnz-82rry.amagi.tv/ts-eu-w1-n2/playlist/amg01076-lightningintern-actionhollywood-samsungnz/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143202846779fcab0298f844409e789122b2be57b0358fa0e15cd7451208dec1e0bdc38b37f0721e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d7102dcaaef4198640dc60446246a9fd75808a69bc630a967d7544a8/138/848x480_1249600/index.m3u8
-#EXTINF:-1 tvg-name="Nova Action" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-action-cz.png" tvg-id="NovaAction.cz" tvg-chno="1329" tvg-country="cz" group-title="فیلم اکشن" tvg-language="cs",Nova Action (432p)
+#EXTINF:-1 tvg-name="Nova Action" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-action-cz.png" tvg-id="NovaAction.cz" tvg-chno="1330" tvg-country="cz" group-title="فیلم اکشن" tvg-language="cs",Nova Action (432p)
 https://sktv.mxnticek.eu/new/proxy.php?url=https%3A%2F%2Fnova-ott-live-avod-sec.ssl.cdn.cra.cz%2FLugBz6H4TYSIvCJ_2lS-bA%3D%3D%2C1796557824%2Fchannels%2Fnova_action_avod%2Fplaylist%2Fcze%2Flive_mq.m3u8%3FoffsetSeconds%3D0%26url%3D0&ref=https%3A%2F%2Fmedia.cms.nova.cz%2F
-#EXTINF:-1 tvg-id="SonyOneHitsAction.fr@HD" tvg-logo="https://i.imgur.com/pXsZEsR.png" tvg-country="fr" tvg-language="fr" group-title="فیلم اکشن" tvg-chno="1769",Sony One Hits Action (576p)
+#EXTINF:-1 tvg-id="SonyOneHitsAction.fr@HD" tvg-logo="https://i.imgur.com/pXsZEsR.png" tvg-country="fr" tvg-language="fr" group-title="فیلم اکشن" tvg-chno="1771",Sony One Hits Action (576p)
 https://5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com/v1/manifest/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-817-FR-SONYONEHITSACTION-LG_FR/91fcf1ee-f40a-4de5-b49b-50bf274f5b55/2.m3u8
 #EXTINF:-1 group-title="فیلم ترسناک" tvg-id="AmericanHorrors.us@SD" tvg-logo="https://image.roku.com/developer_channels/prod/16f5571a82819e8992a748c70b256cbe63105f4b546b73d129668dc2cb701d91.png" tvg-country="us" tvg-language="en" tvg-chno="1380",American Horrors (480p)
 http://107.167.7.162:8081/playlist/amhor/playlist.m3u8
@@ -1644,13 +1644,13 @@ https://dtsszjrztq9ti.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da6
 https://b6cca454.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UcnVlQ3JpbWVVS2Zyb21DQlNSZWFsaXR5X0hMUw/70b51bf5-b743-4dff-9a53-cbcb47c5aa48/2.m3u8
 #EXTINF:-1 tvg-id="TrueCrimeNetwork.us@SD" tvg-name="True Crime Network" tvg-country="us" tvg-language="en" tvg-logo="https://www.truecrimenetworktv.com/sites/all/themes/jntheme/images/tcnetwork-logo-main.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1649",True Crime Network (480p)
 https://amg00979-amg00979c1-firetv-us-3622.playouts.now.amagi.tv/480p-en-cc/index.m3u8
-#EXTINF:-1 group-title="سریال و کمدی" tvg-id="TVSComedyNetwork.us@SD" tvg-logo="https://i.imgur.com/rXORbti.png" tvg-country="us" tvg-language="en" tvg-chno="1795",TVS Comedy Network (720p)
+#EXTINF:-1 group-title="سریال و کمدی" tvg-id="TVSComedyNetwork.us@SD" tvg-logo="https://i.imgur.com/rXORbti.png" tvg-country="us" tvg-language="en" tvg-chno="1797",TVS Comedy Network (720p)
 https://rpn.bozztv.com/gusa/gusa-tvscomedy/index.m3u8
-#EXTINF:-1 tvg-id="UniversalCrime.us@East" tvg-name="Universal Crime" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/OwSlGMu.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1796",Universal Crime (432p)
+#EXTINF:-1 tvg-id="UniversalCrime.us@East" tvg-name="Universal Crime" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/OwSlGMu.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1798",Universal Crime (432p)
 https://xumo-xumoent-vc-107-xmuvk.fast.nbcuni.com/live/master_1.m3u8
-#EXTINF:-1 tvg-id="UnsolvedMysteries.us@US" tvg-name="Unsolved Mysteries" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/De3khrX.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1797",Unsolved Mysteries (360p)
+#EXTINF:-1 tvg-id="UnsolvedMysteries.us@US" tvg-name="Unsolved Mysteries" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/De3khrX.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1799",Unsolved Mysteries (360p)
 https://d31z96rdrmwfsp.cloudfront.net/3.m3u8
-#EXTINF:-1 tvg-id="XPTVUS.es@SD" tvg-logo="https://i.imgur.com/1m7kDmc.png" tvg-country="es" tvg-language="en" group-title="سریال و کمدی" tvg-chno="1803",XPTV US (480p)
+#EXTINF:-1 tvg-id="XPTVUS.es@SD" tvg-logo="https://i.imgur.com/1m7kDmc.png" tvg-country="es" tvg-language="en" group-title="سریال و کمدی" tvg-chno="1805",XPTV US (480p)
 https://janus.xpbroadcasting.com:8443/hls/xptvUS_mid.m3u8
 #EXTINF:-1 tvg-id="30ADarcizzleOffshore.us@SD" tvg-name="30A Darcizzle Offshore" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Q4l2uao.png" group-title="سرگرمی - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="4200",30A Darcizzle Offshore
 https://30a-tv.com/darcizzle.m3u8
@@ -2266,7 +2266,7 @@ https://d1s1wrpgemt9re.cloudfront.net/360p-vtt/index.m3u8
 https://livestream.telvue.com/santamariactv1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/santamariactv1/stream2/chunks.m3u8
 #EXTINF:-1 tvg-id="SMCTVChannel25.us@SD" tvg-name="SMCTV Channel 25" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/5jBOsTc.png" group-title="سرگرمی - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="4632",SMCTV Channel 25 (360p)
 https://livestream.telvue.com/santamariactv3/f7b44cfafd5c52223d5498196c8a2e7b.sdp/santamariactv3/stream2/chunks.m3u8
-#EXTINF:-1 tvg-id="SonicTV.us@SD" tvg-logo="https://i.imgur.com/TKhRlrR.png" tvg-country="us" tvg-language="en" group-title="سرگرمی - انگلیسی‌زبان" tvg-chno="3155",Sonic TV (360p)
+#EXTINF:-1 tvg-id="SonicTV.us@SD" tvg-logo="https://i.imgur.com/TKhRlrR.png" tvg-country="us" tvg-language="en" group-title="سرگرمی - انگلیسی‌زبان" tvg-chno="3156",Sonic TV (360p)
 https://stream-us-east-1.getpublica.com/cl/261205dca7ald5nmlc738m9bjg/490x360_776601_5_f.m3u8?i=513_2260
 #EXTINF:-1 tvg-id="SoundViewCommunityMedia.us@SD" tvg-name="Sound View Community Media" tvg-country="us" tvg-language="en" group-title="سرگرمی - انگلیسی‌زبان" tvg-logo="https://i.imgur.com/3gASzGc.png" tvg-chno="4633",Sound View Community Media (360p)
 https://livestream.telvue.com/soundviewcmt2/f7b44cfafd5c52223d5498196c8a2e7b.sdp/soundviewcmt2/stream2/chunks.m3u8
@@ -4077,77 +4077,77 @@ https://streams2.sofast.tv/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/
 https://stream.ads.ottera.tv/cl/261205dca7ae365pls73cuja20/960x540_900000_4_f.m3u8?i=475_269
 #EXTINF:-1 tvg-id="CartoonNetwork.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3110",Cartoon Network (1080p)
 http://212.5.144.156:8080/cartoon/index.m3u8
-#EXTINF:-1 tvg-id="ChristianYouthChannelCYC.us@SD" tvg-logo="https://i.imgur.com/61eV77C.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3115",Christian Youth Channel CYC (720p)
+#EXTINF:-1 tvg-id="ChristianYouthChannelCYC.us@SD" tvg-logo="https://i.imgur.com/61eV77C.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3116",Christian Youth Channel CYC (720p)
 http://media3.smc-host.com:1935/cycnow.com/smil:cyc.smil/chunklist_w1055006105_b1828000_slar.m3u8
-#EXTINF:-1 tvg-id="DisneyJunior.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3121",Disney Junior (576p)
+#EXTINF:-1 tvg-id="DisneyJunior.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3122",Disney Junior (576p)
 http://212.5.144.156/disneyjr/index.m3u8
-#EXTINF:-1 tvg-name="duckTV" tvg-logo="https://i.imgur.com/BKoAJZV.jpeg" tvg-chno="3123" group-title="کودک و کارتون - انگلیسی‌زبان",duckTV (360p)
+#EXTINF:-1 tvg-name="duckTV" tvg-logo="https://i.imgur.com/BKoAJZV.jpeg" tvg-chno="3124" group-title="کودک و کارتون - انگلیسی‌زبان",duckTV (360p)
 https://d6lk10bkdgfae.cloudfront.net/DuckTVHDSAMS/DuckTVHDSAMS_360p_AAC.stream/chunks.m3u8
-#EXTINF:-1 tvg-id="FilmRiseAnime.us@SD" tvg-name="FilmRise Anime (US)" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/3wqeGXM.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3124",FilmRise Anime (360p)
+#EXTINF:-1 tvg-id="FilmRiseAnime.us@SD" tvg-name="FilmRise Anime (US)" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/3wqeGXM.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3125",FilmRise Anime (360p)
 https://dvu7aia8rjlfm.cloudfront.net/3.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="GiggleMug.us@SD" tvg-logo="https://i.imgur.com/NbNHJXo.png" tvg-country="us" tvg-language="en" tvg-chno="3125",Giggle Mug (576p)
+#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="GiggleMug.us@SD" tvg-logo="https://i.imgur.com/NbNHJXo.png" tvg-country="us" tvg-language="en" tvg-chno="3126",Giggle Mug (576p)
 https://tvsen6.aynaott.com/ytv/index.m3u8
-#EXTINF:-1 tvg-id="HappyKids.us@SD" tvg-name="HappyKids" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/cPrUCFw.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3126",HappyKids (404p)
+#EXTINF:-1 tvg-id="HappyKids.us@SD" tvg-name="HappyKids" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/cPrUCFw.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3127",HappyKids (404p)
 https://dil9xdvretp0f.cloudfront.net/index/3.m3u8
-#EXTINF:-1 tvg-id="HasbroLegends.us@SD" tvg-logo="https://i.imgur.com/JDM9rEV.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3127",Hasbro Legends (480p)
+#EXTINF:-1 tvg-id="HasbroLegends.us@SD" tvg-logo="https://i.imgur.com/JDM9rEV.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3128",Hasbro Legends (480p)
 https://amg02713-amg02713c11-amgplt0852.playout.now3.amagi.tv/ts-us-e2-n2/playlist/amg02713-amg02713c11-amgplt0852/0212f27e-f0eb-11f1-bba7-724d331c4ba9/23/848x480_1200000/index.m3u8
-#EXTINF:-1 tvg-id="KartoonChannel.us@SD" tvg-logo="https://i.imgur.com/1luzP3T.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3129",Kartoon Channel! (720p)
+#EXTINF:-1 tvg-id="KartoonChannel.us@SD" tvg-logo="https://i.imgur.com/1luzP3T.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3130",Kartoon Channel! (720p)
 https://hlspackager.akamaized.net/live/DB/KARTOON_CHANNEL/HLS/KARTOON_CHANNEL-avc1_1500000=10001.m3u8
-#EXTINF:-1 tvg-id="KnowledgeNetwork.ca@SD" tvg-logo="https://i.imgur.com/VfofmZZ.png" tvg-country="ca" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3131",Knowledge Network (480p)
+#EXTINF:-1 tvg-id="KnowledgeNetwork.ca@SD" tvg-logo="https://i.imgur.com/VfofmZZ.png" tvg-country="ca" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3132",Knowledge Network (480p)
 https://d1wal6k3d7ssin.cloudfront.net/out/v1/ea91db0906c847a4931b46a9ec36e77b/index_2.m3u8
-#EXTINF:-1 tvg-id="LegoChannel.us@SD" tvg-name="Lego Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/xePwW13.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3132",Lego Channel (404p)
+#EXTINF:-1 tvg-id="LegoChannel.us@SD" tvg-name="Lego Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/xePwW13.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3133",Lego Channel (404p)
 https://dltiqboxjw21d.cloudfront.net/index/3.m3u8
-#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" tvg-name="Moonbug Kids" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/vZHtxQb.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3135",Moonbug Kids (480p)
+#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" tvg-name="Moonbug Kids" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/vZHtxQb.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3136",Moonbug Kids (480p)
 https://moonbug-rokuus.amagi.tv/480p-cc/index.m3u8
-#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@SD" tvg-name="Mr Bean Live Action" tvg-country="uk" tvg-language="en" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3136",Mr Bean Live Action (480p)
+#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@SD" tvg-name="Mr Bean Live Action" tvg-country="uk" tvg-language="en" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3137",Mr Bean Live Action (480p)
 https://amg00627-amg00627c39-samsung-gb-5569.playouts.now.amagi.tv/480p-vtt/index.m3u8
-#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@English" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" tvg-country="uk" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3137",Mr Bean Live Action (480p)
+#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@English" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" tvg-country="uk" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3138",Mr Bean Live Action (480p)
 https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143202a4126cc98b62fdb844409e789122b2be57b0359ff0947cd73552788bc42588465e12b5721e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d7112ece1675f8ce78d5be28d396b840c625293c91ab31b1b3c86f/27/848x480_1686360/index.m3u8
-#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3139",Nick Jr. (720p)
+#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3140",Nick Jr. (720p)
 http://212.5.144.156:8080/nickjr/index.m3u8
-#EXTINF:-1 tvg-id="PBSKids.us@SD" tvg-logo="https://i.imgur.com/fg8c9WK.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3145",PBS Kids (432p)
+#EXTINF:-1 tvg-id="PBSKids.us@SD" tvg-logo="https://i.imgur.com/fg8c9WK.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3146",PBS Kids (432p)
 https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsAlaska.us@SD" tvg-name="PBS Kids Alaska" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-chno="3146",PBS Kids Alaska (432p)
+#EXTINF:-1 tvg-id="PBSKidsAlaska.us@SD" tvg-name="PBS Kids Alaska" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-chno="3147",PBS Kids Alaska (432p)
 https://livestream.pbskids.org/out/v1/94b88ad58fc14f84a9382341f1c00b82/akst_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsHawaii.us@SD" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3147",PBS Kids Hawaii (432p)
+#EXTINF:-1 tvg-id="PBSKidsHawaii.us@SD" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3148",PBS Kids Hawaii (432p)
 https://livestream.pbskids.org/out/v1/aa31792fee094b24b09045483f04d150/hast_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsMountain.us@SD" tvg-name="PBS Kids Mountain" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3148",PBS Kids Mountain (432p)
+#EXTINF:-1 tvg-id="PBSKidsMountain.us@SD" tvg-name="PBS Kids Mountain" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3149",PBS Kids Mountain (432p)
 https://livestream.pbskids.org/out/v1/3fe3030a2c8045a3932f4289d9eba3e6/mst_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsPacific.us@SD" tvg-name="PBS Kids Pacific" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3149",PBS Kids Pacific (432p)
+#EXTINF:-1 tvg-id="PBSKidsPacific.us@SD" tvg-name="PBS Kids Pacific" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3150",PBS Kids Pacific (432p)
 https://livestream.pbskids.org/out/v1/11f2e6b73eaa4887b3746cb863960e79/pst_3.m3u8
-#EXTINF:-1 tvg-id="PBSRetro.us@SD" tvg-name="PBS Retro" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/3iWzQqw.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3150",PBS Retro (480p)
+#EXTINF:-1 tvg-id="PBSRetro.us@SD" tvg-name="PBS Retro" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/3iWzQqw.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3151",PBS Retro (480p)
 https://amg02333-pbs-amg02333c6-vizio-us-4416.playouts.now.amagi.tv/480p/index.m3u8
-#EXTINF:-1 tvg-id="pocketwatch.us@SD" tvg-name="pocket.watch" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/T0V90Lz.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3151",pocket.watch (360p)
+#EXTINF:-1 tvg-id="pocketwatch.us@SD" tvg-name="pocket.watch" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/T0V90Lz.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3152",pocket.watch (360p)
 https://dl74gpgmnb7i8.cloudfront.net/360p-vtt/index.m3u8
-#EXTINF:-1 tvg-id="RyanandFriends.us@SD" tvg-name="Ryan and Friends" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/jcIprmt.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3152",Ryan and Friends (360p)
+#EXTINF:-1 tvg-id="RyanandFriends.us@SD" tvg-name="Ryan and Friends" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/jcIprmt.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3153",Ryan and Friends (360p)
 https://ryanandfriends-samsungau.amagi.tv/360p-vtt/index.m3u8
-#EXTINF:-1 tvg-id="SkwadPlay.us@SD" tvg-logo="https://i.imgur.com/cP56PrG.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3153",Skwad Play (540p)
+#EXTINF:-1 tvg-id="SkwadPlay.us@SD" tvg-logo="https://i.imgur.com/cP56PrG.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3154",Skwad Play (540p)
 https://stream.ads.ottera.tv/cl/261205dca7aopugn2s73f8iltg/960x540_900000_4_f.m3u8?i=475_71
-#EXTINF:-1 tvg-id="SmurfTV.us@SD" tvg-logo="https://img.static-ottera.com/prod/tg/linear_channel/thumbnails/widescreen/EJIyYyBMkbW5UntSCAkGp-uLla7Z8KWHvDjyEqoOf3k.jpg" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3154",Smurf TV (480p)
+#EXTINF:-1 tvg-id="SmurfTV.us@SD" tvg-logo="https://img.static-ottera.com/prod/tg/linear_channel/thumbnails/widescreen/EJIyYyBMkbW5UntSCAkGp-uLla7Z8KWHvDjyEqoOf3k.jpg" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3155",Smurf TV (480p)
 https://stream.ads.ottera.tv/cl/261205dca7a0m2ug4s73a4jj10/854x480_1355200_2_f.m3u8?i=475_4065
-#EXTINF:-1 tvg-id="SuperSimpleSongs.us@SD" tvg-name="Super Simple Songs" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/3k4F7O9.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3157",Super Simple Songs (216p)
+#EXTINF:-1 tvg-id="SuperSimpleSongs.us@SD" tvg-name="Super Simple Songs" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/3k4F7O9.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3158",Super Simple Songs (216p)
 https://janson-supersimplesongs-1-us.roku.wurl.tv/512.m3u8
-#EXTINF:-1 tvg-id="Teletubbies.uk@SD" tvg-name="Teletubbies" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/J9iWjWL.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3158",Teletubbies (360p)
+#EXTINF:-1 tvg-id="Teletubbies.uk@SD" tvg-name="Teletubbies" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/J9iWjWL.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3159",Teletubbies (360p)
 https://dy9gbyiaxw0rb.cloudfront.net/3.m3u8
-#EXTINF:-1 tvg-id="TGJunior.us@SD" tvg-name="TG Junior" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/aqane40.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3159",TG Junior (480p)
+#EXTINF:-1 tvg-id="TGJunior.us@SD" tvg-name="TG Junior" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/aqane40.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3160",TG Junior (480p)
 https://d3i6upqaqzosi1.cloudfront.net/tg/jr_us/tg_jr_us_480.m3u8
-#EXTINF:-1 tvg-id="TinyPop.uk@SD" tvg-logo="https://i.imgur.com/zCTf71x.png" tvg-country="uk" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3160",Tiny Pop (480p)
+#EXTINF:-1 tvg-id="TinyPop.uk@SD" tvg-logo="https://i.imgur.com/zCTf71x.png" tvg-country="uk" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3161",Tiny Pop (480p)
 https://amg01753-narrativeuk-amg01753c1-lg-gb-1830.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg01753-narrativeuk-tinypop-lggb/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143202842259b91b372da844409e789122b2be57b0303fe0d47cd2006258fb04851d738e67c5421e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d7112acb1675b1ce78d5bee37b83cebc459ba3812a31260966efa7/62/848x480_1686360/index.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="ToonamiAftermath.us@East" tvg-logo="https://i.imgur.com/aSjhZK7.png" tvg-country="us" tvg-language="en" tvg-chno="3161",Toonami Aftermath East (480p)
+#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="ToonamiAftermath.us@East" tvg-logo="https://i.imgur.com/aSjhZK7.png" tvg-country="us" tvg-language="en" tvg-chno="3162",Toonami Aftermath East (480p)
 http://api.toonamiaftermath.com:3000/est/playlist.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="ToonamiAftermath.us@West" tvg-logo="https://i.imgur.com/aSjhZK7.png" tvg-country="us" tvg-language="en" tvg-chno="3162",Toonami Aftermath West (480p)
+#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="ToonamiAftermath.us@West" tvg-logo="https://i.imgur.com/aSjhZK7.png" tvg-country="us" tvg-language="en" tvg-chno="3163",Toonami Aftermath West (480p)
 http://api.toonamiaftermath.com:3000/pst/playlist.m3u8
-#EXTINF:-1 tvg-id="Tooncast.us@SouthAmerica" tvg-logo="https://i.imgur.com/3yXRbQy.png" tvg-country="us" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3163",Tooncast (480p)
+#EXTINF:-1 tvg-id="Tooncast.us@SouthAmerica" tvg-logo="https://i.imgur.com/3yXRbQy.png" tvg-country="us" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3164",Tooncast (480p)
 http://190.61.42.218:9000/play/a06i/80828207.m3u8
-#EXTINF:-1 tvg-id="ToonGoggles.us@SD" tvg-logo="https://i.imgur.com/JMnxswq.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3164",ToonGoggles (540p)
+#EXTINF:-1 tvg-id="ToonGoggles.us@SD" tvg-logo="https://i.imgur.com/JMnxswq.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3165",ToonGoggles (540p)
 https://d1eg24xrsfr6kv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-b4b1bzxkt1uzo-prod/4686542b-e84c-448a-b09c-ff37bd1c68e4/1.m3u8
-#EXTINF:-1 tvg-id="TVOKids.ca@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Tvokids-logo.svg/960px-Tvokids-logo.svg.png" tvg-country="ca" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3165",TVOKids (720p)
+#EXTINF:-1 tvg-id="TVOKids.ca@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Tvokids-logo.svg/960px-Tvokids-logo.svg.png" tvg-country="ca" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3166",TVOKids (720p)
 https://fastly.live.brightcove.com/6369851620112/us-east-1/15364602001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoicGZncmlmLmVncmVzcy50N2M3emwiLCJhY2NvdW50X2lkIjoiMTUzNjQ2MDIwMDEiLCJlaG4iOiJmYXN0bHkubGl2ZS5icmlnaHRjb3ZlLmNvbSIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiMTUzNjQ2MDIwMDEiXSwianRpIjoiNjM2OTg1MTYyMDExMiJ9.zRE6fD9JwdbNLUIK5zgvlTAvXCQ3HeeE5p0yH0Pd3-Q/chunklist_audio0.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="TVSPinballNetwork.us@SD" tvg-logo="https://i.imgur.com/HHmc14i.png" tvg-country="us" tvg-language="en" tvg-chno="3167",TVS Pinball Network (480p)
+#EXTINF:-1 group-title="کودک و کارتون - انگلیسی‌زبان" tvg-id="TVSPinballNetwork.us@SD" tvg-logo="https://i.imgur.com/HHmc14i.png" tvg-country="us" tvg-language="en" tvg-chno="3168",TVS Pinball Network (480p)
 https://rpn.bozztv.com/gusa/gusa-TVSCartoonNetwork/index.m3u8
-#EXTINF:-1 tvg-id="WatchitKID.us@SD" tvg-logo="https://i.imgur.com/YNx0j1b.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3168",Watch it KID! (360p)
+#EXTINF:-1 tvg-id="WatchitKID.us@SD" tvg-logo="https://i.imgur.com/YNx0j1b.png" tvg-country="us" tvg-language="en" group-title="کودک و کارتون - انگلیسی‌زبان" tvg-chno="3169",Watch it KID! (360p)
 https://stream-us-east-1.getpublica.com/cl/261205dca7acr65pls73cuj930/640x360_776601_5_f.m3u8?i=513_2245
-#EXTINF:-1 tvg-id="YuGiOh.us@SD" tvg-name="Yu-Gi-Oh!" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Tl6aW2u.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3169",Yu-Gi-Oh! (576p)
+#EXTINF:-1 tvg-id="YuGiOh.us@SD" tvg-name="Yu-Gi-Oh!" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Tl6aW2u.png" group-title="کودک و کارتون - انگلیسی‌زبان" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3170",Yu-Gi-Oh! (576p)
 https://dwgcgcahlni2h.cloudfront.net/playlist_1024x576.m3u8
 #EXTINF:-1 tvg-id="4FunKids.pl@SD" tvg-logo="https://i.imgur.com/2JO5Y8c.png" tvg-country="pl" tvg-language="pl" group-title="کودک و کارتون - اروپا" tvg-chno="3250",4 Fun Kids (576p)
 https://stream.4fun.tv:8889/hd/kids_hd_med.m3u8
@@ -4157,44 +4157,46 @@ https://stream.paroledivita.org/bjy/live/stream_2.m3u8
 https://boing.akamaized.net/6380392800112/eu-central-1/6284318116001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0Ijoib3dwbnN1LmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjI4NDMxODExNjAwMSIsImVobiI6ImJvaW5nLmFrYW1haXplZC5uZXQiLCJpc3MiOiJibGl2ZS1wbGF5YmFjay1zb3VyY2UtYXBpIiwic3ViIjoicGF0aG1hcHRva2VuIiwiYXVkIjpbIjYyODQzMTgxMTYwMDEiXSwianRpIjoiNjM4MDM5MjgwMDExMiJ9.0RWQ0yZrauU0cHSnbpBYhgyRPeq1Lyw6nOn_fo7_cg0/chunklist_hls360p.m3u8
 #EXTINF:-1 tvg-id="Boomerang.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Boomerang_2014_logo.svg/960px-Boomerang_2014_logo.svg.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Boomerang.fr@HD" tvg-chno="3256",Boomerang (720p)
 http://41.205.93.154/BOOMERANG/index.m3u8
-#EXTINF:-1 tvg-id="CartoonNetworkCEE.uk@Ukraine" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="uk" tvg-language="ru" group-title="کودک و کارتون - اروپا" tvg-chno="3263",Cartoon Network CEE (576p)
+#EXTINF:-1 tvg-id="CartoonNetworkCEE.uk@Ukraine" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="uk" tvg-language="ru" group-title="کودک و کارتون - اروپا" tvg-chno="3264",Cartoon Network CEE (576p)
 http://45.132.87.69:8080/cartoon_network/index.m3u8
-#EXTINF:-1 tvg-id="Cartoonito.it" tvg-logo="https://i.imgur.com/6vYWCD0.png" tvg-country="it" tvg-language="it" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Cartoonito.it@HD" tvg-chno="3264",Cartoonito (360p)
+#EXTINF:-1 tvg-id="Cartoonito.it" tvg-logo="https://i.imgur.com/6vYWCD0.png" tvg-country="it" tvg-language="it" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Cartoonito.it@HD" tvg-chno="3265",Cartoonito (360p)
 https://boing.akamaized.net/6380673432112/eu-central-1/6284318116001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0Ijoib3dwbnN1LmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjI4NDMxODExNjAwMSIsImVobiI6ImJvaW5nLmFrYW1haXplZC5uZXQiLCJpc3MiOiJibGl2ZS1wbGF5YmFjay1zb3VyY2UtYXBpIiwic3ViIjoicGF0aG1hcHRva2VuIiwiYXVkIjpbIjYyODQzMTgxMTYwMDEiXSwianRpIjoiNjM4MDY3MzQzMjExMiJ9.WACYETOZxZYmZHRpxwRrATxVZQBdSoeaWdfhtLKx1kI/chunklist_hls360p.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="CBeebies.pl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/1/16/CBeebies.svg/960px-CBeebies.svg.png" tvg-country="pl" tvg-language="pl" tvg-chno="3268",CBeebies (576p)
+#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="CBeebies.pl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/1/16/CBeebies.svg/960px-CBeebies.svg.png" tvg-country="pl" tvg-language="pl" tvg-chno="3269",CBeebies (576p)
 http://92.114.85.87:8017/play/a004/index.m3u8
-#EXTINF:-1 tvg-id="Clan.es@SD" tvg-logo="https://i.ibb.co/vv3FC2Nv/clan.png" tvg-country="es" tvg-language="es" group-title="کودک و کارتون - اروپا" tvg-chno="3269",Clan (540p)
+#EXTINF:-1 tvg-id="Clan.es@SD" tvg-logo="https://i.ibb.co/vv3FC2Nv/clan.png" tvg-country="es" tvg-language="es" group-title="کودک و کارتون - اروپا" tvg-chno="3270",Clan (540p)
 https://lge-lgla2.otteravision.com/lge/lgcla/lgcla_540p.m3u8
-#EXTINF:-1 tvg-id="DisneyChannel.pl@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg" tvg-country="pl" tvg-language="pl" group-title="کودک و کارتون - اروپا" tvg-chno="3279",Disney Channel (576p)
+#EXTINF:-1 tvg-id="DisneyChannel.pl@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg" tvg-country="pl" tvg-language="pl" group-title="کودک و کارتون - اروپا" tvg-chno="3280",Disney Channel (576p)
 http://185.227.34.179:8080/disney-channel-hd/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="DisneyChannel.de@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg" tvg-country="de" tvg-language="de" tvg-chno="3278",Disney Channel (576p)
+#EXTINF:-1 group-title="کودک و کارتون - اروپا" tvg-id="DisneyChannel.de@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg" tvg-country="de" tvg-language="de" tvg-chno="3279",Disney Channel (576p)
 https://s6.hopslan.com/disneyX/index.m3u8
 #EXTINF:-1 tvg-id="DisneyTV.de@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/b/bd/Disney_TV.svg/revision/latest?cb=20260702151217" tvg-country="de" tvg-language="de" group-title="کودک و کارتون - اروپا" tvg-chno="9066",Disney TV (576p)
 https://s6.hopslan.com/disneyX/tracks-v1a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="France4.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/France_4_2018.svg/960px-France_4_2018.svg.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" tvg-chno="3286",France 4 (360p)
+#EXTINF:-1 tvg-id="France4.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/France_4_2018.svg/960px-France_4_2018.svg.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" tvg-chno="3287",France 4 (360p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/france_4/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 tvg-id="Gulli.fr" tvg-logo="https://i.imgur.com/kqYssbW.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Gulli.fr@SD" tvg-chno="3287",Gulli (540p)
+#EXTINF:-1 tvg-id="Gulli.fr" tvg-logo="https://i.imgur.com/kqYssbW.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Gulli.fr@SD" tvg-chno="3288",Gulli (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/gulli/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="IuniorTV.it@SD" tvg-logo="https://i.imgur.com/FBOJnfT.png" tvg-country="it" tvg-language="it" group-title="کودک و کارتون - اروپا" tvg-chno="3289",Iunior TV (720p)
+#EXTINF:-1 tvg-id="IuniorTV.it@SD" tvg-logo="https://i.imgur.com/FBOJnfT.png" tvg-country="it" tvg-language="it" group-title="کودک و کارتون - اروپا" tvg-chno="3290",Iunior TV (720p)
 https://5f22d76e220e1.streamlock.net/iuniortv/iuniortv/chunklist_w1650059375.m3u8
-#EXTINF:-1 tvg-id="KiKA.de@SD" tvg-logo="https://i.imgur.com/vZdNp5S.png" tvg-country="de" tvg-language="de" group-title="کودک و کارتون - اروپا" tvg-chno="3295",KiKA (360p)
+#EXTINF:-1 tvg-id="KiKA.de@SD" tvg-logo="https://i.imgur.com/vZdNp5S.png" tvg-country="de" tvg-language="de" group-title="کودک و کارتون - اروپا" tvg-chno="3296",KiKA (360p)
 https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master-360p-1200.m3u8
-#EXTINF:-1 tvg-id="KuriakosKids.pt@SD" tvg-logo="https://i.imgur.com/SRX6EPY.png" tvg-country="pt" tvg-language="pt" group-title="کودک و کارتون - اروپا" tvg-chno="3297",Kuriakos Kids (720p)
+#EXTINF:-1 tvg-id="KuriakosKids.pt@SD" tvg-logo="https://i.imgur.com/SRX6EPY.png" tvg-country="pt" tvg-language="pt" group-title="کودک و کارتون - اروپا" tvg-chno="3298",Kuriakos Kids (720p)
 https://w2.manasat.com/kkids/smil:kkids.smil/chunklist_w713436907_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="LogosTVKids.es@SD" tvg-logo="https://i.imgur.com/Kr3U3Ub.png" tvg-country="es" tvg-language="es" group-title="کودک و کارتون - اروپا" tvg-chno="3299",Logos TV Kids (720p)
+#EXTINF:-1 tvg-id="LogosTVKids.es@SD" tvg-logo="https://i.imgur.com/Kr3U3Ub.png" tvg-country="es" tvg-language="es" group-title="کودک و کارتون - اروپا" tvg-chno="3300",Logos TV Kids (720p)
 https://streamer1.streamhost.org/salive/logoskidsH/chunklist_w187182466.m3u8
-#EXTINF:-1 tvg-id="MrBeanAnimated.uk@IT" tvg-name="Mr Bean Animated (IT)" tvg-country="uk" tvg-language="it" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="کودک و کارتون - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3304",Mr Bean Animated (480p)
+#EXTINF:-1 tvg-id="MrBeanAnimated.uk@IT" tvg-name="Mr Bean Animated (IT)" tvg-country="uk" tvg-language="it" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="کودک و کارتون - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3305",Mr Bean Animated (480p)
 https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143207c4571cc91b429d8844409e78a122b2be57b0303fe0713cd7755258eb11e0cd03ee32a5c21e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d71124ca1675ecce78d5bee1721cb6eb37afcdfc25c21ccbe0b9d9/83/848x480_1686360/index.m3u8
-#EXTINF:-1 tvg-id="NickJr.it@SD" tvg-logo="https://i.imgur.com/6p3eFgf.png" tvg-country="it" tvg-language="it" group-title="کودک و کارتون - اروپا" tvg-chno="3312",Nick Jr. (432p)
+#EXTINF:-1 tvg-id="NickJr.it@SD" tvg-logo="https://i.imgur.com/6p3eFgf.png" tvg-country="it" tvg-language="it" group-title="کودک و کارتون - اروپا" tvg-chno="3313",Nick Jr. (432p)
 http://102.129.186.182:81/nick/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3320",Nickelodeon (540p)
+#EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3321",Nickelodeon (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="NickelodeonJunior.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Nickelodeon_Junior.png/960px-Nickelodeon_Junior.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" tvg-chno="3322",Nickelodeon Junior (540p)
+#EXTINF:-1 tvg-id="NickelodeonJunior.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Nickelodeon_Junior.png/960px-Nickelodeon_Junior.png" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" tvg-chno="3323",Nickelodeon Junior (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="Nicktoons.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" tvg-chno="3327",Nicktoons (540p)
+#EXTINF:-1 tvg-id="Nicktoons.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="fr" tvg-language="fr" group-title="کودک و کارتون - اروپا" tvg-chno="3328",Nicktoons (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/nicktoons/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="Solnce.ru@SD" tvg-logo="https://i.imgur.com/HCefxaK.png" tvg-country="ru" tvg-language="ru" group-title="کودک و کارتون - اروپا" tvg-chno="3339",Solnce (270p)
+#EXTINF:-1 tvg-id="Solnce.ru@SD" tvg-logo="https://i.imgur.com/HCefxaK.png" tvg-country="ru" tvg-language="ru" group-title="کودک و کارتون - اروپا" tvg-chno="3340",Solnce (270p)
 https://tv.mediacdn.ru/live/solntse/playlist_1000k.m3u8
+#EXTINF:-1 tvg-id="Tamyr.ru@SD" tvg-logo="https://i.imgur.com/Ia3acCB.png" tvg-country="ru" tvg-language="bak" group-title="کودک و کارتون - اروپا" tvg-chno="3368",Tamyr (360p)
+https://bstonline.mediacdn.ru/cdn/tamyr/tracks-v2a1/mono.ts.m3u8?filter.tracks=v1v2v3a1
 #EXTINF:-1 tvg-id="13Kids.cl@SD" tvg-logo="https://i.imgur.com/8WJUbSD.png" tvg-country="cl" tvg-language="es" group-title="کودک و کارتون - آمریکای لاتین" tvg-chno="3450",13 Kids (480p)
 https://dai.google.com/linear/hls/pa/event/LhHrVtyeQkKZ-Ye_xEU75g/stream/48f95976-edc4-4b1d-8d8f-c83d9daabd86:ATL/variant/e39cfe804a012b82b694d927f1618bd9/bandwidth/1830580.m3u8
 #EXTINF:-1 tvg-id="BabyTV.uk@LatinAmerica" tvg-logo="https://i.imgur.com/4BDJ5FT.png" tvg-country="uk" tvg-language="es" group-title="کودک و کارتون - آمریکای لاتین" tvg-chno="3451",BabyTV (720p)

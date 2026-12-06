@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 3126
+# count: 3115
 
 .black (576p)
 http://stream.mcquack.net/263/index.m3u8
@@ -2347,11 +2347,6 @@ restricted: HTTP 403
 last_success: unknown
 
 Canal+ Action Europe
-http://193.33.39.108:9016/play/a02n
-timeout: Request timed out
-last_success: 2026-12-05T21:58:37.104590+00:00
-
-Canal+ Action Europe
 http://46.149.191.219:9106/play/a01g
 timeout: Request timed out
 last_success: unknown
@@ -2403,7 +2398,7 @@ last_success: unknown
 
 Capital 21 (1080p)
 https://video.cdmx.gob.mx/redes/stream.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Caracol HD2 (1080p)
@@ -2542,11 +2537,6 @@ restricted: HTTP 403
 last_success: unknown
 
 Cartoon Network CEE
-http://193.33.39.108:9007/play/a00l
-timeout: Request timed out
-last_success: 2026-12-05T21:58:25.889384+00:00
-
-Cartoon Network CEE
 http://94.130.48.67:8042/stream/109/index.m3u8
 restricted: HTTP 403
 last_success: unknown
@@ -2580,11 +2570,6 @@ Cartoonito
 https://live02-seg.msf.cdn.mediaset.net/live/ch-la/la-clr.isml/index.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Cartoonito CEE
-http://193.33.39.108:9019/play/a00t
-timeout: Request timed out
-last_success: 2026-12-05T21:58:25.907676+00:00
 
 Cartoonito Latin America (1080p)
 http://45.173.12.70:8000/play/a0hh
@@ -3045,16 +3030,6 @@ CineMaraton
 https://dokagents.site/live/cinemaraton/mono.m3u8
 restricted: Segment check failed: HTTP 403
 last_success: 2026-12-05T11:29:04.472982+00:00
-
-Cinemax 2 Central Europe
-http://193.33.39.108:9009/play/a024
-timeout: Request timed out
-last_success: 2026-12-05T21:58:33.542223+00:00
-
-Cinemax Central Europe
-http://193.33.39.108:9023/play/a01b
-timeout: Request timed out
-last_success: 2026-12-05T21:58:33.595436+00:00
 
 Cinturao Verde
 https://play.redecinturaoverde.com.br/playlist.m3u8
@@ -3690,11 +3665,6 @@ Discovery World (1080p)
 http://209.61.12.77:9000/play/a08v/index.m3u8
 timeout: Request timed out
 last_success: 2026-12-03T01:20:56.188060+00:00
-
-Disney Channel
-http://193.33.39.108:9019/play/a00n
-timeout: Request timed out
-last_success: 2026-12-05T21:58:55.271378+00:00
 
 Disney Channel
 http://zntx.dyndns.org:8085/hls/disney.m3u8
@@ -4368,7 +4338,7 @@ last_success: 2026-11-22T10:39:29.670180+00:00
 
 ESPN Premium (720p)
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/116.m3u8
-http_error: Segment check failed: HTTP 404
+http_error: HTTP 404
 last_success: 2026-12-05T21:59:18.381267+00:00
 
 Esport3
@@ -4883,7 +4853,7 @@ last_success: 2026-11-22T10:38:37.616843+00:00
 
 Fox Sports (720p)
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/1552.m3u8
-http_error: Segment check failed: HTTP 404
+http_error: HTTP 404
 last_success: 2026-12-05T11:33:18.212512+00:00
 
 Fox Sports 1 (720p)
@@ -8130,16 +8100,6 @@ Nickelodeon
 http://185.77.12.179:9981/stream/channelid/788918401?[redacted]
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-Nickelodeon
-http://193.33.39.108:9011/play/a017
-timeout: Request timed out
-last_success: 2026-12-05T21:58:25.900739+00:00
-
-Nickelodeon
-http://193.33.39.108:9011/play/a018
-timeout: Request timed out
-last_success: 2026-12-05T21:58:54.948205+00:00
 
 Nickelodeon
 http://92.114.85.87:8013/play/a005/index.m3u8
@@ -11881,11 +11841,6 @@ http://92.114.85.72:8000/play/a0la
 restricted: HTTP 403
 last_success: unknown
 
-Tamyr
-https://bstonline.mediacdn.ru/cdn/tamyr/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-05T21:46:41.988815+00:00
-
 Tapesh 2
 https://maxtvhls.wns.live/hls/stream.m3u8
 network_error: Connection or DNS/TLS failure
@@ -14902,11 +14857,6 @@ timeout: Request timed out
 last_success: unknown
 
 Viasat History
-http://193.33.39.108:9007/play/a00p
-timeout: Request timed out
-last_success: 2026-12-05T21:58:55.360524+00:00
-
-Viasat History
 https://rundle.tv/proxy5.php?[redacted]
 restricted: HTTP 403
 last_success: 2026-12-04T03:58:57.019085+00:00
@@ -14915,11 +14865,6 @@ Viasat History (720p)
 https://nord.ayakkabiparti.lol/viasathistory/index.m3u8
 invalid: HTML response instead of stream
 last_success: unknown
-
-Viasat Nature
-http://193.33.39.108:9000/play/a05r
-timeout: Request timed out
-last_success: 2026-12-05T21:58:35.799043+00:00
 
 Viasat Nature
 https://rundle.tv/proxy5.php?[redacted]
