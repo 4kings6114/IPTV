@@ -86,72 +86,72 @@ https://zylo-cinefriki-rakuten.amagi.tv/playlist.m3u8
 https://zylo-cinenanar-rakuten.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="Cinema.ru@SD" tvg-logo="https://i.imgur.com/b5e9qUA.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1667",Cinema (1080p)
 https://stream8.cinerama.uz/1227/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Domkino.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png/960px-%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1685",Dom kino (1080p)
+#EXTINF:-1 tvg-id="Domkino.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png/960px-%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%D0%94%D0%BE%D0%BC_%D0%9A%D0%B8%D0%BD%D0%BE.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1686",Dom kino (1080p)
 https://stream8.cinerama.uz/1054/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Dorama.ru@SD" tvg-logo="https://i.imgur.com/ZH5LuXU.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1686",Dorama (1080p)
+#EXTINF:-1 tvg-id="Dorama.ru@SD" tvg-logo="https://i.imgur.com/ZH5LuXU.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1687",Dorama (1080p)
 https://stream8.cinerama.uz/1273/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="EmotionL.fr@SD" tvg-name="Emotion L" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/MP34aaj.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1687",Emotion L
+#EXTINF:-1 tvg-id="EmotionL.fr@SD" tvg-name="Emotion L" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/MP34aaj.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1688",Emotion L
 https://rakutenaa-zylo-emotional-rakuten-r1zkm.amagi.tv/playlist/rakutenAA-zylo-emotional-rakuten/playlist.m3u8
-#EXTINF:-1 tvg-id="FILMBOXPlusEmotion.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bemotion.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1705",FILMBOX+ Emotion (720p)
+#EXTINF:-1 tvg-id="FILMBOXPlusEmotion.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bemotion.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1706",FILMBOX+ Emotion (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3
 https://webtvstream.bhtelecom.ba/filmbox_extra.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="FILMBOXPlusFestival.pl@HD" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bfestival.png" tvg-country="pl" tvg-language="en" tvg-chno="1706",FILMBOX+ Festival HD (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="FILMBOXPlusFestival.pl@HD" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bfestival.png" tvg-country="pl" tvg-language="en" tvg-chno="1707",FILMBOX+ Festival HD (1080p)
 https://nosignal1.antenaplay.ro/hls/fb-festival-hd/index.m3u8
-#EXTINF:-1 tvg-id="FILMBOXPlusHits.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bhits.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1710",FILMBOX+ Hits (720p)
+#EXTINF:-1 tvg-id="FILMBOXPlusHits.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bhits.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1711",FILMBOX+ Hits (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3
 https://webtvstream.bhtelecom.ba/filmbox_premium.m3u8
-#EXTINF:-1 tvg-id="FILMBOXPlusLoveCrime.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1715",FILMBOX+ Love & Crime (720p)
+#EXTINF:-1 tvg-id="FILMBOXPlusLoveCrime.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1716",FILMBOX+ Love & Crime (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3
 https://webtvstream.bhtelecom.ba/filmbox_stars.m3u8
-#EXTINF:-1 tvg-id="Hero.fi" tvg-logo="https://i.imgur.com/4t5JQLY.png" tvg-country="fi" tvg-language="fin" group-title="فیلم - اروپا" x-original-tvg-id="Hero.fi@SD" tvg-chno="1725",Hero (720p)
+#EXTINF:-1 tvg-id="Hero.fi" tvg-logo="https://i.imgur.com/4t5JQLY.png" tvg-country="fi" tvg-language="fin" group-title="فیلم - اروپا" x-original-tvg-id="Hero.fi@SD" tvg-chno="1727",Hero (720p)
 https://live-fi.tvkaista.net/hero/live.m3u8?hd=true
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="HorosheeKino.ru@SD" tvg-logo="https://i.imgur.com/ZbOqfy4.png" tvg-country="ru" tvg-language="ru" tvg-chno="1726",Horoshee Kino (720p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="HorosheeKino.ru@SD" tvg-logo="https://i.imgur.com/ZbOqfy4.png" tvg-country="ru" tvg-language="ru" tvg-chno="1728",Horoshee Kino (720p)
 https://live-rian.cdnvideo.ru/rian/rus-radio/playlist.m3u8
-#EXTINF:-1 tvg-id="IndiyskoyeKino.ru@SD" tvg-logo="https://i.imgur.com/LL8GyCh.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1727",Indiyskoye Kino (1080p)
+#EXTINF:-1 tvg-id="IndiyskoyeKino.ru@SD" tvg-logo="https://i.imgur.com/LL8GyCh.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1729",Indiyskoye Kino (1080p)
 https://stream8.cinerama.uz/1060/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="KinoHit.ru@SD" tvg-logo="https://i.imgur.com/Ge8vkQM.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1730",KinoHit (1080p)
+#EXTINF:-1 tvg-id="KinoHit.ru@SD" tvg-logo="https://i.imgur.com/Ge8vkQM.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1732",KinoHit (1080p)
 https://stream8.cinerama.uz/1055/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Kinopokaz.ru@SD" tvg-logo="https://i.imgur.com/nNjMyAq.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1733",Kinopokaz (1080p)
+#EXTINF:-1 tvg-id="Kinopokaz.ru@SD" tvg-logo="https://i.imgur.com/nNjMyAq.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1735",Kinopokaz (1080p)
 https://stream8.cinerama.uz/1057/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Kinopremyera.ru@SD" tvg-logo="https://i.imgur.com/s0UYT8T.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1734",Kinopremyera (1080p)
+#EXTINF:-1 tvg-id="Kinopremyera.ru@SD" tvg-logo="https://i.imgur.com/s0UYT8T.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1736",Kinopremyera (1080p)
 https://stream8.cinerama.uz/1207/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Kinosvidanie.ru@SD" tvg-logo="https://i.imgur.com/ZRaWqxj.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1737",Kinosvidanie (1080p)
+#EXTINF:-1 tvg-id="Kinosvidanie.ru@SD" tvg-logo="https://i.imgur.com/ZRaWqxj.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1739",Kinosvidanie (1080p)
 https://stream8.cinerama.uz/1203/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="KuriakosCine.pt@SD" tvg-logo="https://i.imgur.com/CZViCwB.jpg" tvg-country="pt" tvg-language="pt" tvg-chno="1739",Kuriakos Cine (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="KuriakosCine.pt@SD" tvg-logo="https://i.imgur.com/CZViCwB.jpg" tvg-country="pt" tvg-language="pt" tvg-chno="1741",Kuriakos Cine (1080p)
 https://w2.manasat.com/kcine/smil:kcine.smil/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="MyCinemaEurope.ch@SD" tvg-logo="https://i.imgur.com/jz0d8tH.png" tvg-country="ch" tvg-language="en" tvg-chno="1748",My Cinema Europe
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="MyCinemaEurope.ch@SD" tvg-logo="https://i.imgur.com/jz0d8tH.png" tvg-country="ch" tvg-language="en" tvg-chno="1750",My Cinema Europe
 https://op-group1-densxvisionhd-1.dens.tv/h/h18/index.m3u8
-#EXTINF:-1 tvg-id="MyTimeMovieNetwork.es@SD" tvg-name="MyTime Movie Network" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/pw4NZK1.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1749",MyTime Movie Network (1080p)
+#EXTINF:-1 tvg-id="MyTimeMovieNetwork.es@SD" tvg-name="MyTime Movie Network" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/pw4NZK1.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1751",MyTime Movie Network (1080p)
 https://appletree-mytimespain-rakuten.amagi.tv/1080p/index.m3u8
-#EXTINF:-1 tvg-id="NasheNovoeKino.ru@SD" tvg-logo="https://i.imgur.com/IOxIsPj.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1750",Nashe Novoe Kino (1080p)
+#EXTINF:-1 tvg-id="NasheNovoeKino.ru@SD" tvg-logo="https://i.imgur.com/IOxIsPj.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1752",Nashe Novoe Kino (1080p)
 https://stream8.cinerama.uz/1051/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Nostalgia.TV.ro" tvg-logo="https://assets.antenaplay.ro/2026/03/10/fX5tvuPLymvvR8lQmwO7.png" tvg-country="ro" tvg-language="ro" x-original-tvg-id="NostalgiaTV.ro@HD" tvg-chno="1751",Nostalgia TV (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="Nostalgia.TV.ro" tvg-logo="https://assets.antenaplay.ro/2026/03/10/fX5tvuPLymvvR8lQmwO7.png" tvg-country="ro" tvg-language="ro" x-original-tvg-id="NostalgiaTV.ro@HD" tvg-chno="1753",Nostalgia TV (1080p)
 https://hls02ns.antenaplay.ro/hls/nostalgia-hd/index.m3u8
-#EXTINF:-1 tvg-id="NovosilkyTV.ua@SD" tvg-logo="https://i.postimg.cc/13kpSHfR/91d432dd-b9c5-40de-a711-7e8c7349abae.jpg" tvg-country="ua" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1753",Novosilky TV (720p)
+#EXTINF:-1 tvg-id="NovosilkyTV.ua@SD" tvg-logo="https://i.postimg.cc/13kpSHfR/91d432dd-b9c5-40de-a711-7e8c7349abae.jpg" tvg-country="ua" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1755",Novosilky TV (720p)
 https://filmtvgroup.hopto.org:8080/NovosilkiTB/index.m3u8
-#EXTINF:-1 tvg-id="RakutenTVFamilyMovies.es" tvg-name="Rakuten TV Family Movies" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/Meew6eX.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1755",Rakuten TV Family Movies (1080p)
+#EXTINF:-1 tvg-id="RakutenTVFamilyMovies.es" tvg-name="Rakuten TV Family Movies" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/Meew6eX.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1757",Rakuten TV Family Movies (1080p)
 https://family-rakuten-tv-pt.fast.rakuten.tv/v1/manifest/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-rtv-6213-playout/4bbd665f-6879-4770-9c39-6ab526afe706/4.m3u8
-#EXTINF:-1 tvg-id="RodnoeKino.ru@SD" tvg-logo="https://i.imgur.com/H70LxoZ.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1756",Rodnoe Kino (1080p)
+#EXTINF:-1 tvg-id="RodnoeKino.ru@SD" tvg-logo="https://i.imgur.com/H70LxoZ.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1758",Rodnoe Kino (1080p)
 https://stream8.cinerama.uz/1052/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="ScreamIN.fr@SD" tvg-name="ScreamIN" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/tGmKbil.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1759",ScreamIN
+#EXTINF:-1 tvg-id="ScreamIN.fr@SD" tvg-name="ScreamIN" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/tGmKbil.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1761",ScreamIN
 https://rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv/playlist/rakutenAA-zylo-screamin-rakuten/playlist.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Gorkogo.ru@SD" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/156/126/56.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1762",Smotrim 100% Gorkogo (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Gorkogo.ru@SD" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/156/126/56.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1765",Smotrim 100% Gorkogo (1080p)
 https://stream.smotrim.ru/hls2/fasttv07/playlist_3.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Klassika.ru@SD" tvg-logo="https://i.imgur.com/aASNpKq.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1763",Smotrim 100% Klassika (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Klassika.ru@SD" tvg-logo="https://i.imgur.com/aASNpKq.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1766",Smotrim 100% Klassika (1080p)
 https://stream.smotrim.ru/hls2/fasttv03/playlist_3.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="SonyOneFavoris.fr@HD" tvg-logo="https://i.imgur.com/RO4AM4b.png" tvg-country="fr" tvg-language="fr" tvg-chno="1764",Sony One Favoris (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="SonyOneFavoris.fr@HD" tvg-logo="https://i.imgur.com/RO4AM4b.png" tvg-country="fr" tvg-language="fr" tvg-chno="1767",Sony One Favoris (1080p)
 https://49d735318d6b4c30a24a7997ea594e1b.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-820-FR-SONYONEFAVORIS-LG_FR/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="SonyOneHitsAction.fr@HD" tvg-logo="https://i.imgur.com/pXsZEsR.png" tvg-country="fr" tvg-language="fr" tvg-chno="1765",Sony One Hits Action (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="SonyOneHitsAction.fr@HD" tvg-logo="https://i.imgur.com/pXsZEsR.png" tvg-country="fr" tvg-language="fr" tvg-chno="1768",Sony One Hits Action (1080p)
 https://5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-817-FR-SONYONEHITSACTION-LG_FR/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="SonyOneHitsComedie.fr@HD" tvg-logo="https://i.imgur.com/8sHuxxS.png" tvg-country="fr" tvg-language="fr" tvg-chno="1766",Sony One Hits Comedie (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="SonyOneHitsComedie.fr@HD" tvg-logo="https://i.imgur.com/8sHuxxS.png" tvg-country="fr" tvg-language="fr" tvg-chno="1769",Sony One Hits Comedie (1080p)
 https://7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-818-FR-SONYONEHITSCOMDIE-LG_FR/playlist.m3u8
-#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="StarFamily.ru@SD" tvg-logo="https://i.imgur.com/eGuGHnZ.png" tvg-country="ru" tvg-language="ru" tvg-chno="1768",Star Family (1080p)
+#EXTINF:-1 group-title="فیلم - اروپا" tvg-id="StarFamily.ru@SD" tvg-logo="https://i.imgur.com/eGuGHnZ.png" tvg-country="ru" tvg-language="ru" tvg-chno="1771",Star Family (1080p)
 https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8
-#EXTINF:-1 tvg-id="ViasatKino.ua@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/2b/Viasat_Kino_Logo_2025.svg" tvg-country="ua" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1773",Viasat Kino (1080p)
+#EXTINF:-1 tvg-id="ViasatKino.ua@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/2b/Viasat_Kino_Logo_2025.svg" tvg-country="ua" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1776",Viasat Kino (1080p)
 https://uk.ukrainske.tv/viasat_kino/tracks-v1a1/mono.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0Ijoid2ViIiwidWlkIjoxMDIwNTU1LCJzdWJzY3JpcHRpb24iOlsiRlJFRSIsIk1BWCIsIlZPRCJdLCJpYXQiOjE3OTY1NzQ3NjYsImV4cCI6MTc5NjY2MTE2NiwiZGV2aWNlIjp7ImlkIjoiZTYyNzQ5NTctZjgwMi00NmIyLWE2YjUtN2QxNmM4NmViMDcxIn0sInRva2VuX3V1aWQiOiI2YjE1OGUyZTk0YzM0In0.fbPFBCT5SELbj3bXXG-2erqOvnTuw024A14dYy6GKis|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1779",viju TV1000 russkoe (1080p)
+#EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1782",viju TV1000 russkoe (1080p)
 https://stream8.cinerama.uz/1058/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1782",wedotv Movies
+#EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1785",wedotv Movies
 https://videosolu-w4freemovies-samsunguk-jpmp3.amagi.tv/playlist/videosolu-w4freemovies-samsunguk/playlist.m3u8
 #EXTINF:-1 tvg-id="PlusMaisUm.br@HD" tvg-logo="https://i.ibb.co/ZRDvqJcf/Logo-Mais-Um-original-sem-fundo.png" tvg-country="br" tvg-language="pt" group-title="فیلم - آمریکای لاتین" tvg-chno="1850",+MaisUm (720p)
 https://stream.ichibansys.com:3230/hybrid/play.m3u8
@@ -228,8 +228,6 @@ https://vizioaaaa-carol-burnett-vizio-xam92.amagi.tv/playlist/vizioAAAA-carol-bu
 https://tmf-nl-nl.fast.rakuten.tv/v1/manifest/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-yourchannels-10-restreaming/de121cc6-79c8-481c-8956-1db7305900cb/0.m3u8
 #EXTINF:-1 tvg-id="TVN3.cl@SD" tvg-logo="https://i.imgur.com/9LEiQPJ.png" tvg-country="cl" tvg-language="es" group-title="کلاسیک (فیلم و سریال قدیمی)" tvg-chno="1446",TVN3 (1080p)
 https://mdstrm.com/live-stream-playlist/5653641561b4eba30a7e4929.m3u8
-#EXTINF:-1 tvg-id="TVSMainstreet.us@SD" tvg-logo="https://i.imgur.com/N9nQpnP.png" tvg-country="us" tvg-language="en" group-title="کلاسیک (فیلم و سریال قدیمی)" tvg-chno="1450",TVS Mainstreet (360p)
-https://rpn.bozztv.com/gusa/gusa-tvsmainst/index.m3u8
 #EXTINF:-1 tvg-id="TVSPetParadeNetwork.us@SD" tvg-logo="https://i.imgur.com/oGE1MOP.png" tvg-country="us" tvg-language="en" group-title="کلاسیک (فیلم و سریال قدیمی)" tvg-chno="1453",TVS Pet Parade Network (360p)
 https://rpn.bozztv.com/gusa/gusa-petparadenetwork/index.m3u8
 #EXTINF:-1 group-title="کلاسیک (فیلم و سریال قدیمی)" tvg-id="TVSTavern.us@SD" tvg-logo="https://i.imgur.com/3GTIs4j.png" tvg-country="us" tvg-language="en" tvg-chno="1457",TVS Tavern (480p)
@@ -399,15 +397,15 @@ https://cdnbarinas.tvzamora.com/tntseries/index.m3u8
 https://dtsszjrztq9ti.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/9726554a-725d-424f-8cd9-bb37b607bd03/3.m3u8
 #EXTINF:-1 tvg-name="True Crime" tvg-logo="https://raw.githubusercontent.com/dp247/mediaportal-uk-logos/master/TV/True-Crime-UK.png" tvg-id="TrueCrime.uk" tvg-chno="1649" tvg-country="uk" group-title="سریال و کمدی" tvg-language="en",True Crime (1080p)
 https://b6cca454.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UcnVlQ3JpbWVVS2Zyb21DQlNSZWFsaXR5X0hMUw/70b51bf5-b743-4dff-9a53-cbcb47c5aa48/5.m3u8
-#EXTINF:-1 tvg-id="TrueCrimeNetwork.us@SD" tvg-name="True Crime Network" tvg-country="us" tvg-language="en" tvg-logo="https://www.truecrimenetworktv.com/sites/all/themes/jntheme/images/tcnetwork-logo-main.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1784",True Crime Network (1080p)
+#EXTINF:-1 tvg-id="TrueCrimeNetwork.us@SD" tvg-name="True Crime Network" tvg-country="us" tvg-language="en" tvg-logo="https://www.truecrimenetworktv.com/sites/all/themes/jntheme/images/tcnetwork-logo-main.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1787",True Crime Network (1080p)
 https://amg00979-amg00979c1-firetv-us-3622.playouts.now.amagi.tv/1080p-en-cc/index.m3u8
-#EXTINF:-1 tvg-id="TVEStar.es@HD" tvg-logo="https://i.ibb.co/j98NY8Mr/starcolor.png" tvg-country="es" tvg-language="es" group-title="سریال و کمدی" tvg-chno="1787",TVE Star (1080p)
+#EXTINF:-1 tvg-id="TVEStar.es@HD" tvg-logo="https://i.ibb.co/j98NY8Mr/starcolor.png" tvg-country="es" tvg-language="es" group-title="سریال و کمدی" tvg-chno="1790",TVE Star (1080p)
 https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_1080.m3u8
-#EXTINF:-1 tvg-id="TVIFiccao.pt@SD" tvg-logo="https://cdn.iol.pt/img/logostvi/branco/tvificcao.png" tvg-country="pt" tvg-language="pt" group-title="سریال و کمدی" tvg-chno="1788",TVI Ficcao (720p)
+#EXTINF:-1 tvg-id="TVIFiccao.pt@SD" tvg-logo="https://cdn.iol.pt/img/logostvi/branco/tvificcao.png" tvg-country="pt" tvg-language="pt" group-title="سریال و کمدی" tvg-chno="1791",TVI Ficcao (720p)
 https://raw.githubusercontent.com/thomraider12/canaistvpt/main/m3u8s/tvificcao.m3u8
-#EXTINF:-1 tvg-id="UniversalCrime.us@East" tvg-name="Universal Crime" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/OwSlGMu.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1791",Universal Crime
+#EXTINF:-1 tvg-id="UniversalCrime.us@East" tvg-name="Universal Crime" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/OwSlGMu.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1794",Universal Crime
 https://xumo-xumoent-vc-107-xmuvk.fast.nbcuni.com/live/master.m3u8
-#EXTINF:-1 tvg-id="UnsolvedMysteries.us@US" tvg-name="Unsolved Mysteries" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/De3khrX.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1792",Unsolved Mysteries (720p)
+#EXTINF:-1 tvg-id="UnsolvedMysteries.us@US" tvg-name="Unsolved Mysteries" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/De3khrX.png" group-title="سریال و کمدی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1795",Unsolved Mysteries (720p)
 https://d31z96rdrmwfsp.cloudfront.net/5.m3u8
-#EXTINF:-1 group-title="سریال و کمدی" tvg-id="XPTVUS.es@SD" tvg-logo="https://i.imgur.com/1m7kDmc.png" tvg-country="es" tvg-language="en" tvg-chno="1797",XPTV US (720p)
+#EXTINF:-1 group-title="سریال و کمدی" tvg-id="XPTVUS.es@SD" tvg-logo="https://i.imgur.com/1m7kDmc.png" tvg-country="es" tvg-language="en" tvg-chno="1800",XPTV US (720p)
 https://janus.xpbroadcasting.com:8443/hls/xptvUS.m3u8

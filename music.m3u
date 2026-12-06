@@ -953,7 +953,7 @@ https://live-fi.tvkaista.net/ava/live.m3u8
 https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8
 #EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png" tvg-country="us" tvg-language="es" tvg-chno="2307",MTV Latin America (1080p)
 http://15.204.246.24:8080/MTVHD/index.m3u8
-#EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVLive.us@SD" tvg-logo="https://i.imgur.com/3UByLqb.png" tvg-country="us" tvg-language="en" tvg-chno="2308",MTV Live (720p)
+#EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVLIVE.us2" tvg-logo="https://i.imgur.com/3UByLqb.png" tvg-country="us" tvg-language="en" x-original-tvg-id="MTVLive.us@SD" tvg-chno="2308",MTV Live (720p)
 http://23.237.104.106:8080/USA_MTV_LIVE/index.m3u8
 #EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVSpankinNew.us" tvg-logo="https://images.pluto.tv/channels/6541010f770cf1000866be98/colorLogoSVG.svg" tvg-country="us" tvg-language="en" tvg-chno="2309",MTV Spankin' New (US)
 https://jmp2.uk/plu-5d14fdb8ca91eedee1633117.m3u8
