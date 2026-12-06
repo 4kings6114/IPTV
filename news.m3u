@@ -5,8 +5,8 @@ https://hls.afintl.com/hls/stream.m3u8
 https://jmc-live.ercdn.net/amutv/amutv.m3u8
 #EXTINF:-1 tvg-id="AzadiTV.ir" tvg-name="Azadi TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/AzadiTV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir" tvg-chno="382",Azadi TV | آزادی
 https://wmtvhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="BBCPersian.uk@SD" tvg-logo="https://i.imgur.com/4uTMnPb.png" group-title="اخبار - فارسی" tvg-country="uk" tvg-language="fa" tvg-chno="19",BBC Persian (1080p)
-https://vs-cmaf-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/hevc_iptv_mse_v0.mpd
+#EXTINF:-1 tvg-id="BBCPersian.uk@SD" tvg-logo="https://i.imgur.com/4uTMnPb.png" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-chno="19",BBC Persian (1080p)
+https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
 #EXTINF:-1 tvg-id="CheshmehOghab.ir" tvg-name="Cheshmeh Oghab" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/CheshmehOghab.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir" tvg-chno="383",Cheshmeh Oghab | چشم عقاب
 https://choghls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="DejTV.ir" tvg-name="Dej TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/DejTV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir" tvg-chno="384",Dej TV

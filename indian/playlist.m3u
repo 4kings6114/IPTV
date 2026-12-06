@@ -199,11 +199,9 @@ https://yuppnimrestreammum.akamaized.net/181224/smil:wahpunjabi.smil/playlist.m3
 https://online.wayanadvision.in/hls/wvmovies.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="YRFMusic.in" tvg-logo="https://i.imgur.com/pKj3F4M.png" tvg-country="in" tvg-language="hi" tvg-chno="250",YRF Music (1080p)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3322" tvg-logo="https://i.imgur.com/kUg6WSk.jpeg" tvg-country="in" tvg-language="ben" x-original-tvg-id="ZBCinema.in" tvg-chno="151",ZB Cinema (1080p)
-https://server.zillarbarta.com/ZBCINEMA/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3319" tvg-logo="https://i.imgur.com/k1nb8u1.jpeg" tvg-country="in" tvg-language="ben" x-original-tvg-id="ZBMusic.in" tvg-chno="251",ZB Music (720p)
 https://server.zillarbarta.com/zbmusic/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ZeeAction.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0022K5ZV.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="152",Zee Action (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ZeeAction.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0022K5ZV.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="151",Zee Action (576p)
 http://103.175.73.12:8080/live/270/270_0.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Zingabad.in" tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yupptvnew/content/common/logos/channel/logos/zingabad.png" tvg-country="in" tvg-language="hi" tvg-chno="252",Zingabad (1080p)
 https://stream.ottlive.co.in/zingabad/index.m3u8
