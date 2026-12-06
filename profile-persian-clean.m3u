@@ -97,15 +97,15 @@ https://live-tabesh1204.telewebion.ir/ek/kerman/live/576p/index.m3u8
 https://live-tabesh1201.telewebion.ir/ek/khalijefars/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KhavaranTV.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KhavaranTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Khavaran TV (576p)
 https://live-tabesh1203.telewebion.ir/ek/khavaran/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="KhorasanRazaviTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KhorasanRazaviTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="KhorasanRazaviTV.ir@SD",Khorasan Razavi TV (576p)
-https://live-tabesh1201.telewebion.ir/ek/khorasanrazavi/live/576p/index.m3u8
+#EXTINF:-1 tvg-id="KhorasanRazaviTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KhorasanRazaviTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="KhorasanRazaviTV.ir@SD",Khorasan Razavi TV (1080p)
+https://live-aburayhan1112.telewebion.ir/ek/khorasanrazavi/live/1080p/index.m3u8
 #EXTINF:-1 tvg-id="KhozestanTV.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KhozestanTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Khozestan TV (576p)
 https://live-tabesh1204.telewebion.ir/ek/khoozestan/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KishTV.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KishTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa",Kish TV (576p)
 https://live-khayyam1202.telewebion.ir/ek/kish/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="KordestanTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/KordestanTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="KordestanTV.ir@SD",Kordestan TV (576p)
 https://live-tabesh1203.telewebion.ir/ek/kordestan/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="LabbaykTV.ir" tvg-name="Labbayk TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/LabbaykTV.ir.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="ir",LabbaykTV
+#EXTINF:-1 tvg-id="LabbaykTV.ir" tvg-name="Labbayk TV" tvg-logo="https://static.telewebion.com/channelsLogo/ZDVlODRiYjI3NWUyOTFmOGJmYjIwOTQyMDAyMzRkMmUzYjVmOGUyMTBhNTE0MGI5ZDAyOTMzZDdmZDQyNDM5OA/default" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="ir",LabbaykTV
 https://live-aburayhan1102.telewebion.ir/ek/labbayk/live/480p/index.m3u8
 #EXTINF:-1 tvg-id="MahabadTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MahabadTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="MahabadTV.ir@SD",Mahabad TV (576p)
 https://live-khayyam1208.telewebion.ir/ek/mahabad/live/576p/index.m3u8
@@ -145,7 +145,7 @@ https://tgn.bozztv.com/eshgtv-dvrfl05/gin-iribpooya/tracks-v1a1/mono.m3u8
 http://porchooneh.com/hls/live1/stream1.m3u8
 #EXTINF:-1 tvg-id="QazvinTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/QazvinTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="QazvinTV.ir@SD",Qazvin TV (576p)
 https://live-tabesh1201.telewebion.ir/ek/qazvin/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="QuranTV.ir" tvg-name="IRIB Quran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/QuranTV.ir.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",Quran TV
+#EXTINF:-1 tvg-id="QuranTV.ir" tvg-name="IRIB Quran" tvg-logo="https://i.imgur.com/nmOKBaK.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",Quran TV
 https://live-aburayhan1112.telewebion.ir/ek/quran/live/1080p/index.m3u8
 #EXTINF:-1 tvg-id="RaheNejatTV.us@SD" tvg-country="us" tvg-language="fa" group-title="فارسی - تلویزیون" tvg-logo="https://4kings6114.github.io/IPTV/icons/persian-tv.png",Rahe Nejat TV (720p)
 https://hls.rahenejat.live/hls/stream.m3u8
@@ -153,10 +153,10 @@ https://hls.rahenejat.live/hls/stream.m3u8
 https://avr.host247.net/live/rasoulallahtv/playlist.m3u8
 #EXTINF:-1 tvg-id="RaviTV.us" tvg-name="Ravi TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RaviTV.us.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="us",Ravi TV | راوی
 https://hls.ravitv.com/hls/stream.m3u8
-#EXTINF:-1 tvg-id="RazaviTV.ir" tvg-name="Razavi TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RazaviTV.ir.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="ir",Razavi TV
+#EXTINF:-1 tvg-id="RazaviTV.ir" tvg-name="Razavi TV" tvg-logo="https://static.telewebion.com/channelsLogo/85f466a7-7d17-4ce8-bee6-13da4ff5deb1/default" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="ir",Razavi TV
 https://live-aburayhan1109.telewebion.ir/ek/razavi/live/720p/index.m3u8
 #EXTINF:-1 tvg-id="RoyaTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RoyaTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="RoyaTV.ir@SD",Roya TV (720p)
-https://live-tabesh1204.telewebion.ir/na/iribu/live/720p/index.m3u8
+https://live-aburayhan1106.telewebion.ir/na/iribu/live/720p/index.m3u8
 #EXTINF:-1 tvg-id="RTA.af@SD" tvg-logo="https://i.imgur.com/pJU2KPh.png" tvg-country="af" tvg-language="fa" group-title="فارسی - تلویزیون",RTA (1080p)
 https://rta-tv.akamaized.net/live/SD/RTA-1/RTA/RTA-1-avc1_5800000=10002.m3u8
 #EXTINF:-1 tvg-id="SabalanTV.ir" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/SabalanTV.ir.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="SabalanTV.ir@SD",Sabalan TV (576p)
@@ -288,7 +288,7 @@ https://choghls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="DejTV.ir" tvg-name="Dej TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/DejTV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir",Dej TV
 https://rdejhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="DidgahTV.us@SD" tvg-logo="https://i.imgur.com/3SeAyBS.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی",Didgah TV (486p)
-https://media.streambrothers.com:1936/8276/8276/main_stream.m3u8?s=4bc1770d7222b58586d7cc1b
+https://media.streambrothers.com:1936/8276/8276/main_stream.m3u8?s=a4fbac8332bccb778fe64c3c
 #EXTINF:-1 tvg-id="GordAfaridTV.us" tvg-name="GordAfarid TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/GordAfaridTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us",GordAfarid TV | گردآفرید
 https://gatvhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="iranintl.iitv" tvg-logo="https://i.imgur.com/55RpaF3.png" tvg-country="uk" tvg-language="fa" x-original-tvg-id="IranInternational.uk@SD",Iran International (1080p)
@@ -301,7 +301,7 @@ https://iranefardalive.com/stream/live.m3u8
 https://irwhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="IRINN.ir" tvg-logo="https://i.imgur.com/8tzsC9h.png" tvg-country="ir" tvg-language="fa" x-original-tvg-id="IRINN.ir@SD",IRINN (576p)
 http://185.9.2.18/chid_926/index.m3u8
-#EXTINF:-1 tvg-id="IRINN2.ir" tvg-name="IRINN 2" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/IRINN2.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",IRINN 2
+#EXTINF:-1 tvg-id="IRINN2.ir" tvg-name="IRINN 2" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir",IRINN 2
 https://live-aburayhan1110.telewebion.ir/ek/irinn2/live/1080p/index.m3u8
 #EXTINF:-1 tvg-id="IRNATV.ir" tvg-name="IRNA TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/IRNATV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-country="ir",IRNA TV | ایرنا
 https://tv.irna.ir/live/stream/index.m3u8
@@ -339,9 +339,9 @@ https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
 https://junhls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="PayamJavanTV.us@SD" tvg-logo="https://i.imgur.com/GYfsHh9.png" tvg-country="us" tvg-language="fa" group-title="مستند و علمی - سایر زبان‌ها",Payam Javan TV (720p)
 https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/chunklist_w2028768718.m3u8
-#EXTINF:-1 tvg-id="docs" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaDocs.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaDocs.fr@HD",Persiana Docs
+#EXTINF:-1 tvg-id="docs" tvg-logo="https://www.persianagroup.tv/assets/logos/docs.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaDocs.fr@HD",Persiana Docs
 https://scihls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="medical" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaMedical.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaMedical.fr@SD",Persiana Medical
+#EXTINF:-1 tvg-id="medical" tvg-logo="https://www.persianagroup.tv/assets/logos/medical.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaMedical.fr@SD",Persiana Medical
 https://phd2hls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="Podcast" tvg-name="Persiana Podcast" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaPodcast.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-language="fa" tvg-quality="HD" tvg-country="fr" x-original-tvg-id="PersianaPodcast.fr",Persiana Podcast | پرشیانا پادکست
 https://podhls.persiana.live/hls/stream.m3u8
