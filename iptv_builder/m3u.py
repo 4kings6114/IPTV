@@ -14,12 +14,59 @@ _ATTRIBUTE = re.compile(r"([\w-]+)\s*=\s*([\"'])(.*?)\2")
 _DISPLAY_SEPARATOR = re.compile(r'"[^"]*"|\'[^\']*\'|["\'].*$|(,)', re.S)
 _HEADER_NAME = re.compile(r"[A-Za-z0-9-]+")
 _QUALITY_SUFFIX = re.compile(r"(?:sd|hd|fhd|uhd|4k|\d{3,4}p)", re.I)
+_TRAILING_QUALITY = re.compile(r"(?:hd|sd|fhd|uhd|4k|\d{3,4}p)$", re.I)
 _SEP_QUALITY_SUFFIX = re.compile(r"(?:[._-]+(?:hd|sd|fhd|uhd|4k))+$", re.I)
+_UNSEP_QUALITY_SUFFIX = re.compile(r"(?:hd|sd|fhd|uhd|4k)$", re.I)
 _DUP_COUNTRY_SUFFIX = re.compile(r"^(.*)\.([a-z]{2})\.\2$", re.I)
+_FCC_VARIANT = re.compile(r"^([KW][A-Z]{2,3})(?:TV|DT|CD|LP|LD)?$")
+_OPENEPG_US_AFFILIATE = re.compile(
+    r"^([A-Za-z0-9]+?)([KW][A-Z]{2,3})(?:DT1?)?([A-Z][a-z][A-Za-z]*)(?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|HL|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|PR|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)$"
+)
 _ISO_CC = re.compile(r"[a-z]{2}")
 _ID_SEPARATORS = re.compile(r"[.\s_\-:/]+")
 _ID_WORD = re.compile(r"[\w]+")
 _SOURCE_COUNTRY_MAP = {"gb": "uk", "us2": "us", "ca2": "ca"}
+_VARIANT_COUNTRY_MAP = {
+    "ar": "ar", "argentina": "ar",
+    "at": "at", "austria": "at",
+    "au": "au", "australia": "au",
+    "be": "be", "belgium": "be",
+    "bg": "bg", "bulgaria": "bg",
+    "br": "br", "brasil": "br", "brazil": "br",
+    "ca": "ca", "canada": "ca",
+    "ch": "ch", "switzerland": "ch",
+    "cl": "cl", "chile": "cl",
+    "co": "co", "colombia": "co",
+    "cz": "cz", "czech": "cz", "czechia": "cz", "czechrepublic": "cz",
+    "de": "de", "deutschland": "de", "germany": "de",
+    "dk": "dk", "denmark": "dk",
+    "es": "es", "espana": "es", "spain": "es",
+    "fi": "fi", "finland": "fi",
+    "fr": "fr", "france": "fr",
+    "gb": "uk", "uk": "uk", "unitedkingdom": "uk",
+    "gr": "gr", "greece": "gr",
+    "hr": "hr", "croatia": "hr",
+    "hu": "hu", "hungary": "hu", "magyar": "hu",
+    "ie": "ie", "ireland": "ie",
+    "in": "in", "india": "in",
+    "ir": "ir", "iran": "ir",
+    "it": "it", "italia": "it", "italy": "it",
+    "mx": "mx", "mexico": "mx",
+    "nl": "nl", "netherlands": "nl",
+    "no": "no", "norway": "no",
+    "nz": "nz", "newzealand": "nz",
+    "pe": "pe", "peru": "pe",
+    "pl": "pl", "poland": "pl", "polska": "pl",
+    "pt": "pt", "portugal": "pt",
+    "ro": "ro", "romania": "ro",
+    "rs": "rs", "serbia": "rs",
+    "ru": "ru", "russia": "ru",
+    "se": "se", "sweden": "se",
+    "sk": "sk", "slovakia": "sk",
+    "tr": "tr", "turkey": "tr", "turkiye": "tr",
+    "ua": "ua", "ukraine": "ua",
+    "us": "us", "usa": "us", "unitedstates": "us",
+}
 _CANONICAL_TRANS = str.maketrans(
     {
         "ß": "ss",
@@ -166,21 +213,52 @@ def canonical_xmltv_ids(
             cleaned_folded = _fold_xmltv_part(cleaned)
             if cleaned_folded and cleaned_folded != raw_folded:
                 variants.append((cleaned_folded, True))
+        elif raw_folded:
+            unsep = _UNSEP_QUALITY_SUFFIX.sub("", raw_folded)
+            if unsep != raw_folded and len(unsep) >= 4:
+                variants.append((unsep, True))
     if not variants:
         return ()
+    out: list[tuple[str, bool]] = []
+    seen: set[str] = set()
+
+    def add(key: str, q_stripped: bool) -> None:
+        if key not in seen:
+            seen.add(key)
+            out.append((key, q_stripped))
+
     if separator and variant and not _QUALITY_SUFFIX.fullmatch(variant):
         folded_var = _fold_xmltv_part(variant)
         if not folded_var:
             return ()
-        out: list[tuple[str, bool]] = []
-        seen: set[str] = set()
-        for base_part, q_stripped in variants:
-            for key in (f"{base_part}@{folded_var}.{cc}", f"{base_part}{folded_var}.{cc}"):
-                if key not in seen:
-                    seen.add(key)
-                    out.append((key, q_stripped))
+        var_candidates: list[tuple[str, bool]] = [(folded_var, False)]
+        var_no_q = _TRAILING_QUALITY.sub("", folded_var)
+        if var_no_q != folded_var and len(var_no_q) >= 2:
+            var_candidates.append((var_no_q, True))
+        fcc = _FCC_VARIANT.fullmatch(variant) if cc == "us" else None
+        if fcc:
+            base_cs = fcc.group(1).casefold()
+            if base_cs != folded_var:
+                var_candidates.append((base_cs, False))
+        for base_part, q_base in variants:
+            for v_part, q_var in var_candidates:
+                q_flag = q_base or q_var
+                add(f"{base_part}@{v_part}.{cc}", q_flag)
+                add(f"{base_part}{v_part}.{cc}", q_flag)
+                mapped_cc = _VARIANT_COUNTRY_MAP.get(v_part)
+                if mapped_cc:
+                    add(f"{base_part}.{mapped_cc}", q_flag)
         return tuple(out)
-    return tuple((f"{base_part}.{cc}", q_stripped) for base_part, q_stripped in variants)
+    for base_part, q_stripped in variants:
+        add(f"{base_part}.{cc}", q_stripped)
+    if allow_source_suffix and cc == "us":
+        aff = _OPENEPG_US_AFFILIATE.fullmatch(name)
+        if aff and not re.search(r"DT[2-9]$", aff.group(2)):
+            net_fold = _fold_xmltv_part(aff.group(1))
+            cs_fold = aff.group(2).casefold()
+            if net_fold and len(cs_fold) in (3, 4):
+                add(f"{net_fold}@{cs_fold}.us", True)
+    return tuple(out)
 
 
 def set_attribute(line: str, key: str, value: str) -> str:
