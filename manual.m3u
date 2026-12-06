@@ -1591,9 +1591,9 @@ https://jmp2.uk/plu-5f85ca40eda1b10007b967cd.m3u8
 https://jmp2.uk/stvp-ITBA2200008IM
 
 # Non-telewebion Persian backups & MBC Persia (EPG: shahid-418308)
-#EXTINF:-1 tvg-id="shahid-418308" tvg-language="fa" tvg-country="IR" group-title="فارسی - فیلم و سریال",MBC Persia (1080p)
+#EXTINF:-1 tvg-id="shahid-418308" tvg-logo="https://i.imgur.com/4FXiyjn.png" tvg-language="fa" tvg-country="IR" group-title="فارسی - فیلم و سریال",MBC Persia (1080p)
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8
-#EXTINF:-1 tvg-id="shahid-418308" tvg-language="fa" tvg-country="IR" group-title="فارسی - فیلم و سریال",MBC Persia (720p)
+#EXTINF:-1 tvg-id="shahid-418308" tvg-logo="https://i.imgur.com/4FXiyjn.png" tvg-language="fa" tvg-country="IR" group-title="فارسی - فیلم و سریال",MBC Persia (720p)
 https://hls.mbcpersia.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="RJTV.us@SD" tvg-language="fa" tvg-country="US" group-title="فارسی - موزیک",Radio Javan TV (1080p)
 https://rjtvhls.wns.live/hls/stream.m3u8

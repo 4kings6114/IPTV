@@ -124,6 +124,24 @@ class Telegram:
                 payload["reply_markup"] = keyboard
             self.call("sendMessage", payload)
 
+    def edit_message(self, chat_id, message_id, text, keyboard=None):
+        chunk = next(text_chunks(text), "")
+        payload = {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "text": chunk,
+            "disable_web_page_preview": True,
+        }
+        if keyboard:
+            payload["reply_markup"] = keyboard
+        self.call("editMessageText", payload)
+
+    def answer_callback(self, callback_query_id, text=""):
+        payload = {"callback_query_id": str(callback_query_id)}
+        if text:
+            payload["text"] = str(text)[:180]
+        self.call("answerCallbackQuery", payload)
+
     def send_document(self, chat_id, filename, data, caption=""):
         safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", str(filename)).lstrip(".") or "playlist.m3u"
         if not isinstance(data, (bytes, bytearray)) or len(data) > 4 * 1024 * 1024:
@@ -171,7 +189,7 @@ class Telegram:
                 "offset": offset,
                 "timeout": 20,
                 "limit": 50,
-                "allowed_updates": ["message"],
+                "allowed_updates": ["message", "callback_query"],
             },
         )
         if not isinstance(result, list):
@@ -231,9 +249,12 @@ class GitHub:
         }
 
     def playlist_file(self, filename, *, maximum=4 * 1024 * 1024):
-        if not re.fullmatch(r"(?:indian/)?[A-Za-z0-9][A-Za-z0-9._-]{0,60}\.m3u8?", filename):
+        if not re.fullmatch(
+            r"(?:indian/)?(?:[A-Za-z0-9][A-Za-z0-9._-]{0,60}\.m3u8?|lineup\.json)",
+            filename,
+        ):
             raise ServiceError("GitHub")
-        if filename.endswith("playlist-dvr.m3u"):
+        if filename.endswith(("playlist-dvr.m3u", "lineup.json")):
             owner, repo = self.config.repository.split("/")
             url = f"https://{owner}.github.io/{repo}/{filename}"
             return request_bytes("GitHub", url, maximum=maximum, timeout=45)

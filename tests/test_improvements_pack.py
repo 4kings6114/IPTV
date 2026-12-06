@@ -328,10 +328,19 @@ class LocalBotNewCommandsTests(unittest.TestCase):
         class FakeTelegram:
             def __init__(self):
                 self.messages = []
+                self.edits = []
+                self.callbacks = []
                 self.docs = []
 
             def send(self, chat_id, text, keyboard=None):
-                self.messages.append((chat_id, text))
+                self.messages.append((chat_id, text, keyboard))
+
+            def edit_message(self, chat_id, message_id, text, keyboard=None):
+                self.edits.append((chat_id, message_id, text, keyboard))
+                self.messages.append((chat_id, text, keyboard))
+
+            def answer_callback(self, callback_query_id, text=""):
+                self.callbacks.append((callback_query_id, text))
 
             def send_document(self, chat_id, filename, data, caption=""):
                 self.docs.append((chat_id, filename, data, caption))
@@ -421,6 +430,143 @@ class LocalBotNewCommandsTests(unittest.TestCase):
             # Second call within cooldown is blocked
             bot2.handle_update(msg("/trigger"))
             self.assertEqual(len(gh.dispatches), 1)
+
+            # Inline keyboard on bare /get and callback_query handling
+            bot.handle_update(msg("/get"))
+            last_kb = tg.messages[-1][2]
+            self.assertIn("inline_keyboard", last_kb)
+            self.assertTrue(
+                any(btn["callback_data"] == "get:smart-tv" for row in last_kb["inline_keyboard"] for btn in row)
+            )
+            docs_before = len(tg.docs)
+            bot.handle_update({
+                "callback_query": {
+                    "id": "cb-1",
+                    "from": {"id": 42, "is_bot": False},
+                    "message": {"message_id": 7, "chat": {"id": 42, "type": "private"}},
+                    "data": "get:lineup",
+                }
+            })
+            self.assertEqual(len(tg.docs), docs_before + 1)
+            self.assertEqual(tg.docs[-1][1], "lineup.json")
+
+            # Stranger callback_query is silently ignored
+            bot.handle_update({
+                "callback_query": {
+                    "id": "cb-bad",
+                    "from": {"id": 999, "is_bot": False},
+                    "message": {"message_id": 8, "chat": {"id": 999, "type": "private"}},
+                    "data": "get:smart-tv",
+                }
+            })
+            self.assertEqual(len(tg.docs), docs_before + 1)
+
+            # Bare /now sends inline keyboard with filters, callback navigates cleanly
+            bot.handle_update(msg("/now"))
+            now_kb = tg.messages[-1][2]
+            self.assertIn("inline_keyboard", now_kb)
+            bot.handle_update({
+                "callback_query": {
+                    "id": "cb-2",
+                    "from": {"id": 42, "is_bot": False},
+                    "message": {"message_id": 9, "chat": {"id": 42, "type": "private"}},
+                    "data": "now:news:0",
+                }
+            })
+            self.assertIn("الآن در پخش", tg.messages[-1][1])
+
+
+class NextStepSixUpgradesTests(unittest.TestCase):
+    def test_infer_fast_tvg_id_for_pluto_and_jmp2_only(self):
+        from iptv_builder.classification import infer_fast_tvg_id
+
+        self.assertEqual(
+            infer_fast_tvg_id(
+                "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6231EC4B62CD1F0007093C7B/master.m3u8?app=web"
+            ),
+            "6231ec4b62cd1f0007093c7b",
+        )
+        self.assertEqual(
+            infer_fast_tvg_id("https://jmp2.uk/plu-62cbef9ebb857100072fc187.m3u8"),
+            "62cbef9ebb857100072fc187",
+        )
+        self.assertEqual(
+            infer_fast_tvg_id("https://jmp2.uk/stvp-usba3300018a5"),
+            "USBA3300018A5",
+        )
+        self.assertEqual(infer_fast_tvg_id("https://jmp2.uk/rok-123456.m3u8"), "123456")
+        self.assertEqual(infer_fast_tvg_id("https://example.com/live/channel/12345/master.m3u8"), "")
+
+    def test_unicode_normalized_name_key_preserves_cyrillic_greek_hindi(self):
+        from iptv_builder.selection import dedupe_by_name, normalized_name_key
+
+        self.assertEqual(normalized_name_key("Муз союз (576p)"), "музсоюз")
+        self.assertEqual(normalized_name_key("КИНОТВ"), "кинотв")
+        self.assertEqual(normalized_name_key("شبکه یک (1080p)"), "شبکهیک")
+        self.assertNotEqual(normalized_name_key("Муз союз"), normalized_name_key("КИНОТВ"))
+        chs = [
+            parse('#EXTINF:-1 tvg-id="a.ru",КИНОТВ (1080p)\nhttps://a.test/1.m3u8\n')[0],
+            parse('#EXTINF:-1 tvg-id="b.ru",КИНОТВ (576p)\nhttps://b.test/2.m3u8\n')[0],
+            parse('#EXTINF:-1 tvg-id="c.ru",Звезда\nhttps://c.test/3.m3u8\n')[0],
+        ]
+        self.assertEqual(len(dedupe_by_name(chs)), 2)
+
+    def test_lineup_json_sorted_numerically_and_detects_url_path_hd(self):
+        chs = parse(
+            '#EXTINF:-1 tvg-id="Late.ir" tvg-chno="120" group-title="فارسی",4U TV\n'
+            "https://cdn.test/live/480p/index.m3u8\n"
+            '#EXTINF:-1 tvg-id="IRIB2.ir" tvg-chno="1" group-title="فارسی",IRIB 2\n'
+            "https://ncdn.test/ek/tv2/live/1080p/index.m3u8\n"
+            '#EXTINF:-1 tvg-id="IRIB3.ir" tvg-chno="2" group-title="فارسی",IRIB 3\n'
+            "https://ncdn.test/ek/tv3/live/108050p/index.m3u8\n"
+            '#EXTINF:-1 tvg-id="Num.in" tvg-chno="10" group-title="هندی",Channel 1080\n'
+            "https://cdn.test/channels/1080/index.m3u8\n"
+        )
+        raw, count = to_lineup_json(chs)
+        self.assertEqual(count, 4)
+        rows = json.loads(raw)
+        self.assertEqual([r["GuideNumber"] for r in rows], ["1", "2", "10", "120"])
+        self.assertEqual([r["HD"] for r in rows], [1, 1, 0, 0])
+        self.assertEqual([r["Favorite"] for r in rows], [1, 1, 1, 0])
+
+    def test_persian_real_logos_and_aliases_present(self):
+        overrides = json.loads((ROOT / "overrides.json").read_text(encoding="utf-8"))["channels"]
+        for key in ("4Music.fr", "shahid-418308", "RaheNejatTV.us", "ArvanTV.ir"):
+            self.assertTrue(overrides[key]["logo"].startswith("https://"))
+        aliases = json.loads((ROOT / "epg_aliases.json").read_text(encoding="utf-8"))["channels"]
+        self.assertEqual(aliases["4Music.fr"], "music")
+        self.assertEqual(aliases["PersianaMusic.fr"], "music")
+        self.assertIn("PlutoTV/it.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
+        self.assertIn("PlutoTV/ca.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
+
+    def test_profile_assigns_unique_tvg_chno_even_when_identity_differs_from_final(self):
+        from iptv_builder.health import ProbeResult
+        from iptv_builder.personalization import personalized_outputs
+        from iptv_builder.selection import select_channels
+
+        settings = load_settings(ROOT / "config.json")
+        c_main = parse('#EXTINF:-1 tvg-id="Cheddar.us" tvg-chno="4340",Cheddar\nhttps://cdn.test/ch.m3u8\n')[0]
+        c_alt = parse('#EXTINF:-1 tvg-id="CheddarNews.us",Cheddar News\nhttps://cdn.test/ch.m3u8\n')[0]
+        c_extra = parse('#EXTINF:-1 tvg-id="Extra.us",Extra TV\nhttps://cdn.test/extra.m3u8\n')[0]
+        ok = ProbeResult(status="healthy", reason="ok", resolution=1080, protocol="hls")
+        results = {c.probe_key: ok for c in (c_main, c_alt, c_extra)}
+        outputs, _ = personalized_outputs(
+            settings,
+            [c_alt, c_extra],
+            [c_main],
+            results,
+            {},
+            [],
+            set(),
+            {"test-prof": {"countries": [], "languages": [], "max_resolution": 0, "max_bitrate": 0}},
+            (),
+            select_channels,
+        )
+        prof_chs = parse(outputs["profile-test-prof.m3u"])
+        chnos = [c.attrs.get("tvg-chno") for c in prof_chs]
+        self.assertTrue(all(chnos))
+        self.assertEqual(len(set(chnos)), len(prof_chs))
+        self.assertIn("4340", chnos)
 
 
 if __name__ == "__main__":

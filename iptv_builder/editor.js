@@ -70,12 +70,20 @@ const isRawIpUrl = value => {
     return /^\d{1,3}(?:\.\d{1,3}){3}$/.test(h) || h.includes(':');
   } catch (e) { return false; }
 };
+const catalogChno = new Map();
+for (const r of (report.channel_catalog || [])) {
+  if (r && r.identity && r.chno && !catalogChno.has(r.identity)) catalogChno.set(r.identity, String(r.chno));
+}
+const extractAttr = (m3u, key) => {
+  const m = String(m3u || '').match(new RegExp(key + '="([^"]*)"', 'i'));
+  return m ? m[1] : '';
+};
 const isNot247 = name => String(name || '').toLowerCase().includes('not 24/7');
 const normBaseName = name => String(name || '')
   .replace(/\s*\((?:\d{3,4}p|4k|hd|sd|uhd|fhd)\)/ig, '')
   .replace(/\s*\[[^\]]+\]/g, '')
   .toLowerCase()
-  .replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+  .replace(/[^\p{L}\p{N}]+/gu, '');
 const cleanChannelId = value => {
   const parts = String(value || '').trim().split('@');
   let base = parts[0].trim();
@@ -253,10 +261,70 @@ function personalSelection() {
   const count = set => [...set].filter(id => !kept.has(id)).length;
   return {selected, options, omitted: {res: count(dropped.res), minRes: count(dropped.minRes), noRes: count(dropped.noRes), br: count(dropped.br), noBr: count(dropped.noBr), drm: count(dropped.drm), vod: count(dropped.vod), http: count(dropped.http), rawIp: count(dropped.rawIp), not247: count(dropped.not247), proto: count(dropped.proto)}};
 }
+function channelChno(item, fallbackIdx) {
+  return extractAttr(item.m3u, 'tvg-chno') || catalogChno.get(item.identity) || String(fallbackIdx);
+}
+function isHdItem(item) {
+  if ((item.resolution || 0) >= 720) return true;
+  if (/\b(?:2160p|1440p|1080p|720p|4k|uhd)\b/i.test(item.name || '')) return true;
+  try {
+    const p = new URL(item.request_url || '').pathname;
+    return /(?:^|[/_.-])(?:(?:2160|1440|1080|720)(?:50|60)?p|uhd|4k)(?:$|[/_.-])/i.test(p);
+  } catch (e) { return false; }
+}
+function safeAttr(value) {
+  return String(value || '').replace(/"/g, "'").replace(/[\r\n]+/g, ' ').trim();
+}
 function personalPlaylist() {
   const epg = (editor.epg_urls || []).filter(safeUrl);
   const header = epg.length ? `#EXTM3U url-tvg="${epg.join(',')}"\n` : '#EXTM3U\n';
   return header + personalSelection().selected.map(item => item.m3u).join('');
+}
+function personalDvrPlaylist() {
+  const epg = 'epg/guide.xml.gz';
+  const lines = [`#EXTM3U x-tvg-url="${epg}" url-tvg="${epg}"\n`];
+  const items = personalSelection().selected;
+  items.forEach((item, idx) => {
+    const chno = safeAttr(channelChno(item, idx + 1));
+    const tvgId = safeAttr(extractAttr(item.m3u, 'tvg-id') || item.identity);
+    const logo = safeAttr(extractAttr(item.m3u, 'tvg-logo'));
+    const grp = safeAttr(item.group || extractAttr(item.m3u, 'group-title'));
+    const urlLine = item.m3u.split('\n').slice(-2, -1)[0] || item.request_url || '';
+    const attrs = [
+      `channel-id="${tvgId}"`,
+      `channel-number="${chno}"`,
+      `tvg-chno="${chno}"`,
+      `tvg-id="${tvgId}"`,
+      `tvg-name="${safeAttr(item.name)}"`,
+      `tvc-guide-stationid="${tvgId}"`,
+    ];
+    if (logo) attrs.push(`tvg-logo="${logo}"`);
+    if (grp) attrs.push(`group-title="${grp}"`);
+    lines.push(`#EXTINF:-1 ${attrs.join(' ')},${item.name}\n${urlLine}\n`);
+  });
+  return lines.join('');
+}
+function personalLineupJson() {
+  const rows = personalSelection().selected.map((item, idx) => {
+    const chno = String(channelChno(item, idx + 1));
+    const urlLine = item.m3u.split('\n').slice(-2, -1)[0] || item.request_url || '';
+    return {
+      GuideNumber: chno,
+      GuideName: item.name,
+      URL: urlLine,
+      HD: isHdItem(item) ? 1 : 0,
+      Favorite: favoritesSet.has(item.identity) || (/^\d+$/.test(chno) && Number(chno) >= 1 && Number(chno) < 100) ? 1 : 0,
+      Tags: item.group ? [item.group] : [],
+      TvgId: extractAttr(item.m3u, 'tvg-id'),
+    };
+  });
+  rows.sort((a, b) => {
+    const da = /^\d+$/.test(a.GuideNumber), db = /^\d+$/.test(b.GuideNumber);
+    if (da && db) return Number(a.GuideNumber) - Number(b.GuideNumber) || a.GuideName.localeCompare(b.GuideName);
+    if (da !== db) return da ? -1 : 1;
+    return a.GuideNumber.localeCompare(b.GuideNumber);
+  });
+  return JSON.stringify(rows, null, 2) + '\n';
 }
 function triggerDownload(filename, content, type) {
   const blob = new Blob([content], {type});
@@ -287,6 +355,28 @@ function updateEditor() {
     omit.proto ? `حذف‌شده (پروتکل): ${omit.proto}` : '',
   ].filter(Boolean);
   $('editor-status').textContent = parts.join(' · ');
+  const preview = $('editor-preview');
+  if (preview) {
+    preview.replaceChildren();
+    const sorted = [...state.selected].sort((a, b) => {
+      const fa = favoritesSet.has(a.identity) ? 0 : 1, fb = favoritesSet.has(b.identity) ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      const ca = Number(channelChno(a, 999999)) || 999999, cb = Number(channelChno(b, 999999)) || 999999;
+      return ca - cb || a.name.localeCompare(b.name);
+    });
+    for (const item of sorted.slice(0, 12)) {
+      const card = node('div', undefined, 'ep-item');
+      const left = node('div');
+      const chno = channelChno(item, '');
+      const star = favoritesSet.has(item.identity) ? '★ ' : '';
+      left.append(node('span', `${star}${chno ? '#' + chno + ' · ' : ''}${item.name}`));
+      const meta = [item.group || '—', item.resolution ? item.resolution + 'p' : ''].filter(Boolean).join(' · ');
+      left.append(node('span', meta, 'ep-meta'));
+      card.append(left);
+      if (isHdItem(item)) card.append(node('span', 'HD', 'badge good'));
+      preview.append(card);
+    }
+  }
 }
 function favoriteButton(row) {
   const star = node('button', favoritesSet.has(row.identity) ? '★' : '☆', 'tiny');
@@ -300,6 +390,7 @@ function favoriteButton(row) {
     star.textContent = favoritesSet.has(row.identity) ? '★' : '☆';
     star.setAttribute('aria-pressed', favoritesSet.has(row.identity) ? 'true' : 'false');
     updateEditor();
+    if (typeof drawGuide === 'function' && $('guide-favs-only') && $('guide-favs-only').checked) drawGuide();
   });
   return star;
 }
@@ -326,6 +417,8 @@ $('download-profile').addEventListener('click', () => {
   triggerDownload('profiles.json', JSON.stringify({profiles}, null, 2) + '\n', 'application/json');
 });
 $('download-personal').addEventListener('click', () => triggerDownload('personal.m3u', personalPlaylist(), 'audio/x-mpegurl'));
+if ($('download-personal-dvr')) $('download-personal-dvr').addEventListener('click', () => triggerDownload('personal-dvr.m3u', personalDvrPlaylist(), 'audio/x-mpegurl'));
+if ($('download-personal-lineup')) $('download-personal-lineup').addEventListener('click', () => triggerDownload('personal-lineup.json', personalLineupJson(), 'application/json'));
 $('import-favorites').addEventListener('change', async event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -338,4 +431,4 @@ $('import-favorites').addEventListener('change', async event => {
     draw(); updateEditor();
   } catch (e) { $('editor-error').textContent = 'فایل favorites.json معتبر نیست.'; }
 });
-window.iptvEditor = {personalSelection, personalPlaylist, favoritesSet, editorOptions};
+window.iptvEditor = {personalSelection, personalPlaylist, personalDvrPlaylist, personalLineupJson, favoritesSet, editorOptions};

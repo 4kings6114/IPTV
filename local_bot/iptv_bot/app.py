@@ -20,8 +20,10 @@ from .views import (
     compact_report,
     dashboard_url,
     epg_view,
+    get_inline_keyboard,
     health_view,
     links_text,
+    now_playing_page,
     now_playing_view,
     profiles,
     raw_url,
@@ -136,8 +138,97 @@ class Bot:
             self.run_checked = now
         return self.run_cache
 
+    def _load_epg_catalog(self):
+        now_mono = time.monotonic()
+        catalog = self.pages_cache
+        if now_mono - self.pages_checked >= 600:
+            try:
+                full = self.github.pages_report()
+                if isinstance(full, dict):
+                    catalog = list(full.get("channel_catalog") or []) + list(
+                        full.get("indian_catalog") or []
+                    )
+                    self.pages_cache = catalog
+                    self.pages_checked = now_mono
+            except (ServiceError, AttributeError):
+                if not catalog and isinstance(self.report, dict):
+                    catalog = self.report.get("channel_catalog") or []
+        return catalog
+
+    def _send_playlist_file(self, target):
+        try:
+            data = self.github.playlist_file(target)
+            doc_name = target.replace("/", "-")
+            self.telegram.send_document(
+                self.config.owner_chat_id,
+                doc_name,
+                data,
+                caption=f"📥 {target}",
+            )
+        except ServiceError:
+            if target.endswith(("playlist-dvr.m3u", "lineup.json")):
+                fallback = dashboard_url(self.config).rstrip("/") + "/" + target
+            else:
+                fallback = raw_url(self.config, target)
+            self.send(f"دریافت مستقیم {target} ناموفق بود؛ لینک مستقیم:\n{fallback}")
+
+    def _handle_callback(self, callback):
+        import re
+
+        if self.config.owner_chat_id is None or not isinstance(callback, dict):
+            return
+        cb_id = callback.get("id")
+        sender = callback.get("from", {})
+        message = callback.get("message", {})
+        chat = message.get("chat", {}) if isinstance(message, dict) else {}
+        if not isinstance(sender, dict) or not isinstance(chat, dict):
+            return
+        chat_id, user_id = chat.get("id"), sender.get("id")
+        if (
+            chat.get("type") != "private"
+            or type(chat_id) is not int
+            or chat_id != self.config.owner_chat_id
+            or user_id != chat_id
+        ):
+            return
+        data = callback.get("data", "")
+        if not isinstance(data, str) or len(data) > 64:
+            return
+        answer = getattr(self.telegram, "answer_callback", None)
+        if data.startswith("get:"):
+            target = resolve_download(data[4:])
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال ارسال فایل…" if target else "گزینه نامعتبر")
+                except ServiceError:
+                    pass
+            if target:
+                self._send_playlist_file(target)
+            return
+        match = re.fullmatch(r"now:([a-z]{2,8}):([0-9]{1,4})", data)
+        if match:
+            flt, page = match.group(1), int(match.group(2))
+            text, kb = now_playing_page(self._load_epg_catalog(), flt, page)
+            msg_id = message.get("message_id")
+            edit_fn = getattr(self.telegram, "edit_message", None)
+            if callable(edit_fn) and type(msg_id) is int and msg_id > 0:
+                try:
+                    edit_fn(chat_id, msg_id, text, kb)
+                except ServiceError:
+                    self.telegram.send(chat_id, text, kb)
+            else:
+                self.telegram.send(chat_id, text, kb)
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id)
+                except ServiceError:
+                    pass
+
     def handle_update(self, update):
         """Ignore every non-owner chat after pairing; never trust usernames."""
+        if "callback_query" in update:
+            self._handle_callback(update.get("callback_query"))
+            return
         message = update.get("message", {})
         if not isinstance(message, dict):
             return
@@ -196,61 +287,21 @@ class Bot:
         elif command == "/get":
             target = resolve_download(argument)
             if not target:
-                choices = ", ".join(
-                    sorted(
-                        {
-                            "persian",
-                            "smart-tv",
-                            "music-pack",
-                            "cinema-hd",
-                            "4k-fhd",
-                            "https-hls",
-                            "low-bandwidth",
-                            "music",
-                            "movies",
-                            "news",
-                            "sports",
-                            "kids",
-                            "indian",
-                            "favorites",
-                            "dvr",
-                            "all",
-                            "alt",
-                        }
-                    )
+                self.telegram.send(
+                    self.config.owner_chat_id,
+                    "📥 فایل موردنظر را با دکمه‌های زیر انتخاب کنید یا بنویسید: /get smart-tv\n"
+                    "(گزینه‌های دیگر: music, movies, news, sports, kids, fa-en, indian-dvr, indian-lineup)",
+                    get_inline_keyboard(),
                 )
-                self.send(f"استفاده: /get <نام>\nمقادیر مجاز:\n{choices}")
             else:
-                try:
-                    data = self.github.playlist_file(target)
-                    doc_name = target.replace("/", "-")
-                    self.telegram.send_document(
-                        self.config.owner_chat_id,
-                        doc_name,
-                        data,
-                        caption=f"📥 {target}",
-                    )
-                except ServiceError:
-                    self.send(
-                        f"دریافت مستقیم {target} ناموفق بود؛ لینک مستقیم:\n"
-                        + raw_url(self.config, target)
-                    )
+                self._send_playlist_file(target)
         elif command == "/now" or text == "📺 الآن در پخش":
-            now_mono = time.monotonic()
-            catalog = self.pages_cache
-            if now_mono - self.pages_checked >= 600:
-                try:
-                    full = self.github.pages_report()
-                    if isinstance(full, dict):
-                        catalog = list(full.get("channel_catalog") or []) + list(
-                            full.get("indian_catalog") or []
-                        )
-                        self.pages_cache = catalog
-                        self.pages_checked = now_mono
-                except (ServiceError, AttributeError):
-                    if not catalog and isinstance(self.report, dict):
-                        catalog = self.report.get("channel_catalog") or []
-            self.send(now_playing_view(catalog, argument))
+            catalog = self._load_epg_catalog()
+            if argument.strip():
+                self.send(now_playing_view(catalog, argument))
+            else:
+                page_text, kb = now_playing_page(catalog, "all", 0)
+                self.telegram.send(self.config.owner_chat_id, page_text, kb)
         elif command == "/trigger":
             if not self.config.allow_workflow_dispatch:
                 self.send(
