@@ -598,7 +598,17 @@ def _build(
     final = ensure_logos(final)
     final = disambiguate_names(final)
     final = assign_channel_numbers(final, set(favorites))
-    alternative_entries = ensure_logos(alternative_entries)
+    chno_by_identity = {
+        ch.identity: ch.attrs["tvg-chno"] for ch in final if ch.attrs.get("tvg-chno")
+    }
+    alternative_entries = ensure_logos(
+        [
+            ch.with_attribute("tvg-chno", chno_by_identity[ch.identity])
+            if ch.identity in chno_by_identity
+            else ch
+            for ch in alternative_entries
+        ]
+    )
     real_logo_by_id = {
         channel.identity: channel.attrs["tvg-logo"]
         for channel in final
