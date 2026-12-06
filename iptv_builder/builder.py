@@ -27,7 +27,7 @@ from .personalization import (
     load_personalization,
     personalized_outputs,
 )
-from .playback import sample_channels
+from .playback import sample_channels, summarize_playback
 from .privacy import public_data, public_url
 from .reliability import daily_observation, reliability
 from .selection import (
@@ -277,6 +277,50 @@ def summary_report(report: dict) -> dict:
         }
     else:
         epg_summary = {"enabled": False}
+    raw_playback = report.get("playback", {})
+    if isinstance(raw_playback, dict) and raw_playback.get("enabled"):
+        pb_samples = (
+            raw_playback.get("samples", [])
+            if isinstance(raw_playback.get("samples"), list)
+            else []
+        )
+        pb_summary = (
+            raw_playback.get("summary")
+            if isinstance(raw_playback.get("summary"), dict)
+            else summarize_playback(pb_samples)
+        )
+        pb_issues = []
+        for item in pb_samples:
+            if not isinstance(item, dict):
+                continue
+            st = item.get("status", "")
+            anoms = item.get("anomalies") if isinstance(item.get("anomalies"), list) else []
+            if st in {"failed", "timeout"} or anoms:
+                issue_row = {
+                    "identity": str(item.get("identity", "")),
+                    "name": str(item.get("name", "")),
+                    "status": str(st),
+                }
+                if anoms:
+                    issue_row["anomalies"] = [str(a) for a in anoms[:6]]
+                if type(item.get("issue_streak")) is int and item["issue_streak"] > 0:
+                    issue_row["issue_streak"] = item["issue_streak"]
+                if item.get("repeated_issue"):
+                    issue_row["repeated_issue"] = True
+                if isinstance(item.get("backup_status"), str) and item["backup_status"]:
+                    issue_row["backup_status"] = item["backup_status"]
+                pb_issues.append(issue_row)
+                if len(pb_issues) >= 30:
+                    break
+        playback_summary = {
+            "enabled": True,
+            "sampled": raw_playback.get("sampled", len(pb_samples)),
+            "total_channels": raw_playback.get("total_channels", report.get("channels", 0)),
+            "summary": pb_summary,
+            "issues": pb_issues,
+        }
+    else:
+        playback_summary = {"enabled": False}
     unavail = report.get("unavailable_links", [])
     return {
         "schema_version": 1,
@@ -296,6 +340,7 @@ def summary_report(report: dict) -> dict:
         "health": report.get("health", {}),
         "sources": sources_summary,
         "epg": epg_summary,
+        "playback": playback_summary,
         "groups": report.get("groups", {}),
         "alternatives": {
             "channels_with_alternative": alt.get("channels_with_alternative", 0)
@@ -349,6 +394,22 @@ def _stats_text(report: dict) -> str:
         lines.append(
             f"EPG: {covered}/{report.get('channels', 0)} covered ({100.0 * covered / total:.1f}%)"
             f" | Missing: {epg.get('missing', 0)} | Rewritten IDs: {epg.get('rewritten_ids', 0)}"
+        )
+    pb = report.get("playback", {})
+    if isinstance(pb, dict) and pb.get("enabled"):
+        pb_sum = pb.get("summary")
+        if not isinstance(pb_sum, dict):
+            pb_sum = summarize_playback(pb.get("samples", []))
+        anom_parts = [
+            f"{k}={pb_sum.get(k, 0)}"
+            for k in ("black", "frozen", "silent", "no_audio")
+            if pb_sum.get(k, 0)
+        ]
+        anom_str = f" | Anomalies: {', '.join(anom_parts)}" if anom_parts else ""
+        lines.append(
+            f"Playback (ffmpeg): {pb_sum.get('decoded', 0)}/{pb.get('sampled', 0)} decoded"
+            f" | Timeout: {pb_sum.get('timeout', 0)} | Failed: {pb_sum.get('failed', 0)}"
+            f"{anom_str}"
         )
     known = [group for group in ORDER if group in report["groups"]]
     extra = sorted(set(report["groups"]) - set(known))
@@ -442,7 +503,11 @@ def _stable_report(report: dict) -> dict:
         stable["playback"] = {**report["playback"]}
         if "samples" in report["playback"]:
             stable["playback"]["samples"] = [
-                {key: value for key, value in item.items() if key != "checked_at"}
+                {
+                    key: value
+                    for key, value in item.items()
+                    if key not in {"checked_at", "probe_ms", "speed"}
+                }
                 for item in report["playback"]["samples"]
             ]
     return stable
@@ -741,10 +806,36 @@ def _build(
     runtime.update(report)
     guard_output(settings, len(old_channels), len(final))
     playback_state = read_json(cache_dir / "playback.json")
+    primary_keys = {ch.identity: ch.probe_key for ch in final}
+    backup_by_id = {}
+    for entry in alternative_entries:
+        if entry.identity not in backup_by_id and entry.probe_key != primary_keys.get(
+            entry.identity
+        ):
+            backup_by_id[entry.identity] = entry
     playback, next_playback_state = sample_channels(
-        final, settings, playback_state, priority_ids=watched
+        final,
+        settings,
+        playback_state,
+        priority_ids=watched,
+        alternatives=backup_by_id,
     )
     report["playback"] = playback
+    if isinstance(next_playback_state, dict) and next_playback_state:
+        probe_by_id = {ch.identity: next_playback_state.get(ch.probe_key) for ch in final}
+        for row in report.get("channel_catalog", []):
+            if not isinstance(row, dict):
+                continue
+            pb_item = probe_by_id.get(row.get("identity", ""))
+            if not isinstance(pb_item, dict):
+                continue
+            pb_res = pb_item.get("resolution")
+            if (not row.get("resolution")) and type(pb_res) is int and pb_res > 0:
+                row["resolution"] = pb_res
+            pb_br = pb_item.get("bitrate")
+            if (not row.get("bitrate")) and type(pb_br) is int and pb_br > 0:
+                row["bitrate"] = pb_br
+                row["bitrate_source"] = "ffprobe"
     personal_outputs, personal_report = personalized_outputs(
         settings,
         channels_with_logos,

@@ -182,6 +182,46 @@ class Telegram:
             raise ServiceError("Telegram")
         return result.get("result")
 
+    def send_photo(self, chat_id, filename, data, caption=""):
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", str(filename)).lstrip(".") or "frame.jpg"
+        if not isinstance(data, (bytes, bytearray)) or not (0 < len(data) <= 2 * 1024 * 1024):
+            raise ServiceError("Telegram")
+        boundary = f"----IPTVBotImg{int(time.time() * 1000)}"
+        parts = [
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode(),
+        ]
+        if caption:
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:950]}\r\n".encode()
+            )
+        parts.append(
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="photo"; filename="{safe_name}"\r\n'
+                f"Content-Type: image/jpeg\r\n\r\n"
+            ).encode()
+        )
+        parts.append(bytes(data))
+        parts.append(f"\r\n--{boundary}--\r\n".encode())
+        body = b"".join(parts)
+        raw = request_bytes(
+            "Telegram",
+            self._base + "sendPhoto",
+            body=body,
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "Accept": "application/json",
+            },
+            timeout=60,
+        )
+        try:
+            result = json.loads(raw)
+        except ValueError:
+            raise ServiceError("Telegram") from None
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            raise ServiceError("Telegram")
+        return result.get("result")
+
     def updates(self, offset):
         result = self.call(
             "getUpdates",

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .config import Config, ConfigurationError, atomic_json, instance_lock, load_config, read_json
 from .network import GitHub, ServiceError, Telegram
+from .probe import find_channel_in_m3u, format_probe_result, probe_stream
 from .views import (
     HELP,
     LINKS,
@@ -172,6 +173,51 @@ class Bot:
                 fallback = raw_url(self.config, target)
             self.send(f"دریافت مستقیم {target} ناموفق بود؛ لینک مستقیم:\n{fallback}")
 
+    def _run_probe(self, query, *, snapshot=False):
+        term = (query or "").strip()
+        if not term or len(term) > 128:
+            self.send(
+                "استفاده: /probe irib 2 یا /probe #1\n"
+                "برای دریافت عکس لحظه‌ای: /probe snap irib 2"
+            )
+            return
+        try:
+            raw_m3u = self.github.playlist_file("playlist.m3u", maximum=4 * 1024 * 1024)
+            text = raw_m3u.decode("utf-8", "replace")
+        except ServiceError:
+            self.send("دریافت فهرست شبکه‌ها برای تست زنده ناموفق بود.")
+            return
+        ch, total = find_channel_in_m3u(text, term)
+        if not ch:
+            self.send("شبکه‌ای با این نام یا شماره در playlist.m3u پیدا نشد.")
+            return
+        result, photo = probe_stream(
+            ch["url"], ch.get("headers"), snapshot=snapshot
+        )
+        msg = format_probe_result(ch, result, total_matches=total)
+        if photo:
+            send_photo = getattr(self.telegram, "send_photo", None)
+            if callable(send_photo):
+                try:
+                    send_photo(self.config.owner_chat_id, "probe.jpg", photo, caption=msg)
+                    return
+                except ServiceError:
+                    pass
+        if (
+            not snapshot
+            and result.get("status") == "decoded"
+            and result.get("video", True)
+            and ch.get("chno", "").isdigit()
+        ):
+            kb = {
+                "inline_keyboard": [
+                    [{"text": "📸 گرفتن اسکرین‌شات لحظه‌ای", "callback_data": f"probe:snap:{ch['chno']}"}]
+                ]
+            }
+            self.telegram.send(self.config.owner_chat_id, msg, kb)
+            return
+        self.send(msg)
+
     def _handle_callback(self, callback):
         import re
 
@@ -223,6 +269,16 @@ class Bot:
                     answer(cb_id)
                 except ServiceError:
                     pass
+            return
+        probe_match = re.fullmatch(r"probe:snap:([0-9]{1,6})", data)
+        if probe_match:
+            chno = probe_match.group(1)
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال تست و گرفتن اسکرین‌شات…")
+                except ServiceError:
+                    pass
+            self._run_probe(f"#{chno}", snapshot=True)
 
     def handle_update(self, update):
         """Ignore every non-owner chat after pairing; never trust usernames."""
@@ -302,6 +358,13 @@ class Bot:
             else:
                 page_text, kb = now_playing_page(catalog, "all", 0)
                 self.telegram.send(self.config.owner_chat_id, page_text, kb)
+        elif command == "/probe":
+            arg = argument.strip()
+            head, _, rest = arg.partition(" ")
+            if head.casefold() in {"snap", "shot", "photo", "img", "عکس"} and rest.strip():
+                self._run_probe(rest.strip(), snapshot=True)
+            else:
+                self._run_probe(arg, snapshot=False)
         elif command == "/trigger":
             if not self.config.allow_workflow_dispatch:
                 self.send(

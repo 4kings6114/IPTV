@@ -40,6 +40,37 @@ def message_text(
         covered = epg.get("covered", 0) or 0
         pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
         lines.append(f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}")
+    pb = report.get("playback", {})
+    if isinstance(pb, dict) and pb.get("enabled"):
+        pb_sum = pb.get("summary") if isinstance(pb.get("summary"), dict) else {}
+        samples = pb.get("samples", []) if isinstance(pb.get("samples"), list) else []
+        decoded = pb_sum.get(
+            "decoded", sum(isinstance(s, dict) and s.get("status") == "decoded" for s in samples)
+        )
+        timeout_n = pb_sum.get(
+            "timeout", sum(isinstance(s, dict) and s.get("status") == "timeout" for s in samples)
+        )
+        failed_n = pb_sum.get(
+            "failed", sum(isinstance(s, dict) and s.get("status") == "failed" for s in samples)
+        )
+        sampled = pb.get("sampled", len(samples))
+        pb_line = (
+            f"تست واقعی پخش (ffmpeg): {decoded}/{sampled} سالم"
+            f" | timeout: {timeout_n} | ناموفق: {failed_n}"
+        )
+        anoms = [
+            f"{lbl}: {pb_sum.get(k, 0)}"
+            for k, lbl in (
+                ("black", "سیاه"),
+                ("frozen", "فریز"),
+                ("silent", "بی‌صدا"),
+                ("no_audio", "بدون صدا"),
+            )
+            if pb_sum.get(k, 0)
+        ]
+        if anoms:
+            pb_line += " | هشدار (" + "، ".join(anoms) + ")"
+        lines.append(pb_line)
     changes = report.get("changes", {})
     for key, label in (
         ("added_channels", "جدید"),

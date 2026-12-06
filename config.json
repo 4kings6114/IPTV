@@ -279,9 +279,11 @@
   },
   "playback": {
     "enabled": false,
-    "max_channels": 24,
+    "max_channels": 36,
     "seconds": 3,
-    "timeout": 20
+    "timeout": 35,
+    "workers": 4,
+    "detect_anomalies": true
   },
   "health_cache": {
     "hours": 6,
