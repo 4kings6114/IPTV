@@ -1,10 +1,11 @@
-OK: 4890 channels
-Added: 0 | Removed: 0 | Unavailable links: 3115
-URL changes: 0 | Quality up/down: 0/0 | Recovered: 7
-Checked now: 742 | Cached successes: 6197 | Dead backoff: 2384
-Retained unverified: 0
-Channels with manual alternative: 702
-EPG: 1768/4890 covered (36.2%) | Missing: 3122 | Rewritten IDs: 144
+OK: 4889 channels
+Added: 0 | Removed: 1 | Unavailable links: 3139
+URL changes: 2 | Quality up/down: 0/3 | Recovered: 0
+Checked now: 977 | Cached successes: 5959 | Dead backoff: 2387
+Retained unverified: 8
+Channels with manual alternative: 697
+EPG: 1765/4889 covered (36.1%) | Missing: 3124 | Rewritten IDs: 144
+Playback (ffmpeg): 35/36 decoded | Timeout: 1 | Failed: 0
   فارسی - تلویزیون: 102
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
@@ -23,7 +24,7 @@ EPG: 1768/4890 covered (36.2%) | Missing: 3122 | Rewritten IDs: 144
   موزیک - هیپ‌هاپ و رپ: 26
   موزیک - سایر: 22
   فیلم - انگلیسی‌زبان: 60
-  فیلم - اروپا: 141
+  فیلم - اروپا: 140
   فیلم - آمریکای لاتین: 39
   فیلم - خاورمیانه: 1
   فیلم اکشن: 18
@@ -43,4 +44,4 @@ EPG: 1768/4890 covered (36.2%) | Missing: 3122 | Rewritten IDs: 144
   سبک زندگی، آشپزی و سفر: 137
   حیوانات و طبیعت: 18
   سایر: 16
-Published: 2026-12-06T11:33:46.513491+00:00
+Published: 2026-12-06T15:40:49.830783+00:00
