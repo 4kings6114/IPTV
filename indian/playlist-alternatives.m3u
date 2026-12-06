@@ -1,4 +1,4 @@
-#EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IN1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz"
+#EXTM3U url-tvg="https://4kings6114.github.io/IPTV/indian/guide.xml.gz,https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IN1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz"
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="7SMusic.in" tvg-logo="https://i.imgur.com/zDiIhdN.png" tvg-country="in" tvg-language="tam",7S Music (576p)
 https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="7SMusic.in" tvg-logo="https://i.imgur.com/zDiIhdN.png" tvg-country="in" tvg-language="tam" tvg-name="7S Music (576p) [جایگزین]",7S Music (576p) [جایگزین]
@@ -159,8 +159,6 @@ https://streams.tangotv.in/MHONEDILSE/ORIGIN/index.m3u8
 https://samitaorigin.tangotv.in/MHONEMOVIE/SAMITAORIGIN/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="MHOneMovies.in" tvg-country="in" tvg-language="hi" tvg-name="MH One Movies (576p) [جایگزین]" tvg-logo="https://4kings6114.github.io/IPTV/icons/indian-movies.png",MH One Movies (576p) [جایگزین]
 https://fta.ektv.in/live/639/master.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="MoviesNow.in" tvg-logo="https://dtil.tmsimg.com/assets/s143554_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="en",Movies Now HD (576p)
-http://27.124.71.27/Movies_Now/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="MusicIndia.in" tvg-logo="https://dtil.tmsimg.com/assets/s143563_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi",Music India (576p)
 https://streams.tangotv.in/MUSICINDIA/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="MusicIndia.in" tvg-logo="https://dtil.tmsimg.com/assets/s143563_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-name="Music India (576p) [جایگزین]",Music India (576p) [جایگزین]
@@ -279,8 +277,6 @@ https://stream.ottlive.co.in/utvtamil/index.m3u8
 https://6n3yope4d9ok-hls-live.5centscdn.com/vaanavil/TV.stream/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3269" tvg-logo="https://dtil.tmsimg.com/assets/s144078_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tam" x-original-tvg-id="VijayTakkar.in",Vijay Takkar APAC (1080p)
 https://tglmp01.akamaized.net/out/v1/c1071012b73f4f189b202e1529e8f802/manifest.mpd
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="VisionBeats.in" tvg-logo="https://i.imgur.com/lxR5FKh.png" tvg-country="in" tvg-language="hi",Vision Beats (720p)
-http://a-edge.bliscdn.com/Visionbeats/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="WahPunjabi.in" tvg-logo="https://d229kpbsb5jevy.cloudfront.net/tv/480/270/languages/Wah-Punjabi_TV.jpg" tvg-country="in" tvg-language="pan",Wah Punjabi (720p)
 https://yuppnimrestreammum.akamaized.net/181224/smil:wahpunjabi.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="WayanadVisionMovies.in" tvg-logo="https://play-lh.googleusercontent.com/UxJ6sG6LdpaAXZOvR8EJyYa9PVx3gZWzetMe6MKHeguGSyyDHBDzKX5gN6Z75cQCni609w3YyuLSlE5qWPhG-Q" tvg-country="in" tvg-language="mal",Wayanad Vision Movies (720p)
