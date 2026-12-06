@@ -22,9 +22,12 @@ from .probe import (
 )
 from .views import (
     HELP,
+    INLINE_CHANGES_LIMIT,
     LINKS,
     MENU,
     alerts_view,
+    changes_document_text,
+    channel_changes_lines,
     compact_report,
     dashboard_url,
     epg_view,
@@ -39,6 +42,7 @@ from .views import (
     search,
     stats,
     summary,
+    total_listed_changes,
 )
 
 
@@ -139,6 +143,28 @@ class Bot:
     def send(self, text):
         if self.config.owner_chat_id:
             self.telegram.send(self.config.owner_chat_id, text, MENU)
+
+    def _send_publication_summary(self, report, sha, *, initial=False):
+        total = total_listed_changes(report)
+        send_doc = getattr(self.telegram, "send_document", None)
+        if total > INLINE_CHANGES_LIMIT and callable(send_doc) and self.config.owner_chat_id:
+            self.send(
+                summary(self.config, report, sha, initial=initial, include_all_changes=False)
+            )
+            doc_bytes = changes_document_text(report, sha).encode("utf-8")
+            short_sha = (sha or "latest")[:7]
+            try:
+                send_doc(
+                    self.config.owner_chat_id,
+                    f"changes-{short_sha}.txt",
+                    doc_bytes,
+                    caption=f"📋 فهرست کامل تغییرات ({total} شبکه)",
+                )
+                return
+            except ServiceError:
+                self.send("\n".join(channel_changes_lines(report)).lstrip("\n"))
+                return
+        self.send(summary(self.config, report, sha, initial=initial))
 
     def latest_run(self, now):
         if now - self.run_checked >= 60:
@@ -480,12 +506,9 @@ class Bot:
         elif command == "/profiles" or text == "📶 پروفایل‌ها":
             self.send(profiles(self.config, self.report))
         elif command == "/changes" or text == "🔄 آخرین تغییرات":
-            self.send(
-                summary(
-                    self.config,
-                    self.report,
-                    self.report.get("publication_sha", self.state.get("report_sha", "")),
-                )
+            self._send_publication_summary(
+                self.report,
+                self.report.get("publication_sha", self.state.get("report_sha", "")),
             )
         elif command == "/search":
             self.send(search(self.config, self.report, argument))
@@ -556,7 +579,7 @@ class Bot:
         sha = pending[0]
         report = compact_report(self.github.report(sha))
         report["publication_sha"] = sha
-        self.send(summary(self.config, report, sha, initial=self.state.get("initial", False)))
+        self._send_publication_summary(report, sha, initial=self.state.get("initial", False))
         # Keep the old report in memory/on disk until a new one is validated
         # and delivered. No stream URLs or Telegram credentials enter this cache.
         atomic_json(self.data_dir / "report.json", report)

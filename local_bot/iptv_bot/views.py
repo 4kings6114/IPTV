@@ -380,6 +380,7 @@ def _compact_report(data):
         and re.fullmatch(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u", item["file"])
     }
     result["changes"] = {}
+    full_change_keys = {"added_channels", "removed_channels", "recovered_channels"}
     for key in (
         "added_channels",
         "removed_channels",
@@ -387,12 +388,74 @@ def _compact_report(data):
         "quality_changes",
         "recovered_channels",
     ):
+        raw_items = data.get("changes", {}).get(key, [])
+        if not isinstance(raw_items, list):
+            result["changes"][key] = []
+            continue
+        selected = raw_items[:50000] if key in full_change_keys else raw_items[:30]
         result["changes"][key] = [
-            clean(item.get("name", ""))
-            for item in data.get("changes", {}).get(key, [])[:30]
+            name
+            for item in selected
             if isinstance(item, dict)
+            for name in (clean(item.get("name", "")),)
+            if name
         ]
     return result
+
+
+INLINE_CHANGES_LIMIT = 300
+_FULL_CHANGE_SECTIONS = (
+    ("added_channels", "added", "➕ شبکه‌های اضافه‌شده"),
+    ("recovered_channels", "recovered", "♻️ شبکه‌های بازیابی‌شده"),
+    ("removed_channels", "removed", "➖ شبکه‌های حذف‌شده"),
+)
+
+
+def total_listed_changes(report):
+    changes = report.get("changes", {}) if isinstance(report, dict) else {}
+    if not isinstance(changes, dict):
+        return 0
+    return sum(
+        len(changes.get(key, []))
+        for key, _, _ in _FULL_CHANGE_SECTIONS
+        if isinstance(changes.get(key, []), list)
+    )
+
+
+def channel_changes_lines(report):
+    changes = report.get("changes", {}) if isinstance(report, dict) else {}
+    if not isinstance(changes, dict):
+        return []
+    lines = []
+    for key, count_key, label in _FULL_CHANGE_SECTIONS:
+        raw = changes.get(key, [])
+        names = [clean(n) for n in raw if isinstance(n, str) and clean(n)] if isinstance(raw, list) else []
+        reported_total = report.get(count_key, 0)
+        if type(reported_total) is not int or reported_total < len(names):
+            reported_total = len(names)
+        if not names:
+            continue
+        lines.append("")
+        lines.append(f"{label} ({reported_total}):")
+        lines.extend(f"• {name}" for name in names)
+        if reported_total > len(names):
+            lines.append(
+                f"… و {reported_total - len(names)} مورد دیگر (در خلاصهٔ این انتشار قدیمی فقط {len(names)} نام ثبت شده بود)."
+            )
+    return lines
+
+
+def changes_document_text(report, sha):
+    header = [
+        "فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شده",
+        f"زمان گزارش: {report.get('generated_at', 'نامشخص')}",
+        f"انتشار: {sha or 'نامشخص'}",
+        f"اضافه: {report.get('added', 0)} | بازیابی: {report.get('recovered', 0)} | حذف: {report.get('removed', 0)}",
+    ]
+    body = channel_changes_lines(report)
+    if not body:
+        body = ["", "تغییری در لیست شبکه‌ها ثبت نشده است."]
+    return "\n".join(header + body) + "\n"
 
 
 def _playback_line(report):
@@ -419,7 +482,7 @@ def _playback_line(report):
     return line
 
 
-def summary(config, report, sha, initial=False):
+def summary(config, report, sha, initial=False, *, include_all_changes=True):
     title = "📌 آخرین تصویر منتشرشده (شروع پایش محلی)" if initial else "✅ انتشار جدید پلی‌لیست"
     lines = [
         title,
@@ -456,10 +519,15 @@ def summary(config, report, sha, initial=False):
     pb_line = _playback_line(report)
     if pb_line:
         lines.append(pb_line)
-    for key, title in (("added_channels", "جدید"), ("removed_channels", "حذف‌شده")):
-        names = report.get("changes", {}).get(key, [])[:5]
-        if names:
-            lines.append(title + ": " + "، ".join(names))
+    if include_all_changes:
+        lines.extend(channel_changes_lines(report))
+    else:
+        total_changes = total_listed_changes(report)
+        if total_changes:
+            lines.append("")
+            lines.append(
+                f"📎 به‌دلیل تعداد زیاد تغییرات ({total_changes} شبکه)، فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شده در فایل متنی ضمیمه ارسال شد."
+            )
     lines.extend(
         (
             "",
@@ -787,7 +855,7 @@ HELP = (
     "/alerts — وضعیت خرابی شبکه‌های مهم و هشدارهای ffmpeg\n"
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
     "/status — آخرین وضعیت Update playlist\n"
-    "/changes — آخرین تغییرات\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
+    "/changes — فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شدهٔ آخرین انتشار\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
     "/trigger [force|playback] — اجرای دستی ساخت (اختیاری؛ پیش‌فرض غیرفعال با allow_workflow_dispatch=false)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."

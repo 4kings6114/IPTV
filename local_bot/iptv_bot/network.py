@@ -154,11 +154,17 @@ class Telegram:
             parts.append(
                 f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:900]}\r\n".encode()
             )
+        if safe_name.endswith(".txt"):
+            content_type = "text/plain; charset=utf-8"
+        elif safe_name.endswith(".json"):
+            content_type = "application/json"
+        else:
+            content_type = "audio/x-mpegurl"
         parts.append(
             (
                 f"--{boundary}\r\n"
                 f'Content-Disposition: form-data; name="document"; filename="{safe_name}"\r\n'
-                f"Content-Type: audio/x-mpegurl\r\n\r\n"
+                f"Content-Type: {content_type}\r\n\r\n"
             ).encode()
         )
         parts.append(bytes(data))
