@@ -1,40 +1,15 @@
 # Unavailable links (not necessarily dead)
-# count: 38
-
-9X Jalwa (576p)
-https://mumt03.tangotv.in/Dsly5z3H9XJALWA/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-9X Jhakaas (576p)
-https://mumt03.tangotv.in/Dsly5z3H9XJHAKAAS/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-9XM (1080p)
-https://9xjio.wiseplayout.com/9XM/master.m3u8
-restricted: HTTP 403
-last_success: unknown
+# count: 10
 
 Andy Haryana (576p)
 https://mumt03.tangotv.in/Dsly5z3HANDYHARYANA/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-B4U Kadak (1080p)
-https://amg01408-amg01408c6-amgplt0747.playout.now3.amagi.tv/b4ua001/playlist.m3u8
-network_error: Connection or DNS/TLS failure
-last_success: unknown
-
 B4U Movies (1080p)
 https://amg00877-b4unew-amg00877c2-xiaomi-in-5489.playouts.now.amagi.tv/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-11-23T11:46:03.712036+00:00
-
-B4U Movies (1080p)
-https://amg01408-amg01408c7-amgplt0747.playout.now3.amagi.tv/b4umo001/playlist.m3u8
-network_error: Connection or DNS/TLS failure
-last_success: unknown
 
 B4U Music (1080p)
 https://amg00877-b4unew-amg00877c3-xiaomi-in-5474.playouts.now.amagi.tv/720p/index.m3u8
@@ -46,11 +21,6 @@ https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3
 network_error: Connection or DNS/TLS failure
 last_success: 2026-11-30T12:53:49.837683+00:00
 
-Boogle Bollywood (720p)
-https://yuppnimrestreammum.akamaized.net/181224/smil:bogglebollywood.smil/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
 Colors Bangla Cinema (576p)
 http://103.151.60.162:2122/play/a02m/index.m3u8?[redacted]
 restricted: HTTP 403
@@ -61,28 +31,8 @@ https://live20.bozztv.com/giatvplayout7/giatv-209592/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Eros Universe Bollywood Cinema (1080p)
-https://prod-runn.cdn.runn.tv/eros/stream/blywcm/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Goldmines 2 (576p)
-https://mumt03.tangotv.in/Dsly5z3HGOLDMINES2/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Goldmines Action (576p)
-https://mumt03.tangotv.in/Dsly5z3HGOLDMINESACTION/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Goldmines Bollywood (576p)
-https://mumt03.tangotv.in/Dsly5z3HGOLDMINESBOLLYWOOD/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Hindi Hits SD (576p)
-https://mumt01.tangotv.in/O5aw8Zn3HINDIHITS/index.m3u8
+Dhool TV (576p)
+https://fta.ektv.in/live/631/master.m3u8
 http_error: HTTP 404
 last_success: unknown
 
@@ -91,103 +41,13 @@ https://43wrzjnpqoxe-hls-live.wmncdn.net/indywood/indywoodtv/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-12-04T04:03:31.845934+00:00
 
-Jalsha Movies HD (1080p)
-http://103.185.24.134:3001/JALSHA-MOVIES-HD/index.m3u8
-timeout: Request timed out
-last_success: unknown
-
-Kalika TV (576p)
-http://server.applelive.in/kalikatv/kalikatv.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-Kappa TV (576p)
-https://mumt03.tangotv.in/Dsly5z3HKAPPATV/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Manoranjan Prime (576p)
-https://mumt06.tangotv.in/qYyB8fXVMANORANJANPRIME/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-Manoranjan TV (576p)
-https://mumt04.tangotv.in/m18aqlK4MANORANJANTV/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 Mastiii (576p)
 https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8
 http_error: HTTP 404
 last_success: 2026-12-05T11:38:20.619482+00:00
 
-MH One Movies (576p)
-https://mumt03.tangotv.in/Dsly5z3HMHONEMOVIE/index.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Movie Punjab (720p)
-https://mumt01.tangotv.in/O5aw8Zn3MOVIEPUNJAB/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-Movie Punjab (720p)
-https://samitaorigin.tangotv.in/MOVIEPUNJAB/SAMITAORIGIN/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
 Pocket Films
 https://vglivessai.akamaized.net/sg/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/b8ada260-bb81-472b-b7c1-3a79213a84b8/e02a0ce5-6c42-4cca-bb53-e5cfecff74a9/0.m3u8
 restricted: Segment check failed: HTTP 403
 last_success: 2026-12-05T16:26:45.700971+00:00
-
-Punjabi Music HD (720p)
-https://samitaorigin.tangotv.in/PUNJABIMUSICHD/SAMITAORIGIN/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-Shemaroo Bollywood (1080p)
-https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00864-shemarooenterta-shemabollywood-ono/playlist.m3u8
-invalid: Unrecognized stream response
-last_success: unknown
-
-Shemaroo Bollywood (1080p)
-https://mumbai-edge.smartplaytv.in/ShemaroBollywood/index.m3u8
-timeout: Request timed out
-last_success: unknown
-
-Shemaroo Filmi Gaane (1080p)
-https://prod-runn.cdn.runn.tv/shemaroo/stream/smrfgn/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Sonar Bangla (360p)
-https://samitaorigin.tangotv.in/SONARBANGLA/SAMITAORIGIN/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-Soneri Cinema (360p)
-https://samitaorigin.tangotv.in/SONERICINEMA/SAMITAORIGIN/index.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-Studio One + (576p)
-https://d2gvyg6lvauoko.cloudfront.net/230226/studiooneplus/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Suriyan TV (576p)
-https://stream.sscloud7.com/live/suriyantv/index.m3u8
-network_error: Connection or DNS/TLS failure
-last_success: unknown
-
-Zee Cine Classic (1080p)
-https://amg00862-amg00862c8-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c8-amgplt0173/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
-Zee South Flix (1080p)
-https://amg00862-amg00862c9-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c9-amgplt0173/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
 
