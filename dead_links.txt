@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 3141
+# count: 3126
 
 .black (576p)
 http://stream.mcquack.net/263/index.m3u8
@@ -450,11 +450,6 @@ Acasa (1080p)
 http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-pro2/live_fullhd?[redacted]
 http_error: HTTP 400
 last_success: 2026-11-29T10:38:55.851048+00:00
-
-Acasa (576p)
-http://91.235.165.117:8002/play/a024/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:23:33.069823+00:00
 
 Acasa Gold (1080p)
 http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-progold/live_fullhd?[redacted]
@@ -1100,11 +1095,6 @@ AXN CEE
 http://85.11.144.9:4222/AXN
 timeout: Request timed out
 last_success: unknown
-
-AXN CEE (720p)
-https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
-last_success: 2026-12-05T21:47:43.246983+00:00
 
 AXN Latin America
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/10.m3u8
@@ -3056,11 +3046,6 @@ https://dokagents.site/live/cinemaraton/mono.m3u8
 restricted: Segment check failed: HTTP 403
 last_success: 2026-12-05T11:29:04.472982+00:00
 
-Cinemax
-https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
-last_success: 2026-12-05T21:47:40.120259+00:00
-
 Cinemax 2 Central Europe
 http://193.33.39.108:9009/play/a024
 timeout: Request timed out
@@ -3696,11 +3681,6 @@ http://45.134.141.161:2200/ARG/Discovery_Science_HD/index.m3u8
 http_error: HTTP 404
 last_success: unknown
 
-Discovery Theater Latin America (1080p)
-http://181.224.200.5:2277/play/a0bj/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:21:01.796043+00:00
-
 Discovery Turbo Latin America (1080p)
 http://38.134.250.110:8000/play/a01y/index.m3u8
 http_error: Segment check failed: HTTP 404
@@ -3761,11 +3741,6 @@ https://cdnbarinas.tvzamora.com/disneychannel/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Disney Channel Latin America (720p)
-http://45.166.93.156:9999/play/a0f3/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:26:21.253206+00:00
-
 Disney Jr. (1080p)
 http://151.80.18.177:86/Disney_Junior_HD/index.m3u8
 timeout: Request timed out
@@ -3825,11 +3800,6 @@ Distrito Comedia (1080p)
 http://45.5.57.58:8000/play/a07n/index.m3u8
 http_error: HTTP 404
 last_success: unknown
-
-Diva (480p)
-https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
-last_success: 2026-12-05T20:35:48.851128+00:00
 
 Divinity
 https://directos.divinity.es/orilinear04/live/linear04/main/main.isml/main-audio_spa=128000-video=1500000.m3u8
@@ -4155,11 +4125,6 @@ El Trece (480p)
 http://190.108.83.69:8000/play/a01d/index.m3u8
 http_error: Segment check failed: HTTP 404
 last_success: 2026-12-05T11:26:22.219782+00:00
-
-El Trece Internacional Latin America
-http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/23.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T21:59:19.132353+00:00
 
 Elemental Channel (1080p)
 https://5d82644094cc0.streamlock.net/8116/8116/playlist.m3u8
@@ -4656,11 +4621,6 @@ https://fs.uplink.kz/extreme_sports/mono.m3u8?[redacted]
 restricted: HTTP 403
 last_success: 2026-11-22T10:44:48.481714+00:00
 
-F1 Channel
-https://zzytv.ddns.net/stream/US-FORMULA-1-ENG.ts
-timeout: Request timed out
-last_success: unknown
-
 Factoria de Ficcion
 https://mdslivehls-i.akamaihd.net/hls/live/571650/fdf/bitrate_1.m3u8
 http_error: HTTP 400
@@ -4721,11 +4681,6 @@ https://cloudfront44.lexanetwork.com:1344/freerelay/fehervartv.sdp/playlist.m3u8
 invalid: HLS playlist has no playable variants or segments
 last_success: unknown
 
-Fierro a Fondo TV (1080p)
-http://45.70.201.81:8000/play/a00x/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:23:13.362982+00:00
-
 Fiesta TV
 https://panelvideo1.intermediahost.co:3286/live/ruzfpkqklive.m3u8
 http_error: HTTP 404
@@ -4775,11 +4730,6 @@ Film Mania
 http://205.237.104.26:8080/stream/340/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Film Now
-https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
-last_success: 2026-12-05T21:47:26.048486+00:00
 
 Film Top – Rakuten TV
 https://d4a4999341764c67a67e9ec9eb3790ab.mediatailor.eu-west-1.amazonaws.com/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-LiveChannel-5984/master.m3u8
@@ -5505,11 +5455,6 @@ Hard Knocks Fighting Championship
 https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?[redacted]
 http_error: HTTP 504
 last_success: unknown
-
-HBO
-https://rundle.tv/proxy5.php?[redacted]
-timeout: Request timed out
-last_success: 2026-12-05T21:47:31.292938+00:00
 
 HBO (720p)
 http://tvsen7.aynascope.net/hbo/index.m3u8
@@ -8113,7 +8058,7 @@ last_success: unknown
 
 News12 Hudson Valley
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12HH_A1/index_new.m3u8?[redacted]
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-12-05T16:22:45.537699+00:00
 
 News12 Long Island (1080p)
@@ -8131,11 +8076,6 @@ https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12WH_A1/index
 timeout: Request timed out
 last_success: 2026-11-29T13:02:48.748649+00:00
 
-News12+ Connecticut (1080p)
-https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_CT_A1/index_new.m3u8
-timeout: Request timed out
-last_success: 2026-12-01T20:21:15.736842+00:00
-
 News12+ Hudson Valley
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_WC_A1/index_new.m3u8
 http_error: HTTP 410
@@ -8143,13 +8083,8 @@ last_success: 2026-12-05T16:24:24.244129+00:00
 
 News12+ Long Island (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_LI_A1/index_new.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: 2026-12-05T16:24:04.784700+00:00
-
-News12+ New York (1080p)
-https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_NYC_A1/index_new.m3u8
-timeout: Request timed out
-last_success: 2026-11-29T10:39:11.512146+00:00
 
 News24 City
 https://dc3.telesveva.com:4433/news24.mp4
@@ -8983,7 +8918,7 @@ last_success: unknown
 
 Pannon RTV
 https://stream2.nmih.hu:4102/live.m3u8
-http_error: Segment check failed: HTTP 404
+http_error: HTTP 404
 last_success: 2026-12-05T11:25:17.166851+00:00
 
 Paradise TV
@@ -9155,11 +9090,6 @@ Plim Plim (1080p)
 http://200.115.120.1:8000/play/ca091/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-11-27T11:46:41.848926+00:00
-
-Plim Plim (1080p)
-http://45.70.168.162:1503/play/a02a/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:19:54.029320+00:00
 
 PLUSPLUS
 http://stream.mcquack.net/339/index.m3u8
@@ -9378,7 +9308,7 @@ last_success: 2026-12-04T03:59:58.975234+00:00
 
 Prima Sport 4
 https://rundle.tv/proxy5.php?[redacted]
-http_error: HTTP 429
+timeout: Segment check failed: Request timed out
 last_success: 2026-12-05T18:23:05.579254+00:00
 
 Primantenna Torino
@@ -9538,7 +9468,7 @@ last_success: unknown
 
 Race Central TV (720p) [Not 24/7]
 https://nrpus.bozztv.com/36bay2/gusa-racecentral/index.m3u8
-timeout: Request timed out
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 Racing.com
@@ -11953,7 +11883,7 @@ last_success: unknown
 
 Tamyr
 https://bstonline.mediacdn.ru/cdn/tamyr/playlist.m3u8
-timeout: Segment check failed: Request timed out
+timeout: Request timed out
 last_success: 2026-12-05T21:46:41.988815+00:00
 
 Tapesh 2
@@ -13850,11 +13780,6 @@ TV Ra Tim Bum (720p)
 http://45.177.114.115/TV_RA_TIM_BUM/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-TV Republika
-http://92.114.85.87:8018/play/a008/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T22:32:15.971573+00:00
 
 TV Rivera
 https://movil.ejeserver.com/live/tvrivera.m3u8
