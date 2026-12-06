@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from .epg import _XMLReader, xmltv_time
-from .m3u import parse, stable_id
+from .m3u import canonical_xmltv_ids, parse, stable_id
 from .storage import atomic_write, json_text, read_json
 
 SOURCES = (
@@ -67,11 +67,75 @@ SOURCES = (
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz",
+    # --- Live-verified additional EPG feeds (58 sources, +418 marginal channels) ---
+    # Fresh daily GitHub XMLTV guides using iptv-org channel IDs (5 sources).
+    "https://raw.githubusercontent.com/asbirdsell/tivimate-epg/main/guide.xml.gz",
+    "https://raw.githubusercontent.com/jason50021-eng/iptv-epg/guide/guide.xml.gz",
+    "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/EPG/epg-m3upt.xml.gz",
+    "https://raw.githubusercontent.com/norbeex34/epg-argentina/main/epg/guia.xml.gz",
+    "https://kaimandura.github.io/epg-de/DE-MASTER.xml.gz",
+    # Additional Pluto TV FAST regions with exact hex24 channel IDs (2 sources).
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/ar.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/se.xml.gz",
+    # Open-EPG daily country guides — fetched server-side 2x/day (30 sources).
+    "https://www.open-epg.com/files/hungary.xml.gz",
+    "https://www.open-epg.com/files/russia.xml.gz",
+    "https://www.open-epg.com/files/unitedstates.xml.gz",
+    "https://www.open-epg.com/files/poland.xml.gz",
+    "https://www.open-epg.com/files/italy.xml.gz",
+    "https://www.open-epg.com/files/brazil.xml.gz",
+    "https://www.open-epg.com/files/turkey.xml.gz",
+    "https://www.open-epg.com/files/australia.xml.gz",
+    "https://www.open-epg.com/files/spain.xml.gz",
+    "https://www.open-epg.com/files/france.xml.gz",
+    "https://www.open-epg.com/files/belgium.xml.gz",
+    "https://www.open-epg.com/files/czech.xml.gz",
+    "https://www.open-epg.com/files/mexico.xml.gz",
+    "https://www.open-epg.com/files/ukraine.xml.gz",
+    "https://www.open-epg.com/files/canada.xml.gz",
+    "https://www.open-epg.com/files/germany.xml.gz",
+    "https://www.open-epg.com/files/greece.xml.gz",
+    "https://www.open-epg.com/files/denmark.xml.gz",
+    "https://www.open-epg.com/files/switzerland.xml.gz",
+    "https://www.open-epg.com/files/austria.xml.gz",
+    "https://www.open-epg.com/files/chile.xml.gz",
+    "https://www.open-epg.com/files/bulgaria.xml.gz",
+    "https://www.open-epg.com/files/netherlands.xml.gz",
+    "https://www.open-epg.com/files/unitedkingdom.xml.gz",
+    "https://www.open-epg.com/files/argentina.xml.gz",
+    "https://www.open-epg.com/files/romania.xml.gz",
+    "https://www.open-epg.com/files/norway.xml.gz",
+    "https://www.open-epg.com/files/finland.xml.gz",
+    "https://www.open-epg.com/files/colombia.xml.gz",
+    "https://www.open-epg.com/files/peru.xml.gz",
+    # IPTV-EPG.org daily country guides (14 sources).
+    "https://iptv-epg.org/files/epg-ua.xml.gz",
+    "https://iptv-epg.org/files/epg-us.xml.gz",
+    "https://iptv-epg.org/files/epg-es.xml.gz",
+    "https://iptv-epg.org/files/epg-at.xml.gz",
+    "https://iptv-epg.org/files/epg-br.xml.gz",
+    "https://iptv-epg.org/files/epg-mx.xml.gz",
+    "https://iptv-epg.org/files/epg-fi.xml.gz",
+    "https://iptv-epg.org/files/epg-hu.xml.gz",
+    "https://iptv-epg.org/files/epg-de.xml.gz",
+    "https://iptv-epg.org/files/epg-ca.xml.gz",
+    "https://iptv-epg.org/files/epg-dk.xml.gz",
+    "https://iptv-epg.org/files/epg-gr.xml.gz",
+    "https://iptv-epg.org/files/epg-ro.xml.gz",
+    "https://iptv-epg.org/files/epg-it.xml.gz",
+    # Additional epgshare01 country feeds matched via canonical XMLTV IDs (7 sources).
+    "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_RO2.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_HU1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
 )
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
 MAX_PROGRAMMES = 2000000
-MAX_OUTPUT = 256 * 1024 * 1024
+MAX_OUTPUT = 384 * 1024 * 1024
 
 
 def file_digest(path):
@@ -101,20 +165,24 @@ def targets(paths):
                 continue
             groups[label].add(output_id)
             item = found.setdefault(
-                output_id, {"name": channel.name, "keys": set(), "exact": set()}
+                output_id, {"name": channel.name, "keys": set(), "canon": set(), "exact": set()}
             )
             item["keys"].add(stable_id(output_id))
             item["exact"].add(output_id.casefold())
+            for canon_key, _ in canonical_xmltv_ids(output_id):
+                item["canon"].add(canon_key)
             if channel.channel_id:
                 item["keys"].add(stable_id(channel.channel_id))
                 item["exact"].add(channel.channel_id.casefold())
+                for canon_key, _ in canonical_xmltv_ids(channel.channel_id):
+                    item["canon"].add(canon_key)
     return found, groups, counts
 
 
 def download(url, path):
     request = Request(url, headers={"User-Agent": "IPTV-Project-EPG/1.0"})
     total = 0
-    with urlopen(request, timeout=25) as response, path.open("wb") as output:
+    with urlopen(request, timeout=45) as response, path.open("wb") as output:
         while True:
             chunk = response.read(65536)
             if not chunk:
@@ -155,7 +223,7 @@ def programme_time(element, now):
     return start, stop
 
 
-def _extract_source(source_path_str, spool_path_str, wanted_keys, now):
+def _extract_source(source_path_str, spool_path_str, wanted_keys, wanted_canon, now):
     """Single-pass atomic XMLTV validation and candidate programme spooling.
 
     Parses the entire source stream once; any DTD, external entity, malformed
@@ -167,7 +235,7 @@ def _extract_source(source_path_str, spool_path_str, wanted_keys, now):
     declared = set()
     live_ids = set()
     records = []
-    stable_cache = {}
+    match_cache = {}
     window_end = now + timedelta(hours=24)
     count = 0
     spool_bytes = 0
@@ -184,11 +252,14 @@ def _extract_source(source_path_str, spool_path_str, wanted_keys, now):
                 identifier = element.get("channel", "")
                 if identifier not in declared:
                     continue
-                sid = stable_cache.get(identifier)
-                if sid is None:
-                    sid = stable_id(identifier)
-                    stable_cache[identifier] = sid
-                if sid not in wanted_keys:
+                matched = match_cache.get(identifier)
+                if matched is None:
+                    matched = stable_id(identifier) in wanted_keys or any(
+                        ck in wanted_canon
+                        for ck, _ in canonical_xmltv_ids(identifier, allow_source_suffix=True)
+                    )
+                    match_cache[identifier] = matched
+                if not matched:
                     continue
                 window = programme_time(element, now)
                 if not window:
@@ -251,17 +322,21 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
     if not groups.get("main") or not requested:
         raise ValueError("Main playlist missing, empty or has no usable tvg-id")
     reverse = {}
+    reverse_canon = {}
     for output_id, item in requested.items():
         for key in item["keys"]:
             reverse.setdefault(key, set()).add(output_id)
+        for canon_key in item["canon"]:
+            reverse_canon.setdefault(canon_key, set()).add(output_id)
     wanted_keys = frozenset(reverse)
+    wanted_canon = frozenset(reverse_canon)
     selected, source_results = set(), []
     with tempfile.TemporaryDirectory(prefix="epg-", dir=destination) as temp:
         temp = Path(temp)
         fragments = temp / "programmes.xml"
         with fragments.open("wb") as fragment:
             parallel = fetch is download and len(sources) > 1
-            dl_pool = ThreadPoolExecutor(max_workers=6) if parallel else None
+            dl_pool = ThreadPoolExecutor(max_workers=8) if parallel else None
             cpu_pool = None
             if parallel and os.name != "nt":
                 try:
@@ -275,9 +350,16 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                 fetch(src_url, src_path)
                 if cpu_pool is not None:
                     return cpu_pool.submit(
-                        _extract_source, str(src_path), str(spool_path), wanted_keys, now
+                        _extract_source,
+                        str(src_path),
+                        str(spool_path),
+                        wanted_keys,
+                        wanted_canon,
+                        now,
                     ).result()
-                return _extract_source(str(src_path), str(spool_path), wanted_keys, now)
+                return _extract_source(
+                    str(src_path), str(spool_path), wanted_keys, wanted_canon, now
+                )
 
             futures = (
                 {idx: dl_pool.submit(fetch_and_extract, idx, u) for idx, u in enumerate(sources)}
@@ -295,17 +377,25 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                         else:
                             fetch(url, path)
                             live_ids, records = _extract_source(
-                                str(path), str(spool_path), wanted_keys, now
+                                str(path), str(spool_path), wanted_keys, wanted_canon, now
                             )
                         choices = {}
                         for identifier in live_ids:
-                            for target in reverse.get(stable_id(identifier), set()) - selected:
-                                rank = (
-                                    identifier.casefold() not in requested[target]["exact"],
-                                    identifier,
-                                )
+                            sid = stable_id(identifier)
+                            id_fold = identifier.casefold()
+                            for target in reverse.get(sid, set()) - selected:
+                                tier = 0 if id_fold in requested[target]["exact"] else 1
+                                rank = (tier, identifier)
                                 if target not in choices or rank < choices[target][0]:
                                     choices[target] = (rank, identifier)
+                            for canon_key, quality_stripped in canonical_xmltv_ids(
+                                identifier, allow_source_suffix=True
+                            ):
+                                tier = 3 if quality_stripped else 2
+                                rank = (tier, identifier)
+                                for target in reverse_canon.get(canon_key, set()) - selected:
+                                    if target not in choices or rank < choices[target][0]:
+                                        choices[target] = (rank, identifier)
                         live = set(choices)
                         id_to_targets = {}
                         for target in sorted(live):
@@ -359,7 +449,7 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                 for key, ids in groups.items()
             },
             "sources": source_results,
-            "matching": "exact channel id or resolution-only feed variant; no fuzzy name matching",
+            "matching": "exact channel id, resolution-only variant, explicit country/FCC-affiliate feed variant, or canonical xmltv id; no fuzzy name matching",
         }
         output = temp / "guide.xml.gz"
         with (

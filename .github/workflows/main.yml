@@ -103,7 +103,7 @@ jobs:
       - name: Build project XMLTV guide
         id: project_epg
         continue-on-error: true
-        run: timeout --signal=TERM --kill-after=30s 8m python -m iptv_builder.project_epg
+        run: timeout --signal=TERM --kill-after=30s 15m python -m iptv_builder.project_epg
 
       - name: Commit and push generated files only
         id: commit
