@@ -1637,10 +1637,6 @@ https://jmp2.uk/plu-5ff3934600d4c7000733ff49.m3u8
 https://linear-1005.frequency.stream/mt/vizio/1005/hls/master/playlist.m3u8
 #EXTINF:-1 tvg-language="en" tvg-country="UK" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",Video Game Heroes (1080p)
 https://amg01076-amg01076c16-samsung-gb-4793.playouts.now.amagi.tv/playlist/amg01076-lightning-kcvideogameseng-samsunggb/playlist.m3u8
-#EXTINF:-1 tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",ESTV Esports TV
-https://estv-lg.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",IGN Video Games
-https://ign-plex.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="USAJ3504531A" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USAJ3504531A_20260609T035058SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",Pluto TV Pixel World
 https://jmp2.uk/stvp-USAJ3504531A
 #EXTINF:-1 tvg-id="USBD12000153A" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD12000153A_20260414T005645SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",pocket.watch Game-On
@@ -1653,15 +1649,13 @@ https://amg00461-eone-amg00461c3-firetv-us-5211.playouts.now.amagi.tv/playlist.m
 https://jmp2.uk/plu-5fc54366b04b2300072e31af.m3u8
 #EXTINF:-1 tvg-id="US18000206C" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US18000206C_20260804T045907SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",Triton Poker
 https://jmp2.uk/stvp-US18000206C
-#EXTINF:-1 tvg-id="US18000206C" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US18000206C_20260804T045907SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",Triton Poker (Roku Backup)
+#EXTINF:-1 tvg-id="US18000206C" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US18000206C_20260804T045907SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",Triton Poker
 https://jmp2.uk/rok-3b1bd759566ea4c0fe9d7d6eb354d23d.m3u8
-#EXTINF:-1 tvg-id="WorldPokerTour.us@US" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour (1080p)
+#EXTINF:-1 tvg-id="USBD1700009P5" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour (1080p)
 https://amg00218-wptenterprisesi-worldpokertour-vizious-higoh.amagi.tv/playlist/amg00218-wptenterprisesi-worldpokertour-vizious/playlist.m3u8
-#EXTINF:-1 tvg-id="WorldPokerTour.us@US" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour (1080p)
-https://amg00218-wptenterprisesi-worldpokertour-xumo-us.amagi.tv/playlist/amg00218-wptenterprisesi-worldpokertour-xumo-us/playlist.m3u8
-#EXTINF:-1 tvg-id="WorldPokerTour.us@US" tvg-logo="https://images.pluto.tv/channels/5616f9c0ada51f8004c4b091/colorLogoPNG-1664295222280.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour
+#EXTINF:-1 tvg-id="USBD1700009P5" tvg-logo="https://images.pluto.tv/channels/5616f9c0ada51f8004c4b091/colorLogoPNG-1664295222280.png" tvg-language="en" tvg-country="US" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour
 https://jmp2.uk/plu-5616f9c0ada51f8004c4b091.m3u8
-#EXTINF:-1 tvg-id="WorldPokerTour.us@Germany" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD29000013S_20250107T024440SQUARE.png" tvg-language="de" tvg-country="DE" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour [DE]
+#EXTINF:-1 tvg-id="WorldPokerTour.us@Germany" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD29000013S_20250107T024440SQUARE.png" tvg-language="de" tvg-country="DE" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour
 https://jmp2.uk/plu-5ad9b7aae738977e2c312132.m3u8
 #EXTINF:-1 tvg-id="6080381ab7c9ea00074ec64c" tvg-logo="https://images.pluto.tv/channels/6080381ab7c9ea00074ec64c/colorLogoPNG.png" tvg-language="es" tvg-country="ES" group-title="گیمینگ، ورزش‌های الکترونیک و پوکر",World Poker Tour [ES]
 https://jmp2.uk/plu-6080381ab7c9ea00074ec64c.m3u8
