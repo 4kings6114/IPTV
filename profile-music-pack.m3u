@@ -61,7 +61,7 @@ https://mdn.dg.church/683c0cb036885-1/index.m3u8
 https://tgn.bozztv.com/watc57/watc57-harmony/watc57-harmony/index.m3u8
 #EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="HMIPROMZNEWS.us@SD" tvg-logo="https://i.imgur.com/gwPaw3v.png" tvg-country="us" tvg-language="fr" tvg-chno="2382",HMI PROMZ NEWS (720p)
 https://video1.getstreamhosting.com:1936/8326/8326/playlist.m3u8
-#EXTINF:-1 tvg-id="IciRadioCanadaTele.ca@CFHDDT" tvg-logo="https://i.imgur.com/x0vLIWr.png" tvg-country="ca" tvg-language="en" group-title="موزیک - انگلیسی‌زبان" tvg-chno="4460",Ici Radio-Canada Tele (720p)
+#EXTINF:-1 tvg-id="IciRadioCanadaTele.ca@CFHDDT" tvg-logo="https://i.imgur.com/x0vLIWr.png" tvg-country="ca" tvg-language="en" group-title="موزیک - انگلیسی‌زبان" tvg-chno="4459",Ici Radio-Canada Tele (720p)
 https://amdici.akamaized.net/hls/live/873426/ICI-Live-Stream/master.m3u8
 #EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="LIVExLIVE.us@SD" tvg-logo="https://i.imgur.com/KFzEoed.png" tvg-country="us" tvg-language="en" tvg-chno="2384",LiveXLive (1080p)
 https://livestream.liveone.com/lc1/p1.m3u8
@@ -89,7 +89,7 @@ https://dash4.antik.sk/live/test_stingray_iconcerts_hd_hevc50/playlist.m3u8
 https://lotus.stingray.com/manifest/karaoke-kar000-montreal/samsungtvplus/c92ba6bd-21aa-39b1-8f4a-8d02bef17886/3291200/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayNaturescape.ca@SD" tvg-name="Stingray Naturescape" tvg-country="ca" tvg-language="en" group-title="موزیک - انگلیسی‌زبان" tvg-logo="https://i.imgur.com/882kd90.png" tvg-chno="2399",Stingray Naturescape (1080p)
 https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/f7ed86a4-b8ac-38e0-a745-710077a95be6/5711200/manifest.m3u8
-#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="StingrayRememberthe80s.ca@SD" tvg-logo="https://i.imgur.com/duwc8E8.png" tvg-country="ca" tvg-language="en" tvg-chno="2400",Stingray Remember the 80s
+#EXTINF:-1 group-title="موزیک - انگلیسی‌زبان" tvg-id="Stingray.Remember.the.’80s.ca2" tvg-logo="https://i.imgur.com/duwc8E8.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="StingrayRememberthe80s.ca@SD" tvg-chno="2400",Stingray Remember the 80s
 https://d39g1vxj2ef6in.cloudfront.net/v1/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/68cc5f97-cf6c-4ff7-9125-f56f272dbcb6/1.m3u8
 #EXTINF:-1 tvg-id="StingraySmoothJazz.ca@SD" tvg-name="Stingray Smooth Jazz" tvg-country="ca" tvg-language="en" group-title="موزیک - انگلیسی‌زبان" tvg-logo="https://i.imgur.com/h1DsOzH.png" tvg-chno="2401",Stingray Smooth Jazz (1080p)
 https://lotus.stingray.com/manifest/ose-140ads-montreal/samsungtvplus/e2d052eb-8636-3304-b427-f98cc0be8a10/1790800/manifest.m3u8
@@ -179,7 +179,7 @@ https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/2646b14294b8f21
 https://d-m-f.iptv-playoutcenter.de/dmf/dmf1/chunks.m3u8?nimblesessionid=610105607
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="EllinikosFM.gr@SD" tvg-logo="https://i.ibb.co/y0ydCNB/unnamed-4.png" tvg-country="gr" tvg-language="el" tvg-chno="2515",Ellinikos FM (720p)
 https://rtmp.win:3603/live/ellinikosfmlive.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="EMITV.ro@SD" tvg-logo="https://i.imgur.com/B5zssCz.png" tvg-country="ro" tvg-language="ro" tvg-chno="2516",EMI TV
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="EMI.TV.ro" tvg-logo="https://i.imgur.com/B5zssCz.png" tvg-country="ro" tvg-language="ro" x-original-tvg-id="EMITV.ro@SD" tvg-chno="2516",EMI TV
 https://astra.emitv.ro/hls/emi/index.m3u8
 #EXTINF:-1 tvg-id="FMITALIA.it" tvg-name="FM ITALIA" tvg-country="it" tvg-language="it" tvg-logo="https://i.imgur.com/54CO2u9.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="2520",FM ITALIA (1080p)
 https://stream1.xdevel.com/video0s975817-1182/stream/chunks.m3u8?nimblesessionid=634511203
@@ -194,7 +194,7 @@ https://stream8.cinerama.uz/1272/tracks-v1a1/mono.m3u8
 https://funradiovisionhd.vedge.infomaniak.com/livecast/ik:funradiovisionhd/manifest.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="GigantFM.nl@SD" tvg-logo="https://i.imgur.com/LwEHfjD.png" tvg-country="nl" tvg-language="nl" tvg-chno="2525",Gigant FM (720p)
 https://video.uitzending.tv:19360/gigantfm/gigantfm.m3u8
-#EXTINF:-1 tvg-name="Giornale Radio Tv" tvg-logo="https://i.imgur.com/TMtvCLL.jpg" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="708",Giornale Radio Tv
+#EXTINF:-1 tvg-name="Giornale Radio Tv" tvg-logo="https://i.imgur.com/TMtvCLL.jpg" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="707",Giornale Radio Tv
 https://5f204aff97bee.streamlock.net/GR_tv/livestream/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - اروپا" tvg-id="HappyRadioTV.ua@HD" tvg-logo="https://i.imgur.com/PAw36qJ.png" tvg-country="ua" tvg-language="en" tvg-chno="2527",Happy Radio TV (1080p)
 https://tv.mediacp.eu:8081/happyradio/index.m3u8
@@ -244,285 +244,285 @@ https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/melody/live.livx/playlist.m
 https://rtmp.streams.ovh:8081/mtv/index.m3u8
 #EXTINF:-1 tvg-id="MNM.be" tvg-logo="https://i.imgur.com/L4cD18H.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" x-original-tvg-id="MNM.be@SD" tvg-chno="2549",MNM (720p)
 https://live.vrtcdn.be/groupa/live/1718328a-5c53-410d-87ec-d8db68124cfc/live.isml/.m3u8
-#EXTINF:-1 tvg-id="MusicTVGranada.es@SD" tvg-logo="https://i.ibb.co/Swd9NP7n/music-tv-granada.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2558",Music TV Granada (1080p)
+#EXTINF:-1 tvg-id="MusicTVGranada.es@SD" tvg-logo="https://i.ibb.co/Swd9NP7n/music-tv-granada.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2556",Music TV Granada (1080p)
 https://cloudvideo.servers10.com:8081/8032/index.m3u8
-#EXTINF:-1 tvg-id="MuzTV.ru@SD" tvg-logo="https://i.imgur.com/BtqrHmz.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2559",Muz-TV (1080p)
+#EXTINF:-1 tvg-id="MuzTV.ru@SD" tvg-logo="https://i.imgur.com/BtqrHmz.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2557",Muz-TV (1080p)
 https://stream8.cinerama.uz/1200/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Muzvar.ua@SD" tvg-logo="https://i.imgur.com/Klu5k9U.png" tvg-country="ua" tvg-language="uk" tvg-chno="2561",Muzvar (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Muzvar.ua@SD" tvg-logo="https://i.imgur.com/Klu5k9U.png" tvg-country="ua" tvg-language="uk" tvg-chno="2559",Muzvar (1080p)
 https://cdn15.live-tv.cloud/ua_infinitas_tv/muzvar-abr/playlist.m3u8
-#EXTINF:-1 tvg-id="MuzykaKino.ru@International" tvg-name="Muzyka Kino" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/2SG0Swa.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="2562",Muzyka Kino
+#EXTINF:-1 tvg-id="MuzykaKino.ru@International" tvg-name="Muzyka Kino" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/2SG0Swa.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="2560",Muzyka Kino
 https://kino-1.catcast.tv/content/37739/index.m3u8
-#EXTINF:-1 tvg-id="MuzykaPervogo.ru@SD" tvg-logo="https://i.imgur.com/U0vKj3P.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2563",Muzyka Pervogo (1080p)
+#EXTINF:-1 tvg-id="MuzykaPervogo.ru@SD" tvg-logo="https://i.imgur.com/U0vKj3P.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2561",Muzyka Pervogo (1080p)
 https://stream8.cinerama.uz/1201/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="NASHEMusic.ua@SD" tvg-logo="https://i.imgur.com/ienkbOc.png" tvg-country="ua" tvg-language="uk" tvg-chno="2564",NASHE Music (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="NASHEMusic.ua@SD" tvg-logo="https://i.imgur.com/ienkbOc.png" tvg-country="ua" tvg-language="uk" tvg-chno="2562",NASHE Music (720p)
 https://cdn15.live-tv.cloud/ua_infinitas_tv/nashemus-abr/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoBlack.cz@SD" tvg-logo="https://i.imgur.com/5rw9tWy.png" tvg-country="cz" tvg-language="cs" tvg-chno="2566",Ocko Black
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoBlack.cz@SD" tvg-logo="https://i.imgur.com/5rw9tWy.png" tvg-country="cz" tvg-language="cs" tvg-chno="2564",Ocko Black
 https://dash2.antik.sk/live/test_ocko_black/playlist.m3u8
-#EXTINF:-1 tvg-name="Óčko Star" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/%C3%93%C4%8Dko_Star_logo.png/960px-%C3%93%C4%8Dko_Star_logo.png" tvg-id="OckoStar.cz" tvg-chno="2567" tvg-country="cz" group-title="موزیک - اروپا" tvg-language="cs",Ocko Star (540p)
+#EXTINF:-1 tvg-name="Óčko Star" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/%C3%93%C4%8Dko_Star_logo.png/960px-%C3%93%C4%8Dko_Star_logo.png" tvg-id="OckoStar.cz@SD" tvg-chno="2565" tvg-country="cz" group-title="موزیک - اروپا" tvg-language="cs" x-original-tvg-id="OckoStar.cz",Ocko Star (540p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko_gold/playlist/cze/live_hq.m3u8?offsetSeconds=0&url=0
-#EXTINF:-1 tvg-id="OmroepBrabantRadio.nl@SD" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="2568",Omroep Brabant Radio (1080p)
+#EXTINF:-1 tvg-id="OmroepBrabantRadio.nl@SD" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="2566",Omroep Brabant Radio (1080p)
 https://d3slqp9xhts6qb.cloudfront.net/live/omroepbrabant/visualradio/1795884223-au-index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="ONFM.pt@SD" tvg-logo="https://onfmwordpressfiles.ams3.digitaloceanspaces.com/wp-content/uploads/2023/03/17130121/logo-on-fm.png" tvg-country="pt" tvg-language="pt" tvg-chno="2569",ON FM (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="ONFM.pt@SD" tvg-logo="https://onfmwordpressfiles.ams3.digitaloceanspaces.com/wp-content/uploads/2023/03/17130121/logo-on-fm.png" tvg-country="pt" tvg-language="pt" tvg-chno="2567",ON FM (720p)
 https://5ce9406b73c33.streamlock.net/ONFM/livestream/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Onda15TV.es@SD" tvg-logo="https://i.imgur.com/mUrZz9O.png" tvg-country="es" tvg-language="es" tvg-chno="2570",Onda 15 TV (224p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Onda15TV.es@SD" tvg-logo="https://i.imgur.com/mUrZz9O.png" tvg-country="es" tvg-language="es" tvg-chno="2568",Onda 15 TV (224p)
 https://cloudvideo.servers10.com:8081/8034/index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OndaValenciaTV.es@SD" tvg-logo="https://i.imgur.com/6HxLUQd.png" tvg-country="es" tvg-language="es" tvg-chno="2571",Onda Valencia (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OndaValenciaTV.es@SD" tvg-logo="https://i.imgur.com/6HxLUQd.png" tvg-country="es" tvg-language="es" tvg-chno="2569",Onda Valencia (720p)
 https://cloudvideo.servers10.com:8081/8116/index.m3u8
-#EXTINF:-1 tvg-id="OneMusicTelevision.de@SD" tvg-logo="https://i.imgur.com/dLgoKJ0.png" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2573",One Music Television
+#EXTINF:-1 tvg-id="OneMusicTelevision.de@SD" tvg-logo="https://i.imgur.com/dLgoKJ0.png" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2571",One Music Television
 https://oneapp.b-cdn.net/1080p/index.m3u8
-#EXTINF:-1 tvg-id="OrizontTV.ro@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/8/8b/Orizont_TV.svg/revision/latest/scale-to-width-down/1000?cb=20241219232954" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2574",Orizont TV
+#EXTINF:-1 tvg-id="Orizont.TV.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/8/8b/Orizont_TV.svg/revision/latest/scale-to-width-down/1000?cb=20241219232954" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" x-original-tvg-id="OrizontTV.ro@SD" tvg-chno="2572",Orizont TV
 https://hls01ns.antenaplay.ro/hls/orizont-tv-sd/index.m3u8
 #EXTINF:-1 tvg-name="Oxygen Music" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9001" tvg-country="hu" group-title="موزیک - اروپا",Oxygen Music
 https://oxygenmusic.hu:2443/hls/oxygenmusic_2200.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="P2MTV.fr@SD" tvg-logo="https://i.imgur.com/TrecSeG.png" tvg-country="fr" tvg-language="fr" tvg-chno="2576",P2M TV (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="P2MTV.fr@SD" tvg-logo="https://i.imgur.com/TrecSeG.png" tvg-country="fr" tvg-language="fr" tvg-chno="2574",P2M TV (720p)
 https://vdo2.pro-fhi.net:3207/stream/play.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="PanikTV.gr@SD" tvg-logo="https://i.imgur.com/13C3CPr.png" tvg-country="gr" tvg-language="el" tvg-chno="2577",Panik TV (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Panik.TV.gr" tvg-logo="https://i.imgur.com/13C3CPr.png" tvg-country="gr" tvg-language="el" x-original-tvg-id="PanikTV.gr@SD" tvg-chno="2575",Panik TV (1080p)
 https://livetv.streams.ovh:1936/paniktv/paniktv/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="PartyMix.ro@HD" tvg-logo="https://yt3.googleusercontent.com/ytc/AIdro_lCn4ThcMw7giX9jeLHURb1oqoNIYN3YlObhwLkrsSNfg=w226-c-h226-k-c0x00ffffff-no-l90-rj" tvg-country="ro" tvg-language="en" tvg-chno="2578",Party Mix HD (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="PartyMix.ro@HD" tvg-logo="https://yt3.googleusercontent.com/ytc/AIdro_lCn4ThcMw7giX9jeLHURb1oqoNIYN3YlObhwLkrsSNfg=w226-c-h226-k-c0x00ffffff-no-l90-rj" tvg-country="ro" tvg-language="en" tvg-chno="2576",Party Mix HD (1080p)
 https://hls02ns.antenaplay.ro/hls/party-mix-hd/index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="POPWorldTV.es@SD" tvg-logo="https://i.imgur.com/LQB6G3s.jpg" tvg-country="es" tvg-language="en" tvg-chno="2581",POP World TV (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="POPWorldTV.es@SD" tvg-logo="https://i.imgur.com/LQB6G3s.jpg" tvg-country="es" tvg-language="en" tvg-chno="2579",POP World TV (720p)
 https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8
-#EXTINF:-1 tvg-id="Qmusic.nl@SD" tvg-logo="https://i.imgur.com/fMTuqDu.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2582",Qmusic (720p)
+#EXTINF:-1 tvg-id="Qmusic.nl@SD" tvg-logo="https://i.imgur.com/fMTuqDu.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2580",Qmusic (720p)
 https://live-streaming.dpgmedia.net/qmusic-nl-srt-y1xf5lha3ebd4eaq0tcup2rm6umy7/index_720.m3u8
-#EXTINF:-1 tvg-id="Radio1.be@SD" tvg-logo="https://i.ibb.co/pwCs0YY/512px-VRT-Radio-1-logo-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2583",Radio 1 (720p)
+#EXTINF:-1 tvg-id="Radio1.be@SD" tvg-logo="https://i.ibb.co/pwCs0YY/512px-VRT-Radio-1-logo-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2581",Radio 1 (720p)
 https://live.vrtcdn.be/groupa/live/3c3a12b5-093d-4a19-ae1f-3e775433286e/live.isml/.m3u8
-#EXTINF:-1 tvg-id="Radio10.nl@SD" tvg-logo="https://i.imgur.com/2oGtj7r.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2585",Radio 10 (720p)
+#EXTINF:-1 tvg-id="Radio10.nl@SD" tvg-logo="https://i.imgur.com/2oGtj7r.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2583",Radio 10 (720p)
 https://radio10.prd1.talpatvcdn.nl/2b725bc7c93f477eaf0e43955ea8a6c1/index.m3u8
-#EXTINF:-1 tvg-name="Radio 105 TV" tvg-logo="https://i.imgur.com/3NiLKvj.png" tvg-id="Radio105TV.it" tvg-chno="2586" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Radio 105 TV (1080p)
+#EXTINF:-1 tvg-name="Radio 105 TV" tvg-logo="https://i.imgur.com/3NiLKvj.png" tvg-id="Radio105TV.it" tvg-chno="2584" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Radio 105 TV (1080p)
 https://live02-seg.msr.cdn.mediaset.net/live/ch-ec/ec-clr.isml/ec-clr-video=4800000.m3u8
-#EXTINF:-1 tvg-id="Radio2.be@SD" tvg-logo="https://i.ibb.co/47mc8nJ/VRT-Radio-2-2022-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2587",Radio 2 (720p)
+#EXTINF:-1 tvg-id="Radio2.be@SD" tvg-logo="https://i.ibb.co/47mc8nJ/VRT-Radio-2-2022-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2585",Radio 2 (720p)
 https://live.vrtcdn.be/groupa/live/66a9668e-b37b-4de2-878e-0218563b2dd2/live.isml/.m3u8
-#EXTINF:-1 tvg-id="Radio3.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/RNE_Radio_3_2026.svg/500px-RNE_Radio_3_2026.svg.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2588",Radio 3 (720p)
+#EXTINF:-1 tvg-id="Radio3.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/RNE_Radio_3_2026.svg/500px-RNE_Radio_3_2026.svg.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2586",Radio 3 (720p)
 https://rtvelivestream.rtve.es/rtvesec/rne/rne3_main.m3u8
-#EXTINF:-1 tvg-id="Radio350.nl@SD" tvg-logo="https://i.imgur.com/3nkzXup.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2589",Radio 350 (360p)
+#EXTINF:-1 tvg-id="Radio350.nl@SD" tvg-logo="https://i.imgur.com/3nkzXup.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2587",Radio 350 (360p)
 https://stream.radio350.nl/hls/radio350.m3u8
-#EXTINF:-1 tvg-id="Radio3i.ch@SD" tvg-logo="https://i.imgur.com/0Kmh49G.png" tvg-country="ch" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2590",Radio 3i (720p)
+#EXTINF:-1 tvg-id="Radio3i.ch@SD" tvg-logo="https://i.imgur.com/0Kmh49G.png" tvg-country="ch" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2588",Radio 3i (720p)
 https://vstream-cdn.ch/hls/radio3i.m3u8
-#EXTINF:-1 tvg-name="Radio 3M InBlu" tvg-logo="https://i.imgur.com/d7O7Uqa.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2591",Radio 3M InBlu (240p)
+#EXTINF:-1 tvg-name="Radio 3M InBlu" tvg-logo="https://i.imgur.com/d7O7Uqa.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2589",Radio 3M InBlu (240p)
 https://stream.mariatvcdn.com/telemistrettaradio/900bfcc0f9012ea272584fd5ff5281b8.sdp/chunks.m3u8
-#EXTINF:-1 tvg-name="Radio 51 Tv" tvg-logo="https://uaznao.com/wp-content/uploads/2023/03/radio51.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2592",Radio 51 Tv
+#EXTINF:-1 tvg-name="Radio 51 Tv" tvg-logo="https://uaznao.com/wp-content/uploads/2023/03/radio51.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2590",Radio 51 Tv
 https://59d7d6f47d7fc.streamlock.net/canale51/canale51/chunklist_w1193883900.m3u8
-#EXTINF:-1 tvg-id="Radio538.nl@SD" tvg-logo="https://i.imgur.com/sd7BX9H.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2594",Radio 538 (270p)
+#EXTINF:-1 tvg-id="Radio538.nl@SD" tvg-logo="https://i.imgur.com/sd7BX9H.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2592",Radio 538 (270p)
 https://radio538.prd1.talpatvcdn.nl/22e9bbf9616547d7bc162c993009c533/index.m3u8
-#EXTINF:-1 tvg-id="RadioAalsmeerTV.nl@SD" tvg-logo="https://i.imgur.com/SYzjLlI.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2595",Radio Aalsmeer TV (720p)
+#EXTINF:-1 tvg-id="RadioAalsmeerTV.nl@SD" tvg-logo="https://i.imgur.com/SYzjLlI.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2593",Radio Aalsmeer TV (720p)
 https://radioaalsmeer.nl:4443/live/tv.m3u8
-#EXTINF:-1 tvg-name="Radio Arancia TV" tvg-logo="https://hostux.pics/images/2026/09/11/05_radio_arancia_tv84cccbbd33923281.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2596",Radio Arancia TV (810p)
+#EXTINF:-1 tvg-name="Radio Arancia TV" tvg-logo="https://hostux.pics/images/2026/09/11/05_radio_arancia_tv84cccbbd33923281.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2594",Radio Arancia TV (810p)
 https://stream3.xdevel.com/video0s975447-164/stream/chunks.m3u8?nimblesessionid=621269355
-#EXTINF:-1 tvg-name="Radio Bianconera TV" tvg-logo="https://hostux.pics/images/2026/09/11/06_radio_bianconera_tv4a5c7bf00662f7ba.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2597",Radio Bianconera TV (180p)
+#EXTINF:-1 tvg-name="Radio Bianconera TV" tvg-logo="https://hostux.pics/images/2026/09/11/06_radio_bianconera_tv4a5c7bf00662f7ba.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2595",Radio Bianconera TV (180p)
 https://live2.eu-north-1a.cf.dmcdn.net/sec2(CAaR_rzCl8bLW_qquKmUelGaeACToERw-vlIZpvkVXYRGrpVqVn0JSR_be1-D6B8pXtl4cLQo09expIRjpcTBFVjMyfxSO80efRsW4ZKFo-jBwjc9_AJQDLkwTPWVLqHUEwtMnJ3TOXiuq1IJXv0aRqmafCB7tJl2Ge42MweuSliptXlJrX1cvIm1xpA8oxKtjrmeMc0BymAgIe9DBG1FA)/cloud/010/3/xa5im6c/s/live-h264-240.m3u8#cell=lcf2-eu-north-1a
-#EXTINF:-1 tvg-name="Radio Birikina Tv" tvg-logo="https://uaznao.com/wp-content/uploads/2023/03/radiobirikina.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2598",Radio Birikina Tv
+#EXTINF:-1 tvg-name="Radio Birikina Tv" tvg-logo="https://uaznao.com/wp-content/uploads/2023/03/radiobirikina.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2596",Radio Birikina Tv
 https://tvd-bk.fluid.stream/RadioBirikinaTV/livestream/chunklist_w84398277.m3u8
-#EXTINF:-1 tvg-name="Radio Bruno Tv" tvg-logo="https://i.imgur.com/y4vKE83.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2601",Radio Bruno Tv
+#EXTINF:-1 tvg-name="Radio Bruno Tv" tvg-logo="https://i.imgur.com/y4vKE83.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2599",Radio Bruno Tv
 https://router.xdevel.com/video0s975758-473/stream/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioCapitalTiVu.it@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/it/3/38/Radio_Capital_logo_%282020%29.svg" tvg-country="it" tvg-language="it" tvg-chno="2603",Radio Capital TiVu (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioCapitalTiVu.it@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/it/3/38/Radio_Capital_logo_%282020%29.svg" tvg-country="it" tvg-language="it" tvg-chno="2601",Radio Capital TiVu (720p)
 https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/playlist.m3u8
-#EXTINF:-1 tvg-id="RadioCarnavalTV.es@SD" tvg-logo="https://i.imgur.com/cdpbkSo.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2604",Radio Carnaval TV (720p)
+#EXTINF:-1 tvg-id="RadioCarnavalTV.es@SD" tvg-logo="https://i.imgur.com/cdpbkSo.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2602",Radio Carnaval TV (720p)
 https://eu1.servers10.com:8081/8116/index.m3u8
-#EXTINF:-1 tvg-id="RADIOCLUBDJTV.pl@HD" tvg-logo="https://radioclubdj.pro/studio/logo.png" tvg-country="pl" tvg-language="pl" group-title="موزیک - اروپا" tvg-chno="2605",RADIO CLUB DJ TV
+#EXTINF:-1 tvg-id="RADIOCLUBDJTV.pl@HD" tvg-logo="https://radioclubdj.pro/studio/logo.png" tvg-country="pl" tvg-language="pl" group-title="موزیک - اروپا" tvg-chno="2603",RADIO CLUB DJ TV
 https://radioclubdj.pro/stream/tv.m3u8
-#EXTINF:-1 tvg-name="Radio Delta 1 TV" tvg-logo="https://hostux.pics/images/2026/09/11/07_radio_delta_1_tvc17419f8a8df1da6.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2606",Radio Delta 1 TV (720p)
+#EXTINF:-1 tvg-name="Radio Delta 1 TV" tvg-logo="https://hostux.pics/images/2026/09/11/07_radio_delta_1_tvc17419f8a8df1da6.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2604",Radio Delta 1 TV (720p)
 https://stream6.xdevel.com/video0s976486-1271/stream/chunks.m3u8?nimblesessionid=601809313
-#EXTINF:-1 tvg-name="Radio Digiesse TV" tvg-logo="https://hostux.pics/images/2026/09/11/08_radio_digiesse_tv62f4f919c0d901ef.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2607",Radio Digiesse TV (720p)
+#EXTINF:-1 tvg-name="Radio Digiesse TV" tvg-logo="https://hostux.pics/images/2026/09/11/08_radio_digiesse_tv62f4f919c0d901ef.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2605",Radio Digiesse TV (720p)
 https://w1.mediastreaming.it/digiesse/livestream/chunklist_w1117385182.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RADIODISCOuntTV.ch@SD" tvg-logo="https://i.imgur.com/ScNYMmx.png" tvg-country="ch" tvg-language="it" tvg-chno="2608",RADIO DISCOunt TV (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RADIODISCOuntTV.ch@SD" tvg-logo="https://i.imgur.com/ScNYMmx.png" tvg-country="ch" tvg-language="it" tvg-chno="2606",RADIO DISCOunt TV (1080p)
 https://585b674743bbb.streamlock.net/9030/9030/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioFxNet.ro@HD" tvg-logo="https://radiofxnet.ro/wp-content/uploads/2021/03/cropped-cropped-cropped-cropped-Radio_FX_Net_logo-1-1.png" tvg-country="ro" tvg-language="ro" tvg-chno="2609",Radio Fx Net (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioFxNet.ro@HD" tvg-logo="https://radiofxnet.ro/wp-content/uploads/2021/03/cropped-cropped-cropped-cropped-Radio_FX_Net_logo-1-1.png" tvg-country="ro" tvg-language="ro" tvg-chno="2607",Radio Fx Net (720p)
 https://streamlov.alsolnet.com/radiofxnet/live/playlist.m3u8
-#EXTINF:-1 tvg-name="Radio Ibiza" tvg-logo="https://i.imgur.com/uu0DHY5.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2610",Radio Ibiza (720p)
+#EXTINF:-1 tvg-name="Radio Ibiza" tvg-logo="https://i.imgur.com/uu0DHY5.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2608",Radio Ibiza (720p)
 https://str48.fluid.stream/RadioIbizaTV/livestream/chunklist_w1008049300.m3u8
-#EXTINF:-1 tvg-id="RadioIbizaTV.it@SD" tvg-logo="https://i.imgur.com/KfFqYQi.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2611",Radio Ibiza TV (720p)
+#EXTINF:-1 tvg-id="RadioIbizaTV.it@SD" tvg-logo="https://i.imgur.com/KfFqYQi.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2609",Radio Ibiza TV (720p)
 https://5929b138b139d.streamlock.net/RadioIbizaTV/livestream/chunklist_w715679809.m3u8
-#EXTINF:-1 tvg-name="Radio Immagine Tv" tvg-logo="https://i.imgur.com/iQlXRAB.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2612",Radio Immagine Tv
+#EXTINF:-1 tvg-name="Radio Immagine Tv" tvg-logo="https://i.imgur.com/iQlXRAB.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2610",Radio Immagine Tv
 https://media.velcom.it:8081/RadioImmagineTV/index.fmp4.m3u8
-#EXTINF:-1 tvg-name="Radio Italia Trend" tvg-logo="https://i.imgur.com/ecpfn3e.png" tvg-id="RadioItaliaTrendTV.it" tvg-chno="2613" group-title="موزیک - اروپا" tvg-country="it" tvg-language="it",Radio Italia Trend TV
+#EXTINF:-1 tvg-name="Radio Italia Trend" tvg-logo="https://i.imgur.com/ecpfn3e.png" tvg-id="Radio.Italia.Trend.Tv.HD.it" tvg-chno="2611" group-title="موزیک - اروپا" tvg-country="it" tvg-language="it" x-original-tvg-id="RadioItaliaTrendTV.it",Radio Italia Trend TV
 https://radioitalia-samsungitaly.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-name="RadioItaliaTV" tvg-logo="https://i.imgur.com/4VCEJuJ.png" tvg-id="RadioItaliaTV.it" tvg-chno="2614" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Radio Italia TV
+#EXTINF:-1 tvg-name="RadioItaliaTV" tvg-logo="https://i.imgur.com/4VCEJuJ.png" tvg-id="RadioItaliaTV.it" tvg-chno="2612" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Radio Italia TV
 https://radioitaliatv.akamaized.net/hls/live/2093117/RadioitaliaTV/master.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioJND.nl@SD" tvg-logo="https://i.imgur.com/nyVlZeL.png" tvg-country="nl" tvg-language="nl" tvg-chno="2615",Radio JND (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioJND.nl@SD" tvg-logo="https://i.imgur.com/nyVlZeL.png" tvg-country="nl" tvg-language="nl" tvg-chno="2613",Radio JND (1080p)
 https://radiojnd.cdn.hostin.cc/radiojnd/playlist.m3u8
-#EXTINF:-1 tvg-name="Radio Juke Box TV" tvg-logo="https://hostux.pics/images/2026/09/11/10_radio_juke_box_tvaf2d724a9b16146f.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2616",Radio Juke Box TV (720p)
-https://5926fc9c7c5b2.streamlock.net/9108/9108/chunklist_w1286169541.m3u8
-#EXTINF:-1 tvg-name="Radio Kiss Kiss Italia TV" tvg-logo="https://hostux.pics/images/2026/09/11/11_radio_kiss_kiss_italia_tv14a58fd92334188a.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2617",Radio Kiss Kiss Italia TV (720p)
+#EXTINF:-1 tvg-name="Radio Juke Box TV" tvg-logo="https://hostux.pics/images/2026/09/11/10_radio_juke_box_tvaf2d724a9b16146f.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2614",Radio Juke Box TV (720p)
+https://5926fc9c7c5b2.streamlock.net/9108/9108/chunklist_w1022081402.m3u8
+#EXTINF:-1 tvg-name="Radio Kiss Kiss Italia TV" tvg-logo="https://hostux.pics/images/2026/09/11/11_radio_kiss_kiss_italia_tv14a58fd92334188a.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2615",Radio Kiss Kiss Italia TV (720p)
 https://58f12ffd2447a.streamlock.net/KKTV01/livestream/chunklist_w733515711.m3u8
 #EXTINF:-1 tvg-name="Radio Kiss Kiss Napoli TV" tvg-logo="https://hostux.pics/images/2026/09/11/12_radio_kiss_kiss_napoli_tv9bfaa8b980862ccb.png" tvg-chno="9002" tvg-country="it" group-title="موزیک - اروپا",Radio Kiss Kiss Napoli TV (720p)
 https://58f12ffd2447a.streamlock.net/KKTVNapoli/livestream/chunklist_w1977258358.m3u8
-#EXTINF:-1 tvg-name="Radio Libertà" tvg-logo="https://i.imgur.com/HRvPlf5.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2618",Radio Libertà
+#EXTINF:-1 tvg-name="Radio Libertà" tvg-logo="https://i.imgur.com/HRvPlf5.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2616",Radio Libertà
 https://router.xdevel.com/video0s975360-67/stream/playlist_dvr.m3u8
-#EXTINF:-1 tvg-name="Radio Montecarlo TV" tvg-logo="https://i.imgur.com/3TMMXmS.png" tvg-id="RadioMonteCarloTV.it" tvg-chno="2619" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Radio Monte Carlo TV (1080p)
+#EXTINF:-1 tvg-name="Radio Montecarlo TV" tvg-logo="https://i.imgur.com/3TMMXmS.png" tvg-id="RadioMonteCarloTV.it" tvg-chno="2617" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Radio Monte Carlo TV (1080p)
 https://live02-seg.msr.cdn.mediaset.net/live/ch-bb/bb-clr.isml/bb-clr-video=4800000.m3u8
-#EXTINF:-1 tvg-name="Radio Monte Kronio Tv (R.M.K.)" tvg-logo="https://i.imgur.com/t0I2Shi.jpg" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2620",Radio Monte Kronio Tv (R.M.K.) (1080p)
+#EXTINF:-1 tvg-name="Radio Monte Kronio Tv (R.M.K.)" tvg-logo="https://i.imgur.com/t0I2Shi.jpg" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2618",Radio Monte Kronio Tv (R.M.K.) (1080p)
 https://648026e87a75e.streamlock.net/rmktv/rmktv/chunklist_w525567357.m3u8
-#EXTINF:-1 tvg-name="Radio Norba Tv" tvg-logo="https://i.imgur.com/qftBPM9.png" tvg-id="RadionorbaTV.it" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it" tvg-chno="2622",Radio Norba TV
+#EXTINF:-1 tvg-name="Radio Norba Tv" tvg-logo="https://i.imgur.com/qftBPM9.png" tvg-id="RadionorbaTV.it" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it" tvg-chno="2620",Radio Norba TV
 https://router.xdevel.com/video0s975885-462/stream/playlist_dvr.m3u8
-#EXTINF:-1 tvg-id="RadioNumberOne.it@SD" tvg-logo="https://i.imgur.com/8cpuaG5.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2623",Radio Number One (720p)
+#EXTINF:-1 tvg-id="RadioNumberOne.it@SD" tvg-logo="https://i.imgur.com/8cpuaG5.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2621",Radio Number One (720p)
 https://56b50ada2d659.streamlock.net/RN1TV/livestream/chunklist_w1553196932.m3u8
 #EXTINF:-1 tvg-name="Radio Number One TV" tvg-logo="https://hostux.pics/images/2026/09/11/14_radio_number_one_tv7003522663a1b412.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="9003",Radio Number One TV
 https://56b50ada2d659.streamlock.net/RN1TV/livestream/playlist.m3u8
-#EXTINF:-1 tvg-name="Radio Padova TV" tvg-logo="https://hostux.pics/images/2026/09/11/15_radio_padova_tv46f0206ee59dba68.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2624",Radio Padova TV (720p)
+#EXTINF:-1 tvg-name="Radio Padova TV" tvg-logo="https://hostux.pics/images/2026/09/11/15_radio_padova_tv46f0206ee59dba68.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2622",Radio Padova TV (720p)
 https://58d921499d3d3.streamlock.net/RadioPadova/livestream/chunklist_w1991750055.m3u8
-#EXTINF:-1 tvg-name="Radio Piter Pan Tv" tvg-logo="https://uaznao.com/wp-content/uploads/2023/03/radiopiterpan.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2625",Radio Piter Pan Tv
+#EXTINF:-1 tvg-name="Radio Piter Pan Tv" tvg-logo="https://uaznao.com/wp-content/uploads/2023/03/radiopiterpan.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2623",Radio Piter Pan Tv
 https://tvd-piter.fluid.stream/RadioPiterpanTV/livestream/chunklist_w1866496033.m3u8
-#EXTINF:-1 tvg-name="Radio Punto Zero TV" tvg-logo="https://hostux.pics/images/2026/09/11/16_radio_punto_zero_tvb293db9d29587093.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2627",Radio Punto Zero TV (1080p)
+#EXTINF:-1 tvg-name="Radio Punto Zero TV" tvg-logo="https://hostux.pics/images/2026/09/11/16_radio_punto_zero_tvb293db9d29587093.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2625",Radio Punto Zero TV (1080p)
 https://58d921499d3d3.streamlock.net/RPZ/livestream/chunklist_w1466121014.m3u8
-#EXTINF:-1 tvg-name="Radio Radio Tv" tvg-logo="https://i.imgur.com/iKuRg2b.png" tvg-id="RadioRadioTV.it" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it" tvg-chno="2628",Radio Radio TV
+#EXTINF:-1 tvg-name="Radio Radio Tv" tvg-logo="https://i.imgur.com/iKuRg2b.png" tvg-id="RadioRadioTV.it" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it" tvg-chno="2626",Radio Radio TV
 https://200912.global.ssl.fastly.net/646b335e2291a2022444bb7c/live_22f84390fe1411ed919df3da85a483cc/rewind-14400.m3u8
-#EXTINF:-1 tvg-name="Radio Radiosa Tv" tvg-logo="https://i.imgur.com/8kqyxvz.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2629",Radio Radiosa Tv (720p)
+#EXTINF:-1 tvg-name="Radio Radiosa Tv" tvg-logo="https://i.imgur.com/8kqyxvz.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2627",Radio Radiosa Tv (720p)
 https://stream7.zivoli.it/radiosatv/radiosatv/chunks.m3u8?nimblesessionid=6472047
-#EXTINF:-1 tvg-name="Radio Ritmo 80 TV" tvg-logo="https://hostux.pics/images/2026/09/11/17_radio_ritmo_80_tv695eff878745049b.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2630",Radio Ritmo 80 TV (1080p)
+#EXTINF:-1 tvg-name="Radio Ritmo 80 TV" tvg-logo="https://hostux.pics/images/2026/09/11/17_radio_ritmo_80_tv695eff878745049b.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2628",Radio Ritmo 80 TV (1080p)
 https://tvd-rit80.fluid.stream/Ritmo80TV/livestream/chunklist_w486746013.m3u8
-#EXTINF:-1 tvg-id="RadioRomania3Net.ro@SD" tvg-logo="https://www.radio3net.ro/img/logos/logo_3.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2631",Radio Romania 3Net (480p)
+#EXTINF:-1 tvg-id="RadioRomania3Net.ro@SD" tvg-logo="https://www.radio3net.ro/img/logos/logo_3.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2629",Radio Romania 3Net (480p)
 https://media.3netmedia.ro/hls/stream.m3u8
-#EXTINF:-1 tvg-id="RadioRomaniaIasi.ro@SD" tvg-logo="https://www.radioiasi.ro/wp-content/themes/radioiasi/images/custom/logo-iasi.svg" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2632",Radio Romania Iasi (720p)
+#EXTINF:-1 tvg-id="RadioRomaniaIasi.ro@SD" tvg-logo="https://www.radioiasi.ro/wp-content/themes/radioiasi/images/custom/logo-iasi.svg" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2630",Radio Romania Iasi (720p)
 https://stream3.srr.ro/live/radio-iasi/chunklist_w2139702471_vo.m3u8
-#EXTINF:-1 tvg-id="RadioRomaniaOlteniaCraiova.ro@SD" tvg-logo="https://www.rador.ro/wp-content/uploads/2017/06/logo-radio-oltenia-craiova.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2633",Radio Romania Oltenia-Craiova (720p)
+#EXTINF:-1 tvg-id="RadioRomaniaOlteniaCraiova.ro@SD" tvg-logo="https://www.rador.ro/wp-content/uploads/2017/06/logo-radio-oltenia-craiova.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2631",Radio Romania Oltenia-Craiova (720p)
 https://stream3.srr.ro/live/Radio-Oltenia/chunklist_w2007955493_vo.m3u8
-#EXTINF:-1 tvg-id="RadioRomaniaTarguMures.ro@SD" tvg-logo="https://myradioonline.ro/public/uploads/radio_img/radio-romania-targu-mures/fb_cover.jpg" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2634",Radio Romania Targu Mures (720p)
+#EXTINF:-1 tvg-id="RadioRomaniaTarguMures.ro@SD" tvg-logo="https://myradioonline.ro/public/uploads/radio_img/radio-romania-targu-mures/fb_cover.jpg" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2632",Radio Romania Targu Mures (720p)
 https://stream3.srr.ro/live/radio-muresr/chunklist_w1237845186_vo.m3u8
-#EXTINF:-1 tvg-id="RadioRossii.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Radio_Rossii_logo.svg/1920px-Radio_Rossii_logo.svg.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2635",Radio Rossii (720p)
+#EXTINF:-1 tvg-id="RadioRossii.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Radio_Rossii_logo.svg/1920px-Radio_Rossii_logo.svg.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2633",Radio Rossii (720p)
 https://stream.smotrim.ru/hls2/radio_rus/playlist_4.m3u8
-#EXTINF:-1 tvg-id="RadioSines.pt@SD" tvg-logo="https://i.imgur.com/Oe6F1nL.png" tvg-country="pt" tvg-language="pt" group-title="موزیک - اروپا" tvg-chno="2636",Radio Sines (1080p)
-https://cdn54-usa.azotosolutions.com:443/cdnedge19/smil:live19.smil/chunklist_w1296060148_b4692000.m3u8
-#EXTINF:-1 tvg-id="RadioStudioDeltaTV.it@SD" tvg-logo="https://i.imgur.com/xJqVOpn.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2637",Radio Studio Delta TV (1080p)
+#EXTINF:-1 tvg-id="RadioSines.pt@SD" tvg-logo="https://i.imgur.com/Oe6F1nL.png" tvg-country="pt" tvg-language="pt" group-title="موزیک - اروپا" tvg-chno="2634",Radio Sines (1080p)
+https://cdn78-at.azotosolutions.com:443/cdnedge19/smil:live19.smil/chunklist_w1084165426_b4692000.m3u8
+#EXTINF:-1 tvg-id="RadioStudioDeltaTV.it@SD" tvg-logo="https://i.imgur.com/xJqVOpn.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2635",Radio Studio Delta TV (1080p)
 https://5ce9406b73c33.streamlock.net/RSD/ngrp:livestream_all/chunklist_w1174988319_b3128000.m3u8
-#EXTINF:-1 tvg-name="Radio Studio TV" tvg-logo="https://hostux.pics/images/2026/09/11/18_radio_studio_tv037362682a113768.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2638",Radio Studio TV (1080p)
+#EXTINF:-1 tvg-name="Radio Studio TV" tvg-logo="https://hostux.pics/images/2026/09/11/18_radio_studio_tv037362682a113768.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2636",Radio Studio TV (1080p)
 https://stream10.xdevel.com/video0s978116-2477/stream/chunks.m3u8?nimblesessionid=772502411
-#EXTINF:-1 tvg-id="RadioTaorminaSicilia.it@SD" tvg-logo="https://i.imgur.com/SrhtocV.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2639",Radio Taormina Sicilia (1080p)
+#EXTINF:-1 tvg-id="RadioTaorminaSicilia.it@SD" tvg-logo="https://i.imgur.com/SrhtocV.png" tvg-country="it" tvg-language="it" group-title="موزیک - اروپا" tvg-chno="2637",Radio Taormina Sicilia (1080p)
 https://stream2.xdevel.com/video1s3-7/stream/chunks.m3u8?nimblesessionid=299118715
 #EXTINF:-1 tvg-name="Radio Taormina TV" tvg-logo="https://hostux.pics/images/2026/09/11/19_radio_taormina_tvd6556d66aa925cb7.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="9004",Radio Taormina TV
 https://stream2.xdevel.com/video1s3-7/stream/playlist.m3u8
-#EXTINF:-1 tvg-id="RadioTelevisionMarbella.es@SD" tvg-logo="https://i.imgur.com/o9Ro8TR.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2640",Radio Television Marbella (720p)
+#EXTINF:-1 tvg-id="RadioTelevisionMarbella.es@SD" tvg-logo="https://i.imgur.com/o9Ro8TR.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2638",Radio Television Marbella (720p)
 https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8
-#EXTINF:-1 tvg-name="Radio Televisione Sarda" tvg-logo="https://hostux.pics/images/2026/09/11/20_radio_televisione_sarda1e0f712e2f44bb50.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2641",Radio Televisione Sarda
+#EXTINF:-1 tvg-name="Radio Televisione Sarda" tvg-logo="https://hostux.pics/images/2026/09/11/20_radio_televisione_sarda1e0f712e2f44bb50.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2639",Radio Televisione Sarda
 https://stream.ejatv.com/memfs/dff807e1-b3b2-49f5-92d6-5b178be4eb6d.m3u8
-#EXTINF:-1 tvg-name="Radio Tivù Azzurra" tvg-logo="https://hostux.pics/images/2026/09/11/21_radio_tivu_azzurra44ecaf55746f67ba.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2642",Radio Tivù Azzurra (720p)
+#EXTINF:-1 tvg-name="Radio Tivù Azzurra" tvg-logo="https://hostux.pics/images/2026/09/11/21_radio_tivu_azzurra44ecaf55746f67ba.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2640",Radio Tivù Azzurra (720p)
 https://video.azotosolutions.com:9553/radiotivuazzurralive/radiotivuazzurralive/chunklist_w1503095118.m3u8
-#EXTINF:-1 tvg-name="Radio ZETA" tvg-logo="https://i.imgur.com/0MgCm1n.png" tvg-id="RadioZetaTV.it" tvg-chno="2643" tvg-country="it" group-title="موزیک - اروپا",Radio ZETA (1080p)
+#EXTINF:-1 tvg-name="Radio ZETA" tvg-logo="https://i.imgur.com/0MgCm1n.png" tvg-id="RadioZetaTV.it" tvg-chno="2641" tvg-country="it" group-title="موزیک - اروپا",Radio ZETA (1080p)
 https://StreamCdnG12-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/chunklist_b3256000.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioZeta.it@SD" tvg-logo="https://i.imgur.com/K2xLMin.png" tvg-country="it" tvg-language="it" tvg-chno="2644",Radio Zeta TV (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RadioZeta.it@SD" tvg-logo="https://i.imgur.com/K2xLMin.png" tvg-country="it" tvg-language="it" tvg-chno="2642",Radio Zeta TV (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/playlist_video.m3u8
-#EXTINF:-1 tvg-id="RadioZU.ro@720p" tvg-logo="https://radiozu.ro/img/logo-zu.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2645",Radio ZU (720p)
+#EXTINF:-1 tvg-id="RadioZU.ro@720p" tvg-logo="https://radiozu.ro/img/logo-zu.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2643",Radio ZU (720p)
 https://stream1.antenaplay.ro/zurtv/zurtv/chunklist.m3u8
-#EXTINF:-1 tvg-id="RadioNLTV.nl@SD" tvg-logo="https://i.imgur.com/TVaMJYB.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2646",RadioNL TV (1080p)
+#EXTINF:-1 tvg-id="RadioNLTV.nl@SD" tvg-logo="https://i.imgur.com/TVaMJYB.png" tvg-country="nl" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2644",RadioNL TV (1080p)
 https://stream.radionl.tv/radionltv/radionltv/playlist.m3u8
-#EXTINF:-1 tvg-name="Rai Radio 2 Visual Radio" tvg-logo="https://i.imgur.com/nVBet0h.png" tvg-id="RaiRadio2Visual.it" tvg-chno="2647" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Rai Radio 2 Visual
+#EXTINF:-1 tvg-name="Rai Radio 2 Visual Radio" tvg-logo="https://i.imgur.com/nVBet0h.png" tvg-id="RaiRadio2Visual.it" tvg-chno="2645" tvg-country="it" group-title="موزیک - اروپا" tvg-language="it",Rai Radio 2 Visual
 https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=5674080&output=7&forceUserAgent=rainet/4.0.5
-#EXTINF:-1 tvg-id="RealMusicTV.gr@SD" tvg-logo="https://i.ibb.co/0t1KZR0/331060270-1228498987772287-4242923007504860527-n.jpg" tvg-country="gr" tvg-language="el" group-title="موزیک - اروپا" tvg-chno="2648",Real Music TV (720p)
+#EXTINF:-1 tvg-id="RealMusicTV.gr@SD" tvg-logo="https://i.ibb.co/0t1KZR0/331060270-1228498987772287-4242923007504860527-n.jpg" tvg-country="gr" tvg-language="el" group-title="موزیک - اروپا" tvg-chno="2646",Real Music TV (720p)
 https://webtv.topwebhost.gr:3302/stream/play.m3u8
-#EXTINF:-1 tvg-id="RetroMusicTV.cz@SD" tvg-logo="https://i.imgur.com/pyOjdZs.png" tvg-country="cz" tvg-language="cs" group-title="موزیک - اروپا" tvg-chno="2649",Retro Music TV (720p)
+#EXTINF:-1 tvg-id="RetroMusicTV.cz@SD" tvg-logo="https://i.imgur.com/pyOjdZs.png" tvg-country="cz" tvg-language="cs" group-title="موزیک - اروپا" tvg-chno="2647",Retro Music TV (720p)
 https://stream.mediawork.cz/retrotv/smil:retrotv2.smil/chunklist_w367324754_b3256000.m3u8
-#EXTINF:-1 tvg-id="RFPtv.pt@SD" tvg-logo="https://i.imgur.com/I60nQuR.png" tvg-country="pt" tvg-language="pt" group-title="موزیک - اروپا" tvg-chno="2650",RFPtv (360p)
+#EXTINF:-1 tvg-id="RFPtv.pt@SD" tvg-logo="https://i.imgur.com/I60nQuR.png" tvg-country="pt" tvg-language="pt" group-title="موزیک - اروپا" tvg-chno="2648",RFPtv (360p)
 https://video03.logicahost.com.br/rfptv/rfptv/main_stream.m3u8
-#EXTINF:-1 tvg-id="RomanticFM.ro@SD" tvg-logo="https://assets.antenaplay.ro/2023/08/16/u0AuO3YCe1bdz3xSHgeK.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2651",Romantic FM
+#EXTINF:-1 tvg-id="RomanticFM.ro@SD" tvg-logo="https://assets.antenaplay.ro/2023/08/16/u0AuO3YCe1bdz3xSHgeK.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2649",Romantic FM
 https://stream1.antenaplay.ro/zurtv/rfmprem/chunklist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Best.it@SD" tvg-logo="https://i.imgur.com/9PNlbaq.png" tvg-country="it" tvg-language="it" tvg-chno="2652",RTL 102.5 Best (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Best.it@SD" tvg-logo="https://i.imgur.com/9PNlbaq.png" tvg-country="it" tvg-language="it" tvg-chno="2650",RTL 102.5 Best (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S76960628/OEPHRUIctA0M/playlist_video.m3u8
-#EXTINF:-1 tvg-id="IT3000012PW" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3000012PW_20260804T052248SQUARE.png" tvg-chno="2653",RTL 102.5 BEST (IT) (1080p)
+#EXTINF:-1 tvg-id="IT3000012PW" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3000012PW_20260804T052248SQUARE.png" tvg-chno="2651",RTL 102.5 BEST (IT) (1080p)
 https://d3b4tk6wv7p5rk.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-tg6p0astydmhh/90c3da47-ee2d-4fa9-bc94-ea56331eb331/0.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025BroSis.it@SD" tvg-logo="https://i.imgur.com/EWbK4XZ.png" tvg-country="it" tvg-language="it" tvg-chno="2654",RTL 102.5 Bro&Sis (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025BroSis.it@SD" tvg-logo="https://i.imgur.com/EWbK4XZ.png" tvg-country="it" tvg-language="it" tvg-chno="2652",RTL 102.5 Bro&Sis (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S75007890/MUGHuxc9dQ3b/playlist_video.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Caliente.it@SD" tvg-logo="https://i.imgur.com/P0zsi6I.png" tvg-country="it" tvg-language="it" tvg-chno="2655",RTL 102.5 Caliente (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Caliente.it@SD" tvg-logo="https://i.imgur.com/P0zsi6I.png" tvg-country="it" tvg-language="it" tvg-chno="2653",RTL 102.5 Caliente (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S8448465/zTYa1Z5Op9ue/playlist_video.m3u8
-#EXTINF:-1 tvg-id="IT30000132N" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT30000132N_20260707T052626SQUARE.png" tvg-chno="2656",RTL 102.5 Caliente (IT) (1080p)
+#EXTINF:-1 tvg-id="IT30000132N" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT30000132N_20260707T052626SQUARE.png" tvg-chno="2654",RTL 102.5 Caliente (IT) (1080p)
 https://d1slhcsj9uuxpl.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-d6fy6zsyubgfy/992ac31e-d019-480d-89fe-2b88da9e239e/0.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Disco.it@SD" tvg-logo="https://i.imgur.com/JA1OPrz.png" tvg-country="it" tvg-language="it" tvg-chno="2657",RTL 102.5 Disco (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Disco.it@SD" tvg-logo="https://i.imgur.com/JA1OPrz.png" tvg-country="it" tvg-language="it" tvg-chno="2655",RTL 102.5 Disco (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S51100361/0Fb4R3k82b5Z/playlist_video.m3u8
-#EXTINF:-1 tvg-id="IT3000014RV" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3000014RV_20260804T052303SQUARE.png" tvg-chno="2658",RTL 102.5 DISCO (IT) (1080p)
+#EXTINF:-1 tvg-id="IT3000014RV" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3000014RV_20260804T052303SQUARE.png" tvg-chno="2656",RTL 102.5 DISCO (IT) (1080p)
 https://dbfak4swpq7kh.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-mpah4fi8r1yud/c128acd8-9139-4359-be80-9e814bac0b44/0.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Napule.it@SD" tvg-logo="https://i.imgur.com/HFPw1YW.png" tvg-country="it" tvg-language="it" tvg-chno="2659",RTL 102.5 Napulè (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Napule.it@SD" tvg-logo="https://i.imgur.com/HFPw1YW.png" tvg-country="it" tvg-language="it" tvg-chno="2657",RTL 102.5 Napulè (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S27134503/0f9AhuwKlhnZ/playlist_video.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Traffic.it@SD" tvg-logo="https://i.imgur.com/EBftMcB.png" tvg-country="it" tvg-language="it" tvg-chno="2660",RTL 102.5 Traffic (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025Traffic.it@SD" tvg-logo="https://i.imgur.com/EBftMcB.png" tvg-country="it" tvg-language="it" tvg-chno="2658",RTL 102.5 Traffic (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S38122967/2lyQRIAAGgRR/playlist_video.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025TV.it@SD" tvg-logo="https://i.imgur.com/75qUdR7.png" tvg-country="it" tvg-language="it" tvg-chno="2661",RTL 102.5 TV (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="RTL1025TV.it@SD" tvg-logo="https://i.imgur.com/75qUdR7.png" tvg-country="it" tvg-language="it" tvg-chno="2659",RTL 102.5 TV (1080p)
 https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tbbP8T1ZRPBL/playlist_video.m3u8
-#EXTINF:-1 tvg-id="RTVVida.es@SD" tvg-logo="https://i.imgur.com/EqUfEAh.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2662",RTV Vida (1080p)
+#EXTINF:-1 tvg-id="RTVVida.es@SD" tvg-logo="https://i.imgur.com/EqUfEAh.png" tvg-country="es" tvg-language="es" group-title="موزیک - اروپا" tvg-chno="2660",RTV Vida (1080p)
 https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8
-#EXTINF:-1 tvg-id="RUTV.ru@SD" tvg-logo="https://i.imgur.com/Z7HUU7V.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2663",RU.TV (1080p)
+#EXTINF:-1 tvg-id="RUTV.ru@SD" tvg-logo="https://i.imgur.com/Z7HUU7V.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2661",RU.TV (1080p)
 https://bl.rutube.ru/livestream/b1eb8e90d7e636677b3eb73b4fcbb717/index.m3u8?e=2069285076&s=d-E-bxKy2v3EEJ94RQX9CA&scheme=https
-#EXTINF:-1 tvg-id="ShansonTV.ru@SD" tvg-logo="https://i.imgur.com/Fk4sd8t.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2664",Shanson TV (576p)
+#EXTINF:-1 tvg-id="ShansonTV.ru@SD" tvg-logo="https://i.imgur.com/Fk4sd8t.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2662",Shanson TV (576p)
 https://streaming.thestream.cyou/live/7009-req_offset_28000000-req_window_0-1k_v5.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SlagerMuzika.cz@SD" tvg-logo="https://i.imgur.com/hKdXwrW.png" tvg-country="cz" tvg-language="cs" tvg-chno="2665",Slager Muzika
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SlagerMuzika.cz@SD" tvg-logo="https://i.imgur.com/hKdXwrW.png" tvg-country="cz" tvg-language="cs" tvg-chno="2663",Slager Muzika
 https://stream-23.mazana.tv/slagrmuzika.m3u8s
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SlagerOriginal.cz@SD" tvg-logo="https://i.imgur.com/0YjeWcq.png" tvg-country="cz" tvg-language="cs" tvg-chno="2666",Slager Original
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SlagerOriginal.cz@SD" tvg-logo="https://i.imgur.com/0YjeWcq.png" tvg-country="cz" tvg-language="cs" tvg-chno="2664",Slager Original
 https://stream-13.mazana.tv/slagroriginal.m3u8s
-#EXTINF:-1 tvg-id="SmartRadio.ro@SD" tvg-logo="https://www.smartradio.ro/wp-content/themes/smart-radio/img/Logo_SmartRadio.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2668",Smart Radio (576p)
+#EXTINF:-1 tvg-id="SmartRadio.ro@SD" tvg-logo="https://www.smartradio.ro/wp-content/themes/smart-radio/img/Logo_SmartRadio.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2666",Smart Radio (576p)
 https://streamw.m.ro/Regie/radio.stream/chunklist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SolMusica.es@SD" tvg-logo="https://i.imgur.com/rbJrmPw.png" tvg-country="es" tvg-language="es" tvg-chno="2669",Sol Música (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SolMusica.es@SD" tvg-logo="https://i.imgur.com/rbJrmPw.png" tvg-country="es" tvg-language="es" tvg-chno="2667",Sol Música (720p)
 https://d2glyu450vvghm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-21u4g5cjglv02/sm.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SONGTVRussia.ru@SD" tvg-logo="https://i.imgur.com/nM7LbmV.png" tvg-country="ru" tvg-language="ru" tvg-chno="2670",SONGTV Russia
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SONGTVRussia.ru@SD" tvg-logo="https://i.imgur.com/nM7LbmV.png" tvg-country="ru" tvg-language="ru" tvg-chno="2668",SONGTV Russia
 https://songtv.hls.iptvdc.com/web-russia/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SpektraTV.es@SD" tvg-logo="https://lh3.googleusercontent.com/p/AF1QipNaX6JUYdDuKJ1A8HJqNGG5w0xtct-K_2h5X_3C=s680-w680-h510-rw" tvg-country="es" tvg-language="es" tvg-chno="2671",SpektraTV (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="SpektraTV.es@SD" tvg-logo="https://lh3.googleusercontent.com/p/AF1QipNaX6JUYdDuKJ1A8HJqNGG5w0xtct-K_2h5X_3C=s680-w680-h510-rw" tvg-country="es" tvg-language="es" tvg-chno="2669",SpektraTV (720p)
 https://cloudvideo.servers10.com:8081/8026/tracks-v1a1/index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA4700001Z6_20260421T140821SQUARE.png" tvg-chno="2672",Stingray Euro Hits (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA4700001Z6_20260421T140821SQUARE.png" tvg-chno="2670",Stingray Euro Hits (1080p)
 https://lotus.stingray.com/manifest/ose-214ads-montreal/samsungtvplus/88ca249d-6ba5-3f94-b2a3-afdd3a482d20/1790800/manifest.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA290001647_20260421T140701SQUARE.png" tvg-chno="2673",Stingray Franco Pop (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA290001647_20260421T140701SQUARE.png" tvg-chno="2671",Stingray Franco Pop (1080p)
 https://lotus.stingray.com/manifest/ose-013ads-montreal/samsungtvplus/48a0fcbf-5aca-37a6-8745-5ab6488fb41f/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="StingrayHitList.ca@SD" tvg-name="Stingray Hit List" tvg-country="ca" tvg-language="en" group-title="موزیک - اروپا" tvg-logo="https://i.imgur.com/lgpIwId.png" tvg-chno="2674",Stingray Hit List (1080p)
+#EXTINF:-1 tvg-id="StingrayHitList.ca@SD" tvg-name="Stingray Hit List" tvg-country="ca" tvg-language="en" group-title="موزیک - اروپا" tvg-logo="https://i.imgur.com/lgpIwId.png" tvg-chno="2672",Stingray Hit List (1080p)
 https://lotus.stingray.com/manifest/ose-107ads-montreal/samsungtvplus/7f5c4019-53d1-3ece-aad4-eeab2919c146/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="StranaFM.ru@SD" tvg-name="Strana FM" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/WsPlKJJ.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="2675",Strana FM (720p)
+#EXTINF:-1 tvg-id="StranaFM.ru@SD" tvg-name="Strana FM" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/WsPlKJJ.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="2673",Strana FM (720p)
 https://live-stranafm.cdnvideo.ru/stranafm/smil:stranafm.smil/99ee104b38f852cdee1e10c0807eda2c--stranafm--stranafm_hd.sdp--tracks-v1a1--mono.m3u8?hls_proxy_host=4cf1db3cb92056e052625ba031e2e718
-#EXTINF:-1 tvg-id="StuBru.be@SD" tvg-logo="https://i.ibb.co/y0TcsXw/512px-VRT-Stu-Bru-logo-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2676",StuBru (1080p)
+#EXTINF:-1 tvg-id="StuBru.be@SD" tvg-logo="https://i.ibb.co/y0TcsXw/512px-VRT-Stu-Bru-logo-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک - اروپا" tvg-chno="2674",StuBru (1080p)
 https://live.vrtcdn.be/groupb/live/450aa9d1-7173-47f3-aaaa-9701426f8ddd/live.isml/.m3u8
-#EXTINF:-1 tvg-id="SWR3VisualRadio.de@SD" tvg-logo="https://i.imgur.com/PxSgxRO.jpg" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2678",SWR 3 Visual Radio (1080p)
+#EXTINF:-1 tvg-id="SWR3VisualRadio.de@SD" tvg-logo="https://i.imgur.com/PxSgxRO.jpg" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2675",SWR 3 Visual Radio (1080p)
 https://swrswr3vr-hls.akamaized.net/hls/live/2018683/swr3vr/master-1080p-5128.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Ercolano" tvg-logo="https://i.imgur.com/YPuoy8N.jpg" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2679",Tele Radio Ercolano
+#EXTINF:-1 tvg-name="Tele Radio Ercolano" tvg-logo="https://i.imgur.com/YPuoy8N.jpg" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2676",Tele Radio Ercolano
 https://rst2.saiuzwebnetwork.it:8081/teleradioercolano/index.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 1" tvg-logo="https://i.imgur.com/ORkkXM8.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="5834",Tele Radio Pace 1
+#EXTINF:-1 tvg-name="Tele Radio Pace 1" tvg-logo="https://i.imgur.com/ORkkXM8.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="5829",Tele Radio Pace 1
 https://jk3lz2bwlw79-hls-live.mariatvcdn.it/teleradiopace1/efcc8fc46cab26315ce3f5845d76008f.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 2" tvg-logo="https://i.imgur.com/U4E3eEr.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="5835",Tele Radio Pace 2
+#EXTINF:-1 tvg-name="Tele Radio Pace 2" tvg-logo="https://i.imgur.com/U4E3eEr.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="5830",Tele Radio Pace 2
 https://zkpywrbgdbeg-hls-live.mariatvcdn.it/teleradiopace2/254c9b5c52a73a94ef0f6169cbd05dc2.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 3" tvg-logo="https://i.imgur.com/pTqIxFD.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="3916",Tele Radio Pace 3
+#EXTINF:-1 tvg-name="Tele Radio Pace 3" tvg-logo="https://i.imgur.com/pTqIxFD.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="3914",Tele Radio Pace 3
 https://932y4273djv8-hls-live.mariatvcdn.it/teleradiopace3/d2274c22e9ee09eb2eda01ed0496f8f5.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 4" tvg-logo="https://i.imgur.com/KPHHsN5.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="5836",Tele Radio Pace 4
+#EXTINF:-1 tvg-name="Tele Radio Pace 4" tvg-logo="https://i.imgur.com/KPHHsN5.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="5831",Tele Radio Pace 4
 https://j78dpr7nyq5r-hls-live.mariatvcdn.it/teleradiopace4/13d74f2cfe921bfbc262697203d47d8f.sdp/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Tele7music.ro@SD" tvg-logo="https://i.imgur.com/11b5W8u.png" tvg-country="ro" tvg-language="ro" tvg-chno="2680",Tele7music (576i)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Tele7music.ro@SD" tvg-logo="https://i.imgur.com/11b5W8u.png" tvg-country="ro" tvg-language="ro" tvg-chno="2677",Tele7music (576i)
 https://live.tele7music.ro/hls/stream/index.m3u8
-#EXTINF:-1 tvg-id="TequilaMusicTV.ro@SD" tvg-logo="https://tequilamusic.net/imagini/tv-logo.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2681",Tequila Music TV
+#EXTINF:-1 tvg-id="TequilaMusicTV.ro@SD" tvg-logo="https://tequilamusic.net/imagini/tv-logo.png" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2678",Tequila Music TV
 https://stream.tequilamusic.net/hls/tequila_tv.m3u8
-#EXTINF:-1 tvg-id="TraceBrazuca.fr@SD" tvg-logo="https://i.imgur.com/DFBocPu.png" tvg-country="fr" tvg-language="pt" group-title="موزیک - اروپا" tvg-chno="2682",Trace Brazuca (1090p)
+#EXTINF:-1 tvg-id="TraceBrazuca.fr@SD" tvg-logo="https://i.imgur.com/DFBocPu.png" tvg-country="fr" tvg-language="pt" group-title="موزیک - اروپا" tvg-chno="2679",Trace Brazuca (1090p)
 #EXTVLCOPT:http-referrer=https://trace.plus
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 https://channels.trace.plus/Traceprod/BRAZIL_sd/index.m3u8
-#EXTINF:-1 tvg-id="TraceLatina.fr@SD" tvg-name="Trace Latina" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/CUVAi4u.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="2683",Trace Latina
+#EXTINF:-1 tvg-id="TraceLatina.fr@SD" tvg-name="Trace Latina" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/CUVAi4u.png" group-title="موزیک - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="2680",Trace Latina
 https://amg01131-tracetv-tracelatina-glewed-vtnk7.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-name="TRL Tele Radio Leo" tvg-logo="https://i.imgur.com/qAagkJT.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2685",TRL Tele Radio Leo (720p)
+#EXTINF:-1 tvg-name="TRL Tele Radio Leo" tvg-logo="https://i.imgur.com/qAagkJT.png" tvg-country="it" group-title="موزیک - اروپا" tvg-chno="2682",TRL Tele Radio Leo (720p)
 https://5db313b643fd8.streamlock.net/TRL/TRL/chunklist_w1094605372.m3u8
-#EXTINF:-1 tvg-name="TRSP Tele Radio San Pietro" tvg-logo="https://hostux.pics/images/2026/09/11/31_trsp_tele_radio_san_pietroe201f062394d1eaa.png" tvg-chno="2686" tvg-country="it" group-title="موزیک - اروپا",TRSP Tele Radio San Pietro (720p)
+#EXTINF:-1 tvg-name="TRSP Tele Radio San Pietro" tvg-logo="https://hostux.pics/images/2026/09/11/31_trsp_tele_radio_san_pietroe201f062394d1eaa.png" tvg-chno="2683" tvg-country="it" group-title="موزیک - اروپا",TRSP Tele Radio San Pietro (720p)
 https://5a1178b42cc03.streamlock.net/trsptv/trsptv/chunklist_w1819778424.m3u8
-#EXTINF:-1 tvg-id="TVAS.ro@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/0/06/TV_AS.png/revision/latest/scale-to-width-down/1000?cb=20241117150631" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2687",TV AS
+#EXTINF:-1 tvg-id="TVAS.ro@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/0/06/TV_AS.png/revision/latest/scale-to-width-down/1000?cb=20241117150631" tvg-country="ro" tvg-language="ro" group-title="موزیک - اروپا" tvg-chno="2684",TV AS
 https://hls01ns.antenaplay.ro/hls/tv-as-sd/index.m3u8
-#EXTINF:-1 tvg-id="TVBozsikeHamburgHD.de@HD" tvg-logo="https://radiobozsike.com/img/icons/android-chrome-512x512.png" tvg-country="de" tvg-language="hu" group-title="موزیک - اروپا" tvg-chno="2688",TV Bozsike Hamburg HD
+#EXTINF:-1 tvg-id="TVBozsikeHamburgHD.de@HD" tvg-logo="https://radiobozsike.com/img/icons/android-chrome-512x512.png" tvg-country="de" tvg-language="hu" group-title="موزیک - اروپا" tvg-chno="2685",TV Bozsike Hamburg HD
 https://rtmp.radiobozsike.com/hls/stream1.m3u8
-#EXTINF:-1 tvg-id="TVGMiraRadioGalega.es@SD" tvg-logo="https://i.imgur.com/dvkzH8n.png" tvg-country="es" tvg-language="glg" group-title="موزیک - اروپا" tvg-chno="2689",TVG Mira Radio Galega
+#EXTINF:-1 tvg-id="TVGMiraRadioGalega.es@SD" tvg-logo="https://i.imgur.com/dvkzH8n.png" tvg-country="es" tvg-language="glg" group-title="موزیک - اروپا" tvg-chno="2686",TVG Mira Radio Galega
 https://crtvg-mirarg-schlive.flumotion.cloud/crtvglive/smil:channel1PRG.smil/chunklist_b1000000.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/tvm3.png" tvg-chno="2690",TVM3 (CH) (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-logo="https://raw.githubusercontent.com/jnk22/kodinerds-iptv/master/logos/tv/tvm3.png" tvg-chno="2687",TVM3 (CH) (1080p)
 https://edge16.vedge.infomaniak.com/livecast/tvm3/chunklist_w1925498716.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="TVOMIX.es@HD" tvg-logo="https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png" tvg-country="es" tvg-language="es" tvg-chno="2691",TVOMIX (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="TVOMIX.es@HD" tvg-logo="https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png" tvg-country="es" tvg-language="es" tvg-chno="2688",TVOMIX (1080p)
 https://cloud.tvomix.com/TVOMIX/index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="TVRFolclor.ro@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TVR_Folclor_Logo_2023.svg/960px-TVR_Folclor_Logo_2023.svg.png" tvg-country="ro" tvg-language="ro" tvg-chno="2692",TVR Folclor
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="TVR.Folclor.ro" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TVR_Folclor_Logo_2023.svg/960px-TVR_Folclor_Logo_2023.svg.png" tvg-country="ro" tvg-language="ro" x-original-tvg-id="TVRFolclor.ro@SD" tvg-chno="2689",TVR Folclor
 https://tvr-folclor.lg.mncdn.com/tvrfolclor/smil:tvrfolclor.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="FRBC2100001YY" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100001YY_20241015T040412SQUARE.png" tvg-chno="2693",Vevo Pop France (1080p)
+#EXTINF:-1 tvg-id="FRBC2100001YY" group-title="موزیک - اروپا" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100001YY_20241015T040412SQUARE.png" tvg-chno="2690",Vevo Pop France (1080p)
 https://dxjjczhzl3d73.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-qkf498mh6fyde/9d3671d6-d9f3-42b1-a400-bba4bad0ce5f/3.m3u8
-#EXTINF:-1 tvg-id="VevoPop.us@Germany" group-title="موزیک - اروپا" tvg-logo="https://i.imgur.com/dZHktKR.png" tvg-country="us" tvg-chno="2694",Vevo Pop Germany (1080p)
+#EXTINF:-1 tvg-id="VevoPop.us@Germany" group-title="موزیک - اروپا" tvg-logo="https://i.imgur.com/dZHktKR.png" tvg-country="us" tvg-chno="2691",Vevo Pop Germany (1080p)
 https://amg00056-amg00056c7-rakuten-de-3245.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="VIVARussia.ru@SD" tvg-logo="https://i.imgur.com/OFhQQCD.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2695",VIVA Russia (1080p)
+#EXTINF:-1 tvg-id="VIVARussia.ru@SD" tvg-logo="https://i.imgur.com/OFhQQCD.png" tvg-country="ru" tvg-language="ru" group-title="موزیک - اروپا" tvg-chno="2692",VIVA Russia (1080p)
 https://183.giatvcdn.com/ssh101/ssh101/vivarussia/chunks.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="VolksmusikTV.de@SD" tvg-logo="https://i.imgur.com/EsWuCJ3.png" tvg-country="de" tvg-language="de" tvg-chno="2696",Volksmusik TV (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="VolksmusikTV.de@SD" tvg-logo="https://i.imgur.com/EsWuCJ3.png" tvg-country="de" tvg-language="de" tvg-chno="2693",Volksmusik TV (1080p)
 https://vmtv.iptv-playoutcenter.de/vmtv/vmtv1/playlist.m3u8
-#EXTINF:-1 tvg-id="XITEHits.nl@Germany" group-title="موزیک - اروپا" tvg-logo="https://i.imgur.com/N51Rp7E.png" tvg-country="nl" tvg-language="en" tvg-chno="2698",XITE Hits (Germany)
+#EXTINF:-1 tvg-id="XITEHits.nl@Germany" group-title="موزیک - اروپا" tvg-logo="https://i.imgur.com/N51Rp7E.png" tvg-country="nl" tvg-language="en" tvg-chno="2694",XITE Hits (Germany)
 https://jmp2.uk/stvp-DEBA2200007V6
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="XITEHits.nl@UK" tvg-logo="https://i.imgur.com/N51Rp7E.png" tvg-country="nl" tvg-language="en" tvg-chno="2699",XITE Hits UK (1080p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="XITEHits.nl@UK" tvg-logo="https://i.imgur.com/N51Rp7E.png" tvg-country="nl" tvg-language="en" tvg-chno="2695",XITE Hits UK (1080p)
 https://amg01243-xitenetworksint-hitsuk-samsunguk-mvovq.amagi.tv/playlist/amg01243-xitenetworksint-hitsuk-samsunguk/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="XPTV1.es@SD" tvg-logo="https://i.imgur.com/Ty7GkoN.png" tvg-country="es" tvg-language="en" tvg-chno="2700",XPTV1 (720p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="XPTV1.es@SD" tvg-logo="https://i.imgur.com/Ty7GkoN.png" tvg-country="es" tvg-language="en" tvg-chno="2696",XPTV1 (720p)
 https://janus.xpbroadcasting.com:8443/hls/xptv1.m3u8
-#EXTINF:-1 tvg-id="ZweiMusicTelevision.de@SD" tvg-logo="https://i.imgur.com/RbdpCNf.png" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2701",Zwei Music Television
+#EXTINF:-1 tvg-id="ZweiMusicTelevision.de@SD" tvg-logo="https://i.imgur.com/RbdpCNf.png" tvg-country="de" tvg-language="de" group-title="موزیک - اروپا" tvg-chno="2697",Zwei Music Television
 https://zweiapp.b-cdn.net/1080p/index.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Ocko.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/%C3%93%C4%8Dko_logo_2012.png/960px-%C3%93%C4%8Dko_logo_2012.png" tvg-country="cz" tvg-language="cs" tvg-chno="2702",Óčko (540p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="Ocko.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/%C3%93%C4%8Dko_logo_2012.png/960px-%C3%93%C4%8Dko_logo_2012.png" tvg-country="cz" tvg-language="cs" tvg-chno="2698",Óčko (540p)
 https://ocko-live-dash.ssl.cdn.cra.cz/cra_live2/ocko.stream.1.smil/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoExpres.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/%C3%93%C4%8Dko_Expres_logo.png/960px-%C3%93%C4%8Dko_Expres_logo.png" tvg-country="cz" tvg-language="cs" tvg-chno="2703",Óčko Expres (540p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoExpres.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/%C3%93%C4%8Dko_Expres_logo.png/960px-%C3%93%C4%8Dko_Expres_logo.png" tvg-country="cz" tvg-language="cs" tvg-chno="2699",Óčko Expres (540p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko_expres/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoGold.cz@SD" tvg-logo="https://i.imgur.com/nrWNyLc.jpg" tvg-country="cz" tvg-language="cs" tvg-chno="2704",Óčko Gold (540p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="OckoGold.cz@SD" tvg-logo="https://i.imgur.com/nrWNyLc.jpg" tvg-country="cz" tvg-language="cs" tvg-chno="2700",Óčko Gold (540p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko_gold/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="MuzSoyuz.ru@SD" tvg-logo="https://i.imgur.com/Puk1Bhx.png" tvg-country="ru" tvg-language="ru" tvg-chno="2705",Муз союз (576p)
+#EXTINF:-1 group-title="موزیک - اروپا" tvg-id="MuzSoyuz.ru@SD" tvg-logo="https://i.imgur.com/Puk1Bhx.png" tvg-country="ru" tvg-language="ru" tvg-chno="2701",Муз союз (576p)
 https://hls-tvsoyuz.cdnvideo.ru/tvsoyuz2/muzsoyuz.6fw0-58xp-acts-esy0/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="13Festival.cl@SD" tvg-logo="https://i.imgur.com/Ymk6j5o.png" tvg-country="cl" tvg-language="es" tvg-chno="2800",13 Festival (1080p)
 https://origin.dpsgo.com/ssai/event/Nftd0fM2SXasfDlRphvUsg/master.m3u8
@@ -686,7 +686,7 @@ https://7.innovatestream.pe:19360/turbomixoficial/turbomixoficial.m3u8
 https://k20.usastreams.com:8081/tvperuanisima/index.m3u8
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="TVUNO.pe@SD" tvg-logo="https://i.imgur.com/dht94P4.png" tvg-country="pe" tvg-language="es" tvg-chno="2884",TVUNO (720p)
 https://streamtv.onliv3.online:1936/karibtv/karibtv/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="VevoLatino.us" tvg-logo="https://i.imgur.com/D7SwmuB.png" tvg-country="us" tvg-language="en" tvg-chno="2886",Vevo Latino (US)
+#EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="Vevo.Latino.us2" tvg-logo="https://i.imgur.com/D7SwmuB.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoLatino.us" tvg-chno="2886",Vevo Latino (US)
 https://jmp2.uk/stvp-USBC3600015GF
 #EXTINF:-1 group-title="موزیک - آمریکای لاتین" tvg-id="VisionTelevision.mx@SD" tvg-logo="https://i.imgur.com/HV5tgcM.png" tvg-country="mx" tvg-language="es" tvg-chno="2887",Visión Televisión (720p)
 https://cloudvideo.servers10.com:8081/8016/index.m3u8
@@ -848,7 +848,7 @@ https://cdn.40mediagroup.com/live/c7eds/Totalmusic_Concerts/SA_LIVE_hls_enc/trac
 https://live.amelbatv.co:81/womtvlive/index.m3u8
 #EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTV.de" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png" tvg-country="de" tvg-language="en" x-original-tvg-id="MTV.de@SD" tvg-chno="2302",MTV
 https://ma.anixa.tv/clips/stream/mtv/playlist.php
-#EXTINF:-1 tvg-id="MTVAva.fi@SD" tvg-logo="https://i.imgur.com/WxNCiAk.png" tvg-country="fi" tvg-language="fin" group-title="موزیک - MTV" tvg-chno="2305",MTV Ava (720p)
+#EXTINF:-1 tvg-id="MTV.Ava.fi" tvg-logo="https://i.imgur.com/WxNCiAk.png" tvg-country="fi" tvg-language="fin" group-title="موزیک - MTV" x-original-tvg-id="MTVAva.fi@SD" tvg-chno="2305",MTV Ava (720p)
 https://live-fi.tvkaista.net/ava/live.m3u8
 #EXTINF:-1 group-title="موزیک - MTV" tvg-id="MTVBiggestPop.us" tvg-logo="https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoSVG.svg" tvg-country="us" tvg-language="en" tvg-chno="2306",MTV Biggest Pop (US)
 https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/5d14fd1a252d35decbc4080c/1577180/playlist.m3u8?sid=1cc90cb0-f168-11f1-bd6c-b62b759b56fe&deviceId=ffac7d7a-737b-4808-8077-da90b57fa785&appName=web&deviceMake=chrome&jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjJjM2NiNTc4LTFiYjktNGMwMy1iZWNlLTEzMGIzZTczOTg4YiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIxY2M5MGNiMC1mMTY4LTExZjEtYmQ2Yy1iNjJiNzU5YjU2ZmUiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMjIuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI5LjIwLjAtODkyNTgyOTAyNjQ4Mzg1MTVlMjY0ZjViMDUxYjdjMTYwMmE1ODQ4MiIsImNsaWVudElEIjoiZmZhYzdkN2EtNzM3Yi00ODA4LTgwNzctZGE5MGI1N2ZhNzg1IiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTG9zX0FuZ2VsZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7ImFkTG9hZCI6eyJjb2hvcnQiOiIifSwibXVsdGlBdWRpbyI6eyJlbmFibGVkIjp0cnVlfSwibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInNlYXJjaEFQSSI6eyJxdWVyeVZlcnNpb24iOiJoeWJyaWQifSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In0sInN0aXRjaGVySGxzTmdWbGwiOnsiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVySGxzTmdWb2QiOnsiZW5hYmxlZCI6dHJ1ZX19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6ImZmYWM3ZDdhLTczN2ItNDgwOC04MDc3LWRhOTBiNTdmYTc4NSIsImZ3VmNJRDJDb3BwYSI6ImZmYWM3ZDdhLTczN2ItNDgwOC04MDc3LWRhOTBiNTdmYTc4NSIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiZmZhYzdkN2EtNzM3Yi00ODA4LTgwNzctZGE5MGI1N2ZhNzg1IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwOSwxMDAwMCJ9fSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NjU1NjQ4ODcwMiwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlVTOlptWmhZemRrTjJFdE56TTNZaTAwT0RBNExUZ3dOemN0WkdFNU1HSTFOMlpoTnpnMSIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTY2NDI4ODgsImlhdCI6MTc5NjU1NjQ4OCwianRpIjoiYjA5NDlhMDEtMGQ0NC00YjUwLWJmMGYtZTcyYWQ2MjUzMTRmIn0.QY4ocpiUyukoMxK_tkIipHbsMSbTq0lwE0Gyo_qK9dw
@@ -858,7 +858,7 @@ https://streaming.onnethn.com/MTV/playlist.m3u8
 https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/5d14fdb8ca91eedee1633117/1577180/playlist.m3u8?sid=731af7da-f180-11f1-9c3b-52153a4b47af&deviceId=b6e0c472-55d1-4836-b0b4-9da2192e8fb5&appName=web&deviceMake=chrome&jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6ImFkNzY5ZjAzLWFkOTgtNGIxNi04ZmZjLTk3Mzg4ZTVjOTFkNCIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiI3MzFhZjdkYS1mMTgwLTExZjEtOWMzYi01MjE1M2E0YjQ3YWYiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMjIuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI5LjIwLjAtODkyNTgyOTAyNjQ4Mzg1MTVlMjY0ZjViMDUxYjdjMTYwMmE1ODQ4MiIsImNsaWVudElEIjoiYjZlMGM0NzItNTVkMS00ODM2LWIwYjQtOWRhMjE5MmU4ZmI1IiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTG9zX0FuZ2VsZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7ImFkTG9hZCI6eyJjb2hvcnQiOiIifSwibXVsdGlBdWRpbyI6eyJlbmFibGVkIjp0cnVlfSwibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInNlYXJjaEFQSSI6eyJxdWVyeVZlcnNpb24iOiJoeWJyaWQifSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In0sInN0aXRjaGVySGxzTmdWbGwiOnsiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVySGxzTmdWb2QiOnsiZW5hYmxlZCI6dHJ1ZX19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6ImI2ZTBjNDcyLTU1ZDEtNDgzNi1iMGI0LTlkYTIxOTJlOGZiNSIsImZ3VmNJRDJDb3BwYSI6ImI2ZTBjNDcyLTU1ZDEtNDgzNi1iMGI0LTlkYTIxOTJlOGZiNSIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiYjZlMGM0NzItNTVkMS00ODM2LWIwYjQtOWRhMjE5MmU4ZmI1IiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAwOSJ9fSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NjU2Njk0MTQ0NSwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlVTOllqWmxNR00wTnpJdE5UVmtNUzAwT0RNMkxXSXdZalF0T1dSaE1qRTVNbVU0Wm1JMSIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTY2NTMzNDEsImlhdCI6MTc5NjU2Njk0MSwianRpIjoiNjQ0ZjkyYzItYWIyNy00NTJmLThmMzMtOGQ2ZDgzMGQwMDYyIn0.sxoAgCmsTSK0VCosM1zrbl7tx1CQVQiFDOuScs0iJNc
 #EXTINF:-1 group-title="موزیک - MTV" tvg-id="SUMtvEnglish.us@SD" tvg-logo="https://i.imgur.com/hp1rJjX.png" tvg-country="us" tvg-language="en" tvg-chno="2311",SUMtv English (1080p)
 https://bozztv.com/uni10rtmp/ssstv1-cdn/smil:ssstv1web.smil/playlist.m3u8
-#EXTINF:-1 group-title="موزیک - MTV" tvg-id="SUMtvLatino.us@SD" tvg-logo="https://i.imgur.com/ZObFN8Z.png" tvg-country="us" tvg-language="es" tvg-chno="2312",SUMtv Latino (1080p)
+#EXTINF:-1 group-title="موزیک - MTV" tvg-id="SUMtv.Latino.us2" tvg-logo="https://i.imgur.com/ZObFN8Z.png" tvg-country="us" tvg-language="es" x-original-tvg-id="SUMtvLatino.us@SD" tvg-chno="2312",SUMtv Latino (1080p)
 https://bozztv.com/uni10rtmp/ssstv2-cdn/smil:ssstv2web.smil/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - MTV" tvg-id="Rivne1.ua@SD" tvg-logo="https://i.imgur.com/ytz7jYV.png" tvg-country="ua" tvg-language="uk" tvg-chno="2313",TV Rivne 1 (720p)
 https://cdn1.live-tv.cloud/rivne1/rivne1-abr/playlist.m3u8
@@ -890,7 +890,7 @@ https://lotus.stingray.com/manifest/ose-134ads-montreal/samsungtvplus/33357341-e
 https://aegis-cloudfront-1.tubi.video/94121431-038e-4a12-9634-3978765cde03/1080p/index.m3u8
 #EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="TraceUK.uk" tvg-logo="https://a.jsrdn.com/hls/23073/trace-uk/logo_20240627_183320_70.png" tvg-country="uk" tvg-language="en" tvg-chno="2012",Trace UK (Samsung TV+) (720p)
 https://d2l4tng0wskzvn.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-i4w0aagbo260c/97964abd-c9a7-412b-8f3f-2198fd8486da/3.m3u8
-#EXTINF:-1 tvg-name="Trace Urban" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/DISTROTV/LIVECHANNEL/6669893cbac4421ebc53368b/images/logo_20231219_223537_68.png" tvg-id="TraceUrban.fr" tvg-chno="2013" group-title="موزیک - هیپ‌هاپ و رپ" tvg-country="fr" tvg-language="fr",Trace Urban (1080p)
+#EXTINF:-1 tvg-name="Trace Urban" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/DISTROTV/LIVECHANNEL/6669893cbac4421ebc53368b/images/logo_20231219_223537_68.png" tvg-id="Trace.Urban.fr" tvg-chno="2013" group-title="موزیک - هیپ‌هاپ و رپ" tvg-country="fr" tvg-language="fr" x-original-tvg-id="TraceUrban.fr",Trace Urban (1080p)
 https://amg01131-tracetv-traceurbanit-samsungit-80rxc.amagi.tv/ts-eu-w1-n2/playlist/amg01131-tracetv-traceurbanit-samsungit/cb5735007971619098c83f78d2f24282c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab143207d147c92cce62a8f844409e78a122b2be57b0359f75811cd2751708eef4c0b8439e17a0121e863163eb326206b874437a69237ee2170cff889715a390b1bca1e7fcd9a6cdd8ec1c091155e8b8c6217d76b1df7f31f9c9645e8d1fe6b84738460c9ccaab3231e78e49256e313809fd1b7cca3364539ca16b2c458a4d3996876bf7921451f52e999ca940411895d4a50f4fe84ea2baf53868a2a8c7036af099a43816bca7ba608beed47b3b9f6dd4d5576f28a0b2855c09fc9c89c1136ae6defadf9d71124c116759acd78d5bed34d24c571c46e5f620cfc0110b41d54/88/1920x1080_5288800/index.m3u8
 #EXTINF:-1 tvg-id="GBBC900001SC" group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC900001SC_20250107T025823SQUARE.png" tvg-chno="2014",Trace Urban (UK) (1080p)
 https://amg01131-tracetv-traceurbanuk-samsunguk-6r213.amagi.tv/ts-eu-w1-n2/playlist/amg01131-tracetv-traceurbanuk-samsunguk/cb573e1e6573638f84c83778d1f64682c17b3dcb0e6c886470af4a9765d94c06d8fca087b419b33d578f5f82304331081e23d64b81381ec1c07ab14320751725cf9eb07ed8844408ba8a122b2be57b0300ff5b14cd70552689be435cd568e37d5749a8630057369ef308ed363d91df57da2677a993e75d720c3a3ff0292298d127ddb2eb717fe43df5f20219d56f2ab9d31f9cf62081ba9f2afe23e9088069e8dffaa5e92dd3d2d27ded04dd271d4a2b739ef214f9a24682f9a55a0dae580661030f96c9faff4a2fc8444c4ce8feb9dc0f9e4394fa4fe66133a84e9c468042e201cc1297d26784b0e1a7282638a0d7156529b497cde0902e079c54dc87ddf2434884c414123fa1ec73bf4942f2c8f856e9f61b9fa22681f45a0939d49456e9e5d8e1c191fd8718b8a8bd99b632505a6b44238b58b0936eda53bd32c89c5549d42a352e5fae60c6597c101bd7b5039b2f07231991e4a2d20b29c3631a15cb68d058046bc30e3516af00f6803560852745d07b6dbb10368f4fecb938fca5d7e05d7ba5d2c65bf366fca147d0f916e63b72094bc1925636072b59d5fd6d193f69c926b585980116aae45a4fab71fc572070ddb89007972b1d64c9cf99/162/1920x1080_5288800/index.m3u8
@@ -900,13 +900,13 @@ https://d31hrnaw6zz2g.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da6
 https://amg00056-amg00056c26-rakuten-uk-3236.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="GBBD2300001C0" group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD2300001C0_20250107T030829SQUARE.png" tvg-chno="2017",Vevo Hip-Hop & R&B (UK) (1080p)
 https://d3u48a5ty6r7sm.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-pli9rs644m41i/753d8c13-6e67-4b46-acf9-5411f7f92f00/3.m3u8
-#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoHipHop.us" tvg-logo="https://i.imgur.com/Lbc9cYw.png" tvg-country="us" tvg-language="en" tvg-chno="2018",Vevo Hip-Hop (US)
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="Vevo.Hip-Hop.us2" tvg-logo="https://i.imgur.com/Lbc9cYw.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoHipHop.us" tvg-chno="2018",Vevo Hip-Hop (US)
 https://jmp2.uk/stvp-USBC3600002EK
 #EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100002JA_20241015T040410SQUARE.png" tvg-chno="2019",Vevo Hip-Hop et RnB (FR Rakuten 1080p)
 https://amg00056-amg00056c14-rakuten-fr-3244.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevohiphopandrbfr-rakutenfr/playlist.m3u8
 #EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoRB.us" tvg-logo="https://images.pluto.tv/channels/5da0d83f66c9700009b96d0e/featuredImage.jpg" tvg-country="us" tvg-language="en" tvg-chno="2020",Vevo R&B (Samsung TV+)
 https://jmp2.uk/stvp-USBC3900009K5
-#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="VevoTrueSchoolHipHop.us" tvg-logo="https://i.imgur.com/owUXUih.png" tvg-country="us" tvg-language="en" tvg-chno="2021",Vevo True School Hip-Hop
+#EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-id="Vevo.True.School.Hip-Hop.us2" tvg-logo="https://i.imgur.com/owUXUih.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoTrueSchoolHipHop.us" tvg-chno="2021",Vevo True School Hip-Hop
 https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/61d4c2817a823d00070ba53e/1577180/playlist.m3u8?sid=0edb958e-f135-11f1-af56-bad97489aa14&deviceId=b71ab67c-3bad-4f5e-bcfe-692d63879730&appName=web&deviceMake=chrome&jwt=eyJhbGciOiJIUzI1NiIsImtpZCI6IjJjM2NiNTc4LTFiYjktNGMwMy1iZWNlLTEzMGIzZTczOTg4YiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSUQiOiIwZWRiOTU4ZS1mMTM1LTExZjEtYWY1Ni1iYWQ5NzQ4OWFhMTQiLCJjbGllbnRJUCI6IjE4NS4yMzYuMjAwLjE3MiIsImNpdHkiOiJMb3MgQW5nZWxlcyIsInBvc3RhbENvZGUiOiI5MDAxMSIsImNvdW50cnkiOiJVUyIsImRtYSI6ODAzLCJhY3RpdmVSZWdpb24iOiJVUyIsImRldmljZUxhdCI6MzQuMDA5OTk4MzIxNTMzMiwiZGV2aWNlTG9uIjotMTE4LjI2MDAwMjEzNjIzMDQ3LCJwcmVmZXJyZWRMYW5ndWFnZSI6ImVuIiwiZGV2aWNlVHlwZSI6IndlYiIsImRldmljZVZlcnNpb24iOiIxMjIuMC4wIiwiZGV2aWNlTWFrZSI6ImNocm9tZSIsImRldmljZU1vZGVsIjoid2ViIiwiYXBwTmFtZSI6IndlYiIsImFwcFZlcnNpb24iOiI5LjIwLjAtODkyNTgyOTAyNjQ4Mzg1MTVlMjY0ZjViMDUxYjdjMTYwMmE1ODQ4MiIsImNsaWVudElEIjoiYjcxYWI2N2MtM2JhZC00ZjVlLWJjZmUtNjkyZDYzODc5NzMwIiwiY21BdWRpZW5jZUlEIjoiIiwiaXNDbGllbnRETlQiOmZhbHNlLCJ1c2VySUQiOiIiLCJsb2dMZXZlbCI6IkRFRkFVTFQiLCJ0aW1lWm9uZSI6IkFtZXJpY2EvTG9zX0FuZ2VsZXMiLCJzZXJ2ZXJTaWRlQWRzIjpmYWxzZSwiZTJlQmVhY29ucyI6ZmFsc2UsImZlYXR1cmVzIjp7ImFkTG9hZCI6eyJjb2hvcnQiOiIifSwibXVsdGlBdWRpbyI6eyJlbmFibGVkIjp0cnVlfSwibXVsdGlQb2RBZHMiOnsiY29ob3J0IjoiIiwiZW5hYmxlZCI6dHJ1ZX0sInNlYXJjaEFQSSI6eyJxdWVyeVZlcnNpb24iOiJoeWJyaWQifSwic3RpdGNoZXJBZFNlc3Npb25FdmVudCI6eyJlbmFibGVkIjp0cnVlfSwic3RpdGNoZXJEYXNoTmciOnsiaml0UGFjayI6InJlcGFja0ppdCxkZWNyeXB0In0sInN0aXRjaGVySGxzTmciOnsiZGVtdXhlZEF1ZGlvIjoiaml0In0sInN0aXRjaGVySGxzTmdWbGwiOnsiZW5hYmxlZCI6dHJ1ZX0sInN0aXRjaGVySGxzTmdWb2QiOnsiZW5hYmxlZCI6dHJ1ZX19LCJmbXNQYXJhbXMiOnsiZndWY0lEMiI6ImI3MWFiNjdjLTNiYWQtNGY1ZS1iY2ZlLTY5MmQ2Mzg3OTczMCIsImZ3VmNJRDJDb3BwYSI6ImI3MWFiNjdjLTNiYWQtNGY1ZS1iY2ZlLTY5MmQ2Mzg3OTczMCIsImN1c3RvbVBhcmFtcyI6eyJmbXNfbGl2ZXJhbXBfaWRsIjoiIiwiZm1zX2VtYWlsaGFzaCI6IiIsImZtc19zdWJzY3JpYmVyaWQiOiIiLCJmbXNfaWZhIjoiIiwiZm1zX2lkZnYiOiIiLCJmbXNfdXNlcmlkIjoiYjcxYWI2N2MtM2JhZC00ZjVlLWJjZmUtNjkyZDYzODc5NzMwIiwiZm1zX3ZjaWQydHlwZSI6InVzZXJpZCIsImZtc19yYW1wX2lkIjoiIiwiZm1zX2hoX3JhbXBfaWQiOiIiLCJmbXNfYmlkaWR0eXBlIjoiIiwiX2Z3XzNQX1VJRCI6IiIsImZtc19ydWxlaWQiOiIxMDAwMCwxMDAwOSJ9fSwic2Vzc2lvblN0YXJ0VGltZSI6MTc5NjUzNDU2MTAwMiwiaXNzIjoiYm9vdC5wbHV0by50diIsInN1YiI6InByaTp2MTpwbHV0bzpkZXZpY2VzOlVTOllqY3hZV0kyTjJNdE0ySmhaQzAwWmpWbExXSmpabVV0TmpreVpEWXpPRGM1TnpNdyIsImF1ZCI6IioucGx1dG8udHYiLCJleHAiOjE3OTY2MjA5NjEsImlhdCI6MTc5NjUzNDU2MSwianRpIjoiNGQ1YzAzNDctNWI2YS00OGMwLWEwNTktNGY3YjA5NTY5Y2JhIn0.5mGeW47UjSx_ZdwRGFJlfhngaJZSOo0c3hk1DVkSDwE
 #EXTINF:-1 group-title="موزیک - هیپ‌هاپ و رپ" tvg-name="VH1+ Hip Hop & Rap – Pluto TV" tvg-logo="https://i.imgur.com/k1zQpiO.png"  tvg-id="6465fef47cb4b100086ee7bd" tvg-chno="2022",VH1+ Hip Hop & Rap (Pluto TV)
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6465fef47cb4b100086ee7bd/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
