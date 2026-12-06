@@ -341,15 +341,15 @@ https://live-aburayhan1109.telewebion.ir/ek/sport3/live/108050p/index.m3u8
 https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
 #EXTINF:-1 tvg-id="junior" tvg-logo="https://i.imgur.com/zeKHZYG.png" group-title="کودک و کارتون - اروپا" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaJunior.fr@SD" tvg-chno="3331",Persiana Junior
 https://junhls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PayamJavanTV.us@SD" tvg-logo="https://i.imgur.com/GYfsHh9.png" tvg-country="us" tvg-language="fa" group-title="مستند و علمی - سایر زبان‌ها" tvg-chno="3893",Payam Javan TV (720p)
+#EXTINF:-1 tvg-id="PayamJavanTV.us@SD" tvg-logo="https://i.imgur.com/GYfsHh9.png" tvg-country="us" tvg-language="fa" group-title="مستند و علمی - سایر زبان‌ها" tvg-chno="3894",Payam Javan TV (720p)
 https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/chunklist_w2028768718.m3u8
-#EXTINF:-1 tvg-id="docs" tvg-logo="https://www.persianagroup.tv/assets/logos/docs.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaDocs.fr@HD" tvg-chno="3895",Persiana Docs
+#EXTINF:-1 tvg-id="docs" tvg-logo="https://www.persianagroup.tv/assets/logos/docs.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaDocs.fr@HD" tvg-chno="3896",Persiana Docs
 https://scihls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="medical" tvg-logo="https://www.persianagroup.tv/assets/logos/medical.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaMedical.fr@SD" tvg-chno="3896",Persiana Medical
+#EXTINF:-1 tvg-id="medical" tvg-logo="https://www.persianagroup.tv/assets/logos/medical.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaMedical.fr@SD" tvg-chno="3897",Persiana Medical
 https://phd2hls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="Podcast" tvg-name="Persiana Podcast" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaPodcast.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-language="fa" tvg-quality="HD" tvg-country="fr" x-original-tvg-id="PersianaPodcast.fr" tvg-chno="3897",Persiana Podcast | پرشیانا پادکست
+#EXTINF:-1 tvg-id="Podcast" tvg-name="Persiana Podcast" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaPodcast.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-language="fa" tvg-quality="HD" tvg-country="fr" x-original-tvg-id="PersianaPodcast.fr" tvg-chno="3898",Persiana Podcast | پرشیانا پادکست
 https://podhls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PersianaTravel.fr@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaTravel.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" tvg-chno="3898",Persiana Travel
+#EXTINF:-1 tvg-id="PersianaTravel.fr@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaTravel.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-country="fr" tvg-language="fa" tvg-chno="3899",Persiana Travel
 https://ptravelhls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="Voyage" tvg-name="Persiana Voyage" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaVoyage.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-language="fa" tvg-quality="HD" tvg-country="fr" x-original-tvg-id="PersianaVoyage.fr" tvg-chno="3899",Persiana Voyage | پرشیانا سیاحت
+#EXTINF:-1 tvg-id="Voyage" tvg-name="Persiana Voyage" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PersianaVoyage.fr.png" group-title="مستند و علمی - سایر زبان‌ها" tvg-language="fa" tvg-quality="HD" tvg-country="fr" x-original-tvg-id="PersianaVoyage.fr" tvg-chno="3900",Persiana Voyage | پرشیانا سیاحت
 https://voyhls.persiana.live/hls/stream.m3u8
