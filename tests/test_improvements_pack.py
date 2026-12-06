@@ -267,7 +267,7 @@ class ManualPlaylistAndWorkflowContractsTests(unittest.TestCase):
         self.assertIn('cron: "0 3,15 * * *"', wf)
         self.assertIn("weekly_playback=true", wf)
         self.assertIn("indian-guide.xml.gz", wf)
-        self.assertIn("i.mjh.nz/PlutoTV/us.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
+        self.assertIn("matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
 
     def test_dashboard_contains_ux_upgrades_without_unsafe_sinks(self):
         html = render_dashboard({"channels": 1, "channel_catalog": []})
