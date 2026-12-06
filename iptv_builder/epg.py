@@ -31,16 +31,35 @@ def xmltv_time(value: str) -> datetime | None:
         return None
 
 
+_SAFE_XMLTV_DOCTYPE = re.compile(
+    rb'^(?P<bom>\xef\xbb\xbf)?(?P<decl><\?xml[^?>]{0,120}\?>[ \t\r\n]*)?'
+    rb'<!DOCTYPE[ \t\r\n]+tv[ \t\r\n]+SYSTEM[ \t\r\n]+"xmltv\.dtd">[ \t\r\n]*(?=<tv[\s>])'
+)
+
+
 class _XMLReader:
     def __init__(self, stream, maximum):
         self.stream, self.maximum, self.total = stream, maximum, 0
         self.decoder = codecs.getincrementaldecoder("utf-8-sig")()
         self.tail = ""
+        self._prolog_checked = False
 
     def read(self, size=-1):
         budget.check()
-        body = self.stream.read(min(65536, size) if size >= 0 else 65536)
+        chunk_limit = min(65536, size) if size >= 0 else 65536
+        body = self.stream.read(chunk_limit)
         self.total += len(body)
+        if not self._prolog_checked:
+            while len(body) < 256:
+                more = self.stream.read(256 - len(body))
+                if not more:
+                    break
+                body += more
+                self.total += len(more)
+            self._prolog_checked = True
+            match = _SAFE_XMLTV_DOCTYPE.match(body)
+            if match:
+                body = (match.group("bom") or b"") + (match.group("decl") or b"") + body[match.end() :]
         if self.total > self.maximum:
             raise ResourceValidationError("Expanded resource exceeds byte limit")
         try:
