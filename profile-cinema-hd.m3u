@@ -1,16 +1,26 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz,https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml,https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz,https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz,https://epg.pw/xmltv/epg_US.xml,https://epg.pw/xmltv/epg_GB.xml,https://epg.pw/xmltv/epg_DE.xml,https://epg.pw/xmltv/epg_FR.xml,https://epg.pw/xmltv/epg_CA.xml,https://epg.pw/xmltv/epg_AU.xml,https://epg.pw/xmltv/epg_BR.xml,https://epg.pw/xmltv/epg_RU.xml,https://epg.pw/xmltv/epg_NZ.xml,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CO1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_GR1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_FI1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/gb.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/it.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/ca.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/es.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/us.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/gb.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/de.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/fr.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/it.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/es.xml.gz"
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="247BoxTV.ir@SD" tvg-logo="https://i.imgur.com/t5AUthL.png" tvg-country="ir" tvg-language="fa" tvg-chno="250",247 Box TV
+https://hls.247box.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="4UFamily.tr" tvg-name="4U Family" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/4UFamily.tr.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="HD" tvg-country="tr" tvg-chno="251",4U Family | فور یو خانواده
+https://familyhls.4utv.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="AfraFilm.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/AfraFilm.ir.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="252",Afra Film
+https://afrafhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="AVAFamily.ir@SD" tvg-country="ir" tvg-language="fa" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/AVAFamily.ir.png" tvg-chno="253",AVA Family
 https://familyhls.avatv.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="iFilmPersian.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" x-original-tvg-id="iFilmPersian.ir@SD" tvg-chno="13",iFilm Persian (1080p)
-https://live-aburayhan1103.telewebion.ir/ek/ifilm/live/1080p/index.m3u8
+#EXTINF:-1 tvg-id="iFilmPersian.ir" tvg-language="fa" tvg-country="ir" group-title="فارسی - فیلم و سریال" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" x-original-tvg-id="iFilmPersian.ir@SD" tvg-chno="13",iFilm Persian (1080p)
+https://live-aburayhan1112.telewebion.ir/ek/ifilm/live/1080p/index.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-name="IRIB Namayesh" tvg-logo="https://i.imgur.com/Nq0pCGr.png" tvg-id="NamayeshTV.ir" tvg-chno="14" tvg-country="ir"  tvg-language="fa",IRIB Namayesh
 https://ncdn.telewebion.ir/namayesh/live/playlist.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-name="IRIB Tamasha" tvg-logo="https://i.imgur.com/YffSCWH.png" tvg-id="Tamasha.ir" tvg-chno="17" tvg-country="ir"  tvg-language="fa",IRIB Tamasha
-https://ncdn.telewebion.ir/hdtest/live/playlist.m3u8
 #EXTINF:-1 tvg-id="shahid-418308" tvg-logo="https://i.imgur.com/4FXiyjn.png" tvg-language="fa" tvg-country="ir" group-title="فارسی - فیلم و سریال" tvg-chno="260",MBC Persia (1080p)
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="PBCTapeshTV.us@SD" tvg-logo="https://i.imgur.com/50JzsmH.png" tvg-country="us" tvg-language="fa" tvg-chno="263",PBC Tapesh TV (720p)
 https://iptv.tapesh.tv/tapesh/playlist.m3u8
+#EXTINF:-1 tvg-id="cinema" tvg-logo="https://i.imgur.com/hgIro9r.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaCinema.fr@SD" tvg-chno="15",Persiana Cinema
+https://cinehls.persiana.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="series" tvg-logo="https://www.persianagroup.tv/assets/logos/series.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaSeries.fr@HD" tvg-chno="16",Persiana Series
+https://onehls.persiana.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="Tamasha.ir" tvg-name="IRIB Tamasha" tvg-logo="https://i.imgur.com/YffSCWH.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="17",Tamasha
+https://live-aburayhan1104.telewebion.ir/ek/hdtest/live/1080p/index.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TinTV.us@SD" tvg-logo="https://i.imgur.com/hMqGs94.png" tvg-country="us" tvg-language="fa" tvg-chno="273",Tin TV (720p) [Not 24/7]
 https://bozztv.com/1gbw5/tintv/tintv/playlist.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="YourTimeTV.ir@SD" tvg-logo="https://i.imgur.com/X38vWJ1.png" tvg-country="ir" tvg-language="fa" tvg-chno="274",YourTime TV
@@ -87,8 +97,9 @@ https://rakutenaa-zylo-emotional-rakuten-r1zkm.amagi.tv/playlist/rakutenAA-zylo-
 https://webtvstream.bhtelecom.ba/filmbox_extra.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="FILMBOXPlusFestival.pl@HD" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bfestival.png" tvg-country="pl" tvg-language="en" tvg-chno="1707",FILMBOX+ Festival HD (1080p)
 https://nosignal1.antenaplay.ro/hls/fb-festival-hd/index.m3u8
-#EXTINF:-1 tvg-id="FILMBOXPlusHits.pl@Poland" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bhits.png" tvg-country="pl" tvg-language="pl" group-title="فیلم - اروپا" tvg-chno="9000",FILMBOX+ Hits (720p)
-https://cdn.bulgariatv.workers.dev/filmboxplus.m3u8
+#EXTINF:-1 tvg-id="FILMBOXPlusHits.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Bhits.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1712",FILMBOX+ Hits (720p)
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3
+https://webtvstream.bhtelecom.ba/filmbox_premium.m3u8
 #EXTINF:-1 tvg-id="FILMBOXPlusLoveCrime.pl@Adria" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" group-title="فیلم - اروپا" tvg-chno="1717",FILMBOX+ Love & Crime (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.3
 https://webtvstream.bhtelecom.ba/filmbox_stars.m3u8
@@ -138,6 +149,8 @@ https://5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com/v1/
 https://7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-818-FR-SONYONEHITSCOMDIE-LG_FR/playlist.m3u8
 #EXTINF:-1 group-title="فیلم - اروپا" tvg-id="StarFamily.ru@SD" tvg-logo="https://i.imgur.com/eGuGHnZ.png" tvg-country="ru" tvg-language="ru" tvg-chno="1773",Star Family (1080p)
 https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8
+#EXTINF:-1 tvg-id="ViasatKino.ua@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/2b/Viasat_Kino_Logo_2025.svg" tvg-country="ua" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1779",Viasat Kino (1080p)
+https://uk.ukrainske.tv/viasat_kino/tracks-v1a1/mono.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0Ijoid2ViIiwidWlkIjoxMDIwNTU1LCJzdWJzY3JpcHRpb24iOlsiRlJFRSIsIk1BWCIsIlZPRCJdLCJpYXQiOjE3OTY1NzQ3NjYsImV4cCI6MTc5NjY2MTE2NiwiZGV2aWNlIjp7ImlkIjoiZTYyNzQ5NTctZjgwMi00NmIyLWE2YjUtN2QxNmM4NmViMDcxIn0sInRva2VuX3V1aWQiOiI2YjE1OGUyZTk0YzM0In0.fbPFBCT5SELbj3bXXG-2erqOvnTuw024A14dYy6GKis|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
 #EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم - اروپا" tvg-chno="1785",viju TV1000 russkoe (1080p)
 https://stream8.cinerama.uz/1058/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم - اروپا" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1788",wedotv Movies

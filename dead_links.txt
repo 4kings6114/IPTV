@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 3139
+# count: 3131
 
 .black (576p)
 http://stream.mcquack.net/263/index.m3u8
@@ -2066,11 +2066,6 @@ http://190.128.214.97:64333/play/a06l/index.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Canal 4 Villa Dolores
-https://stmvideo3.livecastv.com/canal4vd/canal4vd/playlist.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-06T09:20:11.020370+00:00
-
 Canal 5 (1080p)
 http://45.181.87.106/CANAL5HD/index.m3u8
 timeout: Request timed out
@@ -2978,7 +2973,7 @@ last_success: 2026-12-04T03:59:48.492301+00:00
 
 Cine+ Frisson (1080p)
 http://99.27.51.147:8080/CineFrisson/index.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Cine.Ar
@@ -3652,11 +3647,6 @@ timeout: Request timed out
 last_success: 2026-12-05T21:47:10.056411+00:00
 
 Discovery Home & Health Latin America
-http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:32:53.022298+00:00
-
-Discovery Home & Health Latin America
 https://cdnbarinas.tvzamora.com/homehealth/index.m3u8
 timeout: Request timed out
 last_success: 2026-12-04T04:00:17.289553+00:00
@@ -4061,11 +4051,6 @@ https://live-vrt.rabah.net/groupc/live/8edf3bdf-7db3-41c3-a318-72cb7f82de66/live
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Egnatia TV
-https://video.streams.ovh:1936/egnatiatv/egnatiatv/index.m3u
-restricted: HTTP 403
-last_success: 2026-12-06T09:19:13.044001+00:00
-
 Egyker TV (1080p)
 https://iptv01.eurocable.co.hu/EC-EGYKERTVHD/index.m3u8
 timeout: Request timed out
@@ -4389,6 +4374,11 @@ last_success: unknown
 ESTV (420p)
 https://cloudfront44.lexanetwork.com:1344/relay01/HDE032.sdp/playlist.m3u8
 invalid: HLS playlist has no playable variants or segments
+last_success: unknown
+
+ESTV Esports TV
+https://estv-lg.amagi.tv/playlist.m3u8
+network_error: Connection or DNS/TLS failure
 last_success: unknown
 
 etv (1080p)
@@ -5010,11 +5000,6 @@ Frikanalen
 https://frikanalen.no/stream/index.m3u8
 http_error: HTTP 404
 last_success: unknown
-
-Fubo Sports Network (1080p)
-http://107.167.16.138/fubosportsnetwork/index.m3u8?[redacted]
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-06T09:19:36.920148+00:00
 
 FuegoTV (1080p)
 http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/fuegotv.stream/playlist.m3u8
@@ -5826,6 +5811,11 @@ https://ms2.mx-cd.net/dtv-09/236-2051366/Ideaal_TV.smil/playlist.m3u8
 http_error: HTTP 404
 last_success: unknown
 
+IGN Video Games
+https://ign-plex.amagi.tv/playlist.m3u8
+network_error: Connection or DNS/TLS failure
+last_success: unknown
+
 Illusion+ (576p)
 http://176.118.197.101/Illuzion+/index.m3u8
 http_error: HTTP 404
@@ -5940,21 +5930,6 @@ IRIB 3
 https://live-aburayhan1110.telewebion.ir/ek/tv3/live/1080p/index.m3u8
 restricted: Segment check failed: HTTP 451
 last_success: 2026-12-06T09:20:40.198444+00:00
-
-IRIB 3
-https://live-aburayhan1112.telewebion.ir/ek/tv3/live/108050p/index.m3u8
-restricted: Segment check failed: HTTP 451
-last_success: 2026-12-06T09:20:44.517719+00:00
-
-IRIB 3
-https://ncdn.telewebion.ir/tv3/live/108050p/index.m3u8
-restricted: Segment check failed: HTTP 451
-last_success: 2026-12-06T09:21:07.802433+00:00
-
-IRIB 3
-https://ncdn.telewebion.ir/tv3/live/playlist.m3u8
-restricted: Segment check failed: HTTP 451
-last_success: 2026-12-06T09:21:18.136733+00:00
 
 Iris
 https://live02-seg.msf.cdn.mediaset.net/live/ch-ki/ki-clr.isml/index.m3u8
@@ -7751,11 +7726,6 @@ https://vuvuu-geil-m3u8.yaskar661.workers.dev/?[redacted]
 http_error: HTTP 429
 last_success: 2026-12-04T03:58:48.871686+00:00
 
-MTV Classic BR (720p)
-https://jmp2.uk/plu-66a01dcb8561260008b0a41d.m3u8
-invalid: Segment check failed: Unrecognized stream response
-last_success: 2026-12-06T09:21:01.699852+00:00
-
 MTV Global
 http://85.14.32.26:8800/udp/239.100.10.67:5000
 timeout: Request timed out
@@ -8348,7 +8318,7 @@ last_success: unknown
 
 NOW
 https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_720p.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: 2026-12-05T21:03:33.002036+00:00
 
 Now 90s00s (576p)
@@ -9373,7 +9343,7 @@ last_success: 2026-12-04T03:59:58.975234+00:00
 
 Prima Sport 4
 https://rundle.tv/proxy5.php?[redacted]
-http_error: HTTP 429
+timeout: Request timed out
 last_success: 2026-12-05T18:23:05.579254+00:00
 
 Primantenna Torino
@@ -11898,7 +11868,7 @@ last_success: unknown
 
 Syfy
 http://99.27.51.147:8080/SYFY/index.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 SYFY (720p)
@@ -12235,11 +12205,6 @@ Teleantioquia (1080p)
 http://200.115.120.1:8000/play/ca246/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-11-27T11:45:43.074855+00:00
-
-Teleantioquia (720p)
-http://38.134.250.110:8000/play/a012/index.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-06T09:20:34.537572+00:00
 
 Teleantioquia (720p)
 https://liveingesta118.cdnmedia.tv/teleantioquialive/smil:dvrlive.smil/playlist.m3u8
@@ -13015,11 +12980,6 @@ TNT Series Latin America (1080p)
 http://168.196.127.137:6001/play/a095/index.m3u8
 http_error: HTTP 404
 last_success: unknown
-
-TNT Sports
-http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8
-http_error: Segment check failed: HTTP 404
-last_success: 2026-12-05T11:33:07.195096+00:00
 
 TNT Sports (480p)
 http://205.235.6.29:8000/play/a0xa/index.m3u8
@@ -14338,7 +14298,7 @@ last_success: 2026-12-05T11:23:11.359122+00:00
 
 TVN
 https://iptv2.intersurtv.cl/TVN/index.m3u8
-timeout: Request timed out
+http_error: HTTP 400
 last_success: unknown
 
 TVN (1080p)
@@ -14981,11 +14941,6 @@ https://nord.ayakkabiparti.lol/viasathistory/index.m3u8
 invalid: HTML response instead of stream
 last_success: unknown
 
-Viasat Kino
-http://138.201.201.47/playlist.php?[redacted]
-http_error: HTTP 500
-last_success: 2026-12-06T09:20:21.515299+00:00
-
 Viasat Nature
 https://rundle.tv/proxy5.php?[redacted]
 restricted: HTTP 403
@@ -15355,6 +15310,11 @@ WooHoo (720p)
 http://170.83.16.50/WOOHOO/index.m3u8
 timeout: Request timed out
 last_success: 2026-12-05T11:31:07.363835+00:00
+
+World Poker Tour (1080p)
+https://amg00218-wptenterprisesi-worldpokertour-xumo-us.amagi.tv/playlist/amg00218-wptenterprisesi-worldpokertour-xumo-us/playlist.m3u8
+restricted: HTTP 403
+last_success: unknown
 
 WorTV
 https://www.youtube.com/@wor-tvr.f.4461/live
