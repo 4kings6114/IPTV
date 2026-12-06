@@ -142,6 +142,21 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   $('edit-remember-favs').checked = false;
   $('edit-remember-favs').dispatchEvent(new window.Event('change'));
   assert.equal(window.localStorage.getItem('iptv_dashboard_favorites_v1'), null);
+  // Verify Phase 2 UX additions: #guide-favs-only, #editor-preview, personal-dvr.m3u, personal-lineup.json.
+  assert.ok($('editor-preview'), 'editor preview container rendered');
+  assert.ok($('guide-favs-only'), 'guide favorites toggle rendered');
+  $('guide-favs-only').checked = true;
+  $('guide-favs-only').dispatchEvent(new window.Event('change'));
+  $('guide-favs-only').checked = false;
+  $('guide-favs-only').dispatchEvent(new window.Event('change'));
+  const dvrText = window.iptvEditor.personalDvrPlaylist();
+  assert.ok(dvrText.startsWith('#EXTM3U x-tvg-url="epg/guide.xml.gz"'));
+  const lineupRows = JSON.parse(window.iptvEditor.personalLineupJson());
+  assert.ok(Array.isArray(lineupRows));
+  const dlBefore = downloads.length;
+  $('download-personal-dvr').click();
+  $('download-personal-lineup').click();
+  assert.deepEqual(downloads.slice(dlBefore), ['personal-dvr.m3u', 'personal-lineup.json']);
   assert.equal(errors.length, 0, errors.map(error => error.stack).join('\n'));
   process.stdout.write('Dashboard DOM, filtering, pagination, local favorites/profile/M3U downloads, QR, theme, guide, sorting, cap semantics, import limits, injection and CSP hash: PASS\n');
   window.close();

@@ -8,6 +8,7 @@ import argparse
 import csv
 import io
 import json
+import re
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from dataclasses import replace
@@ -312,8 +313,27 @@ def to_dvr_m3u(channels: list[Channel], *, epg_url: str = "epg/guide.xml.gz") ->
     return "".join(lines), count
 
 
+_URL_HD_PATH_RE = re.compile(
+    r"(?:^|[/_.-])(?:(?:2160|1440|1080|720)(?:50|60)?p|uhd|4k)(?:$|[/_.-])", re.I
+)
+
+
+def _is_hd_channel(ch: Channel) -> bool:
+    if res_of(ch.name) >= 720:
+        return True
+    path = urlsplit(ch.request_url).path
+    return bool(path and _URL_HD_PATH_RE.search(path))
+
+
+def _guide_sort_key(row: dict) -> tuple[int, int, str]:
+    num = str(row.get("GuideNumber", ""))
+    if num.isdigit():
+        return (0, int(num), row.get("GuideName", ""))
+    return (1, 0, num)
+
+
 def to_lineup_json(channels: list[Channel]) -> tuple[str, int]:
-    """Render an HDHomeRun-style lineup.json for Plex/Emby/Jellyfin/Channels DVR bridges."""
+    """Render an HDHomeRun-style lineup.json sorted numerically by GuideNumber."""
     rows = []
     for ch in channels:
         if not exportable_channel(ch) or sensitive_url(ch.request_url):
@@ -324,12 +344,13 @@ def to_lineup_json(channels: list[Channel]) -> tuple[str, int]:
                 "GuideNumber": str(chno),
                 "GuideName": ch.name,
                 "URL": ch.url,
-                "HD": 1 if res_of(ch.name) >= 720 else 0,
+                "HD": 1 if _is_hd_channel(ch) else 0,
                 "Favorite": 1 if str(chno).isdigit() and 1 <= int(chno) < 100 else 0,
                 "Tags": [ch.group] if ch.group else [],
                 "TvgId": ch.attrs.get("tvg-id", ""),
             }
         )
+    rows.sort(key=_guide_sort_key)
     return json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n", len(rows)
 
 

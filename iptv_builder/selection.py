@@ -107,7 +107,7 @@ def is_not_24_7(name: str) -> bool:
 
 
 def normalized_name_key(name: str) -> str:
-    return re.sub(r"[^a-z0-9\u0600-\u06ff]+", "", base_name(name).casefold())
+    return "".join(ch for ch in base_name(name).casefold() if ch.isalnum())
 
 
 def _human_feed_tag(channel: Channel) -> str:

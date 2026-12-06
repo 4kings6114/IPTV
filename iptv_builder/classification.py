@@ -401,6 +401,34 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
     )
 
 
+_PLUTO_CHANNEL_RE = re.compile(
+    r"^https?://[^/\s]*pluto\.tv/[^?#\s]*/channel/([0-9a-f]{24})(?:/|\?|$)", re.I
+)
+_JMP2_FAST_RE = re.compile(
+    r"^https?://jmp2\.uk/(plu|stvp|rok|plex)-([A-Za-z0-9]{4,32})(?:\.m3u8)?(?:/|\?|$)", re.I
+)
+
+
+def infer_fast_tvg_id(url: str) -> str:
+    """Extract an authoritative provider channel ID strictly from known FAST URL paths."""
+    raw = (url or "").strip()
+    if not raw:
+        return ""
+    pluto = _PLUTO_CHANNEL_RE.match(raw)
+    if pluto:
+        return pluto.group(1).lower()
+    jmp = _JMP2_FAST_RE.match(raw)
+    if jmp:
+        kind, token = jmp.group(1).lower(), jmp.group(2)
+        if kind in {"plu", "plex"} and re.fullmatch(r"[0-9a-f]{24}", token, re.I):
+            return token.lower()
+        if kind == "stvp" and re.fullmatch(r"[A-Za-z0-9]{6,20}", token):
+            return token.upper()
+        if kind == "rok" and token.isdigit():
+            return token
+    return ""
+
+
 def prepare_channels(
     text: str,
     source: Source,
@@ -414,6 +442,10 @@ def prepare_channels(
     result = []
     for original in parse(text, source.url, manual):
         channel = original if manual else normalize_source_identity(original)
+        if not channel.channel_id and not channel.attrs.get("tvg-id"):
+            inferred_id = infer_fast_tvg_id(channel.request_url)
+            if inferred_id:
+                channel = channel.with_attribute("tvg-id", inferred_id)
         override = override_for(channel, overrides)
         if override.get("disabled"):
             continue

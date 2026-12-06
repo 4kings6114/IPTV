@@ -57,10 +57,10 @@ https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u
 | `profile-cinema-hd.m3u` | فیلم و سریال HD به بالا (`720p+`، HTTPS، بدون IP خام و بدون تکرار) |
 | `profile-4k-fhd.m3u` | کانال‌های Full HD و 4K (`1080p+`، HTTPS، بدون IP خام و بدون تکرار) |
 | `build_summary.json` | خلاصهٔ سبک و فشردهٔ آخرین انتشار (در Git ذخیره می‌شود؛ مصرف بات محلی) |
-| `index.html` *(GitHub Pages)* | داشبورد مستقل با تم روشن/تیره، کد QR آفلاین، جدول «الآن در پخش»، مرتب‌سازی، کپی/دانلود تکی `.m3u` و ویرایشگر پیشرفته |
+| `index.html` *(GitHub Pages)* | داشبورد مستقل با تم روشن/تیره، کد QR آفلاین، جدول «الآن در پخش» (با فیلتر علاقه‌مندی‌ها، بازهٔ زمانی و نمایش بیشتر)، مرتب‌سازی، کپی/دانلود تکی `.m3u` و ویرایشگر پیشرفته با پیش‌نمایش `#tvg-chno` و خروجی `personal-dvr.m3u` / `personal-lineup.json` |
 | `playlist-backup.m3u` | نسخهٔ قبلی پلی‌لیست اصلی، هنگام تغییر محتوای آن |
 
-روی **GitHub Pages** علاوه بر فایل‌های اصلی و `playlist-simple.m3u` / `playlist-compatible.m3u`، خروجی‌های چندفرمتی `playlist.m3u8`، `playlist-pipe.m3u`، `playlist-dvr.m3u` (مناسب **Jellyfin / Plex / Emby / Channels DVR** با `channel-id` و `tvg-chno`)، `lineup.json` (قالب HDHomeRun)، `playlist.xspf`، `playlist-tvbox.txt`، `channels.json`، `channels.csv`، راهنمای فشردهٔ اصلی (`epg/guide.xml.gz` شامل EPG کانال‌های FAST Pluto TV و Samsung TV+)، راهنمای فشردهٔ مستقل هندی (`indian/guide.xml.gz`) و گزارش شکاف EPG (`epg/gaps.json`) نیز منتشر می‌شوند.
+روی **GitHub Pages** علاوه بر فایل‌های اصلی و `playlist-simple.m3u` / `playlist-compatible.m3u`، خروجی‌های چندفرمتی `playlist.m3u8`، `playlist-pipe.m3u`، `playlist-dvr.m3u` (مناسب **Jellyfin / Plex / Emby / Channels DVR** با `channel-id` و `tvg-chno`)، `lineup.json` (قالب HDHomeRun با مرتب‌سازی عددی `GuideNumber` و تشخیص HD از نام و مسیر URL)، `playlist.xspf`، `playlist-tvbox.txt`، `channels.json`، `channels.csv`، راهنمای فشردهٔ اصلی (`epg/guide.xml.gz` شامل EPG کانال‌های FAST Pluto TV و Samsung TV+ و استخراج خودکار شناسهٔ قطعی از URLهای Pluto TV / `jmp2.uk`)، راهنمای فشردهٔ مستقل هندی (`indian/guide.xml.gz`) و گزارش شکاف EPG (`epg/gaps.json`) نیز منتشر می‌شوند.
 
 نام کانال‌های هم‌نام (مانند `FOX`، `Eurosport 1` و `WDR`) با برچسب فید/کشور (`[WTVT]`، `[DE]`) از هم متمایز شده و تمام کانال‌ها دارای شمارهٔ پایدار و یکتای `tvg-chno` بر اساس بلوک گروه هستند. آدرس‌های غیرمستقیم صفحات ویدئویی (مانند `youtube.com`، `twitch.tv` و `vimeo.com`) پیش از ارسال درخواست شبکه رد می‌شوند.
 

@@ -46,8 +46,8 @@ sh bot_run.sh
   کودک، علاقه‌مندی‌های پروژه و نسخهٔ قبلی پلی‌لیست
 - `/search bbc`: جستجو در آخرین گزارش؛ حداکثر ۱۰ نتیجه و لینک فهرست پلیر.
   دکمهٔ جستجو را هم می‌توانید بزنید و نام شبکه را بفرستید.
-- `/get <نام>`: ارسال مستقیم فایل `.m3u` در تلگرام (`persian`, `smart-tv`, `music-pack`, `cinema-hd`, `4k-fhd`, `https-hls`, `low-bandwidth`, `music`, `movies`, `news`, `sports`, `kids`, `indian`, `favorites`, `dvr`, `all`, `alt`)
-- `/now [نام]`: نمایش برنامهٔ در حال پخش و برنامهٔ بعدی شبکه‌ها از راهنمای EPG منتشرشده روی Pages
+- `/get [نام]`: ارسال مستقیم فایل `.m3u` / `playlist-dvr.m3u` / `lineup.json` در تلگرام؛ در صورت ارسال بدون آرگومان، **دکمه‌های شیشه‌ای (Inline Keyboard)** برای انتخاب سریع نمایش داده می‌شوند (`persian`, `smart-tv`, `music-pack`, `cinema-hd`, `4k-fhd`, `https-hls`, `low-bandwidth`, `music`, `movies`, `news`, `sports`, `kids`, `indian`, `favorites`, `dvr`, `lineup`, `indian-dvr`, `indian-lineup`, `all`, `alt`)
+- `/now [نام]`: برنامهٔ «الآن در پخش و بعدی» (EPG)؛ بدون آرگومان همراه با **دکمه‌های شیشه‌ای فیلتر گروه و صفحه‌بندی** (همه / فارسی / فیلم / موزیک / ورزش / خبر)
 - `/alerts`: گزارش خرابی شبکه‌های مهم (`important_channels.json`) در آخرین بررسی
 - `/stats`: آمار و دسته‌بندی‌ها
 - `/epg`: گزارش پوشش EPG (فارسی، کل و پسوندهای بدون راهنما)

@@ -27,7 +27,7 @@ def _is_raw_ip(url: str) -> bool:
 
 
 def _name_key(name: str) -> str:
-    return re.sub(r"[^a-z0-9\u0600-\u06ff]+", "", base_name(name).casefold())
+    return "".join(ch for ch in base_name(name).casefold() if ch.isalnum())
 
 
 def source_rank(channel: Channel, preferences: tuple[str, ...]) -> int:
@@ -180,6 +180,15 @@ def personalized_outputs(
     chno_by_id = {
         ch.identity: ch.attrs["tvg-chno"] for ch in final if ch.attrs.get("tvg-chno")
     }
+    chno_by_url: dict[str, str] = {}
+    for ch in final:
+        val = ch.attrs.get("tvg-chno")
+        if val and ch.request_url not in chno_by_url:
+            chno_by_url[ch.request_url] = val
+    max_main_chno = max(
+        (int(v) for v in chno_by_id.values() if str(v).isdigit()),
+        default=0,
+    )
     outputs = {"favorites.m3u": render_m3u(chosen_favorites, epg_urls)}
     report = {
         "favorites": len(chosen_favorites),
@@ -267,12 +276,24 @@ def personalized_outputs(
                     seen_names.add(key)
                 deduped.append(ch)
             subset = deduped
-        subset = [
-            ch.with_attribute("tvg-chno", chno_by_id[ch.identity])
-            if ch.identity in chno_by_id
-            else ch
-            for ch in subset
-        ]
+        used_chnos: set[str] = set()
+        fallback_chno = max(9000, max_main_chno + 1)
+        numbered: list[Channel] = []
+        for ch in subset:
+            assigned = chno_by_id.get(ch.identity) or chno_by_url.get(ch.request_url)
+            if assigned and assigned not in used_chnos:
+                used_chnos.add(assigned)
+                numbered.append(ch.with_attribute("tvg-chno", assigned))
+            elif chno_by_id:
+                while str(fallback_chno) in used_chnos:
+                    fallback_chno += 1
+                num = str(fallback_chno)
+                fallback_chno += 1
+                used_chnos.add(num)
+                numbered.append(ch.with_attribute("tvg-chno", num))
+            else:
+                numbered.append(ch)
+        subset = numbered
         filename = f"profile-{name}.m3u"
         outputs[filename] = render_m3u(subset, epg_urls)
         validate_output(outputs[filename], len(subset))

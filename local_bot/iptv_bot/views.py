@@ -61,7 +61,55 @@ DOWNLOAD_ALIASES = {
     "dvr": "playlist-dvr.m3u",
     "jellyfin": "playlist-dvr.m3u",
     "plex": "playlist-dvr.m3u",
+    "lineup": "lineup.json",
+    "hdhr": "lineup.json",
+    "indian-dvr": "indian/playlist-dvr.m3u",
+    "indian-lineup": "indian/lineup.json",
 }
+
+NOW_FILTERS = (
+    ("all", "همه", ""),
+    ("fa", "🇮🇷 فارسی", "فارسی"),
+    ("mov", "🎬 فیلم", "فیلم"),
+    ("mus", "🎵 موزیک", "موزیک"),
+    ("sport", "⚽ ورزش", "ورزش"),
+    ("news", "📰 خبر", "اخبار"),
+)
+
+
+def get_inline_keyboard():
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "📺 Smart TV", "callback_data": "get:smart-tv"},
+                {"text": "🇮🇷 فارسی", "callback_data": "get:persian"},
+            ],
+            [
+                {"text": "🇮🇷 فارسی پاک", "callback_data": "get:persian-clean"},
+                {"text": "⭐ علاقه‌مندی‌ها", "callback_data": "get:favorites"},
+            ],
+            [
+                {"text": "🎵 پک موزیک", "callback_data": "get:music-pack"},
+                {"text": "🎬 سینما HD", "callback_data": "get:cinema-hd"},
+            ],
+            [
+                {"text": "✨ 4K / FHD", "callback_data": "get:4k-fhd"},
+                {"text": "🔒 HTTPS+HLS", "callback_data": "get:https-hls"},
+            ],
+            [
+                {"text": "📱 کم‌حجم", "callback_data": "get:low-bandwidth"},
+                {"text": "🇮🇳 هندی", "callback_data": "get:indian"},
+            ],
+            [
+                {"text": "🧩 DVR (Plex/Jellyfin)", "callback_data": "get:dvr"},
+                {"text": "📡 lineup.json", "callback_data": "get:lineup"},
+            ],
+            [
+                {"text": "📥 کل پلی‌لیست", "callback_data": "get:all"},
+                {"text": "🔁 با جایگزین", "callback_data": "get:alt"},
+            ],
+        ]
+    }
 MENU = {
     "keyboard": [
         ["🇮🇷 فارسی", "📺 تلویزیون هوشمند (Smart TV)"],
@@ -459,8 +507,7 @@ def resolve_download(query):
     return DOWNLOAD_ALIASES.get(key, "")
 
 
-def now_playing_view(catalog, query="", now_epoch=None):
-    """Render live Now & Next EPG entries from a published Pages report catalog."""
+def _collect_now_matches(catalog, query="", now_epoch=None):
     import time as _time
     from datetime import datetime as _dt
 
@@ -492,6 +539,13 @@ def now_playing_view(catalog, query="", now_epoch=None):
                 nxt = p
         if current or nxt:
             matches.append((row, current, nxt))
+    return matches
+
+
+def now_playing_view(catalog, query="", now_epoch=None):
+    """Render live Now & Next EPG entries from a published Pages report catalog."""
+    term = normalized(query) if query and query.strip() else ""
+    matches = _collect_now_matches(catalog, query, now_epoch)
     if not matches:
         if term:
             return "📺 برنامهٔ فعالی برای این شبکه در راهنمای فعلی پیدا نشد."
@@ -501,12 +555,74 @@ def now_playing_view(catalog, query="", now_epoch=None):
         )
     lines = [f"📺 الآن در پخش ({len(matches)} شبکه دارای جدول؛ نمایش حداکثر ۱۲ مورد):"]
     for row, cur, nxt in matches[:12]:
-        lines.append(f"\n• {clean(row.get('name', ''), 80)} ({clean(row.get('group', ''), 50)})")
+        chno = clean(str(row.get("chno", "")), 10)
+        prefix = f"#{chno} · " if chno else ""
+        lines.append(f"\n• {prefix}{clean(row.get('name', ''), 80)} ({clean(row.get('group', ''), 50)})")
         if cur:
             lines.append(f"  ▶ اکنون: {clean(cur.get('title', ''), 120)}")
         if nxt:
             lines.append(f"  ⏭ بعدی: {clean(nxt.get('title', ''), 120)}")
     return "\n".join(lines)
+
+
+def now_playing_page(catalog, filter_key="all", page=0, now_epoch=None, per_page=8):
+    """Build paginated Now & Next text plus Telegram inline filter/navigation keyboard."""
+    filter_map = {key: (label, term) for key, label, term in NOW_FILTERS}
+    if filter_key not in filter_map:
+        filter_key = "all"
+    label, term = filter_map[filter_key]
+    matches = _collect_now_matches(catalog, term, now_epoch)
+    total = len(matches)
+    pages = max(1, (total + per_page - 1) // per_page)
+    safe_page = max(0, min(int(page), pages - 1))
+    start = safe_page * per_page
+    chunk = matches[start : start + per_page]
+    if not chunk:
+        text = (
+            f"📺 برنامهٔ فعالی برای دستهٔ «{label}» پیدا نشد."
+            if filter_key != "all"
+            else "📺 هنوز دادهٔ برنامهٔ «الآن در پخش» در دسترس نیست.\n"
+            "از دستور /now <نام شبکه> پس از انتشار راهنمای EPG در GitHub Pages استفاده کنید."
+        )
+    else:
+        lines = [
+            f"📺 الآن در پخش · {label} ({total} شبکه · صفحه {safe_page + 1}/{pages}):"
+        ]
+        for row, cur, nxt in chunk:
+            chno = clean(str(row.get("chno", "")), 10)
+            prefix = f"#{chno} · " if chno else ""
+            lines.append(
+                f"\n• {prefix}{clean(row.get('name', ''), 80)} ({clean(row.get('group', ''), 50)})"
+            )
+            if cur:
+                lines.append(f"  ▶ اکنون: {clean(cur.get('title', ''), 120)}")
+            if nxt:
+                lines.append(f"  ⏭ بعدی: {clean(nxt.get('title', ''), 120)}")
+        text = "\n".join(lines)
+    filter_rows = [
+        [
+            {
+                "text": ("• " + lbl if k == filter_key else lbl),
+                "callback_data": f"now:{k}:0",
+            }
+            for k, lbl, _ in NOW_FILTERS[:3]
+        ],
+        [
+            {
+                "text": ("• " + lbl if k == filter_key else lbl),
+                "callback_data": f"now:{k}:0",
+            }
+            for k, lbl, _ in NOW_FILTERS[3:]
+        ],
+    ]
+    nav = []
+    if safe_page > 0:
+        nav.append({"text": "◀ قبلی", "callback_data": f"now:{filter_key}:{safe_page - 1}"})
+    if safe_page + 1 < pages:
+        nav.append({"text": "بعدی ▶", "callback_data": f"now:{filter_key}:{safe_page + 1}"})
+    if nav:
+        filter_rows.append(nav)
+    return text, {"inline_keyboard": filter_rows}
 
 
 def alerts_view(report):
@@ -526,8 +642,8 @@ def alerts_view(report):
 HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
-    "/get persian — ارسال مستقیم فایل M3U (مثلاً smart-tv, music-pack, cinema-hd, 4k-fhd, indian, dvr)\n"
-    "/now [نام] — برنامهٔ الآن در پخش و بعدی (EPG)\n"
+    "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)\n"
+    "/now [نام] — برنامهٔ الآن در پخش و بعدی با فیلتر گروه و صفحه‌بندی (EPG)\n"
     "/alerts — وضعیت خرابی شبکه‌های مهم (important_channels.json)\n"
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
     "/status — آخرین وضعیت Update playlist\n"
