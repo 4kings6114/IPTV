@@ -685,7 +685,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
     }
     fun setRecordingMaxMinutes(minutes: Int) =
-        prefs.update { it.copy(dvrMaxMinutes = minutes.coerceIn(10, AppPrefs.MAX_DVR_MINUTES)) }
+        prefs.update { it.copy(dvrMaxMinutes = minutes.coerceIn(10, io.github.fourkings6114.iptv.data.AppPrefs.MAX_DVR_MINUTES)) }
     fun setRecordingMaxMb(mb: Int) = prefs.update { it.copy(dvrMaxSizeMb = mb.coerceIn(128, 16_384)) }
     fun setBackgroundUpdateCheck(enabled: Boolean) = prefs.update { it.copy(autoCheckUpdates = enabled) }
 
