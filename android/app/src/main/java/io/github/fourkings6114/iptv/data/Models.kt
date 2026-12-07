@@ -395,10 +395,42 @@ data class UpdateDownloadState(
     val totalBytes: Long = 0L,
     val progress: Float = 0f,
     val sha256Verified: Boolean = false,
+    val signatureVerified: Boolean = false,
     val apkFilePath: String? = null,
     val errorFa: String? = null,
     val errorEn: String? = null,
 )
+
+enum class SubtitleSizePreset(val id: String, val scale: Float, val labelFa: String, val labelEn: String) {
+    SMALL("small", 0.85f, "کوچک", "Small"),
+    NORMAL("normal", 1.0f, "عادی", "Normal"),
+    LARGE("large", 1.25f, "بزرگ", "Large"),
+    XLARGE("xlarge", 1.5f, "خیلی بزرگ", "Extra Large");
+
+    companion object {
+        fun fromId(id: String?): SubtitleSizePreset =
+            entries.firstOrNull { it.id == id } ?: NORMAL
+    }
+}
+
+enum class SubtitleStylePreset(
+    val id: String,
+    val fgArgb: Int,
+    val bgArgb: Int,
+    val edgeArgb: Int,
+    val labelFa: String,
+    val labelEn: String,
+) {
+    DARK_BOX("dark_box", 0xFFFFFFFF.toInt(), 0xB8000000.toInt(), 0xFF000000.toInt(), "کلاسیک تیره", "Classic Dark"),
+    SHADOW("shadow", 0xFFFFFFFF.toInt(), 0x00000000, 0xE6000000.toInt(), "شفاف با سایه", "Clean Shadow"),
+    CINEMA_YELLOW("yellow", 0xFFFFEB3B.toInt(), 0x80000000.toInt(), 0xFF000000.toInt(), "زرد سینمایی", "Cinema Yellow"),
+    HIGH_CONTRAST("contrast", 0xFFFFFFFF.toInt(), 0xE6000000.toInt(), 0xFF000000.toInt(), "کنتراست بالا", "High Contrast");
+
+    companion object {
+        fun fromId(id: String?): SubtitleStylePreset =
+            entries.firstOrNull { it.id == id } ?: DARK_BOX
+    }
+}
 
 enum class TimeshiftMode(val id: String, val minutes: Int, val labelFa: String, val labelEn: String) {
     RAM("ram", 2, "RAM (۱–۲ دقیقه)", "RAM (1–2 min)"),
@@ -517,6 +549,10 @@ data class UserSettings(
     val preferIpv4: Boolean = false,
     val maxStreamQuality: MaxStreamQuality = MaxStreamQuality.AUTO,
     val smartMirrorQos: Boolean = true,
+    // v0.4.4 playback polish: subtitle styling & seamless auto frame rate (Android 11+ / TV)
+    val subtitleSize: SubtitleSizePreset = SubtitleSizePreset.NORMAL,
+    val subtitleStyle: SubtitleStylePreset = SubtitleStylePreset.DARK_BOX,
+    val autoFrameRate: Boolean = true,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

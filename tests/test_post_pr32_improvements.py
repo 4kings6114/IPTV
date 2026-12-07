@@ -68,8 +68,18 @@ class LanguageAliasAndLogoTests(unittest.TestCase):
             ("PersianaNostalgia.fr", "nostalgia"),
             ("PersianaRap.fr", "Rap"),
             ("PersianaSetMix.fr", "setmix"),
+            ("PersianaTravel.fr", "travel"),
+            ("QuranTV.ir", "quran"),
+            ("KhozestanTV.ir", "khoozestan"),
+            ("NoorTV.ir", "noor"),
+            ("Tamasha.ir", "hdtest"),
+            ("PressTV.ir", "presstv"),
+            ("WestAzerbaijanTV.ir", "azarbayjangharbi"),
         ):
             self.assertEqual(aliases.get(key), target)
+        # Ensure US regional variants are never cross-region aliased.
+        for excluded in ("MBC1USA.us", "MBC3USA.us", "VelayatTVNetwork.us"):
+            self.assertNotIn(excluded, aliases)
         for tag in ("RO1", "CL1", "BR1", "MX1", "CO1"):
             self.assertIn(
                 f"https://epgshare01.online/epgshare01/epg_ripper_{tag}.xml.gz",

@@ -22,9 +22,11 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -139,6 +141,8 @@ import io.github.fourkings6114.iptv.data.RecordingUiState
 import io.github.fourkings6114.iptv.data.StreamHealthChecker
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.SubtitleSizePreset
+import io.github.fourkings6114.iptv.data.SubtitleStylePreset
 import io.github.fourkings6114.iptv.dvr.StreamRecorderService
 import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
 import io.github.fourkings6114.iptv.ui.components.AppIcons
@@ -444,6 +448,8 @@ class PlayerActivity : ComponentActivity() {
                     telemetry = telemetry,
                     showCodecHudInitial = settings.showCodecHud,
                     defaultAspect = savedAspect ?: settings.defaultAspect,
+                    subtitleSize = settings.subtitleSize,
+                    subtitleStyle = settings.subtitleStyle,
                     audioOnly = audioOnly,
                     audioBoostPct = audioBoostPct,
                     digitBuffer = digitBuffer,
@@ -1099,6 +1105,7 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun buildPipParams(): PictureInPictureParams {
         val t = telemetryState.value
         val ratio = if (t.width > 0 && t.height > 0) {
@@ -1191,6 +1198,8 @@ private fun PlayerRoot(
     telemetry: CodecTelemetry,
     showCodecHudInitial: Boolean,
     defaultAspect: AspectMode,
+    subtitleSize: SubtitleSizePreset = SubtitleSizePreset.NORMAL,
+    subtitleStyle: SubtitleStylePreset = SubtitleStylePreset.DARK_BOX,
     audioOnly: Boolean,
     audioBoostPct: Int,
     digitBuffer: String,
@@ -1231,8 +1240,24 @@ private fun PlayerRoot(
 
     var controlsVisible by remember { mutableStateOf(true) }
     var locked by remember { mutableStateOf(false) }
+    var unlockHintNonce by remember { mutableIntStateOf(0) }
+    var showUnlockHint by remember { mutableStateOf(false) }
     var interactionNonce by remember { mutableIntStateOf(0) }
     var aspectMode by remember(channel.key, defaultAspect) { mutableStateOf(defaultAspect) }
+
+    BackHandler(enabled = locked && !inPip) {
+        controlsVisible = true
+        showUnlockHint = true
+        unlockHintNonce++
+        interactionNonce++
+    }
+
+    LaunchedEffect(unlockHintNonce) {
+        if (showUnlockHint) {
+            delay(2_200L)
+            showUnlockHint = false
+        }
+    }
 
     LaunchedEffect(remoteOsdNonce) {
         if (remoteOsdNonce > 0) {
@@ -1329,11 +1354,13 @@ private fun PlayerRoot(
                         )
                         this.player = player
                         this.resizeMode = resizeMode
+                        applySubtitleAppearance(this, subtitleSize, subtitleStyle)
                     }
                 },
                 update = { view ->
                     if (view.player !== player) view.player = player
                     view.resizeMode = resizeMode
+                    applySubtitleAppearance(view, subtitleSize, subtitleStyle)
                 },
                 modifier = videoModifier,
             )
@@ -1564,16 +1591,53 @@ private fun PlayerRoot(
         ) {
             if (locked) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding().padding(18.dp)) {
-                    IconButton(
-                        onClick = { locked = false; interactionNonce++ },
+                    Row(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xCC0A0E18))
-                            .border(1.dp, palette.accent, CircleShape),
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(Color(0xD90A0E18))
+                            .border(1.2.dp, palette.accent, RoundedCornerShape(26.dp))
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onTap = {
+                                        showUnlockHint = true
+                                        unlockHintNonce++
+                                        interactionNonce++
+                                    },
+                                    onDoubleTap = {
+                                        locked = false
+                                        showUnlockHint = false
+                                        interactionNonce++
+                                    },
+                                    onLongPress = {
+                                        locked = false
+                                        showUnlockHint = false
+                                        interactionNonce++
+                                    },
+                                )
+                            }
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(AppIcons.Unlock, null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                        Icon(AppIcons.Unlock, null, tint = palette.accent, modifier = Modifier.size(20.dp))
+                        Column {
+                            Text(
+                                text = tr("صفحه قفل است", "Touch Locked"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = if (showUnlockHint) {
+                                    tr("دوبار لمس یا نگه دارید تا باز شود", "Double-tap or hold to unlock")
+                                } else {
+                                    tr("دوبار لمس / نگه‌داشتن", "Double-tap / hold")
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (showUnlockHint) palette.gold else palette.accent,
+                            )
+                        }
                     }
                 }
             } else {

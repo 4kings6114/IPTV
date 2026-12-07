@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Strict allowlist Data Extraction rules (API 31+):
+  Only `fourkings_prefs.xml` is included for cloud backup and device-to-device transfer;
+  `fourkings_secrets.xml` (AES-256-GCM credentials), SQLite databases, and caches stay excluded.
+-->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="fourkings_prefs.xml" />
-        <exclude domain="sharedpref" path="fourkings_secrets.xml" />
-        <exclude domain="database" path="." />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="fourkings_prefs.xml" />
-        <exclude domain="sharedpref" path="fourkings_secrets.xml" />
-        <exclude domain="database" path="." />
     </device-transfer>
 </data-extraction-rules>

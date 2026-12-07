@@ -979,6 +979,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setMaxStreamQuality(q: io.github.fourkings6114.iptv.data.MaxStreamQuality) =
         prefs.update { it.copy(maxStreamQuality = q) }
     fun setSmartMirrorQos(enabled: Boolean) = prefs.update { it.copy(smartMirrorQos = enabled) }
+    fun setSubtitleSize(size: io.github.fourkings6114.iptv.data.SubtitleSizePreset) =
+        prefs.update { it.copy(subtitleSize = size) }
+    fun setSubtitleStyle(style: io.github.fourkings6114.iptv.data.SubtitleStylePreset) =
+        prefs.update { it.copy(subtitleStyle = style) }
+    fun setAutoFrameRate(enabled: Boolean) = prefs.update { it.copy(autoFrameRate = enabled) }
 
     fun addKeywordAlert(keyword: String, autoRemind: Boolean = true) {
         val clean = keyword.trim().take(64)

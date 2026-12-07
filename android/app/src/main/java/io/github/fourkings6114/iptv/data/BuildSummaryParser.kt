@@ -60,6 +60,9 @@ object BuildSummaryParser {
         return out
     }
 
+    fun isEphemeralCiApk(fileName: String): Boolean =
+        fileName.trim().lowercase().endsWith("-ci.apk")
+
     fun parseReleaseUpdate(jsonText: String, currentVersion: String, preferredAbi: String = "arm64-v8a"): UpdateInfo? {
         val obj = runCatching { JSONObject(jsonText) }.getOrNull() ?: return null
         val tag = obj.optString("tag_name", "").trim()
@@ -69,12 +72,15 @@ object BuildSummaryParser {
         var bestUrl: String? = null
         var bestName = ""
         var bestSize = 0L
+        var bestIsCi = true
         var universalUrl: String? = null
         var universalName = ""
         var universalSize = 0L
+        var universalIsCi = true
         var fallbackUrl: String? = null
         var fallbackName = ""
         var fallbackSize = 0L
+        var fallbackIsCi = true
         var shaSumsUrl: String? = null
         if (assets != null) {
             for (i in 0 until assets.length()) {
@@ -89,18 +95,26 @@ object BuildSummaryParser {
                     continue
                 }
                 if (!name.endsWith(".apk")) continue
+                val isCi = isEphemeralCiApk(name)
                 if (name.contains(preferredAbi.lowercase())) {
-                    bestUrl = url
-                    bestName = origName
-                    bestSize = size
+                    if (bestUrl == null || (bestIsCi && !isCi)) {
+                        bestUrl = url
+                        bestName = origName
+                        bestSize = size
+                        bestIsCi = isCi
+                    }
                 } else if (name.contains("universal")) {
-                    universalUrl = url
-                    universalName = origName
-                    universalSize = size
-                } else if (fallbackUrl == null) {
+                    if (universalUrl == null || (universalIsCi && !isCi)) {
+                        universalUrl = url
+                        universalName = origName
+                        universalSize = size
+                        universalIsCi = isCi
+                    }
+                } else if (fallbackUrl == null || (fallbackIsCi && !isCi)) {
                     fallbackUrl = url
                     fallbackName = origName
                     fallbackSize = size
+                    fallbackIsCi = isCi
                 }
             }
         }
@@ -129,6 +143,43 @@ object BuildSummaryParser {
             publishedAt = obj.optString("published_at", ""),
             isNewer = isNewerVersion(version, currentVersion),
         )
+    }
+
+    /**
+     * Extracts compact, readable bullet highlights from a Markdown GitHub Release body
+     * (preferring the first "تازه‌ها" / "What's new" section when present).
+     */
+    fun summarizeReleaseNotes(rawBody: String, maxLines: Int = 5): List<String> {
+        if (rawBody.isBlank() || maxLines <= 0) return emptyList()
+        val lines = rawBody.lineSequence().map { it.trim() }.toList()
+        val startIdx = lines.indexOfFirst { l ->
+            l.startsWith("#") && (
+                l.contains("تازه") ||
+                    l.contains("what's new", ignoreCase = true) ||
+                    l.contains("changelog", ignoreCase = true) ||
+                    l.contains("highlights", ignoreCase = true)
+                )
+        }
+        val section = if (startIdx >= 0) {
+            val rest = lines.drop(startIdx + 1)
+            val end = rest.indexOfFirst { it.startsWith("#") }
+            if (end >= 0) rest.take(end) else rest
+        } else {
+            lines
+        }
+        val out = ArrayList<String>(maxLines)
+        for (raw in section) {
+            if (!(raw.startsWith("- ") || raw.startsWith("* "))) continue
+            val clean = raw.drop(2)
+                .replace("**", "")
+                .replace("`", "")
+                .trim()
+            if (clean.isEmpty()) continue
+            if (clean.startsWith("Signing mode:", ignoreCase = true)) continue
+            out.add(if (clean.length > 180) clean.take(177).trimEnd() + "…" else clean)
+            if (out.size >= maxLines) break
+        }
+        return out
     }
 
     private val WS_SPLIT_RE = Regex("\\s+")

@@ -696,6 +696,9 @@ class MainActivity : ComponentActivity() {
                                     onSetPreferIpv4 = vm::setPreferIpv4,
                                     onSetMaxStreamQuality = vm::setMaxStreamQuality,
                                     onSetSmartMirrorQos = vm::setSmartMirrorQos,
+                                    onSetSubtitleSize = vm::setSubtitleSize,
+                                    onSetSubtitleStyle = vm::setSubtitleStyle,
+                                    onSetAutoFrameRate = vm::setAutoFrameRate,
                                 )
                             }
 

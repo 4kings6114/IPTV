@@ -115,6 +115,9 @@ fun HubSettingsScreen(
     onSetPreferIpv4: (Boolean) -> Unit = {},
     onSetMaxStreamQuality: (io.github.fourkings6114.iptv.data.MaxStreamQuality) -> Unit = {},
     onSetSmartMirrorQos: (Boolean) -> Unit = {},
+    onSetSubtitleSize: (io.github.fourkings6114.iptv.data.SubtitleSizePreset) -> Unit = {},
+    onSetSubtitleStyle: (io.github.fourkings6114.iptv.data.SubtitleStylePreset) -> Unit = {},
+    onSetAutoFrameRate: (Boolean) -> Unit = {},
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -379,6 +382,56 @@ fun HubSettingsScreen(
                     checked = s.showCodecHud,
                     onCheckedChange = onSetShowCodecHud,
                 )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("تطبیق خودکار نرخ فریم (AFR — اندروید ۱۱+ / TV)", "Auto Frame Rate Matching (AFR — Android 11+ / TV)"),
+                    subtitle = tr(
+                        "همگام‌سازی بدون وقفهٔ نرخ تازه‌سازی نمایشگر با ویدیوهای ۲۵/۵۰/۶۰ فریم برای پخش روان‌تر ورزش و فیلم",
+                        "Seamlessly match display refresh rate to 25/50/60fps broadcasts to reduce judder on TVs",
+                    ),
+                    checked = s.autoFrameRate,
+                    onCheckedChange = onSetAutoFrameRate,
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    tr("اندازه فونت زیرنویس", "Subtitle Font Size"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    io.github.fourkings6114.iptv.data.SubtitleSizePreset.entries.forEach { preset ->
+                        FilterChip(
+                            selected = s.subtitleSize == preset,
+                            onClick = { onSetSubtitleSize(preset) },
+                            label = { Text(if (lang == AppLanguage.FA) preset.labelFa else preset.labelEn) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    tr("ظاهر و رنگ زیرنویس", "Subtitle Style & Contrast"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    io.github.fourkings6114.iptv.data.SubtitleStylePreset.entries.forEach { st ->
+                        FilterChip(
+                            selected = s.subtitleStyle == st,
+                            onClick = { onSetSubtitleStyle(st) },
+                            label = { Text(if (lang == AppLanguage.FA) st.labelFa else st.labelEn) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
             }
         }
 
@@ -526,12 +579,69 @@ fun HubSettingsScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             val sizeStr = Formatters.formatBytes(upd.apkSizeBytes)
-                            if (sizeStr.isNotEmpty()) {
+                            val isCiBuild = io.github.fourkings6114.iptv.data.BuildSummaryParser.isEphemeralCiApk(upd.apkFileName)
+                            if (sizeStr.isNotEmpty() || upd.apkFileName.isNotBlank()) {
                                 Text(
-                                    text = "${upd.apkFileName.ifBlank { "APK" }} · $sizeStr",
+                                    text = listOfNotNull(
+                                        upd.apkFileName.ifBlank { "APK" },
+                                        sizeStr.takeIf { it.isNotEmpty() },
+                                    ).joinToString(" · "),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.textSecondary,
                                 )
+                            }
+                            if (upd.apkDownloadUrl != null) {
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isCiBuild) AppIcons.ShieldLock else AppIcons.ShieldCheck,
+                                        contentDescription = null,
+                                        tint = if (isCiBuild) palette.gold else palette.emerald,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = if (isCiBuild) {
+                                            tr("کلید موقت CI (-ci)", "Ephemeral CI key (-ci)")
+                                        } else {
+                                            tr("امضای رسمی دائمی (آپدیت مستقیم بدون حذف اپ) ✓", "Official release key (in-place upgrade) ✓")
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isCiBuild) palette.gold else palette.emerald,
+                                    )
+                                }
+                            }
+                            val highlights = remember(upd.releaseNotes) {
+                                io.github.fourkings6114.iptv.data.BuildSummaryParser.summarizeReleaseNotes(upd.releaseNotes, maxLines = 4)
+                            }
+                            if (highlights.isNotEmpty()) {
+                                var showNotes by remember(upd.tagName) { mutableStateOf(true) }
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = if (showNotes) {
+                                        tr("▾ خلاصه تغییرات نسخه جدید", "▾ What's new in this release")
+                                    } else {
+                                        tr("▸ نمایش خلاصه تغییرات", "▸ Show release highlights")
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.accent,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.clickable { showNotes = !showNotes },
+                                )
+                                if (showNotes) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        highlights.forEach { bullet ->
+                                            Text(
+                                                text = "• $bullet",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = palette.textSecondary,
+                                            )
+                                        }
+                                    }
+                                }
                             }
                             Spacer(Modifier.height(8.dp))
                             val dl = state.updateDownload
@@ -561,7 +671,7 @@ fun HubSettingsScreen(
                                 }
                                 UpdateDownloadPhase.VERIFYING -> {
                                     Text(
-                                        text = tr("در حال بررسی اصالت SHA-256...", "Verifying SHA-256 checksum..."),
+                                        text = tr("در حال بررسی SHA-256 و امضای دیجیتال APK...", "Verifying SHA-256 checksum & APK signature..."),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = palette.accent,
                                     )
@@ -574,7 +684,11 @@ fun HubSettingsScreen(
                                         ) {
                                             Icon(AppIcons.ShieldCheck, null, tint = palette.emerald, modifier = Modifier.size(16.dp))
                                             Text(
-                                                text = tr("اصالت SHA-256 تأیید شد ✓", "SHA-256 verified ✓"),
+                                                text = if (dl.signatureVerified) {
+                                                    tr("اصالت SHA-256 و امضای دیجیتال تأیید شد ✓", "SHA-256 & signing certificate verified ✓")
+                                                } else {
+                                                    tr("اصالت SHA-256 تأیید شد ✓", "SHA-256 verified ✓")
+                                                },
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = palette.emerald,
                                             )

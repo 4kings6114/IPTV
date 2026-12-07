@@ -2,10 +2,13 @@ package io.github.fourkings6114.iptv.update
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import io.github.fourkings6114.iptv.BuildConfig
 import io.github.fourkings6114.iptv.data.BuildSummaryParser
 import io.github.fourkings6114.iptv.data.IptvRepository
 import io.github.fourkings6114.iptv.data.UpdateDownloadPhase
@@ -37,6 +40,10 @@ import java.security.MessageDigest
  * - Enforces bounded download sizes (80 MiB APK cap, 64 KiB checksum manifest cap).
  * - **Fail-closed SHA-256 verification**: refuses to finalize or launch the installer if
  *   `SHA256SUMS.txt` is missing, unreachable, lacks the APK entry, or mismatches the digest.
+ * - **Signing certificate & package-name verification**: checks that the downloaded release
+ *   APK matches `applicationId` and shares a SHA-256 signing certificate with the installed app
+ *   before launching Android's installer (catching accidental key mismatches and guiding legacy
+ *   `-ci` users to back up JSON before the one-time reinstall).
  * - Verifies canonical destination path stays inside `cacheDir/updates/`.
  */
 class ApkUpdater(
@@ -101,7 +108,11 @@ class ApkUpdater(
             val dirCanonical = dir.canonicalFile
             val target = File(dir, safeName).canonicalFile
             val part = File(dir, "$safeName.part").canonicalFile
-            if (target.parentFile != dirCanonical || part.parentFile != dirCanonical) {
+            val staging = File(dir, "$safeName.verify.apk").canonicalFile
+            if (target.parentFile != dirCanonical ||
+                part.parentFile != dirCanonical ||
+                staging.parentFile != dirCanonical
+            ) {
                 _state.value = UpdateDownloadState(
                     phase = UpdateDownloadPhase.ERROR,
                     errorFa = "خطای امنیتی: نام فایل آپدیت نامعتبر است.",
@@ -200,8 +211,48 @@ class ApkUpdater(
                     return@launch
                 }
 
+                // Stage with a `.apk` suffix so OEM PackageManager implementations always parse it cleanly.
+                if (staging.exists()) staging.delete()
+                if (!part.renameTo(staging)) {
+                    part.delete()
+                    throw IOException("Could not stage APK for signature verification")
+                }
+
+                // Verify APK package ID and signing certificate against the currently installed build.
+                val sigCheck = verifyApkSignatureMatchesInstalled(appContext, staging)
+                if (sigCheck == SignatureCheckResult.PACKAGE_MISMATCH) {
+                    staging.delete()
+                    _state.value = UpdateDownloadState(
+                        phase = UpdateDownloadPhase.ERROR,
+                        errorFa = "خطای امنیتی: شناسه بسته (applicationId) فایل APK با 4Kings TV مطابقت ندارد.",
+                        errorEn = "Security check failed: downloaded APK package name does not match 4Kings TV.",
+                    )
+                    return@launch
+                }
+                if (sigCheck == SignatureCheckResult.INVALID_ARCHIVE) {
+                    staging.delete()
+                    _state.value = UpdateDownloadState(
+                        phase = UpdateDownloadPhase.ERROR,
+                        errorFa = "خطا: فایل APK دانلودشده معتبر نیست یا امضای دیجیتال آن قابل خواندن نیست.",
+                        errorEn = "Error: downloaded APK archive is invalid or lacks readable signing certificates.",
+                    )
+                    return@launch
+                }
+                if (sigCheck == SignatureCheckResult.SIGNER_MISMATCH && !BuildConfig.DEBUG) {
+                    staging.delete()
+                    _state.value = UpdateDownloadState(
+                        phase = UpdateDownloadPhase.ERROR,
+                        errorFa = "امضای دیجیتال این نسخه با اپ نصب‌شده متفاوت است. اگر هنوز روی نسخه قدیمی -ci هستید، ابتدا بکاپ JSON بگیرید، اپ فعلی را یک‌بار حذف کنید و سپس نسخه رسمی را از دکمه «مرورگر» نصب کنید.",
+                        errorEn = "APK signing certificate differs from the installed app. If upgrading from an older -ci build, export a JSON backup first, uninstall once, then install the official APK via Browser.",
+                    )
+                    return@launch
+                }
+
                 if (target.exists()) target.delete()
-                if (!part.renameTo(target)) throw IOException("Could not finalize APK file")
+                if (!staging.renameTo(target)) {
+                    staging.delete()
+                    throw IOException("Could not finalize APK file")
+                }
 
                 val canInstall = canInstallPackages(appContext)
                 _state.value = UpdateDownloadState(
@@ -210,6 +261,7 @@ class ApkUpdater(
                     totalBytes = target.length(),
                     progress = 1f,
                     sha256Verified = true,
+                    signatureVerified = sigCheck == SignatureCheckResult.MATCHED,
                     apkFilePath = target.absolutePath,
                 )
                 if (canInstall) {
@@ -217,9 +269,11 @@ class ApkUpdater(
                 }
             } catch (_: CancellationException) {
                 part.delete()
+                staging.delete()
                 _state.value = UpdateDownloadState(phase = UpdateDownloadPhase.IDLE)
             } catch (t: Throwable) {
                 part.delete()
+                staging.delete()
                 _state.value = UpdateDownloadState(
                     phase = UpdateDownloadPhase.ERROR,
                     errorFa = "خطا در دانلود/تأیید آپدیت (${t.message ?: "Network error"})",
@@ -239,11 +293,109 @@ class ApkUpdater(
         _state.value = UpdateDownloadState(phase = UpdateDownloadPhase.IDLE)
     }
 
+    enum class SignatureCheckResult {
+        MATCHED,
+        SIGNER_MISMATCH,
+        PACKAGE_MISMATCH,
+        INVALID_ARCHIVE,
+    }
+
     companion object {
         private val SAFE_APK_NAME_RE = Regex("[^A-Za-z0-9._-]")
+        private val SHA256_HEX_RE = Regex("^[0-9a-f]{64}$")
         private const val MIN_APK_BYTES = 100_000L
         private const val MAX_APK_BYTES = 80L * 1024L * 1024L
         private const val MAX_SUMS_BYTES = 64 * 1024
+
+        fun sha256Hex(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+        /**
+         * Constant-time intersection test across normalized 64-hex SHA-256 signing certificate
+         * digests (supporting Android v3 key rotation history when multiple digests exist).
+         */
+        fun hasMatchingSignerDigest(installedSha256: Set<String>, candidateSha256: Set<String>): Boolean {
+            val left = installedSha256.map { it.trim().lowercase() }.filter { SHA256_HEX_RE.matches(it) }
+            val right = candidateSha256.map { it.trim().lowercase() }.filter { SHA256_HEX_RE.matches(it) }
+            if (left.isEmpty() || right.isEmpty()) return false
+            var matched = false
+            for (l in left) {
+                val lb = l.toByteArray(Charsets.US_ASCII)
+                for (r in right) {
+                    val rb = r.toByteArray(Charsets.US_ASCII)
+                    if (MessageDigest.isEqual(lb, rb)) matched = true
+                }
+            }
+            return matched
+        }
+
+        private fun extractSignerDigests(info: PackageInfo?): Set<String> {
+            if (info == null) return emptySet()
+            val out = LinkedHashSet<String>()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val si = info.signingInfo
+                if (si != null) {
+                    si.apkContentsSigners?.forEach { sig -> out.add(sha256Hex(sig.toByteArray())) }
+                    si.signingCertificateHistory?.forEach { sig -> out.add(sha256Hex(sig.toByteArray())) }
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                info.signatures?.forEach { sig -> out.add(sha256Hex(sig.toByteArray())) }
+            }
+            return out
+        }
+
+        fun verifyApkSignatureMatchesInstalled(context: Context, apkFile: File): SignatureCheckResult {
+            val pm = context.packageManager
+            val installedInfo = runCatching {
+                when {
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                        pm.getPackageInfo(
+                            context.packageName,
+                            PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+                        )
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ->
+                        @Suppress("DEPRECATION")
+                        pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                    else ->
+                        @Suppress("DEPRECATION")
+                        pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+                }
+            }.getOrNull() ?: return SignatureCheckResult.INVALID_ARCHIVE
+
+            val archiveInfo = runCatching {
+                when {
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                        pm.getPackageArchiveInfo(
+                            apkFile.absolutePath,
+                            PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+                        )
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ->
+                        @Suppress("DEPRECATION")
+                        pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
+                    else ->
+                        @Suppress("DEPRECATION")
+                        pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNATURES)
+                }
+            }.getOrNull() ?: return SignatureCheckResult.INVALID_ARCHIVE
+
+            val expectedPkg = context.packageName.removeSuffix(".debug")
+            val archivePkg = archiveInfo.packageName.orEmpty()
+            if (archivePkg != context.packageName && !(BuildConfig.DEBUG && archivePkg == expectedPkg)) {
+                return SignatureCheckResult.PACKAGE_MISMATCH
+            }
+
+            val installedDigests = extractSignerDigests(installedInfo)
+            val candidateDigests = extractSignerDigests(archiveInfo)
+            if (installedDigests.isEmpty() || candidateDigests.isEmpty()) {
+                return SignatureCheckResult.INVALID_ARCHIVE
+            }
+            return if (hasMatchingSignerDigest(installedDigests, candidateDigests)) {
+                SignatureCheckResult.MATCHED
+            } else {
+                SignatureCheckResult.SIGNER_MISMATCH
+            }
+        }
 
         fun sanitizeApkName(apkFileName: String, url: String, versionName: String): String {
             val base = apkFileName
