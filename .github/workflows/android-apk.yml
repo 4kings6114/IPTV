@@ -141,7 +141,15 @@ jobs:
 
       - name: Run JVM unit tests
         working-directory: android
-        run: gradle :app:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          LOG="${RUNNER_TEMP}/gradle-test.log"
+          if ! gradle :app:testDebugUnitTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(e: |.*FAILED|FAILURE:|> |Caused by:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Build signed Release APKs (ABI splits + universal)
         working-directory: android
@@ -150,11 +158,18 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_ALIAS || env.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD || env.ANDROID_KEY_PASSWORD }}
         run: |
-          gradle :app:assembleRelease \
+          set -o pipefail
+          LOG="${RUNNER_TEMP}/gradle-release.log"
+          if ! gradle :app:assembleRelease \
             -PenableAbiSplits=true \
             -PappVersionName="${{ steps.meta.outputs.version_name }}" \
             -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
-            --stacktrace
+            --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(e: |FAILURE:|> |Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Collect APKs and compute SHA-256 checksums
         id: pack
