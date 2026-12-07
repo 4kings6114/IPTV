@@ -75,13 +75,18 @@ def request_bytes(
         raise ServiceError(service) from None
 
 
-def request_json(service, url, *, payload=None, maximum=2 * 1024 * 1024, timeout=35):
+def request_json(
+    service, url, *, payload=None, extra_headers=None, maximum=2 * 1024 * 1024, timeout=35
+):
     headers = {"Accept": "application/vnd.github.raw+json"}
-    body = None
     if payload is not None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         headers["Content-Type"] = "application/json"
         headers["Accept"] = "application/json"
+    else:
+        body = None
+    if extra_headers:
+        headers.update(extra_headers)
     raw = request_bytes(service, url, body=body, headers=headers, maximum=maximum, timeout=timeout)
     try:
         return json.loads(raw)
@@ -293,9 +298,23 @@ class GitHub:
         self.config = config
         self.base = f"https://api.github.com/repos/{config.repository}"
 
+    def _api_auth(self):
+        token = getattr(self.config, "github_token", "") or ""
+        if not token:
+            return None
+        return {
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+
     def commits(self):
         query = urlencode({"path": "build_summary.json", "sha": self.config.branch, "per_page": 20})
-        rows = request_json("GitHub", f"{self.base}/commits?{query}")
+        auth = self._api_auth()
+        rows = (
+            request_json("GitHub", f"{self.base}/commits?{query}", extra_headers=auth)
+            if auth
+            else request_json("GitHub", f"{self.base}/commits?{query}")
+        )
         if not isinstance(rows, list) or any(
             not isinstance(row, dict)
             or not isinstance(row.get("sha"), str)
@@ -310,16 +329,49 @@ class GitHub:
             raise ServiceError("GitHub")
         query = urlencode({"ref": sha})
         # Lightweight summary report committed to main (raw media type keeps >1 MiB safe).
+        kwargs = {"maximum": 8 * 1024 * 1024, "timeout": 60}
+        auth = self._api_auth()
+        if auth:
+            kwargs["extra_headers"] = auth
         return request_json(
             "GitHub",
             f"{self.base}/contents/build_summary.json?{query}",
-            maximum=8 * 1024 * 1024,
-            timeout=60,
+            **kwargs,
         )
+
+    def important_channels(self):
+        query = urlencode({"ref": self.config.branch})
+        kwargs = {"maximum": 65536, "timeout": 30}
+        auth = self._api_auth()
+        if auth:
+            kwargs["extra_headers"] = auth
+        data = request_json(
+            "GitHub",
+            f"{self.base}/contents/important_channels.json?{query}",
+            **kwargs,
+        )
+        if not isinstance(data, dict) or not isinstance(data.get("channels"), list):
+            raise ServiceError("GitHub")
+        out = []
+        for item in data["channels"][:50]:
+            if isinstance(item, str):
+                cleaned = item.strip()
+                if cleaned and len(cleaned) <= 80 and not any(ord(c) < 32 for c in cleaned):
+                    out.append(cleaned)
+        return out
 
     def latest_run(self):
         query = urlencode({"branch": self.config.branch, "per_page": 1})
-        data = request_json("GitHub", f"{self.base}/actions/workflows/main.yml/runs?{query}")
+        auth = self._api_auth()
+        data = (
+            request_json(
+                "GitHub",
+                f"{self.base}/actions/workflows/main.yml/runs?{query}",
+                extra_headers=auth,
+            )
+            if auth
+            else request_json("GitHub", f"{self.base}/actions/workflows/main.yml/runs?{query}")
+        )
         if not isinstance(data, dict) or not isinstance(data.get("workflow_runs"), list):
             raise ServiceError("GitHub")
         rows = data["workflow_runs"]
@@ -350,10 +402,14 @@ class GitHub:
             url = f"https://{owner}.github.io/{repo}/{filename}"
             return request_bytes("GitHub", url, maximum=maximum, timeout=45)
         query = urlencode({"ref": self.config.branch})
+        headers = {"Accept": "application/vnd.github.raw+json"}
+        auth = self._api_auth()
+        if auth:
+            headers.update(auth)
         return request_bytes(
             "GitHub",
             f"{self.base}/contents/{filename}?{query}",
-            headers={"Accept": "application/vnd.github.raw+json"},
+            headers=headers,
             maximum=maximum,
             timeout=45,
         )

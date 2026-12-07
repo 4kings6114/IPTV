@@ -1,0 +1,5 @@
+- تأیید امضای دیجیتال و شناسه بسته در آپدیتر درون‌برنامه‌ای (با پشتیبانی از چرخش کلید v3)
+- اولویت APK رسمی غیر-ci، نشان امضای owner-release و پیش‌نمایش تغییرات در تنظیمات
+- قفل لمسی (Touch Lock)، تنظیم ظاهر زیرنویس (CaptionStyleCompat) و نرخ فریم خودکار در Android TV
+- ارتقای toolchain به Gradle 9.9.3، AGP 9.5.3 و Kotlin Compose 2.5.0
+- افزودن ۲۰ نگاشت جدید EPG فارسی و حذف کامل هشدارهای NewApi و FullBackupContent

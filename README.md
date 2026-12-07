@@ -421,8 +421,8 @@ Actions رسمی با SHA کامل نسخه‌های بررسی‌شده pin ش�
 ```bash
 python -m compileall -q build_playlist.py iptv_builder tests
 python -m unittest discover -s tests -v
-# آزمون اختیاری رابط با Node 18+، بدون وابستگی در زمان استفادهٔ داشبورد:
-npm install --prefix .cache/ui-test --no-audit --no-fund jsdom@26.1.0
+# آزمون اختیاری رابط با Node 22+، بدون وابستگی در زمان استفادهٔ داشبورد:
+npm install --prefix .cache/ui-test --no-audit --no-fund jsdom@31.0.1
 node tests/dashboard_browser.cjs
 ```
 
