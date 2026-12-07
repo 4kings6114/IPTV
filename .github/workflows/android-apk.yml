@@ -126,11 +126,64 @@ jobs:
         run: |
           set -euo pipefail
           KS_FILE="${RUNNER_TEMP}/release-signing.keystore"
-          if [[ -n "${KEYSTORE_B64}" && -n "${KEYSTORE_PASS}" && -n "${KEY_ALIAS}" && -n "${KEY_PASS}" ]]; then
-            printf '%s' "${KEYSTORE_B64}" | base64 --decode > "${KS_FILE}"
-            chmod 600 "${KS_FILE}"
+          set_count=0
+          [[ -n "${KEYSTORE_B64}" ]] && set_count=$((set_count + 1))
+          [[ -n "${KEYSTORE_PASS}" ]] && set_count=$((set_count + 1))
+          [[ -n "${KEY_ALIAS}" ]] && set_count=$((set_count + 1))
+          [[ -n "${KEY_PASS}" ]] && set_count=$((set_count + 1))
+          if (( set_count == 4 )); then
+            python3 - "$KS_FILE" <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          out = Path(sys.argv[1])
+          raw = os.environ.get("KEYSTORE_B64", "")
+          # Strip UTF-8 BOM, quotes if accidentally pasted, and all whitespace/newlines (e.g. Windows Set-Clipboard CRLF).
+          cleaned = raw.lstrip("\ufeff").strip()
+          if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+              cleaned = cleaned[1:-1]
+          cleaned = re.sub(r"\s+", "", cleaned)
+          if not cleaned:
+              print("::error::ANDROID_KEYSTORE_B64 is empty after stripping whitespace.")
+              raise SystemExit(1)
+          # Normalize URL-safe base64 if used and report invalid length/chars without printing any secret data.
+          invalid = len(re.findall(r"[^A-Za-z0-9+/=_-]", cleaned))
+          if invalid:
+              print(f"::error::ANDROID_KEYSTORE_B64 contains {invalid} non-Base64 character(s) (length={len(cleaned)}). Re-encode fourkings-release.jks to raw Base64 and update the secret.")
+              raise SystemExit(1)
+          cleaned = cleaned.replace("-", "+").replace("_", "/")
+          try:
+              data = base64.b64decode(cleaned, validate=True)
+          except binascii.Error:
+              print(f"::error::ANDROID_KEYSTORE_B64 failed Base64 decode (cleaned_length={len(cleaned)}, mod4={len(cleaned) % 4}). The secret may be truncated or not Base64-encoded.")
+              raise SystemExit(1)
+          if len(data) < 256:
+              print(f"::error::Decoded ANDROID_KEYSTORE_B64 is unexpectedly small ({len(data)} bytes). Expected a PKCS12/JKS keystore (~2500-4500 bytes).")
+              raise SystemExit(1)
+          out.write_bytes(data)
+          os.chmod(out, 0o600)
+          print(f"Decoded owner keystore ({len(data)} bytes).")
+          PY
+            if ! keytool -list -keystore "${KS_FILE}" -storepass:env KEYSTORE_PASS >/dev/null 2>&1; then
+              echo "::error::Failed to open decoded keystore with ANDROID_KEYSTORE_PASSWORD (wrong password, corrupted/wrong file in ANDROID_KEYSTORE_B64, or trailing newline in password)."
+              rm -f "${KS_FILE}"
+              exit 1
+            fi
+            if ! keytool -list -keystore "${KS_FILE}" -storepass:env KEYSTORE_PASS -alias "${KEY_ALIAS}" >/dev/null 2>&1; then
+              echo "::error::Keystore opened OK, but ANDROID_KEY_ALIAS was not found inside it (check exact spelling and no leading/trailing spaces; expected e.g. 'fourkings')."
+              rm -f "${KS_FILE}"
+              exit 1
+            fi
             echo "mode=owner-release" >> "$GITHUB_OUTPUT"
             echo "ANDROID_KEYSTORE_PATH=${KS_FILE}" >> "$GITHUB_ENV"
+            echo "::notice::Owner release keystore verified OK (mode=owner-release)."
+          elif (( set_count > 0 )); then
+            echo "::error::Incomplete Android signing secrets (${set_count}/4 configured). Set all four Repository secrets: ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            exit 1
           else
             # Generate an ephemeral signing key strictly for immediately installable CI/preview APKs.
             GEN_PASS="$(openssl rand -hex 16)"
