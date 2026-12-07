@@ -145,7 +145,7 @@ jobs:
           set -o pipefail
           LOG="${RUNNER_TEMP}/gradle-test.log"
           if ! gradle :app:testDebugUnitTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
-            grep -E '^(e: |.*FAILED|FAILURE:|> |Caused by:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+            grep -E '^(e: |.* > .* FAILED|FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
             exit 1
@@ -165,7 +165,7 @@ jobs:
             -PappVersionName="${{ steps.meta.outputs.version_name }}" \
             -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
             --console=plain --stacktrace 2>&1 | tee "$LOG"; then
-            grep -E '^(e: |FAILURE:|> |Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+            grep -E '^(e: |FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
             exit 1
