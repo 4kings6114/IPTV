@@ -6,8 +6,17 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.4.2"
-val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 7
+fun computeSemVerCode(version: String): Int {
+    val core = version.trim().removePrefix("v").removePrefix("V").substringBefore('-')
+    val parts = core.split('.').map { it.toIntOrNull() ?: 0 }
+    val major = parts.getOrElse(0) { 0 }.coerceIn(0, 9999)
+    val minor = parts.getOrElse(1) { 0 }.coerceIn(0, 99)
+    val patch = parts.getOrElse(2) { 0 }.coerceIn(0, 99)
+    return (major * 10_000 + minor * 100 + patch).coerceAtLeast(1)
+}
+
+val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.4.3"
+val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: computeSemVerCode(appVersionName)
 
 val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
@@ -114,6 +123,11 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
+        checkDependencies = false
+        htmlReport = true
+        sarifReport = true
+        textReport = true
+        xmlReport = false
     }
 }
 

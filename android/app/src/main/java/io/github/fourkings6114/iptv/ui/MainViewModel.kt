@@ -649,6 +649,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val hash = ParentalLock.hashPin(pin4, salt)
         prefs.update { it.copy(parentalEnabled = true, parentalPinSalt = salt, parentalPinHash = hash) }
         PlaybackSession.setParentalUnlocked(true)
+        PinnedChannelsWidgetProvider.requestUpdate(app)
+        io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
     }
 
     fun clearParentalPin() {
@@ -662,6 +664,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         PlaybackSession.setParentalUnlocked(false)
+        PinnedChannelsWidgetProvider.requestUpdate(app)
+        io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
     }
 
     fun verifyParentalPin(pin4: String): Boolean {
@@ -678,7 +682,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return ok
     }
 
-    fun lockParentalNow() = PlaybackSession.setParentalUnlocked(false)
+    fun lockParentalNow() {
+        PlaybackSession.setParentalUnlocked(false)
+        PinnedChannelsWidgetProvider.requestUpdate(app)
+        io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
+    }
     fun setKidsMode(enabled: Boolean) {
         prefs.update { it.copy(kidsMode = enabled) }
         PinnedChannelsWidgetProvider.requestUpdate(app)

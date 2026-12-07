@@ -75,7 +75,7 @@ UA_BROWSER = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 )
 UA_WIKIMEDIA = (
-    "FourKingsTV/0.4.2 (https://github.com/4kings6114/IPTV; Pages logo mirror)"
+    "FourKingsTV/0.4.3 (https://github.com/4kings6114/IPTV; Pages logo mirror)"
 )
 # Request raster formats only — raw third-party SVGs are never mirrored on same-origin Pages (XSS guard).
 ACCEPT_IMAGE = "image/webp,image/png,image/jpeg,image/gif;q=0.8,*/*;q=0.5"

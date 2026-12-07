@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.4.2 or tag)"
+        description: "Override versionName (default: 0.4.3 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.4.2)"
+        description: "Release tag when publish_release=true (e.g. v0.4.3)"
         required: false
-        default: "v0.4.2"
+        default: "v0.4.3"
 
 permissions:
   contents: read
@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.4.2"
+          version_name="0.4.3"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -95,7 +95,21 @@ jobs:
             version_name="${release_tag#v}"
             should_release="true"
           fi
-          version_code="${GITHUB_RUN_NUMBER:-1}"
+          # Deterministic SemVer versionCode (major*10000 + minor*100 + patch), matching android/app/build.gradle.kts.
+          # Example: 0.4.3 -> 403 (strictly monotonic and > legacy GITHUB_RUN_NUMBER 32 from v0.4.2).
+          core="${version_name%%-*}"
+          IFS='.' read -r v_maj v_min v_pat _ <<< "${core}.0.0"
+          v_maj=$(( 10#${v_maj:-0} ))
+          v_min=$(( 10#${v_min:-0} ))
+          v_pat=$(( 10#${v_pat:-0} ))
+          if (( v_min > 99 || v_pat > 99 )); then
+            echo "Minor/patch version must be <= 99 for deterministic versionCode: ${version_name}" >&2
+            exit 1
+          fi
+          version_code=$(( v_maj * 10000 + v_min * 100 + v_pat ))
+          if (( version_code < 1 )); then
+            version_code=1
+          fi
           echo "version_name=${version_name}" >> "$GITHUB_OUTPUT"
           echo "version_code=${version_code}" >> "$GITHUB_OUTPUT"
           echo "should_release=${should_release}" >> "$GITHUB_OUTPUT"
@@ -150,6 +164,79 @@ jobs:
             done
             exit 1
           fi
+
+      - name: Run Android Lint (security gate + SARIF/HTML report)
+        working-directory: android
+        run: |
+          set -euo pipefail
+          gradle :app:lintDebug --console=plain
+          python3 - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          sarif_path = Path("app/build/reports/lint-results-debug.sarif")
+          if not sarif_path.is_file():
+              print("::warning::Android Lint SARIF report not generated.")
+              raise SystemExit(0)
+          sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+          results = []
+          for run in sarif.get("runs", []):
+              results.extend(run.get("results", []))
+          levels = Counter(r.get("level", "none") for r in results)
+          rules = Counter(r.get("ruleId", "unknown") for r in results)
+          critical_security_rules = {
+              "HardcodedDebugMode",
+              "AllowAllHostnameVerifier",
+              "BadHostnameVerifier",
+              "TrustAllX509TrustManager",
+              "SSLCertificateSocketFactoryCreateSocket",
+              "SSLCertificateSocketFactoryGetInsecure",
+              "SetJavaScriptEnabled",
+              "JavascriptInterface",
+              "AddJavascriptInterface",
+              "UnsafeProtectedBroadcastReceiver",
+              "ExportedReceiver",
+              "ExportedService",
+              "ExportedContentProvider",
+              "IntentFilterExportedReceiver",
+              "SetWorldReadable",
+              "SetWorldWritable",
+              "WorldReadableFiles",
+              "WorldWriteableFiles",
+              "TrulyRandom",
+          }
+          blocked = [r for r in results if r.get("ruleId") in critical_security_rules]
+          print(f"Android Lint findings: total={len(results)} levels={dict(levels)}")
+          if rules:
+              print("Top rules:", rules.most_common(12))
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write(
+                      f"### Android Lint (`lintDebug`)\n\n"
+                      f"- Errors: **{levels.get('error', 0)}**, Warnings: **{levels.get('warning', 0)}**, "
+                      f"Notes: **{levels.get('note', 0)}**, Critical security hits: **{len(blocked)}**\n\n"
+                  )
+          for item in blocked[:15]:
+              msg = item.get("message", {}).get("text", "").replace("\n", " ")
+              print(f"::error::Android Lint security finding [{item.get('ruleId')}]: {msg}")
+          if blocked:
+              raise SystemExit(1)
+          PY
+
+      - name: Upload Android Lint report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-lint-debug-${{ github.run_id }}
+          path: |
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/lint-results-debug.sarif
+            android/app/build/reports/lint-results-debug.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Build signed Release APKs (ABI splits + universal)
         working-directory: android
@@ -224,6 +311,48 @@ jobs:
             fi
             echo "Verified FFmpeg native decoder in: $f"
           done
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import tempfile
+          import zipfile
+          from pathlib import Path
+
+          # Verify Android 15/16 16 KiB ELF LOAD segment alignment on 64-bit native libraries.
+          target_abis = ("lib/arm64-v8a/", "lib/x86_64/")
+          rows = []
+          unaligned = []
+          with tempfile.TemporaryDirectory() as tmp:
+              for apk in sorted(Path(".").glob("*.apk")):
+                  with zipfile.ZipFile(apk) as zf:
+                      for info in zf.infolist():
+                          if not info.filename.endswith(".so") or not info.filename.startswith(target_abis):
+                              continue
+                          extracted = Path(tmp) / f"{apk.stem}_{Path(info.filename).name}"
+                          extracted.write_bytes(zf.read(info))
+                          out = subprocess.check_output(["readelf", "-lW", str(extracted)], text=True)
+                          aligns = []
+                          for line in out.splitlines():
+                              parts = line.split()
+                              if parts and parts[0] == "LOAD":
+                                  aligns.append(int(parts[-1], 16))
+                          min_align = min(aligns) if aligns else 0
+                          ok = min_align >= 16384
+                          rows.append((apk.name, info.filename, min_align, ok))
+                          print(f"ELF align {apk.name} :: {info.filename} -> min_LOAD=0x{min_align:x} ({'16KB OK' if ok else 'UNDER 16KB'})")
+                          if not ok:
+                              unaligned.append((apk.name, info.filename, min_align))
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary and rows:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("### 16 KiB ELF Native Alignment Check (Android 15/16)\n\n")
+                  fh.write("| APK | Library | Min `PT_LOAD` Align | Status |\n|---|---|---:|---|\n")
+                  for apk_name, so_name, min_align, ok in rows:
+                      fh.write(f"| `{apk_name}` | `{so_name}` | `0x{min_align:x}` ({min_align // 1024} KiB) | {'PASS' if ok else 'WARN (<16 KiB)'} |\n")
+                  fh.write("\n")
+          for apk_name, so_name, min_align in unaligned:
+              print(f"::warning::Native library {so_name} in {apk_name} has min PT_LOAD alignment 0x{min_align:x} (< 16 KiB).")
+          PY
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
           {
@@ -296,13 +425,19 @@ jobs:
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
 
-          ### تازه‌ها در \`v0.4.2\` (سخت‌سازی امنیتی و پایداری)
-          - **رمزنگاری رمز WebDAV با Android Keystore (AES-256-GCM)** در فایل جداگانهٔ \`fourkings_secrets.xml\` (مستثنی از بکاپ ابری گوگل و انتقال دستگاه) با مهاجرت خودکار از نسخه قبلی
-          - **آپدیتر Fail-Closed (\`ApkUpdater\`):** محدودسازی دانلود و هر hop ریدایرکت به HTTPS رسمی GitHub، سقف حجم \`80 MiB\` و **تأیید اجباری SHA-256** (رد نصب در نبود یا خطای \`SHA256SUMS.txt\`)
-          - **بستن مسیرهای دورزدن قفل والدین:** الزام PIN برای Multi-View، پنجره شناور، Cast، ضبط DVR، پخش‌کننده خارجی، تغییر قفل شبکه/دسته و بازیابی بکاپ + فیلتر صف پخش، Android TV (TIF) و ویجت + ارتقای هش PIN به **PBKDF2-HMAC-SHA256 (120k دور)** و قفل موقت پس از ۵ تلاش اشتباه
-          - **محافظت SSRF و ضد OOM/GZIP-Bomb:** مسدودسازی ریدایرکت و کنترل‌یوآرال‌های غیرمحلی در DLNA، سقف حجم خواندن در \`XmltvStreamParser\` (\`128 MiB\`), \`WebDavSyncClient\` (\`2 MiB\`), \`StreamRecorderService\` و ایمپورت بکاپ محلی
-          - **امنیت میرور لوگوی Pages (\`logo_mirror.py\`):** حذف میزبانی \`.svg\` خام (جلوگیری از XSS هم‌دامنه)، بررسی SSRF روی هر hop ریدایرکت و کنترل ابعاد تصویر پیش از decode
-          - **رفع کرش‌های Foreground Service روی Android 8–16 و حفظ فایل DVR:** افزودن \`onTimeout()\` برای سقف ۶ ساعته \`dataSync\`، تضمین \`startForeground()\` پیش از خروج زودهنگام، فالبک نوتیفیکیشن برای ضبط زمان‌بندی‌شده، نگه‌داری \`WifiLock\` حین ضبط، رفع حذف \`rawFile\` در خطای MediaStore، هم‌ترازی 188 بایتی تایم‌شیفت دیسکی و رفرش فوری پروفایل‌ها/هشدارهای کلیدواژه پس از بازیابی JSON محلی
+          ### تازه‌ها در \`v0.4.3\` (سخت‌سازی زنجیرهٔ تأمین، CI و محافظت‌های تکمیلی — بسته ۲)
+          - **جداسازی امن رفرش ویجت (\`WidgetRefreshReceiver\`):** حذف اکشن سفارشی \`WIDGET_REFRESH\` از receiver اکسپورت‌شدهٔ ویجت و انتقال آن به receiver غیر‌اکسپورت‌شده (\`exported="false"\`) با محدودیت نرخ ۲ ثانیه‌ای برای جلوگیری از اسپم خواندن پایگاه‌داده توسط اپ‌های دیگر
+          - **تقویت لایهٔ دفاعی قفل والدین در پخش‌کننده و تنظیمات:** بررسی مستقل قفل والدین در \`PlayerActivity\` هنگام جابه‌جایی شبکه (\`zapRelative\`, انتخاب شبکه و ورودی عددی) و همگام‌سازی فوری ویجت خانه و ردیف Android TV در \`setParentalPin\`، \`clearParentalPin\` و \`lockParentalNow\`
+          - **هم‌ترازی قطعی \`versionCode\` با SemVer (\`403\` برای \`0.4.3\`):** جایگزینی \`GITHUB_RUN_NUMBER\` متغیر با فرمول یکسان \`major*10000 + minor*100 + patch\` در \`build.gradle.kts\` و CI (اکیداً بزرگ‌تر از \`32\` در \`v0.4.2\`)
+          - **سخت‌سازی زنجیرهٔ تأمین و کیفیت CI:** افزودن \`distributionSha256Sum\` رسمی برای Gradle 8.13، اجرای خودکار **Android Lint** (گزارش SARIF/HTML + مسدودسازی خطاهای بحرانی امنیتی)، بررسی تراز **16 KiB ELF** برای فایل‌های \`.so\` (اندروید ۱۵/۱۶)، افزودن **CodeQL** و **Ruff** و Dependabot برای Gradle/npm، و قفل‌کردن هش \`pillow==13.0.0\` و \`jsdom@26.1.0\`
+          - **محافظ SSRF/IP در ربات محلی تلگرام (\`local_bot/iptv_bot/probe.py\`):** مسدودسازی آدرس‌های خصوصی/loopback/link-local/CGNAT/metadata (\`169.254.169.254\`), userinfo و DNS rebinding پیش از اجرای \`ffmpeg\`/\`ffprobe\` (به‌روزرسانی \`deliverables/IPTV-Local-Bot.zip\`)
+          - **به‌روزرسانی \`SECURITY.md\`:** اصلاح مستندات قابلیت بررسی استریم در ربات محلی، مستندسازی مرزهای امنیتی اپلیکیشن اندروید و شفاف‌سازی ریدایرکت‌های شخص ثالث FAST (\`jmp2.uk\`)
+
+          ### تازه‌های امنیتی و پایداری در \`v0.4.2\` (شامل‌شده)
+          - رمزنگاری رمز WebDAV با **Android Keystore (AES-256-GCM)** در \`fourkings_secrets.xml\` (مستثنی از بکاپ ابری)
+          - آپدیتر **Fail-Closed (\`ApkUpdater\`):** allowlist HTTPS رسمی GitHub روی هر hop ریدایرکت، سقف \`80 MiB\` و تأیید اجباری SHA-256
+          - قفل والدین با **PBKDF2-HMAC-SHA256 (120k دور)**، قفل موقت پس از ۵ تلاش اشتباه و گیت PIN روی Multi-View/شناور/Cast/DVR/پخش‌کننده خارجی/بکاپ
+          - محافظت SSRF در DLNA، سقف حجم خواندن در XMLTV/WebDAV/DVR/JSON، حذف \`.svg\` خام از میرور لوگو، و رفع کرش‌های Foreground Service روی Android 8–16 و حفظ فایل DVR
 
           ### امکانات اصلی
           - اتصال مستقیم به پلی‌لیست کامل، **۱۱ پروفایل هوشمند**، **۷ دسته‌بندی سریع** و **پک هند** (بدون نیاز به لاگین)

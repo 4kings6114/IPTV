@@ -223,7 +223,7 @@ class DvrExportAndIndianGuideTests(unittest.TestCase):
             f'<programme start="{st}" stop="{en}" channel="Main.us"><title>News</title></programme>'
             f'<programme start="{st}" stop="{en}" channel="144"><title>Bollywood\nHits</title></programme>'
             "</tv>\n"
-        ).encode("utf-8")
+        ).encode()
 
         def fake_fetch(_url, dest):
             dest.write_bytes(gzip.compress(xml))

@@ -54,11 +54,14 @@ class SimpleExportTests(unittest.TestCase):
             source = Path(tmp) / 'source.m3u'
             source.write_text(render_m3u([channel()]), encoding='utf-8')
             before = source.read_bytes()
-            with self.assertRaises(ValueError): export(source, source)
+            with self.assertRaises(ValueError):
+                export(source, source)
             destination = Path(tmp) / 'new.m3u'
             self.assertEqual(export(source, destination)['entries'], 1)
-            with self.assertRaises(ValueError): export(source, destination)
+            with self.assertRaises(ValueError):
+                export(source, destination)
             self.assertEqual(before, source.read_bytes())
 
 
-if __name__ == '__main__': unittest.main()
+if __name__ == '__main__':
+    unittest.main()

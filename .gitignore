@@ -11,6 +11,7 @@ build.log
 /indian/build_report.json
 /indian/build_summary.json
 .venv/
+node_modules/
 live-validation.log
 full-audit.log
 

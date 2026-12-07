@@ -299,8 +299,9 @@ class LocalBotProbeTests(unittest.TestCase):
         ch_bad, _ = find_channel_in_m3u(self.SAMPLE_M3U, "Bad Local")
         self.assertIsNone(ch_bad)
 
+    @patch("iptv_bot.probe._is_public_host", return_value=True)
     @patch("iptv_bot.probe.shutil.which", return_value=None)
-    def test_probe_missing_ffmpeg_returns_install_guide(self, which):
+    def test_probe_missing_ffmpeg_returns_install_guide(self, which, _pub):
         res, photo = probe_stream("https://stream.example.test/irib2.m3u8")
         self.assertEqual(res["status"], "unavailable")
         self.assertIsNone(photo)
@@ -308,8 +309,9 @@ class LocalBotProbeTests(unittest.TestCase):
         self.assertIn("winget install Gyan.FFmpeg", msg)
         self.assertNotIn("stream.example.test", msg)
 
+    @patch("iptv_bot.probe._is_public_host", return_value=True)
     @patch("iptv_bot.probe.shutil.which", side_effect=lambda name: "/bin/" + name)
-    def test_probe_decoded_with_temporary_snapshot_and_bot_command(self, which):
+    def test_probe_decoded_with_temporary_snapshot_and_bot_command(self, which, _pub):
         def fake_run(cmd, timeout):
             if cmd[0].endswith("ffprobe"):
                 return 0, RICH_STREAMS, b""

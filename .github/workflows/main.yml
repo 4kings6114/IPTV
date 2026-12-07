@@ -110,7 +110,7 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          python -m pip install --quiet --no-input "pillow>=10,<12" || true
+          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes -r .github/requirements/logo-mirror.txt || true
           timeout --signal=TERM --kill-after=30s 8m python -m iptv_builder.logo_mirror \
             --root . --cache .cache/iptv/logo-mirror --max-logos 1600 --max-fetch 400 --workers 12
 

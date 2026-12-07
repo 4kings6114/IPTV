@@ -22,15 +22,6 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from . import budget
 from .config import Settings, http_url
 from .hls_probe import (
-    _binary_protocol,
-    _bounded_int,
-    _extract_hls_latest_segment,
-    _hls_attrs,
-    _invalid_reason,
-    _local_tag,
-    is_webpage_video_url,
-)
-from .hls_probe import (
     _DRM_KEYFORMAT as _DRM_KEYFORMAT,
 )
 from .hls_probe import (
@@ -38,15 +29,6 @@ from .hls_probe import (
 )
 from .hls_probe import (
     _HLS_ATTR as _HLS_ATTR,
-)
-from .hls_probe import (
-    _hls_key_is_drm as _hls_key_is_drm_impl,
-)
-from .hls_probe import (
-    _is_adts_aac as _is_adts_aac,
-)
-from .hls_probe import (
-    _is_mp3_frame as _is_mp3_frame,
 )
 from .hls_probe import (
     _MP3_BITRATES_V1 as _MP3_BITRATES_V1,
@@ -58,10 +40,28 @@ from .hls_probe import (
     _MP3_RATES as _MP3_RATES,
 )
 from .hls_probe import (
-    _parse_safe_xml as _parse_safe_xml_impl,
+    _WEBPAGE_HOSTS as _WEBPAGE_HOSTS,
 )
 from .hls_probe import (
-    _WEBPAGE_HOSTS as _WEBPAGE_HOSTS,
+    _binary_protocol,
+    _bounded_int,
+    _extract_hls_latest_segment,
+    _hls_attrs,
+    _invalid_reason,
+    _local_tag,
+    is_webpage_video_url,
+)
+from .hls_probe import (
+    _hls_key_is_drm as _hls_key_is_drm_impl,
+)
+from .hls_probe import (
+    _is_adts_aac as _is_adts_aac,
+)
+from .hls_probe import (
+    _is_mp3_frame as _is_mp3_frame,
+)
+from .hls_probe import (
+    _parse_safe_xml as _parse_safe_xml_impl,
 )
 from .m3u import Channel
 
