@@ -105,6 +105,15 @@ jobs:
         continue-on-error: true
         run: timeout --signal=TERM --kill-after=30s 15m python -m iptv_builder.project_epg
 
+      - name: Build self-hosted channel logo mirror (WebP for GitHub Pages)
+        id: logo_mirror
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --no-input "pillow>=10,<12" || true
+          timeout --signal=TERM --kill-after=30s 8m python -m iptv_builder.logo_mirror \
+            --root . --cache .cache/iptv/logo-mirror --max-logos 1600 --max-fetch 400 --workers 12
+
       - name: Commit and push generated files only
         id: commit
         env:

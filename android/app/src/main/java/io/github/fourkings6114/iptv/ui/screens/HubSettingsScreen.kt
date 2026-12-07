@@ -102,6 +102,13 @@ fun HubSettingsScreen(
     onSetRecordingMaxMinutes: (Int) -> Unit,
     onSetRecordingMaxMb: (Int) -> Unit,
     onSetBackgroundUpdateCheck: (Boolean) -> Unit,
+    onSetTimeshiftMode: (io.github.fourkings6114.iptv.data.TimeshiftMode) -> Unit = {},
+    onSetTimeshiftMaxMb: (Int) -> Unit = {},
+    onSetDvrFolder: (io.github.fourkings6114.iptv.data.DvrStorageFolder) -> Unit = {},
+    onOpenDiagnostics: () -> Unit = {},
+    onOpenProfiles: () -> Unit = {},
+    onOpenWebDav: () -> Unit = {},
+    onSyncAndroidTv: () -> Unit = {},
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -769,6 +776,184 @@ fun HubSettingsScreen(
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                             )
                         }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = tr("پوشه ذخیره ضبط‌ها (MediaStore):", "DVR export folder (MediaStore):"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    io.github.fourkings6114.iptv.data.DvrStorageFolder.entries.forEach { folder ->
+                        val active = s.dvrFolder == folder
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) palette.accent else palette.bgElevated)
+                                .border(0.75.dp, if (active) palette.accent else palette.stroke, RoundedCornerShape(10.dp))
+                                .clickable { onSetDvrFolder(folder) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = if (lang == AppLanguage.FA) folder.labelFa else folder.labelEn,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) Color(0xFF04101B) else palette.textPrimary,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Phase 4: Disk-backed Timeshift Buffer
+        item {
+            SettingsCard(title = tr("تایم‌شیفت دیسکی و بازپخش (Timeshift)", "Disk-Backed Timeshift")) {
+                Text(
+                    text = tr(
+                        "با فعال‌سازی حالت دیسکی، استریم زنده روی کش محلی ذخیره می‌شود تا حتی در شبکه‌های بدون DVR سرور بتوانید عقب برگردید.",
+                        "Buffers live MPEG-TS/HLS segments onto local cache so you can rewind even when the server has no live seek window.",
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    io.github.fourkings6114.iptv.data.TimeshiftMode.entries.forEach { mode ->
+                        val active = s.timeshiftMode == mode
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) palette.accent else palette.bgElevated)
+                                .border(0.75.dp, if (active) palette.accent else palette.stroke, RoundedCornerShape(10.dp))
+                                .clickable { onSetTimeshiftMode(mode) }
+                                .padding(horizontal = 11.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = if (lang == AppLanguage.FA) mode.labelFa else mode.labelEn,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) Color(0xFF04101B) else palette.textPrimary,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
+                if (s.timeshiftMode.isDisk) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "${tr("سقف حجم فایل تایم‌شیفت:", "Timeshift file size cap:")} ${s.timeshiftMaxMb} MB",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf(256, 512, 1024, 2048).forEach { mb ->
+                            val active = s.timeshiftMaxMb == mb
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (active) palette.accent else palette.bgElevated)
+                                    .border(0.75.dp, if (active) palette.accent else palette.stroke, RoundedCornerShape(10.dp))
+                                    .clickable { onSetTimeshiftMaxMb(mb) }
+                                    .padding(horizontal = 11.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = if (mb >= 1024) "${mb / 1024} GB" else "$mb MB",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (active) Color(0xFF04101B) else palette.textPrimary,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Phase 4: Multi-User Profiles & Optional WebDAV Sync
+        item {
+            val activeProfile = state.profiles.firstOrNull { it.id == s.activeProfileId }
+            SettingsCard(title = tr("پروفایل‌های کاربری و همگام‌سازی WebDAV", "Profiles & Optional WebDAV Sync")) {
+                Text(
+                    text = tr(
+                        "پروفایل فعال: ${activeProfile?.name ?: "اصلی"} · هر پروفایل علاقه‌مندی‌ها، پین‌ها و حالت کودک مجزا دارد.",
+                        "Active profile: ${activeProfile?.name ?: "Primary"} · Isolated favorites, pins & Kids mode per user.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        onClick = onOpenProfiles,
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color(0xFF04101B)),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Icon(AppIcons.User, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(tr("مدیریت پروفایل‌ها (${state.profiles.size})", "Switch / Manage Profiles"), fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = onOpenWebDav,
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Icon(AppIcons.CloudSync, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = if (s.hasWebDav) tr("همگام‌سازی WebDAV ✓", "WebDAV Sync ✓") else tr("تنظیم WebDAV", "Setup WebDAV"),
+                            color = palette.textPrimary,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Phase 4: Network / QoS Diagnostics, Logo Mirror & Android TV / TIF
+        item {
+            SettingsCard(title = tr("عیب‌یابی شبکه / QoS و Android TV", "Network / QoS Diagnostics & Android TV")) {
+                Text(
+                    text = tr(
+                        "میرور اختصاصی لوگو: ${state.logoMirrorCount} آیکون کش‌شده · آمار QoS: ${state.hostQos.size} هاست",
+                        "Self-hosted logo mirror: ${state.logoMirrorCount} icons indexed · QoS hosts: ${state.hostQos.size}",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        onClick = onOpenDiagnostics,
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color(0xFF04101B)),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Icon(AppIcons.Activity, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(tr("تست شبکه و آمار QoS", "Diagnostics & QoS"), fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = onSyncAndroidTv,
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Icon(AppIcons.Tv, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(tr("همگام‌سازی خانه TV / TIF", "Sync TV Home / TIF"), color = palette.textPrimary)
                     }
                 }
             }

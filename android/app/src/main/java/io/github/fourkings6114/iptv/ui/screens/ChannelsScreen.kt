@@ -95,6 +95,7 @@ fun ChannelsScreen(
     onSetLiveTopic: (LiveTopic?) -> Unit,
     onToggleHideGeo: (Boolean) -> Unit,
     onClearFilters: () -> Unit,
+    onVoiceSearch: (() -> Unit)? = null,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -285,6 +286,16 @@ fun ChannelsScreen(
             if (state.searchQuery.isNotEmpty()) {
                 IconButton(onClick = { onSearchChange("") }, modifier = Modifier.size(28.dp)) {
                     Icon(Icons.Filled.Close, null, tint = palette.textMuted, modifier = Modifier.size(16.dp))
+                }
+            }
+            if (onVoiceSearch != null) {
+                IconButton(onClick = onVoiceSearch, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        AppIcons.Mic,
+                        contentDescription = tr("جستجوی صوتی", "Voice Search"),
+                        tint = palette.accent,
+                        modifier = Modifier.size(17.dp),
+                    )
                 }
             }
         }

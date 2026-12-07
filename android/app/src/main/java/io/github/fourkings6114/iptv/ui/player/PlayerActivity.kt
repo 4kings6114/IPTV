@@ -140,6 +140,7 @@ import io.github.fourkings6114.iptv.data.StreamHealthChecker
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.dvr.StreamRecorderService
+import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
@@ -225,8 +226,14 @@ class PlayerActivity : ComponentActivity() {
     private var mirrorAttempts: List<PlaybackAttempt> = emptyList()
     private var mirrorAttemptIdx = 0
     private var activeAttemptUrl = ""
+    private var attemptStartedAtMs = 0L
+    private var attemptTtffRecorded = false
     private var enteringFloatingOverlay = false
     private var appliedAudioSessionId = C.AUDIO_SESSION_ID_UNSET
+    private var timeshiftEngine: TimeshiftBufferEngine? = null
+    private var inDiskTimeshiftReplay = false
+    private var catchupUrlOverride: String? = null
+    private var catchupTitleOverride: String? = null
 
     private val pipActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -262,6 +269,10 @@ class PlayerActivity : ComponentActivity() {
             return
         }
 
+        catchupUrlOverride = intent.getStringExtra(EXTRA_CATCHUP_URL)?.takeIf { it.isNotBlank() }
+        catchupTitleOverride = intent.getStringExtra(EXTRA_CATCHUP_TITLE)?.takeIf { it.isNotBlank() }
+        timeshiftEngine = TimeshiftBufferEngine(this, app.streamHttpClient)
+
         lifecycleScope.launch {
             favoritesState.value = app.repository.getFavorites()
         }
@@ -276,6 +287,14 @@ class PlayerActivity : ComponentActivity() {
                         updateTelemetry(this@apply)
                         applyLoudnessBoost(this@apply.audioSessionId, audioBoostPctState.value)
                         updatePipParams()
+                        if (!attemptTtffRecorded && attemptStartedAtMs > 0L && activeAttemptUrl.startsWith("http")) {
+                            attemptTtffRecorded = true
+                            val ttff = (System.currentTimeMillis() - attemptStartedAtMs).coerceIn(1L, 60_000L)
+                            val recordedUrl = activeAttemptUrl
+                            lifecycleScope.launch {
+                                app.repository.recordHostQos(recordedUrl, ok = true, ttffMs = ttff, httpCode = 200)
+                            }
+                        }
                         currentChannelState.value?.let { ch ->
                             lifecycleScope.launch {
                                 app.repository.recordChannelHealth(ch.key, ProbeStatus.OK, httpCode = 200)
@@ -564,6 +583,8 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         digitCommitJob?.cancel()
+        runCatching { timeshiftEngine?.release() }
+        timeshiftEngine = null
         runCatching { unregisterReceiver(pipActionReceiver) }
         runCatching { loudnessEnhancer?.release() }
         loudnessEnhancer = null
@@ -576,6 +597,10 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun playChannel(channel: Channel, mirrorIndex: Int, resetTried: Boolean = true) {
+        if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
+            catchupUrlOverride = null
+            catchupTitleOverride = null
+        }
         val safeIdx = mirrorIndex.coerceIn(0, (channel.sources.size - 1).coerceAtLeast(0))
         if (resetTried) triedMirrors.clear()
         triedMirrors.add(safeIdx)
@@ -674,9 +699,37 @@ class PlayerActivity : ComponentActivity() {
 
     private fun seekRelativeMs(deltaMs: Long) {
         val p = exoPlayer ?: return
+        val lang = app.prefs.current.language
+        // If disk-backed timeshift is enabled and user rewinds beyond live player seek window, switch to local .ts ring file
+        if (deltaMs < 0L && !inDiskTimeshiftReplay && app.prefs.current.timeshiftMode.isDisk) {
+            val snap = timeshiftEngine?.snapshotFile()
+            val canSeekLive = p.isCurrentMediaItemSeekable && p.currentPosition + deltaMs >= 0L
+            if (!canSeekLive && snap != null) {
+                inDiskTimeshiftReplay = true
+                val targetFromEndMs = (-deltaMs).coerceAtLeast(15_000L)
+                val tsState = timeshiftEngine?.state?.value
+                val approxDurMs = ((tsState?.bufferedSec ?: 30L) * 1_000L).coerceAtLeast(targetFromEndMs)
+                val seekPos = (approxDurMs - targetFromEndMs).coerceAtLeast(0L)
+                val item = androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(snap))
+                p.setMediaItem(item, seekPos)
+                p.prepare()
+                p.playWhenReady = true
+                val bufMin = (tsState?.bufferedSec ?: 0L) / 60L
+                val bufSec = (tsState?.bufferedSec ?: 0L) % 60L
+                statusToastState.value = trLang(
+                    lang,
+                    "تایم‌شیفت دیسکی (بافر %d:%02d) — برای زنده LIVE بزنید".format(bufMin, bufSec),
+                    "Disk Timeshift (%d:%02d buffered) — tap LIVE to return".format(bufMin, bufSec),
+                )
+                return
+            }
+        }
         if (!p.isCurrentMediaItemSeekable) {
-            val lang = app.prefs.current.language
-            statusToastState.value = trLang(lang, "این استریم زنده قابلیت عقب/جلو بردن ندارد", "Live stream does not support timeshift")
+            statusToastState.value = trLang(
+                lang,
+                "این استریم زنده قابلیت عقب/جلو بردن ندارد (تایم‌شیفت دیسکی را از تنظیمات فعال کنید)",
+                "Stream is not seekable (enable Disk Timeshift in Settings)",
+            )
             return
         }
         val dur = p.duration.takeIf { it > 0L } ?: Long.MAX_VALUE
@@ -686,8 +739,16 @@ class PlayerActivity : ComponentActivity() {
 
     private fun jumpToLive() {
         val p = exoPlayer ?: return
-        runCatching { p.seekToDefaultPosition() }
         val lang = app.prefs.current.language
+        if (inDiskTimeshiftReplay || catchupUrlOverride != null) {
+            inDiskTimeshiftReplay = false
+            catchupUrlOverride = null
+            catchupTitleOverride = null
+            startCurrentAttempt()
+            statusToastState.value = trLang(lang, "بازگشت به پخش زنده", "Returned to live stream")
+            return
+        }
+        runCatching { p.seekToDefaultPosition() }
         statusToastState.value = trLang(lang, "بازگشت به پخش زنده", "Jumped to live edge")
     }
 
@@ -708,15 +769,31 @@ class PlayerActivity : ComponentActivity() {
 
     private fun startCurrentAttempt() {
         val player = exoPlayer ?: return
-        val attempt = mirrorAttempts.getOrNull(mirrorAttemptIdx) ?: return
+        val baseAttempt = mirrorAttempts.getOrNull(mirrorAttemptIdx) ?: return
+        val activeCatchup = catchupUrlOverride
+        val attempt = if (!activeCatchup.isNullOrBlank()) {
+            baseAttempt.copy(url = activeCatchup)
+        } else {
+            baseAttempt
+        }
         activeAttemptUrl = attempt.url
+        attemptStartedAtMs = System.currentTimeMillis()
+        attemptTtffRecorded = false
+        inDiskTimeshiftReplay = false
         isBufferingState.value = true
         errorDiagnosisState.value = null
 
         val ch = currentChannelState.value
-        val liveTitle = ch?.epgLookupKeys()
-            ?.firstNotNullOfOrNull { PlaybackSession.state.value.nowNext[it]?.now?.title }
-        val artwork = ch?.logoUrl?.takeIf { it.isNotBlank() }?.let { LogoUrlHelper.normalizeLogoUrl(it) }
+        val liveTitle = catchupTitleOverride?.let { "⏪ $it" }
+            ?: ch?.epgLookupKeys()?.firstNotNullOfOrNull { PlaybackSession.state.value.nowNext[it]?.now?.title }
+        val artwork = ch?.logoUrl?.takeIf { it.isNotBlank() }?.let { LogoUrlHelper.resolvePreferredLogoUrl(it) }
+
+        val tsMode = app.prefs.current.timeshiftMode
+        if (tsMode.isDisk && activeCatchup.isNullOrBlank()) {
+            timeshiftEngine?.start(attempt, tsMode.minutes, app.prefs.current.timeshiftMaxMb)
+        } else {
+            timeshiftEngine?.stop()
+        }
 
         player.stop()
         player.clearMediaItems()
@@ -779,8 +856,12 @@ class PlayerActivity : ComponentActivity() {
             diag.statusCode != null && diag.statusCode in 500..599 -> ProbeStatus.SERVER_ERROR
             else -> ProbeStatus.ERROR
         }
+        val failedUrl = activeAttemptUrl
         lifecycleScope.launch {
             app.repository.recordChannelHealth(ch.key, mapped, httpCode = diag.statusCode)
+            if (failedUrl.startsWith("http")) {
+                app.repository.recordHostQos(failedUrl, ok = false, httpCode = diag.statusCode)
+            }
         }
     }
 
@@ -967,9 +1048,14 @@ class PlayerActivity : ComponentActivity() {
         private const val ACTION_PIP_PLAY_PAUSE = "io.github.fourkings6114.iptv.PIP_PLAY_PAUSE"
         private const val ACTION_PIP_NEXT = "io.github.fourkings6114.iptv.PIP_NEXT"
         private const val ACTION_PIP_PREV = "io.github.fourkings6114.iptv.PIP_PREV"
+        private const val EXTRA_CATCHUP_URL = "catchup_url"
+        private const val EXTRA_CATCHUP_TITLE = "catchup_title"
 
-        fun launch(context: Context) {
-            context.startActivity(Intent(context, PlayerActivity::class.java))
+        fun launch(context: Context, catchupUrl: String? = null, catchupTitle: String? = null) {
+            val intent = Intent(context, PlayerActivity::class.java)
+            if (!catchupUrl.isNullOrBlank()) intent.putExtra(EXTRA_CATCHUP_URL, catchupUrl)
+            if (!catchupTitle.isNullOrBlank()) intent.putExtra(EXTRA_CATCHUP_TITLE, catchupTitle)
+            context.startActivity(intent)
         }
     }
 }
@@ -2064,182 +2150,3 @@ private fun PlayerRoot(
     }
 }
 
-@OptIn(UnstableApi::class)
-@Composable
-private fun TracksSheetContent(
-    player: ExoPlayer,
-    tracks: Tracks,
-    onAudioSelected: (String) -> Unit,
-    onSubtitleSelected: (String) -> Unit,
-    onDone: () -> Unit,
-) {
-    val palette = LocalOledPalette.current
-    val videoGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
-    val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
-    val textGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
-
-    LazyColumn(
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        item {
-            Text(tr("کیفیت، صدا و زیرنویس", "Video, Audio & Subtitles"), style = MaterialTheme.typography.titleLarge, color = palette.textPrimary)
-        }
-        item {
-            Spacer(Modifier.height(6.dp))
-            Text(tr("کیفیت تصویر", "Video Quality"), style = MaterialTheme.typography.titleSmall, color = palette.accent)
-        }
-        item {
-            TrackOptionRow(tr("خودکار (Adaptive)", "Auto (Adaptive)"), selected = player.trackSelectionParameters.overrides.values.none { it.type == C.TRACK_TYPE_VIDEO }) {
-                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                    .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                    .build()
-                onDone()
-            }
-        }
-        videoGroups.forEach { group ->
-            for (i in 0 until group.length) {
-                if (!group.isTrackSupported(i)) continue
-                val f = group.getTrackFormat(i)
-                val label = buildString {
-                    if (f.height > 0) append("${f.height}p") else append("Video #${i + 1}")
-                    if (f.frameRate > 1f) append(" · ${f.frameRate.roundToInt()}fps")
-                    val br = Formatters.formatBitrate(f.bitrate)
-                    if (br.isNotEmpty()) append(" · $br")
-                }
-                val sel = group.isTrackSelected(i) && player.trackSelectionParameters.overrides.values.any { it.type == C.TRACK_TYPE_VIDEO }
-                item {
-                    TrackOptionRow(label, sel) {
-                        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
-                            .build()
-                        onDone()
-                    }
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(8.dp))
-            Text(tr("ترک صوتی", "Audio Track"), style = MaterialTheme.typography.titleSmall, color = palette.accent)
-        }
-        if (audioGroups.isEmpty()) {
-            item { Text(tr("پیش‌فرض استریم", "Default stream audio"), style = MaterialTheme.typography.bodySmall, color = palette.textMuted) }
-        }
-        audioGroups.forEach { group ->
-            for (i in 0 until group.length) {
-                val f = group.getTrackFormat(i)
-                val label = buildString {
-                    append(f.label ?: f.language?.uppercase() ?: "Audio #${i + 1}")
-                    f.sampleMimeType?.substringAfter('/')?.let { append(" · ${it.uppercase()}") }
-                    if (f.channelCount > 0) append(" (${f.channelCount}ch)")
-                }
-                item {
-                    TrackOptionRow(label, group.isTrackSelected(i)) {
-                        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
-                            .build()
-                        onAudioSelected(f.language.orEmpty())
-                        onDone()
-                    }
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(8.dp))
-            Text(tr("زیرنویس", "Subtitles / CC"), style = MaterialTheme.typography.titleSmall, color = palette.accent)
-        }
-        val textDisabled = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-        item {
-            TrackOptionRow(tr("خاموش", "Off"), textDisabled || textGroups.none { g -> (0 until g.length).any { g.isTrackSelected(it) } }) {
-                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                    .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-                    .build()
-                onSubtitleSelected("off")
-                onDone()
-            }
-        }
-        textGroups.forEach { group ->
-            for (i in 0 until group.length) {
-                val f = group.getTrackFormat(i)
-                val label = f.label ?: f.language?.uppercase() ?: "Subtitle #${i + 1}"
-                item {
-                    TrackOptionRow(label, !textDisabled && group.isTrackSelected(i)) {
-                        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
-                            .build()
-                        onSubtitleSelected(f.language.orEmpty())
-                        onDone()
-                    }
-                }
-            }
-        }
-        item { Spacer(Modifier.height(22.dp)) }
-    }
-}
-
-@Composable
-private fun TrackOptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalOledPalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(11.dp))
-            .background(if (selected) palette.accent.copy(alpha = 0.18f) else palette.card)
-            .border(
-                if (selected) 1.dp else 0.6.dp,
-                if (selected) palette.accent else palette.stroke,
-                RoundedCornerShape(11.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = if (selected) palette.accent else palette.textPrimary)
-        if (selected) Text("✓", color = palette.accent, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun GlassCircleButton(icon: ImageVector, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(Color(0x990B0F1A))
-            .border(0.9.dp, Color.White.copy(alpha = 0.25f), CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.52f))
-    }
-}
-
-@Composable
-private fun PlayerPill(
-    icon: ImageVector,
-    label: String,
-    highlighted: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val palette = LocalOledPalette.current
-    Row(
-        modifier = Modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (highlighted) palette.accentSecondary.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.12f))
-            .border(
-                0.7.dp,
-                if (highlighted) palette.accentSecondary.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.18f),
-                RoundedCornerShape(10.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(15.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
-    }
-}

@@ -1,13 +1,15 @@
 package io.github.fourkings6114.iptv.data
 
+import org.json.JSONObject
 import java.net.URI
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Pure-JVM helpers for normalizing IPTV channel logo URLs (`tvg-logo`), selecting
- * host-compliant `User-Agent` headers, and cooling down permanently failing URLs so
- * scrolling through ~4,900 channels stays fast without triggering HTTP 403/429 bans.
+ * Pure-JVM helpers for normalizing IPTV channel logo URLs (`tvg-logo`), resolving
+ * self-hosted GitHub Pages logo mirror assets (`logos/manifest.json`), selecting
+ * host-compliant `User-Agent` headers, and cooling down failing URLs.
  */
 object LogoUrlHelper {
     private val WIKIMEDIA_THUMB_RE = Regex("""(/thumb/.+?/)(\d+)px-([^/]+)$""")
@@ -31,7 +33,7 @@ object LogoUrlHelper {
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
     const val UA_WIKIMEDIA =
-        "FourKingsTV/0.3.1 (https://github.com/4kings6114/IPTV; Android IPTV client)"
+        "FourKingsTV/0.4.0 (https://github.com/4kings6114/IPTV; Android IPTV client)"
 
     const val ACCEPT_IMAGE =
         "image/avif,image/webp,image/png,image/svg+xml,image/jpeg,image/*;q=0.8,*/*;q=0.5"
@@ -41,17 +43,87 @@ object LogoUrlHelper {
     private val failedUntilMs = ConcurrentHashMap<String, Long>()
     private val cacheEpochCounter = AtomicInteger(0)
 
+    @Volatile
+    private var mirrorBaseUrl: String = "https://4kings6114.github.io/IPTV/logos/"
+    @Volatile
+    private var mirrorEntries: Map<String, String> = emptyMap()
+
     fun cacheEpoch(): Int = cacheEpochCounter.get()
+
+    fun mirrorCount(): Int = mirrorEntries.size
+
+    /**
+     * Load self-hosted logo mirror manifest (`logos/manifest.json` produced by `iptv_builder/logo_mirror.py`).
+     * Returns the number of valid mapped entries loaded.
+     */
+    fun loadMirrorManifestJson(
+        jsonText: String?,
+        pagesBaseUrl: String = "https://4kings6114.github.io/IPTV/",
+    ): Int {
+        if (jsonText.isNullOrBlank()) return 0
+        return runCatching {
+            val root = JSONObject(jsonText)
+            val baseRel = root.optString("base", "logos/").trim().trimStart('/')
+            val safeBase = pagesBaseUrl.trimEnd('/') + "/" + baseRel.trimEnd('/') + "/"
+            val entriesObj = root.optJSONObject("entries") ?: return@runCatching 0
+            val map = HashMap<String, String>(entriesObj.length())
+            val keys = entriesObj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next().lowercase()
+                val fname = entriesObj.optString(k, "").trim()
+                if (k.length == 16 && fname.isNotEmpty() && '/' !in fname && '\\' !in fname && !fname.startsWith(".")) {
+                    map[k] = fname
+                }
+            }
+            if (map.isNotEmpty()) {
+                mirrorBaseUrl = safeBase
+                mirrorEntries = map
+                cacheEpochCounter.incrementAndGet()
+            }
+            map.size
+        }.getOrDefault(0)
+    }
+
+    fun clearMirrorManifest() {
+        mirrorEntries = emptyMap()
+    }
+
+    /** Deterministic 16-hex-char SHA-256 prefix aligned with `iptv_builder/logo_mirror.py`. */
+    fun mirrorKey(normalizedUrl: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(normalizedUrl.toByteArray(Charsets.UTF_8))
+        val hex = StringBuilder(16)
+        for (i in 0 until 8) {
+            val b = digest[i].toInt() and 0xFF
+            hex.append(HEX_CHARS[b ushr 4])
+            hex.append(HEX_CHARS[b and 0x0F])
+        }
+        return hex.toString()
+    }
+
+    fun mirroredUrlFor(normalizedUrl: String): String? {
+        if (normalizedUrl.isEmpty() || mirrorEntries.isEmpty()) return null
+        val fname = mirrorEntries[mirrorKey(normalizedUrl)] ?: return null
+        return mirrorBaseUrl + fname
+    }
+
+    /**
+     * Resolves the best primary logo URL: prefers the self-hosted GitHub Pages WebP mirror
+     * (works reliably even when `i.imgur.com` is blocked/throttled without VPN), falling back
+     * directly to [normalizeLogoUrl].
+     */
+    fun resolvePreferredLogoUrl(raw: String, preferredWidthPx: Int = 250): String {
+        val norm = normalizeLogoUrl(raw, preferredWidthPx)
+        if (norm.isEmpty()) return ""
+        return mirroredUrlFor(norm) ?: norm
+    }
 
     fun normalizeLogoUrl(raw: String, preferredWidthPx: Int = 250): String {
         var url = raw.trim()
         if (url.isEmpty()) return ""
-        // Strip URL fragment (e.g. `logo-rtvi-us.png#676x536`)
         val hashIdx = url.indexOf('#')
         if (hashIdx > 0) url = url.substring(0, hashIdx).trim()
         if (url.isEmpty()) return ""
 
-        // Rewrite bare imgur.com/<id> page link to direct i.imgur.com/<id>.png
         val pageMatch = IMGUR_PAGE_RE.matchEntire(url)
         if (pageMatch != null) {
             return "https://i.imgur.com/${pageMatch.groupValues[1]}.png"
@@ -62,8 +134,6 @@ object LogoUrlHelper {
             url = "https://" + url.substring(7)
         }
 
-        // Snap Wikimedia Commons /thumb/.../<W>px-... to an accepted step width (default 250px).
-        // Fixes HTTP 400 on non-standard widths (e.g. 60px/512px) and cuts 960px-3840px payloads ~12x.
         if (host.endsWith("wikimedia.org") && "/thumb/" in url) {
             val snapped = snapWikimediaWidth(preferredWidthPx)
             val m = WIKIMEDIA_THUMB_RE.find(url)
@@ -79,14 +149,18 @@ object LogoUrlHelper {
     }
 
     /**
-     * Returns an optional secondary candidate URL when the primary normalized logo URL fails.
+     * Returns an optional secondary candidate URL when the primary logo URL fails.
+     * If [primaryUrl] is our self-hosted Pages mirror, gracefully falls back to the direct normalized URL.
      */
     fun fallbackUrl(primaryUrl: String, originalRawUrl: String): String? {
+        if (primaryUrl.startsWith(mirrorBaseUrl)) {
+            val direct = normalizeLogoUrl(originalRawUrl)
+            if (direct.isNotEmpty() && direct != primaryUrl) return direct
+        }
         val cleanOrig = originalRawUrl.trim().substringBefore('#').trim()
         if (cleanOrig.isNotEmpty() && cleanOrig != primaryUrl && primaryUrl.contains("wikimedia.org")) {
             return cleanOrig
         }
-        // For Imgur, try the medium thumbnail (`<id>m.<ext>`) if the full asset timed out or returned 429.
         val m = IMGUR_DIRECT_RE.matchEntire(primaryUrl)
         if (m != null) {
             val id = m.groupValues[1]
@@ -138,4 +212,8 @@ object LogoUrlHelper {
 
     private fun extractHost(url: String): String =
         runCatching { URI(url).host?.lowercase().orEmpty() }.getOrDefault("")
+
+    private val HEX_CHARS = charArrayOf(
+        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
+    )
 }

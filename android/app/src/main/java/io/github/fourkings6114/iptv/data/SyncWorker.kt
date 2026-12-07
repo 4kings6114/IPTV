@@ -20,6 +20,8 @@ import androidx.work.WorkerParameters
 import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.MainActivity
 import io.github.fourkings6114.iptv.R
+import io.github.fourkings6114.iptv.reminder.ReminderScheduler
+import io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher
 import io.github.fourkings6114.iptv.widget.PinnedChannelsWidgetProvider
 import java.util.concurrent.TimeUnit
 
@@ -33,8 +35,40 @@ class SyncWorker(
         val pack = RepoCatalog.byId(settings.activePackId)
         val outcome = app.repository.syncPack(pack, forceEpg = false, forcePlaylist = true)
 
-        // Refresh Home Screen Widget with latest live EPG programme titles
+        // Refresh Home Screen Widget & Android TV Home Preview Row with latest live EPG
         PinnedChannelsWidgetProvider.requestUpdate(app)
+        runCatching { TvHomeChannelPublisher.publishHomePreviewRow(app) }
+
+        // Auto-schedule reminders for upcoming programmes matching user smart keyword alerts
+        runCatching {
+            val channels = app.repository.loadCachedChannels(pack.id)
+            val matches = app.repository.findUpcomingKeywordMatches(
+                epgPath = pack.epgPath,
+                channels = channels,
+                offsetMinutes = settings.epgOffsetMinutes,
+                horizonHours = 24,
+            )
+            val existingIds = app.repository.getReminders().map { it.id }.toSet()
+            val nowMs = System.currentTimeMillis()
+            for (m in matches) {
+                if (!m.alert.autoRemind) continue
+                if (m.programme.startMs <= nowMs + 2 * 60_000L) continue
+                val remId = "kw_${m.channel.key}_${m.programme.startMs}"
+                if (remId in existingIds) continue
+                val rem = ProgrammeReminder(
+                    id = remId,
+                    channelKey = m.channel.key,
+                    channelName = m.channel.cleanName,
+                    channelLogo = m.channel.logoUrl,
+                    packId = pack.id,
+                    title = "★ ${m.programme.title}",
+                    startMs = m.programme.startMs,
+                    stopMs = m.programme.stopMs,
+                )
+                app.repository.saveReminder(rem)
+                ReminderScheduler.schedule(app, rem)
+            }
+        }
 
         // Lightweight background APK update check (at most once every 24h)
         val now = System.currentTimeMillis()

@@ -159,10 +159,14 @@ data class Channel(
     val quality: String,
     val sources: List<StreamSource>,
     val sortOrder: Int = 0,
+    val catchupMode: String = "",
+    val catchupSource: String = "",
+    val catchupDays: Int = 0,
 ) {
     val primarySource: StreamSource get() = sources.first()
     val mirrorCount: Int get() = sources.size
     val hasBackup: Boolean get() = sources.size > 1
+    val hasCatchup: Boolean get() = catchupDays > 0 || catchupMode.isNotBlank() || catchupSource.isNotBlank()
     val qualityRank: Int = when {
         quality.equals("4K", ignoreCase = true) || quality.equals("UHD", ignoreCase = true) -> 4
         quality.equals("FHD", ignoreCase = true) -> 3
@@ -376,6 +380,74 @@ data class UpdateDownloadState(
     val errorEn: String? = null,
 )
 
+enum class TimeshiftMode(val id: String, val minutes: Int, val labelFa: String, val labelEn: String) {
+    RAM("ram", 2, "RAM (۱–۲ دقیقه)", "RAM (1–2 min)"),
+    DISK_15("disk15", 15, "دیسک (۱۵ دقیقه)", "Disk (15 min)"),
+    DISK_30("disk30", 30, "دیسک (۳۰ دقیقه)", "Disk (30 min)");
+
+    val isDisk: Boolean get() = this != RAM
+
+    companion object {
+        fun fromId(id: String?): TimeshiftMode =
+            entries.firstOrNull { it.id == id } ?: RAM
+    }
+}
+
+enum class DvrStorageFolder(val id: String, val relativePath: String, val labelFa: String, val labelEn: String) {
+    MOVIES_4KINGS("movies_4kings", "Movies/4KingsTV", "Movies/4KingsTV", "Movies/4KingsTV"),
+    MOVIES_DVR("movies_dvr", "Movies/4KingsTV-DVR", "Movies/4KingsTV-DVR", "Movies/4KingsTV-DVR"),
+    DOWNLOAD_4KINGS("download_4kings", "Download/4KingsTV", "Download/4KingsTV", "Download/4KingsTV");
+
+    companion object {
+        fun fromId(id: String?): DvrStorageFolder =
+            entries.firstOrNull { it.id == id } ?: MOVIES_4KINGS
+    }
+}
+
+@Immutable
+data class KeywordAlert(
+    val id: String,
+    val keyword: String,
+    val autoRemind: Boolean = true,
+    val enabled: Boolean = true,
+    val createdAt: Long = 0L,
+)
+
+@Immutable
+data class HostQosStats(
+    val host: String,
+    val okCount: Int = 0,
+    val errorCount: Int = 0,
+    val avgTtffMs: Long = 0L,
+    val lastHttpCode: Int? = null,
+    val updatedAt: Long = 0L,
+) {
+    val total: Int get() = okCount + errorCount
+    val successRatePct: Int get() = if (total == 0) 0 else ((okCount * 100.0) / total).toInt().coerceIn(0, 100)
+}
+
+@Immutable
+data class UserProfile(
+    val id: String,
+    val name: String,
+    val colorHex: Long = 0xFF38BDF8,
+    val isKids: Boolean = false,
+    val defaultPackId: String = "full",
+    val createdAt: Long = 0L,
+) {
+    companion object {
+        const val DEFAULT_ID = "default"
+        fun defaultProfile(isFa: Boolean = true) = UserProfile(
+            id = DEFAULT_ID,
+            name = if (isFa) "اصلی" else "Default",
+            colorHex = 0xFF38BDF8,
+            isKids = false,
+            defaultPackId = "full",
+            createdAt = 0L,
+        )
+    }
+}
+
 data class UserSettings(
     val language: AppLanguage = AppLanguage.FA,
     val accent: AccentPreset = AccentPreset.SAPPHIRE,
@@ -409,7 +481,19 @@ data class UserSettings(
     val lastUpdateCheckMs: Long = 0L,
     val availableUpdateTag: String = "",
     val lastNotifiedUpdateTag: String = "",
+    // Phase 4 preferences
+    val activeProfileId: String = UserProfile.DEFAULT_ID,
+    val timeshiftMode: TimeshiftMode = TimeshiftMode.RAM,
+    val timeshiftMaxMb: Int = 512,
+    val dvrFolder: DvrStorageFolder = DvrStorageFolder.MOVIES_4KINGS,
+    val webdavUrl: String = "",
+    val webdavUser: String = "",
+    val webdavPass: String = "",
+    val webdavLastSyncMs: Long = 0L,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()
+
+    val hasWebDav: Boolean
+        get() = webdavUrl.startsWith("https://", ignoreCase = true)
 }

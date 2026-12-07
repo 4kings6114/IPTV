@@ -13,6 +13,7 @@ object RepoCatalog {
     const val INDIAN_EPG_PATH = "epg/indian-guide.xml.gz"
     const val COVERAGE_JSON_PATH = "epg/coverage.json"
     const val BUILD_SUMMARY_PATH = "build_summary.json"
+    const val LOGO_MANIFEST_PATH = "logos/manifest.json"
 
     val packs: List<PlaylistPack> = listOf(
         // Main complete playlist

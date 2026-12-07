@@ -388,18 +388,26 @@ class StreamRecorderService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         return runCatching {
             val resolver = contentResolver
-            val values = ContentValues().apply {
-                put(MediaStore.Video.Media.DISPLAY_NAME, sourceFile.name)
-                put(MediaStore.Video.Media.MIME_TYPE, "video/mp2t")
-                put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/4KingsTV")
-                put(MediaStore.Video.Media.IS_PENDING, 1)
+            val folderPref = (application as? FourKingsApp)?.prefs?.current?.dvrFolder
+                ?: io.github.fourkings6114.iptv.data.DvrStorageFolder.MOVIES_4KINGS
+            val isDownload = folderPref == io.github.fourkings6114.iptv.data.DvrStorageFolder.DOWNLOAD_4KINGS
+            val targetCollection = if (isDownload) {
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            } else {
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             }
-            val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, sourceFile.name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "video/mp2t")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, folderPref.relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(targetCollection, values) ?: return null
             resolver.openOutputStream(uri)?.use { out ->
                 FileInputStream(sourceFile).use { inp -> inp.copyTo(out, 64 * 1024) }
             }
             values.clear()
-            values.put(MediaStore.Video.Media.IS_PENDING, 0)
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
             uri
         }.getOrNull()

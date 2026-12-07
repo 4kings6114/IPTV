@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -121,9 +122,43 @@ class MainActivity : ComponentActivity() {
             var castChannel by remember { mutableStateOf<Channel?>(null) }
             var showQuickNewFolder by remember { mutableStateOf(false) }
             var showSetPinDialog by remember { mutableStateOf(false) }
+            var showDiagnosticsSheet by remember { mutableStateOf(false) }
+            var showProfileDialog by remember { mutableStateOf(false) }
+            var showWebDavDialog by remember { mutableStateOf(false) }
+            var voiceTargetEpg by remember { mutableStateOf(false) }
             var pinUnlockTitle by remember { mutableStateOf<String?>(null) }
             var pendingUnlockedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
             var pinErrorMsg by remember { mutableStateOf<String?>(null) }
+
+            val voiceSearchLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                val spoken = matches?.firstOrNull()?.trim().orEmpty()
+                if (spoken.isNotEmpty()) {
+                    if (voiceTargetEpg) vm.setEpgSearch(spoken) else vm.setSearchQuery(spoken)
+                }
+            }
+
+            fun startVoiceSearch(forEpg: Boolean) {
+                voiceTargetEpg = forEpg
+                val langTag = if (state.settings.language == AppLanguage.FA) "fa-IR" else "en-US"
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, langTag)
+                    putExtra(
+                        RecognizerIntent.EXTRA_PROMPT,
+                        trLang(state.settings.language, "نام شبکه یا برنامه را بگویید...", "Speak channel or show name..."),
+                    )
+                }
+                runCatching { voiceSearchLauncher.launch(intent) }.onFailure {
+                    Toast.makeText(
+                        this@MainActivity,
+                        trLang(state.settings.language, "سرویس جستجوی صوتی روی این دستگاه نصب نیست", "Voice search is unavailable on this device"),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
 
             LaunchedEffect(openUpdateTab) {
                 if (openUpdateTab) {
@@ -163,7 +198,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            fun launchPlayerNow(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+            fun launchPlayerNow(
+                channel: Channel,
+                queue: List<Channel>,
+                mirrorOverride: Int? = null,
+                catchupUrl: String? = null,
+                catchupTitle: String? = null,
+            ) {
                 val mirrorIdx = mirrorOverride
                     ?: state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex
                     ?: 0
@@ -176,7 +217,19 @@ class MainActivity : ComponentActivity() {
                     mirrorIndex = mirrorIdx,
                 )
                 vm.recordChannelOpened(channel, mirrorIdx)
-                PlayerActivity.launch(this@MainActivity)
+                PlayerActivity.launch(this@MainActivity, catchupUrl = catchupUrl, catchupTitle = catchupTitle)
+            }
+
+            fun openCatchup(channel: Channel, queue: List<Channel>, title: String, catchupUrl: String) {
+                if (state.isChannelLocked(channel)) {
+                    pinErrorMsg = null
+                    pinUnlockTitle = state.displayNameFor(channel)
+                    pendingUnlockedAction = {
+                        launchPlayerNow(channel, queue, catchupUrl = catchupUrl, catchupTitle = title)
+                    }
+                } else {
+                    launchPlayerNow(channel, queue, catchupUrl = catchupUrl, catchupTitle = title)
+                }
             }
 
             fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
@@ -409,6 +462,7 @@ class MainActivity : ComponentActivity() {
                                     onSetLiveTopic = vm::setLiveTopic,
                                     onToggleHideGeo = vm::setHideGeoBlocked,
                                     onClearFilters = vm::clearAllFilters,
+                                    onVoiceSearch = { startVoiceSearch(forEpg = false) },
                                 )
                                 2 -> EpgGuideScreen(
                                     state = state,
@@ -444,6 +498,8 @@ class MainActivity : ComponentActivity() {
                                         vm.toggleScheduledRecording(ch, prog)
                                     },
                                     onSyncEpg = { vm.syncActivePack(forcePlaylist = false, forceEpg = true) },
+                                    onVoiceSearch = { startVoiceSearch(forEpg = true) },
+                                    onPlayCatchup = { ch, prog, url -> openCatchup(ch, state.epgChannels, prog.title, url) },
                                 )
                                 3 -> SavedScreen(
                                     state = state,
@@ -474,6 +530,19 @@ class MainActivity : ComponentActivity() {
                                     onShareRecording = { rec -> openRecordingExternal(rec, share = true) },
                                     onDeleteRecording = vm::deleteRecording,
                                     onCancelScheduledRecording = vm::cancelScheduledRecording,
+                                    onAddKeywordAlert = { kw -> vm.addKeywordAlert(kw) },
+                                    onToggleKeywordAlert = vm::toggleKeywordAlert,
+                                    onDeleteKeywordAlert = vm::deleteKeywordAlert,
+                                    onScheduleKeywordMatch = { ch, prog ->
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            val granted = ContextCompat.checkSelfPermission(
+                                                this@MainActivity,
+                                                Manifest.permission.POST_NOTIFICATIONS,
+                                            ) == PackageManager.PERMISSION_GRANTED
+                                            if (!granted) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                        vm.toggleReminder(ch, prog)
+                                    },
                                 )
                                 else -> HubSettingsScreen(
                                     state = state,
@@ -503,7 +572,7 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v3.json") },
+                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v4.json") },
                                     onImportFavorites = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                                     onSetParentalPin = {
                                         if (state.settings.hasParentalPin && !state.parentalUnlocked) {
@@ -538,6 +607,16 @@ class MainActivity : ComponentActivity() {
                                     onSetRecordingMaxMinutes = vm::setRecordingMaxMinutes,
                                     onSetRecordingMaxMb = vm::setRecordingMaxMb,
                                     onSetBackgroundUpdateCheck = vm::setBackgroundUpdateCheck,
+                                    onSetTimeshiftMode = vm::setTimeshiftMode,
+                                    onSetTimeshiftMaxMb = vm::setTimeshiftMaxMb,
+                                    onSetDvrFolder = vm::setDvrFolder,
+                                    onOpenDiagnostics = {
+                                        showDiagnosticsSheet = true
+                                        if (state.diagnosticReport == null) vm.runNetworkDiagnostics()
+                                    },
+                                    onOpenProfiles = { showProfileDialog = true },
+                                    onOpenWebDav = { showWebDavDialog = true },
+                                    onSyncAndroidTv = vm::syncAndroidTvChannels,
                                 )
                             }
 
@@ -701,6 +780,54 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     }
+
+                    if (showDiagnosticsSheet) {
+                        io.github.fourkings6114.iptv.ui.components.DiagnosticsSheet(
+                            report = state.diagnosticReport,
+                            isRunning = state.diagnosticsRunning,
+                            hostQos = state.hostQos,
+                            onRunProbe = vm::runNetworkDiagnostics,
+                            onClearQos = vm::clearHostQos,
+                            onDismiss = { showDiagnosticsSheet = false },
+                        )
+                    }
+
+                    if (showProfileDialog) {
+                        io.github.fourkings6114.iptv.ui.components.ProfilePickerDialog(
+                            profiles = state.profiles,
+                            activeProfileId = state.settings.activeProfileId,
+                            onSelect = { target ->
+                                showProfileDialog = false
+                                val leavingKids = state.settings.kidsMode && !target.isKids
+                                if (leavingKids && state.settings.hasParentalPin && !state.parentalUnlocked) {
+                                    pinErrorMsg = null
+                                    pinUnlockTitle = trLang(state.settings.language, "تغییر از پروفایل کودک", "Switch from Kids Profile")
+                                    pendingUnlockedAction = { vm.switchProfile(target) }
+                                } else {
+                                    vm.switchProfile(target)
+                                }
+                            },
+                            onCreate = { name, colorHex, isKids, packId ->
+                                vm.createProfile(name, colorHex, isKids, packId)
+                            },
+                            onDelete = vm::deleteProfile,
+                            onDismiss = { showProfileDialog = false },
+                        )
+                    }
+
+                    if (showWebDavDialog) {
+                        io.github.fourkings6114.iptv.ui.components.WebDavSyncDialog(
+                            initialUrl = state.settings.webdavUrl,
+                            initialUser = state.settings.webdavUser,
+                            initialPass = state.settings.webdavPass,
+                            isBusy = state.webdavBusy,
+                            onSave = vm::saveWebDavSettings,
+                            onUpload = vm::uploadBackupToWebDav,
+                            onDownload = vm::downloadBackupFromWebDav,
+                            onClearCredentials = vm::clearWebDavSettings,
+                            onDismiss = { showWebDavDialog = false },
+                        )
+                    }
                 }
             }
         }
@@ -756,6 +883,19 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra(SyncWorker.EXTRA_OPEN_SETTINGS_UPDATE, false)) {
             pendingOpenSettingsUpdate.value = true
             return
+        }
+        // Support Android TV Home Screen & Live Channels deep-links: fourkingstv://play?key=...&pack=...
+        val data = intent.data
+        if (data != null && data.scheme == "fourkingstv" && data.host == "play") {
+            val dlKey = data.getQueryParameter("key").orEmpty()
+            val dlPack = data.getQueryParameter("pack").orEmpty()
+            if (dlPack.isNotBlank() && dlPack != vm.state.value.activePack.id) {
+                vm.selectPack(dlPack)
+            }
+            if (dlKey.isNotBlank()) {
+                pendingDeepLinkChannelKey.value = dlKey
+                return
+            }
         }
         val chKey = intent.getStringExtra(ReminderScheduler.EXTRA_CHANNEL_KEY) ?: return
         if (chKey.isBlank()) return

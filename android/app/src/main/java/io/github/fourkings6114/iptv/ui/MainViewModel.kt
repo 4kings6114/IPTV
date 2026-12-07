@@ -13,16 +13,26 @@ import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelHealthRecord
 import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.ChannelSort
+import io.github.fourkings6114.iptv.data.DvrStorageFolder
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.FavoriteFolder
 import io.github.fourkings6114.iptv.data.FfmpegMode
 import io.github.fourkings6114.iptv.data.HistoryEntry
+import io.github.fourkings6114.iptv.data.HostQosStats
+import io.github.fourkings6114.iptv.data.KeywordAlert
+import io.github.fourkings6114.iptv.data.KeywordAlertMatcher
 import io.github.fourkings6114.iptv.data.LiveNowFilter
 import io.github.fourkings6114.iptv.data.LiveTopic
+import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
+import io.github.fourkings6114.iptv.data.NetworkDiagnosticReport
+import io.github.fourkings6114.iptv.data.NetworkDiagnostics
 import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.data.PlaylistPack
+import io.github.fourkings6114.iptv.data.TimeshiftMode
+import io.github.fourkings6114.iptv.data.UserProfile
+import io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher
 import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.data.ProgrammeReminder
 import io.github.fourkings6114.iptv.data.RecordingEntry
@@ -101,6 +111,15 @@ data class MainUiState(
     val updateInfo: UpdateInfo? = null,
     val updateError: String? = null,
     val updateDownload: UpdateDownloadState = UpdateDownloadState(),
+    // Phase 4 state
+    val keywordAlerts: List<KeywordAlert> = emptyList(),
+    val keywordMatches: List<KeywordAlertMatcher.Match> = emptyList(),
+    val hostQos: List<HostQosStats> = emptyList(),
+    val diagnosticReport: NetworkDiagnosticReport? = null,
+    val diagnosticsRunning: Boolean = false,
+    val profiles: List<UserProfile> = emptyList(),
+    val webdavBusy: Boolean = false,
+    val logoMirrorCount: Int = 0,
     val bannerMessage: String? = null,
 ) {
     fun nowNextFor(channel: Channel): NowNext? {
@@ -215,11 +234,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val scheduled = repo.getScheduledRecordings()
         val hist = repo.getHistory()
         val rems = repo.getReminders()
+        val isFa = prefs.current.language == AppLanguage.FA
+        val kwAlerts = repo.getKeywordAlerts()
+        val profiles = repo.getUserProfiles(isFa)
+        val qos = repo.getTopHostQos()
+        val mirrorCount = LogoUrlHelper.mirrorCount().let { if (it > 0) it else repo.hydrateCachedLogoManifest() }
         val sum = repo.loadCachedSummary()
         val lastSync = repo.loadLastSyncMs(pack.id)
         val lastEpg = repo.loadLastEpgSyncMs(pack.epgPath)
         val nowNext = repo.loadNowNext(pack.epgPath, prefs.current.epgOffsetMinutes)
         PlaybackSession.updateNowNext(nowNext)
+        val kwMatches = if (kwAlerts.any { it.enabled }) {
+            repo.findUpcomingKeywordMatches(pack.epgPath, cached, prefs.current.epgOffsetMinutes)
+        } else emptyList()
 
         _state.update {
             it.copy(
@@ -236,6 +263,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 scheduledRecordings = scheduled,
                 history = hist,
                 reminders = rems,
+                keywordAlerts = kwAlerts,
+                keywordMatches = kwMatches,
+                hostQos = qos,
+                profiles = profiles,
+                logoMirrorCount = mirrorCount,
                 summary = sum,
                 lastSyncMs = lastSync,
                 lastEpgSyncMs = lastEpg,
@@ -245,6 +277,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         recomputeFiltered()
         refreshEpgGrid()
+        TvHomeChannelPublisher.publishAsync(app)
 
         // Silently sync if empty or older than 2 hours.
         val stale = cached.isEmpty() || (System.currentTimeMillis() - lastSync) > 2L * 3_600_000L
@@ -323,6 +356,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val scheduled = repo.getScheduledRecordings()
             val hist = repo.getHistory()
             val rems = repo.getReminders()
+            val qos = repo.getTopHostQos()
+            val kwAlerts = repo.getKeywordAlerts()
+            val profiles = repo.getUserProfiles(prefs.current.language == AppLanguage.FA)
             _state.update {
                 it.copy(
                     favorites = favs,
@@ -336,6 +372,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     scheduledRecordings = scheduled,
                     history = hist,
                     reminders = rems,
+                    hostQos = qos,
+                    keywordAlerts = kwAlerts,
+                    profiles = profiles,
+                    logoMirrorCount = LogoUrlHelper.mirrorCount(),
                 )
             }
             recomputeFiltered()
@@ -891,6 +931,234 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     "Logo cache cleared — icons will reload fresh"
                 },
             )
+        }
+    }
+
+    // ---- Phase 4: Disk Timeshift, DVR folder, Smart Keyword Alerts, Diagnostics/QoS, Profiles, WebDAV, TV TIF ----
+
+    fun setTimeshiftMode(mode: TimeshiftMode) = prefs.update { it.copy(timeshiftMode = mode) }
+    fun setTimeshiftMaxMb(mb: Int) = prefs.update { it.copy(timeshiftMaxMb = mb.coerceIn(128, 2048)) }
+    fun setDvrFolder(folder: DvrStorageFolder) = prefs.update { it.copy(dvrFolder = folder) }
+
+    fun addKeywordAlert(keyword: String, autoRemind: Boolean = true) {
+        val clean = keyword.trim().take(64)
+        if (clean.length < 2) return
+        viewModelScope.launch {
+            val alert = KeywordAlert(
+                id = "kw_${UUID.randomUUID().toString().take(8)}",
+                keyword = clean,
+                autoRemind = autoRemind,
+                enabled = true,
+                createdAt = System.currentTimeMillis(),
+            )
+            repo.saveKeywordAlert(alert)
+            refreshKeywordAlerts()
+        }
+    }
+
+    fun toggleKeywordAlert(id: String) {
+        viewModelScope.launch {
+            val cur = _state.value.keywordAlerts.firstOrNull { it.id == id } ?: return@launch
+            repo.saveKeywordAlert(cur.copy(enabled = !cur.enabled))
+            refreshKeywordAlerts()
+        }
+    }
+
+    fun deleteKeywordAlert(id: String) {
+        viewModelScope.launch {
+            repo.deleteKeywordAlert(id)
+            refreshKeywordAlerts()
+        }
+    }
+
+    fun refreshKeywordAlerts() {
+        viewModelScope.launch {
+            val st = _state.value
+            val alerts = repo.getKeywordAlerts()
+            val matches = if (alerts.any { it.enabled }) {
+                repo.findUpcomingKeywordMatches(
+                    epgPath = st.activePack.epgPath,
+                    channels = st.allChannels,
+                    offsetMinutes = st.settings.epgOffsetMinutes,
+                )
+            } else emptyList()
+            _state.update { it.copy(keywordAlerts = alerts, keywordMatches = matches) }
+        }
+    }
+
+    fun runNetworkDiagnostics() {
+        if (_state.value.diagnosticsRunning) return
+        viewModelScope.launch {
+            _state.update { it.copy(diagnosticsRunning = true) }
+            val report = NetworkDiagnostics.run(app, app.okHttpClient)
+            val qos = repo.getTopHostQos()
+            _state.update {
+                it.copy(
+                    diagnosticReport = report,
+                    hostQos = qos,
+                    logoMirrorCount = LogoUrlHelper.mirrorCount(),
+                    diagnosticsRunning = false,
+                )
+            }
+        }
+    }
+
+    fun clearHostQos() {
+        viewModelScope.launch {
+            repo.clearHostQos()
+            _state.update { it.copy(hostQos = emptyList()) }
+        }
+    }
+
+    fun createProfile(name: String, colorHex: Long, isKids: Boolean, defaultPackId: String) {
+        val clean = name.trim().take(36)
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            val p = UserProfile(
+                id = "prof_${UUID.randomUUID().toString().take(8)}",
+                name = clean,
+                colorHex = colorHex,
+                isKids = isKids,
+                defaultPackId = defaultPackId.ifBlank { "full" },
+                createdAt = System.currentTimeMillis(),
+            )
+            repo.saveUserProfile(p)
+            val list = repo.getUserProfiles(prefs.current.language == AppLanguage.FA)
+            _state.update { it.copy(profiles = list) }
+        }
+    }
+
+    fun deleteProfile(profileId: String) {
+        if (profileId == UserProfile.DEFAULT_ID || profileId == prefs.current.activeProfileId) return
+        viewModelScope.launch {
+            repo.deleteUserProfile(profileId)
+            val list = repo.getUserProfiles(prefs.current.language == AppLanguage.FA)
+            _state.update { it.copy(profiles = list) }
+        }
+    }
+
+    fun switchProfile(profile: UserProfile) {
+        val fromId = prefs.current.activeProfileId
+        if (fromId == profile.id) return
+        viewModelScope.launch {
+            repo.switchUserProfile(fromId, profile.id)
+            prefs.update {
+                it.copy(
+                    activeProfileId = profile.id,
+                    kidsMode = profile.isKids,
+                )
+            }
+            if (profile.defaultPackId != prefs.current.activePackId) {
+                selectPack(profile.defaultPackId)
+            }
+            val favs = repo.getFavorites()
+            val pinned = repo.getPinnedKeys()
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    favorites = favs,
+                    pinnedKeys = pinned,
+                    parentalUnlocked = if (profile.isKids) false else it.parentalUnlocked,
+                    bannerMessage = if (isFa) "پروفایل «${profile.name}» فعال شد" else "Switched to profile '${profile.name}'",
+                )
+            }
+            recomputeFiltered()
+            PinnedChannelsWidgetProvider.requestUpdate(app)
+            TvHomeChannelPublisher.publishAsync(app)
+        }
+    }
+
+    fun saveWebDavSettings(url: String, user: String, pass: String) {
+        prefs.update {
+            it.copy(webdavUrl = url.trim(), webdavUser = user.trim(), webdavPass = pass)
+        }
+    }
+
+    fun clearWebDavSettings() {
+        prefs.update {
+            it.copy(webdavUrl = "", webdavUser = "", webdavPass = "", webdavLastSyncMs = 0L)
+        }
+    }
+
+    fun uploadBackupToWebDav(url: String, user: String, pass: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(webdavBusy = true) }
+            val json = repo.exportFavoritesJson()
+            val isFa = prefs.current.language == AppLanguage.FA
+            app.webDavSync.uploadBackup(url, user, pass, json)
+                .onSuccess {
+                    prefs.update { it.copy(webdavLastSyncMs = System.currentTimeMillis()) }
+                    _state.update {
+                        it.copy(
+                            webdavBusy = false,
+                            bannerMessage = if (isFa) "پشتیبان با موفقیت در WebDAV آپلود شد" else "Backup uploaded to WebDAV",
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            webdavBusy = false,
+                            bannerMessage = if (isFa) "خطای آپلود WebDAV: ${err.message}" else "WebDAV upload failed: ${err.message}",
+                        )
+                    }
+                }
+        }
+    }
+
+    fun downloadBackupFromWebDav(url: String, user: String, pass: String) {
+        viewModelScope.launch {
+            _state.update { it.copy(webdavBusy = true) }
+            val isFa = prefs.current.language == AppLanguage.FA
+            app.webDavSync.downloadBackup(url, user, pass)
+                .onSuccess { json ->
+                    runCatching { repo.importFavoritesJson(json) }
+                        .onSuccess { count ->
+                            prefs.update { it.copy(webdavLastSyncMs = System.currentTimeMillis()) }
+                            refreshUserData()
+                            refreshKeywordAlerts()
+                            PinnedChannelsWidgetProvider.requestUpdate(app)
+                            _state.update {
+                                it.copy(
+                                    webdavBusy = false,
+                                    bannerMessage = if (isFa) "بکاپ WebDAV بازیابی شد ($count علاقه‌مندی)" else "Restored from WebDAV ($count favorites)",
+                                )
+                            }
+                        }
+                        .onFailure {
+                            _state.update {
+                                it.copy(
+                                    webdavBusy = false,
+                                    bannerMessage = if (isFa) "فایل بکاپ WebDAV نامعتبر است" else "Invalid WebDAV backup JSON",
+                                )
+                            }
+                        }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            webdavBusy = false,
+                            bannerMessage = if (isFa) "خطای دریافت WebDAV: ${err.message}" else "WebDAV download failed: ${err.message}",
+                        )
+                    }
+                }
+        }
+    }
+
+    fun syncAndroidTvChannels() {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            val homeCount = runCatching { TvHomeChannelPublisher.publishHomePreviewRow(app) }.getOrDefault(0)
+            val tifCount = runCatching { TvHomeChannelPublisher.syncLiveChannelsTif(app) }.getOrDefault(0)
+            _state.update {
+                it.copy(
+                    bannerMessage = if (isFa) {
+                        "همگام‌سازی Android TV انجام شد (خانه: $homeCount · Live Channels: $tifCount)"
+                    } else {
+                        "Android TV synced (Home row: $homeCount · Live Channels: $tifCount)"
+                    },
+                )
+            }
         }
     }
 

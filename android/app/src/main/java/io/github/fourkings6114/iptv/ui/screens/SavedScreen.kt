@@ -94,6 +94,10 @@ fun SavedScreen(
     onShareRecording: (RecordingEntry) -> Unit,
     onDeleteRecording: (RecordingEntry) -> Unit,
     onCancelScheduledRecording: (String) -> Unit,
+    onAddKeywordAlert: (String) -> Unit = {},
+    onToggleKeywordAlert: (String) -> Unit = {},
+    onDeleteKeywordAlert: (String) -> Unit = {},
+    onScheduleKeywordMatch: (Channel, io.github.fourkings6114.iptv.data.EpgProgramme) -> Unit = { _, _ -> },
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -429,19 +433,31 @@ fun SavedScreen(
                 }
             }
             2 -> {
-                if (state.reminders.isEmpty()) {
-                    EmptyLibraryState(
-                        title = tr("یادآور فعالی ندارید", "No programme reminders"),
-                        subtitle = tr(
-                            "در تب راهنما (EPG) روی برنامه‌های آینده بزنید و یادآور ثبت کنید.",
-                            "Open the TV Guide tab and tap any upcoming show to schedule an alert.",
-                        ),
-                    )
-                } else {
-                    LazyColumn(
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    item(key = "__kw_alerts__") {
+                        io.github.fourkings6114.iptv.ui.components.KeywordAlertsCard(
+                            alerts = state.keywordAlerts,
+                            matches = state.keywordMatches,
+                            onAddKeyword = onAddKeywordAlert,
+                            onToggleKeyword = onToggleKeywordAlert,
+                            onDeleteKeyword = onDeleteKeywordAlert,
+                            onScheduleMatch = onScheduleKeywordMatch,
+                        )
+                    }
+                    if (state.reminders.isEmpty()) {
+                        item(key = "__rem_empty__") {
+                            EmptyLibraryState(
+                                title = tr("یادآور فعالی ندارید", "No programme reminders"),
+                                subtitle = tr(
+                                    "در تب راهنما (EPG) روی برنامه‌های آینده بزنید یا بالا کلیدواژه هوشمند اضافه کنید.",
+                                    "Open the TV Guide tab to schedule an alert, or add a smart keyword above.",
+                                ),
+                            )
+                        }
+                    } else {
                         items(state.reminders, key = { it.id }) { rem ->
                             val shape = RoundedCornerShape(16.dp)
                             Row(

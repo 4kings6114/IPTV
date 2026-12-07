@@ -2,7 +2,30 @@
 
 اپلیکیشن نیتیو اندروید ساخته‌شده با **Kotlin + Jetpack Compose + Media3 ExoPlayer + MediaSession + دکودر صوتی Jellyfin FFmpeg**، متصل به‌صورت اختصاصی و بدون نیاز به لاگین به خروجی‌های زندهٔ ریپازیتوری **`4kings6114/IPTV`**.
 
-## قابلیت‌های جدید (نسخه `0.3.1` — رفع کامل نمایش لوگو/آیکون‌ها و بهینه‌سازی فنی)
+## قابلیت‌های جدید (نسخه `0.4.0` — فاز ۴: ۵ ستون کامل)
+1. **میرور اختصاصی و خودکار لوگوها روی GitHub Pages (`logos/manifest.json`):**
+   - اسکریپت `iptv_builder/logo_mirror.py` در workflow اصلی به‌صورت افزایشی لوگوها را (با تبدیل WebP تا `160px` و محافظ SSRF/magic-byte/SVG) در فضای استیجینگ GitHub Pages قرار می‌دهد (**بدون commit فایل‌های سنگین در تاریخچهٔ Git**).
+   - اپ با `LogoUrlHelper.resolvePreferredLogoUrl()` ابتدا از `4kings6114.github.io/IPTV/logos/<sha16>.<ext>` بارگذاری می‌کند و در صورت نبود/خطا به‌صورت هوشمند به URL اصلی و فالبک (Imgur/Wikimedia) برمی‌گردد.
+2. **تایم‌شیفت دیسکی، Catch-up، بازیابی پس از ریستارت (`BOOT_COMPLETED`) و انتخاب پوشه DVR:**
+   - موتور `TimeshiftBufferEngine` برای بافرکردن استریم زنده (HLS/AES-128 و MPEG-TS) در `cacheDir/timeshift/` با حالت‌های RAM / دیسک ۱۵ و ۳۰ دقیقه و سقف حجم قابل تنظیم (`256 MB` تا `2 GB`) + بازگشت فوری به زنده (`LIVE`).
+   - پشتیبانی از ویژگی‌های استاندارد M3U (`catchup`, `catchup-source`, `catchup-days`, `tvg-rec`) با دکمهٔ **«بازپخش (Catch-up)»** روی برنامه‌های گذشتهٔ جدول EPG (`default`, `append`, `shift`, `flussonic`).
+   - `BootRescheduleReceiver` برای ثبت مجدد خودکار ضبط‌های زمان‌بندی‌شده، یادآورهای EPG، همگام‌سازی دوره‌ای و ویجت پس از ریستارت دستگاه، آپدیت اپ یا تغییر ساعت/منطقهٔ زمانی.
+   - انتخاب پوشه ذخیره MediaStore ضبط‌های DVR (`Movies/4KingsTV`, `Movies/4KingsTV-DVR`, `Download/4KingsTV`).
+3. **ارتقای کامل Android TV / Google TV:**
+   - **جستجوی صوتی (Voice Search)** در صفحهٔ شبکه‌ها و جدول EPG از طریق `RecognizerIntent` (فارسی و انگلیسی).
+   - **ردیف شبکه‌های زنده روی صفحهٔ خانه Android TV** (`TvHomeChannelPublisher` با `TvContract` نیتیو بدون وابستگی اضافه) و deep-link اختصاصی `fourkingstv://play?key=...&pack=...`.
+   - **یکپارچگی با Live Channels (TIF)** از طریق `FourKingsTvInputService`.
+   - ناوبری سریع‌تر جدول EPG با ریموت TV (`FastForward`/`PageDown` +۲h، `Rewind`/`PageUp` -۲h، کلید `0` بازگشت به الان) و حلقه فوکوس (`tvFocusRing`) روی دکمه‌های پلیر.
+4. **تقویت EPG فارسی، یادآور هوشمند کلیدواژه و عیب‌یابی شبکه / QoS:**
+   - افزودن منبع فعال `kgkaku/IRIB-Live-Channels-Playlist` (به‌روزرسانی هر ۶ ساعت از Telewebion) همراه با ۶۲ نگاشت دقیق و محدود به همان منبع (`SOURCE_CHANNEL_ALIASES`) — بدون حدس‌زدن نام یا ادغام `@Regional`.
+   - **هشدار هوشمند کلیدواژه (`KeywordAlertMatcher`):** تعریف کلمات فارسی/انگلیسی (با نرمال‌سازی `ي→ی`، `ك→ک`، اعراب و نیم‌فاصله) در تب ذخیره‌شده → یادآورها، نمایش برنامه‌های منطبق آینده و زمان‌بندی خودکار یادآور در `SyncWorker`.
+   - **پنل عیب‌یابی شبکه و QoS (`DiagnosticsSheet`):** تست زنده DNS/TLS/CDN/IPv4/IPv6/VPN و آمار زمان بازشدن (TTFF) و نرخ موفقیت هر هاست (`host_qos`).
+5. **سخت‌سازی مهندسی، پروفایل‌های چندکاربره و بکاپ WebDAV:**
+   - ماژولارسازی ویجت‌های پلیر در `ui/player/PlayerWidgets.kt`.
+   - **پروفایل‌های چندکاربره** (مهاجرت غیرمخرب SQLite v4) با علاقه‌مندی‌ها، پین‌ها و حالت کودک مجزا + محافظ رمز PIN هنگام خروج از پروفایل کودک.
+   - **همگام‌سازی اختیاری بکاپ با WebDAV** (فقط HTTPS، بدون سرور مرکزی، سازگار با Nextcloud/ownCloud/Synology/Koofr) با نسخهٔ بکاپ JSON `schema: 4` (سازگار با نسخه‌های v1 تا v3).
+
+## قابلیت‌های نسخه `0.3.1` (رفع کامل نمایش لوگو/آیکون‌ها و بهینه‌سازی فنی)
 - **رفع کامل مشکل نمایش لوگوها و آیکون‌های شبکه (`LogoUrlHelper` + Coil اختصاصی):**
   - تفکیک `logoHttpClient` از دانلودهای سنگین M3U/EPG با تایم‌اوت سریع (`7s/9s/14s`)، صف اختصاصی (`48` کل / `6` به ازای هر هاست)، کش دیسک `160 MB` و کش حافظه `24%`.
   - ارسال `User-Agent` سازگار با Wikimedia (`FourKingsTV/0.3.1 ...`) و مرورگر استاندارد برای `i.imgur.com` و سایر CDNها همراه با **حذف کامل `Referer`/`Origin`** (رفع خطاهای `403`/`429`) و تلاش مجدد خودکار روی `HTTP 429`.
