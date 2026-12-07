@@ -1,0 +1,6 @@
+- Fail-closed APK signing-certificate & package verification in ApkUpdater (v3 key rotation aware)
+- Prefer official non-ci APKs and auto-clean stale *-ci.apk files on owner-release
+- Touch Lock double-tap/long-press pill & BackHandler in PlayerActivity
+- Customizable subtitle appearance (CaptionStyleCompat) & Auto Frame Rate for Android TV
+- Upgrade toolchain to Gradle 9.9.3, AGP 9.5.3 (built-in Kotlin), Kotlin Compose 2.5.0, compileSdk 37.2
+- Expand verified Persian EPG aliases (+20) and eliminate all NewApi & FullBackupContent lint warnings

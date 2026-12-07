@@ -24,6 +24,7 @@ class Config:
     poll_seconds: int = 300
     allow_workflow_dispatch: bool = False
     github_token: str = field(default="", repr=False)
+    daily_important_check_hour: int = -1
 
     def __post_init__(self):
         if not re.fullmatch(r"\d{5,20}:[A-Za-z0-9_-]{20,200}", self.token):
@@ -53,6 +54,12 @@ class Config:
             ord(char) < 32 for char in self.github_token
         ):
             raise ConfigurationError("github_token must be a clean string.")
+        if type(self.daily_important_check_hour) is not int or not (
+            -1 <= self.daily_important_check_hour <= 23
+        ):
+            raise ConfigurationError(
+                "daily_important_check_hour must be -1 (disabled) or 0..23 (UTC)."
+            )
 
     def data(self):
         out = {
@@ -66,6 +73,8 @@ class Config:
             out["allow_workflow_dispatch"] = True
         if self.github_token:
             out["github_token"] = self.github_token
+        if self.daily_important_check_hour >= 0:
+            out["daily_important_check_hour"] = self.daily_important_check_hour
         return out
 
 
@@ -110,6 +119,7 @@ def load_config(path: Path) -> Config:
         "poll_seconds",
         "allow_workflow_dispatch",
         "github_token",
+        "daily_important_check_hour",
     }:
         raise ConfigurationError("Unknown configuration key.")
     try:

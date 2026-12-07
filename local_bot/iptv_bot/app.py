@@ -16,6 +16,7 @@ from .probe import (
     find_channel_in_m3u,
     format_clip_caption,
     format_probe_result,
+    iter_m3u_channels,
     parse_clip_argument,
     probe_stream,
     record_clip,
@@ -294,6 +295,79 @@ class Bot:
                     return
         self.send(caption)
 
+    def _run_important_check(self, argument="", *, heading="🩺 گزارش زنده شبکه‌های مهم"):
+        raw = (argument or "").strip()
+        limit = 8
+        if raw:
+            if not raw.isdigit():
+                self.send("استفاده: /important [تعداد بین 1 تا 24]\nمثال: /important 10")
+                return
+            limit = max(1, min(24, int(raw)))
+        try:
+            important_ids = self.github.important_channels()
+            raw_m3u = self.github.playlist_file("playlist.m3u", maximum=4 * 1024 * 1024)
+            text = raw_m3u.decode("utf-8", "replace")
+        except ServiceError:
+            self.send("دریافت important_channels.json یا playlist.m3u ناموفق بود.")
+            return
+        if not important_ids:
+            self.send("فهرست important_channels.json خالی است.")
+            return
+        by_base_id = {}
+        for ch in iter_m3u_channels(text):
+            tid = (ch.get("tvg_id") or "").split("@", 1)[0].strip().casefold()
+            if tid and tid not in by_base_id:
+                by_base_id[tid] = ch
+        selected = important_ids[:limit]
+        ok_count = fail_count = miss_count = 0
+        lines = [f"{heading} ({len(selected)} از {len(important_ids)}):"]
+        for cid in selected:
+            key = cid.split("@", 1)[0].strip().casefold()
+            ch = by_base_id.get(key)
+            if not ch:
+                miss_count += 1
+                lines.append(f"❓ {cid} — در playlist.m3u پیدا نشد")
+                continue
+            res, _ = probe_stream(ch["url"], ch.get("headers"), snapshot=False)
+            st = str(res.get("status", "failed"))
+            name = ch.get("name") or cid
+            if st == "decoded":
+                ok_count += 1
+                height = res.get("resolution") or 0
+                fps = res.get("fps") or 0
+                extra = []
+                if height:
+                    extra.append(f"{height}p")
+                if fps:
+                    extra.append(f"{fps:g}fps")
+                anoms = res.get("anomalies") or []
+                if anoms:
+                    extra.append("هشدار:" + ",".join(str(a) for a in anoms[:3]))
+                suffix = f" ({' · '.join(extra)})" if extra else ""
+                lines.append(f"✅ {name}{suffix}")
+            else:
+                fail_count += 1
+                lines.append(f"⚠️ {name} — {st}")
+        lines.append(f"\nجمع‌بندی: ✅ {ok_count} سالم · ⚠️ {fail_count} خطا · ❓ {miss_count} یافت‌نشده")
+        if len(important_ids) > len(selected):
+            lines.append(f"برای بررسی بیشتر: /important {min(24, len(important_ids))}")
+        self.send("\n".join(lines))
+
+    def check_daily_important(self, utc_now=None):
+        hour = getattr(self.config, "daily_important_check_hour", -1)
+        if self.config.owner_chat_id is None or type(hour) is not int or hour < 0:
+            return False
+        now_dt = utc_now or datetime.now(timezone.utc)
+        today = now_dt.strftime("%Y-%m-%d")
+        if now_dt.hour < hour or self.state.get("last_important_date") == today:
+            return False
+        self._run_important_check(
+            "12", heading=f"📅 گزارش روزانه شبکه‌های مهم ({today} UTC)"
+        )
+        self.state["last_important_date"] = today
+        self.save()
+        return True
+
     def _handle_callback(self, callback):
         import re
 
@@ -459,6 +533,8 @@ class Bot:
                 self._run_probe(arg, snapshot=False)
         elif command == "/clip":
             self._run_clip(argument)
+        elif command in {"/important", "/watchcheck"}:
+            self._run_important_check(argument)
         elif command == "/trigger":
             if not self.config.allow_workflow_dispatch:
                 self.send(
@@ -611,6 +687,7 @@ class Bot:
                         ("search", "جستجوی شبکه"),
                         ("stats", "آمار"),
                         ("status", "وضعیت ساخت"),
+                        ("important", "تست شبکه‌های مهم"),
                         ("changes", "آخرین تغییرات"),
                         ("profiles", "پروفایل‌ها"),
                         ("dashboard", "داشبورد"),
@@ -628,6 +705,7 @@ class Bot:
         while True:
             try:
                 self.check_publications(time.monotonic())
+                self.check_daily_important()
             except (ServiceError, ConfigurationError) as error:
                 log(f"Publication check unavailable ({error}); previous report kept.")
                 self.next_check = time.monotonic() + (

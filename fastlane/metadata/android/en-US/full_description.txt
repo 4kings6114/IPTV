@@ -1,0 +1,11 @@
+4Kings TV is an open-source (GPL-3.0) IPTV player built with Jetpack Compose and Media3 (ExoPlayer) for Android phones, tablets, and Android TV / Google TV (Android 7.0+).
+
+Key features:
+- Direct connection to curated 4Kings playlists, smart profiles, and quick packs with automatic Pages/Raw failover
+- User-defined custom M3U / XMLTV sources (URL or local file) stored locally and included in JSON backups
+- Bundled Jellyfin Media3 FFmpeg audio decoder (AC-3, E-AC-3, DTS, TrueHD, FLAC, MP2, AAC)
+- Horizontal XMLTV EPG timeline with Now/Next, search, catch-up archive URLs, programme reminders, and smart keyword alerts
+- 2x / 4x Multi-View, Picture-in-Picture, floating overlay player, DVR recording, Touch Lock, Auto Frame Rate (Android TV), video quality cap, global & per-channel audio/subtitle language preferences, and customizable subtitle appearance + sync offset
+- Mirror health check & fast switch, parental lock (PBKDF2-HMAC-SHA256 PIN), encrypted WebDAV sync, local favorites/folders, and Android TV Home Channels
+- Dual build variants: standard (Chromecast + DLNA) and foss (pure open-source, DLNA only, no proprietary Google Play Services)
+- Fail-closed in-app updater verifying SHA256SUMS.txt, package name, and signing certificate SHA-256 (supporting v3 key rotation)

@@ -1,0 +1,6 @@
+- Dual build variants: standard (Chromecast + DLNA) and foss (pure GPL-3.0 open-source, DLNA only)
+- User-defined custom M3U & XMLTV sources (URL or local file) with local JSON backup support (schema v5)
+- Global preferred audio & subtitle languages, subtitle sync delay offset, video quality cap (Auto/1080p/720p/480p/360p), and Mini-EPG zap preview
+- Faster HLS instant reconnect on transient network stalls
+- Modular refactoring of PlayerActivity, LocalDatabase, HubSettingsScreen & MainViewModel
+- Eliminate remaining Android Lint error and reduce UseKtx/GradleDependency warnings
