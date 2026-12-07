@@ -138,8 +138,8 @@ class TimeshiftBufferEngine(
         if (isSingleContinuous) return true
         if (!seenSegmentUris.add(uri)) return false
         if (seenSegmentUris.size > 400) {
-            val it = seenSegmentUris.iterator()
-            repeat(150) { if (it.hasNext()) { it.next(); it.remove() } }
+            val iter = seenSegmentUris.iterator()
+            repeat(150) { if (iter.hasNext()) { iter.next(); iter.remove() } }
         }
         true
     }
