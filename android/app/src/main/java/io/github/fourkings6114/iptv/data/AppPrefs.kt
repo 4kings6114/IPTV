@@ -60,6 +60,12 @@ class AppPrefs(context: Context) {
         webdavUser = prefs.getString(KEY_WEBDAV_USER, "") ?: "",
         webdavPass = prefs.getString(KEY_WEBDAV_PASS, "") ?: "",
         webdavLastSyncMs = prefs.getLong(KEY_WEBDAV_LAST_SYNC, 0L),
+        dscpVideoPriority = prefs.getBoolean(KEY_DSCP_VIDEO, true),
+        wifiPerfLock = prefs.getBoolean(KEY_WIFI_PERF_LOCK, true),
+        pauseBgDuringPlayback = prefs.getBoolean(KEY_PAUSE_BG_PLAYBACK, true),
+        preferIpv4 = prefs.getBoolean(KEY_PREFER_IPV4, false),
+        maxStreamQuality = MaxStreamQuality.fromId(prefs.getString(KEY_MAX_QUALITY, MaxStreamQuality.AUTO.id)),
+        smartMirrorQos = prefs.getBoolean(KEY_SMART_MIRROR_QOS, true),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -105,6 +111,12 @@ class AppPrefs(context: Context) {
             .putString(KEY_WEBDAV_USER, next.webdavUser)
             .putString(KEY_WEBDAV_PASS, next.webdavPass)
             .putLong(KEY_WEBDAV_LAST_SYNC, next.webdavLastSyncMs)
+            .putBoolean(KEY_DSCP_VIDEO, next.dscpVideoPriority)
+            .putBoolean(KEY_WIFI_PERF_LOCK, next.wifiPerfLock)
+            .putBoolean(KEY_PAUSE_BG_PLAYBACK, next.pauseBgDuringPlayback)
+            .putBoolean(KEY_PREFER_IPV4, next.preferIpv4)
+            .putString(KEY_MAX_QUALITY, next.maxStreamQuality.id)
+            .putBoolean(KEY_SMART_MIRROR_QOS, next.smartMirrorQos)
             .apply()
     }
 
@@ -148,5 +160,11 @@ class AppPrefs(context: Context) {
         private const val KEY_WEBDAV_USER = "webdav_user"
         private const val KEY_WEBDAV_PASS = "webdav_pass"
         private const val KEY_WEBDAV_LAST_SYNC = "webdav_last_sync_ms"
+        private const val KEY_DSCP_VIDEO = "dscp_video_priority"
+        private const val KEY_WIFI_PERF_LOCK = "wifi_perf_lock"
+        private const val KEY_PAUSE_BG_PLAYBACK = "pause_bg_during_playback"
+        private const val KEY_PREFER_IPV4 = "prefer_ipv4"
+        private const val KEY_MAX_QUALITY = "max_stream_quality"
+        private const val KEY_SMART_MIRROR_QOS = "smart_mirror_qos"
     }
 }

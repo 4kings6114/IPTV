@@ -15,8 +15,11 @@ import io.github.fourkings6114.iptv.data.AppPrefs
 import io.github.fourkings6114.iptv.data.IptvRepository
 import io.github.fourkings6114.iptv.data.LocalDatabase
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
+import io.github.fourkings6114.iptv.data.SmartIpv4FirstDns
 import io.github.fourkings6114.iptv.data.StreamCookieJar
+import io.github.fourkings6114.iptv.data.StreamingTrafficGuard
 import io.github.fourkings6114.iptv.data.SyncWorker
+import io.github.fourkings6114.iptv.data.VideoPrioritySocketFactory
 import io.github.fourkings6114.iptv.data.WebDavSyncClient
 import io.github.fourkings6114.iptv.dvr.StreamRecorderService
 import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
@@ -50,9 +53,20 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         private set
     lateinit var webDavSync: WebDavSyncClient
         private set
+    lateinit var trafficGuard: StreamingTrafficGuard
+        private set
+
+    fun acquireStreamGuard(): StreamingTrafficGuard.SessionHandle {
+        val s = prefs.current
+        return trafficGuard.acquire(
+            enableWifiLock = s.wifiPerfLock,
+            throttleBackground = s.pauseBgDuringPlayback,
+        )
+    }
 
     override fun onCreate() {
         super.onCreate()
+        prefs = AppPrefs(this)
         okHttpClient = OkHttpClient.Builder()
             .cache(Cache(File(cacheDir, "http_cache"), 48L * 1024 * 1024))
             .connectTimeout(16, TimeUnit.SECONDS)
@@ -99,7 +113,20 @@ class FourKingsApp : Application(), ImageLoaderFactory {
             .build()
 
         streamCookieJar = StreamCookieJar()
+        val streamDispatcher = Dispatcher().apply {
+            maxRequests = 32
+            maxRequestsPerHost = 8
+        }
         streamHttpClient = OkHttpClient.Builder()
+            .dispatcher(streamDispatcher)
+            .connectionPool(ConnectionPool(12, 3, TimeUnit.MINUTES))
+            .socketFactory(
+                VideoPrioritySocketFactory(
+                    isDscpEnabled = { prefs.current.dscpVideoPriority },
+                    receiveBufferBytes = VideoPrioritySocketFactory.DEFAULT_RCVBUF_BYTES,
+                )
+            )
+            .dns(SmartIpv4FirstDns(isPreferIpv4 = { prefs.current.preferIpv4 }))
             .cookieJar(streamCookieJar)
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
@@ -108,8 +135,8 @@ class FourKingsApp : Application(), ImageLoaderFactory {
             .retryOnConnectionFailure(true)
             .build()
 
+        trafficGuard = StreamingTrafficGuard(this, logoDispatcher)
         database = LocalDatabase(this)
-        prefs = AppPrefs(this)
         repository = IptvRepository(okHttpClient, database)
         castController = CastController(this, okHttpClient)
         apkUpdater = ApkUpdater(this, okHttpClient)

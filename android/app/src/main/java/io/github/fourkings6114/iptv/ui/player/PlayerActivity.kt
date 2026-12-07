@@ -234,6 +234,8 @@ class PlayerActivity : ComponentActivity() {
     private var inDiskTimeshiftReplay = false
     private var catchupUrlOverride: String? = null
     private var catchupTitleOverride: String? = null
+    private var streamGuardHandle: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
+    private var hostQosByHost: Map<String, io.github.fourkings6114.iptv.data.HostQosStats> = emptyMap()
 
     private val pipActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -271,10 +273,12 @@ class PlayerActivity : ComponentActivity() {
 
         catchupUrlOverride = intent.getStringExtra(EXTRA_CATCHUP_URL)?.takeIf { it.isNotBlank() }
         catchupTitleOverride = intent.getStringExtra(EXTRA_CATCHUP_TITLE)?.takeIf { it.isNotBlank() }
-        timeshiftEngine = TimeshiftBufferEngine(this, app.streamHttpClient)
+        timeshiftEngine = TimeshiftBufferEngine(this)
+        streamGuardHandle = app.acquireStreamGuard()
 
         lifecycleScope.launch {
             favoritesState.value = app.repository.getFavorites()
+            hostQosByHost = app.repository.getTopHostQos(limit = 200).associateBy { it.host }
         }
 
         registerPipReceiver()
@@ -430,7 +434,10 @@ class PlayerActivity : ComponentActivity() {
                     onSaveChannelSubLang = { code -> saveChannelTrackLang(active.key, isAudio = false, code = code) },
                     onPickChannel = { ch ->
                         PlaybackSession.selectChannel(ch)
-                        playChannel(ch, 0)
+                        val startIdx = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty() && ch.sources.size > 1) {
+                            io.github.fourkings6114.iptv.data.MirrorQosRanker.bestInitialMirrorIndex(ch.sources, hostQosByHost)
+                        } else 0
+                        playChannel(ch, startIdx)
                     },
                     onPickMirror = { idx ->
                         playChannel(active, idx, resetTried = false)
@@ -484,11 +491,20 @@ class PlayerActivity : ComponentActivity() {
         if (!isInPictureInPictureMode) hideSystemBars()
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (streamGuardHandle == null) {
+            streamGuardHandle = app.acquireStreamGuard()
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations && !app.prefs.current.backgroundAudio) {
             exoPlayer?.pause()
             if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
+            streamGuardHandle?.release()
+            streamGuardHandle = null
         }
     }
 
@@ -583,6 +599,8 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         digitCommitJob?.cancel()
+        streamGuardHandle?.release()
+        streamGuardHandle = null
         runCatching { timeshiftEngine?.release() }
         timeshiftEngine = null
         runCatching { unregisterReceiver(pipActionReceiver) }
@@ -700,26 +718,46 @@ class PlayerActivity : ComponentActivity() {
     private fun seekRelativeMs(deltaMs: Long) {
         val p = exoPlayer ?: return
         val lang = app.prefs.current.language
-        // If disk-backed timeshift is enabled and user rewinds beyond live player seek window, switch to local .ts ring file
+        // If disk-backed single-stream timeshift is enabled and user rewinds beyond live player window,
+        // switch to our local 2-part rolling .ts buffer (zero extra bandwidth was used!).
         if (deltaMs < 0L && !inDiskTimeshiftReplay && app.prefs.current.timeshiftMode.isDisk) {
-            val snap = timeshiftEngine?.snapshotFile()
+            val snaps = timeshiftEngine?.snapshotFiles().orEmpty()
             val canSeekLive = p.isCurrentMediaItemSeekable && p.currentPosition + deltaMs >= 0L
-            if (!canSeekLive && snap != null) {
+            if (!canSeekLive && snaps.isNotEmpty()) {
                 inDiskTimeshiftReplay = true
                 val targetFromEndMs = (-deltaMs).coerceAtLeast(15_000L)
                 val tsState = timeshiftEngine?.state?.value
-                val approxDurMs = ((tsState?.bufferedSec ?: 30L) * 1_000L).coerceAtLeast(targetFromEndMs)
-                val seekPos = (approxDurMs - targetFromEndMs).coerceAtLeast(0L)
-                val item = androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(snap))
-                p.setMediaItem(item, seekPos)
+                val totalBytes = snaps.sumOf { it.length() }.coerceAtLeast(1L)
+                val totalDurMs = ((tsState?.bufferedSec ?: 30L) * 1_000L).coerceAtLeast(targetFromEndMs)
+                val lastBytes = snaps.last().length()
+                val lastDurMs = ((totalDurMs * lastBytes) / totalBytes).coerceAtLeast(1_000L)
+                val targetWindowIdx: Int
+                val seekPos: Long
+                if (snaps.size == 2 && targetFromEndMs > lastDurMs) {
+                    targetWindowIdx = 0
+                    val firstDurMs = (totalDurMs - lastDurMs).coerceAtLeast(1_000L)
+                    seekPos = (firstDurMs - (targetFromEndMs - lastDurMs)).coerceAtLeast(0L)
+                } else {
+                    targetWindowIdx = snaps.lastIndex
+                    seekPos = (lastDurMs - targetFromEndMs).coerceAtLeast(0L)
+                }
+                val items = snaps.map { androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(it)) }
+                p.setMediaItems(items, targetWindowIdx, seekPos)
                 p.prepare()
                 p.playWhenReady = true
                 val bufMin = (tsState?.bufferedSec ?: 0L) / 60L
                 val bufSec = (tsState?.bufferedSec ?: 0L) % 60L
                 statusToastState.value = trLang(
                     lang,
-                    "تایم‌شیفت دیسکی (بافر %d:%02d) — برای زنده LIVE بزنید".format(bufMin, bufSec),
-                    "Disk Timeshift (%d:%02d buffered) — tap LIVE to return".format(bufMin, bufSec),
+                    "تایم‌شیفت دیسکی (بافر %d:%02d · تک‌استریم) — برای زنده LIVE بزنید".format(bufMin, bufSec),
+                    "Disk Timeshift (%d:%02d · 1x stream) — tap LIVE to return".format(bufMin, bufSec),
+                )
+                return
+            } else if (!canSeekLive && timeshiftEngine?.state?.value?.encryptedSkipped == true) {
+                statusToastState.value = trLang(
+                    lang,
+                    "این شبکه رمزگذاری‌شده (AES-128) است؛ تایم‌شیفت دیسکی فقط برای MPEG-TS باز فعال است",
+                    "Encrypted HLS stream (AES-128); single-stream disk tee requires unencrypted MPEG-TS",
                 )
                 return
             }
@@ -762,8 +800,9 @@ class PlayerActivity : ComponentActivity() {
             val liveTitle = channel.epgLookupKeys()
                 .firstNotNullOfOrNull { PlaybackSession.state.value.nowNext[it]?.now?.title }
                 ?: channel.cleanName
+            val folderLabel = app.prefs.current.dvrFolder.relativePath
             StreamRecorderService.start(this, channel, src, liveTitle)
-            statusToastState.value = trLang(lang, "ضبط زنده شروع شد (Movies/4KingsTV)", "Live recording started (Movies/4KingsTV)")
+            statusToastState.value = trLang(lang, "ضبط زنده شروع شد ($folderLabel)", "Live recording started ($folderLabel)")
         }
     }
 
@@ -789,10 +828,11 @@ class PlayerActivity : ComponentActivity() {
         val artwork = ch?.logoUrl?.takeIf { it.isNotBlank() }?.let { LogoUrlHelper.resolvePreferredLogoUrl(it) }
 
         val tsMode = app.prefs.current.timeshiftMode
-        if (tsMode.isDisk && activeCatchup.isNullOrBlank()) {
-            timeshiftEngine?.start(attempt, tsMode.minutes, app.prefs.current.timeshiftMaxMb)
+        val activeTee = if (tsMode.isDisk && activeCatchup.isNullOrBlank()) {
+            timeshiftEngine?.also { it.prepareSession(tsMode.minutes, app.prefs.current.timeshiftMaxMb) }
         } else {
             timeshiftEngine?.stop()
+            null
         }
 
         player.stop()
@@ -804,6 +844,7 @@ class PlayerActivity : ComponentActivity() {
                 title = ch?.cleanName,
                 subtitle = liveTitle ?: ch?.group,
                 artworkUrl = artwork,
+                timeshiftTee = activeTee,
             )
         )
         player.prepare()
@@ -831,9 +872,14 @@ class PlayerActivity : ComponentActivity() {
                 }
             }
 
-            // 2) Try next playlist backup mirror (playlist-alternatives.m3u / playlist-backup.m3u).
+            // 2) Try next playlist backup mirror (ranked by host QoS when enabled).
             if (ch.sources.size > 1) {
-                val nextMirror = ch.sources.indices.firstOrNull { it !in triedMirrors }
+                val ordered = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty()) {
+                    io.github.fourkings6114.iptv.data.MirrorQosRanker.rankMirrorIndices(ch.sources, hostQosByHost)
+                } else {
+                    ch.sources.indices.toList()
+                }
+                val nextMirror = ordered.firstOrNull { it !in triedMirrors }
                 if (nextMirror != null) {
                     statusToastState.value = trLang(
                         lang,
@@ -895,7 +941,10 @@ class PlayerActivity : ComponentActivity() {
     private fun zapRelative(delta: Int) {
         val cur = PlaybackSession.state.value
         val next = PlaybackSession.selectIndex(cur.currentIndex + delta) ?: return
-        playChannel(next, 0)
+        val startIdx = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty() && next.sources.size > 1) {
+            io.github.fourkings6114.iptv.data.MirrorQosRanker.bestInitialMirrorIndex(next.sources, hostQosByHost)
+        } else 0
+        playChannel(next, startIdx)
     }
 
     private fun toggleFavorite(key: String) {

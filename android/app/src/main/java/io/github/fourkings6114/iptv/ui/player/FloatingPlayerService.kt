@@ -72,6 +72,8 @@ class FloatingPlayerService : Service() {
     private var attemptQueue: List<PlaybackAttempt> = emptyList()
     private var attemptIndex = 0
 
+    private var streamGuardHandle: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -79,6 +81,7 @@ class FloatingPlayerService : Service() {
         app = application as FourKingsApp
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         ensureChannel()
+        streamGuardHandle = app.acquireStreamGuard()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -131,6 +134,8 @@ class FloatingPlayerService : Service() {
     }
 
     override fun onDestroy() {
+        streamGuardHandle?.release()
+        streamGuardHandle = null
         hideControlsRunnable?.let { handler.removeCallbacks(it) }
         exoPlayer?.release()
         exoPlayer = null
