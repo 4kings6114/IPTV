@@ -173,6 +173,10 @@ jobs:
           shopt -s nullglob
           for f in android/app/build/outputs/apk/release/*.apk; do
             base="$(basename "$f")"
+            if [[ "$base" == *unsigned* ]]; then
+              echo "ERROR: Refusing to package unsigned APK: $base" >&2
+              exit 1
+            fi
             case "$base" in
               *arm64-v8a*)   dst="4kings-tv-${VER}-arm64-v8a${suffix}.apk" ;;
               *armeabi-v7a*) dst="4kings-tv-${VER}-armeabi-v7a${suffix}.apk" ;;
@@ -184,6 +188,27 @@ jobs:
           done
           cd "${OUT}"
           ls -lh *.apk
+          count=$(ls -1 *.apk | wc -l)
+          if [ "$count" -lt 4 ]; then
+            echo "ERROR: Expected 4 APKs (3 ABIs + universal), found $count" >&2
+            exit 1
+          fi
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            for f in *.apk; do
+              "$APKSIGNER" verify --print-certs "$f" >/dev/null
+              echo "Verified signature: $f"
+            done
+          fi
+          for f in *arm64-v8a*.apk *universal*.apk; do
+            if ! unzip -l "$f" | grep -qiE "lib/arm64-v8a/lib.*ffmpeg.*\.so"; then
+              echo "ERROR: Missing FFmpeg native decoder .so in $f" >&2
+              unzip -l "$f" | grep "lib/" >&2 || true
+              exit 1
+            fi
+            echo "Verified FFmpeg native decoder in: $f"
+          done
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
           {
