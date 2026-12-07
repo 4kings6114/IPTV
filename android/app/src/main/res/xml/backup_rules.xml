@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Strict allowlist Auto Backup rules (API 23–30):
+  Because only `fourkings_prefs.xml` is listed under `<include>`, everything else —
+  including Keystore-encrypted `fourkings_secrets.xml`, SQLite databases, files,
+  and caches — is automatically excluded from cloud backups.
+-->
 <full-backup-content>
     <include domain="sharedpref" path="fourkings_prefs.xml" />
-    <exclude domain="sharedpref" path="fourkings_secrets.xml" />
-    <exclude domain="database" path="." />
-    <exclude domain="cache" path="." />
 </full-backup-content>
