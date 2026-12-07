@@ -563,7 +563,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                 watch_count = watch_history.watch_count + 1,
                 last_mirror_idx = excluded.last_mirror_idx
             """.trimIndent(),
-            arrayOf(channelKey, now, mirrorIndex),
+            arrayOf<Any>(channelKey, now, mirrorIndex),
         )
     }
 
