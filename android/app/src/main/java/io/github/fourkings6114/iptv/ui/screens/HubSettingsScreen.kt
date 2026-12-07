@@ -118,6 +118,13 @@ fun HubSettingsScreen(
     onSetSubtitleSize: (io.github.fourkings6114.iptv.data.SubtitleSizePreset) -> Unit = {},
     onSetSubtitleStyle: (io.github.fourkings6114.iptv.data.SubtitleStylePreset) -> Unit = {},
     onSetAutoFrameRate: (Boolean) -> Unit = {},
+    onSetPreferredAudioLang: (String) -> Unit = {},
+    onSetPreferredSubtitleLang: (String) -> Unit = {},
+    onSetSubtitleDelayMs: (Int) -> Unit = {},
+    onAddCustomUrlSource: (name: String, m3uUrl: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
+    onImportCustomLocalFile: () -> Unit = {},
+    onOpenCustomSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
+    onDeleteCustomSource: (String) -> Unit = {},
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -157,7 +164,7 @@ fun HubSettingsScreen(
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MiniStat("${Formatters.formatCount(sum.channels)}", tr("کل شبکه‌ها", "Channels"), palette.accent, Modifier.weight(1f))
-                        MiniStat("${Formatters.formatCount(liveEpg)} (${String.format("%.1f%%", pct)})", tr("پوشش EPG", "EPG Covered"), palette.emerald, Modifier.weight(1f))
+                        MiniStat("${Formatters.formatCount(liveEpg)} (${String.format(java.util.Locale.US, "%.1f%%", pct)})", tr("پوشش EPG", "EPG Covered"), palette.emerald, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -432,7 +439,79 @@ fun HubSettingsScreen(
                         )
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    tr("اولویت جهانی زبان صدا (پیش‌فرض)", "Global Preferred Audio Language"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    io.github.fourkings6114.iptv.ui.player.AUDIO_LANGUAGE_PRESETS.forEach { (code, fa, en) ->
+                        FilterChip(
+                            selected = s.preferredAudioLang == code,
+                            onClick = { onSetPreferredAudioLang(code) },
+                            label = { Text(if (lang == AppLanguage.FA) fa else en) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    tr("اولویت جهانی زبان زیرنویس", "Global Preferred Subtitle Language"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    io.github.fourkings6114.iptv.ui.player.SUBTITLE_LANGUAGE_PRESETS.forEach { (code, fa, en) ->
+                        FilterChip(
+                            selected = s.preferredSubtitleLang == code,
+                            onClick = { onSetPreferredSubtitleLang(code) },
+                            label = { Text(if (lang == AppLanguage.FA) fa else en) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "${tr("تأخیر همگام‌سازی زیرنویس:", "Subtitle Sync Delay:")} ${if (s.subtitleDelayMs == 0) tr("۰ ثانیه (عادی)", "0 ms (Normal)") else "+${s.subtitleDelayMs} ms"}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(0, 250, 500, 1000, 1500, 2500, 4000).forEach { ms ->
+                        FilterChip(
+                            selected = s.subtitleDelayMs == ms,
+                            onClick = { onSetSubtitleDelayMs(ms) },
+                            label = { Text(if (ms == 0) "0 ms" else "+${ms}ms") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
             }
+        }
+
+        // Custom user M3U / XMLTV sources (v0.4.5)
+        item {
+            CustomSourcesSection(
+                sources = state.customSources,
+                activePackId = s.activePackId,
+                onAddUrlSource = onAddCustomUrlSource,
+                onImportLocalFile = onImportCustomLocalFile,
+                onOpenSource = onOpenCustomSource,
+                onDeleteSource = onDeleteCustomSource,
+            )
         }
 
         // Appearance & Language
@@ -532,7 +611,7 @@ fun HubSettingsScreen(
         item {
             SettingsCard(title = tr("به‌روزرسانی و درباره برنامه", "Updates & About")) {
                 Text(
-                    text = "4Kings TV v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    text = "4Kings TV v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${if (BuildConfig.IS_FOSS) "FOSS (GPL-3.0)" else "Standard"}",
                     style = MaterialTheme.typography.titleSmall,
                     color = palette.textPrimary,
                 )

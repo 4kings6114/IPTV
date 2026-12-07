@@ -14,6 +14,7 @@ import android.graphics.drawable.Icon as AndroidIcon
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -50,6 +51,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -397,7 +399,7 @@ class PlayerActivity : ComponentActivity() {
                         .setArtist("4Kings TV")
                         .apply {
                             val logo = ch?.logoUrl.orEmpty()
-                            if (logo.startsWith("https://")) setArtworkUri(Uri.parse(logo))
+                            if (logo.startsWith("https://")) setArtworkUri(logo.toUri())
                         }
                         .build()
                 }
@@ -450,6 +452,7 @@ class PlayerActivity : ComponentActivity() {
                     defaultAspect = savedAspect ?: settings.defaultAspect,
                     subtitleSize = settings.subtitleSize,
                     subtitleStyle = settings.subtitleStyle,
+                    subtitleDelayMs = settings.subtitleDelayMs,
                     audioOnly = audioOnly,
                     audioBoostPct = audioBoostPct,
                     digitBuffer = digitBuffer,
@@ -1073,7 +1076,7 @@ class PlayerActivity : ComponentActivity() {
         val url = StreamUrlHelper.normalizeUrl(source.url)
         if (!StreamUrlHelper.isSafeExternalStreamUrl(url)) return
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(url), "video/*")
+            setDataAndType(url.toUri(), "video/*")
             putExtra("title", channel.cleanName)
             val headerList = ArrayList<String>()
             source.headers().forEach { (k, v) ->
@@ -1148,12 +1151,12 @@ class PlayerActivity : ComponentActivity() {
             addAction(ACTION_PIP_NEXT)
             addAction(ACTION_PIP_PREV)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(pipActionReceiver, filter, RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(pipActionReceiver, filter)
-        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            pipActionReceiver,
+            filter,
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 
     private fun hideSystemBars() {
@@ -1200,6 +1203,7 @@ private fun PlayerRoot(
     defaultAspect: AspectMode,
     subtitleSize: SubtitleSizePreset = SubtitleSizePreset.NORMAL,
     subtitleStyle: SubtitleStylePreset = SubtitleStylePreset.DARK_BOX,
+    subtitleDelayMs: Int = 0,
     audioOnly: Boolean,
     audioBoostPct: Int,
     digitBuffer: String,
@@ -1242,8 +1246,34 @@ private fun PlayerRoot(
     var locked by remember { mutableStateOf(false) }
     var unlockHintNonce by remember { mutableIntStateOf(0) }
     var showUnlockHint by remember { mutableStateOf(false) }
+    var showMiniEpgZap by remember { mutableStateOf(false) }
+    var miniEpgSeenFirst by remember { mutableStateOf(false) }
+    var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
     var interactionNonce by remember { mutableIntStateOf(0) }
     var aspectMode by remember(channel.key, defaultAspect) { mutableStateOf(defaultAspect) }
+
+    LaunchedEffect(channel.key) {
+        if (miniEpgSeenFirst) {
+            showMiniEpgZap = true
+            delay(4_000L)
+            showMiniEpgZap = false
+        } else {
+            miniEpgSeenFirst = true
+        }
+    }
+
+    DisposableEffect(player, subtitleDelayMs, channel.key) {
+        if (player != null && subtitleDelayMs > 0) {
+            val listener = SubtitleDelayListener({ playerViewRef?.subtitleView }, subtitleDelayMs)
+            player.addListener(listener)
+            onDispose {
+                player.removeListener(listener)
+                listener.release()
+            }
+        } else {
+            onDispose {}
+        }
+    }
 
     BackHandler(enabled = locked && !inPip) {
         controlsVisible = true
@@ -1355,12 +1385,14 @@ private fun PlayerRoot(
                         this.player = player
                         this.resizeMode = resizeMode
                         applySubtitleAppearance(this, subtitleSize, subtitleStyle)
+                        playerViewRef = this
                     }
                 },
                 update = { view ->
                     if (view.player !== player) view.player = player
                     view.resizeMode = resizeMode
                     applySubtitleAppearance(view, subtitleSize, subtitleStyle)
+                    if (playerViewRef !== view) playerViewRef = view
                 },
                 modifier = videoModifier,
             )
@@ -1423,7 +1455,7 @@ private fun PlayerRoot(
                             if (zoom != 1f && !drawerOpen) {
                                 zoomScale = (zoomScale * zoom).coerceIn(1f, 2.5f)
                                 hudKind = HudKind.ZOOM
-                                hudText = String.format("%.1f×", zoomScale)
+                                hudText = String.format(java.util.Locale.US, "%.1f×", zoomScale)
                                 hudNonce++
                             }
                         }
@@ -1960,6 +1992,24 @@ private fun PlayerRoot(
             }
         }
 
+        // Compact Android TV / mobile Mini-EPG zap preview when switching channels with controls hidden
+        val zapNowNext = remember(channel.key, nowNextMap) {
+            channel.epgLookupKeys().firstNotNullOfOrNull { nowNextMap[it] }
+        }
+        val zapQuality = if (telemetry.height > 0) "${telemetry.height}p" else ""
+        PlayerMiniEpgBar(
+            visible = showMiniEpgZap && !controlsVisible && !inPip && !drawerOpen && !locked && diagnosis == null,
+            channel = channel,
+            displayName = channel.cleanName,
+            nowNext = zapNowNext,
+            mirrorIndex = mirrorIdx,
+            qualityLabel = zapQuality,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+        )
+
         // Slide-over In-Player Channel Drawer
         AnimatedVisibility(
             visible = drawerOpen && !inPip,
@@ -2169,7 +2219,7 @@ private fun PlayerRoot(
                                     style = MaterialTheme.typography.titleSmall,
                                     color = if (active) palette.accent else palette.textPrimary,
                                 )
-                                val host = runCatching { Uri.parse(src.url).host.orEmpty() }.getOrDefault("")
+                                val host = runCatching { src.url.toUri().host.orEmpty() }.getOrDefault("")
                                 Text(
                                     text = host.ifBlank { src.url.take(48) },
                                     style = MaterialTheme.typography.labelSmall,

@@ -63,7 +63,15 @@ object BuildSummaryParser {
     fun isEphemeralCiApk(fileName: String): Boolean =
         fileName.trim().lowercase().endsWith("-ci.apk")
 
-    fun parseReleaseUpdate(jsonText: String, currentVersion: String, preferredAbi: String = "arm64-v8a"): UpdateInfo? {
+    fun isFossApk(fileName: String): Boolean =
+        "-foss-" in fileName.trim().lowercase()
+
+    fun parseReleaseUpdate(
+        jsonText: String,
+        currentVersion: String,
+        preferredAbi: String = "arm64-v8a",
+        preferFoss: Boolean = false,
+    ): UpdateInfo? {
         val obj = runCatching { JSONObject(jsonText) }.getOrNull() ?: return null
         val tag = obj.optString("tag_name", "").trim()
         if (tag.isEmpty()) return null
@@ -95,6 +103,8 @@ object BuildSummaryParser {
                     continue
                 }
                 if (!name.endsWith(".apk")) continue
+                // Keep flavor separation strict so FOSS builds stay GMS-free and standard builds retain Chromecast.
+                if (isFossApk(name) != preferFoss) continue
                 val isCi = isEphemeralCiApk(name)
                 if (name.contains(preferredAbi.lowercase())) {
                     if (bestUrl == null || (bestIsCi && !isCi)) {

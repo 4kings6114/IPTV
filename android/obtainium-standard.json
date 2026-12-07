@@ -1,0 +1,7 @@
+{
+  "id": "io.github.fourkings6114.iptv",
+  "url": "https://github.com/4kings6114/IPTV",
+  "author": "4kings6114",
+  "name": "4Kings TV (Standard — Chromecast + DLNA)",
+  "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"dontSortReleasesList\":false,\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"^v?([0-9]+\\\\.[0-9]+\\\\.[0-9]+.*)$\",\"matchGroupToUse\":\"1\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^4kings-tv-[0-9]+\\\\.[0-9]+\\\\.[0-9]+-(arm64-v8a|armeabi-v7a|x86_64|universal)\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"appName\":\"4Kings TV\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"Official 4Kings TV (standard flavor with Chromecast + DLNA). Excludes -foss- and -ci APKs.\"}"
+}

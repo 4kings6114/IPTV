@@ -8,9 +8,6 @@
 -keep class androidx.media3.exoplayer.smoothstreaming.SsMediaSource$Factory { <init>(androidx.media3.datasource.DataSource$Factory); }
 -keep class androidx.media3.exoplayer.rtsp.RtspMediaSource$Factory { <init>(); }
 
-# Keep Google Cast OptionsProvider discovered via manifest meta-data reflection.
--keep class io.github.fourkings6114.iptv.cast.CastOptionsProvider { *; }
-
 # Keep Coil ImageLoaderFactory & SVG/GIF decoders so custom User-Agent / SVG logo loading survives R8.
 -keep class io.github.fourkings6114.iptv.FourKingsApp { *; }
 -keep class * implements coil.ImageLoaderFactory { *; }

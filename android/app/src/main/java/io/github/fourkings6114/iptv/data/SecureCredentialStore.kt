@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.content.edit
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -24,11 +25,11 @@ class SecureCredentialStore(context: Context) {
 
     fun putSecret(key: String, plaintext: String) {
         if (plaintext.isEmpty()) {
-            secretPrefs.edit().remove(key).apply()
+            secretPrefs.edit { remove(key) }
             return
         }
         val encoded = runCatching { encrypt(plaintext) }.getOrNull() ?: return
-        secretPrefs.edit().putString(key, encoded).apply()
+        secretPrefs.edit { putString(key, encoded) }
     }
 
     fun getSecret(key: String): String {
@@ -38,7 +39,7 @@ class SecureCredentialStore(context: Context) {
     }
 
     fun removeSecret(key: String) {
-        secretPrefs.edit().remove(key).apply()
+        secretPrefs.edit { remove(key) }
     }
 
     private fun getOrCreateKey(): SecretKey {

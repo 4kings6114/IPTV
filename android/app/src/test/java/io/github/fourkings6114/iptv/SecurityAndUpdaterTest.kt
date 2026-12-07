@@ -273,4 +273,94 @@ class SecurityAndUpdaterTest {
         assertEquals(SubtitleStylePreset.CINEMA_YELLOW, SubtitleStylePreset.fromId("yellow"))
         assertEquals(SubtitleStylePreset.DARK_BOX, SubtitleStylePreset.fromId(null))
     }
+
+    @Test
+    fun parseReleaseUpdate_strictlySeparatesStandardAndFossFlavors() {
+        val json = """
+            {
+              "tag_name": "v0.4.5",
+              "html_url": "https://github.com/4kings6114/IPTV/releases/tag/v0.4.5",
+              "body": "### تازه‌ها در `v0.4.5`\n- Dual flavor",
+              "published_at": "2026-12-07T22:00:00Z",
+              "assets": [
+                {
+                  "name": "4kings-tv-0.4.5-foss-arm64-v8a.apk",
+                  "size": 5800000,
+                  "browser_download_url": "https://github.com/4kings6114/IPTV/releases/download/v0.4.5/4kings-tv-0.4.5-foss-arm64-v8a.apk"
+                },
+                {
+                  "name": "4kings-tv-0.4.5-arm64-v8a.apk",
+                  "size": 6150000,
+                  "browser_download_url": "https://github.com/4kings6114/IPTV/releases/download/v0.4.5/4kings-tv-0.4.5-arm64-v8a.apk"
+                },
+                {
+                  "name": "SHA256SUMS.txt",
+                  "size": 700,
+                  "browser_download_url": "https://github.com/4kings6114/IPTV/releases/download/v0.4.5/SHA256SUMS.txt"
+                }
+              ]
+            }
+        """.trimIndent()
+        val std = BuildSummaryParser.parseReleaseUpdate(json, "0.4.4", "arm64-v8a", preferFoss = false)!!
+        assertEquals("4kings-tv-0.4.5-arm64-v8a.apk", std.apkFileName)
+        assertFalse(BuildSummaryParser.isFossApk(std.apkFileName))
+        val foss = BuildSummaryParser.parseReleaseUpdate(json, "0.4.4", "arm64-v8a", preferFoss = true)!!
+        assertEquals("4kings-tv-0.4.5-foss-arm64-v8a.apk", foss.apkFileName)
+        assertTrue(BuildSummaryParser.isFossApk(foss.apkFileName))
+        assertTrue(foss.isNewer)
+    }
+
+    @Test
+    fun customSourceStore_validatesUrls_andExcludesLocalFromBackup() {
+        assertTrue(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("https://example.org/list.m3u8"))
+        assertTrue(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("http://iptv.example.com:8080/tv.m3u"))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("file:///etc/passwd"))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("javascript:alert(1)"))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("https://user:pass@example.org/list.m3u"))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("http://169.254.169.254/latest/meta-data/"))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl("http://127.0.0.1:8080/local.m3u"))
+
+        val remote = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_remote1",
+            name = "My IPTV",
+            m3uUrl = "https://example.org/tv.m3u",
+            xmltvUrl = "https://example.org/epg.xml.gz",
+            isLocal = false,
+            channelCount = 12,
+        )
+        val local = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_local1",
+            name = "USB File",
+            isLocal = true,
+            channelCount = 5,
+        )
+        val backupArr = io.github.fourkings6114.iptv.data.CustomSourceStore.encodeList(
+            listOf(remote, local),
+            includeLocal = false,
+        )
+        assertEquals(1, backupArr.length())
+        val decoded = io.github.fourkings6114.iptv.data.CustomSourceStore.decodeArray(backupArr, allowLocal = false)
+        assertEquals(1, decoded.size)
+        assertEquals("src_remote1", decoded[0].id)
+        assertEquals("custom:src_remote1", decoded[0].toPlaylistPack().id)
+        assertEquals("custom_epg:src_remote1", decoded[0].toPlaylistPack().epgPath)
+        assertEquals("epg/guide.xml.gz", local.toPlaylistPack().epgPath)
+
+        // Bounded UTF-8 reader enforces safety limit
+        val okText = io.github.fourkings6114.iptv.data.CustomSourceStore.readBoundedUtf8(
+            "#EXTM3U\n".byteInputStream(),
+            maxBytes = 32,
+        )
+        assertEquals("#EXTM3U\n", okText)
+        var threw = false
+        try {
+            io.github.fourkings6114.iptv.data.CustomSourceStore.readBoundedUtf8(
+                ByteArray(64).inputStream(),
+                maxBytes = 32,
+            )
+        } catch (_: java.io.IOException) {
+            threw = true
+        }
+        assertTrue(threw)
+    }
 }

@@ -2,7 +2,7 @@ package io.github.fourkings6114.iptv.ui.player
 
 import android.app.ActivityManager
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -51,10 +51,10 @@ object ExoPlayerFactory {
                 return C.TIME_UNSET
             }
             return when (loadErrorInfo.errorCount) {
-                1 -> 400L
-                2 -> 900L
-                3 -> 1_800L
-                else -> 3_000L
+                1 -> 250L
+                2 -> 700L
+                3 -> 1_400L
+                else -> 2_600L
             }
         }
     }
@@ -120,6 +120,17 @@ object ExoPlayerFactory {
             if (cap != MaxStreamQuality.AUTO) {
                 pb.setMaxVideoSize(Int.MAX_VALUE, cap.maxHeight)
                     .setMaxVideoBitrate(cap.maxBitrateBps)
+            }
+            if (s.preferredAudioLang.isNotBlank()) {
+                pb.setPreferredAudioLanguages(s.preferredAudioLang)
+            }
+            when (s.preferredSubtitleLang) {
+                "off" -> pb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                "" -> pb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                else -> {
+                    pb.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                    pb.setPreferredTextLanguages(s.preferredSubtitleLang)
+                }
             }
             setParameters(pb)
         }
@@ -194,7 +205,7 @@ object ExoPlayerFactory {
                 .setArtist("4Kings TV")
             if (!subtitle.isNullOrBlank()) metaBuilder.setSubtitle(subtitle)
             if (!artworkUrl.isNullOrBlank()) {
-                runCatching { Uri.parse(artworkUrl) }.getOrNull()?.let { metaBuilder.setArtworkUri(it) }
+                runCatching { artworkUrl.toUri() }.getOrNull()?.let { metaBuilder.setArtworkUri(it) }
             }
             itemBuilder.setMediaMetadata(metaBuilder.build())
         }

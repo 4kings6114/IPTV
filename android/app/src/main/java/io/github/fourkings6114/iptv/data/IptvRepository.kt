@@ -11,14 +11,15 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONArray
-import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.StringReader
 
 class IptvRepository(
     val httpClient: OkHttpClient,
     private val db: LocalDatabase,
+    private val appFilesDir: File? = null,
 ) {
     private val syncMutex = Mutex()
     private val _syncProgress = MutableStateFlow(SyncProgress())
@@ -119,6 +120,13 @@ class IptvRepository(
                 val lastPackSync = db.getMeta("sync_pack_${pack.id}")?.toLongOrNull() ?: 0L
                 val needsPlaylist = forcePlaylist || existing.isEmpty() || (now - lastPackSync) > 1_800_000L
 
+                val isCustom = CustomSourceStore.isCustomPackId(pack.id)
+                val customSrc = if (isCustom) {
+                    val sid = CustomSourceStore.extractSourceId(pack.id)
+                    getCustomSourcesSync().firstOrNull { it.id == sid }
+                        ?: throw IOException("Custom source not found")
+                } else null
+
                 val channels = if (needsPlaylist) {
                     _syncProgress.value = SyncProgress(
                         isSyncing = true,
@@ -126,7 +134,11 @@ class IptvRepository(
                         stageFa = "در حال دریافت لیست شبکه‌ها (${pack.titleFa})...",
                         stageEn = "Fetching playlist (${pack.titleEn})...",
                     )
-                    val primaryEntries = fetchM3uEntriesWithFallback(pack.path)
+                    val primaryEntries = if (customSrc != null) {
+                        fetchCustomM3uEntries(customSrc)
+                    } else {
+                        fetchM3uEntriesWithFallback(pack.path)
+                    }
                     if (primaryEntries.isEmpty()) {
                         throw IOException("Empty playlist returned for ${pack.path}")
                     }
@@ -137,11 +149,11 @@ class IptvRepository(
                         stageFa = "در حال ادغام لینک‌های جایگزین و پشتیبان...",
                         stageEn = "Merging alternative & backup mirrors...",
                     )
-                    val altEntries = pack.alternativesPath?.let { path ->
+                    val altEntries = if (customSrc != null) emptyList() else pack.alternativesPath?.let { path ->
                         runCatching { fetchM3uEntriesWithFallback(path) }
                             .getOrDefault(emptyList())
                     }.orEmpty()
-                    val backupEntries = pack.backupPath?.let { path ->
+                    val backupEntries = if (customSrc != null) emptyList() else pack.backupPath?.let { path ->
                         runCatching { fetchM3uEntriesWithFallback(path) }
                             .getOrDefault(emptyList())
                     }.orEmpty()
@@ -154,6 +166,12 @@ class IptvRepository(
                     )
                     db.replaceChannels(pack.id, merged)
                     db.putMeta("sync_pack_${pack.id}", now.toString())
+                    if (customSrc != null) {
+                        val updated = getCustomSourcesSync().map {
+                            if (it.id == customSrc.id) it.copy(channelCount = merged.size, lastSyncMs = now) else it
+                        }
+                        db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(updated).toString())
+                    }
                     merged
                 } else {
                     existing
@@ -169,7 +187,11 @@ class IptvRepository(
                         stageFa = "در حال دریافت و پردازش راهنمای پخش (EPG)...",
                         stageEn = "Downloading & indexing live TV Guide (EPG)...",
                     )
-                    runCatching { syncEpgInternal(pack.epgPath, forceEpg, now) }
+                    if (customSrc != null && customSrc.xmltvUrl.isNotBlank()) {
+                        runCatching { syncCustomXmltv(customSrc, now) }
+                    } else {
+                        runCatching { syncEpgInternal(pack.epgPath, forceEpg, now) }
+                    }
                 }
 
                 // Refresh repo summary & live coverage metadata (non-fatal if offline/rate-limited).
@@ -321,6 +343,7 @@ class IptvRepository(
                     jsonText = body,
                     currentVersion = BuildConfig.VERSION_NAME,
                     preferredAbi = abi,
+                    preferFoss = BuildConfig.IS_FOSS,
                 ) ?: throw IOException("No published release found")
                 Result.success(info)
             }
@@ -336,200 +359,159 @@ class IptvRepository(
     }
 
     suspend fun exportFavoritesJson(): String = withContext(Dispatchers.IO) {
-        val keys = db.getFavoriteKeys()
-        val folders = db.getFolders()
-        val members = db.getFolderChannelMap()
-        val pinned = db.getPinnedKeys()
-        val overrides = db.getChannelOverridesMap().values
-        val folderArr = JSONArray()
-        for (f in folders) {
-            folderArr.put(
-                JSONObject().apply {
-                    put("id", f.id)
-                    put("name", f.name)
-                    put("color_hex", f.colorHex)
-                    put("is_locked", f.isLocked)
-                    put("channels", JSONArray(members[f.id]?.toList().orEmpty()))
-                }
-            )
-        }
-        val ovArr = JSONArray()
-        for (ov in overrides) {
-            ovArr.put(
-                JSONObject().apply {
-                    put("channel_key", ov.channelKey)
-                    if (ov.customName.isNotBlank()) put("custom_name", ov.customName)
-                    if (ov.hidden) put("hidden", true)
-                    if (ov.locked) put("locked", true)
-                    if (ov.aspectId.isNotBlank()) put("aspect_id", ov.aspectId)
-                    if (ov.audioLang.isNotBlank()) put("audio_lang", ov.audioLang)
-                    if (ov.subtitleLang.isNotBlank()) put("subtitle_lang", ov.subtitleLang)
-                    if (ov.audioBoostPct != 100) put("audio_boost_pct", ov.audioBoostPct)
-                }
-            )
-        }
-        val alertArr = JSONArray()
-        for (a in db.getKeywordAlerts()) {
-            alertArr.put(
-                JSONObject().apply {
-                    put("id", a.id)
-                    put("keyword", a.keyword)
-                    put("auto_remind", a.autoRemind)
-                    put("enabled", a.enabled)
-                    put("created_at", a.createdAt)
-                }
-            )
-        }
-        val profileArr = JSONArray()
-        for (pr in db.getUserProfiles()) {
-            val snap = db.loadProfileSnapshot(pr.id)
-            profileArr.put(
-                JSONObject().apply {
-                    put("id", pr.id)
-                    put("name", pr.name)
-                    put("color_hex", pr.colorHex)
-                    put("is_kids", pr.isKids)
-                    put("default_pack_id", pr.defaultPackId)
-                    put("created_at", pr.createdAt)
-                    if (snap != null) {
-                        put("favorites", JSONArray(snap.first))
-                        put("pinned", JSONArray(snap.second))
-                    }
-                }
-            )
-        }
-        val obj = JSONObject().apply {
-            put("schema", 4)
-            put("app", "4Kings TV")
-            put("version", BuildConfig.VERSION_NAME)
-            put("exported_at_ms", System.currentTimeMillis())
-            put("favorites", JSONArray(keys.toList()))
-            put("pinned", JSONArray(pinned))
-            put("folders", folderArr)
-            put("overrides", ovArr)
-            put("keyword_alerts", alertArr)
-            put("profiles", profileArr)
-        }
-        obj.toString(2)
+        BackupJsonCodec.export(db, BuildConfig.VERSION_NAME)
     }
 
     suspend fun importFavoritesJson(raw: String): Int = withContext(Dispatchers.IO) {
-        val obj = JSONObject(raw)
-        val arr = obj.optJSONArray("favorites") ?: obj.optJSONArray("channels")
-            ?: throw IllegalArgumentException("Invalid favorites JSON")
-        val keys = ArrayList<String>(arr.length())
-        for (i in 0 until arr.length()) {
-            val item = arr.optString(i, "").trim()
-            if (item.isNotEmpty() && item.length <= 256) keys.add(item)
-        }
-        db.replaceFavorites(keys)
+        BackupJsonCodec.import(db, raw)
+    }
 
-        // Optional v2/v3 pinned channels (ordered)
-        obj.optJSONArray("pinned")?.let { pinArr ->
-            val pins = ArrayList<String>(pinArr.length())
-            for (i in 0 until pinArr.length()) {
-                val p = pinArr.optString(i, "").trim()
-                if (p.isNotEmpty() && p.length <= 256) pins.add(p)
+    // ---- v0.4.5: User-defined custom M3U / XMLTV sources ----
+
+    fun getCustomSourcesSync(): List<CustomSource> =
+        CustomSourceStore.decodeList(db.getMeta(CustomSourceStore.META_KEY))
+
+    suspend fun getCustomSources(): List<CustomSource> = withContext(Dispatchers.IO) {
+        getCustomSourcesSync()
+    }
+
+    fun resolvePackSync(packId: String): PlaylistPack {
+        if (CustomSourceStore.isCustomPackId(packId)) {
+            val sid = CustomSourceStore.extractSourceId(packId)
+            getCustomSourcesSync().firstOrNull { it.id == sid }?.let { return it.toPlaylistPack() }
+        }
+        return RepoCatalog.byId(packId)
+    }
+
+    suspend fun addCustomUrlSource(
+        name: String,
+        m3uUrl: String,
+        xmltvUrl: String = "",
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanName = name.trim().filter { it.code >= 32 }.take(48)
+            require(cleanName.isNotEmpty()) { "Source name required" }
+            val cleanM3u = m3uUrl.trim()
+            require(CustomSourceStore.isSafeRemoteSourceUrl(cleanM3u)) { "Invalid M3U URL" }
+            val cleanEpg = xmltvUrl.trim()
+            require(cleanEpg.isEmpty() || CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg)) {
+                "Invalid XMLTV URL"
             }
-            db.replacePinnedKeys(pins)
+            val list = getCustomSourcesSync().toMutableList()
+            require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
+            val src = CustomSource(
+                id = CustomSourceStore.newId(),
+                name = cleanName,
+                m3uUrl = cleanM3u,
+                xmltvUrl = cleanEpg,
+                isLocal = false,
+                enabled = true,
+                createdAt = System.currentTimeMillis(),
+            )
+            list.add(src)
+            db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            src
         }
+    }
 
-        // Optional v2/v3 custom favorite folders
-        obj.optJSONArray("folders")?.let { fArr ->
-            val folders = ArrayList<FavoriteFolder>(fArr.length())
-            val members = LinkedHashMap<String, List<String>>()
-            for (i in 0 until fArr.length()) {
-                val fo = fArr.optJSONObject(i) ?: continue
-                val id = fo.optString("id", "").trim().take(64)
-                val name = fo.optString("name", "").trim().take(48)
-                if (id.isEmpty() || name.isEmpty()) continue
-                val color = fo.optLong("color_hex", 0xFF38BDF8L)
-                val isLocked = fo.optBoolean("is_locked", false)
-                folders.add(FavoriteFolder(id = id, name = name, colorHex = color, sortOrder = i, isLocked = isLocked))
-                val chArr = fo.optJSONArray("channels")
-                val chList = ArrayList<String>()
-                if (chArr != null) {
-                    for (j in 0 until chArr.length()) {
-                        val ck = chArr.optString(j, "").trim()
-                        if (ck.isNotEmpty() && ck.length <= 256) chList.add(ck)
-                    }
+    suspend fun importCustomLocalSource(
+        name: String,
+        m3uContent: String,
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val baseDir = appFilesDir ?: throw IOException("Local storage unavailable")
+            val cleanName = name.trim().filter { it.code >= 32 }.take(48).ifEmpty { "Local M3U" }
+            val bytes = m3uContent.toByteArray(Charsets.UTF_8)
+            require(bytes.size <= CustomSourceStore.MAX_M3U_BYTES) { "M3U file exceeds 16 MiB limit" }
+            val entries = StringReader(m3uContent).buffered().use { M3uParser.parseRaw(it) }
+            require(entries.isNotEmpty()) { "No valid stream entries found in M3U file" }
+            val list = getCustomSourcesSync().toMutableList()
+            require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
+            val id = CustomSourceStore.newId()
+            val file = CustomSourceStore.localM3uFile(baseDir, id)
+            file.writeBytes(bytes)
+            val now = System.currentTimeMillis()
+            val src = CustomSource(
+                id = id,
+                name = cleanName,
+                isLocal = true,
+                enabled = true,
+                channelCount = entries.size,
+                lastSyncMs = now,
+                createdAt = now,
+            )
+            val merged = M3uParser.buildChannelsWithMirrors(
+                packId = src.packId,
+                primaryEntries = entries,
+                alternativeEntries = emptyList(),
+                backupEntries = emptyList(),
+            )
+            db.replaceChannels(src.packId, merged)
+            db.putMeta("sync_pack_${src.packId}", now.toString())
+            list.add(src.copy(channelCount = merged.size))
+            db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            src.copy(channelCount = merged.size)
+        }
+    }
+
+    suspend fun deleteCustomSource(sourceId: String) = withContext(Dispatchers.IO) {
+        val safeId = CustomSourceStore.sanitizeId(sourceId)
+        val list = getCustomSourcesSync().filterNot { it.id == safeId }
+        db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+        db.replaceChannels("${CustomSourceStore.PACK_PREFIX}$safeId", emptyList())
+        db.putMeta("sync_pack_${CustomSourceStore.PACK_PREFIX}$safeId", "0")
+        appFilesDir?.let { dir ->
+            runCatching { CustomSourceStore.localM3uFile(dir, safeId).delete() }
+        }
+    }
+
+    private fun fetchCustomM3uEntries(src: CustomSource): List<RawM3uEntry> {
+        if (src.isLocal) {
+            val baseDir = appFilesDir ?: throw IOException("Local storage unavailable")
+            val file = CustomSourceStore.localM3uFile(baseDir, src.id)
+            if (!file.isFile) throw IOException("Local M3U file missing")
+            if (file.length() > CustomSourceStore.MAX_M3U_BYTES) throw IOException("Local M3U exceeds 16 MiB")
+            return file.bufferedReader(Charsets.UTF_8).use { M3uParser.parseRaw(it) }
+        }
+        if (!CustomSourceStore.isSafeRemoteSourceUrl(src.m3uUrl)) {
+            throw IOException("Blocked unsafe custom M3U URL")
+        }
+        val req = Request.Builder()
+            .url(src.m3uUrl)
+            .header("User-Agent", APP_USER_AGENT)
+            .build()
+        httpClient.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+            val body = resp.body ?: throw IOException("Empty body")
+            val text = body.byteStream().use { ins ->
+                CustomSourceStore.readBoundedUtf8(ins, CustomSourceStore.MAX_M3U_BYTES)
+            }
+            return StringReader(text).buffered().use { M3uParser.parseRaw(it) }
+        }
+    }
+
+    private fun syncCustomXmltv(src: CustomSource, nowMs: Long) {
+        if (src.xmltvUrl.isBlank() || !CustomSourceStore.isSafeRemoteSourceUrl(src.xmltvUrl)) return
+        val scope = src.epgScope
+        val req = Request.Builder()
+            .url(src.xmltvUrl)
+            .header("User-Agent", APP_USER_AGENT)
+            .header("Accept", "application/gzip, application/xml, */*")
+            .build()
+        httpClient.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("Custom XMLTV HTTP ${resp.code}")
+            val body = resp.body ?: throw IOException("Empty XMLTV body")
+            body.byteStream().use { input ->
+                db.replaceProgrammesStreaming(scope) { insertBatch ->
+                    XmltvStreamParser.parseStream(
+                        rawStream = input,
+                        nowMs = nowMs,
+                        onBatch = insertBatch,
+                    )
                 }
-                members[id] = chList
             }
-            db.replaceFoldersAndMembers(folders, members)
+            db.putMeta("sync_epg_$scope", nowMs.toString())
         }
-
-        // Optional v3 per-channel overrides (renames, hidden, locked, aspect, audio/sub prefs, boost)
-        obj.optJSONArray("overrides")?.let { ovArr ->
-            val list = ArrayList<ChannelOverride>(ovArr.length())
-            for (i in 0 until ovArr.length()) {
-                val o = ovArr.optJSONObject(i) ?: continue
-                val ck = o.optString("channel_key", "").trim()
-                if (ck.isEmpty() || ck.length > 256) continue
-                list.add(
-                    ChannelOverride(
-                        channelKey = ck,
-                        customName = o.optString("custom_name", "").trim().take(80),
-                        hidden = o.optBoolean("hidden", false),
-                        locked = o.optBoolean("locked", false),
-                        aspectId = o.optString("aspect_id", "").trim().take(24),
-                        audioLang = o.optString("audio_lang", "").trim().take(16),
-                        subtitleLang = o.optString("subtitle_lang", "").trim().take(16),
-                        audioBoostPct = o.optInt("audio_boost_pct", 100).coerceIn(100, 200),
-                    )
-                )
-            }
-            db.replaceChannelOverrides(list)
-        }
-
-        // Optional v4 smart keyword alerts
-        obj.optJSONArray("keyword_alerts")?.let { kaArr ->
-            val list = ArrayList<KeywordAlert>(kaArr.length())
-            for (i in 0 until kaArr.length()) {
-                val o = kaArr.optJSONObject(i) ?: continue
-                val id = o.optString("id", "").trim().take(48)
-                val kw = o.optString("keyword", "").trim().take(64)
-                if (id.isEmpty() || kw.length < 2) continue
-                list.add(
-                    KeywordAlert(
-                        id = id,
-                        keyword = kw,
-                        autoRemind = o.optBoolean("auto_remind", true),
-                        enabled = o.optBoolean("enabled", true),
-                        createdAt = o.optLong("created_at", System.currentTimeMillis()),
-                    )
-                )
-            }
-            db.replaceKeywordAlerts(list)
-        }
-
-        // Optional v4 multi-user local profiles
-        obj.optJSONArray("profiles")?.let { pArr ->
-            for (i in 0 until pArr.length()) {
-                val o = pArr.optJSONObject(i) ?: continue
-                val id = o.optString("id", "").trim().take(48)
-                val name = o.optString("name", "").trim().take(36)
-                if (id.isEmpty() || name.isEmpty()) continue
-                db.upsertUserProfile(
-                    UserProfile(
-                        id = id,
-                        name = name,
-                        colorHex = o.optLong("color_hex", 0xFF38BDF8L),
-                        isKids = o.optBoolean("is_kids", false),
-                        defaultPackId = o.optString("default_pack_id", "full").ifBlank { "full" },
-                        createdAt = o.optLong("created_at", System.currentTimeMillis()),
-                    )
-                )
-                val pf = o.optJSONArray("favorites")
-                val pp = o.optJSONArray("pinned")
-                if (pf != null || pp != null) {
-                    val fList = if (pf != null) List(pf.length()) { pf.optString(it, "").trim() }.filter { it.isNotEmpty() } else emptyList()
-                    val pList = if (pp != null) List(pp.length()) { pp.optString(it, "").trim() }.filter { it.isNotEmpty() } else emptyList()
-                    db.saveProfileSnapshot(id, fList, pList)
-                }
-            }
-        }
-        keys.size
     }
 
     suspend fun getFolders(): List<FavoriteFolder> = withContext(Dispatchers.IO) { db.getFolders() }
