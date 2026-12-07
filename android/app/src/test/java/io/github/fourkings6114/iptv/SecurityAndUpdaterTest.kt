@@ -46,7 +46,7 @@ class SecurityAndUpdaterTest {
         language = "fa",
         country = "ir",
         number = 3,
-        sources = listOf(StreamSource(url = "https://cdn.example.com/irib3/index.m3u8")),
+        sources = listOf(StreamSource(url = "https://cdn.example.com/irib3/index.m3u8", label = "Primary")),
         catchupMode = catchupMode,
         catchupSource = catchupSource,
         catchupDays = catchupDays,
