@@ -21,6 +21,8 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         db.enableWriteAheadLogging()
         db.execSQL("PRAGMA synchronous = NORMAL")
         db.execSQL("PRAGMA temp_store = MEMORY")
+        db.execSQL("PRAGMA cache_size = -8192")
+        runCatching { db.execSQL("PRAGMA mmap_size = 33554432") }
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -274,8 +276,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
 
     fun getChannels(packId: String): List<Channel> {
         val db = readableDatabase
-        val out = ArrayList<Channel>(256)
-        db.rawQuery(
+        return db.rawQuery(
             """
             SELECT channel_key, chno, name, clean_name, group_title, tvg_id, orig_tvg_id,
                    canonical_id, logo_url, country, language, quality, sources_json, sort_order
@@ -285,6 +286,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
             """.trimIndent(),
             arrayOf(packId),
         ).use { c ->
+            val out = ArrayList<Channel>(c.count.coerceAtLeast(16))
             while (c.moveToNext()) {
                 val sources = decodeSources(c.getString(12))
                 if (sources.isEmpty()) continue
@@ -308,8 +310,8 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                     )
                 )
             }
+            out
         }
-        return out
     }
 
     fun replaceProgrammesStreaming(

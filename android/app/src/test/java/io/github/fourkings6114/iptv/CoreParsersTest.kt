@@ -7,6 +7,7 @@ import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.FavoriteFolder
 import io.github.fourkings6114.iptv.data.LiveNowFilter
 import io.github.fourkings6114.iptv.data.LiveTopic
+import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.M3uParser
 import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ParentalLock
@@ -420,5 +421,86 @@ class CoreParsersTest {
         val music = LiveNowFilter.filterChannels(listOf(chSports, chMovie, chMusic), nowNext, LiveTopic.MUSIC)
         assertEquals(1, music.size)
         assertEquals("mu1", music.first().first.key)
+    }
+
+    @Test
+    fun logoUrlHelperNormalizesWikimediaImgurFragmentsAndCooldown() {
+        // Non-standard Wikimedia thumbnail width (60px / 512px -> HTTP 400) snaps to 250px
+        val wiki60 = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Logo.svg/60px-Logo.svg.png"
+        assertEquals(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Logo.svg/250px-Logo.svg.png",
+            LogoUrlHelper.normalizeLogoUrl(wiki60, preferredWidthPx = 96),
+        )
+        val wiki512 = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Logo.svg/512px-Logo.svg.png"
+        assertEquals(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Logo.svg/250px-Logo.svg.png",
+            LogoUrlHelper.normalizeLogoUrl(wiki512, preferredWidthPx = 144),
+        )
+        // Oversized 1920px Wikimedia thumbnail shrinks to 250px (keeps standard widths <= snapped untouched)
+        val wiki1920 = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Ch.png/1920px-Ch.png"
+        assertEquals(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Ch.png/250px-Ch.png",
+            LogoUrlHelper.normalizeLogoUrl(wiki1920, preferredWidthPx = 160),
+        )
+        // Fragment stripping (`logo-rtvi-us.png#676x536`)
+        assertEquals(
+            "https://cdn.example/logo-rtvi-us.png",
+            LogoUrlHelper.normalizeLogoUrl("https://cdn.example/logo-rtvi-us.png#676x536"),
+        )
+        // Imgur page link & HTTP upgrade
+        assertEquals(
+            "https://i.imgur.com/AbCd123.png",
+            LogoUrlHelper.normalizeLogoUrl("http://imgur.com/AbCd123"),
+        )
+        assertEquals(
+            "https://i.imgur.com/AbCd123.png",
+            LogoUrlHelper.normalizeLogoUrl("http://i.imgur.com/AbCd123.png"),
+        )
+        // Fallback URL for Imgur medium thumbnail & Wikimedia original
+        assertEquals(
+            "https://i.imgur.com/AbCd123m.png",
+            LogoUrlHelper.fallbackUrl("https://i.imgur.com/AbCd123.png", "https://i.imgur.com/AbCd123.png"),
+        )
+        assertEquals(
+            wiki1920,
+            LogoUrlHelper.fallbackUrl(
+                "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Ch.png/250px-Ch.png",
+                wiki1920,
+            ),
+        )
+        // Host-aware User-Agent policy
+        assertTrue(LogoUrlHelper.userAgentForHost("upload.wikimedia.org").startsWith("FourKingsTV/"))
+        assertTrue(LogoUrlHelper.userAgentForHost("i.imgur.com").contains("Chrome/"))
+
+        // Failure cooldown TTL + reset increments cache epoch
+        LogoUrlHelper.clearFailureCooldowns()
+        val epochBefore = LogoUrlHelper.cacheEpoch()
+        val bad = "https://i.imgur.com/dead999.png"
+        assertFalse(LogoUrlHelper.isInFailureCooldown(bad, nowMs = 1_000L))
+        LogoUrlHelper.markFailed(bad, ttlMs = 60_000L, nowMs = 1_000L)
+        assertTrue(LogoUrlHelper.isInFailureCooldown(bad, nowMs = 30_000L))
+        assertFalse(LogoUrlHelper.isInFailureCooldown(bad, nowMs = 62_000L))
+        LogoUrlHelper.markFailed(bad, ttlMs = 60_000L, nowMs = 1_000L)
+        LogoUrlHelper.clearFailureCooldowns()
+        assertFalse(LogoUrlHelper.isInFailureCooldown(bad, nowMs = 10_000L))
+        assertEquals(epochBefore + 1, LogoUrlHelper.cacheEpoch())
+    }
+
+    @Test
+    fun xmltvFastTimeParserMatchesUtcCalendarAcrossEdgeCases() {
+        val samples = listOf(
+            "19700101000000 +0000" to 0L,
+            "20240229235959 +0000" to 1_709_251_199_000L, // leap year
+            "20261207120000 +0330" to (1_796_644_800_000L - 12_600_000L), // Iran +03:30
+            "20261207120000 -0500" to (1_796_644_800_000L + 18_000_000L), // EST -05:00
+            "202612071200" to 1_796_644_800_000L, // omitted seconds & offset
+        )
+        for ((raw, expected) in samples) {
+            assertEquals("Mismatch for $raw", expected, XmltvStreamParser.parseXmltvTimeMs(raw))
+        }
+        assertNull(XmltvStreamParser.parseXmltvTimeMs(null))
+        assertNull(XmltvStreamParser.parseXmltvTimeMs("short"))
+        assertNull(XmltvStreamParser.parseXmltvTimeMs("20261301000000 +0000")) // invalid month
+        assertNull(XmltvStreamParser.parseXmltvTimeMs("20261201250000 +0000")) // invalid hour
     }
 }

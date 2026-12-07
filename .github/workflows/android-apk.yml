@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.3.0 or tag)"
+        description: "Override versionName (default: 0.3.1 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.3.0)"
+        description: "Release tag when publish_release=true (e.g. v0.3.1)"
         required: false
-        default: "v0.3.0"
+        default: "v0.3.1"
 
 permissions:
   contents: read

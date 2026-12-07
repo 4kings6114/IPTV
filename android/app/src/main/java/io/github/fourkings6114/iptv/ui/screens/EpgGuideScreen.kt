@@ -397,7 +397,7 @@ fun EpgGuideScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
-                                                if (live) LivePulseDot(color = palette.accent, size = 5.dp)
+                                                if (live) LivePulseDot(color = palette.accent, size = 5.dp, animated = false)
                                                 if (hasReminder) {
                                                     Icon(
                                                         AppIcons.Bell,

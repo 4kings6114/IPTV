@@ -1,25 +1,36 @@
 package io.github.fourkings6114.iptv
 
 import android.app.Application
+import android.os.Build
+import coil.Coil
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.decode.GifDecoder
+import coil.decode.ImageDecoderDecoder
+import coil.decode.SvgDecoder
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import io.github.fourkings6114.iptv.cast.CastController
 import io.github.fourkings6114.iptv.data.AppPrefs
 import io.github.fourkings6114.iptv.data.IptvRepository
 import io.github.fourkings6114.iptv.data.LocalDatabase
+import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.StreamCookieJar
 import io.github.fourkings6114.iptv.data.SyncWorker
+import io.github.fourkings6114.iptv.dvr.StreamRecorderService
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.update.ApkUpdater
 import okhttp3.Cache
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
 
 class FourKingsApp : Application(), ImageLoaderFactory {
     lateinit var okHttpClient: OkHttpClient
+        private set
+    lateinit var logoHttpClient: OkHttpClient
         private set
     lateinit var streamHttpClient: OkHttpClient
         private set
@@ -40,11 +51,47 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         super.onCreate()
         okHttpClient = OkHttpClient.Builder()
             .cache(Cache(File(cacheDir, "http_cache"), 48L * 1024 * 1024))
-            .connectTimeout(18, TimeUnit.SECONDS)
+            .connectTimeout(16, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
+            .build()
+
+        // Dedicated HTTP client for channel logos so large EPG/M3U syncs never stall icons,
+        // and host-compliant User-Agent headers prevent Wikimedia (403) / Imgur (403/429) drops.
+        val logoDispatcher = Dispatcher().apply {
+            maxRequests = 48
+            maxRequestsPerHost = 6
+        }
+        logoHttpClient = OkHttpClient.Builder()
+            .dispatcher(logoDispatcher)
+            .connectionPool(ConnectionPool(16, 2, TimeUnit.MINUTES))
+            .connectTimeout(7, TimeUnit.SECONDS)
+            .readTimeout(9, TimeUnit.SECONDS)
+            .callTimeout(14, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .retryOnConnectionFailure(true)
+            .addInterceptor { chain ->
+                val orig = chain.request()
+                val host = orig.url.host
+                val req = orig.newBuilder()
+                    .header("User-Agent", LogoUrlHelper.userAgentForHost(host))
+                    .header("Accept", LogoUrlHelper.ACCEPT_IMAGE)
+                    .removeHeader("Referer")
+                    .removeHeader("Origin")
+                    .build()
+                val resp = chain.proceed(req)
+                if (resp.code == 429) {
+                    val retrySec = resp.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 2L) ?: 1L
+                    resp.close()
+                    runCatching { Thread.sleep(retrySec * 650L) }
+                    chain.proceed(req)
+                } else {
+                    resp
+                }
+            }
             .build()
 
         streamCookieJar = StreamCookieJar()
@@ -62,28 +109,56 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         repository = IptvRepository(okHttpClient, database)
         castController = CastController(this, okHttpClient)
         apkUpdater = ApkUpdater(this, okHttpClient)
-        apkUpdater.cleanupOldApks()
+
+        // Register singleton Coil factory eagerly so release builds always pick up SVG/GIF + custom UA.
+        Coil.setImageLoader(this)
 
         ReminderScheduler.ensureNotificationChannel(this)
-        io.github.fourkings6114.iptv.dvr.StreamRecorderService.ensureNotificationChannel(this)
+        StreamRecorderService.ensureNotificationChannel(this)
         SyncWorker.schedule(this, prefs.current.autoRefreshHours)
+
+        // Defer disk cleanup off the main thread for snappy cold launch.
+        Thread({ runCatching { apkUpdater.cleanupOldApks() } }, "fk-startup-cleanup").apply {
+            isDaemon = true
+            start()
+        }
     }
 
     override fun newImageLoader(): ImageLoader =
         ImageLoader.Builder(this)
-            .okHttpClient(okHttpClient)
+            .okHttpClient(logoHttpClient)
+            .components {
+                add(SvgDecoder.Factory())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    add(ImageDecoderDecoder.Factory())
+                } else {
+                    add(GifDecoder.Factory())
+                }
+            }
             .memoryCache {
                 MemoryCache.Builder(this)
-                    .maxSizePercent(0.22)
+                    .maxSizePercent(0.24)
                     .build()
             }
             .diskCache {
                 DiskCache.Builder()
                     .directory(File(cacheDir, "logo_cache"))
-                    .maxSizeBytes(120L * 1024 * 1024)
+                    .maxSizeBytes(160L * 1024 * 1024)
                     .build()
             }
-            .crossfade(true)
+            .crossfade(160)
             .respectCacheHeaders(false)
             .build()
+
+    fun clearLogoCache() {
+        LogoUrlHelper.clearFailureCooldowns()
+        val loader = Coil.imageLoader(this)
+        loader.memoryCache?.clear()
+        Thread({
+            runCatching { loader.diskCache?.clear() }
+        }, "fk-clear-logo-cache").apply {
+            isDaemon = true
+            start()
+        }
+    }
 }

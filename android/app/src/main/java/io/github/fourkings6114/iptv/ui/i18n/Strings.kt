@@ -6,6 +6,7 @@ import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun tr(fa: String, en: String): String =
@@ -15,14 +16,27 @@ fun trLang(lang: AppLanguage, fa: String, en: String): String =
     if (lang == AppLanguage.FA) fa else en
 
 object Formatters {
+    private val clockFmt = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("HH:mm", Locale.US)
+    }
+    private val dayClockFa = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("EEE HH:mm", Locale("fa", "IR"))
+    }
+    private val dayClockEn = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("EEE HH:mm", Locale.US)
+    }
+
     fun formatClock(epochMs: Long): String {
-        val fmt = SimpleDateFormat("HH:mm", Locale.US)
+        val fmt = clockFmt.get()!!
+        val tz = TimeZone.getDefault()
+        if (fmt.timeZone.id != tz.id) fmt.timeZone = tz
         return fmt.format(Date(epochMs))
     }
 
     fun formatDayClock(epochMs: Long, lang: AppLanguage): String {
-        val loc = if (lang == AppLanguage.FA) Locale("fa", "IR") else Locale.US
-        val fmt = SimpleDateFormat("EEE HH:mm", loc)
+        val fmt = (if (lang == AppLanguage.FA) dayClockFa else dayClockEn).get()!!
+        val tz = TimeZone.getDefault()
+        if (fmt.timeZone.id != tz.id) fmt.timeZone = tz
         return fmt.format(Date(epochMs))
     }
 

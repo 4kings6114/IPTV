@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -58,8 +59,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.size.Precision
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelHealthRecord
+import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
@@ -77,6 +80,11 @@ private val monogramGradients = listOf(
     Color(0xFF06B6D4) to Color(0xFF1E40AF),
 )
 
+private val WHITESPACE_RE = Regex("\\s+")
+private val LOGO_LOADED_BG = Brush.linearGradient(
+    listOf(Color(0xFF283246), Color(0xFF1B2334))
+)
+
 @Composable
 fun ChannelLogo(
     name: String,
@@ -86,55 +94,106 @@ fun ChannelLogo(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalOledPalette.current
-    val shape = RoundedCornerShape(cornerRadius)
+    val context = LocalContext.current
+    val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
+    val targetPx = with(LocalDensity.current) {
+        (size.toPx() * 1.5f).toInt().coerceIn(96, 256)
+    }
     val grad = remember(name) {
         monogramGradients[abs(name.hashCode()) % monogramGradients.size]
     }
     val initials = remember(name) {
-        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val parts = name.trim().split(WHITESPACE_RE).filter { it.isNotEmpty() }
         when {
             parts.isEmpty() -> "TV"
             parts.size == 1 -> parts[0].take(2).uppercase()
             else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
         }
     }
-    var loadFailed by remember(logoUrl) { mutableStateOf(false) }
+
+    val primaryUrl = remember(logoUrl, targetPx) {
+        LogoUrlHelper.normalizeLogoUrl(logoUrl, preferredWidthPx = targetPx)
+    }
+    val secondaryUrl = remember(primaryUrl, logoUrl) {
+        if (primaryUrl.isEmpty()) null else LogoUrlHelper.fallbackUrl(primaryUrl, logoUrl)
+    }
+    val cacheEpoch = LogoUrlHelper.cacheEpoch()
+
+    // 0 = primary, 1 = secondary fallback, 2 = failed (monogram only)
+    var attempt by remember(primaryUrl, cacheEpoch) {
+        mutableStateOf(
+            when {
+                primaryUrl.isEmpty() -> 2
+                LogoUrlHelper.isInFailureCooldown(primaryUrl) -> {
+                    if (secondaryUrl != null && !LogoUrlHelper.isInFailureCooldown(secondaryUrl)) 1 else 2
+                }
+                else -> 0
+            }
+        )
+    }
+    var loaded by remember(primaryUrl, cacheEpoch) { mutableStateOf(false) }
+
+    val activeUrl = when (attempt) {
+        0 -> primaryUrl
+        1 -> secondaryUrl.orEmpty()
+        else -> ""
+    }
+
+    val request = remember(activeUrl, targetPx, cacheEpoch, context) {
+        if (activeUrl.isEmpty()) {
+            null
+        } else {
+            ImageRequest.Builder(context)
+                .data(activeUrl)
+                .size(targetPx)
+                .precision(Precision.INEXACT)
+                .crossfade(160)
+                .build()
+        }
+    }
+
+    val monogramBrush = remember(grad) {
+        Brush.linearGradient(listOf(grad.first.copy(alpha = 0.85f), grad.second.copy(alpha = 0.92f)))
+    }
 
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(
-                if (logoUrl.isNotBlank() && !loadFailed) {
-                    Brush.linearGradient(listOf(Color(0xFF171E2E), Color(0xFF0E1320)))
-                } else {
-                    Brush.linearGradient(listOf(grad.first.copy(alpha = 0.85f), grad.second.copy(alpha = 0.9f)))
-                }
-            )
+            .background(if (loaded) LOGO_LOADED_BG else monogramBrush)
             .border(0.75.dp, palette.stroke, shape),
         contentAlignment = Alignment.Center,
     ) {
-        if (logoUrl.isNotBlank() && !loadFailed) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(logoUrl)
-                    .crossfade(true)
-                    .size(160)
-                    .build(),
-                contentDescription = name,
-                contentScale = ContentScale.Fit,
-                onError = { loadFailed = true },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding((size.value * 0.12f).dp),
-            )
-        } else {
+        // Show crisp monogram immediately while network/disk load is in flight (never a blank square).
+        if (!loaded) {
             Text(
                 text = initials,
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = (size.value * 0.30f).coerceIn(10f, 18f).sp,
                 maxLines = 1,
+            )
+        }
+        if (request != null) {
+            AsyncImage(
+                model = request,
+                contentDescription = name,
+                contentScale = ContentScale.Fit,
+                onSuccess = { loaded = true },
+                onError = {
+                    loaded = false
+                    LogoUrlHelper.markFailed(activeUrl)
+                    attempt = if (attempt == 0 && secondaryUrl != null &&
+                        !LogoUrlHelper.isInFailureCooldown(secondaryUrl)
+                    ) {
+                        1
+                    } else {
+                        2
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding((size.value * 0.11f).dp),
             )
         }
     }
@@ -194,14 +253,23 @@ fun MirrorBadge(count: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LivePulseDot(color: Color = Color(0xFFEF4444), size: Dp = 7.dp) {
-    val transition = rememberInfiniteTransition(label = "livePulse")
-    val alpha by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
-        label = "pulseAlpha",
-    )
+fun LivePulseDot(
+    color: Color = Color(0xFFEF4444),
+    size: Dp = 7.dp,
+    animated: Boolean = true,
+) {
+    val alpha = if (animated) {
+        val transition = rememberInfiniteTransition(label = "livePulse")
+        val anim by transition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.25f,
+            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            label = "pulseAlpha",
+        )
+        anim
+    } else {
+        1f
+    }
     Box(
         modifier = Modifier
             .size(size)
@@ -384,7 +452,7 @@ fun ChannelListRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    LivePulseDot(color = palette.accent, size = 6.dp)
+                    LivePulseDot(color = palette.accent, size = 6.dp, animated = false)
                     Text(
                         text = liveProg.title,
                         style = MaterialTheme.typography.bodySmall,
@@ -557,7 +625,7 @@ fun ChannelGridCard(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 56.dp, cornerRadius = 14.dp)
+            ChannelLogo(name = shownName, logoUrl = channel.logoUrl, size = 56.dp, cornerRadius = 14.dp)
             Row(
                 modifier = Modifier
                     .align(Alignment.TopStart)

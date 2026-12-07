@@ -1,5 +1,7 @@
 package io.github.fourkings6114.iptv.data
 
+import androidx.compose.runtime.Immutable
+
 enum class AppLanguage(val code: String, val isRtl: Boolean) {
     FA("fa", true),
     EN("en", false);
@@ -140,6 +142,7 @@ data class StreamSource(
     }
 }
 
+@Immutable
 data class Channel(
     val key: String,
     val packId: String,
@@ -160,16 +163,15 @@ data class Channel(
     val primarySource: StreamSource get() = sources.first()
     val mirrorCount: Int get() = sources.size
     val hasBackup: Boolean get() = sources.size > 1
-    val qualityRank: Int
-        get() = when (quality.uppercase()) {
-            "4K", "UHD" -> 4
-            "FHD" -> 3
-            "HD" -> 2
-            "SD" -> 1
-            else -> 0
-        }
+    val qualityRank: Int = when {
+        quality.equals("4K", ignoreCase = true) || quality.equals("UHD", ignoreCase = true) -> 4
+        quality.equals("FHD", ignoreCase = true) -> 3
+        quality.equals("HD", ignoreCase = true) -> 2
+        quality.equals("SD", ignoreCase = true) -> 1
+        else -> 0
+    }
 
-    fun epgLookupKeys(): List<String> {
+    private val cachedEpgKeys: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
         val keys = ArrayList<String>(4)
         fun add(v: String) {
             if (v.isNotBlank() && v !in keys) keys.add(v)
@@ -183,8 +185,10 @@ data class Channel(
             val origStable = XmltvIdCanonicalizer.stableId(originalTvgId)
             if (origStable.isNotBlank()) add(origStable)
         }
-        return keys
+        keys
     }
+
+    fun epgLookupKeys(): List<String> = cachedEpgKeys
 }
 
 data class EpgProgramme(

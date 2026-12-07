@@ -85,6 +85,7 @@ fun HubSettingsScreen(
     onResetHiddenGroups: () -> Unit,
     onSyncAllNow: () -> Unit,
     onClearEpgCache: () -> Unit,
+    onClearLogoCache: () -> Unit,
     onCheckUpdate: () -> Unit,
     onDownloadUpdate: (UpdateInfo) -> Unit,
     onCancelDownload: () -> Unit,
@@ -199,6 +200,17 @@ fun HubSettingsScreen(
                     ) {
                         Text(tr("بازسازی EPG", "Rebuild EPG"), color = palette.textPrimary)
                     }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onClearLogoCache,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text(
+                        tr("پاکسازی کش و بارگذاری مجدد لوگوها", "Clear Logo Cache & Reload Icons"),
+                        color = palette.textSecondary,
+                    )
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(tr("به‌روزرسانی خودکار پس‌زمینه", "Auto Background Refresh"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)

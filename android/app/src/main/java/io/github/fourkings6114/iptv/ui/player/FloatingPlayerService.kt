@@ -434,7 +434,7 @@ class FloatingPlayerService : Service() {
             this, 11, Intent(this, FloatingPlayerService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("4Kings TV")
             .setContentText(channelName)
             .setOngoing(true)

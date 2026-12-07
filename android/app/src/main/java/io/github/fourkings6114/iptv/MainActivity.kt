@@ -493,6 +493,7 @@ class MainActivity : ComponentActivity() {
                                     onResetHiddenGroups = vm::resetHiddenGroups,
                                     onSyncAllNow = { vm.syncActivePack(forcePlaylist = true, forceEpg = true) },
                                     onClearEpgCache = vm::clearEpgCacheAndResync,
+                                    onClearLogoCache = vm::clearLogoCache,
                                     onCheckUpdate = vm::checkForUpdate,
                                     onDownloadUpdate = { upd ->
                                         vm.startApkDownload(upd) { file ->
