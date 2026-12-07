@@ -109,6 +109,12 @@ fun HubSettingsScreen(
     onOpenProfiles: () -> Unit = {},
     onOpenWebDav: () -> Unit = {},
     onSyncAndroidTv: () -> Unit = {},
+    onSetDscpVideoPriority: (Boolean) -> Unit = {},
+    onSetWifiPerfLock: (Boolean) -> Unit = {},
+    onSetPauseBgDuringPlayback: (Boolean) -> Unit = {},
+    onSetPreferIpv4: (Boolean) -> Unit = {},
+    onSetMaxStreamQuality: (io.github.fourkings6114.iptv.data.MaxStreamQuality) -> Unit = {},
+    onSetSmartMirrorQos: (Boolean) -> Unit = {},
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -309,12 +315,33 @@ fun HubSettingsScreen(
                     listOf(
                         BufferPreset.LOW_LATENCY to tr("سریع (Zap)", "Fast Zap"),
                         BufferPreset.BALANCED to tr("متعادل", "Balanced"),
-                        BufferPreset.HIGH_STABILITY to tr("پایدار (نت ضعیف)", "High Stability"),
+                        BufferPreset.HIGH_STABILITY to tr("پایدار (۱۵–۵۰ث)", "High (15–50s)"),
+                        BufferPreset.ULTRA_STABLE to tr("فوق‌پایدار (۳۰–۹۰ث)", "Ultra (30–90s)"),
                     ).forEach { (b, lbl) ->
                         FilterChip(
                             selected = s.bufferPreset == b,
                             onClick = { onSetBufferPreset(b) },
                             label = { Text(lbl) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    tr("حداکثر کیفیت / محدودیت بیت‌ریت (ABR)", "Max Stream Quality / ABR Cap"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    io.github.fourkings6114.iptv.data.MaxStreamQuality.entries.forEach { q ->
+                        FilterChip(
+                            selected = s.maxStreamQuality == q,
+                            onClick = { onSetMaxStreamQuality(q) },
+                            label = { Text(if (lang == AppLanguage.FA) q.labelFa else q.labelEn) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = palette.accent.copy(alpha = 0.22f),
                                 selectedLabelColor = palette.accent,
@@ -811,13 +838,58 @@ fun HubSettingsScreen(
             }
         }
 
-        // Phase 4: Disk-backed Timeshift Buffer
+        // v0.4.1: Rootless Streaming & Network Optimizations
         item {
-            SettingsCard(title = tr("تایم‌شیفت دیسکی و بازپخش (Timeshift)", "Disk-Backed Timeshift")) {
+            SettingsCard(title = tr("بهینه‌سازی شبکه و روان‌تر شدن استریم", "Streaming & Network Optimization")) {
                 Text(
                     text = tr(
-                        "با فعال‌سازی حالت دیسکی، استریم زنده روی کش محلی ذخیره می‌شود تا حتی در شبکه‌های بدون DVR سرور بتوانید عقب برگردید.",
-                        "Buffers live MPEG-TS/HLS segments onto local cache so you can rewind even when the server has no live seek window.",
+                        "تنظیمات استاندارد اندروید (بدون نیاز به روت) برای کاهش لگ، بافر سریع‌تر و اولویت ویدیو در Wi-Fi (همراه با بافر سوکت ۵۱۲KB و Keep-Alive).",
+                        "Standard rootless Android optimizations for smoother playback (includes 512 KB TCP receive buffer, persistent HLS keep-alive & smart retry).",
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("اولویت ویدیو در Wi-Fi (DSCP / WMM)", "Wi-Fi Video Priority (DSCP / WMM)"),
+                    subtitle = tr("برچسب‌گذاری بسته‌های استریم با AF41 (AC_VI) برای روترهای دارای WMM/QoS", "Tag stream sockets with DSCP AF41 (0x88) for WMM/QoS routers"),
+                    checked = s.dscpVideoPriority,
+                    onCheckedChange = onSetDscpVideoPriority,
+                )
+                ToggleRow(
+                    title = tr("قفل کارایی Wi-Fi حین پخش", "Wi-Fi Performance Lock"),
+                    subtitle = tr("جلوگیری از صرفه‌جویی انرژی Wi-Fi هنگام تماشا (کاهش جهش پینگ)", "Hold Low-Latency / High-Perf WifiLock while actively playing"),
+                    checked = s.wifiPerfLock,
+                    onCheckedChange = onSetWifiPerfLock,
+                )
+                ToggleRow(
+                    title = tr("محدودسازی دانلودهای داخلی حین پخش", "Pause background traffic during playback"),
+                    subtitle = tr("کاهش هم‌زمانی لوگوها و تعویق سینک پس‌زمینه تا وقتی پلیر باز است", "Throttle icon downloads & defer SyncWorker while watching live"),
+                    checked = s.pauseBgDuringPlayback,
+                    onCheckedChange = onSetPauseBgDuringPlayback,
+                )
+                ToggleRow(
+                    title = tr("انتخاب خودکار سریع‌ترین میرور (QoS)", "Auto-select fastest mirror (QoS)"),
+                    subtitle = tr("مرتب‌سازی لینک‌های جایگزین بر اساس درصد موفقیت و زمان بازشدن (TTFF)", "Rank channel mirrors using per-host reliability & open time"),
+                    checked = s.smartMirrorQos,
+                    onCheckedChange = onSetSmartMirrorQos,
+                )
+                ToggleRow(
+                    title = tr("ترجیح IPv4 در DNS", "Prefer IPv4 DNS (with IPv6 fallback)"),
+                    subtitle = tr("مناسب خطوطی که IPv6 ناپایدار دارند؛ روی شبکه‌های فقط-IPv6 بدون مشکل کار می‌کند", "Helpful on flaky dual-stack lines; keeps IPv6 as automatic fallback"),
+                    checked = s.preferIpv4,
+                    onCheckedChange = onSetPreferIpv4,
+                )
+            }
+        }
+
+        // Phase 4: Disk-backed Timeshift Buffer (v0.4.1 single-stream tee)
+        item {
+            SettingsCard(title = tr("تایم‌شیفت دیسکی تک‌استریم (Timeshift)", "Single-Stream Disk Timeshift")) {
+                Text(
+                    text = tr(
+                        "ذخیرهٔ مستقیم همان استریم در حال پخش روی بافر چرخشی ۲فایله (بدون اتصال دوم و بدون مصرف دوبرابر اینترنت) برای عقب‌بردن MPEG-TS زنده.",
+                        "Tees ExoPlayer's active stream into a 2-part rolling disk ring (zero second connection / zero double bandwidth) for rewinding live MPEG-TS.",
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary,

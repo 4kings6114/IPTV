@@ -1,27 +1,34 @@
 package io.github.fourkings6114.iptv
 
 import io.github.fourkings6114.iptv.data.BuildSummaryParser
+import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.CatchupUrlHelper
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.FavoriteFolder
+import io.github.fourkings6114.iptv.data.HostQosStats
 import io.github.fourkings6114.iptv.data.KeywordAlert
 import io.github.fourkings6114.iptv.data.KeywordAlertMatcher
 import io.github.fourkings6114.iptv.data.LiveNowFilter
 import io.github.fourkings6114.iptv.data.LiveTopic
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.M3uParser
+import io.github.fourkings6114.iptv.data.MaxStreamQuality
+import io.github.fourkings6114.iptv.data.MirrorQosRanker
 import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.data.RepoCatalog
+import io.github.fourkings6114.iptv.data.SmartIpv4FirstDns
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.data.UserSettings
+import io.github.fourkings6114.iptv.data.VideoPrioritySocketFactory
 import io.github.fourkings6114.iptv.data.WebDavSyncClient
 import io.github.fourkings6114.iptv.data.XmltvIdCanonicalizer
 import io.github.fourkings6114.iptv.data.XmltvStreamParser
 import io.github.fourkings6114.iptv.dvr.HlsPlaylistParser
+import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -610,5 +617,76 @@ class CoreParsersTest {
         )
         val rejected = runCatching { dav.resolveTargetUrl("http://insecure.example/dav/") }.isFailure
         assertTrue(rejected)
+    }
+
+    @Test
+    fun smartIpv4FirstDnsOrdersIpv4AheadOfIpv6WithFallback() {
+        val v6a = java.net.InetAddress.getByAddress("cdn.example", ByteArray(16).apply { this[0] = 0x26; this[15] = 1 })
+        val v4a = java.net.InetAddress.getByAddress("cdn.example", byteArrayOf(1, 2, 3, 4))
+        val v6b = java.net.InetAddress.getByAddress("cdn.example", ByteArray(16).apply { this[0] = 0x26; this[15] = 2 })
+        val v4b = java.net.InetAddress.getByAddress("cdn.example", byteArrayOf(5, 6, 7, 8))
+
+        val input = listOf(v6a, v4a, v6b, v4b)
+        // Disabled -> preserves original system order
+        assertEquals(input, SmartIpv4FirstDns.orderAddresses(input, preferIpv4 = false))
+        // Enabled -> IPv4 first, IPv6 retained as fallback
+        assertEquals(listOf(v4a, v4b, v6a, v6b), SmartIpv4FirstDns.orderAddresses(input, preferIpv4 = true))
+        // IPv6-only -> preserved untouched
+        val v6Only = listOf(v6a, v6b)
+        assertEquals(v6Only, SmartIpv4FirstDns.orderAddresses(v6Only, preferIpv4 = true))
+        assertEquals(0x88, VideoPrioritySocketFactory.DSCP_AF41_VIDEO)
+    }
+
+    @Test
+    fun mirrorQosRankerPrefersFastReliableHostAndIgnoresStaleStats() {
+        val now = 1_800_000_000_000L
+        val sources = listOf(
+            StreamSource(url = "https://slow.example/live.m3u8", label = "Primary"),
+            StreamSource(url = "https://fast.example/live.m3u8", label = "Backup 1"),
+            StreamSource(url = "https://dead.example/live.m3u8", label = "Backup 2"),
+        )
+        // Without stats -> keeps original playlist order
+        assertEquals(listOf(0, 1, 2), MirrorQosRanker.rankMirrorIndices(sources, emptyMap(), now))
+
+        val qos = mapOf(
+            "slow.example" to HostQosStats("slow.example", okCount = 4, errorCount = 4, avgTtffMs = 4_800L, lastHttpCode = 502, updatedAt = now - 60_000L),
+            "fast.example" to HostQosStats("fast.example", okCount = 10, errorCount = 0, avgTtffMs = 350L, lastHttpCode = 200, updatedAt = now - 60_000L),
+            "dead.example" to HostQosStats("dead.example", okCount = 0, errorCount = 5, avgTtffMs = 0L, lastHttpCode = 403, updatedAt = now - 60_000L),
+        )
+        assertEquals(listOf(1, 0, 2), MirrorQosRanker.rankMirrorIndices(sources, qos, now))
+        assertEquals(1, MirrorQosRanker.bestInitialMirrorIndex(sources, qos, now))
+
+        // Stale stats (>7 days old) reset to neutral -> original order restored
+        val stale = qos.mapValues { (_, v) -> v.copy(updatedAt = now - 10L * 86_400_000L) }
+        assertEquals(listOf(0, 1, 2), MirrorQosRanker.rankMirrorIndices(sources, stale, now))
+    }
+
+    @Test
+    fun timeshiftTeeDetectsMpegTsAndSkipsManifestsAndCiphertext() {
+        val validTs = ByteArray(376)
+        validTs[0] = 0x47
+        validTs[188] = 0x47
+        assertTrue(TimeshiftBufferEngine.isLikelyMpegTs(validTs))
+
+        val validM2ts = ByteArray(200)
+        validM2ts[4] = 0x47
+        validM2ts[196] = 0x47
+        assertTrue(TimeshiftBufferEngine.isLikelyMpegTs(validM2ts))
+
+        // Simulated AES-128 encrypted segment (missing 0x47 sync bytes)
+        val encrypted = ByteArray(376) { i -> ((i * 37 + 13) and 0xFF).toByte() }
+        encrypted[0] = 0x12
+        assertFalse(TimeshiftBufferEngine.isLikelyMpegTs(encrypted))
+        assertFalse(TimeshiftBufferEngine.isLikelyMpegTs(ByteArray(100)))
+
+        assertTrue(TimeshiftBufferEngine.shouldSkipUri("https://cdn.example/live/index.m3u8?token=abc"))
+        assertTrue(TimeshiftBufferEngine.shouldSkipUri("https://cdn.example/live/enc.key"))
+        assertTrue(TimeshiftBufferEngine.shouldSkipUri("https://cdn.example/live/chunk", "application/vnd.apple.mpegurl"))
+        assertTrue(TimeshiftBufferEngine.shouldSkipUri("file:///data/cache/timeshift/ts_0.ts"))
+        assertFalse(TimeshiftBufferEngine.shouldSkipUri("https://cdn.example/live/seg001.ts", "video/mp2t"))
+
+        assertEquals(BufferPreset.ULTRA_STABLE, BufferPreset.fromId("ultra"))
+        assertEquals(MaxStreamQuality.P720, MaxStreamQuality.fromId("720"))
+        assertEquals(MaxStreamQuality.AUTO, MaxStreamQuality.fromId("unknown"))
     }
 }

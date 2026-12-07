@@ -940,6 +940,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setTimeshiftMaxMb(mb: Int) = prefs.update { it.copy(timeshiftMaxMb = mb.coerceIn(128, 2048)) }
     fun setDvrFolder(folder: DvrStorageFolder) = prefs.update { it.copy(dvrFolder = folder) }
 
+    // ---- v0.4.1: Streaming & Network Optimizations ----
+    fun setDscpVideoPriority(enabled: Boolean) = prefs.update { it.copy(dscpVideoPriority = enabled) }
+    fun setWifiPerfLock(enabled: Boolean) {
+        prefs.update { it.copy(wifiPerfLock = enabled) }
+        app.trafficGuard.refreshSettings(enabled, prefs.current.pauseBgDuringPlayback)
+    }
+    fun setPauseBgDuringPlayback(enabled: Boolean) {
+        prefs.update { it.copy(pauseBgDuringPlayback = enabled) }
+        app.trafficGuard.refreshSettings(prefs.current.wifiPerfLock, enabled)
+    }
+    fun setPreferIpv4(enabled: Boolean) = prefs.update { it.copy(preferIpv4 = enabled) }
+    fun setMaxStreamQuality(q: io.github.fourkings6114.iptv.data.MaxStreamQuality) =
+        prefs.update { it.copy(maxStreamQuality = q) }
+    fun setSmartMirrorQos(enabled: Boolean) = prefs.update { it.copy(smartMirrorQos = enabled) }
+
     fun addKeywordAlert(keyword: String, autoRemind: Boolean = true) {
         val clean = keyword.trim().take(64)
         if (clean.length < 2) return

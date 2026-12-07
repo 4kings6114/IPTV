@@ -206,8 +206,14 @@ class MainActivity : ComponentActivity() {
                 catchupTitle: String? = null,
             ) {
                 val mirrorIdx = mirrorOverride
-                    ?: state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex
-                    ?: 0
+                    ?: if (state.settings.smartMirrorQos && channel.sources.size > 1 && state.hostQos.isNotEmpty()) {
+                        io.github.fourkings6114.iptv.data.MirrorQosRanker.bestInitialMirrorIndex(
+                            channel.sources,
+                            state.hostQos.associateBy { it.host },
+                        )
+                    } else {
+                        state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex ?: 0
+                    }
                 PlaybackSession.open(
                     packId = state.activePack.id,
                     epgPath = state.activePack.epgPath,
@@ -617,6 +623,12 @@ class MainActivity : ComponentActivity() {
                                     onOpenProfiles = { showProfileDialog = true },
                                     onOpenWebDav = { showWebDavDialog = true },
                                     onSyncAndroidTv = vm::syncAndroidTvChannels,
+                                    onSetDscpVideoPriority = vm::setDscpVideoPriority,
+                                    onSetWifiPerfLock = vm::setWifiPerfLock,
+                                    onSetPauseBgDuringPlayback = vm::setPauseBgDuringPlayback,
+                                    onSetPreferIpv4 = vm::setPreferIpv4,
+                                    onSetMaxStreamQuality = vm::setMaxStreamQuality,
+                                    onSetSmartMirrorQos = vm::setSmartMirrorQos,
                                 )
                             }
 

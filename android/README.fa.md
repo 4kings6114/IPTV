@@ -2,7 +2,16 @@
 
 اپلیکیشن نیتیو اندروید ساخته‌شده با **Kotlin + Jetpack Compose + Media3 ExoPlayer + MediaSession + دکودر صوتی Jellyfin FFmpeg**، متصل به‌صورت اختصاصی و بدون نیاز به لاگین به خروجی‌های زندهٔ ریپازیتوری **`4kings6114/IPTV`**.
 
-## قابلیت‌های جدید (نسخه `0.4.0` — فاز ۴: ۵ ستون کامل)
+## قابلیت‌های جدید (نسخه `0.4.1` — ۷ بهینه‌سازی استاندارد شبکه و پخش بدون لگ)
+- **۱. برچسب‌گذاری اولویت ویدیو (DSCP / WMM `AC_VI`):** تنظیم `Socket.trafficClass = 0x88` (AF41) روی سوکت‌های استریم (`VideoPrioritySocketFactory`) برای اولویت‌دهی در روترهای Wi-Fi دارای WMM/QoS (قابل روشن/خاموش در تنظیمات).
+- **۲. قفل کارایی Wi-Fi حین پخش (`WifiLock`):** نگه‌داشتن قفل `WIFI_MODE_FULL_LOW_LATENCY` (اندروید ۱۰+) / `HIGH_PERF` (اندروید ۷–۹) فقط در زمان پخش فعال (`PlayerActivity`, `MultiViewActivity`, `FloatingPlayerService`) با شمارندهٔ مرجع و آزادسازی تضمینی در `onStop`/`onDestroy`.
+- **۳. توقف/محدودسازی دانلودهای داخلی حین پخش (`StreamingTrafficGuard`):** کاهش هم‌زمانی دانلود لوگوها (`48/6 ← 4/2`) و تعویق خودکار `SyncWorker` هنگام تماشای پخش زنده.
+- **۴. بهینه‌سازی سوکت، اتصال و DNS:** افزایش بافر دریافت TCP (`SO_RCVBUF = 512 KiB`)، `TCP_NODELAY`، `SO_KEEPALIVE`، `ConnectionPool(12, 3m)` برای سگمنت‌های HLS، سیاست retry سریع ExoPlayer (توقف فوری روی `401/403/404/410/451` برای Failover آنی)، و گزینهٔ **ترجیح IPv4 در DNS** با فالبک خودکار IPv6 (`SmartIpv4FirstDns`).
+- **۵. بافر فوق‌پایدار + ABR هوشمند + Live Offset:** افزودن حالت **`ULTRA_STABLE` (۳۰ تا ۹۰ ثانیه، تا ۹۶MB RAM)**، انتخاب حداکثر کیفیت/بیت‌ریت (`Auto`, `1080p`, `720p`, `480p`, `360p`) و حاشیهٔ امن فاصله از لبهٔ زنده (`LiveConfiguration`) روی حالت‌های پایدار/فوق‌پایدار + محدودیت هوشمند `720p` در نمای چندشبکه‌ای (Multi-View).
+- **۶. انتخاب خودکار سریع‌ترین میرور با آمار `host_qos` (`MirrorQosRanker`):** مرتب‌سازی خودکار لینک‌های شبکه بر اساس درصد موفقیت، زمان بازشدن (`TTFF`) و خطاهای دائمی با هموارسازی Laplace و انقضای ۷ روزه.
+- **۷. حذف کامل مصرف دوبرابر پهنای باند در تایم‌شیفت دیسکی:** بازنویسی `TimeshiftBufferEngine` به‌صورت **Local Tee تک‌استریم** روی `DataSource` خود ExoPlayer همراه با بافر چرخشی ۲فایله (همیشه تازه‌ترین پنجرهٔ پخش حفظ می‌شود) و تشخیص خودکار sync byte `0x47` برای MPEG-TS.
+
+## قابلیت‌های نسخه `0.4.0` (فاز ۴: ۵ ستون کامل)
 1. **میرور اختصاصی و خودکار لوگوها روی GitHub Pages (`logos/manifest.json`):**
    - اسکریپت `iptv_builder/logo_mirror.py` در workflow اصلی به‌صورت افزایشی لوگوها را (با تبدیل WebP تا `160px` و محافظ SSRF/magic-byte/SVG) در فضای استیجینگ GitHub Pages قرار می‌دهد (**بدون commit فایل‌های سنگین در تاریخچهٔ Git**).
    - اپ با `LogoUrlHelper.resolvePreferredLogoUrl()` ابتدا از `4kings6114.github.io/IPTV/logos/<sha16>.<ext>` بارگذاری می‌کند و در صورت نبود/خطا به‌صورت هوشمند به URL اصلی و فالبک (Imgur/Wikimedia) برمی‌گردد.

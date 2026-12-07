@@ -1,30 +1,21 @@
 package io.github.fourkings6114.iptv.dvr
 
 import android.content.Context
-import io.github.fourkings6114.iptv.data.PlaybackAttempt
-import io.github.fourkings6114.iptv.data.StreamUrlHelper
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.TransferListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.ByteBuffer
 import java.util.LinkedHashSet
-import javax.crypto.Cipher
-import javax.crypto.spec.IvParameterSpec
-import javax.crypto.spec.SecretKeySpec
+import java.util.Locale
 
 data class DiskTimeshiftState(
     val active: Boolean = false,
@@ -34,208 +25,342 @@ data class DiskTimeshiftState(
     val maxMb: Int = 512,
     val filePath: String = "",
     val capped: Boolean = false,
+    val singleStream: Boolean = true,
+    val encryptedSkipped: Boolean = false,
+    val partCount: Int = 0,
 )
 
 /**
- * Lightweight disk-backed live timeshift buffer (`cacheDir/timeshift/`).
- * Records the currently watched HLS/MPEG-TS stream to a bounded temporary `.ts` file
- * so viewers can pause/rewind 15–30 minutes behind live and jump right back to LIVE.
+ * Single-stream disk-backed live timeshift buffer (`cacheDir/timeshift/`).
+ *
+ * Wraps ExoPlayer's active [DataSource.Factory] as a **local byte tee**, saving incoming live
+ * MPEG-TS stream/segment bytes directly into a bounded **2-file rolling disk buffer**
+ * (`part0.ts` + `part1.ts`, each capped at `maxMb / 2`) with **ZERO second HTTP connection**
+ * and **ZERO double bandwidth usage**.
+ *
+ * Automatically skips playlists (`.m3u8`/`.mpd`), keys (`.key`), duplicate retried HLS segments,
+ * and non-MPEG-TS ciphertext (AES-128/DRM) by verifying MPEG-TS sync byte `0x47`.
  */
+@OptIn(UnstableApi::class)
 class TimeshiftBufferEngine(
     private val context: Context,
-    private val httpClient: OkHttpClient,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var job: Job? = null
-    private var activeFile: File? = null
+    private val writeLock = Any()
     private val _state = MutableStateFlow(DiskTimeshiftState())
     val state: StateFlow<DiskTimeshiftState> = _state.asStateFlow()
 
-    fun start(attempt: PlaybackAttempt, maxMinutes: Int, maxMb: Int) {
+    private var activeSession = false
+    private var maxBytesPerPart = 256L * 1024L * 1024L
+    private var maxMinutes = 15
+    private var maxMb = 512
+    private var sessionPrefix = ""
+    private var startedAtMs = 0L
+    private var olderFile: File? = null
+    private var currentFile: File? = null
+    private var currentOut: BufferedOutputStream? = null
+    private var currentPartBytes = 0L
+    private var olderPartBytes = 0L
+    private var partSeq = 0
+    private var lastFlushMs = 0L
+    private var encryptedDetected = false
+    private val seenSegmentUris = LinkedHashSet<String>()
+
+    /** Prepare a fresh single-stream 2-part rolling disk ring for the upcoming channel playback. */
+    fun prepareSession(maxMinutes: Int, maxMb: Int) {
         stop()
-        val dir = timeshiftDir(context).apply { mkdirs() }
-        val file = File(dir, "ts_${System.currentTimeMillis()}.ts")
-        activeFile = file
-        val safeMaxMin = maxMinutes.coerceIn(5, 60)
-        val safeMaxMb = maxMb.coerceIn(128, 2048)
-        val maxBytes = safeMaxMb.toLong() * 1024L * 1024L
-        val maxDurationSec = safeMaxMin.toLong() * 60L
-        val startedAt = System.currentTimeMillis()
-        _state.value = DiskTimeshiftState(
-            active = true,
-            maxMinutes = safeMaxMin,
-            maxMb = safeMaxMb,
-            filePath = file.absolutePath,
-        )
-
-        job = scope.launch {
-            var written = 0L
-            try {
-                BufferedOutputStream(FileOutputStream(file), 64 * 1024).use { out ->
-                    val req = buildReq(attempt, attempt.url)
-                    var firstBodyText: String? = null
-                    var resolvedUrl = attempt.url
-                    httpClient.newCall(req).execute().use { resp ->
-                        if (!resp.isSuccessful) return@launch
-                        resolvedUrl = resp.request.url.toString()
-                        val ct = resp.header("Content-Type").orEmpty().lowercase()
-                        val isHls = "mpegurl" in ct || resolvedUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
-                        if (isHls) {
-                            firstBodyText = resp.body?.string()
-                        } else {
-                            val inp = resp.body?.byteStream() ?: return@launch
-                            val buf = ByteArray(32 * 1024)
-                            var lastEmit = 0L
-                            while (isActive) {
-                                val read = inp.read(buf)
-                                if (read <= 0) break
-                                val elapsedSec = ((System.currentTimeMillis() - startedAt) / 1000L).coerceAtLeast(0L)
-                                if (written + read > maxBytes || elapsedSec >= maxDurationSec) {
-                                    out.flush()
-                                    _state.value = _state.value.copy(capped = true, bufferedSec = elapsedSec, bytesWritten = written)
-                                    return@launch
-                                }
-                                out.write(buf, 0, read)
-                                written += read
-                                val now = System.currentTimeMillis()
-                                if (now - lastEmit >= 1_000L) {
-                                    out.flush()
-                                    lastEmit = now
-                                    _state.value = _state.value.copy(bufferedSec = elapsedSec, bytesWritten = written)
-                                }
-                            }
-                            out.flush()
-                            return@launch
-                        }
-                    }
-
-                    // HLS media playlist polling loop
-                    var mediaUrl = resolvedUrl
-                    var mediaText: String = firstBodyText ?: return@launch
-                    val seen = LinkedHashSet<String>()
-                    val keyCache = HashMap<String, ByteArray>()
-                    var wroteInit = false
-                    var accumulatedSec = 0.0
-
-                    if (HlsPlaylistParser.isMasterPlaylist(mediaText)) {
-                        val variants = HlsPlaylistParser.parseMasterVariants(mediaText, resolvedUrl)
-                        mediaUrl = HlsPlaylistParser.pickRecordingVariant(variants)?.url ?: return@launch
-                        mediaText = fetchText(attempt, mediaUrl) ?: return@launch
-                    }
-
-                    while (isActive) {
-                        val pl = HlsPlaylistParser.parseMediaPlaylist(mediaText, mediaUrl)
-                        for (seg in pl.segments) {
-                            if (!isActive) break
-                            if (seg.key != null && seg.key.method !in setOf("NONE", "AES-128")) {
-                                return@launch // Skip DRM streams gracefully
-                            }
-                            if (!seen.add(seg.url)) continue
-                            if (seen.size > 400) {
-                                val iter = seen.iterator()
-                                repeat(150) { if (iter.hasNext()) { iter.next(); iter.remove() } }
-                            }
-                            if (!wroteInit && seg.initMapUrl != null) {
-                                fetchBytes(attempt, seg.initMapUrl)?.let { initData ->
-                                    out.write(initData)
-                                    written += initData.size
-                                }
-                                wroteInit = true
-                            }
-                            val rawSeg = fetchBytes(attempt, seg.url) ?: continue
-                            val data = if (seg.key?.method == "AES-128" && !seg.key.uri.isNullOrBlank()) {
-                                val k = keyCache.getOrPut(seg.key.uri) {
-                                    fetchBytes(attempt, seg.key.uri) ?: return@launch
-                                }
-                                decryptAes128(rawSeg, k, seg.key.ivHex, seg.sequence)
-                            } else {
-                                rawSeg
-                            }
-                            if (written + data.size > maxBytes || accumulatedSec.toLong() >= maxDurationSec) {
-                                out.flush()
-                                _state.value = _state.value.copy(
-                                    capped = true,
-                                    bufferedSec = accumulatedSec.toLong(),
-                                    bytesWritten = written,
-                                )
-                                return@launch
-                            }
-                            out.write(data)
-                            out.flush()
-                            written += data.size
-                            accumulatedSec += seg.durationSec.coerceAtLeast(1.0)
-                            _state.value = _state.value.copy(
-                                bufferedSec = accumulatedSec.toLong(),
-                                bytesWritten = written,
-                            )
-                        }
-                        if (pl.endList) break
-                        delay((pl.targetDurationSec * 500.0).toLong().coerceIn(1_200L, 4_500L))
-                        mediaText = fetchText(attempt, mediaUrl) ?: break
-                    }
-                }
-            } catch (_: CancellationException) {
-                // Normal stop on channel switch / exit
-            } catch (_: Throwable) {
-                // Live playback continues unaffected if background timeshift fails
-            } finally {
-                _state.value = _state.value.copy(active = false)
-            }
+        synchronized(writeLock) {
+            val dir = timeshiftDir(context).apply { mkdirs() }
+            val safeMin = maxMinutes.coerceIn(5, 60)
+            val safeMb = maxMb.coerceIn(128, 2048)
+            this.maxMinutes = safeMin
+            this.maxMb = safeMb
+            this.maxBytesPerPart = (safeMb.toLong() * 1024L * 1024L) / 2L
+            this.sessionPrefix = "ts_${System.currentTimeMillis()}"
+            this.startedAtMs = System.currentTimeMillis()
+            this.partSeq = 0
+            this.olderFile = null
+            this.olderPartBytes = 0L
+            this.currentPartBytes = 0L
+            this.encryptedDetected = false
+            this.seenSegmentUris.clear()
+            this.lastFlushMs = startedAtMs
+            val first = File(dir, "${sessionPrefix}_0.ts")
+            this.currentFile = first
+            this.currentOut = runCatching { BufferedOutputStream(FileOutputStream(first), 64 * 1024) }.getOrNull()
+            this.activeSession = currentOut != null
+            emitStateLocked()
         }
     }
 
-    fun snapshotFile(): File? = activeFile?.takeIf { it.isFile && it.length() > 65_536L }
+    /** Wraps an upstream ExoPlayer [DataSource.Factory] so live video bytes tee straight to disk. */
+    fun wrapDataSourceFactory(upstream: DataSource.Factory): DataSource.Factory =
+        DataSource.Factory { TeeDataSource(upstream.createDataSource()) }
+
+    /** Returns ordered snapshot files `[older, newer]` suitable for sequential Media3 playback. */
+    fun snapshotFiles(): List<File> = synchronized(writeLock) {
+        runCatching { currentOut?.flush() }
+        val out = ArrayList<File>(2)
+        olderFile?.takeIf { it.isFile && it.length() > MIN_PLAYABLE_BYTES }?.let { out.add(it) }
+        currentFile?.takeIf { it.isFile && it.length() > MIN_PLAYABLE_BYTES }?.let { out.add(it) }
+        out
+    }
+
+    fun snapshotFile(): File? = snapshotFiles().lastOrNull()
 
     fun stop() {
-        job?.cancel()
-        job = null
-        activeFile?.let { f -> runCatching { f.delete() } }
-        activeFile = null
-        _state.value = DiskTimeshiftState()
+        synchronized(writeLock) {
+            activeSession = false
+            runCatching { currentOut?.flush() }
+            runCatching { currentOut?.close() }
+            currentOut = null
+            runCatching { olderFile?.delete() }
+            runCatching { currentFile?.delete() }
+            olderFile = null
+            currentFile = null
+            currentPartBytes = 0L
+            olderPartBytes = 0L
+            seenSegmentUris.clear()
+            encryptedDetected = false
+            _state.value = DiskTimeshiftState()
+        }
     }
 
     fun release() {
         stop()
-        scope.cancel()
     }
 
-    private fun buildReq(attempt: PlaybackAttempt, url: String): Request {
-        val b = Request.Builder()
-            .url(url)
-            .header("User-Agent", attempt.userAgent.ifBlank { StreamUrlHelper.UA_DESKTOP_CHROME })
-            .header("Accept", "*/*")
-        if (attempt.referer.isNotBlank()) b.header("Referer", attempt.referer)
-        if (attempt.origin.isNotBlank()) b.header("Origin", attempt.origin)
-        return b.build()
-    }
-
-    private fun fetchText(attempt: PlaybackAttempt, url: String): String? =
-        runCatching {
-            httpClient.newCall(buildReq(attempt, url)).execute().use { r ->
-                if (r.isSuccessful) r.body?.string() else null
-            }
-        }.getOrNull()
-
-    private fun fetchBytes(attempt: PlaybackAttempt, url: String): ByteArray? =
-        runCatching {
-            httpClient.newCall(buildReq(attempt, url)).execute().use { r ->
-                if (r.isSuccessful) r.body?.bytes() else null
-            }
-        }.getOrNull()
-
-    private fun decryptAes128(data: ByteArray, key: ByteArray, ivHex: String?, seq: Long): ByteArray {
-        val iv = if (!ivHex.isNullOrBlank() && ivHex.length <= 32) {
-            val padded = ivHex.padStart(32, '0')
-            ByteArray(16) { i -> padded.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
-        } else {
-            ByteBuffer.allocate(16).putLong(0L).putLong(seq).array()
+    private fun shouldAcceptSegmentUri(uri: String): Boolean = synchronized(writeLock) {
+        if (!activeSession) return false
+        // Deduplicate HLS segment URLs so ExoPlayer retries/probes do not double-write packets.
+        val isSingleContinuous = !uri.substringBefore('?').lowercase(Locale.ROOT).let {
+            it.endsWith(".ts") || it.endsWith(".m2ts") || it.endsWith(".aac") || it.endsWith(".m4s")
         }
-        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
-        return cipher.doFinal(data)
+        if (isSingleContinuous) return true
+        if (!seenSegmentUris.add(uri)) return false
+        if (seenSegmentUris.size > 400) {
+            val it = seenSegmentUris.iterator()
+            repeat(150) { if (it.hasNext()) { it.next(); it.remove() } }
+        }
+        true
+    }
+
+    private fun appendBytes(buffer: ByteArray, offset: Int, length: Int) {
+        if (length <= 0) return
+        synchronized(writeLock) {
+            if (!activeSession) return
+            val out = currentOut ?: return
+            if (currentPartBytes + length > maxBytesPerPart) {
+                rotatePartLocked()
+            }
+            val activeOut = currentOut ?: return
+            runCatching {
+                activeOut.write(buffer, offset, length)
+                currentPartBytes += length
+                val now = System.currentTimeMillis()
+                if (now - lastFlushMs >= 1_000L) {
+                    activeOut.flush()
+                    lastFlushMs = now
+                    emitStateLocked(now)
+                }
+            }
+        }
+    }
+
+    private fun markEncryptedSkipped() {
+        synchronized(writeLock) {
+            if (!encryptedDetected) {
+                encryptedDetected = true
+                emitStateLocked()
+            }
+        }
+    }
+
+    private fun rotatePartLocked() {
+        runCatching { currentOut?.flush() }
+        runCatching { currentOut?.close() }
+        currentOut = null
+        // Drop the oldest part so disk usage stays strictly bounded by maxMb while preserving latest window.
+        runCatching { olderFile?.delete() }
+        olderFile = currentFile
+        olderPartBytes = currentPartBytes
+        partSeq++
+        val dir = timeshiftDir(context).apply { mkdirs() }
+        val next = File(dir, "${sessionPrefix}_$partSeq.ts")
+        currentFile = next
+        currentPartBytes = 0L
+        currentOut = runCatching { BufferedOutputStream(FileOutputStream(next), 64 * 1024) }.getOrNull()
+        if (currentOut == null) activeSession = false
+        emitStateLocked()
+    }
+
+    private fun emitStateLocked(nowMs: Long = System.currentTimeMillis()) {
+        val totalBytes = olderPartBytes + currentPartBytes
+        val elapsedSec = if (startedAtMs > 0L) ((nowMs - startedAtMs) / 1_000L).coerceAtLeast(0L) else 0L
+        val cappedByDuration = elapsedSec >= maxMinutes * 60L
+        val cappedBySize = olderFile != null
+        val effectiveSec = elapsedSec.coerceAtMost(maxMinutes.toLong() * 60L)
+        val parts = (if (olderFile != null) 1 else 0) + (if (currentPartBytes > 0L) 1 else 0)
+        _state.value = DiskTimeshiftState(
+            active = activeSession,
+            bufferedSec = if (totalBytes > MIN_PLAYABLE_BYTES) effectiveSec else 0L,
+            bytesWritten = totalBytes,
+            maxMinutes = maxMinutes,
+            maxMb = maxMb,
+            filePath = currentFile?.absolutePath.orEmpty(),
+            capped = cappedByDuration || cappedBySize,
+            singleStream = true,
+            encryptedSkipped = encryptedDetected,
+            partCount = parts,
+        )
+    }
+
+    private inner class TeeDataSource(
+        private val upstream: DataSource,
+    ) : DataSource {
+        private var candidateForTee = false
+        private var verifiedMpegTs = false
+        private var headerProbeBuf: ByteArray? = null
+        private var headerProbeLen = 0
+
+        override fun addTransferListener(transferListener: TransferListener) {
+            upstream.addTransferListener(transferListener)
+        }
+
+        override fun open(dataSpec: DataSpec): Long {
+            candidateForTee = false
+            verifiedMpegTs = false
+            headerProbeBuf = null
+            headerProbeLen = 0
+            val len = upstream.open(dataSpec)
+            val uriStr = (upstream.uri ?: dataSpec.uri).toString()
+            val contentType = upstream.responseHeaders.entries
+                .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }
+                ?.value?.firstOrNull().orEmpty()
+            // Skip playlists, encryption keys, byte-range sub-probes, and duplicate retried segments.
+            if (activeSession &&
+                dataSpec.position == 0L &&
+                !shouldSkipUri(uriStr, contentType) &&
+                (len == C.LENGTH_UNSET.toLong() || len >= 512L) &&
+                shouldAcceptSegmentUri(uriStr)
+            ) {
+                candidateForTee = true
+            }
+            return len
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val read = upstream.read(buffer, offset, length)
+            if (read > 0 && candidateForTee) {
+                if (verifiedMpegTs) {
+                    appendBytes(buffer, offset, read)
+                } else {
+                    probeAndMaybeWrite(buffer, offset, read)
+                }
+            }
+            return read
+        }
+
+        private fun probeAndMaybeWrite(buffer: ByteArray, offset: Int, read: Int) {
+            val existing = headerProbeBuf
+            if (existing == null && read >= TS_PROBE_MIN_BYTES) {
+                if (isLikelyMpegTs(buffer, offset, read)) {
+                    verifiedMpegTs = true
+                    appendBytes(buffer, offset, read)
+                } else {
+                    candidateForTee = false
+                    if (read >= 188) markEncryptedSkipped()
+                }
+                return
+            }
+            val acc = existing ?: ByteArray(TS_PROBE_MIN_BYTES * 2).also { headerProbeBuf = it }
+            val copyLen = minOf(read, acc.size - headerProbeLen)
+            if (copyLen > 0) {
+                System.arraycopy(buffer, offset, acc, headerProbeLen, copyLen)
+                headerProbeLen += copyLen
+            }
+            if (headerProbeLen >= TS_PROBE_MIN_BYTES) {
+                if (isLikelyMpegTs(acc, 0, headerProbeLen)) {
+                    verifiedMpegTs = true
+                    appendBytes(acc, 0, headerProbeLen)
+                    val rem = read - copyLen
+                    if (rem > 0) appendBytes(buffer, offset + copyLen, rem)
+                } else {
+                    candidateForTee = false
+                    markEncryptedSkipped()
+                }
+                headerProbeBuf = null
+                headerProbeLen = 0
+            }
+        }
+
+        override fun getUri(): Uri? = upstream.uri
+
+        override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
+
+        override fun close() {
+            candidateForTee = false
+            verifiedMpegTs = false
+            headerProbeBuf = null
+            headerProbeLen = 0
+            upstream.close()
+        }
     }
 
     companion object {
+        private const val MIN_PLAYABLE_BYTES = 65_536L
+        private const val TS_SYNC_BYTE: Byte = 0x47
+        private const val TS_PACKET_SIZE = 188
+        private const val TS_PROBE_MIN_BYTES = TS_PACKET_SIZE + 1
+
+        /**
+         * Pure-JVM check identifying unencrypted MPEG-TS streams/segments (`0x47` sync byte at
+         * offset `0` and offset `188`, or 192-byte M2TS sync at `4` and `196`). Rejects AES-128
+         * ciphertext, HTML error pages, playlists, and WebVTT captions cleanly.
+         */
+        fun isLikelyMpegTs(buf: ByteArray, offset: Int = 0, length: Int = buf.size - offset): Boolean {
+            if (offset < 0 || length < TS_PROBE_MIN_BYTES || offset + length > buf.size) return false
+            if (buf[offset] == TS_SYNC_BYTE && buf[offset + TS_PACKET_SIZE] == TS_SYNC_BYTE) {
+                return true
+            }
+            if (length >= 197 && buf[offset + 4] == TS_SYNC_BYTE && buf[offset + 196] == TS_SYNC_BYTE) {
+                return true
+            }
+            return false
+        }
+
+        /** Pure-JVM filter skipping manifests, keys, subtitles, images, and local `file://` replay URIs. */
+        fun shouldSkipUri(uri: String, contentType: String = ""): Boolean {
+            val lower = uri.trim().lowercase(Locale.ROOT)
+            if (lower.startsWith("file:") || lower.startsWith("content:")) return true
+            val path = lower.substringBefore('?').substringBefore('#')
+            if (path.endsWith(".m3u8") ||
+                path.endsWith(".m3u") ||
+                path.endsWith(".mpd") ||
+                path.endsWith(".key") ||
+                path.endsWith(".vtt") ||
+                path.endsWith(".srt") ||
+                path.endsWith(".ttml") ||
+                path.endsWith(".json") ||
+                path.endsWith(".xml") ||
+                path.endsWith(".jpg") ||
+                path.endsWith(".png") ||
+                path.endsWith(".webp")
+            ) {
+                return true
+            }
+            val ct = contentType.lowercase(Locale.ROOT)
+            if ("mpegurl" in ct ||
+                "dash+xml" in ct ||
+                ct.startsWith("text/") ||
+                "application/json" in ct ||
+                "application/xml" in ct ||
+                "image/" in ct
+            ) {
+                return true
+            }
+            return false
+        }
+
         private fun timeshiftDir(context: Context): File = File(context.cacheDir, "timeshift")
 
         fun cleanupStaleFiles(context: Context) {

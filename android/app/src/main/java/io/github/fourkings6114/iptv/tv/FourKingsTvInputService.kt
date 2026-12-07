@@ -34,12 +34,15 @@ class FourKingsTvInputService : TvInputService() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private var tuneJob: Job? = null
         private var player: ExoPlayer? = null
+        private var streamGuard: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
         private var surface: Surface? = null
         private var volume: Float = 1f
 
         override fun onRelease() {
             tuneJob?.cancel()
             releasePlayer()
+            streamGuard?.release()
+            streamGuard = null
             scope.cancel()
         }
 
@@ -90,6 +93,7 @@ class FourKingsTvInputService : TvInputService() {
                 }
 
                 releasePlayer()
+                if (streamGuard == null) streamGuard = app.acquireStreamGuard()
                 val exo = ExoPlayerFactory.buildPlayer(ctx, app, lightweight = true, handleAudioFocus = false)
                 exo.volume = volume
                 surface?.let { exo.setVideoSurface(it) }

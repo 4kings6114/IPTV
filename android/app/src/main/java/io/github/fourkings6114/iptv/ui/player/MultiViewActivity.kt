@@ -211,15 +211,22 @@ class MultiViewActivity : ComponentActivity() {
         }
     }
 
+    private var streamGuardHandle: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) {
             for (i in players.indices) players[i]?.pause()
+            streamGuardHandle?.release()
+            streamGuardHandle = null
         }
     }
 
     override fun onStart() {
         super.onStart()
+        if (streamGuardHandle == null) {
+            streamGuardHandle = app.acquireStreamGuard()
+        }
         val limit = layoutCountState.value
         for (i in 0 until limit) {
             if (slotsState.value[i].channel != null) players[i]?.play()
@@ -227,13 +234,21 @@ class MultiViewActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        streamGuardHandle?.release()
+        streamGuardHandle = null
         for (i in players.indices) releaseSlotPlayer(i)
         super.onDestroy()
     }
 
     private fun ensurePlayer(idx: Int): ExoPlayer {
         players[idx]?.let { return it }
-        val p = ExoPlayerFactory.buildPlayer(this, app, lightweight = true, handleAudioFocus = false).apply {
+        val p = ExoPlayerFactory.buildPlayer(
+            this,
+            app,
+            lightweight = true,
+            handleAudioFocus = false,
+            capForMultiTile = true,
+        ).apply {
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     updateSlot(idx) {

@@ -32,6 +32,10 @@ class SyncWorker(
     override suspend fun doWork(): Result {
         val app = applicationContext as? FourKingsApp ?: return Result.failure()
         val settings = app.prefs.current
+        // Yield background playlist/EPG/update downloads while a live video stream is playing.
+        if (settings.pauseBgDuringPlayback && app.trafficGuard.isStreamingActive()) {
+            return Result.retry()
+        }
         val pack = RepoCatalog.byId(settings.activePackId)
         val outcome = app.repository.syncPack(pack, forceEpg = false, forcePlaylist = true)
 

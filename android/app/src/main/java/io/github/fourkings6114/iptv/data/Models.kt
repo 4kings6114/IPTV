@@ -64,11 +64,31 @@ enum class BufferPreset(
 ) {
     LOW_LATENCY("low", 3_000, 12_000, 1_000, 2_000),
     BALANCED("balanced", 8_000, 28_000, 2_000, 4_000),
-    HIGH_STABILITY("high", 15_000, 50_000, 4_500, 8_000);
+    HIGH_STABILITY("high", 15_000, 50_000, 4_500, 8_000),
+    ULTRA_STABLE("ultra", 30_000, 90_000, 6_000, 12_000);
 
     companion object {
         fun fromId(id: String?): BufferPreset =
             entries.firstOrNull { it.id == id } ?: BALANCED
+    }
+}
+
+enum class MaxStreamQuality(
+    val id: String,
+    val maxHeight: Int,
+    val maxBitrateBps: Int,
+    val labelFa: String,
+    val labelEn: String,
+) {
+    AUTO("auto", Int.MAX_VALUE, Int.MAX_VALUE, "خودکار (ABR هوشمند)", "Auto (Smart ABR)"),
+    P1080("1080", 1080, 10_000_000, "حداکثر 1080p", "Max 1080p"),
+    P720("720", 720, 4_500_000, "حداکثر 720p", "Max 720p"),
+    P480("480", 480, 2_200_000, "حداکثر 480p", "Max 480p"),
+    P360("360", 360, 1_100_000, "حداکثر 360p", "Max 360p");
+
+    companion object {
+        fun fromId(id: String?): MaxStreamQuality =
+            entries.firstOrNull { it.id == id } ?: AUTO
     }
 }
 
@@ -490,6 +510,13 @@ data class UserSettings(
     val webdavUser: String = "",
     val webdavPass: String = "",
     val webdavLastSyncMs: Long = 0L,
+    // v0.4.1 streaming & network optimization preferences
+    val dscpVideoPriority: Boolean = true,
+    val wifiPerfLock: Boolean = true,
+    val pauseBgDuringPlayback: Boolean = true,
+    val preferIpv4: Boolean = false,
+    val maxStreamQuality: MaxStreamQuality = MaxStreamQuality.AUTO,
+    val smartMirrorQos: Boolean = true,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

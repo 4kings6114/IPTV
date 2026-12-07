@@ -1,0 +1,270 @@
+package io.github.fourkings6114.iptv.data
+
+import android.content.Context
+import android.net.wifi.WifiManager
+import android.os.Build
+import okhttp3.Dispatcher
+import okhttp3.Dns
+import java.net.Inet4Address
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.Socket
+import java.net.URI
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.SocketFactory
+
+/**
+ * Custom [SocketFactory] for live media streaming sockets:
+ * 1) Tags outgoing IP packets with DSCP AF41 (`0x88` = DSCP 34 << 2), mapped by WMM/QoS Wi-Fi
+ *    routers and access points to the `AC_VI` (video) priority queue.
+ * 2) Requests a larger TCP receive buffer (`SO_RCVBUF`, default 512 KiB) to smooth bursty
+ *    HLS/MPEG-TS segments over variable WAN/VPN links, plus `TCP_NODELAY = true` for snappy
+ *    playlist/segment requests.
+ *
+ * Every socket option is best-effort (`runCatching`) so restricted kernels or VPN TUN layers
+ * never fail socket creation.
+ */
+class VideoPrioritySocketFactory(
+    private val delegate: SocketFactory = getDefault(),
+    private val isDscpEnabled: () -> Boolean,
+    private val receiveBufferBytes: Int = DEFAULT_RCVBUF_BYTES,
+) : SocketFactory() {
+
+    private fun tune(socket: Socket): Socket {
+        runCatching {
+            if (receiveBufferBytes > 0) socket.receiveBufferSize = receiveBufferBytes
+        }
+        runCatching { socket.tcpNoDelay = true }
+        runCatching { socket.keepAlive = true }
+        if (isDscpEnabled()) {
+            runCatching { socket.trafficClass = DSCP_AF41_VIDEO }
+        }
+        return socket
+    }
+
+    override fun createSocket(): Socket = tune(delegate.createSocket())
+
+    override fun createSocket(host: String, port: Int): Socket =
+        tune(delegate.createSocket(host, port))
+
+    override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int): Socket =
+        tune(delegate.createSocket(host, port, localHost, localPort))
+
+    override fun createSocket(host: InetAddress, port: Int): Socket =
+        tune(delegate.createSocket(host, port))
+
+    override fun createSocket(
+        address: InetAddress,
+        port: Int,
+        localAddress: InetAddress,
+        localPort: Int,
+    ): Socket = tune(delegate.createSocket(address, port, localAddress, localPort))
+
+    companion object {
+        /** RFC 2597 AF41 (DSCP 34, ECN 0) -> TOS/TrafficClass 0x88 -> Wi-Fi WMM AC_VI (Video). */
+        const val DSCP_AF41_VIDEO = 0x88
+        const val DEFAULT_RCVBUF_BYTES = 512 * 1024
+    }
+}
+
+/**
+ * Optional IPv4-first DNS resolver that places [Inet4Address] entries before [Inet6Address]
+ * while keeping IPv6 entries as automatic fallback (so IPv6-only / NAT64 networks keep working).
+ */
+class SmartIpv4FirstDns(
+    private val isPreferIpv4: () -> Boolean,
+    private val delegate: Dns = Dns.SYSTEM,
+) : Dns {
+    override fun lookup(hostname: String): List<InetAddress> {
+        val resolved = delegate.lookup(hostname)
+        return orderAddresses(resolved, preferIpv4 = isPreferIpv4())
+    }
+
+    companion object {
+        fun orderAddresses(addresses: List<InetAddress>, preferIpv4: Boolean): List<InetAddress> {
+            if (!preferIpv4 || addresses.size <= 1) return addresses
+            val v4 = ArrayList<InetAddress>(addresses.size)
+            val v6 = ArrayList<InetAddress>(addresses.size)
+            for (addr in addresses) {
+                when (addr) {
+                    is Inet4Address -> v4.add(addr)
+                    is Inet6Address -> v6.add(addr)
+                    else -> v6.add(addr)
+                }
+            }
+            if (v4.isEmpty() || v6.isEmpty()) return addresses
+            v4.addAll(v6)
+            return v4
+        }
+    }
+}
+
+/**
+ * Coordinates two rootless Android streaming optimizations with safe reference counting:
+ * 1) Holds a `WifiManager.WifiLock` (`WIFI_MODE_FULL_LOW_LATENCY` on API 29+, `HIGH_PERF`
+ *    on API 24–28) while live video plays so the Wi-Fi radio avoids aggressive power-save jitter.
+ * 2) Throttles internal background app traffic (`logoHttpClient` concurrency and `SyncWorker`
+ *    auto-sync deferral) while live playback is active.
+ */
+class StreamingTrafficGuard(
+    private val appContext: Context,
+    private val logoDispatcher: Dispatcher,
+    private val normalLogoMaxRequests: Int = 48,
+    private val normalLogoPerHost: Int = 6,
+    private val streamingLogoMaxRequests: Int = 4,
+    private val streamingLogoPerHost: Int = 2,
+) {
+    private val lock = Any()
+    private var activeSessions = 0
+    private var wifiLock: WifiManager.WifiLock? = null
+
+    @Volatile
+    private var streamingNow = false
+
+    fun isStreamingActive(): Boolean = streamingNow
+
+    inner class SessionHandle internal constructor() {
+        private val released = AtomicBoolean(false)
+        fun release() {
+            if (released.compareAndSet(false, true)) {
+                releaseInternal()
+            }
+        }
+    }
+
+    fun acquire(enableWifiLock: Boolean, throttleBackground: Boolean): SessionHandle {
+        synchronized(lock) {
+            activeSessions++
+            streamingNow = true
+            if (throttleBackground) {
+                logoDispatcher.maxRequestsPerHost = streamingLogoPerHost
+                logoDispatcher.maxRequests = streamingLogoMaxRequests
+            }
+            if (enableWifiLock) {
+                acquireWifiLockLocked()
+            }
+        }
+        return SessionHandle()
+    }
+
+    fun refreshSettings(enableWifiLock: Boolean, throttleBackground: Boolean) {
+        synchronized(lock) {
+            if (activeSessions <= 0) return
+            if (throttleBackground) {
+                logoDispatcher.maxRequestsPerHost = streamingLogoPerHost
+                logoDispatcher.maxRequests = streamingLogoMaxRequests
+            } else {
+                restoreLogoDispatcherLocked()
+            }
+            if (enableWifiLock) {
+                acquireWifiLockLocked()
+            } else {
+                releaseWifiLockLocked()
+            }
+        }
+    }
+
+    private fun releaseInternal() {
+        synchronized(lock) {
+            if (activeSessions > 0) activeSessions--
+            if (activeSessions == 0) {
+                streamingNow = false
+                restoreLogoDispatcherLocked()
+                releaseWifiLockLocked()
+            }
+        }
+    }
+
+    private fun restoreLogoDispatcherLocked() {
+        logoDispatcher.maxRequests = normalLogoMaxRequests
+        logoDispatcher.maxRequestsPerHost = normalLogoPerHost
+    }
+
+    @Suppress("DEPRECATION")
+    private fun acquireWifiLockLocked() {
+        if (wifiLock?.isHeld == true) return
+        runCatching {
+            val wm = appContext.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                ?: return
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            } else {
+                WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            }
+            val wl = wifiLock ?: wm.createWifiLock(mode, "FourKingsTV:StreamWifiLock").also {
+                it.setReferenceCounted(false)
+                wifiLock = it
+            }
+            if (!wl.isHeld) wl.acquire()
+        }
+    }
+
+    private fun releaseWifiLockLocked() {
+        runCatching {
+            wifiLock?.let { if (it.isHeld) it.release() }
+        }
+    }
+}
+
+/**
+ * Pure-JVM mirror selector that ranks a channel's [StreamSource] indices using accumulated
+ * per-host QoS telemetry (`host_qos`: success rate, average TTFF, recent HTTP errors).
+ *
+ * Uses Laplace smoothing so a single transient glitch does not bury a healthy primary host,
+ * expires stale entries after 7 days, and preserves playlist order on ties or missing data.
+ */
+object MirrorQosRanker {
+    private const val STALE_MS = 7L * 86_400_000L
+    private const val NEUTRAL_SCORE = 55.0
+    private val HARD_FAIL_CODES = setOf(401, 403, 404, 410, 451)
+
+    fun extractHost(url: String): String =
+        runCatching { URI(url.trim()).host.orEmpty().lowercase(Locale.ROOT) }.getOrDefault("")
+
+    fun scoreHost(
+        stats: HostQosStats?,
+        originalIndex: Int,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Double {
+        val orderTieBreaker = originalIndex * 0.05
+        if (stats == null || stats.total <= 0) {
+            return NEUTRAL_SCORE - orderTieBreaker
+        }
+        if (stats.updatedAt > 0L && nowMs - stats.updatedAt > STALE_MS) {
+            return NEUTRAL_SCORE - orderTieBreaker
+        }
+        // Smoothed reliability in [0..100]: starts at 50 for 0/0, 66.7 for 1/1, 91.7 for 10/10, 33.3 for 0/1
+        val smoothedSuccessPct = ((stats.okCount + 1.0) / (stats.total + 2.0)) * 100.0
+        val ttffPenalty = if (stats.okCount > 0 && stats.avgTtffMs > 0L) {
+            (stats.avgTtffMs.coerceIn(0L, 15_000L) / 1_000.0) * 2.0
+        } else {
+            0.0
+        }
+        val hardFailPenalty = if (stats.lastHttpCode in HARD_FAIL_CODES && stats.okCount == 0) {
+            25.0
+        } else {
+            0.0
+        }
+        val primaryBonus = if (originalIndex == 0) 1.5 else 0.0
+        return smoothedSuccessPct - ttffPenalty - hardFailPenalty + primaryBonus - orderTieBreaker
+    }
+
+    fun rankMirrorIndices(
+        sources: List<StreamSource>,
+        qosByHost: Map<String, HostQosStats>,
+        nowMs: Long = System.currentTimeMillis(),
+    ): List<Int> {
+        if (sources.size <= 1 || qosByHost.isEmpty()) return sources.indices.toList()
+        return sources.indices.sortedByDescending { idx ->
+            val host = extractHost(sources[idx].url)
+            scoreHost(qosByHost[host], idx, nowMs)
+        }
+    }
+
+    fun bestInitialMirrorIndex(
+        sources: List<StreamSource>,
+        qosByHost: Map<String, HostQosStats>,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Int = rankMirrorIndices(sources, qosByHost, nowMs).firstOrNull() ?: 0
+}
