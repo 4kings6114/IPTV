@@ -12,6 +12,7 @@ import io.github.fourkings6114.iptv.data.BuildSummary
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelSort
 import io.github.fourkings6114.iptv.data.EpgProgramme
+import io.github.fourkings6114.iptv.data.FavoriteFolder
 import io.github.fourkings6114.iptv.data.FfmpegMode
 import io.github.fourkings6114.iptv.data.HistoryEntry
 import io.github.fourkings6114.iptv.data.NowNext
@@ -20,11 +21,15 @@ import io.github.fourkings6114.iptv.data.ProgrammeReminder
 import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.SyncProgress
 import io.github.fourkings6114.iptv.data.SyncWorker
+import io.github.fourkings6114.iptv.data.UpdateDownloadState
 import io.github.fourkings6114.iptv.data.UpdateInfo
 import io.github.fourkings6114.iptv.data.UserSettings
 import io.github.fourkings6114.iptv.data.ViewMode
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
+import io.github.fourkings6114.iptv.update.ApkUpdater
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +58,9 @@ data class MainUiState(
     val nowNext: Map<String, NowNext> = emptyMap(),
     val nowMs: Long = System.currentTimeMillis(),
     val favorites: Set<String> = emptySet(),
+    val folders: List<FavoriteFolder> = emptyList(),
+    val folderChannelMap: Map<String, Set<String>> = emptyMap(),
+    val pinnedKeys: List<String> = emptyList(),
     val history: List<HistoryEntry> = emptyList(),
     val reminders: List<ProgrammeReminder> = emptyList(),
     val summary: BuildSummary? = null,
@@ -69,6 +77,7 @@ data class MainUiState(
     val updateChecking: Boolean = false,
     val updateInfo: UpdateInfo? = null,
     val updateError: String? = null,
+    val updateDownload: UpdateDownloadState = UpdateDownloadState(),
     val bannerMessage: String? = null,
 ) {
     fun nowNextFor(channel: Channel): NowNext? {
@@ -108,6 +117,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            app.apkUpdater.state.collect { dl ->
+                _state.update { it.copy(updateDownload = dl) }
+            }
+        }
+        viewModelScope.launch {
             bootInitial()
         }
         // Keep live EPG progress bars and Now/Next fresh every 60 seconds.
@@ -129,6 +143,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val pack = RepoCatalog.byId(prefs.current.activePackId)
         val cached = repo.loadCachedChannels(pack.id)
         val favs = repo.getFavorites()
+        val folders = repo.getFolders()
+        val folderMap = repo.getFolderChannelMap()
+        val pinned = repo.getPinnedKeys()
         val hist = repo.getHistory()
         val rems = repo.getReminders()
         val sum = repo.loadCachedSummary()
@@ -142,6 +159,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 activePack = pack,
                 allChannels = cached,
                 favorites = favs,
+                folders = folders,
+                folderChannelMap = folderMap,
+                pinnedKeys = pinned,
                 history = hist,
                 reminders = rems,
                 summary = sum,
@@ -221,10 +241,103 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshUserData() {
         viewModelScope.launch {
             val favs = repo.getFavorites()
+            val folders = repo.getFolders()
+            val folderMap = repo.getFolderChannelMap()
+            val pinned = repo.getPinnedKeys()
             val hist = repo.getHistory()
             val rems = repo.getReminders()
-            _state.update { it.copy(favorites = favs, history = hist, reminders = rems) }
+            _state.update {
+                it.copy(
+                    favorites = favs,
+                    folders = folders,
+                    folderChannelMap = folderMap,
+                    pinnedKeys = pinned,
+                    history = hist,
+                    reminders = rems,
+                )
+            }
         }
+    }
+
+    fun saveFolder(id: String? = null, name: String, colorHex: Long) {
+        val clean = name.trim().take(48)
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            val existing = id?.let { target -> _state.value.folders.firstOrNull { it.id == target } }
+            val folder = FavoriteFolder(
+                id = existing?.id ?: UUID.randomUUID().toString().take(12),
+                name = clean,
+                colorHex = colorHex,
+                sortOrder = existing?.sortOrder ?: _state.value.folders.size,
+                createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+            )
+            repo.saveFolder(folder)
+            _state.update {
+                it.copy(
+                    folders = repo.getFolders(),
+                    folderChannelMap = repo.getFolderChannelMap(),
+                )
+            }
+        }
+    }
+
+    fun deleteFolder(folderId: String) {
+        viewModelScope.launch {
+            repo.deleteFolder(folderId)
+            _state.update {
+                it.copy(
+                    folders = repo.getFolders(),
+                    folderChannelMap = repo.getFolderChannelMap(),
+                )
+            }
+        }
+    }
+
+    fun setChannelInFolder(folderId: String, channelKey: String, member: Boolean) {
+        viewModelScope.launch {
+            repo.setChannelInFolder(folderId, channelKey, member)
+            _state.update {
+                it.copy(
+                    favorites = repo.getFavorites(),
+                    folderChannelMap = repo.getFolderChannelMap(),
+                )
+            }
+        }
+    }
+
+    fun togglePinned(channelKey: String) {
+        viewModelScope.launch {
+            val nowPinned = channelKey !in _state.value.pinnedKeys
+            repo.setPinned(channelKey, nowPinned)
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    pinnedKeys = repo.getPinnedKeys(),
+                    bannerMessage = if (nowPinned) {
+                        if (isFa) "در صفحه خانه پین شد" else "Pinned to Home"
+                    } else {
+                        if (isFa) "پین شبکه برداشته شد" else "Unpinned from Home"
+                    },
+                )
+            }
+        }
+    }
+
+    fun startApkDownload(info: UpdateInfo, onReady: (File) -> Unit) {
+        app.apkUpdater.startDownloadAndVerify(info, onReady)
+    }
+
+    fun cancelApkDownload() = app.apkUpdater.cancel()
+
+    fun installReadyApk(): Boolean {
+        val path = _state.value.updateDownload.apkFilePath ?: return false
+        val f = File(path)
+        if (!f.isFile) return false
+        if (!ApkUpdater.canInstallPackages(app)) {
+            ApkUpdater.openInstallPermissionSettings(app)
+            return false
+        }
+        return ApkUpdater.launchInstaller(app, f)
     }
 
     fun setSearchQuery(q: String) {
@@ -406,10 +519,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             runCatching { repo.importFavoritesJson(raw) }
                 .onSuccess { count ->
                     val favs = repo.getFavorites()
+                    val folders = repo.getFolders()
+                    val folderMap = repo.getFolderChannelMap()
+                    val pinned = repo.getPinnedKeys()
                     val isFa = prefs.current.language == AppLanguage.FA
                     _state.update {
                         it.copy(
                             favorites = favs,
+                            folders = folders,
+                            folderChannelMap = folderMap,
+                            pinnedKeys = pinned,
                             bannerMessage = if (isFa) "$count شبکه علاقه‌مندی بازیابی شد" else "Imported $count favorites",
                         )
                     }

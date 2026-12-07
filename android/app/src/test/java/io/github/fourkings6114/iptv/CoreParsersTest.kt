@@ -4,11 +4,14 @@ import io.github.fourkings6114.iptv.data.BuildSummaryParser
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.M3uParser
 import io.github.fourkings6114.iptv.data.RepoCatalog
+import io.github.fourkings6114.iptv.data.StreamSource
+import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.data.XmltvIdCanonicalizer
 import io.github.fourkings6114.iptv.data.XmltvStreamParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -200,5 +203,78 @@ class CoreParsersTest {
             "smart-tv", "music-pack", "cinema-hd", "4k-fhd", "persian-hd", "sports-hd", "gaming-poker",
         )
         assertTrue(ids.containsAll(required))
+    }
+
+    @Test
+    fun m3uParserReadsKodiPropStreamAndManifestHeaders() {
+        val sample = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="Kodi.test" group-title="Test",Kodi Header Channel
+            #KODIPROP:inputstream.adaptive.manifest_headers=User-Agent=KodiManifest%2F1.0&Referer=https%3A%2F%2Fmanifest.test%2F&Origin=https%3A%2F%2Fmanifest.test
+            https://cdn.example/kodi/index.m3u8
+        """.trimIndent()
+        val entries = M3uParser.parseRaw(sample)
+        assertEquals(1, entries.size)
+        assertEquals("KodiManifest/1.0", entries[0].userAgent)
+        assertEquals("https://manifest.test/", entries[0].referer)
+        assertEquals("https://manifest.test", entries[0].origin)
+    }
+
+    @Test
+    fun streamUrlHelperNormalizesPlutoPlaceholdersAndRecoversExpiredJwt() {
+        val rawVh1 =
+            "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/636a4173e34fd50007534542/master.m3u8" +
+                "?advertisingId=channel&appName=rokuchannel&deviceId=channel&rdid=channel"
+        var seq = 0
+        val uuids = listOf("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222")
+        val normalized = StreamUrlHelper.normalizeUrl(rawVh1) { uuids[seq++ % uuids.size] }
+        assertEquals("636a4173e34fd50007534542", StreamUrlHelper.extractPlutoChannelId(rawVh1))
+        assertTrue(normalized.contains("deviceId=11111111-1111-4111-8111-111111111111"))
+        assertTrue(normalized.contains("advertisingId=11111111-1111-4111-8111-111111111111"))
+        assertTrue(normalized.contains("rdid=11111111-1111-4111-8111-111111111111"))
+        assertTrue(normalized.contains("sid=22222222-2222-4222-8222-222222222222"))
+
+        val jwtSource = StreamSource(
+            url = "https://cfd-v4-service-channel-stitcher-use1-1.prd.pluto.tv/v2/stitch/hls/channel/636a4173e34fd50007534542/master.m3u8?jwt=eyJhbGciOiJIUzI1NiJ9.expired",
+            label = "Primary",
+        )
+        val attempts = StreamUrlHelper.buildAttempts(jwtSource) { "33333333-3333-4333-8333-333333333333" }
+        assertTrue(attempts.isNotEmpty())
+        assertEquals("https://jmp2.uk/plu-636a4173e34fd50007534542.m3u8", attempts.first().url)
+
+        val diag403 = StreamUrlHelper.diagnose("ERROR_CODE_IO_BAD_HTTP_STATUS", 403, isPlutoOrFast = true)
+        assertEquals(403, diag403.statusCode)
+        assertTrue(diag403.likelyGeoBlocked)
+        assertTrue(diag403.messageFa.contains("403"))
+        assertTrue(diag403.messageEn.contains("403"))
+    }
+
+    @Test
+    fun buildSummaryParserExtractsSha256SumsAndMatchesApk() {
+        val hashA = "a".repeat(64)
+        val hashB = "0123456789abcdef".repeat(4)
+        val sums = """
+            $hashA  4kings-tv-0.2.0-universal.apk
+            $hashB *dist/4kings-tv-0.2.0-arm64-v8a.apk
+            not-a-hash  broken.apk
+        """.trimIndent()
+        assertEquals(hashA, BuildSummaryParser.parseSha256ForFile(sums, "4kings-tv-0.2.0-universal.apk"))
+        assertEquals(hashB, BuildSummaryParser.parseSha256ForFile(sums, "4kings-tv-0.2.0-arm64-v8a.apk"))
+        assertNull(BuildSummaryParser.parseSha256ForFile(sums, "missing.apk"))
+        assertNull(BuildSummaryParser.parseSha256ForFile(sums, "broken.apk"))
+
+        val releaseJson = """
+            {
+              "tag_name": "v0.2.0",
+              "html_url": "https://github.com/4kings6114/IPTV/releases/tag/v0.2.0",
+              "assets": [
+                {"name": "SHA256SUMS.txt", "size": 395, "browser_download_url": "https://github.com/4kings6114/IPTV/releases/download/v0.2.0/SHA256SUMS.txt"},
+                {"name": "4kings-tv-0.2.0-arm64-v8a.apk", "size": 5200000, "browser_download_url": "https://github.com/4kings6114/IPTV/releases/download/v0.2.0/4kings-tv-0.2.0-arm64-v8a.apk"}
+              ]
+            }
+        """.trimIndent()
+        val upd = BuildSummaryParser.parseReleaseUpdate(releaseJson, "0.1.0", "arm64-v8a")!!
+        assertEquals("4kings-tv-0.2.0-arm64-v8a.apk", upd.apkFileName)
+        assertTrue(upd.sha256SumsUrl!!.endsWith("SHA256SUMS.txt"))
     }
 }

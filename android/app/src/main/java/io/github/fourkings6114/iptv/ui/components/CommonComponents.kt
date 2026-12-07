@@ -5,9 +5,11 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -226,6 +229,7 @@ fun EpgProgressBar(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChannelListRow(
     channel: Channel,
@@ -234,8 +238,10 @@ fun ChannelListRow(
     isFavorite: Boolean,
     showNumber: Boolean,
     isActive: Boolean = false,
+    isPinned: Boolean = false,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalOledPalette.current
@@ -252,7 +258,7 @@ fun ChannelListRow(
                 color = if (isActive) palette.accent.copy(alpha = 0.55f) else palette.stroke,
                 shape = shape,
             )
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -323,7 +329,11 @@ fun ChannelListRow(
             }
         }
         Spacer(Modifier.width(4.dp))
-        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
+        if (isPinned) {
+            Icon(AppIcons.Pin, null, tint = palette.gold, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(2.dp))
+        }
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 contentDescription = null,
@@ -331,17 +341,25 @@ fun ChannelListRow(
                 modifier = Modifier.size(19.dp),
             )
         }
+        if (onLongClick != null) {
+            IconButton(onClick = onLongClick, modifier = Modifier.size(28.dp)) {
+                Icon(Icons.Filled.MoreVert, null, tint = palette.textMuted, modifier = Modifier.size(17.dp))
+            }
+        }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChannelCompactRow(
     channel: Channel,
     nowNext: NowNext?,
     isFavorite: Boolean,
     showNumber: Boolean,
+    isPinned: Boolean = false,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val palette = LocalOledPalette.current
     val shape = RoundedCornerShape(12.dp)
@@ -351,7 +369,7 @@ fun ChannelCompactRow(
             .clip(shape)
             .background(palette.card)
             .border(0.6.dp, palette.stroke, shape)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -397,6 +415,7 @@ fun ChannelCompactRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChannelGridCard(
     channel: Channel,
@@ -404,8 +423,10 @@ fun ChannelGridCard(
     nowMs: Long,
     isFavorite: Boolean,
     showNumber: Boolean,
+    isPinned: Boolean = false,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalOledPalette.current
@@ -417,8 +438,8 @@ fun ChannelGridCard(
             .fillMaxWidth()
             .clip(shape)
             .background(palette.card)
-            .border(0.75.dp, palette.stroke, shape)
-            .clickable(onClick = onClick)
+            .border(0.75.dp, if (isPinned) palette.gold.copy(alpha = 0.45f) else palette.stroke, shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(11.dp),
     ) {
         Box(

@@ -33,6 +33,12 @@ class AppPrefs(context: Context) {
         epgOffsetMinutes = prefs.getInt(KEY_EPG_OFFSET, 0),
         hiddenGroups = prefs.getStringSet(KEY_HIDDEN_GROUPS, emptySet())?.toSet() ?: emptySet(),
         lastBrightness = prefs.getFloat(KEY_BRIGHTNESS, -1f),
+        multiViewKeys = (prefs.getString(KEY_MV_KEYS, "") ?: "")
+            .split('\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .take(4),
+        multiViewLayout = prefs.getInt(KEY_MV_LAYOUT, 2).let { if (it == 4) 4 else 2 },
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -56,6 +62,8 @@ class AppPrefs(context: Context) {
             .putInt(KEY_EPG_OFFSET, next.epgOffsetMinutes)
             .putStringSet(KEY_HIDDEN_GROUPS, next.hiddenGroups)
             .putFloat(KEY_BRIGHTNESS, next.lastBrightness)
+            .putString(KEY_MV_KEYS, next.multiViewKeys.take(4).joinToString("\n"))
+            .putInt(KEY_MV_LAYOUT, if (next.multiViewLayout == 4) 4 else 2)
             .apply()
     }
 
@@ -77,5 +85,7 @@ class AppPrefs(context: Context) {
         private const val KEY_EPG_OFFSET = "epg_offset_min"
         private const val KEY_HIDDEN_GROUPS = "hidden_groups"
         private const val KEY_BRIGHTNESS = "last_brightness"
+        private const val KEY_MV_KEYS = "multiview_keys"
+        private const val KEY_MV_LAYOUT = "multiview_layout"
     }
 }

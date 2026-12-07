@@ -303,11 +303,28 @@ class IptvRepository(
 
     suspend fun exportFavoritesJson(): String = withContext(Dispatchers.IO) {
         val keys = db.getFavoriteKeys()
+        val folders = db.getFolders()
+        val members = db.getFolderChannelMap()
+        val pinned = db.getPinnedKeys()
+        val folderArr = JSONArray()
+        for (f in folders) {
+            folderArr.put(
+                JSONObject().apply {
+                    put("id", f.id)
+                    put("name", f.name)
+                    put("color_hex", f.colorHex)
+                    put("channels", JSONArray(members[f.id]?.toList().orEmpty()))
+                }
+            )
+        }
         val obj = JSONObject().apply {
+            put("schema", 2)
             put("app", "4Kings TV")
             put("version", BuildConfig.VERSION_NAME)
             put("exported_at_ms", System.currentTimeMillis())
             put("favorites", JSONArray(keys.toList()))
+            put("pinned", JSONArray(pinned))
+            put("folders", folderArr)
         }
         obj.toString(2)
     }
@@ -322,7 +339,69 @@ class IptvRepository(
             if (item.isNotEmpty() && item.length <= 256) keys.add(item)
         }
         db.replaceFavorites(keys)
+
+        // Optional v2 pinned channels
+        obj.optJSONArray("pinned")?.let { pinArr ->
+            val pins = ArrayList<String>(pinArr.length())
+            for (i in 0 until pinArr.length()) {
+                val p = pinArr.optString(i, "").trim()
+                if (p.isNotEmpty() && p.length <= 256) pins.add(p)
+            }
+            db.replacePinnedKeys(pins)
+        }
+
+        // Optional v2 custom favorite folders
+        obj.optJSONArray("folders")?.let { fArr ->
+            val folders = ArrayList<FavoriteFolder>(fArr.length())
+            val members = LinkedHashMap<String, List<String>>()
+            for (i in 0 until fArr.length()) {
+                val fo = fArr.optJSONObject(i) ?: continue
+                val id = fo.optString("id", "").trim().take(64)
+                val name = fo.optString("name", "").trim().take(48)
+                if (id.isEmpty() || name.isEmpty()) continue
+                val color = fo.optLong("color_hex", 0xFF38BDF8L)
+                folders.add(FavoriteFolder(id = id, name = name, colorHex = color, sortOrder = i))
+                val chArr = fo.optJSONArray("channels")
+                val chList = ArrayList<String>()
+                if (chArr != null) {
+                    for (j in 0 until chArr.length()) {
+                        val ck = chArr.optString(j, "").trim()
+                        if (ck.isNotEmpty() && ck.length <= 256) chList.add(ck)
+                    }
+                }
+                members[id] = chList
+            }
+            db.replaceFoldersAndMembers(folders, members)
+        }
         keys.size
+    }
+
+    suspend fun getFolders(): List<FavoriteFolder> = withContext(Dispatchers.IO) { db.getFolders() }
+
+    suspend fun saveFolder(folder: FavoriteFolder) = withContext(Dispatchers.IO) {
+        db.upsertFolder(folder)
+    }
+
+    suspend fun deleteFolder(folderId: String) = withContext(Dispatchers.IO) {
+        db.deleteFolder(folderId)
+    }
+
+    suspend fun getFolderChannelMap(): Map<String, Set<String>> = withContext(Dispatchers.IO) {
+        db.getFolderChannelMap()
+    }
+
+    suspend fun setChannelInFolder(folderId: String, channelKey: String, member: Boolean) =
+        withContext(Dispatchers.IO) {
+            db.setChannelInFolder(folderId, channelKey, member)
+            if (member) {
+                db.setFavorite(channelKey, true)
+            }
+        }
+
+    suspend fun getPinnedKeys(): List<String> = withContext(Dispatchers.IO) { db.getPinnedKeys() }
+
+    suspend fun setPinned(channelKey: String, pinned: Boolean) = withContext(Dispatchers.IO) {
+        db.setPinned(channelKey, pinned)
     }
 
     suspend fun recordWatch(channelKey: String, mirrorIndex: Int = 0) = withContext(Dispatchers.IO) {

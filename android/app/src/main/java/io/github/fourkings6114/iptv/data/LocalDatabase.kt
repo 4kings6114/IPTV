@@ -113,10 +113,50 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
             )
             """.trimIndent()
         )
+
+        createV2Tables(db)
+    }
+
+    private fun createV2Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS favorite_folders (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                color_hex INTEGER NOT NULL,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS folder_channels (
+                folder_id TEXT NOT NULL,
+                channel_key TEXT NOT NULL,
+                added_at INTEGER NOT NULL,
+                PRIMARY KEY (folder_id, channel_key)
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS idx_folder_channels_folder ON folder_channels (folder_id, added_at)"
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS pinned_channels (
+                channel_key TEXT PRIMARY KEY,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                pinned_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // v1 initial schema; preserve favorites/history on future upgrades.
+        if (oldVersion < 2) {
+            createV2Tables(db)
+        }
     }
 
     fun replaceChannels(packId: String, channels: List<Channel>) {
@@ -479,6 +519,172 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         writableDatabase.insertWithOnConflict("sync_meta", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    // --- Custom Favorite Folders (schema v2) ---
+
+    fun getFolders(): List<FavoriteFolder> {
+        val out = ArrayList<FavoriteFolder>()
+        readableDatabase.rawQuery(
+            """
+            SELECT id, name, color_hex, sort_order, created_at
+            FROM favorite_folders
+            ORDER BY sort_order ASC, created_at ASC
+            """.trimIndent(),
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    FavoriteFolder(
+                        id = c.getString(0),
+                        name = c.getString(1),
+                        colorHex = c.getLong(2),
+                        sortOrder = c.getInt(3),
+                        createdAt = c.getLong(4),
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertFolder(folder: FavoriteFolder) {
+        val cv = ContentValues().apply {
+            put("id", folder.id)
+            put("name", folder.name)
+            put("color_hex", folder.colorHex)
+            put("sort_order", folder.sortOrder)
+            put("created_at", folder.createdAt)
+        }
+        writableDatabase.insertWithOnConflict(
+            "favorite_folders", null, cv, SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    fun deleteFolder(folderId: String) {
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            db.delete("folder_channels", "folder_id = ?", arrayOf(folderId))
+            db.delete("favorite_folders", "id = ?", arrayOf(folderId))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getFolderChannelMap(): Map<String, Set<String>> {
+        val map = LinkedHashMap<String, MutableSet<String>>()
+        readableDatabase.rawQuery(
+            "SELECT folder_id, channel_key FROM folder_channels ORDER BY added_at ASC",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                val fid = c.getString(0)
+                val ckey = c.getString(1)
+                map.getOrPut(fid) { LinkedHashSet() }.add(ckey)
+            }
+        }
+        return map
+    }
+
+    fun setChannelInFolder(folderId: String, channelKey: String, member: Boolean) {
+        if (member) {
+            val cv = ContentValues().apply {
+                put("folder_id", folderId)
+                put("channel_key", channelKey)
+                put("added_at", System.currentTimeMillis())
+            }
+            writableDatabase.insertWithOnConflict(
+                "folder_channels", null, cv, SQLiteDatabase.CONFLICT_REPLACE
+            )
+        } else {
+            writableDatabase.delete(
+                "folder_channels",
+                "folder_id = ? AND channel_key = ?",
+                arrayOf(folderId, channelKey),
+            )
+        }
+    }
+
+    fun replaceFoldersAndMembers(folders: List<FavoriteFolder>, members: Map<String, List<String>>) {
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            db.delete("folder_channels", null, null)
+            db.delete("favorite_folders", null, null)
+            val now = System.currentTimeMillis()
+            for ((idx, f) in folders.withIndex()) {
+                val cv = ContentValues().apply {
+                    put("id", f.id)
+                    put("name", f.name)
+                    put("color_hex", f.colorHex)
+                    put("sort_order", idx)
+                    put("created_at", if (f.createdAt > 0L) f.createdAt else now)
+                }
+                db.insertWithOnConflict("favorite_folders", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+                val keys = members[f.id].orEmpty()
+                for (ck in keys) {
+                    val mcv = ContentValues().apply {
+                        put("folder_id", f.id)
+                        put("channel_key", ck)
+                        put("added_at", now)
+                    }
+                    db.insertWithOnConflict("folder_channels", null, mcv, SQLiteDatabase.CONFLICT_REPLACE)
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    // --- Pinned Home Channels (schema v2) ---
+
+    fun getPinnedKeys(): List<String> {
+        val out = ArrayList<String>()
+        readableDatabase.rawQuery(
+            "SELECT channel_key FROM pinned_channels ORDER BY sort_order ASC, pinned_at ASC",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) out.add(c.getString(0))
+        }
+        return out
+    }
+
+    fun setPinned(channelKey: String, pinned: Boolean) {
+        if (pinned) {
+            val cv = ContentValues().apply {
+                put("channel_key", channelKey)
+                put("sort_order", getPinnedKeys().size)
+                put("pinned_at", System.currentTimeMillis())
+            }
+            writableDatabase.insertWithOnConflict(
+                "pinned_channels", null, cv, SQLiteDatabase.CONFLICT_REPLACE
+            )
+        } else {
+            writableDatabase.delete("pinned_channels", "channel_key = ?", arrayOf(channelKey))
+        }
+    }
+
+    fun replacePinnedKeys(keys: List<String>) {
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            db.delete("pinned_channels", null, null)
+            val now = System.currentTimeMillis()
+            keys.distinct().forEachIndexed { idx, ck ->
+                val cv = ContentValues().apply {
+                    put("channel_key", ck)
+                    put("sort_order", idx)
+                    put("pinned_at", now)
+                }
+                db.insertWithOnConflict("pinned_channels", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     private fun encodeSources(sources: List<StreamSource>): String {
         val arr = JSONArray()
         for (s in sources) {
@@ -521,6 +727,6 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
 
     companion object {
         private const val DB_NAME = "fourkings_tv.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 2
     }
 }

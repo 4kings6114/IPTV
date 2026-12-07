@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.1.0 or tag)"
+        description: "Override versionName (default: 0.2.0 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.1.0)"
+        description: "Release tag when publish_release=true (e.g. v0.2.0)"
         required: false
-        default: "v0.1.0"
+        default: "v0.2.0"
 
 permissions:
   contents: read
@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.1.0"
+          version_name="0.2.0"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -141,7 +141,15 @@ jobs:
 
       - name: Run JVM unit tests
         working-directory: android
-        run: gradle :app:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          LOG="${RUNNER_TEMP}/gradle-test.log"
+          if ! gradle :app:testDebugUnitTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(e: |.* > .* FAILED|FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Build signed Release APKs (ABI splits + universal)
         working-directory: android
@@ -150,11 +158,18 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_ALIAS || env.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD || env.ANDROID_KEY_PASSWORD }}
         run: |
-          gradle :app:assembleRelease \
+          set -o pipefail
+          LOG="${RUNNER_TEMP}/gradle-release.log"
+          if ! gradle :app:assembleRelease \
             -PenableAbiSplits=true \
             -PappVersionName="${{ steps.meta.outputs.version_name }}" \
             -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
-            --stacktrace
+            --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(e: |FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Collect APKs and compute SHA-256 checksums
         id: pack
