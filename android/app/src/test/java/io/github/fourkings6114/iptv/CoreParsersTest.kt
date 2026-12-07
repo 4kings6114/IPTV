@@ -573,7 +573,7 @@ class CoreParsersTest {
             KeywordAlert(id = "a3", keyword = "اخبار", enabled = false),
         )
         val progs = mapOf(
-            ch.key to listOf(
+            "iribvarzesh.ir" to listOf(
                 EpgProgramme("iribvarzesh.ir", nowMs + 60_000L, nowMs + 7_200_000L, "فوتبال: دربي\u200cتهران زنده"),
                 EpgProgramme("iribvarzesh.ir", nowMs + 3_600_000L, nowMs + 10_800_000L, "UEFA Champions League Final"),
                 EpgProgramme("iribvarzesh.ir", nowMs + 120_000L, nowMs + 600_000L, "اخبار ورزشی"),
