@@ -246,7 +246,7 @@ class IptvRepository(
     private fun fetchM3uEntriesWithFallback(
         relativePath: String,
         allowRawFallback: Boolean = true,
-    ): List<M3uParser.RawEntry> {
+    ): List<RawM3uEntry> {
         var lastError: IOException? = null
         for (url in RepoCatalog.candidateUrls(relativePath, allowRawFallback)) {
             val req = Request.Builder()
