@@ -18,7 +18,7 @@ on:
       - "tests/ui-qa/**"
       - ".ruff.toml"
       - ".github/requirements/**"
-      - ".github/workflows/**"
+      - ".github/workflows/tests.yml"
   pull_request:
     paths:
       - "indian/config.json"
@@ -36,7 +36,7 @@ on:
       - "tests/ui-qa/**"
       - ".ruff.toml"
       - ".github/requirements/**"
-      - ".github/workflows/**"
+      - ".github/workflows/tests.yml"
   workflow_dispatch:
     inputs:
       live_check:
@@ -75,6 +75,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
