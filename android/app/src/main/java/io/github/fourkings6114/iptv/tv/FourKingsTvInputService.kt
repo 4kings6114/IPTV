@@ -92,6 +92,24 @@ class FourKingsTvInputService : TvInputService() {
                     return@launch
                 }
 
+                // Enforce Parental Controls / Kids Mode so system Live Channels cannot bypass PIN lock.
+                val settings = app.prefs.current
+                if (settings.parentalEnabled && !io.github.fourkings6114.iptv.ui.player.PlaybackSession.parentalUnlocked.value) {
+                    val isLocked = withContext(Dispatchers.IO) {
+                        val ov = app.repository.getChannelOverride(channel.key)
+                        val folders = app.repository.getFolders()
+                        val folderMap = app.repository.getFolderChannelMap()
+                        io.github.fourkings6114.iptv.data.ParentalLock.isChannelLocked(
+                            channel, settings, ov, folders, folderMap
+                        )
+                    }
+                    if (isLocked) {
+                        releasePlayer()
+                        notifyContentBlocked(android.media.tv.TvContentRating.UNRATED)
+                        return@launch
+                    }
+                }
+
                 releasePlayer()
                 if (streamGuard == null) streamGuard = app.acquireStreamGuard()
                 val exo = ExoPlayerFactory.buildPlayer(ctx, app, lightweight = true, handleAudioFocus = false)

@@ -3,16 +3,47 @@ package io.github.fourkings6114.iptv.data
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.BufferedInputStream
+import java.io.FilterInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
 
 /**
- * Memory-bounded streaming XMLTV parser (auto-detects gzip streams, disables DTD/external
- * entities, filters to active [-6h, +48h] window, flushes fixed batches to SQLite).
+ * Memory-bounded streaming XMLTV parser (auto-detects gzip streams, enforces expanded byte
+ * cap against GZIP bombs, disables DTD/external entities, filters to active [-6h, +48h] window,
+ * and flushes fixed batches to SQLite).
  */
 object XmltvStreamParser {
     private const val BATCH_SIZE = 1_000
     private const val MAX_PROGRAMMES = 500_000
+    private const val MAX_CHANNELS = 50_000
+    const val DEFAULT_MAX_EXPANDED_BYTES = 128L * 1024L * 1024L
+
+    private class BoundedInputStream(
+        input: InputStream,
+        private val maxBytes: Long,
+    ) : FilterInputStream(input) {
+        private var readSoFar = 0L
+
+        override fun read(): Int {
+            val b = super.read()
+            if (b != -1 && ++readSoFar > maxBytes) {
+                throw IOException("XMLTV stream exceeds expanded byte limit ($maxBytes bytes)")
+            }
+            return b
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = super.read(b, off, len)
+            if (n > 0) {
+                readSoFar += n
+                if (readSoFar > maxBytes) {
+                    throw IOException("XMLTV stream exceeds expanded byte limit ($maxBytes bytes)")
+                }
+            }
+            return n
+        }
+    }
 
     data class ParseStats(
         val channelCount: Int,
@@ -25,6 +56,7 @@ object XmltvStreamParser {
         windowPastMs: Long = 6L * 3_600_000L,
         windowFutureMs: Long = 48L * 3_600_000L,
         wantedKeys: Set<String>? = null,
+        maxExpandedBytes: Long = DEFAULT_MAX_EXPANDED_BYTES,
         onBatch: (List<EpgProgramme>) -> Unit,
     ): ParseStats {
         val buffered = BufferedInputStream(rawStream, 64 * 1024)
@@ -33,11 +65,12 @@ object XmltvStreamParser {
         val b1 = buffered.read()
         buffered.reset()
 
-        val xmlStream: InputStream = if (b0 == 0x1F && b1 == 0x8B) {
+        val rawXmlStream: InputStream = if (b0 == 0x1F && b1 == 0x8B) {
             GZIPInputStream(buffered, 64 * 1024)
         } else {
             buffered
         }
+        val xmlStream: InputStream = BoundedInputStream(rawXmlStream, maxExpandedBytes)
 
         val parser = runCatching {
             val factory = XmlPullParserFactory.newInstance().apply {
@@ -78,7 +111,7 @@ object XmltvStreamParser {
                     when (parser.name) {
                         "channel" -> {
                             val cid = parser.getAttributeValue(null, "id")?.trim().orEmpty()
-                            if (cid.isNotEmpty()) {
+                            if (cid.isNotEmpty() && seenChannels.size < MAX_CHANNELS) {
                                 seenChannels.add(cid.lowercase())
                             }
                         }

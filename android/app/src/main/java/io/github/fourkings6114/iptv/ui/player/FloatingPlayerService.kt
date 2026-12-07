@@ -95,18 +95,15 @@ class FloatingPlayerService : Service() {
                 return START_NOT_STICKY
             }
         }
-        if (!canDrawOverlays(this)) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
-
         val ch = PlaybackSession.state.value.currentChannel
-        if (ch == null) {
-            stopSelf()
+        // Always satisfy startForeground() before any early stopSelf() when launched via startForegroundService().
+        startAsForeground(ch?.cleanName ?: "4Kings TV")
+
+        if (!canDrawOverlays(this) || ch == null) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            stopSelf(startId)
             return START_NOT_STICKY
         }
-
-        startAsForeground(ch.cleanName)
         if (rootView == null) {
             createOverlayView()
         }

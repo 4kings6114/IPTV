@@ -16,7 +16,8 @@ object RecordingScheduler {
     fun schedule(context: Context, sr: ScheduledRecording) {
         StreamRecorderService.ensureNotificationChannel(context)
         val triggerMs = (sr.startMs - 15_000L).coerceAtLeast(System.currentTimeMillis() + 5_000L)
-        val durationMin = (((sr.stopMs - sr.startMs) / 60_000L).toInt() + 2).coerceIn(5, 360)
+        val durationMin = (((sr.stopMs - sr.startMs) / 60_000L).toInt() + 2)
+            .coerceIn(5, io.github.fourkings6114.iptv.data.AppPrefs.MAX_DVR_MINUTES)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, RecordingReceiver::class.java).apply {
             putExtra(EXTRA_SCHEDULE_ID, sr.id)

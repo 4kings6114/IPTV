@@ -297,6 +297,7 @@ class CastController(
 
     fun openInExternalCastApp(context: Context, channel: Channel, source: StreamSource) {
         val url = StreamUrlHelper.normalizeUrl(source.url)
+        if (!StreamUrlHelper.isSafeExternalStreamUrl(url)) return
         val mime = inferMimeType(url)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(Uri.parse(url), mime)

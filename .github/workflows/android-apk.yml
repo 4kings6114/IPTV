@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.4.1 or tag)"
+        description: "Override versionName (default: 0.4.2 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.4.1)"
+        description: "Release tag when publish_release=true (e.g. v0.4.2)"
         required: false
-        default: "v0.4.1"
+        default: "v0.4.2"
 
 permissions:
   contents: read
@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.4.1"
+          version_name="0.4.2"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -282,26 +282,33 @@ jobs:
             SIGN_NOTE="Signed with ephemeral CI test key (immediately installable; configure \`ANDROID_KEYSTORE_B64\` secrets per \`android/README.fa.md\` for seamless in-place upgrades)."
           fi
           cat > "${NOTE_FILE}" <<EOF
-          ## 4Kings TV ${TAG} (Android Phone & Tablet)
+          ## 4Kings TV ${TAG} (Android Phone, Tablet & Android TV)
 
-          اپلیکیشن اختصاصی اندروید برای **\`4kings6114/IPTV\`** (موبایل و تبلت — Android 7.0+).
+          اپلیکیشن اختصاصی اندروید برای **\`4kings6114/IPTV\`** (موبایل، تبلت و **Android TV / Google TV** — Android 7.0+).
 
           ### کدام فایل را دانلود کنم؟
-          - **\`arm64-v8a\`** *(پیشنهادی)*: کم‌حجم‌تر و مناسب ۹۹٪ گوشی‌ها و تبلت‌های جدید.
+          - **\`arm64-v8a\`** *(پیشنهادی)*: کم‌حجم‌تر و مناسب ۹۹٪ گوشی‌ها، تبلت‌ها و Android TVهای جدید.
           - **\`universal\`**: قابل نصب روی تمام دستگاه‌های اندرویدی (۶۴ بیتی، ۳۲ بیتی و شبیه‌ساز).
-          - **\`armeabi-v7a\`**: گوشی‌ها و تبلت‌های ۳۲ بیتی قدیمی‌تر.
+          - **\`armeabi-v7a\`**: گوشی‌ها و TV Boxهای ۳۲ بیتی قدیمی‌تر.
+          - **\`x86_64\`**: شبیه‌سازها و دستگاه‌های اینتل/AMD.
 
           ### وضعیت امضای APK
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
 
+          ### تازه‌ها در \`v0.4.2\` (سخت‌سازی امنیتی و پایداری)
+          - **رمزنگاری رمز WebDAV با Android Keystore (AES-256-GCM)** در فایل جداگانهٔ \`fourkings_secrets.xml\` (مستثنی از بکاپ ابری گوگل و انتقال دستگاه) با مهاجرت خودکار از نسخه قبلی
+          - **آپدیتر Fail-Closed (\`ApkUpdater\`):** محدودسازی دانلود و هر hop ریدایرکت به HTTPS رسمی GitHub، سقف حجم \`80 MiB\` و **تأیید اجباری SHA-256** (رد نصب در نبود یا خطای \`SHA256SUMS.txt\`)
+          - **بستن مسیرهای دورزدن قفل والدین:** الزام PIN برای Multi-View، پنجره شناور، Cast، ضبط DVR، پخش‌کننده خارجی، تغییر قفل شبکه/دسته و بازیابی بکاپ + فیلتر صف پخش، Android TV (TIF) و ویجت + ارتقای هش PIN به **PBKDF2-HMAC-SHA256 (120k دور)** و قفل موقت پس از ۵ تلاش اشتباه
+          - **محافظت SSRF و ضد OOM/GZIP-Bomb:** مسدودسازی ریدایرکت و کنترل‌یوآرال‌های غیرمحلی در DLNA، سقف حجم خواندن در \`XmltvStreamParser\` (\`128 MiB\`), \`WebDavSyncClient\` (\`2 MiB\`), \`StreamRecorderService\` و ایمپورت بکاپ محلی
+          - **امنیت میرور لوگوی Pages (\`logo_mirror.py\`):** حذف میزبانی \`.svg\` خام (جلوگیری از XSS هم‌دامنه)، بررسی SSRF روی هر hop ریدایرکت و کنترل ابعاد تصویر پیش از decode
+          - **رفع کرش‌های Foreground Service روی Android 8–16 و حفظ فایل DVR:** افزودن \`onTimeout()\` برای سقف ۶ ساعته \`dataSync\`، تضمین \`startForeground()\` پیش از خروج زودهنگام، فالبک نوتیفیکیشن برای ضبط زمان‌بندی‌شده، نگه‌داری \`WifiLock\` حین ضبط، رفع حذف \`rawFile\` در خطای MediaStore، هم‌ترازی 188 بایتی تایم‌شیفت دیسکی و رفرش فوری پروفایل‌ها/هشدارهای کلیدواژه پس از بازیابی JSON محلی
+
           ### امکانات اصلی
           - اتصال مستقیم به پلی‌لیست کامل، **۱۱ پروفایل هوشمند**، **۷ دسته‌بندی سریع** و **پک هند** (بدون نیاز به لاگین)
-          - **Failover خودکار** بین لینک اصلی، جایگزین (\`playlist-alternatives.m3u\`) و پشتیبان (\`playlist-backup.m3u\`)
-          - موتور پخش **Media3 ExoPlayer 1.9 + دکودر صوتی Jellyfin FFmpeg** (AC-3 / E-AC-3 / DTS / TrueHD / MP2 / FLAC) + باز کردن در VLC/MX
-          - جدول زمانی زنده **EPG (2D Timeline)** با خط قرمز NOW و یادآور نوتیفیکیشن
-          - تم **OLED سینمایی** با فونت وزیرمتن، ۵ رنگ تاکیدی و تغییر زنده زبان **فارسی (RTL) / انگلیسی (LTR)**
-          - ژست لمسی نور/صدا، Pinch-to-Zoom، تصویر در تصویر (**PiP**)، قفل صفحه، تایمر خواب، انتخاب کیفیت/صدا/زیرنویس و پشتیبان‌گیری JSON از علاقه‌مندی‌ها
+          - موتور پخش **Media3 ExoPlayer 1.9 + Jellyfin FFmpeg** با **۷ بهینه‌سازی شبکه و پخش روان** (DSCP/WMM \`AC_VI\`، \`WifiLock\`، محدودسازی دانلودهای داخلی حین پخش، \`SO_RCVBUF 512 KiB\`، DNS IPv4-اول، بافر فوق‌پایدار ۳۰–۹۰ث، انتخاب هوشمند میرور با \`host_qos\` و تایم‌شیفت دیسکی تک‌استریم)
+          - **Android TV / Google TV:** جستجوی صوتی فارسی/انگلیسی، ردیف شبکه‌های صفحه خانه و یکپارچگی Live Channels (TIF)
+          - ضبط زنده (**DVR**) و زمان‌بندی ضبط، جدول زمانی زنده **EPG (2D Timeline)**، هشدار کلیدواژه، بازپخش (**Catch-up**)، چندنما (**Multi-View**)، پنجره شناور، **Chromecast / DLNA**، پروفایل‌های کاربری، قفل والدین و بکاپ JSON/WebDAV
           EOF
           sed -i 's/^          //' "${NOTE_FILE}"
 

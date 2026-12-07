@@ -689,4 +689,127 @@ class CoreParsersTest {
         assertEquals(MaxStreamQuality.P720, MaxStreamQuality.fromId("720"))
         assertEquals(MaxStreamQuality.AUTO, MaxStreamQuality.fromId("unknown"))
     }
+
+    @Test
+    fun parentalLockUsesPbkdf2UpgradesLegacyHashAndEnforcesLockout() {
+        val salt = ParentalLock.generateSalt()
+        val modern = ParentalLock.hashPin("2468", salt)
+        assertTrue(modern.startsWith("pbkdf2\$120000\$"))
+        assertFalse(ParentalLock.needsHashUpgrade(modern))
+        assertTrue(ParentalLock.verifyPin("2468", salt, modern))
+        assertFalse(ParentalLock.verifyPin("1357", salt, modern))
+
+        // Legacy v0.3/v0.4.1 SHA-256 hash remains verifiable and flagged for automatic upgrade
+        val legacy = ParentalLock.legacyHashPin("9012", salt)
+        assertEquals(64, legacy.length)
+        assertTrue(ParentalLock.needsHashUpgrade(legacy))
+        assertTrue(ParentalLock.verifyPin("9012", salt, legacy))
+        assertFalse(ParentalLock.verifyPin("0000", salt, legacy))
+
+        // Progressive brute-force cooldown triggers on 5th consecutive failure
+        ParentalLock.resetAttempts()
+        val t0 = 1_000_000L
+        repeat(4) { assertEquals(0, ParentalLock.recordFailedAttempt(t0)) }
+        val wait5 = ParentalLock.recordFailedAttempt(t0)
+        assertEquals(15, wait5)
+        assertTrue(ParentalLock.remainingLockoutSec(t0 + 1_000L) in 14..15)
+        assertEquals(0, ParentalLock.remainingLockoutSec(t0 + 20_000L))
+        ParentalLock.resetAttempts()
+        assertEquals(0, ParentalLock.remainingLockoutSec(t0))
+    }
+
+    @Test
+    fun releaseUpdateAllowlistsOfficialGitHubUrlsAndRejectsUntrustedHosts() {
+        assertTrue(
+            BuildSummaryParser.isTrustedReleaseAssetUrl(
+                "https://github.com/4kings6114/IPTV/releases/download/v0.4.2/4kings-tv-0.4.2-arm64-v8a.apk"
+            )
+        )
+        assertTrue(
+            BuildSummaryParser.isTrustedReleaseAssetUrl(
+                "https://objects.githubusercontent.com/github-production-release-asset/foo.apk"
+            )
+        )
+        assertFalse(
+            BuildSummaryParser.isTrustedReleaseAssetUrl(
+                "https://github.com/evil/repo/releases/download/v1.0.0/malware.apk"
+            )
+        )
+        assertFalse(BuildSummaryParser.isTrustedReleaseAssetUrl("https://evil.example/app.apk"))
+        assertFalse(
+            BuildSummaryParser.isTrustedReleaseAssetUrl(
+                "http://github.com/4kings6114/IPTV/releases/download/v0.4.2/app.apk"
+            )
+        )
+        assertFalse(
+            BuildSummaryParser.isTrustedReleaseAssetUrl(
+                "https://user:pass@github.com/4kings6114/IPTV/releases/download/v0.4.2/app.apk"
+            )
+        )
+        val evilJson = """
+            {
+              "tag_name": "v9.9.9",
+              "html_url": "https://phishing.example/release",
+              "assets": [
+                {"name": "SHA256SUMS.txt", "size": 100, "browser_download_url": "https://evil.example/SHA256SUMS.txt"},
+                {"name": "4kings-tv-9.9.9-arm64-v8a.apk", "size": 5000000, "browser_download_url": "https://evil.example/evil.apk"}
+              ]
+            }
+        """.trimIndent()
+        val parsed = BuildSummaryParser.parseReleaseUpdate(evilJson, "0.4.2", "arm64-v8a")!!
+        assertNull(parsed.apkDownloadUrl)
+        assertNull(parsed.sha256SumsUrl)
+        assertEquals(RepoCatalog.repoWebUrl, parsed.htmlUrl)
+        assertEquals(
+            "4kings-tv-0.4.2.apk",
+            io.github.fourkings6114.iptv.update.ApkUpdater.sanitizeApkName("../../evil", "https://github.com/x", "0.4.2"),
+        )
+    }
+
+    @Test
+    fun dlnaAndExternalUrlValidatorsBlockSsrfLoopbackAndUnsafeSchemes() {
+        assertTrue(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://192.168.1.50:9197/dmr"))
+        assertTrue(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://10.0.0.12:8060/"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://127.0.0.1:8080/ctrl"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://localhost:8080/ctrl"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://[::1]:8080/ctrl"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://169.254.169.254/latest/meta-data/"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("https://8.8.8.8/ctrl"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("file:///etc/passwd"))
+        assertFalse(io.github.fourkings6114.iptv.cast.DlnaCastEngine.isPrivateLanHttp("http://user:pw@192.168.1.2/dmr"))
+
+        assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("https://cdn.example/live.m3u8"))
+        assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("http://192.168.1.20/stream.ts"))
+        assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("rtsp://cam.example:554/live"))
+        assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("file:///data/local/tmp/a.mp4"))
+        assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("content://io.github.fourkings6114.iptv.fileprovider/x"))
+        assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("javascript:alert(1)"))
+        assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("https://cdn.example/a\r\nX-Bad: 1"))
+    }
+
+    @Test
+    fun xmltvAndWebDavEnforceBoundedStreamLimits() {
+        val oversized = ("<tv>" + " ".repeat(4096) + "</tv>").toByteArray(Charsets.UTF_8)
+        val gzipOut = java.io.ByteArrayOutputStream()
+        java.util.zip.GZIPOutputStream(gzipOut).use { it.write(oversized) }
+        val bombed = runCatching {
+            XmltvStreamParser.parseStream(
+                rawStream = java.io.ByteArrayInputStream(gzipOut.toByteArray()),
+                nowMs = 1_800_000_000_000L,
+                maxExpandedBytes = 1024L,
+                onBatch = {},
+            )
+        }.isFailure
+        assertTrue(bombed)
+
+        val small = "hello".toByteArray(Charsets.UTF_8)
+        assertEquals(
+            "hello",
+            WebDavSyncClient.readBoundedBytes(java.io.ByteArrayInputStream(small), maxBytes = 16).toString(Charsets.UTF_8),
+        )
+        val tooBig = runCatching {
+            WebDavSyncClient.readBoundedBytes(java.io.ByteArrayInputStream(ByteArray(32)), maxBytes = 16)
+        }.isFailure
+        assertTrue(tooBig)
+    }
 }

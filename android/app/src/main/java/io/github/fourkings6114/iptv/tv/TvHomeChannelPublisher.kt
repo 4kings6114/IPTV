@@ -56,16 +56,24 @@ object TvHomeChannelPublisher {
         val all = app.repository.loadCachedChannels(pack.id)
         if (all.isEmpty()) return 0
 
-        val byKey = all.associateBy { it.key }
+        val overrides = app.repository.getChannelOverridesMap()
+        val folders = app.repository.getFolders()
+        val folderMap = app.repository.getFolderChannelMap()
+        val visible = all.filter { ch ->
+            overrides[ch.key]?.hidden != true &&
+                !io.github.fourkings6114.iptv.data.ParentalLock.isChannelLocked(
+                    ch, settings, overrides[ch.key], folders, folderMap
+                )
+        }
+        val byKey = visible.associateBy { it.key }
         val pinned = app.repository.getPinnedKeys().mapNotNull { byKey[it] }
         val favs = app.repository.getFavorites().mapNotNull { byKey[it] }
-        val picked = (pinned + favs + all)
+        val picked = (pinned + favs + visible)
             .distinctBy { it.key }
             .take(MAX_PREVIEW_PROGRAMS)
         if (picked.isEmpty()) return 0
 
         val nowNext = app.repository.loadNowNext(pack.epgPath, settings.epgOffsetMinutes)
-        val overrides = app.repository.getChannelOverridesMap()
         val isFa = settings.language == AppLanguage.FA
         val resolver = app.contentResolver
 
@@ -141,10 +149,19 @@ object TvHomeChannelPublisher {
         val all = app.repository.loadCachedChannels(pack.id)
         if (all.isEmpty()) return 0
 
-        val byKey = all.associateBy { it.key }
+        val overrides = app.repository.getChannelOverridesMap()
+        val folders = app.repository.getFolders()
+        val folderMap = app.repository.getFolderChannelMap()
+        val visible = all.filter { ch ->
+            overrides[ch.key]?.hidden != true &&
+                !io.github.fourkings6114.iptv.data.ParentalLock.isChannelLocked(
+                    ch, settings, overrides[ch.key], folders, folderMap
+                )
+        }
+        val byKey = visible.associateBy { it.key }
         val pinned = app.repository.getPinnedKeys().mapNotNull { byKey[it] }
         val favs = app.repository.getFavorites().mapNotNull { byKey[it] }
-        val chosen = (pinned + favs + all)
+        val chosen = (pinned + favs + visible)
             .distinctBy { it.key }
             .take(MAX_TIF_CHANNELS)
 

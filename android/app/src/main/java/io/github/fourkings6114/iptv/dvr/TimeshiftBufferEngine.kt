@@ -49,7 +49,10 @@ class TimeshiftBufferEngine(
     private val _state = MutableStateFlow(DiskTimeshiftState())
     val state: StateFlow<DiskTimeshiftState> = _state.asStateFlow()
 
+    @Volatile
     private var activeSession = false
+    private var activeWriterToken = 0L
+    private var nextWriterToken = 1L
     private var maxBytesPerPart = 256L * 1024L * 1024L
     private var maxMinutes = 15
     private var maxMb = 512
@@ -82,6 +85,7 @@ class TimeshiftBufferEngine(
             this.olderPartBytes = 0L
             this.currentPartBytes = 0L
             this.encryptedDetected = false
+            this.activeWriterToken = 0L
             this.seenSegmentUris.clear()
             this.lastFlushMs = startedAtMs
             val first = File(dir, "${sessionPrefix}_0.ts")
@@ -119,6 +123,7 @@ class TimeshiftBufferEngine(
             currentFile = null
             currentPartBytes = 0L
             olderPartBytes = 0L
+            this.activeWriterToken = 0L
             seenSegmentUris.clear()
             encryptedDetected = false
             _state.value = DiskTimeshiftState()
@@ -129,33 +134,59 @@ class TimeshiftBufferEngine(
         stop()
     }
 
-    private fun shouldAcceptSegmentUri(uri: String): Boolean = synchronized(writeLock) {
-        if (!activeSession) return false
+    private fun tryClaimWriter(uri: String): Long = synchronized(writeLock) {
+        if (!activeSession) return 0L
+        // Prevent parallel demuxed audio/video DataSources from interleaving bytes into one .ts file.
+        if (activeWriterToken != 0L) return 0L
         // Deduplicate HLS segment URLs so ExoPlayer retries/probes do not double-write packets.
         val isSingleContinuous = !uri.substringBefore('?').lowercase(Locale.ROOT).let {
             it.endsWith(".ts") || it.endsWith(".m2ts") || it.endsWith(".aac") || it.endsWith(".m4s")
         }
-        if (isSingleContinuous) return true
-        if (!seenSegmentUris.add(uri)) return false
-        if (seenSegmentUris.size > 400) {
-            val iter = seenSegmentUris.iterator()
-            repeat(150) { if (iter.hasNext()) { iter.next(); iter.remove() } }
+        if (!isSingleContinuous) {
+            if (!seenSegmentUris.add(uri)) return 0L
+            if (seenSegmentUris.size > 400) {
+                val iter = seenSegmentUris.iterator()
+                repeat(150) { if (iter.hasNext()) { iter.next(); iter.remove() } }
+            }
         }
-        true
+        val token = nextWriterToken++
+        activeWriterToken = token
+        token
     }
 
-    private fun appendBytes(buffer: ByteArray, offset: Int, length: Int) {
-        if (length <= 0) return
+    private fun releaseWriter(token: Long) {
+        if (token == 0L) return
         synchronized(writeLock) {
-            if (!activeSession) return
-            val out = currentOut ?: return
-            if (currentPartBytes + length > maxBytesPerPart) {
+            if (activeWriterToken == token) activeWriterToken = 0L
+        }
+    }
+
+    private fun appendBytes(writerToken: Long, buffer: ByteArray, offset: Int, length: Int) {
+        if (length <= 0 || writerToken == 0L) return
+        synchronized(writeLock) {
+            if (!activeSession || activeWriterToken != writerToken) return
+            if (currentOut == null) return
+            var pos = offset
+            var rem = length
+            if (currentPartBytes + rem > maxBytesPerPart) {
+                // Split on a 188-byte MPEG-TS packet boundary when possible to avoid visual glitches.
+                val space = (maxBytesPerPart - currentPartBytes).coerceAtLeast(0L)
+                val alignedBefore = ((space / TS_PACKET_SIZE) * TS_PACKET_SIZE).toInt().coerceAtMost(rem)
+                if (alignedBefore > 0 && currentPartBytes % TS_PACKET_SIZE == 0L) {
+                    runCatching {
+                        currentOut?.write(buffer, pos, alignedBefore)
+                        currentPartBytes += alignedBefore
+                    }
+                    pos += alignedBefore
+                    rem -= alignedBefore
+                }
                 rotatePartLocked()
             }
             val activeOut = currentOut ?: return
+            if (rem <= 0) return
             runCatching {
-                activeOut.write(buffer, offset, length)
-                currentPartBytes += length
+                activeOut.write(buffer, pos, rem)
+                currentPartBytes += rem
                 val now = System.currentTimeMillis()
                 if (now - lastFlushMs >= 1_000L) {
                     activeOut.flush()
@@ -217,6 +248,7 @@ class TimeshiftBufferEngine(
     private inner class TeeDataSource(
         private val upstream: DataSource,
     ) : DataSource {
+        private var writerToken = 0L
         private var candidateForTee = false
         private var verifiedMpegTs = false
         private var headerProbeBuf: ByteArray? = null
@@ -227,6 +259,8 @@ class TimeshiftBufferEngine(
         }
 
         override fun open(dataSpec: DataSpec): Long {
+            releaseWriter(writerToken)
+            writerToken = 0L
             candidateForTee = false
             verifiedMpegTs = false
             headerProbeBuf = null
@@ -240,10 +274,13 @@ class TimeshiftBufferEngine(
             if (activeSession &&
                 dataSpec.position == 0L &&
                 !shouldSkipUri(uriStr, contentType) &&
-                (len == C.LENGTH_UNSET.toLong() || len >= 512L) &&
-                shouldAcceptSegmentUri(uriStr)
+                (len == C.LENGTH_UNSET.toLong() || len >= 512L)
             ) {
-                candidateForTee = true
+                val claimed = tryClaimWriter(uriStr)
+                if (claimed != 0L) {
+                    writerToken = claimed
+                    candidateForTee = true
+                }
             }
             return len
         }
@@ -252,7 +289,7 @@ class TimeshiftBufferEngine(
             val read = upstream.read(buffer, offset, length)
             if (read > 0 && candidateForTee) {
                 if (verifiedMpegTs) {
-                    appendBytes(buffer, offset, read)
+                    appendBytes(writerToken, buffer, offset, read)
                 } else {
                     probeAndMaybeWrite(buffer, offset, read)
                 }
@@ -265,9 +302,11 @@ class TimeshiftBufferEngine(
             if (existing == null && read >= TS_PROBE_MIN_BYTES) {
                 if (isLikelyMpegTs(buffer, offset, read)) {
                     verifiedMpegTs = true
-                    appendBytes(buffer, offset, read)
+                    appendBytes(writerToken, buffer, offset, read)
                 } else {
                     candidateForTee = false
+                    releaseWriter(writerToken)
+                    writerToken = 0L
                     if (read >= 188) markEncryptedSkipped()
                 }
                 return
@@ -281,11 +320,13 @@ class TimeshiftBufferEngine(
             if (headerProbeLen >= TS_PROBE_MIN_BYTES) {
                 if (isLikelyMpegTs(acc, 0, headerProbeLen)) {
                     verifiedMpegTs = true
-                    appendBytes(acc, 0, headerProbeLen)
+                    appendBytes(writerToken, acc, 0, headerProbeLen)
                     val rem = read - copyLen
-                    if (rem > 0) appendBytes(buffer, offset + copyLen, rem)
+                    if (rem > 0) appendBytes(writerToken, buffer, offset + copyLen, rem)
                 } else {
                     candidateForTee = false
+                    releaseWriter(writerToken)
+                    writerToken = 0L
                     markEncryptedSkipped()
                 }
                 headerProbeBuf = null
@@ -298,6 +339,8 @@ class TimeshiftBufferEngine(
         override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
 
         override fun close() {
+            releaseWriter(writerToken)
+            writerToken = 0L
             candidateForTee = false
             verifiedMpegTs = false
             headerProbeBuf = null

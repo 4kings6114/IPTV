@@ -232,6 +232,19 @@ object StreamUrlHelper {
         }
     }
 
+    fun isSafeExternalStreamUrl(rawUrl: String?): Boolean {
+        val clean = rawUrl?.trim().orEmpty()
+        if (clean.isEmpty() || clean.length > 4096 || clean.any { it == '\r' || it == '\n' || it == '\u0000' }) {
+            return false
+        }
+        val low = clean.lowercase()
+        if (!low.startsWith("https://") && !low.startsWith("http://") && !low.startsWith("rtsp://")) {
+            return false
+        }
+        val uri = runCatching { java.net.URI(clean) }.getOrNull() ?: return false
+        return !uri.host.isNullOrBlank()
+    }
+
     fun isFastServiceUrl(url: String): Boolean {
         val low = url.lowercase()
         return "pluto.tv" in low ||

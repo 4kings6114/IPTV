@@ -122,9 +122,22 @@ class MultiViewActivity : ComponentActivity() {
 
         val seedKey = intent.getStringExtra(EXTRA_SEED_KEY)
         lifecycleScope.launch {
-            val packId = app.prefs.current.activePackId
-            val channels = PlaybackSession.state.value.queue.takeIf { it.isNotEmpty() }
+            val settings = app.prefs.current
+            val packId = settings.activePackId
+            val rawChannels = PlaybackSession.state.value.queue.takeIf { it.isNotEmpty() }
                 ?: app.repository.loadCachedChannels(packId)
+            val channels = if (settings.parentalEnabled && !PlaybackSession.parentalUnlocked.value) {
+                val overrides = app.repository.getChannelOverridesMap()
+                val folders = app.repository.getFolders()
+                val folderMap = app.repository.getFolderChannelMap()
+                rawChannels.filter { ch ->
+                    !io.github.fourkings6114.iptv.data.ParentalLock.isChannelLocked(
+                        ch, settings, overrides[ch.key], folders, folderMap
+                    )
+                }
+            } else {
+                rawChannels
+            }
             allChannelsState.value = channels
             val byKey = channels.associateBy { it.key }
 

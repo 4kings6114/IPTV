@@ -65,6 +65,7 @@ class StreamRecorderService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var recordJob: Job? = null
     private var timerJob: Job? = null
+    private var streamGuard: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -72,6 +73,14 @@ class StreamRecorderService : Service() {
         super.onCreate()
         app = application as FourKingsApp
         ensureNotificationChannel(this)
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        // Required on Android 15/16 (API 35+, targetSdk 36) for dataSync 6-hour FGS limit:
+        // stop cleanly instead of letting the system kill the process with RemoteServiceException.
+        stopActiveRecording()
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH) }
+        stopSelf(startId)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -88,27 +97,34 @@ class StreamRecorderService : Service() {
         val ua = intent?.getStringExtra(EXTRA_UA).orEmpty()
         val ref = intent?.getStringExtra(EXTRA_REF).orEmpty()
         val org = intent?.getStringExtra(EXTRA_ORG).orEmpty()
+        val maxCap = io.github.fourkings6114.iptv.data.AppPrefs.MAX_DVR_MINUTES
         val maxMin = intent?.getIntExtra(EXTRA_MAX_MINUTES, app.prefs.current.dvrMaxMinutes)
-            ?.coerceIn(5, 480)
-            ?: app.prefs.current.dvrMaxMinutes
+            ?.coerceIn(5, maxCap)
+            ?: app.prefs.current.dvrMaxMinutes.coerceIn(5, maxCap)
         val maxSizeMb = app.prefs.current.dvrMaxSizeMb.coerceIn(128, 8192)
+
+        // Always enter foreground before any early stopSelf() to avoid Android 8-16
+        // ForegroundServiceDidNotStartInTimeException crashes after startForegroundService().
+        startAsForeground(chName, "00:00 · 0 MB")
 
         if (url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://"))) {
             _state.value = RecordingUiState(
                 errorFa = "فرمت لینک این شبکه قابل ضبط مستقیم نیست.",
                 errorEn = "This stream protocol cannot be directly recorded.",
             )
-            stopSelf()
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            stopSelf(startId)
             return START_NOT_STICKY
         }
 
         // Replace any running recording cleanly
         recordJob?.cancel()
         timerJob?.cancel()
+        streamGuard?.release()
+        streamGuard = app.acquireStreamGuard()
 
         val recId = "rec_${UUID.randomUUID().toString().take(10)}"
         val startedAt = System.currentTimeMillis()
-        startAsForeground(chName, "00:00 · 0 MB")
 
         _state.value = RecordingUiState(
             isRecording = true,
@@ -183,7 +199,8 @@ class StreamRecorderService : Service() {
                         val body = resp.body ?: throw IOException("Empty response")
                         if ("mpegurl" in ct || firstUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
                             isHls = true
-                            firstBodyText = body.string()
+                            firstBodyText = readBoundedBytes(body.byteStream(), MAX_PLAYLIST_BYTES)
+                                .toString(Charsets.UTF_8)
                         } else {
                             isHls = false
                             firstBodyText = null
@@ -213,7 +230,10 @@ class StreamRecorderService : Service() {
                         }
 
                         val seenSegments = LinkedHashSet<String>(512)
-                        val keyCache = HashMap<String, ByteArray>()
+                        val keyCache = object : LinkedHashMap<String, ByteArray>(16, 0.75f, true) {
+                            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>?): Boolean =
+                                size > MAX_KEY_CACHE_ENTRIES
+                        }
                         var writtenMapUrl: String? = null
                         var consecutiveFailures = 0
 
@@ -245,11 +265,13 @@ class StreamRecorderService : Service() {
                                 if (keyInfo != null && keyInfo.method != "AES-128") {
                                     throw UnsupportedOperationException("DRM (${keyInfo.method})")
                                 }
-                                val rawSeg = fetchBytes(client, seg.url, ua, ref, org) ?: continue
+                                val rawSeg = fetchBytes(client, seg.url, ua, ref, org, MAX_SEGMENT_BYTES) ?: continue
                                 val data = if (keyInfo != null && keyInfo.method == "AES-128" && !keyInfo.uri.isNullOrBlank()) {
                                     val keyBytes = keyCache.getOrPut(keyInfo.uri) {
-                                        fetchBytes(client, keyInfo.uri, ua, ref, org)
+                                        val fetched = fetchBytes(client, keyInfo.uri, ua, ref, org, MAX_KEY_BYTES)
                                             ?: throw IOException("Missing AES key")
+                                        if (fetched.size != 16) throw IOException("Invalid AES-128 key length (${fetched.size})")
+                                        fetched
                                     }
                                     decryptAes128Cbc(rawSeg, keyBytes, keyInfo.ivHex, seg.sequence)
                                 } else {
@@ -325,6 +347,8 @@ class StreamRecorderService : Service() {
                     errorFa = errFa,
                     errorEn = errEn,
                 )
+                streamGuard?.release()
+                streamGuard = null
                 stopSelf()
             }
         }
@@ -336,6 +360,8 @@ class StreamRecorderService : Service() {
         recordJob?.cancel()
         if (recordJob == null) {
             _state.value = RecordingUiState(isRecording = false)
+            streamGuard?.release()
+            streamGuard = null
             stopSelf()
         }
     }
@@ -343,34 +369,68 @@ class StreamRecorderService : Service() {
     override fun onDestroy() {
         timerJob?.cancel()
         recordJob?.cancel()
+        streamGuard?.release()
+        streamGuard = null
         scope.cancel()
         super.onDestroy()
     }
 
+    private fun sanitizeHeaderValue(raw: String): String =
+        raw.filter { it >= ' ' && it != '\u007F' }.trim().take(512)
+
     private fun buildRequest(url: String, ua: String, ref: String, org: String): Request {
+        val safeUa = sanitizeHeaderValue(ua).ifBlank { StreamUrlHelper.UA_DESKTOP_CHROME }
+        val safeRef = sanitizeHeaderValue(ref)
+        val safeOrg = sanitizeHeaderValue(org)
         val b = Request.Builder()
             .url(url)
-            .header("User-Agent", ua.ifBlank { StreamUrlHelper.UA_DESKTOP_CHROME })
+            .header("User-Agent", safeUa)
             .header("Accept", "*/*")
-        if (ref.isNotBlank()) b.header("Referer", ref)
-        if (org.isNotBlank()) b.header("Origin", org)
+        if (safeRef.isNotBlank()) b.header("Referer", safeRef)
+        if (safeOrg.isNotBlank()) b.header("Origin", safeOrg)
         return b.build()
     }
 
     private fun fetchText(client: OkHttpClient, url: String, ua: String, ref: String, org: String): String {
         client.newCall(buildRequest(url, ua, ref, org)).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-            return resp.body?.string() ?: throw IOException("Empty playlist")
+            val body = resp.body ?: throw IOException("Empty playlist")
+            return readBoundedBytes(body.byteStream(), MAX_PLAYLIST_BYTES).toString(Charsets.UTF_8)
         }
     }
 
-    private fun fetchBytes(client: OkHttpClient, url: String, ua: String, ref: String, org: String): ByteArray? =
+    private fun fetchBytes(
+        client: OkHttpClient,
+        url: String,
+        ua: String,
+        ref: String,
+        org: String,
+        maxBytes: Int = MAX_SEGMENT_BYTES,
+    ): ByteArray? =
         runCatching {
             client.newCall(buildRequest(url, ua, ref, org)).execute().use { resp ->
                 if (!resp.isSuccessful) return null
-                resp.body?.bytes()
+                val body = resp.body ?: return null
+                if (body.contentLength() > maxBytes) return null
+                readBoundedBytes(body.byteStream(), maxBytes)
             }
         }.getOrNull()
+
+    private fun readBoundedBytes(input: java.io.InputStream, maxBytes: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream(minOf(maxBytes, 32 * 1024))
+        val buf = ByteArray(16 * 1024)
+        var total = 0
+        input.use { ins ->
+            while (true) {
+                val n = ins.read(buf)
+                if (n == -1) break
+                total += n
+                if (total > maxBytes) throw IOException("Response exceeds $maxBytes bytes limit")
+                out.write(buf, 0, n)
+            }
+        }
+        return out.toByteArray()
+    }
 
     private fun decryptAes128Cbc(data: ByteArray, key: ByteArray, ivHex: String?, sequence: Long): ByteArray {
         val iv = if (!ivHex.isNullOrBlank() && ivHex.length <= 32) {
@@ -403,8 +463,19 @@ class StreamRecorderService : Service() {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = resolver.insert(targetCollection, values) ?: return null
-            resolver.openOutputStream(uri)?.use { out ->
-                FileInputStream(sourceFile).use { inp -> inp.copyTo(out, 64 * 1024) }
+            val copied = try {
+                val outStream = resolver.openOutputStream(uri)
+                    ?: throw IOException("MediaStore returned null OutputStream")
+                outStream.use { out ->
+                    FileInputStream(sourceFile).use { inp -> inp.copyTo(out, 64 * 1024) }
+                }
+            } catch (t: Throwable) {
+                runCatching { resolver.delete(uri, null, null) }
+                throw t
+            }
+            if (copied <= 0L) {
+                runCatching { resolver.delete(uri, null, null) }
+                return null
             }
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
@@ -476,6 +547,10 @@ class StreamRecorderService : Service() {
     companion object {
         private val SAFE_FILENAME_RE = Regex("[^A-Za-z0-9\\u0600-\\u06FF._ -]")
         private val MULTI_SPACE_RE = Regex("\\s+")
+        private const val MAX_PLAYLIST_BYTES = 2 * 1024 * 1024
+        private const val MAX_SEGMENT_BYTES = 32 * 1024 * 1024
+        private const val MAX_KEY_BYTES = 64
+        private const val MAX_KEY_CACHE_ENTRIES = 32
         private const val NOTIF_CHANNEL_ID = "dvr_recording"
         private const val NOTIF_ID = 4109
         private const val ACTION_STOP = "io.github.fourkings6114.iptv.DVR_STOP"

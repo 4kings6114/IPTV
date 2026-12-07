@@ -6,8 +6,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.4.1"
-val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 6
+val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.4.2"
+val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 7
 
 val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
@@ -160,7 +160,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
 
     // Media3 MediaSession (lockscreen, Bluetooth headset, smartwatch & notification controls)
-    implementation("androidx.media3:media3-session:1.9.0")
+    implementation("androidx.media3:media3-session:$media3Version")
 
     // Unit tests (JVM)
     testImplementation("junit:junit:4.13.2")

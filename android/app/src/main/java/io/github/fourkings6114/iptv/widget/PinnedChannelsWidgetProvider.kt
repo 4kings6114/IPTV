@@ -57,21 +57,29 @@ class PinnedChannelsWidgetProvider : AppWidgetProvider() {
         val pack = RepoCatalog.byId(settings.activePackId)
 
         val channels = app.repository.loadCachedChannels(pack.id)
-        val byKey = channels.associateBy { it.key }
         val overrides = app.repository.getChannelOverridesMap()
+        val folders = app.repository.getFolders()
+        val folderMap = app.repository.getFolderChannelMap()
+        val allowed = channels.filter { ch ->
+            overrides[ch.key]?.hidden != true &&
+                !io.github.fourkings6114.iptv.data.ParentalLock.isChannelLocked(
+                    ch, settings, overrides[ch.key], folders, folderMap
+                )
+        }
+        val byKey = allowed.associateBy { it.key }
         val pinnedKeys = app.repository.getPinnedKeys()
         val historyKeys = app.repository.getHistory().map { it.channelKey }
         val nowNext = app.repository.loadNowNext(pack.epgPath, settings.epgOffsetMinutes)
 
         val picked = LinkedHashSet<String>(4)
         for (k in pinnedKeys) {
-            if (k in byKey && overrides[k]?.hidden != true && picked.size < 4) picked.add(k)
+            if (k in byKey && picked.size < 4) picked.add(k)
         }
         for (k in historyKeys) {
-            if (k in byKey && overrides[k]?.hidden != true && picked.size < 4) picked.add(k)
+            if (k in byKey && picked.size < 4) picked.add(k)
         }
-        for (ch in channels) {
-            if (overrides[ch.key]?.hidden != true && picked.size < 4) picked.add(ch.key)
+        for (ch in allowed) {
+            if (picked.size < 4) picked.add(ch.key)
         }
         val items = picked.mapNotNull { byKey[it] }
 

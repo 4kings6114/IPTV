@@ -83,7 +83,7 @@ object BuildSummaryParser {
                 val name = origName.lowercase()
                 val url = a.optString("browser_download_url", "")
                 val size = a.optLong("size", 0L)
-                if (!url.startsWith("https://")) continue
+                if (!isTrustedReleaseAssetUrl(url)) continue
                 if (name == "sha256sums.txt") {
                     shaSumsUrl = url
                     continue
@@ -115,10 +115,12 @@ object BuildSummaryParser {
             universalUrl -> universalSize
             else -> fallbackSize
         }
+        val rawHtmlUrl = obj.optString("html_url", RepoCatalog.repoWebUrl)
+        val safeHtmlUrl = if (isTrustedReleasePageUrl(rawHtmlUrl)) rawHtmlUrl else RepoCatalog.repoWebUrl
         return UpdateInfo(
             tagName = tag,
             versionName = version,
-            htmlUrl = obj.optString("html_url", RepoCatalog.repoWebUrl),
+            htmlUrl = safeHtmlUrl,
             apkDownloadUrl = chosenUrl,
             apkFileName = chosenName,
             apkSizeBytes = chosenSize,
@@ -131,6 +133,51 @@ object BuildSummaryParser {
 
     private val WS_SPLIT_RE = Regex("\\s+")
     private val SHA256_RE = Regex("^[0-9a-f]{64}$")
+    private const val TRUSTED_REPO_PREFIX = "/4kings6114/iptv/releases/"
+
+    /**
+     * Strict HTTPS allowlist for GitHub Release asset URLs of this repository.
+     * Prevents compromised/unexpected redirects or API responses from pointing at arbitrary hosts.
+     */
+    fun isTrustedReleaseAssetUrl(rawUrl: String?): Boolean {
+        val uri = parseHttpsUri(rawUrl) ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        val path = uri.rawPath?.lowercase().orEmpty()
+        if (host == "github.com") {
+            return path.startsWith("${TRUSTED_REPO_PREFIX}download/")
+        }
+        return isTrustedGitHubDownloadHost(host)
+    }
+
+    /** Allowlist for redirect target hosts reached while downloading GitHub release assets. */
+    fun isTrustedGitHubDownloadHost(host: String?): Boolean {
+        val h = host?.trim()?.lowercase().orEmpty()
+        if (h.isEmpty()) return false
+        return h == "github.com" ||
+            h == "objects.githubusercontent.com" ||
+            h == "release-assets.githubusercontent.com" ||
+            h == "github-releases.githubusercontent.com" ||
+            h.endsWith(".githubusercontent.com")
+    }
+
+    fun isTrustedReleasePageUrl(rawUrl: String?): Boolean {
+        val uri = parseHttpsUri(rawUrl) ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        val path = uri.rawPath?.lowercase().orEmpty()
+        return host == "github.com" && path.startsWith(TRUSTED_REPO_PREFIX)
+    }
+
+    private fun parseHttpsUri(rawUrl: String?): java.net.URI? {
+        val clean = rawUrl?.trim().orEmpty()
+        if (clean.isEmpty() || clean.length > 2048 || clean.any { it == '\r' || it == '\n' || it == '\u0000' }) {
+            return null
+        }
+        val uri = runCatching { java.net.URI(clean) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("https", ignoreCase = true)) return null
+        if (!uri.userInfo.isNullOrEmpty()) return null
+        if (uri.port != -1 && uri.port != 443) return null
+        return uri
+    }
 
     /**
      * Parse standard `sha256sum` output lines (`<64-hex>  <filename>`) for [fileName].
