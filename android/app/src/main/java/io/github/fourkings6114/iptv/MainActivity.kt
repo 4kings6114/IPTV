@@ -3,7 +3,7 @@ package io.github.fourkings6114.iptv
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognizerIntent
@@ -384,7 +384,7 @@ class MainActivity : ComponentActivity() {
                 val url = StreamUrlHelper.normalizeUrl(src.url)
                 if (!StreamUrlHelper.isSafeExternalStreamUrl(url)) return
                 val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(Uri.parse(url), "video/*")
+                    setDataAndType(url.toUri(), "video/*")
                     putExtra("title", channel.cleanName)
                     val hdr = ArrayList<String>()
                     src.headers().forEach { (k, v) -> hdr.add(k); hdr.add(v) }
@@ -403,7 +403,7 @@ class MainActivity : ComponentActivity() {
 
             fun openUrl(url: String) {
                 if (url.startsWith("https://")) {
-                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
                 }
             }
 
@@ -991,7 +991,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openRecordingExternal(rec: RecordingEntry, share: Boolean) {
         val rawStr = rec.contentUri.ifBlank { rec.filePath }
-        val raw = Uri.parse(rawStr)
+        val raw = rawStr.toUri()
         val safeUri = if (raw.scheme == "content") {
             raw
         } else {

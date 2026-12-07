@@ -53,7 +53,7 @@ import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import io.github.fourkings6114.iptv.update.ApkUpdater
 import io.github.fourkings6114.iptv.widget.PinnedChannelsWidgetProvider
-import android.net.Uri
+import androidx.core.net.toUri
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -633,7 +633,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             withContext(Dispatchers.IO) {
                 runCatching {
                     val target = entry.contentUri.ifBlank { entry.filePath }
-                    val uri = Uri.parse(target)
+                    val uri = target.toUri()
                     if (uri.scheme == "content") {
                         app.contentResolver.delete(uri, null, null)
                     }

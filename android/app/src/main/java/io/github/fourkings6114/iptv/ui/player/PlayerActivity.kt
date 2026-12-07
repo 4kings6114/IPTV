@@ -14,6 +14,7 @@ import android.graphics.drawable.Icon as AndroidIcon
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -398,7 +399,7 @@ class PlayerActivity : ComponentActivity() {
                         .setArtist("4Kings TV")
                         .apply {
                             val logo = ch?.logoUrl.orEmpty()
-                            if (logo.startsWith("https://")) setArtworkUri(Uri.parse(logo))
+                            if (logo.startsWith("https://")) setArtworkUri(logo.toUri())
                         }
                         .build()
                 }
@@ -1075,7 +1076,7 @@ class PlayerActivity : ComponentActivity() {
         val url = StreamUrlHelper.normalizeUrl(source.url)
         if (!StreamUrlHelper.isSafeExternalStreamUrl(url)) return
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(url), "video/*")
+            setDataAndType(url.toUri(), "video/*")
             putExtra("title", channel.cleanName)
             val headerList = ArrayList<String>()
             source.headers().forEach { (k, v) ->
@@ -1150,12 +1151,12 @@ class PlayerActivity : ComponentActivity() {
             addAction(ACTION_PIP_NEXT)
             addAction(ACTION_PIP_PREV)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(pipActionReceiver, filter, RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(pipActionReceiver, filter)
-        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            pipActionReceiver,
+            filter,
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 
     private fun hideSystemBars() {
@@ -2218,7 +2219,7 @@ private fun PlayerRoot(
                                     style = MaterialTheme.typography.titleSmall,
                                     color = if (active) palette.accent else palette.textPrimary,
                                 )
-                                val host = runCatching { Uri.parse(src.url).host.orEmpty() }.getOrDefault("")
+                                val host = runCatching { src.url.toUri().host.orEmpty() }.getOrDefault("")
                                 Text(
                                     text = host.ifBlank { src.url.take(48) },
                                     style = MaterialTheme.typography.labelSmall,
