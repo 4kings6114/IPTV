@@ -461,9 +461,8 @@ class LocalPackageTests(unittest.TestCase):
 
     def test_probe_blocks_private_loopback_metadata_userinfo_and_dns_rebinding(self):
         import socket
-        from unittest import mock
 
-        from iptv_bot.probe import iter_m3u_channels, probe_stream, record_clip
+        from local_bot.iptv_bot.probe import iter_m3u_channels, probe_stream, record_clip
 
         blocked_urls = [
             "http://127.0.0.1:8080/live.ts",
@@ -485,32 +484,34 @@ class LocalPackageTests(unittest.TestCase):
             "https://user:pass@93.184.216.34/live.m3u8",
             "file:///etc/passwd",
         ]
-        with mock.patch("iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"):
-            with mock.patch("iptv_bot.probe._run_tool") as run_mock:
-                for bad in blocked_urls:
-                    res, img = probe_stream(bad)
-                    self.assertEqual(res["status"], "failed", bad)
-                    self.assertIsNone(img)
-                    cres, cbytes = record_clip(bad)
-                    self.assertEqual(cres["status"], "failed", bad)
-                    self.assertIsNone(cbytes)
-                run_mock.assert_not_called()
+        with (
+            patch("local_bot.iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("local_bot.iptv_bot.probe._run_tool") as run_mock,
+        ):
+            for bad in blocked_urls:
+                res, img = probe_stream(bad)
+                self.assertEqual(res["status"], "failed", bad)
+                self.assertIsNone(img)
+                cres, cbytes = record_clip(bad)
+                self.assertEqual(cres["status"], "failed", bad)
+                self.assertIsNone(cbytes)
+            run_mock.assert_not_called()
 
         # DNS resolving to private IP or failing DNS must fail closed
         fake_private = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.168.1.9", 0))]
         with (
-            mock.patch("iptv_bot.probe.socket.getaddrinfo", return_value=fake_private),
-            mock.patch("iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
-            mock.patch("iptv_bot.probe._run_tool") as run_mock,
+            patch("local_bot.iptv_bot.probe.socket.getaddrinfo", return_value=fake_private),
+            patch("local_bot.iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("local_bot.iptv_bot.probe._run_tool") as run_mock,
         ):
             res, _ = probe_stream("https://rebind.example/live.m3u8")
             self.assertEqual(res["status"], "failed")
             run_mock.assert_not_called()
 
         with (
-            mock.patch("iptv_bot.probe.socket.getaddrinfo", side_effect=socket.gaierror("nx")),
-            mock.patch("iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
-            mock.patch("iptv_bot.probe._run_tool") as run_mock,
+            patch("local_bot.iptv_bot.probe.socket.getaddrinfo", side_effect=socket.gaierror("nx")),
+            patch("local_bot.iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("local_bot.iptv_bot.probe._run_tool") as run_mock,
         ):
             res, _ = record_clip("https://missing.example/live.m3u8")
             self.assertEqual(res["status"], "failed")
