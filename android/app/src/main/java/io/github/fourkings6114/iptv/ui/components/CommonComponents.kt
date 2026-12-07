@@ -111,13 +111,13 @@ fun ChannelLogo(
         }
     }
 
-    val primaryUrl = remember(logoUrl, targetPx) {
-        LogoUrlHelper.normalizeLogoUrl(logoUrl, preferredWidthPx = targetPx)
+    val cacheEpoch = LogoUrlHelper.cacheEpoch()
+    val primaryUrl = remember(logoUrl, targetPx, cacheEpoch) {
+        LogoUrlHelper.resolvePreferredLogoUrl(logoUrl, preferredWidthPx = targetPx)
     }
     val secondaryUrl = remember(primaryUrl, logoUrl) {
         if (primaryUrl.isEmpty()) null else LogoUrlHelper.fallbackUrl(primaryUrl, logoUrl)
     }
-    val cacheEpoch = LogoUrlHelper.cacheEpoch()
 
     // 0 = primary, 1 = secondary fallback, 2 = failed (monogram only)
     var attempt by remember(primaryUrl, cacheEpoch) {

@@ -24,6 +24,7 @@ from .storage import atomic_write, json_text, read_json
 SOURCES = (
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
     "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
+    "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml",
     "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
     "https://fehmi.github.io/world-epg/guide.xml.gz",
     "https://raw.githubusercontent.com/TurboSpeedAlmighty/EPG/guides/us.xml.gz",
@@ -132,6 +133,78 @@ SOURCES = (
     "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
 )
+
+# Exact, verified 1-to-1 source-scoped XMLTV channel slug aliases (never name guessing,
+# never applied across unrelated feeds, never collapses @Regional feeds).
+_TELEWEBION_IRIB_ALIASES: dict[str, str] = {
+    "tv1": "IRIB1.ir",
+    "tv1plus": "IRIB1Plus.ir",
+    "tv2": "IRIB2.ir",
+    "tv3": "IRIB3.ir",
+    "tv4": "IRIB4.ir",
+    "irinn": "IRINN.ir",
+    "irinn2": "IRINN2.ir",
+    "nasim": "Nasim.ir",
+    "varzesh": "VarzeshTV.ir",
+    "hdtest": "Tamasha.ir",
+    "pooya": "PooyaTV.ir",
+    "ifilm": "iFilmPersian.ir",
+    "namayesh": "NamayeshTV.ir",
+    "tehran": "TehranTV.ir",
+    "mostanad": "IRIBMostanad.ir",
+    "quran": "QuranTV.ir",
+    "amouzesh": "AmouzeshTV.ir",
+    "salamat": "SalamatTV.ir",
+    "ofogh": "OfoghTV.ir",
+    "omid": "IRIBOmid.ir",
+    "faratar": "IRIBUHD.ir",
+    "sport1": "TelewebionSport1.ir",
+    "sport2": "TelewebionSport2.ir",
+    "sport3": "TelewebionSport3.ir",
+    "abadan": "AbadanTV.ir",
+    "aflak": "AflakTV.ir",
+    "aftab": "AftabTV.ir",
+    "alborz": "AlborzTV.ir",
+    "atrak": "AtrakTV.ir",
+    "azarbayjangharbi": "WestAzerbaijanTV.ir",
+    "baran": "BaranTV.ir",
+    "bushehr": "BoushehrTV.ir",
+    "dena": "DenaTV.ir",
+    "esfahan": "IsfahanTV.ir",
+    "eshragh": "EshraghNetwork.ir",
+    "fars": "FarsTV.ir",
+    "golkhane": "GolkhaneTv.ir",
+    "hamoon": "HamoonTV.ir",
+    "ilam": "IlamTV.ir",
+    "jahanbin": "JahanbinTV.ir",
+    "karoon": "KaroonTV.ir",
+    "kerman": "KermanTV.ir",
+    "khalijefars": "KhalijeFarsTV.ir",
+    "khavaran": "KhavaranTV.ir",
+    "khoozestan": "KhozestanTV.ir",
+    "khorasanrazavi": "KhorasanRazaviTV.ir",
+    "kish": "KishTV.ir",
+    "kordestan": "KordestanTV.ir",
+    "labbayk": "LabbaykTV.ir",
+    "mahabad": "MahabadTV.ir",
+    "makran": "MakranTV.ir",
+    "noor": "NoorTV.ir",
+    "qazvin": "QazvinTV.ir",
+    "razavi": "RazaviTV.ir",
+    "sabalan": "SabalanTV.ir",
+    "sabz": "SabzTV.ir",
+    "sahand": "SahandTV.ir",
+    "semnan": "SemnanTV.ir",
+    "sina": "HamedanTV.ir",
+    "taban": "YazdTV.ir",
+    "tabarestan": "TabarestanTV.ir",
+    "zagros": "ZagrosTV.ir",
+}
+
+SOURCE_CHANNEL_ALIASES: dict[str, dict[str, str]] = {
+    "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml": _TELEWEBION_IRIB_ALIASES,
+}
+
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
 MAX_PROGRAMMES = 2000000
@@ -223,7 +296,7 @@ def programme_time(element, now):
     return start, stop
 
 
-def _extract_source(source_path_str, spool_path_str, wanted_keys, wanted_canon, now):
+def _extract_source(source_path_str, spool_path_str, wanted_keys, wanted_canon, now, aliases=None):
     """Single-pass atomic XMLTV validation and candidate programme spooling.
 
     Parses the entire source stream once; any DTD, external entity, malformed
@@ -249,9 +322,10 @@ def _extract_source(source_path_str, spool_path_str, wanted_keys, wanted_canon, 
                 count += 1
                 if count > MAX_PROGRAMMES:
                     raise ValueError("Too many programmes")
-                identifier = element.get("channel", "")
-                if identifier not in declared:
+                raw_id = element.get("channel", "")
+                if raw_id not in declared:
                     continue
+                identifier = aliases.get(raw_id.casefold(), raw_id) if aliases else raw_id
                 matched = match_cache.get(identifier)
                 if matched is None:
                     matched = stable_id(identifier) in wanted_keys or any(
@@ -266,6 +340,8 @@ def _extract_source(source_path_str, spool_path_str, wanted_keys, wanted_canon, 
                     continue
                 if window[1] > now and window[0] <= window_end:
                     live_ids.add(identifier)
+                if identifier != raw_id:
+                    element.set("channel", identifier)
                 body = ET.tostring(element, encoding="utf-8") + b"\n"
                 pos = spool_bytes
                 spool_bytes += len(body)
@@ -348,6 +424,7 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                 src_path = temp / f"source-{idx}"
                 spool_path = temp / f"spool-{idx}"
                 fetch(src_url, src_path)
+                aliases = SOURCE_CHANNEL_ALIASES.get(src_url)
                 if cpu_pool is not None:
                     return cpu_pool.submit(
                         _extract_source,
@@ -356,9 +433,10 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                         wanted_keys,
                         wanted_canon,
                         now,
+                        aliases,
                     ).result()
                 return _extract_source(
-                    str(src_path), str(spool_path), wanted_keys, wanted_canon, now
+                    str(src_path), str(spool_path), wanted_keys, wanted_canon, now, aliases
                 )
 
             futures = (
@@ -377,7 +455,12 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                         else:
                             fetch(url, path)
                             live_ids, records = _extract_source(
-                                str(path), str(spool_path), wanted_keys, wanted_canon, now
+                                str(path),
+                                str(spool_path),
+                                wanted_keys,
+                                wanted_canon,
+                                now,
+                                SOURCE_CHANNEL_ALIASES.get(url),
                             )
                         choices = {}
                         for identifier in live_ids:

@@ -238,6 +238,11 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     if stats.is_file() and not stats.is_symlink():
         atomic_write(destination / stats.name, stats.read_text(encoding="utf-8"))
     report["site"]["icons"] = write_icons(destination / "icons")
+    from .logo_mirror import copy_logo_mirror
+
+    mirrored_count = copy_logo_mirror(root / ".cache/iptv/logo-mirror", destination / "logos")
+    if mirrored_count:
+        report["site"]["logo_mirror_count"] = mirrored_count
     public_report = {key: value for key, value in report.items() if key != "editor"}
     atomic_write(destination / "build_report.json", compact_json_text(public_report))
     atomic_write(destination / "last_run.json", json_text(telemetry))

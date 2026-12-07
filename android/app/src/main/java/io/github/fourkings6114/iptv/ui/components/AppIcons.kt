@@ -501,4 +501,59 @@ object AppIcons {
             moveTo(13f, 7f); lineTo(20f, 12f); lineTo(13f, 17f); close()
         }
     }
+
+    val Mic: ImageVector by lazy {
+        stroked("Mic") {
+            moveTo(9f, 6f); curveTo(9f, 4.3f, 10.3f, 3f, 12f, 3f)
+            curveTo(13.7f, 3f, 15f, 4.3f, 15f, 6f); verticalLineTo(12f)
+            curveTo(15f, 13.7f, 13.7f, 15f, 12f, 15f)
+            curveTo(10.3f, 15f, 9f, 13.7f, 9f, 12f); close()
+            moveTo(5.5f, 11.5f); curveTo(5.5f, 15.1f, 8.4f, 18f, 12f, 18f)
+            curveTo(15.6f, 18f, 18.5f, 15.1f, 18.5f, 11.5f)
+            moveTo(12f, 18f); verticalLineTo(21f)
+            moveTo(9f, 21f); horizontalLineTo(15f)
+        }
+    }
+
+    val User: ImageVector by lazy {
+        stroked("User") {
+            moveTo(12f, 4f); curveTo(14.2f, 4f, 16f, 5.8f, 16f, 8f)
+            curveTo(16f, 10.2f, 14.2f, 12f, 12f, 12f)
+            curveTo(9.8f, 12f, 8f, 10.2f, 8f, 8f)
+            curveTo(8f, 5.8f, 9.8f, 4f, 12f, 4f)
+            moveTo(5f, 20f); curveTo(5f, 16.5f, 8.1f, 14.5f, 12f, 14.5f)
+            curveTo(15.9f, 14.5f, 19f, 16.5f, 19f, 20f)
+        }
+    }
+
+    val CloudSync: ImageVector by lazy {
+        stroked("CloudSync") {
+            moveTo(7f, 17.5f); horizontalLineTo(17.5f)
+            curveTo(19.7f, 17.5f, 21.5f, 15.8f, 21.5f, 13.7f)
+            curveTo(21.5f, 11.7f, 20f, 10.1f, 18f, 9.9f)
+            curveTo(17.4f, 6.8f, 14.7f, 4.5f, 11.5f, 4.5f)
+            curveTo(8.1f, 4.5f, 5.3f, 7.1f, 5f, 10.5f)
+            curveTo(3.3f, 11f, 2.5f, 12.5f, 2.5f, 14.1f)
+            curveTo(2.5f, 16f, 4.5f, 17.5f, 7f, 17.5f)
+            moveTo(12f, 9.5f); verticalLineTo(14.5f)
+            moveTo(9.8f, 12.2f); lineTo(12f, 14.6f); lineTo(14.2f, 12.2f)
+        }
+    }
+
+    val Activity: ImageVector by lazy {
+        stroked("Activity") {
+            moveTo(3f, 12f); horizontalLineTo(7f); lineTo(9.8f, 5.5f)
+            lineTo(14.2f, 18.5f); lineTo(17f, 12f); horizontalLineTo(21f)
+        }
+    }
+
+    val Replay: ImageVector by lazy {
+        stroked("Replay") {
+            moveTo(4.5f, 12f); curveTo(4.5f, 16.1f, 7.9f, 19.5f, 12f, 19.5f)
+            curveTo(16.1f, 19.5f, 19.5f, 16.1f, 19.5f, 12f)
+            curveTo(19.5f, 7.9f, 16.1f, 4.5f, 12f, 4.5f)
+            curveTo(9.4f, 4.5f, 7.1f, 5.9f, 5.8f, 8f)
+            moveTo(5.5f, 4.5f); verticalLineTo(8.5f); horizontalLineTo(9.5f)
+        }
+    }
 }

@@ -17,7 +17,9 @@ import io.github.fourkings6114.iptv.data.LocalDatabase
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.StreamCookieJar
 import io.github.fourkings6114.iptv.data.SyncWorker
+import io.github.fourkings6114.iptv.data.WebDavSyncClient
 import io.github.fourkings6114.iptv.dvr.StreamRecorderService
+import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.update.ApkUpdater
 import okhttp3.Cache
@@ -45,6 +47,8 @@ class FourKingsApp : Application(), ImageLoaderFactory {
     lateinit var castController: CastController
         private set
     lateinit var apkUpdater: ApkUpdater
+        private set
+    lateinit var webDavSync: WebDavSyncClient
         private set
 
     override fun onCreate() {
@@ -109,6 +113,7 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         repository = IptvRepository(okHttpClient, database)
         castController = CastController(this, okHttpClient)
         apkUpdater = ApkUpdater(this, okHttpClient)
+        webDavSync = WebDavSyncClient(okHttpClient)
 
         // Register singleton Coil factory eagerly so release builds always pick up SVG/GIF + custom UA.
         Coil.setImageLoader(this)
@@ -117,8 +122,12 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         StreamRecorderService.ensureNotificationChannel(this)
         SyncWorker.schedule(this, prefs.current.autoRefreshHours)
 
-        // Defer disk cleanup off the main thread for snappy cold launch.
-        Thread({ runCatching { apkUpdater.cleanupOldApks() } }, "fk-startup-cleanup").apply {
+        // Load cached self-hosted logo mirror manifest & defer disk cleanup off the main thread.
+        Thread({
+            runCatching { repository.hydrateCachedLogoManifest() }
+            runCatching { apkUpdater.cleanupOldApks() }
+            runCatching { TimeshiftBufferEngine.cleanupStaleFiles(this) }
+        }, "fk-startup-cleanup").apply {
             isDaemon = true
             start()
         }

@@ -189,6 +189,12 @@ class IptvRepository(
                         val cov = fetchTextWithFallback(RepoCatalog.COVERAGE_JSON_PATH, allowRawFallback = false)
                         db.putMeta(META_COVERAGE_JSON, cov)
                     }
+                    runCatching {
+                        val logoJson = fetchTextWithFallback(RepoCatalog.LOGO_MANIFEST_PATH, allowRawFallback = false)
+                        if (LogoUrlHelper.loadMirrorManifestJson(logoJson, RepoCatalog.pagesBaseUrl) > 0) {
+                            db.putMeta(META_LOGO_MANIFEST_JSON, logoJson)
+                        }
+                    }
                     db.putMeta(META_SUMMARY_TS, now.toString())
                 }
 
@@ -362,8 +368,38 @@ class IptvRepository(
                 }
             )
         }
+        val alertArr = JSONArray()
+        for (a in db.getKeywordAlerts()) {
+            alertArr.put(
+                JSONObject().apply {
+                    put("id", a.id)
+                    put("keyword", a.keyword)
+                    put("auto_remind", a.autoRemind)
+                    put("enabled", a.enabled)
+                    put("created_at", a.createdAt)
+                }
+            )
+        }
+        val profileArr = JSONArray()
+        for (pr in db.getUserProfiles()) {
+            val snap = db.loadProfileSnapshot(pr.id)
+            profileArr.put(
+                JSONObject().apply {
+                    put("id", pr.id)
+                    put("name", pr.name)
+                    put("color_hex", pr.colorHex)
+                    put("is_kids", pr.isKids)
+                    put("default_pack_id", pr.defaultPackId)
+                    put("created_at", pr.createdAt)
+                    if (snap != null) {
+                        put("favorites", JSONArray(snap.first))
+                        put("pinned", JSONArray(snap.second))
+                    }
+                }
+            )
+        }
         val obj = JSONObject().apply {
-            put("schema", 3)
+            put("schema", 4)
             put("app", "4Kings TV")
             put("version", BuildConfig.VERSION_NAME)
             put("exported_at_ms", System.currentTimeMillis())
@@ -371,6 +407,8 @@ class IptvRepository(
             put("pinned", JSONArray(pinned))
             put("folders", folderArr)
             put("overrides", ovArr)
+            put("keyword_alerts", alertArr)
+            put("profiles", profileArr)
         }
         obj.toString(2)
     }
@@ -442,6 +480,54 @@ class IptvRepository(
                 )
             }
             db.replaceChannelOverrides(list)
+        }
+
+        // Optional v4 smart keyword alerts
+        obj.optJSONArray("keyword_alerts")?.let { kaArr ->
+            val list = ArrayList<KeywordAlert>(kaArr.length())
+            for (i in 0 until kaArr.length()) {
+                val o = kaArr.optJSONObject(i) ?: continue
+                val id = o.optString("id", "").trim().take(48)
+                val kw = o.optString("keyword", "").trim().take(64)
+                if (id.isEmpty() || kw.length < 2) continue
+                list.add(
+                    KeywordAlert(
+                        id = id,
+                        keyword = kw,
+                        autoRemind = o.optBoolean("auto_remind", true),
+                        enabled = o.optBoolean("enabled", true),
+                        createdAt = o.optLong("created_at", System.currentTimeMillis()),
+                    )
+                )
+            }
+            db.replaceKeywordAlerts(list)
+        }
+
+        // Optional v4 multi-user local profiles
+        obj.optJSONArray("profiles")?.let { pArr ->
+            for (i in 0 until pArr.length()) {
+                val o = pArr.optJSONObject(i) ?: continue
+                val id = o.optString("id", "").trim().take(48)
+                val name = o.optString("name", "").trim().take(36)
+                if (id.isEmpty() || name.isEmpty()) continue
+                db.upsertUserProfile(
+                    UserProfile(
+                        id = id,
+                        name = name,
+                        colorHex = o.optLong("color_hex", 0xFF38BDF8L),
+                        isKids = o.optBoolean("is_kids", false),
+                        defaultPackId = o.optString("default_pack_id", "full").ifBlank { "full" },
+                        createdAt = o.optLong("created_at", System.currentTimeMillis()),
+                    )
+                )
+                val pf = o.optJSONArray("favorites")
+                val pp = o.optJSONArray("pinned")
+                if (pf != null || pp != null) {
+                    val fList = if (pf != null) List(pf.length()) { pf.optString(it, "").trim() }.filter { it.isNotEmpty() } else emptyList()
+                    val pList = if (pp != null) List(pp.length()) { pp.optString(it, "").trim() }.filter { it.isNotEmpty() } else emptyList()
+                    db.saveProfileSnapshot(id, fList, pList)
+                }
+            }
         }
         keys.size
     }
@@ -571,6 +657,92 @@ class IptvRepository(
         db.putMeta("etag_${RepoCatalog.INDIAN_EPG_PATH}", "")
     }
 
+    // ---- Phase 4: Logo Mirror Manifest, Keyword Alerts, Host QoS & Multi-User Profiles ----
+
+    fun hydrateCachedLogoManifest(): Int {
+        val raw = db.getMeta(META_LOGO_MANIFEST_JSON)
+        return LogoUrlHelper.loadMirrorManifestJson(raw, RepoCatalog.pagesBaseUrl)
+    }
+
+    suspend fun getKeywordAlerts(): List<KeywordAlert> =
+        withContext(Dispatchers.IO) { db.getKeywordAlerts() }
+
+    suspend fun saveKeywordAlert(alert: KeywordAlert) =
+        withContext(Dispatchers.IO) { db.upsertKeywordAlert(alert) }
+
+    suspend fun deleteKeywordAlert(id: String) =
+        withContext(Dispatchers.IO) { db.deleteKeywordAlert(id) }
+
+    suspend fun findUpcomingKeywordMatches(
+        epgPath: String,
+        channels: List<Channel>,
+        offsetMinutes: Int,
+        horizonHours: Int = 24,
+    ): List<KeywordAlertMatcher.Match> = withContext(Dispatchers.IO) {
+        val alerts = db.getKeywordAlerts()
+        if (alerts.none { it.enabled }) return@withContext emptyList()
+        val now = System.currentTimeMillis()
+        val map = db.getUpcomingProgrammesWindow(
+            epgScope = epgPath,
+            fromMs = now,
+            toMs = now + horizonHours * 3_600_000L,
+            offsetMs = offsetMinutes * 60_000L,
+        )
+        KeywordAlertMatcher.findMatches(alerts, channels, map, now)
+    }
+
+    suspend fun recordHostQos(
+        url: String,
+        ok: Boolean,
+        ttffMs: Long = 0L,
+        httpCode: Int? = null,
+    ) = withContext(Dispatchers.IO) {
+        val host = runCatching { java.net.URI(url).host?.lowercase().orEmpty() }.getOrDefault("")
+        if (host.isNotEmpty()) {
+            db.recordHostQos(host, ok, ttffMs, httpCode)
+        }
+    }
+
+    suspend fun getTopHostQos(limit: Int = 24): List<HostQosStats> =
+        withContext(Dispatchers.IO) { db.getTopHostQos(limit) }
+
+    suspend fun clearHostQos() = withContext(Dispatchers.IO) { db.clearHostQos() }
+
+    suspend fun getUserProfiles(isFa: Boolean): List<UserProfile> = withContext(Dispatchers.IO) {
+        val list = db.getUserProfiles()
+        if (list.any { it.id == UserProfile.DEFAULT_ID }) {
+            list
+        } else {
+            val def = UserProfile.defaultProfile(isFa)
+            db.upsertUserProfile(def)
+            db.saveProfileSnapshot(def.id, db.getFavoriteKeys(), db.getPinnedKeys())
+            listOf(def) + list
+        }
+    }
+
+    suspend fun saveUserProfile(profile: UserProfile) =
+        withContext(Dispatchers.IO) { db.upsertUserProfile(profile) }
+
+    suspend fun deleteUserProfile(profileId: String) =
+        withContext(Dispatchers.IO) { db.deleteUserProfile(profileId) }
+
+    suspend fun switchUserProfile(fromProfileId: String, toProfileId: String) =
+        withContext(Dispatchers.IO) {
+            if (fromProfileId == toProfileId) return@withContext
+            val existing = db.getUserProfiles().map { it.id }.toSet()
+            if (fromProfileId !in existing) {
+                db.upsertUserProfile(UserProfile.defaultProfile())
+            }
+            // Snapshot current favorites & pinned keys into outgoing profile
+            db.saveProfileSnapshot(fromProfileId, db.getFavoriteKeys(), db.getPinnedKeys())
+            // Restore incoming profile snapshot
+            val snap = db.loadProfileSnapshot(toProfileId)
+            if (snap != null) {
+                db.replaceFavorites(snap.first)
+                db.replacePinnedKeys(snap.second)
+            }
+        }
+
     fun clearSyncError() {
         _syncProgress.value = _syncProgress.value.copy(errorFa = null, errorEn = null)
     }
@@ -580,5 +752,6 @@ class IptvRepository(
         private const val META_SUMMARY_JSON = "build_summary_json"
         private const val META_COVERAGE_JSON = "coverage_json"
         private const val META_SUMMARY_TS = "build_summary_ts"
+        private const val META_LOGO_MANIFEST_JSON = "logo_mirror_manifest_json"
     }
 }

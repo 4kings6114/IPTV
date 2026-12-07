@@ -118,6 +118,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
 
         createV2Tables(db)
         createV3Tables(db)
+        createV4Tables(db)
     }
 
     private fun createV2Tables(db: SQLiteDatabase) {
@@ -222,12 +223,64 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         )
     }
 
+    private fun createV4Tables(db: SQLiteDatabase) {
+        runCatching {
+            db.execSQL("ALTER TABLE channels ADD COLUMN catchup_mode TEXT NOT NULL DEFAULT ''")
+        }
+        runCatching {
+            db.execSQL("ALTER TABLE channels ADD COLUMN catchup_source TEXT NOT NULL DEFAULT ''")
+        }
+        runCatching {
+            db.execSQL("ALTER TABLE channels ADD COLUMN catchup_days INTEGER NOT NULL DEFAULT 0")
+        }
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS keyword_alerts (
+                id TEXT PRIMARY KEY,
+                keyword TEXT NOT NULL,
+                auto_remind INTEGER NOT NULL DEFAULT 1,
+                enabled INTEGER NOT NULL DEFAULT 1,
+                created_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS host_qos (
+                host TEXT PRIMARY KEY,
+                ok_count INTEGER NOT NULL DEFAULT 0,
+                error_count INTEGER NOT NULL DEFAULT 0,
+                total_ttff_ms INTEGER NOT NULL DEFAULT 0,
+                last_http_code INTEGER,
+                updated_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS user_profiles (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                color_hex INTEGER NOT NULL,
+                is_kids INTEGER NOT NULL DEFAULT 0,
+                default_pack_id TEXT NOT NULL DEFAULT 'full',
+                favs_json TEXT NOT NULL DEFAULT '[]',
+                pinned_json TEXT NOT NULL DEFAULT '[]',
+                created_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             createV2Tables(db)
         }
         if (oldVersion < 3) {
             createV3Tables(db)
+        }
+        if (oldVersion < 4) {
+            createV4Tables(db)
         }
     }
 
@@ -241,8 +294,9 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                 INSERT OR REPLACE INTO channels (
                     pack_id, channel_key, chno, name, clean_name, group_title,
                     tvg_id, orig_tvg_id, canonical_id, logo_url, country,
-                    language, quality, sources_json, sort_order
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    language, quality, sources_json, sort_order,
+                    catchup_mode, catchup_source, catchup_days
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """.trimIndent()
             )
             try {
@@ -263,6 +317,9 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                     stmt.bindString(13, ch.quality)
                     stmt.bindString(14, encodeSources(ch.sources))
                     stmt.bindLong(15, ch.sortOrder.toLong())
+                    stmt.bindString(16, ch.catchupMode)
+                    stmt.bindString(17, ch.catchupSource)
+                    stmt.bindLong(18, ch.catchupDays.toLong())
                     stmt.executeInsert()
                 }
             } finally {
@@ -279,7 +336,8 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         return db.rawQuery(
             """
             SELECT channel_key, chno, name, clean_name, group_title, tvg_id, orig_tvg_id,
-                   canonical_id, logo_url, country, language, quality, sources_json, sort_order
+                   canonical_id, logo_url, country, language, quality, sources_json, sort_order,
+                   catchup_mode, catchup_source, catchup_days
             FROM channels
             WHERE pack_id = ?
             ORDER BY sort_order ASC
@@ -307,6 +365,9 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                         quality = c.getString(11),
                         sources = sources,
                         sortOrder = c.getInt(13),
+                        catchupMode = c.getString(14) ?: "",
+                        catchupSource = c.getString(15) ?: "",
+                        catchupDays = c.getInt(16),
                     )
                 )
             }
@@ -1018,6 +1079,244 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         writableDatabase.delete("scheduled_recordings", "id = ?", arrayOf(id))
     }
 
+    // ---- Phase 4: Smart Keyword Alerts, Host QoS Telemetry & Multi-User Local Profiles ----
+
+    fun getKeywordAlerts(): List<KeywordAlert> {
+        val out = ArrayList<KeywordAlert>()
+        readableDatabase.rawQuery(
+            "SELECT id, keyword, auto_remind, enabled, created_at FROM keyword_alerts ORDER BY created_at DESC",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    KeywordAlert(
+                        id = c.getString(0),
+                        keyword = c.getString(1),
+                        autoRemind = c.getInt(2) != 0,
+                        enabled = c.getInt(3) != 0,
+                        createdAt = c.getLong(4),
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertKeywordAlert(alert: KeywordAlert) {
+        val cv = ContentValues().apply {
+            put("id", alert.id)
+            put("keyword", alert.keyword.trim().take(64))
+            put("auto_remind", if (alert.autoRemind) 1 else 0)
+            put("enabled", if (alert.enabled) 1 else 0)
+            put("created_at", alert.createdAt)
+        }
+        writableDatabase.insertWithOnConflict("keyword_alerts", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun deleteKeywordAlert(id: String) {
+        writableDatabase.delete("keyword_alerts", "id = ?", arrayOf(id))
+    }
+
+    fun replaceKeywordAlerts(alerts: List<KeywordAlert>) {
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            db.delete("keyword_alerts", null, null)
+            for (a in alerts) {
+                val cv = ContentValues().apply {
+                    put("id", a.id)
+                    put("keyword", a.keyword.trim().take(64))
+                    put("auto_remind", if (a.autoRemind) 1 else 0)
+                    put("enabled", if (a.enabled) 1 else 0)
+                    put("created_at", a.createdAt)
+                }
+                db.insertWithOnConflict("keyword_alerts", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun getUpcomingProgrammesWindow(
+        epgScope: String,
+        fromMs: Long,
+        toMs: Long,
+        offsetMs: Long = 0L,
+        limit: Int = 12_000,
+    ): Map<String, List<EpgProgramme>> {
+        val map = HashMap<String, MutableList<EpgProgramme>>(512)
+        val rawFrom = fromMs - offsetMs
+        val rawTo = toMs - offsetMs
+        readableDatabase.rawQuery(
+            """
+            SELECT channel_id_key, start_ms, stop_ms, title, description, category
+            FROM programmes
+            WHERE epg_scope = ? AND stop_ms > ? AND start_ms <= ?
+            ORDER BY start_ms ASC
+            LIMIT ?
+            """.trimIndent(),
+            arrayOf(epgScope, rawFrom.toString(), rawTo.toString(), limit.toString()),
+        ).use { c ->
+            while (c.moveToNext()) {
+                val key = c.getString(0)
+                val p = EpgProgramme(
+                    channelIdKey = key,
+                    startMs = c.getLong(1) + offsetMs,
+                    stopMs = c.getLong(2) + offsetMs,
+                    title = c.getString(3),
+                    description = c.getString(4),
+                    category = c.getString(5),
+                )
+                map.getOrPut(key) { ArrayList(4) }.add(p)
+            }
+        }
+        return map
+    }
+
+    fun recordHostQos(host: String, ok: Boolean, ttffMs: Long = 0L, httpCode: Int? = null) {
+        val clean = host.trim().lowercase().take(128)
+        if (clean.isEmpty()) return
+        val db = writableDatabase
+        val now = System.currentTimeMillis()
+        var curOk = 0
+        var curErr = 0
+        var curTotalTtff = 0L
+        var lastCode: Int? = httpCode
+        db.rawQuery(
+            "SELECT ok_count, error_count, total_ttff_ms, last_http_code FROM host_qos WHERE host = ?",
+            arrayOf(clean),
+        ).use { c ->
+            if (c.moveToFirst()) {
+                curOk = c.getInt(0)
+                curErr = c.getInt(1)
+                curTotalTtff = c.getLong(2)
+                if (lastCode == null && !c.isNull(3)) lastCode = c.getInt(3)
+            }
+        }
+        val nextOk = curOk + if (ok) 1 else 0
+        val nextErr = curErr + if (ok) 0 else 1
+        val nextTtff = curTotalTtff + if (ok && ttffMs in 1..60_000L) ttffMs else 0L
+        val cv = ContentValues().apply {
+            put("host", clean)
+            put("ok_count", nextOk)
+            put("error_count", nextErr)
+            put("total_ttff_ms", nextTtff)
+            if (lastCode != null) put("last_http_code", lastCode) else putNull("last_http_code")
+            put("updated_at", now)
+        }
+        db.insertWithOnConflict("host_qos", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun getTopHostQos(limit: Int = 24): List<HostQosStats> {
+        val out = ArrayList<HostQosStats>()
+        readableDatabase.rawQuery(
+            """
+            SELECT host, ok_count, error_count, total_ttff_ms, last_http_code, updated_at
+            FROM host_qos
+            ORDER BY (ok_count + error_count) DESC, updated_at DESC
+            LIMIT ?
+            """.trimIndent(),
+            arrayOf(limit.toString()),
+        ).use { c ->
+            while (c.moveToNext()) {
+                val ok = c.getInt(1)
+                val err = c.getInt(2)
+                val totalTtff = c.getLong(3)
+                out.add(
+                    HostQosStats(
+                        host = c.getString(0),
+                        okCount = ok,
+                        errorCount = err,
+                        avgTtffMs = if (ok > 0) totalTtff / ok else 0L,
+                        lastHttpCode = if (c.isNull(4)) null else c.getInt(4),
+                        updatedAt = c.getLong(5),
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    fun clearHostQos() {
+        writableDatabase.delete("host_qos", null, null)
+    }
+
+    fun getUserProfiles(): List<UserProfile> {
+        val out = ArrayList<UserProfile>()
+        readableDatabase.rawQuery(
+            "SELECT id, name, color_hex, is_kids, default_pack_id, created_at FROM user_profiles ORDER BY created_at ASC",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    UserProfile(
+                        id = c.getString(0),
+                        name = c.getString(1),
+                        colorHex = c.getLong(2),
+                        isKids = c.getInt(3) != 0,
+                        defaultPackId = c.getString(4).ifBlank { "full" },
+                        createdAt = c.getLong(5),
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertUserProfile(profile: UserProfile) {
+        val db = writableDatabase
+        var favsJson = "[]"
+        var pinnedJson = "[]"
+        db.rawQuery(
+            "SELECT favs_json, pinned_json FROM user_profiles WHERE id = ?",
+            arrayOf(profile.id),
+        ).use { c ->
+            if (c.moveToFirst()) {
+                favsJson = c.getString(0) ?: "[]"
+                pinnedJson = c.getString(1) ?: "[]"
+            }
+        }
+        val cv = ContentValues().apply {
+            put("id", profile.id)
+            put("name", profile.name.trim().take(36))
+            put("color_hex", profile.colorHex)
+            put("is_kids", if (profile.isKids) 1 else 0)
+            put("default_pack_id", profile.defaultPackId.ifBlank { "full" })
+            put("favs_json", favsJson)
+            put("pinned_json", pinnedJson)
+            put("created_at", profile.createdAt)
+        }
+        db.insertWithOnConflict("user_profiles", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun saveProfileSnapshot(profileId: String, favs: Collection<String>, pinned: Collection<String>) {
+        val cv = ContentValues().apply {
+            put("favs_json", JSONArray(favs.toList()).toString())
+            put("pinned_json", JSONArray(pinned.toList()).toString())
+        }
+        writableDatabase.update("user_profiles", cv, "id = ?", arrayOf(profileId))
+    }
+
+    fun loadProfileSnapshot(profileId: String): Pair<List<String>, List<String>>? {
+        readableDatabase.rawQuery(
+            "SELECT favs_json, pinned_json FROM user_profiles WHERE id = ?",
+            arrayOf(profileId),
+        ).use { c ->
+            if (!c.moveToFirst()) return null
+            fun parseArr(raw: String?): List<String> {
+                val arr = runCatching { JSONArray(raw ?: "[]") }.getOrNull() ?: return emptyList()
+                return List(arr.length()) { arr.optString(it, "").trim() }.filter { it.isNotEmpty() }
+            }
+            return parseArr(c.getString(0)) to parseArr(c.getString(1))
+        }
+    }
+
+    fun deleteUserProfile(profileId: String) {
+        if (profileId == UserProfile.DEFAULT_ID) return
+        writableDatabase.delete("user_profiles", "id = ?", arrayOf(profileId))
+    }
+
     private fun encodeSources(sources: List<StreamSource>): String {
         val arr = JSONArray()
         for (s in sources) {
@@ -1060,6 +1359,6 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
 
     companion object {
         private const val DB_NAME = "fourkings_tv.db"
-        private const val DB_VERSION = 3
+        private const val DB_VERSION = 4
     }
 }

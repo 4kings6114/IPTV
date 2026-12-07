@@ -1,10 +1,13 @@
 package io.github.fourkings6114.iptv
 
 import io.github.fourkings6114.iptv.data.BuildSummaryParser
+import io.github.fourkings6114.iptv.data.CatchupUrlHelper
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.FavoriteFolder
+import io.github.fourkings6114.iptv.data.KeywordAlert
+import io.github.fourkings6114.iptv.data.KeywordAlertMatcher
 import io.github.fourkings6114.iptv.data.LiveNowFilter
 import io.github.fourkings6114.iptv.data.LiveTopic
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
@@ -15,6 +18,7 @@ import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.data.UserSettings
+import io.github.fourkings6114.iptv.data.WebDavSyncClient
 import io.github.fourkings6114.iptv.data.XmltvIdCanonicalizer
 import io.github.fourkings6114.iptv.data.XmltvStreamParser
 import io.github.fourkings6114.iptv.dvr.HlsPlaylistParser
@@ -502,5 +506,109 @@ class CoreParsersTest {
         assertNull(XmltvStreamParser.parseXmltvTimeMs("short"))
         assertNull(XmltvStreamParser.parseXmltvTimeMs("20261301000000 +0000")) // invalid month
         assertNull(XmltvStreamParser.parseXmltvTimeMs("20261201250000 +0000")) // invalid hour
+    }
+
+    @Test
+    fun logoMirrorManifestResolvesAndFallsBackCleanly() {
+        LogoUrlHelper.clearMirrorManifest()
+        LogoUrlHelper.clearFailureCooldowns()
+        val raw = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Test.png/512px-Test.png"
+        val normalized = LogoUrlHelper.normalizeLogoUrl(raw)
+        val key = LogoUrlHelper.mirrorKey(normalized)
+        assertEquals(16, key.length)
+
+        val manifest = """{"version":1,"base":"logos/","count":2,"entries":{"$key":"$key.webp","bad":"../evil.png"}}"""
+        val loaded = LogoUrlHelper.loadMirrorManifestJson(manifest)
+        assertEquals(1, loaded)
+        assertEquals(1, LogoUrlHelper.mirrorCount())
+
+        val mirrored = "https://4kings6114.github.io/IPTV/logos/$key.webp"
+        assertEquals(mirrored, LogoUrlHelper.resolvePreferredLogoUrl(raw))
+        // Fallback from mirror resolves directly to the normalized upstream URL
+        assertEquals(normalized, LogoUrlHelper.fallbackUrl(mirrored, raw))
+
+        LogoUrlHelper.clearMirrorManifest()
+        LogoUrlHelper.clearFailureCooldowns()
+    }
+
+    @Test
+    fun catchupUrlHelperBuildsAppendDefaultAndFlussonicUrls() {
+        val nowMs = 1_796_650_000_000L
+        val prog = EpgProgramme(
+            channelIdKey = "irib1.ir",
+            startMs = nowMs - 7_200_000L,
+            stopMs = nowMs - 3_600_000L,
+            title = "News 21",
+        )
+        val tooOld = prog.copy(startMs = nowMs - 10 * 86_400_000L, stopMs = nowMs - 10 * 86_400_000L + 3_600_000L)
+
+        val chAppend = testChannel("irib1", "IRIB 1", "News").copy(
+            catchupMode = "append",
+            catchupSource = "?utc={utc}&lutc={lutc}&dur={duration}",
+            catchupDays = 3,
+        )
+        assertTrue(CatchupUrlHelper.isProgrammeCatchupAvailable(chAppend, prog, nowMs))
+        assertFalse(CatchupUrlHelper.isProgrammeCatchupAvailable(chAppend, tooOld, nowMs))
+        val appendUrl = CatchupUrlHelper.buildCatchupUrl(chAppend, "https://cdn.example/live.m3u8", prog, nowMs)
+        assertNotNull(appendUrl)
+        assertTrue(appendUrl!!.contains("utc=${prog.startMs / 1000L}"))
+        assertTrue(appendUrl.contains("dur=3600"))
+
+        val chFlussonic = testChannel("irib3", "IRIB 3", "Sports").copy(
+            catchupMode = "flussonic",
+            catchupDays = 7,
+        )
+        val flusUrl = CatchupUrlHelper.buildCatchupUrl(chFlussonic, "https://cdn.example/irib3/index.m3u8", prog, nowMs)
+        assertNotNull(flusUrl)
+        assertTrue(flusUrl!!.contains("archive-${prog.startMs / 1000L}-3600.m3u8"))
+    }
+
+    @Test
+    fun keywordAlertMatcherNormalizesPersianArabicAndEnglish() {
+        val nowMs = 1_000_000L
+        val ch = testChannel("varzesh", "IRIB Varzesh", "Sports", tvgId = "IRIBVarzesh.ir")
+        val alerts = listOf(
+            KeywordAlert(id = "a1", keyword = "دربی تهران", enabled = true),
+            KeywordAlert(id = "a2", keyword = "champions", enabled = true),
+            KeywordAlert(id = "a3", keyword = "اخبار", enabled = false),
+        )
+        val progs = mapOf(
+            "iribvarzesh.ir" to listOf(
+                EpgProgramme("iribvarzesh.ir", nowMs + 60_000L, nowMs + 7_200_000L, "فوتبال: دربي\u200cتهران زنده"),
+                EpgProgramme("iribvarzesh.ir", nowMs + 3_600_000L, nowMs + 10_800_000L, "UEFA Champions League Final"),
+                EpgProgramme("iribvarzesh.ir", nowMs + 120_000L, nowMs + 600_000L, "اخبار ورزشی"),
+            ),
+        )
+        val matches = KeywordAlertMatcher.findMatches(alerts, listOf(ch), progs, nowMs)
+        assertEquals(2, matches.size)
+        assertEquals("a1", matches[0].alert.id)
+        assertEquals("a2", matches[1].alert.id)
+    }
+
+    @Test
+    fun m3uParserExtractsCatchupAttributesAndWebDavResolvesHttps() {
+        val m3u = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="IRIB1.ir" group-title="Persian" catchup="append" catchup-source="?utc={utc}&dur={duration}" catchup-days="5",IRIB 1
+            https://cdn.example/irib1.m3u8
+            #EXTINF:-1 tvg-id="IRIB2.ir" group-title="Persian" catchup="flussonic" tvg-rec="3",IRIB 2
+            https://cdn.example/irib2/index.m3u8
+        """.trimIndent()
+        val parsed = M3uParser.parseRaw(m3u)
+        val channels = M3uParser.buildChannelsWithMirrors("persian", parsed)
+        assertEquals(2, channels.size)
+        assertEquals("append", channels[0].catchupMode)
+        assertEquals("?utc={utc}&dur={duration}", channels[0].catchupSource)
+        assertEquals(5, channels[0].catchupDays)
+        assertEquals("flussonic", channels[1].catchupMode)
+        assertEquals(3, channels[1].catchupDays)
+
+        val dav = WebDavSyncClient(okhttp3.OkHttpClient())
+        assertEquals(
+            "https://cloud.example/remote.php/dav/files/u/${WebDavSyncClient.DEFAULT_FILE_NAME}",
+            dav.resolveTargetUrl("https://cloud.example/remote.php/dav/files/u/"),
+        )
+        val rejected = runCatching { dav.resolveTargetUrl("http://insecure.example/dav/") }.isFailure
+        assertTrue(rejected)
     }
 }

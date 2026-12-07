@@ -20,6 +20,9 @@ data class RawM3uEntry(
     val userAgent: String,
     val referer: String,
     val origin: String,
+    val catchupMode: String = "",
+    val catchupSource: String = "",
+    val catchupDays: Int = 0,
 ) {
     val isAlternativeLabel: Boolean
         get() = name.contains("[جایگزین]") ||
@@ -102,6 +105,10 @@ object M3uParser {
                         val title = rawTitle.ifEmpty { attrs["tvg-name"].orEmpty() }.ifEmpty { "Channel" }
                         val quality = detectQuality(attrs["tvg-quality"].orEmpty(), title)
                         val group = stripBidi(attrs["group-title"].orEmpty()).ifBlank { "سایر" }
+                        val catchupMode = attrs["catchup"].orEmpty().trim().lowercase()
+                        val catchupSource = attrs["catchup-source"].orEmpty().trim()
+                        val catchupDays = (attrs["catchup-days"] ?: attrs["tvg-rec"])
+                            ?.trim()?.toIntOrNull()?.coerceIn(0, 30) ?: 0
                         entries.add(
                             RawM3uEntry(
                                 name = stripBidi(title),
@@ -118,6 +125,9 @@ object M3uParser {
                                 userAgent = ua.ifEmpty { inlineUa },
                                 referer = referer.ifEmpty { inlineRef },
                                 origin = origin.ifEmpty { inlineOrigin },
+                                catchupMode = catchupMode,
+                                catchupSource = catchupSource,
+                                catchupDays = catchupDays,
                             )
                         )
                     }
@@ -190,6 +200,9 @@ object M3uParser {
                     quality = entry.quality,
                     sources = mirrorList,
                     sortOrder = idx,
+                    catchupMode = entry.catchupMode,
+                    catchupSource = entry.catchupSource,
+                    catchupDays = entry.catchupDays,
                 )
             )
         }

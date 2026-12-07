@@ -51,6 +51,15 @@ class AppPrefs(context: Context) {
         lastUpdateCheckMs = prefs.getLong(KEY_LAST_UPD_MS, 0L),
         availableUpdateTag = prefs.getString(KEY_AVAIL_UPD_TAG, "") ?: "",
         lastNotifiedUpdateTag = prefs.getString(KEY_NOTIFIED_UPD_TAG, "") ?: "",
+        activeProfileId = prefs.getString(KEY_ACTIVE_PROFILE, UserProfile.DEFAULT_ID)
+            ?.ifBlank { UserProfile.DEFAULT_ID } ?: UserProfile.DEFAULT_ID,
+        timeshiftMode = TimeshiftMode.fromId(prefs.getString(KEY_TIMESHIFT_MODE, TimeshiftMode.RAM.id)),
+        timeshiftMaxMb = prefs.getInt(KEY_TIMESHIFT_MAX_MB, 512).coerceIn(128, 2048),
+        dvrFolder = DvrStorageFolder.fromId(prefs.getString(KEY_DVR_FOLDER, DvrStorageFolder.MOVIES_4KINGS.id)),
+        webdavUrl = prefs.getString(KEY_WEBDAV_URL, "") ?: "",
+        webdavUser = prefs.getString(KEY_WEBDAV_USER, "") ?: "",
+        webdavPass = prefs.getString(KEY_WEBDAV_PASS, "") ?: "",
+        webdavLastSyncMs = prefs.getLong(KEY_WEBDAV_LAST_SYNC, 0L),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -88,6 +97,14 @@ class AppPrefs(context: Context) {
             .putLong(KEY_LAST_UPD_MS, next.lastUpdateCheckMs)
             .putString(KEY_AVAIL_UPD_TAG, next.availableUpdateTag)
             .putString(KEY_NOTIFIED_UPD_TAG, next.lastNotifiedUpdateTag)
+            .putString(KEY_ACTIVE_PROFILE, next.activeProfileId.ifBlank { UserProfile.DEFAULT_ID })
+            .putString(KEY_TIMESHIFT_MODE, next.timeshiftMode.id)
+            .putInt(KEY_TIMESHIFT_MAX_MB, next.timeshiftMaxMb.coerceIn(128, 2048))
+            .putString(KEY_DVR_FOLDER, next.dvrFolder.id)
+            .putString(KEY_WEBDAV_URL, next.webdavUrl)
+            .putString(KEY_WEBDAV_USER, next.webdavUser)
+            .putString(KEY_WEBDAV_PASS, next.webdavPass)
+            .putLong(KEY_WEBDAV_LAST_SYNC, next.webdavLastSyncMs)
             .apply()
     }
 
@@ -123,5 +140,13 @@ class AppPrefs(context: Context) {
         private const val KEY_LAST_UPD_MS = "last_update_check_ms"
         private const val KEY_AVAIL_UPD_TAG = "available_update_tag"
         private const val KEY_NOTIFIED_UPD_TAG = "last_notified_update_tag"
+        private const val KEY_ACTIVE_PROFILE = "active_profile_id"
+        private const val KEY_TIMESHIFT_MODE = "timeshift_mode"
+        private const val KEY_TIMESHIFT_MAX_MB = "timeshift_max_mb"
+        private const val KEY_DVR_FOLDER = "dvr_storage_folder"
+        private const val KEY_WEBDAV_URL = "webdav_url"
+        private const val KEY_WEBDAV_USER = "webdav_user"
+        private const val KEY_WEBDAV_PASS = "webdav_pass"
+        private const val KEY_WEBDAV_LAST_SYNC = "webdav_last_sync_ms"
     }
 }

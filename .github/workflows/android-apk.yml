@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.3.1 or tag)"
+        description: "Override versionName (default: 0.4.0 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.3.1)"
+        description: "Release tag when publish_release=true (e.g. v0.4.0)"
         required: false
-        default: "v0.3.1"
+        default: "v0.4.0"
 
 permissions:
   contents: read
@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.3.0"
+          version_name="0.4.0"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -236,6 +236,10 @@ jobs:
               sh="$(sha256sum "$f" | cut -d' ' -f1)"
               echo "| \`${f}\` | ${sz} | \`${sh}\` |"
             done
+            if [[ "${MODE}" != "owner-release" ]]; then
+              echo ""
+              echo "> **Note (ephemeral CI signing):** Built without permanent \`ANDROID_KEYSTORE_*\` secrets. Upgrading from an earlier ephemeral build requires uninstalling first. See \`android/README.fa.md\` for the one-time \`keytool\` setup to enable seamless in-app upgrades."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove temporary keystore from runner

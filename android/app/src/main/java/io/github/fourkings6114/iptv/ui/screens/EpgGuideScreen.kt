@@ -62,6 +62,12 @@ import io.github.fourkings6114.iptv.ui.MainUiState
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
 import io.github.fourkings6114.iptv.ui.components.EpgProgressBar
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import io.github.fourkings6114.iptv.data.CatchupUrlHelper
 import io.github.fourkings6114.iptv.ui.components.LivePulseDot
 import io.github.fourkings6114.iptv.ui.components.tvFocusRing
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
@@ -86,6 +92,8 @@ fun EpgGuideScreen(
     onToggleReminder: (Channel, EpgProgramme) -> Unit,
     onToggleScheduledRec: (Channel, EpgProgramme) -> Unit,
     onSyncEpg: () -> Unit,
+    onVoiceSearch: (() -> Unit)? = null,
+    onPlayCatchup: ((Channel, EpgProgramme, String) -> Unit)? = null,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -113,6 +121,24 @@ fun EpgGuideScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.bg)
+            .onPreviewKeyEvent { ev ->
+                if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (ev.key) {
+                    Key.MediaFastForward, Key.PageDown -> {
+                        onShiftHours(2)
+                        true
+                    }
+                    Key.MediaRewind, Key.PageUp -> {
+                        onShiftHours(-2)
+                        true
+                    }
+                    Key.Zero -> {
+                        onJumpNow()
+                        true
+                    }
+                    else -> false
+                }
+            }
     ) {
         // Top Toolbar
         Row(
@@ -190,6 +216,16 @@ fun EpgGuideScreen(
             if (state.epgSearch.isNotEmpty()) {
                 IconButton(onClick = { onSearchChange("") }, modifier = Modifier.size(26.dp)) {
                     Icon(Icons.Filled.Close, null, tint = palette.textMuted, modifier = Modifier.size(15.dp))
+                }
+            }
+            if (onVoiceSearch != null) {
+                IconButton(onClick = onVoiceSearch, modifier = Modifier.size(26.dp)) {
+                    Icon(
+                        AppIcons.Mic,
+                        contentDescription = tr("جستجوی صوتی", "Voice Search"),
+                        tint = palette.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
         }
@@ -519,6 +555,27 @@ fun EpgGuideScreen(
                         Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(tr("پخش شبکه", "Watch Channel"), fontWeight = FontWeight.Bold)
+                    }
+                    if (!isUpcoming && onPlayCatchup != null && CatchupUrlHelper.isProgrammeCatchupAvailable(ch, prog)) {
+                        val catchupUrl = CatchupUrlHelper.buildCatchupUrl(ch, ch.primarySource.url, prog)
+                        if (catchupUrl != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    selectedSlot = null
+                                    onPlayCatchup(ch, prog, catchupUrl)
+                                },
+                                shape = RoundedCornerShape(13.dp),
+                            ) {
+                                Icon(
+                                    AppIcons.Replay,
+                                    null,
+                                    tint = palette.accent,
+                                    modifier = Modifier.size(17.dp),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(tr("بازپخش (Catch-up)", "Catch-up Replay"), color = palette.accent)
+                            }
+                        }
                     }
                     if (isUpcoming) {
                         val recId = "rec_${ch.key}@${prog.startMs}"
