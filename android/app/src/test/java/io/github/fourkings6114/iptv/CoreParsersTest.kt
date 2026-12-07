@@ -603,11 +603,12 @@ class CoreParsersTest {
         assertEquals("flussonic", channels[1].catchupMode)
         assertEquals(3, channels[1].catchupDays)
 
+        val dav = WebDavSyncClient(okhttp3.OkHttpClient())
         assertEquals(
             "https://cloud.example/remote.php/dav/files/u/${WebDavSyncClient.DEFAULT_FILE_NAME}",
-            WebDavSyncClient.resolveTargetUrl("https://cloud.example/remote.php/dav/files/u/"),
+            dav.resolveTargetUrl("https://cloud.example/remote.php/dav/files/u/"),
         )
-        val rejected = runCatching { WebDavSyncClient.resolveTargetUrl("http://insecure.example/dav/") }.isFailure
+        val rejected = runCatching { dav.resolveTargetUrl("http://insecure.example/dav/") }.isFailure
         assertTrue(rejected)
     }
 }
