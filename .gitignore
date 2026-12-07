@@ -14,8 +14,15 @@ build.log
 live-validation.log
 full-audit.log
 
-# Keep private keys and legacy app artifacts out of the playlist-only checkout.
-# These safeguards remain even though the app and signing tools were removed.
+# Android build caches and local SDK config
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+
+# Keep private keys and built app binaries out of git.
 *.jks
 *.keystore
 *.apk

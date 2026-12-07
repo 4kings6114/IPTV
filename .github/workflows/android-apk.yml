@@ -1,0 +1,297 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Override versionName (default: 0.1.0 or tag)"
+        required: false
+        default: ""
+      publish_release:
+        description: "Publish downloadable GitHub Release with APKs (main branch only)"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag when publish_release=true (e.g. v0.1.0)"
+        required: false
+        default: "v0.1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test & Build Release APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      version_name: ${{ steps.meta.outputs.version_name }}
+      signing_mode: ${{ steps.signing.outputs.mode }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "8.13"
+
+      - name: Accept Android SDK licenses
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+          fi
+
+      - name: Compute version metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version_name }}
+          INPUT_PUBLISH: ${{ inputs.publish_release }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          should_release="false"
+          release_tag=""
+          version_name="0.1.0"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
+            release_tag="${GITHUB_REF_NAME}"
+            version_name="${GITHUB_REF_NAME#v}"
+            should_release="true"
+          elif [[ -n "${INPUT_VERSION}" ]]; then
+            version_name="${INPUT_VERSION#v}"
+          fi
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${INPUT_PUBLISH}" == "true" && "${GITHUB_REF}" == "refs/heads/main" ]]; then
+            release_tag="${INPUT_TAG:-v${version_name}}"
+            if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+              echo "Invalid release_tag: $release_tag" >&2
+              exit 1
+            fi
+            version_name="${release_tag#v}"
+            should_release="true"
+          fi
+          version_code="${GITHUB_RUN_NUMBER:-1}"
+          echo "version_name=${version_name}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${version_code}" >> "$GITHUB_OUTPUT"
+          echo "should_release=${should_release}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${release_tag}" >> "$GITHUB_OUTPUT"
+          echo "Building 4Kings TV v${version_name} (code ${version_code}, release=${should_release})"
+
+      - name: Configure APK signing (owner keystore secret or ephemeral CI key)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS_FILE="${RUNNER_TEMP}/release-signing.keystore"
+          if [[ -n "${KEYSTORE_B64}" && -n "${KEYSTORE_PASS}" && -n "${KEY_ALIAS}" && -n "${KEY_PASS}" ]]; then
+            printf '%s' "${KEYSTORE_B64}" | base64 --decode > "${KS_FILE}"
+            chmod 600 "${KS_FILE}"
+            echo "mode=owner-release" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${KS_FILE}" >> "$GITHUB_ENV"
+          else
+            # Generate an ephemeral signing key strictly for immediately installable CI/preview APKs.
+            GEN_PASS="$(openssl rand -hex 16)"
+            echo "::add-mask::${GEN_PASS}"
+            keytool -genkeypair -noprompt \
+              -keystore "${KS_FILE}" \
+              -storetype PKCS12 \
+              -storepass "${GEN_PASS}" \
+              -keypass "${GEN_PASS}" \
+              -alias "fourkings-ci" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 365 \
+              -dname "CN=4Kings TV CI, O=4kings6114, L=Unknown, C=US" >/dev/null 2>&1
+            chmod 600 "${KS_FILE}"
+            echo "mode=ephemeral-ci" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${KS_FILE}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=fourkings-ci" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run JVM unit tests
+        working-directory: android
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Build signed Release APKs (ABI splits + universal)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEYSTORE_PASSWORD || env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_ALIAS || env.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD || env.ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle :app:assembleRelease \
+            -PenableAbiSplits=true \
+            -PappVersionName="${{ steps.meta.outputs.version_name }}" \
+            -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
+            --stacktrace
+
+      - name: Collect APKs and compute SHA-256 checksums
+        id: pack
+        env:
+          VER: ${{ steps.meta.outputs.version_name }}
+          MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/apk-dist"
+          rm -rf "${OUT}"
+          mkdir -p "${OUT}"
+          suffix=""
+          if [[ "${MODE}" != "owner-release" ]]; then
+            suffix="-ci"
+          fi
+          shopt -s nullglob
+          for f in android/app/build/outputs/apk/release/*.apk; do
+            base="$(basename "$f")"
+            if [[ "$base" == *unsigned* ]]; then
+              echo "ERROR: Refusing to package unsigned APK: $base" >&2
+              exit 1
+            fi
+            case "$base" in
+              *arm64-v8a*)   dst="4kings-tv-${VER}-arm64-v8a${suffix}.apk" ;;
+              *armeabi-v7a*) dst="4kings-tv-${VER}-armeabi-v7a${suffix}.apk" ;;
+              *x86_64*)      dst="4kings-tv-${VER}-x86_64${suffix}.apk" ;;
+              *universal*)   dst="4kings-tv-${VER}-universal${suffix}.apk" ;;
+              *)             dst="4kings-tv-${VER}-${base}" ;;
+            esac
+            cp "$f" "${OUT}/${dst}"
+          done
+          cd "${OUT}"
+          ls -lh *.apk
+          count=$(ls -1 *.apk | wc -l)
+          if [ "$count" -lt 4 ]; then
+            echo "ERROR: Expected 4 APKs (3 ABIs + universal), found $count" >&2
+            exit 1
+          fi
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            for f in *.apk; do
+              "$APKSIGNER" verify --print-certs "$f" >/dev/null
+              echo "Verified signature: $f"
+            done
+          fi
+          for f in *arm64-v8a*.apk *universal*.apk; do
+            if ! unzip -l "$f" | grep -qiE "lib/arm64-v8a/lib.*ffmpeg.*\.so"; then
+              echo "ERROR: Missing FFmpeg native decoder .so in $f" >&2
+              unzip -l "$f" | grep "lib/" >&2 || true
+              exit 1
+            fi
+            echo "Verified FFmpeg native decoder in: $f"
+          done
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          {
+            echo "### 4Kings TV v${VER} APK Build (${MODE})"
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "|---|---:|---|"
+            for f in *.apk; do
+              sz="$(du -h "$f" | cut -f1)"
+              sh="$(sha256sum "$f" | cut -d' ' -f1)"
+              echo "| \`${f}\` | ${sz} | \`${sh}\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove temporary keystore from runner
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release-signing.keystore"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 4kings-tv-${{ steps.meta.outputs.version_name }}-apks-${{ steps.signing.outputs.mode }}
+          path: ${{ runner.temp }}/apk-dist/*
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: needs.build.outputs.should_release == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: 4kings-tv-${{ needs.build.outputs.version_name }}-apks-${{ needs.build.outputs.signing_mode }}
+          path: ${{ runner.temp }}/release-assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.release_tag }}
+          VER: ${{ needs.build.outputs.version_name }}
+          MODE: ${{ needs.build.outputs.signing_mode }}
+        run: |
+          set -euo pipefail
+          NOTE_FILE="${RUNNER_TEMP}/release-notes.md"
+          if [[ "${MODE}" == "owner-release" ]]; then
+            SIGN_NOTE="Signed with permanent repository release keystore (in-place upgrades supported)."
+          else
+            SIGN_NOTE="Signed with ephemeral CI test key (immediately installable; configure \`ANDROID_KEYSTORE_B64\` secrets per \`android/README.fa.md\` for seamless in-place upgrades)."
+          fi
+          cat > "${NOTE_FILE}" <<EOF
+          ## 4Kings TV ${TAG} (Android Phone & Tablet)
+
+          اپلیکیشن اختصاصی اندروید برای **\`4kings6114/IPTV\`** (موبایل و تبلت — Android 7.0+).
+
+          ### کدام فایل را دانلود کنم؟
+          - **\`arm64-v8a\`** *(پیشنهادی)*: کم‌حجم‌تر و مناسب ۹۹٪ گوشی‌ها و تبلت‌های جدید.
+          - **\`universal\`**: قابل نصب روی تمام دستگاه‌های اندرویدی (۶۴ بیتی، ۳۲ بیتی و شبیه‌ساز).
+          - **\`armeabi-v7a\`**: گوشی‌ها و تبلت‌های ۳۲ بیتی قدیمی‌تر.
+
+          ### وضعیت امضای APK
+          - Signing mode: **\`${MODE}\`**
+          - ${SIGN_NOTE}
+
+          ### امکانات اصلی
+          - اتصال مستقیم به پلی‌لیست کامل، **۱۱ پروفایل هوشمند**، **۷ دسته‌بندی سریع** و **پک هند** (بدون نیاز به لاگین)
+          - **Failover خودکار** بین لینک اصلی، جایگزین (\`playlist-alternatives.m3u\`) و پشتیبان (\`playlist-backup.m3u\`)
+          - موتور پخش **Media3 ExoPlayer 1.9 + دکودر صوتی Jellyfin FFmpeg** (AC-3 / E-AC-3 / DTS / TrueHD / MP2 / FLAC) + باز کردن در VLC/MX
+          - جدول زمانی زنده **EPG (2D Timeline)** با خط قرمز NOW و یادآور نوتیفیکیشن
+          - تم **OLED سینمایی** با فونت وزیرمتن، ۵ رنگ تاکیدی و تغییر زنده زبان **فارسی (RTL) / انگلیسی (LTR)**
+          - ژست لمسی نور/صدا، Pinch-to-Zoom، تصویر در تصویر (**PiP**)، قفل صفحه، تایمر خواب، انتخاب کیفیت/صدا/زیرنویس و پشتیبان‌گیری JSON از علاقه‌مندی‌ها
+          EOF
+          sed -i 's/^          //' "${NOTE_FILE}"
+
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${RUNNER_TEMP}/release-assets/"* --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release edit "${TAG}" --notes-file "${NOTE_FILE}" --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${TAG}" "${RUNNER_TEMP}/release-assets/"* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "4Kings TV ${TAG}" \
+              --notes-file "${NOTE_FILE}"
+          fi

@@ -1,0 +1,563 @@
+package io.github.fourkings6114.iptv.ui.components
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.NowNext
+import io.github.fourkings6114.iptv.ui.i18n.Formatters
+import io.github.fourkings6114.iptv.ui.i18n.tr
+import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import kotlin.math.abs
+
+private val monogramGradients = listOf(
+    Color(0xFF0EA5E9) to Color(0xFF3730A3),
+    Color(0xFF10B981) to Color(0xFF0F766E),
+    Color(0xFFF59E0B) to Color(0xFFB45309),
+    Color(0xFFEC4899) to Color(0xFF7E22CE),
+    Color(0xFF6366F1) to Color(0xFF1D4ED8),
+    Color(0xFFEF4444) to Color(0xFF9F1239),
+    Color(0xFF06B6D4) to Color(0xFF1E40AF),
+)
+
+@Composable
+fun ChannelLogo(
+    name: String,
+    logoUrl: String,
+    size: Dp = 48.dp,
+    cornerRadius: Dp = 12.dp,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(cornerRadius)
+    val grad = remember(name) {
+        monogramGradients[abs(name.hashCode()) % monogramGradients.size]
+    }
+    val initials = remember(name) {
+        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        when {
+            parts.isEmpty() -> "TV"
+            parts.size == 1 -> parts[0].take(2).uppercase()
+            else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
+        }
+    }
+    var loadFailed by remember(logoUrl) { mutableStateOf(false) }
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(
+                if (logoUrl.isNotBlank() && !loadFailed) {
+                    Brush.linearGradient(listOf(Color(0xFF171E2E), Color(0xFF0E1320)))
+                } else {
+                    Brush.linearGradient(listOf(grad.first.copy(alpha = 0.85f), grad.second.copy(alpha = 0.9f)))
+                }
+            )
+            .border(0.75.dp, palette.stroke, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (logoUrl.isNotBlank() && !loadFailed) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(logoUrl)
+                    .crossfade(true)
+                    .size(160)
+                    .build(),
+                contentDescription = name,
+                contentScale = ContentScale.Fit,
+                onError = { loadFailed = true },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding((size.value * 0.12f).dp),
+            )
+        } else {
+            Text(
+                text = initials,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = (size.value * 0.30f).coerceIn(10f, 18f).sp,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+fun QualityBadge(quality: String, modifier: Modifier = Modifier) {
+    if (quality.isBlank()) return
+    val (bg, fg) = when (quality.uppercase()) {
+        "4K", "UHD" -> Color(0x33FBBF24) to Color(0xFFFDE68A)
+        "FHD" -> Color(0x2E38BDF8) to Color(0xFF7DD3FC)
+        "HD" -> Color(0x2E10B981) to Color(0xFF6EE7B7)
+        else -> Color(0x2494A3B8) to Color(0xFFCBD5E1)
+    }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(bg)
+            .border(0.6.dp, fg.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 5.5.dp, vertical = 1.5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = quality.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = fg,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+fun MirrorBadge(count: Int, modifier: Modifier = Modifier) {
+    if (count <= 1) return
+    val palette = LocalOledPalette.current
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(palette.accentSecondary.copy(alpha = 0.16f))
+            .border(0.6.dp, palette.accentSecondary.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 5.dp, vertical = 1.5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Icon(
+            imageVector = AppIcons.Mirror,
+            contentDescription = null,
+            tint = palette.accentSecondary,
+            modifier = Modifier.size(10.dp),
+        )
+        Text(
+            text = "${count}×",
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.accentSecondary,
+        )
+    }
+}
+
+@Composable
+fun LivePulseDot(color: Color = Color(0xFFEF4444), size: Dp = 7.dp) {
+    val transition = rememberInfiniteTransition(label = "livePulse")
+    val alpha by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.25f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "pulseAlpha",
+    )
+    Box(
+        modifier = Modifier
+            .size(size)
+            .alpha(alpha)
+            .clip(CircleShape)
+            .background(color)
+    )
+}
+
+@Composable
+fun EpgProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    height: Dp = 3.dp,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(height)
+    Box(
+        modifier = modifier
+            .height(height)
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.10f))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(progress.coerceIn(0.02f, 1f))
+                .clip(shape)
+                .background(Brush.horizontalGradient(listOf(palette.accent, palette.accentSecondary)))
+        )
+    }
+}
+
+@Composable
+fun ChannelListRow(
+    channel: Channel,
+    nowNext: NowNext?,
+    nowMs: Long,
+    isFavorite: Boolean,
+    showNumber: Boolean,
+    isActive: Boolean = false,
+    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(16.dp)
+    val liveProg = nowNext?.now
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(if (isActive) palette.accent.copy(alpha = 0.14f) else palette.card)
+            .border(
+                width = if (isActive) 1.1.dp else 0.75.dp,
+                color = if (isActive) palette.accent.copy(alpha = 0.55f) else palette.stroke,
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showNumber && channel.number != null) {
+            Text(
+                text = channel.number.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isActive) palette.accent else palette.textMuted,
+                modifier = Modifier.width(36.dp),
+                maxLines = 1,
+            )
+        }
+        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 48.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = channel.cleanName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                QualityBadge(channel.quality)
+                MirrorBadge(channel.mirrorCount)
+            }
+            Spacer(Modifier.height(3.dp))
+            if (liveProg != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    LivePulseDot(color = palette.accent, size = 6.dp)
+                    Text(
+                        text = liveProg.title,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = Formatters.formatClock(liveProg.stopMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                    )
+                }
+                Spacer(Modifier.height(5.dp))
+                EpgProgressBar(progress = liveProg.progress(nowMs), modifier = Modifier.fillMaxWidth())
+            } else {
+                Text(
+                    text = buildString {
+                        append(channel.group)
+                        if (channel.country.isNotBlank()) {
+                            append(" · ")
+                            append(channel.country.uppercase())
+                        }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(4.dp))
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
+            Icon(
+                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                contentDescription = null,
+                tint = if (isFavorite) palette.rose else palette.textMuted,
+                modifier = Modifier.size(19.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun ChannelCompactRow(
+    channel: Channel,
+    nowNext: NowNext?,
+    isFavorite: Boolean,
+    showNumber: Boolean,
+    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(palette.card)
+            .border(0.6.dp, palette.stroke, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showNumber && channel.number != null) {
+            Text(
+                text = channel.number.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.textMuted,
+                modifier = Modifier.width(34.dp),
+            )
+        }
+        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 32.dp, cornerRadius = 8.dp)
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = channel.cleanName,
+                style = MaterialTheme.typography.titleSmall,
+                color = palette.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            nowNext?.now?.let { p ->
+                Text(
+                    text = p.title,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        QualityBadge(channel.quality)
+        Spacer(Modifier.width(4.dp))
+        MirrorBadge(channel.mirrorCount)
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(30.dp)) {
+            Icon(
+                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                contentDescription = null,
+                tint = if (isFavorite) palette.rose else palette.textMuted,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun ChannelGridCard(
+    channel: Channel,
+    nowNext: NowNext?,
+    nowMs: Long,
+    isFavorite: Boolean,
+    showNumber: Boolean,
+    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(18.dp)
+    val live = nowNext?.now
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(palette.card)
+            .border(0.75.dp, palette.stroke, shape)
+            .clickable(onClick = onClick)
+            .padding(11.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1.45f)
+                .clip(RoundedCornerShape(13.dp))
+                .background(
+                    Brush.verticalGradient(listOf(Color(0xFF172034), Color(0xFF0C101B)))
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 56.dp, cornerRadius = 14.dp)
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                QualityBadge(channel.quality)
+                MirrorBadge(channel.mirrorCount)
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(onClick = onToggleFavorite),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = null,
+                    tint = if (isFavorite) palette.rose else Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.size(15.dp),
+                )
+            }
+            if (showNumber && channel.number != null) {
+                Text(
+                    text = "#${channel.number}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.75f),
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color.Black.copy(alpha = 0.52f))
+                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(9.dp))
+        Text(
+            text = channel.cleanName,
+            style = MaterialTheme.typography.titleSmall,
+            color = palette.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = live?.title ?: channel.group,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (live != null) palette.textSecondary else palette.textMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(6.dp))
+        if (live != null) {
+            EpgProgressBar(progress = live.progress(nowMs), modifier = Modifier.fillMaxWidth())
+        } else {
+            Spacer(Modifier.height(3.dp))
+        }
+    }
+}
+
+@Composable
+fun MiniPlayerBar(
+    channel: Channel,
+    nowNext: NowNext?,
+    onResume: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(Color(0xF0121928), Color(0xF0182236))
+                )
+            )
+            .border(1.dp, palette.accent.copy(alpha = 0.42f), shape)
+            .clickable(onClick = onResume)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 40.dp, cornerRadius = 10.dp)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                LivePulseDot()
+                Text(
+                    text = channel.cleanName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = nowNext?.now?.title ?: tr("برای ادامه پخش لمس کنید", "Tap to resume live stream"),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(palette.accent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.PlayArrow,
+                contentDescription = null,
+                tint = Color(0xFF04101B),
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}

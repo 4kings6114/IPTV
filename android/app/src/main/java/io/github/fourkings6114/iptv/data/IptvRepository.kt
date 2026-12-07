@@ -1,0 +1,366 @@
+package io.github.fourkings6114.iptv.data
+
+import android.os.Build
+import io.github.fourkings6114.iptv.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.io.InputStream
+import java.io.StringReader
+
+class IptvRepository(
+    val httpClient: OkHttpClient,
+    private val db: LocalDatabase,
+) {
+    private val syncMutex = Mutex()
+    private val _syncProgress = MutableStateFlow(SyncProgress())
+    val syncProgress: StateFlow<SyncProgress> = _syncProgress.asStateFlow()
+
+    suspend fun loadCachedChannels(packId: String): List<Channel> = withContext(Dispatchers.IO) {
+        db.getChannels(packId)
+    }
+
+    suspend fun loadCachedSummary(): BuildSummary? = withContext(Dispatchers.IO) {
+        BuildSummaryParser.parse(
+            summaryJson = db.getMeta(META_SUMMARY_JSON),
+            coverageJson = db.getMeta(META_COVERAGE_JSON),
+        )
+    }
+
+    suspend fun loadLastSyncMs(packId: String): Long = withContext(Dispatchers.IO) {
+        db.getMeta("sync_pack_$packId")?.toLongOrNull() ?: 0L
+    }
+
+    suspend fun loadLastEpgSyncMs(epgPath: String): Long = withContext(Dispatchers.IO) {
+        db.getMeta("sync_epg_$epgPath")?.toLongOrNull() ?: 0L
+    }
+
+    suspend fun loadNowNext(epgPath: String, offsetMinutes: Int): Map<String, NowNext> =
+        withContext(Dispatchers.IO) {
+            val nowMs = System.currentTimeMillis() - offsetMinutes * 60_000L
+            val raw = db.getNowNextMap(epgPath, nowMs)
+            if (offsetMinutes == 0) {
+                raw
+            } else {
+                val shift = offsetMinutes * 60_000L
+                raw.mapValues { (_, nn) ->
+                    NowNext(
+                        now = nn.now?.copy(startMs = nn.now.startMs + shift, stopMs = nn.now.stopMs + shift),
+                        next = nn.next?.copy(startMs = nn.next.startMs + shift, stopMs = nn.next.stopMs + shift),
+                    )
+                }
+            }
+        }
+
+    suspend fun loadTimelineProgrammes(
+        epgPath: String,
+        channels: List<Channel>,
+        windowStartMs: Long,
+        windowEndMs: Long,
+        offsetMinutes: Int,
+    ): Map<String, List<EpgProgramme>> = withContext(Dispatchers.IO) {
+        val shift = offsetMinutes * 60_000L
+        val allLookupKeys = HashSet<String>(channels.size * 2)
+        for (ch in channels) {
+            allLookupKeys.addAll(ch.epgLookupKeys())
+        }
+        val byId = db.getProgrammesForKeys(
+            epgScope = epgPath,
+            channelIdKeys = allLookupKeys,
+            windowStartMs = windowStartMs - shift,
+            windowEndMs = windowEndMs - shift,
+        )
+        val out = HashMap<String, List<EpgProgramme>>(channels.size)
+        for (ch in channels) {
+            val found = ch.epgLookupKeys().firstNotNullOfOrNull { byId[it] } ?: continue
+            out[ch.key] = if (shift == 0L) {
+                found
+            } else {
+                found.map { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
+            }
+        }
+        out
+    }
+
+    suspend fun loadChannelSchedule(
+        epgPath: String,
+        channel: Channel,
+        offsetMinutes: Int,
+    ): List<EpgProgramme> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val shift = offsetMinutes * 60_000L
+        val byId = db.getProgrammesForKeys(
+            epgScope = epgPath,
+            channelIdKeys = channel.epgLookupKeys(),
+            windowStartMs = now - 6L * 3_600_000L - shift,
+            windowEndMs = now + 48L * 3_600_000L - shift,
+        )
+        val raw = channel.epgLookupKeys().firstNotNullOfOrNull { byId[it] }.orEmpty()
+        if (shift == 0L) raw else raw.map { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
+    }
+
+    suspend fun syncPack(
+        pack: PlaylistPack,
+        forceEpg: Boolean = false,
+        forcePlaylist: Boolean = false,
+    ): Result<List<Channel>> = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            try {
+                val now = System.currentTimeMillis()
+                val existing = db.getChannels(pack.id)
+                val lastPackSync = db.getMeta("sync_pack_${pack.id}")?.toLongOrNull() ?: 0L
+                val needsPlaylist = forcePlaylist || existing.isEmpty() || (now - lastPackSync) > 1_800_000L
+
+                val channels = if (needsPlaylist) {
+                    _syncProgress.value = SyncProgress(
+                        isSyncing = true,
+                        fraction = 0.15f,
+                        stageFa = "در حال دریافت لیست شبکه‌ها (${pack.titleFa})...",
+                        stageEn = "Fetching playlist (${pack.titleEn})...",
+                    )
+                    val primaryText = fetchTextWithFallback(pack.path)
+                    val primaryEntries = M3uParser.parseRaw(StringReader(primaryText))
+                    if (primaryEntries.isEmpty()) {
+                        throw IOException("Empty playlist returned for ${pack.path}")
+                    }
+
+                    _syncProgress.value = SyncProgress(
+                        isSyncing = true,
+                        fraction = 0.35f,
+                        stageFa = "در حال ادغام لینک‌های جایگزین و پشتیبان...",
+                        stageEn = "Merging alternative & backup mirrors...",
+                    )
+                    val altEntries = pack.alternativesPath?.let { path ->
+                        runCatching { M3uParser.parseRaw(StringReader(fetchTextWithFallback(path))) }
+                            .getOrDefault(emptyList())
+                    }.orEmpty()
+                    val backupEntries = pack.backupPath?.let { path ->
+                        runCatching { M3uParser.parseRaw(StringReader(fetchTextWithFallback(path))) }
+                            .getOrDefault(emptyList())
+                    }.orEmpty()
+
+                    val merged = M3uParser.buildChannelsWithMirrors(
+                        packId = pack.id,
+                        primaryEntries = primaryEntries,
+                        alternativeEntries = altEntries,
+                        backupEntries = backupEntries,
+                    )
+                    db.replaceChannels(pack.id, merged)
+                    db.putMeta("sync_pack_${pack.id}", now.toString())
+                    merged
+                } else {
+                    existing
+                }
+
+                // Refresh EPG if forced, never synced, or older than 4 hours.
+                val lastEpgSync = db.getMeta("sync_epg_${pack.epgPath}")?.toLongOrNull() ?: 0L
+                val needsEpg = forceEpg || lastEpgSync == 0L || (now - lastEpgSync) > 4L * 3_600_000L
+                if (needsEpg) {
+                    _syncProgress.value = SyncProgress(
+                        isSyncing = true,
+                        fraction = 0.62f,
+                        stageFa = "در حال دریافت و پردازش راهنمای پخش (EPG)...",
+                        stageEn = "Downloading & indexing live TV Guide (EPG)...",
+                    )
+                    runCatching { syncEpgInternal(pack.epgPath, forceEpg, now) }
+                }
+
+                // Refresh repo summary & live coverage metadata (non-fatal if offline/rate-limited).
+                val lastMetaSync = db.getMeta(META_SUMMARY_TS)?.toLongOrNull() ?: 0L
+                if (forcePlaylist || forceEpg || (now - lastMetaSync) > 3_600_000L) {
+                    _syncProgress.value = SyncProgress(
+                        isSyncing = true,
+                        fraction = 0.90f,
+                        stageFa = "به‌روزرسانی آمار و تغییرات اخیر...",
+                        stageEn = "Updating live stats & changelog...",
+                    )
+                    runCatching {
+                        val summary = fetchTextWithFallback(RepoCatalog.BUILD_SUMMARY_PATH)
+                        db.putMeta(META_SUMMARY_JSON, summary)
+                    }
+                    runCatching {
+                        val cov = fetchTextWithFallback(RepoCatalog.COVERAGE_JSON_PATH, allowRawFallback = false)
+                        db.putMeta(META_COVERAGE_JSON, cov)
+                    }
+                    db.putMeta(META_SUMMARY_TS, now.toString())
+                }
+
+                _syncProgress.value = SyncProgress(isSyncing = false, fraction = 1f)
+                Result.success(channels)
+            } catch (err: Throwable) {
+                val msg = err.message?.take(120) ?: "Network error"
+                _syncProgress.value = SyncProgress(
+                    isSyncing = false,
+                    fraction = 0f,
+                    errorFa = "خطا در همگام‌سازی: $msg",
+                    errorEn = "Sync failed: $msg",
+                )
+                Result.failure(err)
+            }
+        }
+    }
+
+    private fun syncEpgInternal(epgPath: String, force: Boolean, nowMs: Long) {
+        val etagKey = "etag_$epgPath"
+        val prevEtag = if (force) null else db.getMeta(etagKey)
+        val url = RepoCatalog.pagesBaseUrl + epgPath.trimStart('/')
+        val reqBuilder = Request.Builder()
+            .url(url)
+            .header("User-Agent", APP_USER_AGENT)
+            .header("Accept", "application/gzip, application/xml, */*")
+        if (!prevEtag.isNullOrBlank()) {
+            reqBuilder.header("If-None-Match", prevEtag)
+        }
+        httpClient.newCall(reqBuilder.build()).execute().use { resp ->
+            if (resp.code == 304) {
+                db.putMeta("sync_epg_$epgPath", nowMs.toString())
+                return
+            }
+            if (!resp.isSuccessful) {
+                throw IOException("EPG HTTP ${resp.code}")
+            }
+            val body = resp.body ?: throw IOException("Empty EPG body")
+            val newEtag = resp.header("ETag")
+            val stream: InputStream = body.byteStream()
+            stream.use { input ->
+                db.replaceProgrammesStreaming(epgPath) { insertBatch ->
+                    XmltvStreamParser.parseStream(
+                        rawStream = input,
+                        nowMs = nowMs,
+                        onBatch = insertBatch,
+                    )
+                }
+            }
+            if (!newEtag.isNullOrBlank()) db.putMeta(etagKey, newEtag)
+            db.putMeta("sync_epg_$epgPath", nowMs.toString())
+        }
+    }
+
+    private fun fetchTextWithFallback(
+        relativePath: String,
+        allowRawFallback: Boolean = true,
+    ): String {
+        var lastError: IOException? = null
+        for (url in RepoCatalog.candidateUrls(relativePath, allowRawFallback)) {
+            val req = Request.Builder()
+                .url(url)
+                .header("User-Agent", APP_USER_AGENT)
+                .build()
+            try {
+                httpClient.newCall(req).execute().use { resp ->
+                    if (resp.isSuccessful) {
+                        val text = resp.body?.string().orEmpty()
+                        if (text.isNotBlank()) return text
+                    }
+                    lastError = IOException("HTTP ${resp.code} ($relativePath)")
+                }
+            } catch (io: IOException) {
+                lastError = io
+            }
+        }
+        throw lastError ?: IOException("Failed to fetch $relativePath")
+    }
+
+    suspend fun checkForUpdate(): Result<UpdateInfo> = withContext(Dispatchers.IO) {
+        try {
+            val req = Request.Builder()
+                .url(RepoCatalog.latestReleaseApiUrl)
+                .header("User-Agent", APP_USER_AGENT)
+                .header("Accept", "application/vnd.github+json")
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    throw IOException("GitHub API HTTP ${resp.code}")
+                }
+                val body = resp.body?.string().orEmpty()
+                val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
+                val info = BuildSummaryParser.parseReleaseUpdate(
+                    jsonText = body,
+                    currentVersion = BuildConfig.VERSION_NAME,
+                    preferredAbi = abi,
+                ) ?: throw IOException("No published release found")
+                Result.success(info)
+            }
+        } catch (t: Throwable) {
+            Result.failure(t)
+        }
+    }
+
+    suspend fun getFavorites(): Set<String> = withContext(Dispatchers.IO) { db.getFavoriteKeys() }
+
+    suspend fun toggleFavorite(channelKey: String, favorite: Boolean) = withContext(Dispatchers.IO) {
+        db.setFavorite(channelKey, favorite)
+    }
+
+    suspend fun exportFavoritesJson(): String = withContext(Dispatchers.IO) {
+        val keys = db.getFavoriteKeys()
+        val obj = JSONObject().apply {
+            put("app", "4Kings TV")
+            put("version", BuildConfig.VERSION_NAME)
+            put("exported_at_ms", System.currentTimeMillis())
+            put("favorites", JSONArray(keys.toList()))
+        }
+        obj.toString(2)
+    }
+
+    suspend fun importFavoritesJson(raw: String): Int = withContext(Dispatchers.IO) {
+        val obj = JSONObject(raw)
+        val arr = obj.optJSONArray("favorites") ?: obj.optJSONArray("channels")
+            ?: throw IllegalArgumentException("Invalid favorites JSON")
+        val keys = ArrayList<String>(arr.length())
+        for (i in 0 until arr.length()) {
+            val item = arr.optString(i, "").trim()
+            if (item.isNotEmpty() && item.length <= 256) keys.add(item)
+        }
+        db.replaceFavorites(keys)
+        keys.size
+    }
+
+    suspend fun recordWatch(channelKey: String, mirrorIndex: Int = 0) = withContext(Dispatchers.IO) {
+        db.recordWatch(channelKey, mirrorIndex)
+    }
+
+    suspend fun getHistory(): List<HistoryEntry> = withContext(Dispatchers.IO) { db.getHistory(120) }
+
+    suspend fun clearHistory() = withContext(Dispatchers.IO) { db.clearHistory() }
+
+    suspend fun getReminders(): List<ProgrammeReminder> = withContext(Dispatchers.IO) {
+        db.getReminders(System.currentTimeMillis() - 15 * 60_000L)
+    }
+
+    suspend fun saveReminder(r: ProgrammeReminder) = withContext(Dispatchers.IO) {
+        db.saveReminder(r)
+    }
+
+    suspend fun deleteReminder(id: String) = withContext(Dispatchers.IO) {
+        db.deleteReminder(id)
+    }
+
+    suspend fun clearEpgCache() = withContext(Dispatchers.IO) {
+        db.clearProgrammes()
+        db.putMeta("sync_epg_${RepoCatalog.MAIN_EPG_PATH}", "0")
+        db.putMeta("sync_epg_${RepoCatalog.INDIAN_EPG_PATH}", "0")
+        db.putMeta("etag_${RepoCatalog.MAIN_EPG_PATH}", "")
+        db.putMeta("etag_${RepoCatalog.INDIAN_EPG_PATH}", "")
+    }
+
+    fun clearSyncError() {
+        _syncProgress.value = _syncProgress.value.copy(errorFa = null, errorEn = null)
+    }
+
+    companion object {
+        const val APP_USER_AGENT = "FourKingsTV-Android/${BuildConfig.VERSION_NAME} (github.com/4kings6114/IPTV)"
+        private const val META_SUMMARY_JSON = "build_summary_json"
+        private const val META_COVERAGE_JSON = "coverage_json"
+        private const val META_SUMMARY_TS = "build_summary_ts"
+    }
+}
