@@ -36,6 +36,8 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
     private val client = baseClient.newBuilder()
         .connectTimeout(4, TimeUnit.SECONDS)
         .readTimeout(5, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     suspend fun discover(context: Context, durationMs: Long = 2_800L): List<DlnaRenderer> =
@@ -72,13 +74,15 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
 
                     val buf = ByteArray(4096)
                     val deadline = System.currentTimeMillis() + durationMs
-                    while (System.currentTimeMillis() < deadline) {
+                    while (System.currentTimeMillis() < deadline && locations.size < MAX_DISCOVERED_LOCATIONS) {
                         try {
                             val resp = DatagramPacket(buf, buf.size)
                             socket.receive(resp)
                             val text = String(resp.data, 0, resp.length, Charsets.UTF_8)
                             extractHeader(text, "LOCATION")?.let { loc ->
-                                if (isPrivateLanHttp(loc)) locations.add(loc)
+                                if (locations.size < MAX_DISCOVERED_LOCATIONS && isPrivateLanHttp(loc)) {
+                                    locations.add(loc)
+                                }
                             }
                         } catch (_: SocketTimeoutException) {
                             // Continue listening until deadline
@@ -157,6 +161,9 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
     }
 
     private fun sendSoap(controlUrl: String, serviceType: String, action: String, innerXml: String) {
+        if (!isPrivateLanHttp(controlUrl)) {
+            error("Blocked non-LAN DLNA control URL")
+        }
         val envelope = """<?xml version="1.0" encoding="utf-8"?>
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
   <s:Body>$innerXml</s:Body>
@@ -174,10 +181,26 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
     }
 
     private fun fetchDescription(locationUrl: String): DlnaRenderer? {
+        if (!isPrivateLanHttp(locationUrl)) return null
         val req = Request.Builder().url(locationUrl).build()
         val xml = client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) return null
-            resp.body?.string()?.take(256 * 1024) ?: return null
+            val body = resp.body ?: return null
+            val len = body.contentLength()
+            if (len > MAX_DESCRIPTION_BYTES) return null
+            val out = java.io.ByteArrayOutputStream(8192)
+            val chunk = ByteArray(8192)
+            var total = 0
+            body.byteStream().use { ins ->
+                while (true) {
+                    val n = ins.read(chunk)
+                    if (n == -1) break
+                    total += n
+                    if (total > MAX_DESCRIPTION_BYTES) return null
+                    out.write(chunk, 0, n)
+                }
+            }
+            out.toString(Charsets.UTF_8.name())
         }
         val factory = XmlPullParserFactory.newInstance().apply {
             isNamespaceAware = false
@@ -228,9 +251,11 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
                     val end = p.name.substringAfter(':').lowercase()
                     if (end == "service") {
                         if (curServiceType.contains("AVTransport", ignoreCase = true) && curControlUrl.isNotBlank()) {
-                            avTransport = resolveUrl(locationUrl, curControlUrl)
+                            val resolved = resolveUrl(locationUrl, curControlUrl)
+                            if (isPrivateLanHttp(resolved)) avTransport = resolved
                         } else if (curServiceType.contains("RenderingControl", ignoreCase = true) && curControlUrl.isNotBlank()) {
-                            renderingControl = resolveUrl(locationUrl, curControlUrl)
+                            val resolved = resolveUrl(locationUrl, curControlUrl)
+                            if (isPrivateLanHttp(resolved)) renderingControl = resolved
                         }
                         inService = false
                     }
@@ -260,15 +285,6 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
 
-    private fun isPrivateLanHttp(url: String): Boolean {
-        val uri = runCatching { URI(url) }.getOrNull() ?: return false
-        val scheme = uri.scheme?.lowercase() ?: return false
-        if (scheme != "http" && scheme != "https") return false
-        val host = uri.host ?: return false
-        val addr = runCatching { InetAddress.getByName(host) }.getOrNull() ?: return false
-        return addr.isSiteLocalAddress || addr.isLinkLocalAddress
-    }
-
     private fun buildDidlLite(title: String, url: String, mimeType: String): String =
         """<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="1" parentID="0" restricted="1"><dc:title>${xmlEscape(title)}</dc:title><upnp:class>object.item.videoItem.videoBroadcast</upnp:class><res protocolInfo="http-get:*:${xmlEscape(mimeType)}:*">${xmlEscape(url)}</res></item></DIDL-Lite>"""
 
@@ -278,4 +294,36 @@ class DlnaCastEngine(private val baseClient: OkHttpClient) {
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
             .replace("'", "&apos;")
+
+    companion object {
+        private const val MAX_DISCOVERED_LOCATIONS = 24
+        private const val MAX_DESCRIPTION_BYTES = 256 * 1024
+
+        /**
+         * Restricts SSDP `LOCATION` and resolved SOAP `controlURL` targets strictly to private
+         * LAN addresses (RFC 1918 / link-local), rejecting loopback (`127.0.0.1`/`::1`), wildcard,
+         * multicast, public internet hosts, userinfo credentials, and non-HTTP(S) schemes.
+         */
+        fun isPrivateLanHttp(url: String): Boolean {
+            val clean = url.trim()
+            if (clean.isEmpty() || clean.length > 2048 || clean.any { it == '\r' || it == '\n' || it == '\u0000' }) {
+                return false
+            }
+            val uri = runCatching { URI(clean) }.getOrNull() ?: return false
+            val scheme = uri.scheme?.lowercase() ?: return false
+            if (scheme != "http" && scheme != "https") return false
+            if (!uri.userInfo.isNullOrEmpty()) return false
+            val host = uri.host?.trim()?.lowercase() ?: return false
+            if (host == "localhost" || host == "localhost.localdomain") return false
+            val addrs = runCatching { InetAddress.getAllByName(host) }.getOrNull() ?: return false
+            if (addrs.isEmpty()) return false
+            return addrs.all { addr ->
+                !addr.isLoopbackAddress &&
+                    !addr.isAnyLocalAddress &&
+                    !addr.isMulticastAddress &&
+                    addr.hostAddress != "169.254.169.254" &&
+                    (addr.isSiteLocalAddress || addr.isLinkLocalAddress)
+            }
+        }
+    }
 }

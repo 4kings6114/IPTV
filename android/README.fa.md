@@ -2,7 +2,27 @@
 
 اپلیکیشن نیتیو اندروید ساخته‌شده با **Kotlin + Jetpack Compose + Media3 ExoPlayer + MediaSession + دکودر صوتی Jellyfin FFmpeg**، متصل به‌صورت اختصاصی و بدون نیاز به لاگین به خروجی‌های زندهٔ ریپازیتوری **`4kings6114/IPTV`**.
 
-## قابلیت‌های جدید (نسخه `0.4.1` — ۷ بهینه‌سازی استاندارد شبکه و پخش بدون لگ)
+## قابلیت‌های جدید (نسخه `0.4.2` — سخت‌سازی امنیتی و رفع کرش‌های اولویت بالا)
+- **رمزنگاری رمز WebDAV (`SecureCredentialStore`):** نگهداری `webdav_pass` با **Android Keystore (`AES/GCM/NoPadding` 256-bit)** در فایل جداگانهٔ `fourkings_secrets.xml` (مستثنی در `backup_rules.xml` و `data_extraction_rules.xml`) با مهاجرت خودکار از مقدار متن‌سادهٔ نسخه‌های قبلی.
+- **آپدیتر Fail-Closed (`ApkUpdater` & `BuildSummaryParser`):** محدودسازی لینک‌های آپدیت و **تمام hopهای ریدایرکت** به HTTPS رسمی GitHub (`github.com/4kings6114/IPTV/releases/download/...` و `*.githubusercontent.com`)، سقف حجم دانلود (`80 MiB` APK / `64 KiB` چک‌سام)، کنترل `canonicalFile` و **تأیید اجباری SHA-256** پیش از نصب.
+- **بستن مسیرهای دورزدن قفل والدین و تقویت PIN:**
+  - ارتقای هش جدید به **PBKDF2-HMAC-SHA256 (`120,000` دور)** با سازگاری و ارتقای خودکار هش‌های قدیمی SHA-256 + قفل موقت تصاعدی در `PinLockDialog` پس از ۵ تلاش اشتباه (`15s → 30s → 60s`).
+  - الزام PIN در `MainActivity` برای `MultiView`، پنجره شناور، `Cast`، ضبط DVR، پخش‌کننده خارجی، تغییر قفل شبکه/دسته و بازیابی بکاپ محلی/WebDAV.
+  - فیلتر شبکه‌های قفل‌شده و حالت کودک در صف پخش (`PlayerActivity`), نمای چندشبکه‌ای (`MultiViewActivity`), سرویس `FourKingsTvInputService` (پاسخ `notifyContentBlocked`), `TvHomeChannelPublisher` و ویجت خانه (`PinnedChannelsWidgetProvider`).
+- **سخت‌سازی DLNA، WebDAV، XMLTV و `logo_mirror.py`:**
+  - `DlnaCastEngine`: بستن ریدایرکت‌ها، محدودسازی کشف به ۲۴ دستگاه، خواندن محدود `256 KiB` و بررسی `isPrivateLanHttp` روی `avTransportUrl` / `renderingControlUrl` / `sendSoap` (رد loopback و `169.254.169.254`).
+  - محدودسازی جریان خواندن در RAM برای `XmltvStreamParser` (سقف `128 MiB` بازشده ضد GZIP bomb و سقف `50,000` کانال)، `WebDavSyncClient` (بستن ریدایرکت + سقف `2 MiB` روی chunked)، `StreamRecorderService` (سقف مانیفست/سگمنت/کلید + بررسی طول ۱۶ بایتی کلید AES-128 + سقف LRU برای `keyCache`) و ایمپورت JSON محلی (`2 MiB`).
+  - `iptv_builder/logo_mirror.py`: عدم میزبانی `.svg` خام روی دامنهٔ داشبورد Pages (حذف ریسک XSS هم‌دامنه)، بررسی SSRF و حذف هدرهای حساس روی هر hop ریدایرکت (`_SafeRedirectHandler`) و چک ابعاد تصویر پیش از `img.load()`.
+  - اعتبارسنجی scheme لینک‌های خارجی (`http`/`https`/`rtsp`) پیش از `Intent.ACTION_VIEW`.
+- **رفع کرش‌های Foreground Service، جلوگیری از حذف فایل DVR و بهبود تایم‌شیفت:**
+  - تضمین `startForeground()` پیش از خروج زودهنگام در `StreamRecorderService` و `FloatingPlayerService` (جلوگیری از `ForegroundServiceDidNotStartInTimeException`).
+  - پیاده‌سازی `onTimeout(startId, fgsType)` و سقف `330` دقیقه (۵٫۵ ساعت) برای سازگاری کامل با محدودیت ۶ ساعته `dataSync` در Android 15/16 + نگهداری `WifiLock` حین ضبط.
+  - رفع باگ `exportToMediaStoreIfSupported` (حذف نشدن `rawFile` در صورت `null`/خطا و پاک‌سازی رکورد ناقص `MediaStore`).
+  - فالبک نوتیفیکیشن در `RecordingReceiver` اگر سیستم شروع FGS در پس‌زمینه را مسدود کند.
+  - رفرش فوری `keywordAlerts` و `profiles` در `MainViewModel.importFavoritesJson()`.
+  - افزودن `@Volatile`، قفل تک‌نویسنده (برای HLS demuxed) و هم‌ترازی `188` بایتی هنگام چرخش فایل در `TimeshiftBufferEngine`.
+
+## قابلیت‌های نسخه `0.4.1` — ۷ بهینه‌سازی استاندارد شبکه و پخش بدون لگ
 - **۱. برچسب‌گذاری اولویت ویدیو (DSCP / WMM `AC_VI`):** تنظیم `Socket.trafficClass = 0x88` (AF41) روی سوکت‌های استریم (`VideoPrioritySocketFactory`) برای اولویت‌دهی در روترهای Wi-Fi دارای WMM/QoS (قابل روشن/خاموش در تنظیمات).
 - **۲. قفل کارایی Wi-Fi حین پخش (`WifiLock`):** نگه‌داشتن قفل `WIFI_MODE_FULL_LOW_LATENCY` (اندروید ۱۰+) / `HIGH_PERF` (اندروید ۷–۹) فقط در زمان پخش فعال (`PlayerActivity`, `MultiViewActivity`, `FloatingPlayerService`) با شمارندهٔ مرجع و آزادسازی تضمینی در `onStop`/`onDestroy`.
 - **۳. توقف/محدودسازی دانلودهای داخلی حین پخش (`StreamingTrafficGuard`):** کاهش هم‌زمانی دانلود لوگوها (`48/6 ← 4/2`) و تعویق خودکار `SyncWorker` هنگام تماشای پخش زنده.

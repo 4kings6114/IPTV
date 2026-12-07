@@ -9,11 +9,23 @@ import kotlinx.coroutines.flow.asStateFlow
 class AppPrefs(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("fourkings_prefs", Context.MODE_PRIVATE)
+    private val secrets = SecureCredentialStore(context)
 
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<UserSettings> = _settings.asStateFlow()
 
     val current: UserSettings get() = _settings.value
+
+    private fun loadWebDavPassword(): String {
+        val legacyPlain = prefs.getString(KEY_WEBDAV_PASS, "").orEmpty()
+        if (legacyPlain.isNotEmpty()) {
+            // One-time migration from plaintext fourkings_prefs.xml into Keystore-encrypted fourkings_secrets.xml.
+            secrets.putSecret(KEY_WEBDAV_PASS, legacyPlain)
+            prefs.edit().remove(KEY_WEBDAV_PASS).apply()
+            return legacyPlain
+        }
+        return secrets.getSecret(KEY_WEBDAV_PASS)
+    }
 
     private fun read(): UserSettings = UserSettings(
         language = AppLanguage.fromCode(prefs.getString(KEY_LANG, "fa")),
@@ -40,7 +52,7 @@ class AppPrefs(context: Context) {
             .take(4),
         multiViewLayout = prefs.getInt(KEY_MV_LAYOUT, 2).let { if (it == 4) 4 else 2 },
         hideGeoBlocked = prefs.getBoolean(KEY_HIDE_GEO, false),
-        dvrMaxMinutes = prefs.getInt(KEY_DVR_MAX_MIN, 120).coerceIn(15, 480),
+        dvrMaxMinutes = prefs.getInt(KEY_DVR_MAX_MIN, 120).coerceIn(15, MAX_DVR_MINUTES),
         dvrMaxSizeMb = prefs.getInt(KEY_DVR_MAX_MB, 2048).coerceIn(256, 8192),
         parentalEnabled = prefs.getBoolean(KEY_PARENTAL_ON, false),
         parentalPinHash = prefs.getString(KEY_PARENTAL_HASH, "") ?: "",
@@ -58,7 +70,7 @@ class AppPrefs(context: Context) {
         dvrFolder = DvrStorageFolder.fromId(prefs.getString(KEY_DVR_FOLDER, DvrStorageFolder.MOVIES_4KINGS.id)),
         webdavUrl = prefs.getString(KEY_WEBDAV_URL, "") ?: "",
         webdavUser = prefs.getString(KEY_WEBDAV_USER, "") ?: "",
-        webdavPass = prefs.getString(KEY_WEBDAV_PASS, "") ?: "",
+        webdavPass = loadWebDavPassword(),
         webdavLastSyncMs = prefs.getLong(KEY_WEBDAV_LAST_SYNC, 0L),
         dscpVideoPriority = prefs.getBoolean(KEY_DSCP_VIDEO, true),
         wifiPerfLock = prefs.getBoolean(KEY_WIFI_PERF_LOCK, true),
@@ -69,8 +81,12 @@ class AppPrefs(context: Context) {
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
-        val next = transform(_settings.value)
+        val prev = _settings.value
+        val next = transform(prev)
         _settings.value = next
+        if (next.webdavPass != prev.webdavPass) {
+            secrets.putSecret(KEY_WEBDAV_PASS, next.webdavPass)
+        }
         prefs.edit()
             .putString(KEY_LANG, next.language.code)
             .putString(KEY_ACCENT, next.accent.id)
@@ -92,7 +108,7 @@ class AppPrefs(context: Context) {
             .putString(KEY_MV_KEYS, next.multiViewKeys.take(4).joinToString("\n"))
             .putInt(KEY_MV_LAYOUT, if (next.multiViewLayout == 4) 4 else 2)
             .putBoolean(KEY_HIDE_GEO, next.hideGeoBlocked)
-            .putInt(KEY_DVR_MAX_MIN, next.dvrMaxMinutes)
+            .putInt(KEY_DVR_MAX_MIN, next.dvrMaxMinutes.coerceIn(15, MAX_DVR_MINUTES))
             .putInt(KEY_DVR_MAX_MB, next.dvrMaxSizeMb)
             .putBoolean(KEY_PARENTAL_ON, next.parentalEnabled)
             .putString(KEY_PARENTAL_HASH, next.parentalPinHash)
@@ -109,7 +125,7 @@ class AppPrefs(context: Context) {
             .putString(KEY_DVR_FOLDER, next.dvrFolder.id)
             .putString(KEY_WEBDAV_URL, next.webdavUrl)
             .putString(KEY_WEBDAV_USER, next.webdavUser)
-            .putString(KEY_WEBDAV_PASS, next.webdavPass)
+            .remove(KEY_WEBDAV_PASS)
             .putLong(KEY_WEBDAV_LAST_SYNC, next.webdavLastSyncMs)
             .putBoolean(KEY_DSCP_VIDEO, next.dscpVideoPriority)
             .putBoolean(KEY_WIFI_PERF_LOCK, next.wifiPerfLock)
@@ -121,6 +137,8 @@ class AppPrefs(context: Context) {
     }
 
     companion object {
+        /** Stays comfortably below Android 15/16's 6-hour `dataSync` foreground service limit. */
+        const val MAX_DVR_MINUTES = 330
         private const val KEY_LANG = "language"
         private const val KEY_ACCENT = "accent"
         private const val KEY_PACK = "active_pack"

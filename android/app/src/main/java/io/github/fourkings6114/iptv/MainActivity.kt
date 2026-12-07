@@ -190,12 +190,39 @@ class MainActivity : ComponentActivity() {
             ) { uri ->
                 if (uri != null) {
                     scope.launch {
+                        val lang = vm.state.value.settings.language
                         runCatching {
-                            val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
+                            contentResolver.openInputStream(uri)?.use { ins ->
+                                io.github.fourkings6114.iptv.data.WebDavSyncClient
+                                    .readBoundedBytes(ins)
+                                    .toString(Charsets.UTF_8)
+                            }
+                        }.onSuccess { raw ->
                             if (!raw.isNullOrBlank()) vm.importFavoritesJson(raw)
+                        }.onFailure {
+                            Toast.makeText(
+                                this@MainActivity,
+                                trLang(lang, "حجم فایل پشتیبان بیش از حد مجاز (۲ مگابایت) است.", "Backup file exceeds 2 MiB safety limit."),
+                                Toast.LENGTH_LONG,
+                            ).show()
                         }
                     }
                 }
+            }
+
+            fun requireParentalPin(title: String, action: () -> Unit) {
+                if (state.settings.hasParentalPin && !state.parentalUnlocked) {
+                    pinErrorMsg = null
+                    pinUnlockTitle = title
+                    pendingUnlockedAction = action
+                } else {
+                    action()
+                }
+            }
+
+            fun safeQueueForParental(queue: List<Channel>, allowChannelKey: String? = null): List<Channel> {
+                if (!state.settings.parentalEnabled || state.parentalUnlocked) return queue
+                return queue.filter { it.key == allowChannelKey || !state.isChannelLocked(it) }
             }
 
             fun launchPlayerNow(
@@ -214,10 +241,12 @@ class MainActivity : ComponentActivity() {
                     } else {
                         state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex ?: 0
                     }
+                val filteredQueue = safeQueueForParental(queue, allowChannelKey = channel.key)
+                    .ifEmpty { listOf(channel) }
                 PlaybackSession.open(
                     packId = state.activePack.id,
                     epgPath = state.activePack.epgPath,
-                    queue = queue,
+                    queue = filteredQueue,
                     channel = channel,
                     nowNext = state.nowNext,
                     mirrorIndex = mirrorIdx,
@@ -255,9 +284,9 @@ class MainActivity : ComponentActivity() {
                 openPlayer(ch, state.allChannels)
             }
 
-            fun openMultiView(seedKey: String? = null, layoutCount: Int? = null) {
-                val queue = state.allChannels
-                if (queue.isNotEmpty() && PlaybackSession.state.value.queue.isEmpty()) {
+            fun launchMultiViewNow(seedKey: String? = null, layoutCount: Int? = null) {
+                val queue = safeQueueForParental(state.allChannels, allowChannelKey = seedKey)
+                if (queue.isNotEmpty()) {
                     val seed = seedKey?.let { k -> queue.firstOrNull { it.key == k } } ?: queue.first()
                     PlaybackSession.open(
                         packId = state.activePack.id,
@@ -270,7 +299,18 @@ class MainActivity : ComponentActivity() {
                 MultiViewActivity.launch(this@MainActivity, seedChannelKey = seedKey, layoutCount = layoutCount)
             }
 
-            fun openFloating(channel: Channel) {
+            fun openMultiView(seedKey: String? = null, layoutCount: Int? = null) {
+                val seedCh = seedKey?.let { k -> state.allChannels.firstOrNull { it.key == k } }
+                if (seedCh != null && state.isChannelLocked(seedCh)) {
+                    requireParentalPin(state.displayNameFor(seedCh)) {
+                        launchMultiViewNow(seedKey, layoutCount)
+                    }
+                } else {
+                    launchMultiViewNow(seedKey, layoutCount)
+                }
+            }
+
+            fun launchFloatingNow(channel: Channel) {
                 val lang = state.settings.language
                 if (!FloatingPlayerService.canDrawOverlays(this@MainActivity)) {
                     Toast.makeText(
@@ -285,10 +325,12 @@ class MainActivity : ComponentActivity() {
                     FloatingPlayerService.requestOverlayPermission(this@MainActivity)
                     return
                 }
+                val safeQueue = safeQueueForParental(state.allChannels, allowChannelKey = channel.key)
+                    .ifEmpty { listOf(channel) }
                 PlaybackSession.open(
                     packId = state.activePack.id,
                     epgPath = state.activePack.epgPath,
-                    queue = state.allChannels.ifEmpty { listOf(channel) },
+                    queue = safeQueue,
                     channel = channel,
                     nowNext = state.nowNext,
                 )
@@ -296,9 +338,18 @@ class MainActivity : ComponentActivity() {
                 FloatingPlayerService.start(this@MainActivity)
             }
 
-            fun openExternalPlayer(channel: Channel) {
+            fun openFloating(channel: Channel) {
+                if (state.isChannelLocked(channel)) {
+                    requireParentalPin(state.displayNameFor(channel)) { launchFloatingNow(channel) }
+                } else {
+                    launchFloatingNow(channel)
+                }
+            }
+
+            fun launchExternalPlayerNow(channel: Channel) {
                 val src = channel.primarySource
                 val url = StreamUrlHelper.normalizeUrl(src.url)
+                if (!StreamUrlHelper.isSafeExternalStreamUrl(url)) return
                 val intent = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(Uri.parse(url), "video/*")
                     putExtra("title", channel.cleanName)
@@ -307,6 +358,14 @@ class MainActivity : ComponentActivity() {
                     if (hdr.isNotEmpty()) putExtra("headers", hdr.toTypedArray())
                 }
                 runCatching { startActivity(Intent.createChooser(intent, channel.cleanName)) }
+            }
+
+            fun openExternalPlayer(channel: Channel) {
+                if (state.isChannelLocked(channel)) {
+                    requireParentalPin(state.displayNameFor(channel)) { launchExternalPlayerNow(channel) }
+                } else {
+                    launchExternalPlayerNow(channel)
+                }
             }
 
             fun openUrl(url: String) {
@@ -579,7 +638,11 @@ class MainActivity : ComponentActivity() {
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
                                     onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v4.json") },
-                                    onImportFavorites = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
+                                    onImportFavorites = {
+                                        requireParentalPin(trLang(state.settings.language, "بازیابی نسخه پشتیبان", "Restore Backup")) {
+                                            importLauncher.launch(arrayOf("application/json", "text/plain"))
+                                        }
+                                    },
                                     onSetParentalPin = {
                                         if (state.settings.hasParentalPin && !state.parentalUnlocked) {
                                             pinErrorMsg = null
@@ -608,7 +671,11 @@ class MainActivity : ComponentActivity() {
                                             vm.setKidsMode(enable)
                                         }
                                     },
-                                    onToggleLockedGroup = vm::toggleLockedGroup,
+                                    onToggleLockedGroup = { grp ->
+                                        requireParentalPin(trLang(state.settings.language, "تغییر قفل دسته", "Change Group Lock")) {
+                                            vm.toggleLockedGroup(grp)
+                                        }
+                                    },
                                     onUnhideAllChannels = vm::unhideAllChannels,
                                     onSetRecordingMaxMinutes = vm::setRecordingMaxMinutes,
                                     onSetRecordingMaxMb = vm::setRecordingMaxMb,
@@ -702,16 +769,29 @@ class MainActivity : ComponentActivity() {
                             onCreateFolderQuick = { showQuickNewFolder = true },
                             onOpenMultiView = { openMultiView(seedKey = ch.key) },
                             onOpenFloating = { openFloating(ch) },
-                            onOpenCast = { castChannel = ch },
-                            onStartRecording = {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    val granted = ContextCompat.checkSelfPermission(
-                                        this@MainActivity,
-                                        Manifest.permission.POST_NOTIFICATIONS,
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                    if (!granted) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            onOpenCast = {
+                                if (state.isChannelLocked(ch)) {
+                                    requireParentalPin(state.displayNameFor(ch)) { castChannel = ch }
+                                } else {
+                                    castChannel = ch
                                 }
-                                vm.startLiveRecording(ch, 0)
+                            },
+                            onStartRecording = {
+                                val doRecord = {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        val granted = ContextCompat.checkSelfPermission(
+                                            this@MainActivity,
+                                            Manifest.permission.POST_NOTIFICATIONS,
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        if (!granted) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                    vm.startLiveRecording(ch, 0)
+                                }
+                                if (state.isChannelLocked(ch)) {
+                                    requireParentalPin(state.displayNameFor(ch), doRecord)
+                                } else {
+                                    doRecord()
+                                }
                             },
                             onRenameChannel = { newName -> vm.renameChannel(ch.key, newName) },
                             onToggleHidden = { vm.toggleHideChannel(ch.key) },
@@ -719,7 +799,9 @@ class MainActivity : ComponentActivity() {
                                 if (!state.settings.hasParentalPin) {
                                     showSetPinDialog = true
                                 } else {
-                                    vm.toggleLockChannel(ch.key)
+                                    requireParentalPin(state.displayNameFor(ch)) {
+                                        vm.toggleLockChannel(ch.key)
+                                    }
                                 }
                             },
                             onProbeCompleted = { bestRes -> vm.recordProbeResults(ch.key, mapOf(bestRes.index to bestRes)) },
@@ -835,7 +917,11 @@ class MainActivity : ComponentActivity() {
                             isBusy = state.webdavBusy,
                             onSave = vm::saveWebDavSettings,
                             onUpload = vm::uploadBackupToWebDav,
-                            onDownload = vm::downloadBackupFromWebDav,
+                            onDownload = { u, user, pass ->
+                                requireParentalPin(trLang(state.settings.language, "بازیابی بکاپ WebDAV", "Restore WebDAV Backup")) {
+                                    vm.downloadBackupFromWebDav(u, user, pass)
+                                }
+                            },
                             onClearCredentials = vm::clearWebDavSettings,
                             onDismiss = { showWebDavDialog = false },
                         )

@@ -20,7 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,8 +32,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import kotlinx.coroutines.delay
 
 /**
  * Touch + Android TV D-Pad friendly 4-digit OLED PIN pad for Parental Control.
@@ -49,6 +53,14 @@ fun PinLockDialog(
     var digits by remember { mutableStateOf("") }
     var firstPin by remember { mutableStateOf<String?>(null) }
     var localError by remember(errorMessage) { mutableStateOf(errorMessage) }
+    var lockoutSec by remember { mutableIntStateOf(if (confirmMode) 0 else ParentalLock.remainingLockoutSec()) }
+
+    LaunchedEffect(lockoutSec) {
+        if (!confirmMode && lockoutSec > 0) {
+            delay(1_000L)
+            lockoutSec = ParentalLock.remainingLockoutSec()
+        }
+    }
 
     val mismatchFa = "کد PIN دوم مطابقت ندارد"
     val mismatchEn = "PINs do not match"
@@ -59,8 +71,15 @@ fun PinLockDialog(
     val activeMismatch = tr(mismatchFa, mismatchEn)
     val activeWrong = tr(wrongFa, wrongEn)
     val activeConfirm = tr(confirmFa, confirmEn)
+    val lockoutMsg = if (lockoutSec > 0) {
+        tr(
+            "تلاش‌های ناموفق زیاد بود؛ لطفاً $lockoutSec ثانیه صبر کنید",
+            "Too many attempts — wait ${lockoutSec}s",
+        )
+    } else null
 
     fun appendDigit(d: String) {
+        if (!confirmMode && lockoutSec > 0) return
         if (digits.length >= 4) return
         localError = null
         val next = digits + d
@@ -75,9 +94,17 @@ fun PinLockDialog(
                 localError = activeMismatch
             } else {
                 val ok = onSubmitPin(next)
-                if (!ok) {
+                if (ok) {
+                    if (!confirmMode) ParentalLock.resetAttempts()
+                } else {
                     digits = ""
-                    localError = activeWrong
+                    if (!confirmMode) {
+                        val wait = ParentalLock.recordFailedAttempt()
+                        lockoutSec = wait
+                        localError = if (wait > 0) null else activeWrong
+                    } else {
+                        localError = activeWrong
+                    }
                 }
             }
         }
@@ -120,8 +147,9 @@ fun PinLockDialog(
                     }
                 }
 
-                if (!localError.isNullOrBlank()) {
-                    Text(localError!!, style = MaterialTheme.typography.labelSmall, color = palette.rose)
+                val shownError = lockoutMsg ?: localError
+                if (!shownError.isNullOrBlank()) {
+                    Text(shownError, style = MaterialTheme.typography.labelSmall, color = palette.rose)
                 } else {
                     Spacer(Modifier.height(4.dp))
                 }

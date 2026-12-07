@@ -667,13 +667,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun verifyParentalPin(pin4: String): Boolean {
         val s = prefs.current
         val ok = ParentalLock.verifyPin(pin4, s.parentalPinSalt, s.parentalPinHash)
-        if (ok) PlaybackSession.setParentalUnlocked(true)
+        if (ok) {
+            // Transparently migrate legacy SHA-256 PIN hashes to PBKDF2-HMAC-SHA256.
+            if (ParentalLock.needsHashUpgrade(s.parentalPinHash)) {
+                val upgraded = ParentalLock.hashPin(pin4, s.parentalPinSalt)
+                prefs.update { it.copy(parentalPinHash = upgraded) }
+            }
+            PlaybackSession.setParentalUnlocked(true)
+        }
         return ok
     }
 
     fun lockParentalNow() = PlaybackSession.setParentalUnlocked(false)
-    fun setKidsMode(enabled: Boolean) = prefs.update { it.copy(kidsMode = enabled) }
-    fun setRecordingMaxMinutes(minutes: Int) = prefs.update { it.copy(dvrMaxMinutes = minutes.coerceIn(10, 480)) }
+    fun setKidsMode(enabled: Boolean) {
+        prefs.update { it.copy(kidsMode = enabled) }
+        PinnedChannelsWidgetProvider.requestUpdate(app)
+        io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
+    }
+    fun setRecordingMaxMinutes(minutes: Int) =
+        prefs.update { it.copy(dvrMaxMinutes = minutes.coerceIn(10, AppPrefs.MAX_DVR_MINUTES)) }
     fun setRecordingMaxMb(mb: Int) = prefs.update { it.copy(dvrMaxSizeMb = mb.coerceIn(128, 16_384)) }
     fun setBackgroundUpdateCheck(enabled: Boolean) = prefs.update { it.copy(autoCheckUpdates = enabled) }
 
@@ -682,6 +694,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val next = if (group in s.lockedGroups) s.lockedGroups - group else s.lockedGroups + group
             s.copy(lockedGroups = next)
         }
+        PinnedChannelsWidgetProvider.requestUpdate(app)
+        io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
     }
 
     fun startApkDownload(info: UpdateInfo, onReady: (File) -> Unit) {
@@ -907,7 +921,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                     recomputeFiltered()
+                    refreshUserData()
+                    refreshKeywordAlerts()
                     PinnedChannelsWidgetProvider.requestUpdate(app)
+                    io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
                 }
                 .onFailure {
                     val isFa = prefs.current.language == AppLanguage.FA
