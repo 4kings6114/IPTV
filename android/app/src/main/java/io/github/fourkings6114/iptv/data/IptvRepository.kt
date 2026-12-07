@@ -15,7 +15,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
-import java.io.StringReader
 
 class IptvRepository(
     val httpClient: OkHttpClient,
@@ -127,8 +126,7 @@ class IptvRepository(
                         stageFa = "در حال دریافت لیست شبکه‌ها (${pack.titleFa})...",
                         stageEn = "Fetching playlist (${pack.titleEn})...",
                     )
-                    val primaryText = fetchTextWithFallback(pack.path)
-                    val primaryEntries = M3uParser.parseRaw(StringReader(primaryText))
+                    val primaryEntries = fetchM3uEntriesWithFallback(pack.path)
                     if (primaryEntries.isEmpty()) {
                         throw IOException("Empty playlist returned for ${pack.path}")
                     }
@@ -140,11 +138,11 @@ class IptvRepository(
                         stageEn = "Merging alternative & backup mirrors...",
                     )
                     val altEntries = pack.alternativesPath?.let { path ->
-                        runCatching { M3uParser.parseRaw(StringReader(fetchTextWithFallback(path))) }
+                        runCatching { fetchM3uEntriesWithFallback(path) }
                             .getOrDefault(emptyList())
                     }.orEmpty()
                     val backupEntries = pack.backupPath?.let { path ->
-                        runCatching { M3uParser.parseRaw(StringReader(fetchTextWithFallback(path))) }
+                        runCatching { fetchM3uEntriesWithFallback(path) }
                             .getOrDefault(emptyList())
                     }.orEmpty()
 
@@ -243,6 +241,36 @@ class IptvRepository(
             if (!newEtag.isNullOrBlank()) db.putMeta(etagKey, newEtag)
             db.putMeta("sync_epg_$epgPath", nowMs.toString())
         }
+    }
+
+    private fun fetchM3uEntriesWithFallback(
+        relativePath: String,
+        allowRawFallback: Boolean = true,
+    ): List<RawM3uEntry> {
+        var lastError: IOException? = null
+        for (url in RepoCatalog.candidateUrls(relativePath, allowRawFallback)) {
+            val req = Request.Builder()
+                .url(url)
+                .header("User-Agent", APP_USER_AGENT)
+                .build()
+            try {
+                httpClient.newCall(req).execute().use { resp ->
+                    if (resp.isSuccessful) {
+                        val body = resp.body
+                        if (body != null) {
+                            val entries = body.charStream().buffered(32 * 1024).use { reader ->
+                                M3uParser.parseRaw(reader)
+                            }
+                            if (entries.isNotEmpty()) return entries
+                        }
+                    }
+                    lastError = IOException("HTTP ${resp.code} ($relativePath)")
+                }
+            } catch (io: IOException) {
+                lastError = io
+            }
+        }
+        throw lastError ?: IOException("Failed to fetch $relativePath")
     }
 
     private fun fetchTextWithFallback(

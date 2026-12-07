@@ -4,8 +4,6 @@ import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.BufferedInputStream
 import java.io.InputStream
-import java.util.Calendar
-import java.util.TimeZone
 import java.util.zip.GZIPInputStream
 
 /**
@@ -15,9 +13,6 @@ import java.util.zip.GZIPInputStream
 object XmltvStreamParser {
     private const val BATCH_SIZE = 1_000
     private const val MAX_PROGRAMMES = 500_000
-    private val xmltvTimeRegex = Regex(
-        """^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(?:\s*([+-])(\d{2})(\d{2}))?.*$"""
-    )
 
     data class ParseStats(
         val channelCount: Int,
@@ -176,31 +171,70 @@ object XmltvStreamParser {
         return ParseStats(channelCount = seenChannels.size, programmeCount = totalProgrammes)
     }
 
+    /**
+     * Allocation-free XMLTV timestamp parser (`YYYYMMDDHHmm[ss][ +-HHMM]`).
+     * Uses Howard Hinnant's civil-to-days formula instead of Regex + Calendar.getInstance(),
+     * eliminating hundreds of thousands of temporary objects per EPG sync.
+     */
     fun parseXmltvTimeMs(raw: String?): Long? {
-        val text = raw?.trim() ?: return null
-        val match = xmltvTimeRegex.matchEntire(text) ?: return null
-        val year = match.groupValues[1].toIntOrNull() ?: return null
-        val month = match.groupValues[2].toIntOrNull() ?: return null
-        val day = match.groupValues[3].toIntOrNull() ?: return null
-        val hour = match.groupValues[4].toIntOrNull() ?: return null
-        val minute = match.groupValues[5].toIntOrNull() ?: return null
-        val second = match.groupValues[6].takeIf { it.isNotEmpty() }?.toIntOrNull() ?: 0
-        if (month !in 1..12 || day !in 1..31 || hour !in 0..23 || minute !in 0..59 || second !in 0..60) {
+        if (raw == null) return null
+        val len = raw.length
+        var i = 0
+        while (i < len && raw[i] <= ' ') i++
+        if (len - i < 12) return null
+
+        val year = parseDigits(raw, i, 4)
+        val month = parseDigits(raw, i + 4, 2)
+        val day = parseDigits(raw, i + 6, 2)
+        val hour = parseDigits(raw, i + 8, 2)
+        val minute = parseDigits(raw, i + 10, 2)
+        if (year < 0 || month !in 1..12 || day !in 1..31 || hour !in 0..23 || minute !in 0..59) {
             return null
         }
+        i += 12
 
-        val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            clear()
-            set(year, month - 1, day, hour, minute, second.coerceAtMost(59))
+        val second = if (i + 2 <= len && raw[i] in '0'..'9' && raw[i + 1] in '0'..'9') {
+            val s = parseDigits(raw, i, 2)
+            i += 2
+            if (s !in 0..60) return null
+            s.coerceAtMost(59)
+        } else {
+            0
         }
-        var utcMs = cal.timeInMillis
-        val sign = match.groupValues[7]
-        if (sign.isNotEmpty()) {
-            val tzHour = match.groupValues[8].toIntOrNull() ?: 0
-            val tzMin = match.groupValues[9].toIntOrNull() ?: 0
-            val offsetMs = (tzHour * 60L + tzMin) * 60_000L
-            utcMs = if (sign == "+") utcMs - offsetMs else utcMs + offsetMs
+
+        val epochDays = daysFromCivil(year, month, day)
+        var utcMs = (((epochDays * 24L + hour) * 60L + minute) * 60L + second) * 1_000L
+
+        while (i < len && raw[i] <= ' ') i++
+        if (i + 5 <= len && (raw[i] == '+' || raw[i] == '-')) {
+            val sign = raw[i]
+            val tzHour = parseDigits(raw, i + 1, 2)
+            val tzMin = parseDigits(raw, i + 3, 2)
+            if (tzHour >= 0 && tzMin >= 0) {
+                val offsetMs = (tzHour * 60L + tzMin) * 60_000L
+                utcMs = if (sign == '+') utcMs - offsetMs else utcMs + offsetMs
+            }
         }
         return utcMs
+    }
+
+    private fun parseDigits(s: String, start: Int, count: Int): Int {
+        var acc = 0
+        for (k in 0 until count) {
+            val d = s[start + k] - '0'
+            if (d < 0 || d > 9) return -1
+            acc = acc * 10 + d
+        }
+        return acc
+    }
+
+    private fun daysFromCivil(year: Int, month: Int, day: Int): Long {
+        val y = (if (month <= 2) year - 1 else year).toLong()
+        val era = (if (y >= 0) y else y - 399) / 400
+        val yoe = y - era * 400
+        val mAdj = month + if (month > 2) -3 else 9
+        val doy = (153L * mAdj + 2L) / 5L + day - 1L
+        val doe = yoe * 365L + yoe / 4L - yoe / 100L + doy
+        return era * 146_097L + doe - 719_468L
     }
 }

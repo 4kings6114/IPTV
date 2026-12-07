@@ -45,6 +45,7 @@ import android.net.Uri
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -147,6 +148,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
     )
     val state: StateFlow<MainUiState> = _state.asStateFlow()
+
+    private var filterJob: Job? = null
+    private var epgGridJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -659,7 +663,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setSearchQuery(q: String) {
         _state.update { it.copy(searchQuery = q) }
-        recomputeFiltered()
+        recomputeFiltered(debounceMs = if (q.isEmpty()) 0L else 90L)
     }
 
     fun setSelectedGroup(group: String?) {
@@ -733,7 +737,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setEpgSearch(query: String) {
         _state.update { it.copy(epgSearch = query) }
-        refreshEpgGrid()
+        refreshEpgGrid(debounceMs = if (query.isEmpty()) 0L else 140L)
     }
 
     fun shiftEpgWindow(deltaHours: Int) {
@@ -748,8 +752,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshEpgGrid()
     }
 
-    fun refreshEpgGrid() {
-        viewModelScope.launch {
+    fun refreshEpgGrid(debounceMs: Long = 0L) {
+        epgGridJob?.cancel()
+        epgGridJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             val st = _state.value
             val q = st.epgSearch.trim().lowercase()
             val hidden = st.settings.hiddenGroups
@@ -874,6 +880,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun clearLogoCache() {
+        app.clearLogoCache()
+        val isFa = prefs.current.language == AppLanguage.FA
+        _state.update {
+            it.copy(
+                bannerMessage = if (isFa) {
+                    "کش لوگوها پاک شد — آیکون‌ها دوباره بارگذاری می‌شوند"
+                } else {
+                    "Logo cache cleared — icons will reload fresh"
+                },
+            )
+        }
+    }
+
     fun clearEpgCacheAndResync() {
         viewModelScope.launch {
             repo.clearEpgCache()
@@ -932,8 +952,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshEpgGrid()
     }
 
-    private fun recomputeFiltered() {
-        viewModelScope.launch {
+    private fun recomputeFiltered(debounceMs: Long = 0L) {
+        filterJob?.cancel()
+        filterJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
             val st = _state.value
             val computed = withContext(Dispatchers.Default) {
                 val all = st.allChannels

@@ -131,6 +131,7 @@ import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
+import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
 import io.github.fourkings6114.iptv.data.ProbeStatus
@@ -712,9 +713,22 @@ class PlayerActivity : ComponentActivity() {
         isBufferingState.value = true
         errorDiagnosisState.value = null
 
+        val ch = currentChannelState.value
+        val liveTitle = ch?.epgLookupKeys()
+            ?.firstNotNullOfOrNull { PlaybackSession.state.value.nowNext[it]?.now?.title }
+        val artwork = ch?.logoUrl?.takeIf { it.isNotBlank() }?.let { LogoUrlHelper.normalizeLogoUrl(it) }
+
         player.stop()
         player.clearMediaItems()
-        player.setMediaSource(ExoPlayerFactory.createMediaSource(app, attempt))
+        player.setMediaSource(
+            ExoPlayerFactory.createMediaSource(
+                app = app,
+                attempt = attempt,
+                title = ch?.cleanName,
+                subtitle = liveTitle ?: ch?.group,
+                artworkUrl = artwork,
+            )
+        )
         player.prepare()
         player.playWhenReady = true
     }
@@ -1988,7 +2002,7 @@ private fun PlayerRoot(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    if (live) LivePulseDot(palette.accent, 6.dp)
+                                    if (live) LivePulseDot(palette.accent, 6.dp, animated = false)
                                     Text(
                                         text = "${Formatters.formatDayClock(prog.startMs, lang)} – ${Formatters.formatClock(prog.stopMs)}",
                                         style = MaterialTheme.typography.labelSmall,

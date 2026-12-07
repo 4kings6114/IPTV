@@ -129,6 +129,9 @@ object BuildSummaryParser {
         )
     }
 
+    private val WS_SPLIT_RE = Regex("\\s+")
+    private val SHA256_RE = Regex("^[0-9a-f]{64}$")
+
     /**
      * Parse standard `sha256sum` output lines (`<64-hex>  <filename>`) for [fileName].
      */
@@ -138,11 +141,11 @@ object BuildSummaryParser {
         for (rawLine in sumsText.lineSequence()) {
             val line = rawLine.trim()
             if (line.length < 66) continue
-            val parts = line.split(Regex("\\s+"), limit = 2)
+            val parts = line.split(WS_SPLIT_RE, limit = 2)
             if (parts.size != 2) continue
             val hash = parts[0].lowercase()
             val name = parts[1].trimStart('*').substringAfterLast('/')
-            if (name.equals(target, ignoreCase = true) && hash.matches(Regex("^[0-9a-f]{64}$"))) {
+            if (name.equals(target, ignoreCase = true) && SHA256_RE.matches(hash)) {
                 return hash
             }
         }

@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -301,8 +302,17 @@ class StreamRecorderService : Service() {
                     app.repository.deleteRecording(recId)
                 } else {
                     val exportedUri = exportToMediaStoreIfSupported(rawFile)
+                    // Avoid double storage usage on Android 10+: remove private raw copy once
+                    // exported cleanly to MediaStore (Movies/4KingsTV).
+                    val keptLocalPath = if (exportedUri != null) {
+                        runCatching { rawFile.delete() }
+                        ""
+                    } else {
+                        entryBase.filePath
+                    }
                     app.repository.saveRecording(
                         entryBase.copy(
+                            filePath = keptLocalPath,
                             contentUri = exportedUri?.toString().orEmpty(),
                             durationSec = elapsed,
                             sizeBytes = finalSize,
@@ -333,6 +343,7 @@ class StreamRecorderService : Service() {
     override fun onDestroy() {
         timerJob?.cancel()
         recordJob?.cancel()
+        scope.cancel()
         super.onDestroy()
     }
 
@@ -440,8 +451,8 @@ class StreamRecorderService : Service() {
     }
 
     private fun sanitizeFilename(raw: String): String =
-        raw.replace(Regex("[^A-Za-z0-9\\u0600-\\u06FF._ -]"), "_")
-            .replace(Regex("\\s+"), "_")
+        raw.replace(SAFE_FILENAME_RE, "_")
+            .replace(MULTI_SPACE_RE, "_")
             .trim('_')
             .ifBlank { "4kings_rec" }
 
@@ -455,6 +466,8 @@ class StreamRecorderService : Service() {
     private fun formatMb(bytes: Long): String = "%.1f MB".format(bytes / (1024.0 * 1024.0))
 
     companion object {
+        private val SAFE_FILENAME_RE = Regex("[^A-Za-z0-9\\u0600-\\u06FF._ -]")
+        private val MULTI_SPACE_RE = Regex("\\s+")
         private const val NOTIF_CHANNEL_ID = "dvr_recording"
         private const val NOTIF_ID = 4109
         private const val ACTION_STOP = "io.github.fourkings6114.iptv.DVR_STOP"

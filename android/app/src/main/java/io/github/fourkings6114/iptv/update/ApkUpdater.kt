@@ -64,7 +64,7 @@ class ApkUpdater(
         activeJob = scope.launch {
             val safeName = info.apkFileName
                 .ifBlank { url.substringAfterLast('/').substringBefore('?') }
-                .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                .replace(SAFE_APK_NAME_RE, "_")
                 .let { if (it.endsWith(".apk")) it else "4kings-tv-${info.versionName}.apk" }
 
             val target = File(updatesDir(), safeName)
@@ -187,6 +187,8 @@ class ApkUpdater(
     }
 
     companion object {
+        private val SAFE_APK_NAME_RE = Regex("[^A-Za-z0-9._-]")
+
         fun canInstallPackages(context: Context): Boolean =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.packageManager.canRequestPackageInstalls()
