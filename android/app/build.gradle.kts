@@ -171,7 +171,7 @@ dependencies {
 
     // Google Cast / Chromecast + AndroidX MediaRouter (gracefully guarded when Play Services absent)
     implementation("androidx.mediarouter:mediarouter:1.7.0")
-    implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
+    implementation("com.google.android.gms:play-services-cast-framework:23.0.0")
 
     // Media3 MediaSession (lockscreen, Bluetooth headset, smartwatch & notification controls)
     implementation("androidx.media3:media3-session:$media3Version")
