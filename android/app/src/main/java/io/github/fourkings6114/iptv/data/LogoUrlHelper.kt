@@ -33,7 +33,7 @@ object LogoUrlHelper {
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
     const val UA_WIKIMEDIA =
-        "FourKingsTV/0.4.3 (https://github.com/4kings6114/IPTV; Android IPTV client)"
+        "FourKingsTV/0.4.4 (https://github.com/4kings6114/IPTV; Android IPTV client)"
 
     const val ACCEPT_IMAGE =
         "image/avif,image/webp,image/png,image/svg+xml,image/jpeg,image/*;q=0.8,*/*;q=0.5"

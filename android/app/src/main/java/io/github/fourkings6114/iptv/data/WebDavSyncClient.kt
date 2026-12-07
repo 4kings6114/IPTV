@@ -53,7 +53,7 @@ class WebDavSyncClient(httpClient: OkHttpClient) {
             val reqBuilder = Request.Builder()
                 .url(target)
                 .put(bytes.toRequestBody(jsonMediaType))
-                .header("User-Agent", "FourKingsTV-Android/0.4.3")
+                .header("User-Agent", "FourKingsTV-Android/0.4.4")
             if (username.isNotBlank() || password.isNotBlank()) {
                 reqBuilder.header("Authorization", Credentials.basic(username.trim(), password))
             }
@@ -79,7 +79,7 @@ class WebDavSyncClient(httpClient: OkHttpClient) {
             val reqBuilder = Request.Builder()
                 .url(target)
                 .get()
-                .header("User-Agent", "FourKingsTV-Android/0.4.3")
+                .header("User-Agent", "FourKingsTV-Android/0.4.4")
                 .header("Accept", "application/json, text/plain")
             if (username.isNotBlank() || password.isNotBlank()) {
                 reqBuilder.header("Authorization", Credentials.basic(username.trim(), password))

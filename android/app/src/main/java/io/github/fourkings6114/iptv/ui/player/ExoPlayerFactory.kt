@@ -129,11 +129,18 @@ object ExoPlayerFactory {
             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
             .build()
 
+        val frameRateStrategy = if (!lightweight && s.autoFrameRate) {
+            C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
+        } else {
+            C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
+        }
+
         return ExoPlayer.Builder(context, renderersFactory)
             .setTrackSelector(trackSelector)
             .setLoadControl(loadControl)
             .setAudioAttributes(audioAttrs, handleAudioFocus)
             .setHandleAudioBecomingNoisy(handleAudioFocus)
+            .setVideoChangeFrameRateStrategy(frameRateStrategy)
             .build()
     }
 

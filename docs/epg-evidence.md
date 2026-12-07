@@ -35,3 +35,13 @@ Inspected directly in `Samhouston010/persiana-tv-epg` (`persiana.xml.gz`) and `S
 - Persiana channels declared in `persiana.xml.gz` with live programmes: `PersianaCinema.fr` (`cinema`), `PersianaComedy.fr` (`comedy`), `PersianaDocs.fr` (`docs`), `PersianaFamily.fr` (`family`), `PersianaFight.fr` (`fight`), `PersianaJunior.fr` (`junior`), `PersianaKorea.fr` (`korea`), `PersianaMedical.fr` (`medical`), `PersianaPlus.fr` (`plus`), `PersianaPodcast.fr` (`Podcast`), `PersianaSeries.fr` (`series`), `PersianaTurkiye.fr` (`turkey`), `PersianaVoyage.fr` (`Voyage`).
 - Additional exact Persiana declarations in `persiana.xml.gz` present in `persian.m3u`: `PersianaFolk.fr` (`folk`, `سنتی`), `PersianaIranian.fr` (`iranian`, `Iranian`), `PersianaNostalgia.fr` (`nostalgia`, `Nostalgia`), `PersianaRap.fr` (`Rap`, `Rap`), `PersianaSetMix.fr` (`setmix`, `SetMix`). On 2026-12-05 these five had `0` programmes; `epg.py` does **not** count them as `covered` until upstream publishes current-window programmes.
 
+### Expanded IRIB provincial/thematic & Persiana mappings (2026-12-07)
+
+Inspected directly in `kgkaku/IRIB-Live-Channels-Playlist` (`epg.xml` at commit `5893d9fdf24357670e9e9482c7a3c425c9825169`) and `Samhouston010/persiana-tv-epg` (`persiana.xml.gz` at commit `d91e6e3f148d9e28ade7b3adecf6a52ea78dcadb`), both already registered in `iptv_builder/project_epg.py`. Each IRIB alias was cross-checked directly against its canonical Telewebion path slug (`/ek/<slug>/live/...` or `/<slug>/live/...`) in `persian.m3u`, and none of these channels are present in `sepehr.xml.gz`:
+
+- **With active programmes on 2026-12-07:** `QuranTV.ir` → `quran` (17 programmes), `KhozestanTV.ir` → `khoozestan` (5 programmes), `NoorTV.ir` → `noor` (3 programmes).
+- **Exact Telewebion/IRIB declarations in `kgkaku/epg.xml` (ready as soon as upstream publishes current-window programmes; not counted as `covered` while 0):** `AflakTV.ir` → `aflak`, `BoushehrTV.ir` → `bushehr`, `GolkhaneTv.ir` → `golkhane`, `IRIB1Plus.ir` → `tv1plus`, `KaroonTV.ir` → `karoon`, `KermanTV.ir` → `kerman`, `KhavaranTV.ir` → `khavaran`, `KishTV.ir` → `kish`, `LabbaykTV.ir` → `labbayk`, `MakranTV.ir` → `makran`, `PressTV.ir` → `presstv`, `RazaviTV.ir` → `razavi`, `SabzTV.ir` → `sabz`, `TabarestanTV.ir` → `tabarestan`, `Tamasha.ir` → `hdtest` (`Tamasha`), `WestAzerbaijanTV.ir` → `azarbayjangharbi`.
+- **Exact Persiana declaration in `persiana.xml.gz`:** `PersianaTravel.fr` → `travel` (`Travel`).
+- **Intentionally NOT aliased:** US regional feeds such as `MBC1USA.us@SD`, `MBC3USA.us@SD`, `MBCDramaUSA.us@SD`, `MBCMasrUSA.us@SD`, and `VelayatTVNetwork.us@SD` remain separate per cross-region evidence policy.
+
+

@@ -2,7 +2,18 @@
 
 اپلیکیشن نیتیو اندروید ساخته‌شده با **Kotlin + Jetpack Compose + Media3 ExoPlayer + MediaSession + دکودر صوتی Jellyfin FFmpeg**، متصل به‌صورت اختصاصی و بدون نیاز به لاگین به خروجی‌های زندهٔ ریپازیتوری **`4kings6114/IPTV`**.
 
-## قابلیت‌های جدید (نسخه `0.4.3` — بسته ۲: سخت‌سازی زنجیرهٔ تأمین، CI و محافظت‌های تکمیلی)
+## قابلیت‌های جدید (نسخه `0.4.4` — ارتقای کامل زنجیره بیلد، تأیید امضای آپدیتر و امکانات پخش)
+- **اولین ارتقای مستقیم بدون Uninstall با امضای دائمی (`owner-release`):** `versionCode = 404`، امضاشده با کلید دائمی مخزن؛ کاربران `v0.4.3` رسمی بدون حذف اپ و بدون از دست دادن اطلاعات مستقیماً آپدیت می‌شوند.
+- **تأیید امضای دیجیتال و شناسه بسته در `ApkUpdater`:** پس از تأیید اجباری `SHA256SUMS.txt`، گواهی امضای SHA-256 (با پشتیبانی از چرخش کلید v3) و `applicationId` فایل APK دانلودشده با نسخه نصب‌شده مقایسه می‌شود. برای کاربرانی که هنوز روی نسخه قدیمی `-ci` هستند، پیام واضح فارسی جهت تهیه بکاپ JSON پیش از نصب یک‌باره نمایش داده می‌شود.
+- **اولویت‌دهی خودکار به APK رسمی و پیش‌نمایش تغییرات در صفحه آپدیت:** `BuildSummaryParser` همیشه فایل‌های دائمی را به `-ci.apk` ترجیح می‌دهد، کارت آپدیت در `HubSettingsScreen` نشان امضای رسمی دائمی و خلاصه تغییرات نسخه جدید را نمایش می‌دهد و CI هنگام انتشار `owner-release` فایل‌های قدیمی `*-ci.apk` همان تگ را خودکار حذف می‌کند.
+- **تنظیمات ظاهر زیرنویس (`CaptionStyleCompat`):** انتخاب اندازه فونت (`کوچک / عادی / بزرگ / خیلی بزرگ`) و سبک/رنگ (`کلاسیک تیره / شفاف با سایه / زرد سینمایی / کنتراست بالا`) در تنظیمات موتور پخش با اعمال فوری روی `PlayerView.subtitleView`.
+- **تطبیق خودکار نرخ فریم (Auto Frame Rate — AFR):** فعال‌سازی استراتژی بدون وقفه (`VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS`) روی Android 11+ / Android TV (قابل روشن/خاموش در تنظیمات) برای پخش روان‌تر ورزش و فیلم‌های ۲۵/۵۰/۶۰ فریم.
+- **تقویت قفل لمسی پلیر (Touch Lock):** باز کردن قفل صفحه از لمس تکی تصادفی به **دوبار لمس یا نگه‌داشتن** با برچسب راهنمای دو‌زبانه و محافظت دکمه `Back` در حالت قفل ارتقا یافت.
+- **پاک‌سازی هشدارهای Android Lint و تست‌های واحد جدید:** رفع هشدارهای `NewApi` (`@RequiresApi(O)` روی `buildPipParams`) و `FullBackupContent` (قوانین allowlist تمیز برای `fourkings_prefs.xml` بدون تغییر در استثنای `fourkings_secrets.xml`)، اصلاح شمارشگر واقعی سطوح SARIF در CI و افزودن مجموعه تست `SecurityAndUpdaterTest.kt`.
+- **ارتقای یکپارچه Toolchain اندروید:** **Gradle `9.9.3`** (با `distributionSha256Sum` رسمی)، **AGP `9.5.3`** با **built-in Kotlin**، **Kotlin Compose Plugin `2.5.0`**، `compileSdk 37.2` (`targetSdk 36`)، `compose-bom:2026.12.00`، `work-runtime-ktx:2.12.0`، `mediarouter:1.9.0` و `play-services-cast-framework:23.0.0`.
+- **گسترش نگاشت‌های تأییدشده EPG فارسی (`epg_aliases.json`):** افزودن ۲۰ نگاشت دقیق و مستند برای شبکه‌های IRIB (بر اساس slug رسمی Telewebion در `kgkaku/IRIB-Live-Channels-Playlist` از جمله `QuranTV.ir`، `KhozestanTV.ir`، `NoorTV.ir`، `Tamasha.ir` و شبکه‌های استانی)، `PressTV.ir` و `PersianaTravel.fr`.
+
+## قابلیت‌های نسخه `0.4.3` — بسته ۲: سخت‌سازی زنجیرهٔ تأمین، CI و محافظت‌های تکمیلی
 - **جداسازی امن رفرش ویجت (`WidgetRefreshReceiver`):** حذف اکشن سفارشی `io.github.fourkings6114.iptv.WIDGET_REFRESH` از `PinnedChannelsWidgetProvider` (اکسپورت‌شده) و انتقال به `WidgetRefreshReceiver` (`android:exported="false"`) با محدودیت نرخ ۲ ثانیه‌ای.
 - **لایهٔ دفاعی تکمیلی قفل والدین:** بررسی مستقل قفل والدین درون `PlayerActivity` هنگام جابه‌جایی شبکه (`zapRelative`، انتخاب شبکه و ورودی عددی) و همگام‌سازی فوری ویجت خانه و ردیف Android TV در `setParentalPin()`، `clearParentalPin()` و `lockParentalNow()`.
 - **هم‌ترازی قطعی `versionCode` با SemVer:** محاسبهٔ یکسان `major * 10000 + minor * 100 + patch` (نسخه `0.4.3` ← `403`، اکیداً بزرگ‌تر از `32` در `v0.4.2`) در هر دو فایل `android/app/build.gradle.kts` و `.github/workflows/android-apk.yml`.

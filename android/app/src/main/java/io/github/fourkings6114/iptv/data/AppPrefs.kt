@@ -78,6 +78,9 @@ class AppPrefs(context: Context) {
         preferIpv4 = prefs.getBoolean(KEY_PREFER_IPV4, false),
         maxStreamQuality = MaxStreamQuality.fromId(prefs.getString(KEY_MAX_QUALITY, MaxStreamQuality.AUTO.id)),
         smartMirrorQos = prefs.getBoolean(KEY_SMART_MIRROR_QOS, true),
+        subtitleSize = SubtitleSizePreset.fromId(prefs.getString(KEY_SUBTITLE_SIZE, SubtitleSizePreset.NORMAL.id)),
+        subtitleStyle = SubtitleStylePreset.fromId(prefs.getString(KEY_SUBTITLE_STYLE, SubtitleStylePreset.DARK_BOX.id)),
+        autoFrameRate = prefs.getBoolean(KEY_AUTO_FRAME_RATE, true),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -133,6 +136,9 @@ class AppPrefs(context: Context) {
             .putBoolean(KEY_PREFER_IPV4, next.preferIpv4)
             .putString(KEY_MAX_QUALITY, next.maxStreamQuality.id)
             .putBoolean(KEY_SMART_MIRROR_QOS, next.smartMirrorQos)
+            .putString(KEY_SUBTITLE_SIZE, next.subtitleSize.id)
+            .putString(KEY_SUBTITLE_STYLE, next.subtitleStyle.id)
+            .putBoolean(KEY_AUTO_FRAME_RATE, next.autoFrameRate)
             .apply()
     }
 
@@ -184,5 +190,8 @@ class AppPrefs(context: Context) {
         private const val KEY_PREFER_IPV4 = "prefer_ipv4"
         private const val KEY_MAX_QUALITY = "max_stream_quality"
         private const val KEY_SMART_MIRROR_QOS = "smart_mirror_qos"
+        private const val KEY_SUBTITLE_SIZE = "subtitle_size"
+        private const val KEY_SUBTITLE_STYLE = "subtitle_style"
+        private const val KEY_AUTO_FRAME_RATE = "auto_frame_rate"
     }
 }
