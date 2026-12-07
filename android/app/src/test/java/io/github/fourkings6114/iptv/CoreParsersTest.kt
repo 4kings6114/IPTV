@@ -1,13 +1,22 @@
 package io.github.fourkings6114.iptv
 
 import io.github.fourkings6114.iptv.data.BuildSummaryParser
+import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.EpgProgramme
+import io.github.fourkings6114.iptv.data.FavoriteFolder
+import io.github.fourkings6114.iptv.data.LiveNowFilter
+import io.github.fourkings6114.iptv.data.LiveTopic
 import io.github.fourkings6114.iptv.data.M3uParser
+import io.github.fourkings6114.iptv.data.NowNext
+import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.UserSettings
 import io.github.fourkings6114.iptv.data.XmltvIdCanonicalizer
 import io.github.fourkings6114.iptv.data.XmltvStreamParser
+import io.github.fourkings6114.iptv.dvr.HlsPlaylistParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -276,5 +285,140 @@ class CoreParsersTest {
         val upd = BuildSummaryParser.parseReleaseUpdate(releaseJson, "0.1.0", "arm64-v8a")!!
         assertEquals("4kings-tv-0.2.0-arm64-v8a.apk", upd.apkFileName)
         assertTrue(upd.sha256SumsUrl!!.endsWith("SHA256SUMS.txt"))
+    }
+
+    private fun testChannel(
+        key: String,
+        name: String,
+        group: String,
+        tvgId: String = key,
+    ): Channel = Channel(
+        key = key,
+        packId = "full",
+        number = 1,
+        name = name,
+        cleanName = name,
+        group = group,
+        tvgId = tvgId,
+        originalTvgId = tvgId,
+        canonicalId = tvgId.lowercase(),
+        logoUrl = "",
+        country = "US",
+        language = "en",
+        quality = "1080p",
+        sources = listOf(StreamSource(url = "https://cdn.example/$key.m3u8", label = "Primary")),
+    )
+
+    @Test
+    fun parentalLockHashesPinAndEvaluatesGroupFolderChannelAndKidsMode() {
+        assertTrue(ParentalLock.isValidPin("2580"))
+        assertFalse(ParentalLock.isValidPin("123"))
+        assertFalse(ParentalLock.isValidPin("12ab"))
+
+        val salt = ParentalLock.generateSalt()
+        val hash = ParentalLock.hashPin("4321", salt)
+        assertTrue(ParentalLock.verifyPin("4321", salt, hash))
+        assertFalse(ParentalLock.verifyPin("9999", salt, hash))
+
+        val newsCh = testChannel("cnn", "CNN International", "News")
+        val kidsCh = testChannel("nick", "Nick Jr Cartoon", "Kids")
+        val lockedFolder = FavoriteFolder(id = "f1", name = "Private", colorHex = 0xFF38BDF8L, isLocked = true)
+        val settings = UserSettings(
+            parentalEnabled = true,
+            parentalPinSalt = salt,
+            parentalPinHash = hash,
+            lockedGroups = setOf("Movies"),
+            kidsMode = false,
+        )
+        assertTrue(settings.hasParentalPin)
+        assertFalse(ParentalLock.isChannelLocked(newsCh, settings, null, emptyList(), emptyMap()))
+        assertTrue(
+            ParentalLock.isChannelLocked(
+                newsCh,
+                settings,
+                ChannelOverride(channelKey = "cnn", locked = true),
+                emptyList(),
+                emptyMap(),
+            )
+        )
+        assertTrue(
+            ParentalLock.isChannelLocked(
+                newsCh,
+                settings,
+                null,
+                listOf(lockedFolder),
+                mapOf("f1" to setOf("cnn")),
+            )
+        )
+        val kidsSettings = settings.copy(kidsMode = true)
+        assertTrue(ParentalLock.isChannelLocked(newsCh, kidsSettings, null, emptyList(), emptyMap()))
+        assertFalse(ParentalLock.isChannelLocked(kidsCh, kidsSettings, null, emptyList(), emptyMap()))
+    }
+
+    @Test
+    fun hlsPlaylistParserHandlesMasterAndEncryptedMediaPlaylists() {
+        val master = """
+            #EXTM3U
+            #EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=854x480
+            low/index.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=5500000,RESOLUTION=1920x1080
+            hd/index.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=18000000,RESOLUTION=3840x2160
+            uhd/index.m3u8
+        """.trimIndent()
+        val base = "https://cdn.example/live/master.m3u8"
+        assertTrue(HlsPlaylistParser.isMasterPlaylist(master))
+        val variants = HlsPlaylistParser.parseMasterVariants(master, base)
+        assertEquals(3, variants.size)
+        val picked = HlsPlaylistParser.pickRecordingVariant(variants, maxPreferredBandwidth = 10_000_000L)
+        assertNotNull(picked)
+        assertEquals("https://cdn.example/live/hd/index.m3u8", picked!!.url)
+
+        val media = """
+            #EXTM3U
+            #EXT-X-VERSION:6
+            #EXT-X-TARGETDURATION:6
+            #EXT-X-MEDIA-SEQUENCE:42
+            #EXT-X-MAP:URI="init.mp4"
+            #EXT-X-KEY:METHOD=AES-128,URI="../keys/k1.key",IV=0x0000000000000000000000000000002a
+            #EXTINF:6.0,
+            seg_042.ts
+            #EXTINF:5.5,
+            seg_043.ts
+            #EXT-X-ENDLIST
+        """.trimIndent()
+        val pl = HlsPlaylistParser.parseMediaPlaylist(media, "https://cdn.example/live/hd/index.m3u8")
+        assertEquals(6.0, pl.targetDurationSec, 0.01)
+        assertEquals(42L, pl.mediaSequence)
+        assertTrue(pl.endList)
+        assertEquals(2, pl.segments.size)
+        assertEquals("https://cdn.example/live/hd/seg_042.ts", pl.segments[0].url)
+        assertEquals(43L, pl.segments[1].sequence)
+        assertEquals("AES-128", pl.segments[0].key?.method)
+        assertEquals("https://cdn.example/live/keys/k1.key", pl.segments[0].key?.uri)
+        assertEquals("https://cdn.example/live/hd/init.mp4", pl.segments[0].initMapUrl)
+    }
+
+    @Test
+    fun liveNowFilterMatchesLiveEpgProgrammesAcrossTopics() {
+        val chSports = testChannel("s1", "Channel One", "General", tvgId = "ch1.tv")
+        val chMovie = testChannel("m1", "CineMax", "Entertainment", tvgId = "cine.tv")
+        val chMusic = testChannel("mu1", "VH1 Rock", "Music", tvgId = "vh1.tv")
+        val now = 1_700_000_000_000L
+        val nowNext = mapOf(
+            "ch1.tv" to NowNext(
+                now = EpgProgramme("ch1.tv", now - 1000, now + 60_000, "Champions League Football Live", category = "Sports"),
+            ),
+            "cine.tv" to NowNext(
+                now = EpgProgramme("cine.tv", now - 1000, now + 60_000, "Inception", category = "Movie"),
+            ),
+        )
+        val sports = LiveNowFilter.filterChannels(listOf(chSports, chMovie, chMusic), nowNext, LiveTopic.SPORTS)
+        assertEquals(1, sports.size)
+        assertEquals("s1", sports.first().first.key)
+
+        val music = LiveNowFilter.filterChannels(listOf(chSports, chMovie, chMusic), nowNext, LiveTopic.MUSIC)
+        assertEquals(1, music.size)
+        assertEquals("mu1", music.first().first.key)
     }
 }

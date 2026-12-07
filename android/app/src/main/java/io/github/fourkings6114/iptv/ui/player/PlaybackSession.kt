@@ -86,4 +86,12 @@ object PlaybackSession {
     fun setPlaying(playing: Boolean) {
         _state.value = _state.value.copy(isPlaying = playing)
     }
+
+    // In-memory parental PIN session unlock (clears when app exits or user taps Re-lock).
+    private val _parentalUnlocked = MutableStateFlow(false)
+    val parentalUnlocked: StateFlow<Boolean> = _parentalUnlocked.asStateFlow()
+
+    fun setParentalUnlocked(unlocked: Boolean) {
+        _parentalUnlocked.value = unlocked
+    }
 }

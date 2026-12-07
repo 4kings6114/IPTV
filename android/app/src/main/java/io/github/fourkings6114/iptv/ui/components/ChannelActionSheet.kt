@@ -57,8 +57,12 @@ import okhttp3.OkHttpClient
 @Composable
 fun ChannelActionSheet(
     channel: Channel,
+    displayName: String = channel.cleanName,
     isFavorite: Boolean,
     isPinned: Boolean,
+    isLocked: Boolean = false,
+    isHidden: Boolean = false,
+    parentalEnabled: Boolean = false,
     folders: List<FavoriteFolder>,
     folderChannelMap: Map<String, Set<String>>,
     streamClient: OkHttpClient,
@@ -71,6 +75,11 @@ fun ChannelActionSheet(
     onOpenMultiView: () -> Unit,
     onOpenFloating: () -> Unit,
     onOpenCast: () -> Unit,
+    onStartRecording: (() -> Unit)? = null,
+    onRenameChannel: ((String) -> Unit)? = null,
+    onToggleHidden: (() -> Unit)? = null,
+    onToggleLocked: (() -> Unit)? = null,
+    onProbeCompleted: ((MirrorProbeResult) -> Unit)? = null,
     onOpenExternal: () -> Unit,
 ) {
     val palette = LocalOledPalette.current
@@ -78,6 +87,7 @@ fun ChannelActionSheet(
     var probing by remember { mutableStateOf(false) }
     var probeResults by remember { mutableStateOf<Map<Int, MirrorProbeResult>>(emptyMap()) }
     var showFolderPicker by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -92,11 +102,11 @@ fun ChannelActionSheet(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ChannelLogo(channel.cleanName, channel.logoUrl, size = 46.dp, cornerRadius = 11.dp)
+                    ChannelLogo(displayName, channel.logoUrl, size = 46.dp, cornerRadius = 11.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = channel.cleanName,
+                            text = displayName,
                             style = MaterialTheme.typography.titleMedium,
                             color = palette.textPrimary,
                             maxLines = 1,
@@ -246,6 +256,10 @@ fun ChannelActionSheet(
                                     probeResults = probeResults + (idx to single)
                                 }
                                 probeResults = res
+                                val best = res.values.firstOrNull { it.status == ProbeStatus.OK }
+                                    ?: res[0]
+                                    ?: res.values.firstOrNull()
+                                if (best != null) onProbeCompleted?.invoke(best)
                                 probing = false
                             }
                         },
@@ -287,6 +301,52 @@ fun ChannelActionSheet(
                 }
             }
 
+            if (onStartRecording != null) {
+                item {
+                    SheetActionRow(
+                        icon = AppIcons.Record,
+                        label = tr("شروع ضبط زنده (REC / DVR)", "Record Live Stream (DVR)"),
+                        tint = palette.liveRed,
+                    ) {
+                        onDismiss(); onStartRecording()
+                    }
+                }
+            }
+            if (onRenameChannel != null) {
+                item {
+                    SheetActionRow(
+                        icon = AppIcons.Folder,
+                        label = tr("تغییرنام دلخواه شبکه", "Rename Channel"),
+                        tint = palette.textSecondary,
+                    ) {
+                        showRenameDialog = true
+                    }
+                }
+            }
+            if (onToggleLocked != null && parentalEnabled) {
+                item {
+                    SheetActionRow(
+                        icon = AppIcons.ShieldLock,
+                        label = if (isLocked) tr("باز کردن قفل والدین شبکه", "Unlock Channel (Parental)")
+                        else tr("قفل کردن شبکه با PIN والدین", "Lock Channel with PIN"),
+                        tint = if (isLocked) palette.gold else palette.textSecondary,
+                    ) {
+                        onToggleLocked()
+                    }
+                }
+            }
+            if (onToggleHidden != null) {
+                item {
+                    SheetActionRow(
+                        icon = AppIcons.EyeOff,
+                        label = if (isHidden) tr("نمایش دوباره شبکه", "Unhide Channel")
+                        else tr("مخفی کردن این شبکه", "Hide This Channel"),
+                        tint = palette.rose,
+                    ) {
+                        onDismiss(); onToggleHidden()
+                    }
+                }
+            }
             item {
                 SheetActionRow(AppIcons.External, tr("باز کردن در VLC / MX Player", "Open in VLC / MX Player"), palette.textSecondary) {
                     onDismiss(); onOpenExternal()
@@ -294,6 +354,45 @@ fun ChannelActionSheet(
             }
             item { Spacer(Modifier.height(18.dp)) }
         }
+    }
+
+    if (showRenameDialog && onRenameChannel != null) {
+        var nameInput by remember(displayName) { mutableStateOf(displayName) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            containerColor = palette.bgElevated,
+            title = { Text(tr("تغییرنام شبکه", "Rename Channel"), color = palette.textPrimary) },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = nameInput,
+                    onValueChange = { nameInput = it.take(80) },
+                    singleLine = true,
+                    label = { Text(channel.cleanName) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        val trimmed = nameInput.trim()
+                        onRenameChannel(if (trimmed == channel.cleanName) "" else trimmed)
+                        showRenameDialog = false
+                    }
+                ) {
+                    Text(tr("ذخیره", "Save"), color = palette.accent, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        onRenameChannel("")
+                        showRenameDialog = false
+                    }
+                ) {
+                    Text(tr("بازنشانی", "Reset"), color = palette.textMuted)
+                }
+            },
+        )
     }
 }
 

@@ -1,6 +1,15 @@
 package io.github.fourkings6114.iptv.data
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -9,6 +18,9 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.fourkings6114.iptv.FourKingsApp
+import io.github.fourkings6114.iptv.MainActivity
+import io.github.fourkings6114.iptv.R
+import io.github.fourkings6114.iptv.widget.PinnedChannelsWidgetProvider
 import java.util.concurrent.TimeUnit
 
 class SyncWorker(
@@ -17,13 +29,77 @@ class SyncWorker(
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val app = applicationContext as? FourKingsApp ?: return Result.failure()
-        val pack = RepoCatalog.byId(app.prefs.current.activePackId)
+        val settings = app.prefs.current
+        val pack = RepoCatalog.byId(settings.activePackId)
         val outcome = app.repository.syncPack(pack, forceEpg = false, forcePlaylist = true)
+
+        // Refresh Home Screen Widget with latest live EPG programme titles
+        PinnedChannelsWidgetProvider.requestUpdate(app)
+
+        // Lightweight background APK update check (at most once every 24h)
+        val now = System.currentTimeMillis()
+        if (settings.autoCheckUpdates && (now - settings.lastUpdateCheckMs) >= UPDATE_CHECK_INTERVAL_MS) {
+            app.repository.checkForUpdate().onSuccess { info ->
+                app.prefs.update { cur ->
+                    cur.copy(
+                        lastUpdateCheckMs = now,
+                        availableUpdateTag = if (info.isNewer) info.tagName else "",
+                    )
+                }
+                if (info.isNewer && info.tagName != settings.lastNotifiedUpdateTag) {
+                    notifyUpdateAvailable(app, info.tagName, settings.language == AppLanguage.FA)
+                    app.prefs.update { it.copy(lastNotifiedUpdateTag = info.tagName) }
+                }
+            }
+        }
         return if (outcome.isSuccess) Result.success() else Result.retry()
+    }
+
+    private fun notifyUpdateAvailable(context: Context, tagName: String, isFa: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val ok = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!ok) return
+        }
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    UPDATE_CHANNEL_ID,
+                    "آپدیت اپلیکیشن · App Updates",
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                )
+            )
+        }
+        val pi = PendingIntent.getActivity(
+            context,
+            4201,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_OPEN_SETTINGS_UPDATE, true)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notif = NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(if (isFa) "نسخه جدید 4Kings TV ($tagName)" else "4Kings TV $tagName available")
+            .setContentText(
+                if (isFa) "برای دانلود و نصب خودکار APK از تنظیمات بزنید."
+                else "Tap to open Settings and download & install the update."
+            )
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        nm.notify(4201, notif)
     }
 
     companion object {
         private const val UNIQUE_NAME = "fourkings_periodic_sync"
+        private const val UPDATE_CHANNEL_ID = "app_updates"
+        private const val UPDATE_CHECK_INTERVAL_MS = 24L * 3_600_000L
+        const val EXTRA_OPEN_SETTINGS_UPDATE = "open_settings_update"
 
         fun schedule(context: Context, intervalHours: Int) {
             val wm = WorkManager.getInstance(context)

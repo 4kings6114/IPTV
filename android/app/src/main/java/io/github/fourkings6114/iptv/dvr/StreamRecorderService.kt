@@ -1,0 +1,523 @@
+package io.github.fourkings6114.iptv.dvr
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.IBinder
+import android.provider.MediaStore
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import io.github.fourkings6114.iptv.FourKingsApp
+import io.github.fourkings6114.iptv.MainActivity
+import io.github.fourkings6114.iptv.R
+import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.RecordingEntry
+import io.github.fourkings6114.iptv.data.RecordingUiState
+import io.github.fourkings6114.iptv.data.StreamSource
+import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import javax.crypto.Cipher
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+/**
+ * Pure-Kotlin Foreground DVR / Live Stream Recorder supporting:
+ * - HLS (.m3u8) master & media playlists (including EXT-X-MAP and standard AES-128 CBC segments)
+ * - Continuous MPEG-TS / HTTP video streams
+ * - Automatic export into public Movies/4KingsTV via MediaStore on API 29+
+ * - Configurable max duration & size limits with clean cancellation and DB metadata tracking
+ */
+class StreamRecorderService : Service() {
+    private lateinit var app: FourKingsApp
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var recordJob: Job? = null
+    private var timerJob: Job? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        app = application as FourKingsApp
+        ensureNotificationChannel(this)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> {
+                stopActiveRecording()
+                return START_NOT_STICKY
+            }
+        }
+        val chKey = intent?.getStringExtra(EXTRA_CHANNEL_KEY).orEmpty()
+        val chName = intent?.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty().ifBlank { "Live TV" }
+        val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { chName }
+        val url = intent?.getStringExtra(EXTRA_URL).orEmpty()
+        val ua = intent?.getStringExtra(EXTRA_UA).orEmpty()
+        val ref = intent?.getStringExtra(EXTRA_REF).orEmpty()
+        val org = intent?.getStringExtra(EXTRA_ORG).orEmpty()
+        val maxMin = intent?.getIntExtra(EXTRA_MAX_MINUTES, app.prefs.current.dvrMaxMinutes)
+            ?.coerceIn(5, 480)
+            ?: app.prefs.current.dvrMaxMinutes
+        val maxSizeMb = app.prefs.current.dvrMaxSizeMb.coerceIn(128, 8192)
+
+        if (url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+            _state.value = RecordingUiState(
+                errorFa = "فرمت لینک این شبکه قابل ضبط مستقیم نیست.",
+                errorEn = "This stream protocol cannot be directly recorded.",
+            )
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        // Replace any running recording cleanly
+        recordJob?.cancel()
+        timerJob?.cancel()
+
+        val recId = "rec_${UUID.randomUUID().toString().take(10)}"
+        val startedAt = System.currentTimeMillis()
+        startAsForeground(chName, "00:00 · 0 MB")
+
+        _state.value = RecordingUiState(
+            isRecording = true,
+            recordingId = recId,
+            channelKey = chKey,
+            channelName = chName,
+            title = title,
+            elapsedSec = 0L,
+            bytesWritten = 0L,
+            segmentCount = 0,
+            maxMinutes = maxMin,
+        )
+
+        timerJob = scope.launch {
+            while (isActive && _state.value.isRecording) {
+                delay(1_000L)
+                val elapsed = ((System.currentTimeMillis() - startedAt) / 1_000L).coerceAtLeast(0L)
+                val cur = _state.value
+                _state.value = cur.copy(elapsedSec = elapsed)
+                if (elapsed % 3L == 0L) {
+                    updateNotification(chName, "${formatClock(elapsed)} · ${formatMb(cur.bytesWritten)}")
+                }
+                if (elapsed >= maxMin * 60L) {
+                    recordJob?.cancel()
+                    break
+                }
+            }
+        }
+
+        recordJob = scope.launch {
+            val outDir = recordingsDir(this@StreamRecorderService)
+            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(startedAt))
+            val safeName = sanitizeFilename("${chName}_${title}").take(54)
+            val rawFile = File(outDir, "${safeName}_${stamp}.ts")
+            val entryBase = RecordingEntry(
+                id = recId,
+                channelKey = chKey,
+                channelName = chName,
+                title = title,
+                filePath = rawFile.absolutePath,
+                startedAtMs = startedAt,
+                status = "RECORDING",
+            )
+            app.repository.saveRecording(entryBase)
+
+            val client = app.streamHttpClient.newBuilder()
+                .connectTimeout(12, TimeUnit.SECONDS)
+                .readTimeout(25, TimeUnit.SECONDS)
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .build()
+
+            val normUrl = StreamUrlHelper.normalizeUrl(url)
+            val maxBytes = maxSizeMb.toLong() * 1024L * 1024L
+            var totalBytes = 0L
+            var segCount = 0
+            var finalStatus = "COMPLETED"
+            var errFa: String? = null
+            var errEn: String? = null
+
+            try {
+                FileOutputStream(rawFile).use { fos ->
+                    val probeReq = buildRequest(normUrl, ua, ref, org)
+                    val isHls: Boolean
+                    val firstUrl: String
+                    val firstBodyText: String?
+
+                    client.newCall(probeReq).execute().use { resp ->
+                        if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+                        firstUrl = resp.request.url.toString()
+                        val ct = resp.header("Content-Type").orEmpty().lowercase()
+                        val body = resp.body ?: throw IOException("Empty response")
+                        if ("mpegurl" in ct || firstUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                            isHls = true
+                            firstBodyText = body.string()
+                        } else {
+                            isHls = false
+                            firstBodyText = null
+                            // Stream continuous MPEG-TS / HTTP video directly
+                            val buf = ByteArray(32 * 1024)
+                            body.byteStream().use { ins ->
+                                while (isActive && totalBytes < maxBytes) {
+                                    val n = ins.read(buf)
+                                    if (n == -1) break
+                                    fos.write(buf, 0, n)
+                                    totalBytes += n
+                                    _state.value = _state.value.copy(bytesWritten = totalBytes)
+                                }
+                            }
+                        }
+                    }
+
+                    if (isHls && firstBodyText != null) {
+                        var mediaUrl: String = firstUrl
+                        var mediaText: String = firstBodyText
+                        if (HlsPlaylistParser.isMasterPlaylist(mediaText)) {
+                            val variants = HlsPlaylistParser.parseMasterVariants(mediaText, mediaUrl)
+                            val chosen = HlsPlaylistParser.pickRecordingVariant(variants)
+                                ?: throw IOException("No playable HLS variants")
+                            mediaUrl = chosen.url
+                            mediaText = fetchText(client, mediaUrl, ua, ref, org)
+                        }
+
+                        val seenSegments = LinkedHashSet<String>(512)
+                        val keyCache = HashMap<String, ByteArray>()
+                        var writtenMapUrl: String? = null
+                        var consecutiveFailures = 0
+
+                        while (isActive && totalBytes < maxBytes) {
+                            val playlist = HlsPlaylistParser.parseMediaPlaylist(mediaText, mediaUrl)
+                            var wroteAny = false
+
+                            for (seg in playlist.segments) {
+                                if (!isActive || totalBytes >= maxBytes) break
+                                val dedupKey = "${seg.sequence}|${seg.url.substringBefore('?')}"
+                                if (!seenSegments.add(dedupKey)) continue
+                                if (seenSegments.size > 600) {
+                                    val iter = seenSegments.iterator()
+                                    repeat(150) { if (iter.hasNext()) { iter.next(); iter.remove() } }
+                                }
+
+                                // Optional fMP4/CMAF init segment
+                                val initUrl = seg.initMapUrl
+                                if (initUrl != null && initUrl != writtenMapUrl) {
+                                    val initBytes = fetchBytes(client, initUrl, ua, ref, org)
+                                    if (initBytes != null) {
+                                        fos.write(initBytes)
+                                        totalBytes += initBytes.size
+                                        writtenMapUrl = initUrl
+                                    }
+                                }
+
+                                val keyInfo = seg.key
+                                if (keyInfo != null && keyInfo.method != "AES-128") {
+                                    throw UnsupportedOperationException("DRM (${keyInfo.method})")
+                                }
+                                val rawSeg = fetchBytes(client, seg.url, ua, ref, org) ?: continue
+                                val data = if (keyInfo != null && keyInfo.method == "AES-128" && !keyInfo.uri.isNullOrBlank()) {
+                                    val keyBytes = keyCache.getOrPut(keyInfo.uri) {
+                                        fetchBytes(client, keyInfo.uri, ua, ref, org)
+                                            ?: throw IOException("Missing AES key")
+                                    }
+                                    decryptAes128Cbc(rawSeg, keyBytes, keyInfo.ivHex, seg.sequence)
+                                } else {
+                                    rawSeg
+                                }
+                                fos.write(data)
+                                totalBytes += data.size
+                                segCount++
+                                wroteAny = true
+                                _state.value = _state.value.copy(
+                                    bytesWritten = totalBytes,
+                                    segmentCount = segCount,
+                                )
+                            }
+
+                            if (playlist.endList) break
+                            val waitMs = ((if (wroteAny) playlist.targetDurationSec * 0.55 else playlist.targetDurationSec * 0.85) * 1000.0)
+                                .toLong()
+                                .coerceIn(1_200L, 12_000L)
+                            delay(waitMs)
+
+                            try {
+                                mediaText = fetchText(client, mediaUrl, ua, ref, org)
+                                consecutiveFailures = 0
+                            } catch (e: IOException) {
+                                consecutiveFailures++
+                                if (consecutiveFailures >= 5) throw e
+                                delay(2_000L)
+                            }
+                        }
+                    }
+                    fos.flush()
+                }
+            } catch (_: CancellationException) {
+                finalStatus = if (rawFile.length() > 16_384L) "STOPPED" else "FAILED"
+            } catch (u: UnsupportedOperationException) {
+                finalStatus = "FAILED"
+                errFa = "این استریم دارای محافظ DRM (${u.message}) است و قابل ضبط نیست."
+                errEn = "Stream uses DRM (${u.message}) and cannot be recorded."
+            } catch (t: Throwable) {
+                finalStatus = if (rawFile.length() > 65_536L) "STOPPED" else "FAILED"
+                errFa = "ضبط متوقف شد (${t.message ?: "خطای شبکه"})"
+                errEn = "Recording stopped (${t.message ?: "Network error"})"
+            } finally {
+                timerJob?.cancel()
+                val elapsed = ((System.currentTimeMillis() - startedAt) / 1_000L).coerceAtLeast(1L)
+                val finalSize = rawFile.length()
+                if (finalSize < 16_384L) {
+                    rawFile.delete()
+                    app.repository.deleteRecording(recId)
+                } else {
+                    val exportedUri = exportToMediaStoreIfSupported(rawFile)
+                    app.repository.saveRecording(
+                        entryBase.copy(
+                            contentUri = exportedUri?.toString().orEmpty(),
+                            durationSec = elapsed,
+                            sizeBytes = finalSize,
+                            status = finalStatus,
+                        )
+                    )
+                }
+                _state.value = RecordingUiState(
+                    isRecording = false,
+                    errorFa = errFa,
+                    errorEn = errEn,
+                )
+                stopSelf()
+            }
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun stopActiveRecording() {
+        timerJob?.cancel()
+        recordJob?.cancel()
+        if (recordJob == null) {
+            _state.value = RecordingUiState(isRecording = false)
+            stopSelf()
+        }
+    }
+
+    override fun onDestroy() {
+        timerJob?.cancel()
+        recordJob?.cancel()
+        super.onDestroy()
+    }
+
+    private fun buildRequest(url: String, ua: String, ref: String, org: String): Request {
+        val b = Request.Builder()
+            .url(url)
+            .header("User-Agent", ua.ifBlank { StreamUrlHelper.UA_DESKTOP_CHROME })
+            .header("Accept", "*/*")
+        if (ref.isNotBlank()) b.header("Referer", ref)
+        if (org.isNotBlank()) b.header("Origin", org)
+        return b.build()
+    }
+
+    private fun fetchText(client: OkHttpClient, url: String, ua: String, ref: String, org: String): String {
+        client.newCall(buildRequest(url, ua, ref, org)).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+            return resp.body?.string() ?: throw IOException("Empty playlist")
+        }
+    }
+
+    private fun fetchBytes(client: OkHttpClient, url: String, ua: String, ref: String, org: String): ByteArray? =
+        runCatching {
+            client.newCall(buildRequest(url, ua, ref, org)).execute().use { resp ->
+                if (!resp.isSuccessful) return null
+                resp.body?.bytes()
+            }
+        }.getOrNull()
+
+    private fun decryptAes128Cbc(data: ByteArray, key: ByteArray, ivHex: String?, sequence: Long): ByteArray {
+        val iv = if (!ivHex.isNullOrBlank() && ivHex.length <= 32) {
+            val padded = ivHex.padStart(32, '0')
+            ByteArray(16) { i -> padded.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+        } else {
+            ByteBuffer.allocate(16).putLong(0L).putLong(sequence).array()
+        }
+        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
+        return cipher.doFinal(data)
+    }
+
+    private fun exportToMediaStoreIfSupported(sourceFile: File): Uri? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        return runCatching {
+            val resolver = contentResolver
+            val values = ContentValues().apply {
+                put(MediaStore.Video.Media.DISPLAY_NAME, sourceFile.name)
+                put(MediaStore.Video.Media.MIME_TYPE, "video/mp2t")
+                put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/4KingsTV")
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+            resolver.openOutputStream(uri)?.use { out ->
+                FileInputStream(sourceFile).use { inp -> inp.copyTo(out, 64 * 1024) }
+            }
+            values.clear()
+            values.put(MediaStore.Video.Media.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            uri
+        }.getOrNull()
+    }
+
+    private fun buildNotification(channelName: String, subtitle: String): Notification {
+        val openPi = PendingIntent.getActivity(
+            this,
+            51,
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val stopPi = PendingIntent.getService(
+            this,
+            52,
+            Intent(this, StreamRecorderService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle("● REC · $channelName")
+            .setContentText(subtitle)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openPi)
+            .addAction(android.R.drawable.ic_media_pause, "Stop REC", stopPi)
+            .build()
+    }
+
+    private fun startAsForeground(channelName: String, subtitle: String) {
+        val notif = buildNotification(channelName, subtitle)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceCompat.startForeground(
+                this,
+                NOTIF_ID,
+                notif,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+            )
+        } else {
+            startForeground(NOTIF_ID, notif)
+        }
+    }
+
+    private fun updateNotification(channelName: String, subtitle: String) {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIF_ID, buildNotification(channelName, subtitle))
+    }
+
+    private fun sanitizeFilename(raw: String): String =
+        raw.replace(Regex("[^A-Za-z0-9\\u0600-\\u06FF._ -]"), "_")
+            .replace(Regex("\\s+"), "_")
+            .trim('_')
+            .ifBlank { "4kings_rec" }
+
+    private fun formatClock(sec: Long): String {
+        val h = sec / 3600
+        val m = (sec % 3600) / 60
+        val s = sec % 60
+        return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+    }
+
+    private fun formatMb(bytes: Long): String = "%.1f MB".format(bytes / (1024.0 * 1024.0))
+
+    companion object {
+        private const val NOTIF_CHANNEL_ID = "dvr_recording"
+        private const val NOTIF_ID = 4109
+        private const val ACTION_STOP = "io.github.fourkings6114.iptv.DVR_STOP"
+        private const val EXTRA_CHANNEL_KEY = "ch_key"
+        private const val EXTRA_CHANNEL_NAME = "ch_name"
+        private const val EXTRA_TITLE = "title"
+        private const val EXTRA_URL = "url"
+        private const val EXTRA_UA = "ua"
+        private const val EXTRA_REF = "ref"
+        private const val EXTRA_ORG = "org"
+        private const val EXTRA_MAX_MINUTES = "max_min"
+
+        private val _state = MutableStateFlow(RecordingUiState())
+        val state: StateFlow<RecordingUiState> = _state.asStateFlow()
+
+        fun ensureNotificationChannel(context: Context) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val ch = NotificationChannel(
+                    NOTIF_CHANNEL_ID,
+                    "ضبط زنده (DVR) · Live Recording",
+                    NotificationManager.IMPORTANCE_LOW,
+                )
+                nm.createNotificationChannel(ch)
+            }
+        }
+
+        fun recordingsDir(context: Context): File {
+            val ext = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
+            val base = if (ext != null) File(ext, "4KingsTV") else File(context.filesDir, "recordings")
+            return base.apply { mkdirs() }
+        }
+
+        fun start(
+            context: Context,
+            channel: Channel,
+            source: StreamSource = channel.primarySource,
+            title: String = channel.cleanName,
+            maxMinutes: Int? = null,
+        ) {
+            val intent = Intent(context, StreamRecorderService::class.java).apply {
+                putExtra(EXTRA_CHANNEL_KEY, channel.key)
+                putExtra(EXTRA_CHANNEL_NAME, channel.cleanName)
+                putExtra(EXTRA_TITLE, title)
+                putExtra(EXTRA_URL, source.url)
+                putExtra(EXTRA_UA, source.userAgent)
+                putExtra(EXTRA_REF, source.referer)
+                putExtra(EXTRA_ORG, source.origin)
+                if (maxMinutes != null) putExtra(EXTRA_MAX_MINUTES, maxMinutes)
+            }
+            ContextCompat.startForegroundService(context, intent)
+        }
+
+        fun stop(context: Context) {
+            if (!_state.value.isRecording) return
+            val intent = Intent(context, StreamRecorderService::class.java).setAction(ACTION_STOP)
+            runCatching { context.startService(intent) }
+        }
+
+        fun clearError() {
+            if (!_state.value.isRecording) {
+                _state.value = _state.value.copy(errorFa = null, errorEn = null)
+            }
+        }
+    }
+}

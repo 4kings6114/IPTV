@@ -39,6 +39,18 @@ class AppPrefs(context: Context) {
             .filter { it.isNotEmpty() }
             .take(4),
         multiViewLayout = prefs.getInt(KEY_MV_LAYOUT, 2).let { if (it == 4) 4 else 2 },
+        hideGeoBlocked = prefs.getBoolean(KEY_HIDE_GEO, false),
+        dvrMaxMinutes = prefs.getInt(KEY_DVR_MAX_MIN, 120).coerceIn(15, 480),
+        dvrMaxSizeMb = prefs.getInt(KEY_DVR_MAX_MB, 2048).coerceIn(256, 8192),
+        parentalEnabled = prefs.getBoolean(KEY_PARENTAL_ON, false),
+        parentalPinHash = prefs.getString(KEY_PARENTAL_HASH, "") ?: "",
+        parentalPinSalt = prefs.getString(KEY_PARENTAL_SALT, "") ?: "",
+        lockedGroups = prefs.getStringSet(KEY_LOCKED_GROUPS, emptySet())?.toSet() ?: emptySet(),
+        kidsMode = prefs.getBoolean(KEY_KIDS_MODE, false),
+        autoCheckUpdates = prefs.getBoolean(KEY_AUTO_UPD, true),
+        lastUpdateCheckMs = prefs.getLong(KEY_LAST_UPD_MS, 0L),
+        availableUpdateTag = prefs.getString(KEY_AVAIL_UPD_TAG, "") ?: "",
+        lastNotifiedUpdateTag = prefs.getString(KEY_NOTIFIED_UPD_TAG, "") ?: "",
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -64,6 +76,18 @@ class AppPrefs(context: Context) {
             .putFloat(KEY_BRIGHTNESS, next.lastBrightness)
             .putString(KEY_MV_KEYS, next.multiViewKeys.take(4).joinToString("\n"))
             .putInt(KEY_MV_LAYOUT, if (next.multiViewLayout == 4) 4 else 2)
+            .putBoolean(KEY_HIDE_GEO, next.hideGeoBlocked)
+            .putInt(KEY_DVR_MAX_MIN, next.dvrMaxMinutes)
+            .putInt(KEY_DVR_MAX_MB, next.dvrMaxSizeMb)
+            .putBoolean(KEY_PARENTAL_ON, next.parentalEnabled)
+            .putString(KEY_PARENTAL_HASH, next.parentalPinHash)
+            .putString(KEY_PARENTAL_SALT, next.parentalPinSalt)
+            .putStringSet(KEY_LOCKED_GROUPS, next.lockedGroups)
+            .putBoolean(KEY_KIDS_MODE, next.kidsMode)
+            .putBoolean(KEY_AUTO_UPD, next.autoCheckUpdates)
+            .putLong(KEY_LAST_UPD_MS, next.lastUpdateCheckMs)
+            .putString(KEY_AVAIL_UPD_TAG, next.availableUpdateTag)
+            .putString(KEY_NOTIFIED_UPD_TAG, next.lastNotifiedUpdateTag)
             .apply()
     }
 
@@ -87,5 +111,17 @@ class AppPrefs(context: Context) {
         private const val KEY_BRIGHTNESS = "last_brightness"
         private const val KEY_MV_KEYS = "multiview_keys"
         private const val KEY_MV_LAYOUT = "multiview_layout"
+        private const val KEY_HIDE_GEO = "hide_geo_blocked"
+        private const val KEY_DVR_MAX_MIN = "dvr_max_minutes"
+        private const val KEY_DVR_MAX_MB = "dvr_max_size_mb"
+        private const val KEY_PARENTAL_ON = "parental_enabled"
+        private const val KEY_PARENTAL_HASH = "parental_pin_hash"
+        private const val KEY_PARENTAL_SALT = "parental_pin_salt"
+        private const val KEY_LOCKED_GROUPS = "locked_groups"
+        private const val KEY_KIDS_MODE = "kids_mode"
+        private const val KEY_AUTO_UPD = "auto_check_updates"
+        private const val KEY_LAST_UPD_MS = "last_update_check_ms"
+        private const val KEY_AVAIL_UPD_TAG = "available_update_tag"
+        private const val KEY_NOTIFIED_UPD_TAG = "last_notified_update_tag"
     }
 }

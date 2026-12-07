@@ -115,6 +115,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         )
 
         createV2Tables(db)
+        createV3Tables(db)
     }
 
     private fun createV2Tables(db: SQLiteDatabase) {
@@ -125,7 +126,8 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                 name TEXT NOT NULL,
                 color_hex INTEGER NOT NULL,
                 sort_order INTEGER NOT NULL DEFAULT 0,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                is_locked INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -134,13 +136,14 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
             CREATE TABLE IF NOT EXISTS folder_channels (
                 folder_id TEXT NOT NULL,
                 channel_key TEXT NOT NULL,
+                sort_order INTEGER NOT NULL DEFAULT 0,
                 added_at INTEGER NOT NULL,
                 PRIMARY KEY (folder_id, channel_key)
             )
             """.trimIndent()
         )
         db.execSQL(
-            "CREATE INDEX IF NOT EXISTS idx_folder_channels_folder ON folder_channels (folder_id, added_at)"
+            "CREATE INDEX IF NOT EXISTS idx_folder_channels_folder ON folder_channels (folder_id, sort_order, added_at)"
         )
         db.execSQL(
             """
@@ -153,9 +156,76 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         )
     }
 
+    private fun createV3Tables(db: SQLiteDatabase) {
+        runCatching {
+            db.execSQL("ALTER TABLE favorite_folders ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0")
+        }
+        runCatching {
+            db.execSQL("ALTER TABLE folder_channels ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0")
+        }
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS channel_health (
+                channel_key TEXT PRIMARY KEY,
+                status TEXT NOT NULL,
+                http_code INTEGER,
+                latency_ms INTEGER NOT NULL DEFAULT 0,
+                checked_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS channel_overrides (
+                channel_key TEXT PRIMARY KEY,
+                custom_name TEXT NOT NULL DEFAULT '',
+                hidden INTEGER NOT NULL DEFAULT 0,
+                locked INTEGER NOT NULL DEFAULT 0,
+                aspect_id TEXT NOT NULL DEFAULT '',
+                audio_lang TEXT NOT NULL DEFAULT '',
+                subtitle_lang TEXT NOT NULL DEFAULT '',
+                audio_boost_pct INTEGER NOT NULL DEFAULT 100
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS recordings (
+                id TEXT PRIMARY KEY,
+                channel_key TEXT NOT NULL,
+                channel_name TEXT NOT NULL,
+                title TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                content_uri TEXT NOT NULL DEFAULT '',
+                started_at INTEGER NOT NULL,
+                duration_sec INTEGER NOT NULL DEFAULT 0,
+                size_bytes INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'COMPLETED'
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS scheduled_recordings (
+                id TEXT PRIMARY KEY,
+                channel_key TEXT NOT NULL,
+                channel_name TEXT NOT NULL,
+                channel_logo TEXT NOT NULL DEFAULT '',
+                pack_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                start_ms INTEGER NOT NULL,
+                stop_ms INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             createV2Tables(db)
+        }
+        if (oldVersion < 3) {
+            createV3Tables(db)
         }
     }
 
@@ -525,7 +595,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         val out = ArrayList<FavoriteFolder>()
         readableDatabase.rawQuery(
             """
-            SELECT id, name, color_hex, sort_order, created_at
+            SELECT id, name, color_hex, sort_order, created_at, is_locked
             FROM favorite_folders
             ORDER BY sort_order ASC, created_at ASC
             """.trimIndent(),
@@ -539,6 +609,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                         colorHex = c.getLong(2),
                         sortOrder = c.getInt(3),
                         createdAt = c.getLong(4),
+                        isLocked = c.getInt(5) != 0,
                     )
                 )
             }
@@ -553,6 +624,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
             put("color_hex", folder.colorHex)
             put("sort_order", folder.sortOrder)
             put("created_at", folder.createdAt)
+            put("is_locked", if (folder.isLocked) 1 else 0)
         }
         writableDatabase.insertWithOnConflict(
             "favorite_folders", null, cv, SQLiteDatabase.CONFLICT_REPLACE
@@ -574,7 +646,7 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
     fun getFolderChannelMap(): Map<String, Set<String>> {
         val map = LinkedHashMap<String, MutableSet<String>>()
         readableDatabase.rawQuery(
-            "SELECT folder_id, channel_key FROM folder_channels ORDER BY added_at ASC",
+            "SELECT folder_id, channel_key FROM folder_channels ORDER BY sort_order ASC, added_at ASC",
             null,
         ).use { c ->
             while (c.moveToNext()) {
@@ -588,9 +660,11 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
 
     fun setChannelInFolder(folderId: String, channelKey: String, member: Boolean) {
         if (member) {
+            val currentSize = getFolderChannelMap()[folderId]?.size ?: 0
             val cv = ContentValues().apply {
                 put("folder_id", folderId)
                 put("channel_key", channelKey)
+                put("sort_order", currentSize)
                 put("added_at", System.currentTimeMillis())
             }
             writableDatabase.insertWithOnConflict(
@@ -602,6 +676,27 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                 "folder_id = ? AND channel_key = ?",
                 arrayOf(folderId, channelKey),
             )
+        }
+    }
+
+    fun replaceFolderMemberOrder(folderId: String, orderedKeys: List<String>) {
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            val now = System.currentTimeMillis()
+            db.delete("folder_channels", "folder_id = ?", arrayOf(folderId))
+            orderedKeys.distinct().forEachIndexed { idx, ck ->
+                val cv = ContentValues().apply {
+                    put("folder_id", folderId)
+                    put("channel_key", ck)
+                    put("sort_order", idx)
+                    put("added_at", now + idx)
+                }
+                db.insertWithOnConflict("folder_channels", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
 
@@ -619,14 +714,16 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
                     put("color_hex", f.colorHex)
                     put("sort_order", idx)
                     put("created_at", if (f.createdAt > 0L) f.createdAt else now)
+                    put("is_locked", if (f.isLocked) 1 else 0)
                 }
                 db.insertWithOnConflict("favorite_folders", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
                 val keys = members[f.id].orEmpty()
-                for (ck in keys) {
+                keys.distinct().forEachIndexed { mIdx, ck ->
                     val mcv = ContentValues().apply {
                         put("folder_id", f.id)
                         put("channel_key", ck)
-                        put("added_at", now)
+                        put("sort_order", mIdx)
+                        put("added_at", now + mIdx)
                     }
                     db.insertWithOnConflict("folder_channels", null, mcv, SQLiteDatabase.CONFLICT_REPLACE)
                 }
@@ -685,6 +782,240 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         }
     }
 
+    // --- Channel Health / Geo-block Memory (schema v3) ---
+
+    fun getChannelHealthMap(): Map<String, ChannelHealthRecord> {
+        val out = HashMap<String, ChannelHealthRecord>()
+        readableDatabase.rawQuery(
+            "SELECT channel_key, status, http_code, latency_ms, checked_at FROM channel_health",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                val key = c.getString(0)
+                val status = runCatching { ProbeStatus.valueOf(c.getString(1)) }.getOrDefault(ProbeStatus.ERROR)
+                val code = if (c.isNull(2)) null else c.getInt(2)
+                out[key] = ChannelHealthRecord(
+                    channelKey = key,
+                    status = status,
+                    httpCode = code,
+                    latencyMs = c.getLong(3),
+                    checkedAtMs = c.getLong(4),
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertChannelHealth(record: ChannelHealthRecord) {
+        val cv = ContentValues().apply {
+            put("channel_key", record.channelKey)
+            put("status", record.status.name)
+            if (record.httpCode != null) put("http_code", record.httpCode) else putNull("http_code")
+            put("latency_ms", record.latencyMs)
+            put("checked_at", if (record.checkedAtMs > 0L) record.checkedAtMs else System.currentTimeMillis())
+        }
+        writableDatabase.insertWithOnConflict("channel_health", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun clearChannelHealth() {
+        writableDatabase.delete("channel_health", null, null)
+    }
+
+    // --- Per-Channel Overrides & Preferences (schema v3) ---
+
+    fun getChannelOverridesMap(): Map<String, ChannelOverride> {
+        val out = HashMap<String, ChannelOverride>()
+        readableDatabase.rawQuery(
+            """
+            SELECT channel_key, custom_name, hidden, locked, aspect_id, audio_lang, subtitle_lang, audio_boost_pct
+            FROM channel_overrides
+            """.trimIndent(),
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                val key = c.getString(0)
+                out[key] = ChannelOverride(
+                    channelKey = key,
+                    customName = c.getString(1) ?: "",
+                    hidden = c.getInt(2) != 0,
+                    locked = c.getInt(3) != 0,
+                    aspectId = c.getString(4) ?: "",
+                    audioLang = c.getString(5) ?: "",
+                    subtitleLang = c.getString(6) ?: "",
+                    audioBoostPct = c.getInt(7).coerceIn(100, 200),
+                )
+            }
+        }
+        return out
+    }
+
+    fun getChannelOverride(channelKey: String): ChannelOverride? {
+        readableDatabase.rawQuery(
+            """
+            SELECT channel_key, custom_name, hidden, locked, aspect_id, audio_lang, subtitle_lang, audio_boost_pct
+            FROM channel_overrides WHERE channel_key = ?
+            """.trimIndent(),
+            arrayOf(channelKey),
+        ).use { c ->
+            if (!c.moveToFirst()) return null
+            return ChannelOverride(
+                channelKey = c.getString(0),
+                customName = c.getString(1) ?: "",
+                hidden = c.getInt(2) != 0,
+                locked = c.getInt(3) != 0,
+                aspectId = c.getString(4) ?: "",
+                audioLang = c.getString(5) ?: "",
+                subtitleLang = c.getString(6) ?: "",
+                audioBoostPct = c.getInt(7).coerceIn(100, 200),
+            )
+        }
+    }
+
+    fun upsertChannelOverride(ov: ChannelOverride) {
+        val isEmpty = ov.customName.isBlank() &&
+            !ov.hidden &&
+            !ov.locked &&
+            ov.aspectId.isBlank() &&
+            ov.audioLang.isBlank() &&
+            ov.subtitleLang.isBlank() &&
+            ov.audioBoostPct == 100
+        if (isEmpty) {
+            writableDatabase.delete("channel_overrides", "channel_key = ?", arrayOf(ov.channelKey))
+            return
+        }
+        val cv = ContentValues().apply {
+            put("channel_key", ov.channelKey)
+            put("custom_name", ov.customName.trim().take(80))
+            put("hidden", if (ov.hidden) 1 else 0)
+            put("locked", if (ov.locked) 1 else 0)
+            put("aspect_id", ov.aspectId.take(24))
+            put("audio_lang", ov.audioLang.take(16))
+            put("subtitle_lang", ov.subtitleLang.take(16))
+            put("audio_boost_pct", ov.audioBoostPct.coerceIn(100, 200))
+        }
+        writableDatabase.insertWithOnConflict("channel_overrides", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun replaceChannelOverrides(list: List<ChannelOverride>) {
+        val db = writableDatabase
+        db.beginTransactionNonExclusive()
+        try {
+            db.delete("channel_overrides", null, null)
+            for (ov in list) {
+                val cv = ContentValues().apply {
+                    put("channel_key", ov.channelKey)
+                    put("custom_name", ov.customName.trim().take(80))
+                    put("hidden", if (ov.hidden) 1 else 0)
+                    put("locked", if (ov.locked) 1 else 0)
+                    put("aspect_id", ov.aspectId.take(24))
+                    put("audio_lang", ov.audioLang.take(16))
+                    put("subtitle_lang", ov.subtitleLang.take(16))
+                    put("audio_boost_pct", ov.audioBoostPct.coerceIn(100, 200))
+                }
+                db.insertWithOnConflict("channel_overrides", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    // --- Live DVR Recordings & Scheduled EPG Recordings (schema v3) ---
+
+    fun getRecordings(): List<RecordingEntry> {
+        val out = ArrayList<RecordingEntry>()
+        readableDatabase.rawQuery(
+            """
+            SELECT id, channel_key, channel_name, title, file_path, content_uri, started_at, duration_sec, size_bytes, status
+            FROM recordings ORDER BY started_at DESC
+            """.trimIndent(),
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    RecordingEntry(
+                        id = c.getString(0),
+                        channelKey = c.getString(1),
+                        channelName = c.getString(2),
+                        title = c.getString(3),
+                        filePath = c.getString(4),
+                        contentUri = c.getString(5) ?: "",
+                        startedAtMs = c.getLong(6),
+                        durationSec = c.getLong(7),
+                        sizeBytes = c.getLong(8),
+                        status = c.getString(9) ?: "COMPLETED",
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertRecording(rec: RecordingEntry) {
+        val cv = ContentValues().apply {
+            put("id", rec.id)
+            put("channel_key", rec.channelKey)
+            put("channel_name", rec.channelName)
+            put("title", rec.title)
+            put("file_path", rec.filePath)
+            put("content_uri", rec.contentUri)
+            put("started_at", rec.startedAtMs)
+            put("duration_sec", rec.durationSec)
+            put("size_bytes", rec.sizeBytes)
+            put("status", rec.status)
+        }
+        writableDatabase.insertWithOnConflict("recordings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun deleteRecording(id: String) {
+        writableDatabase.delete("recordings", "id = ?", arrayOf(id))
+    }
+
+    fun getScheduledRecordings(): List<ScheduledRecording> {
+        val out = ArrayList<ScheduledRecording>()
+        readableDatabase.rawQuery(
+            """
+            SELECT id, channel_key, channel_name, channel_logo, pack_id, title, start_ms, stop_ms
+            FROM scheduled_recordings ORDER BY start_ms ASC
+            """.trimIndent(),
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    ScheduledRecording(
+                        id = c.getString(0),
+                        channelKey = c.getString(1),
+                        channelName = c.getString(2),
+                        channelLogo = c.getString(3) ?: "",
+                        packId = c.getString(4),
+                        title = c.getString(5),
+                        startMs = c.getLong(6),
+                        stopMs = c.getLong(7),
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertScheduledRecording(sr: ScheduledRecording) {
+        val cv = ContentValues().apply {
+            put("id", sr.id)
+            put("channel_key", sr.channelKey)
+            put("channel_name", sr.channelName)
+            put("channel_logo", sr.channelLogo)
+            put("pack_id", sr.packId)
+            put("title", sr.title)
+            put("start_ms", sr.startMs)
+            put("stop_ms", sr.stopMs)
+        }
+        writableDatabase.insertWithOnConflict("scheduled_recordings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun deleteScheduledRecording(id: String) {
+        writableDatabase.delete("scheduled_recordings", "id = ?", arrayOf(id))
+    }
+
     private fun encodeSources(sources: List<StreamSource>): String {
         val arr = JSONArray()
         for (s in sources) {
@@ -727,6 +1058,6 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
 
     companion object {
         private const val DB_NAME = "fourkings_tv.db"
-        private const val DB_VERSION = 2
+        private const val DB_VERSION = 3
     }
 }
