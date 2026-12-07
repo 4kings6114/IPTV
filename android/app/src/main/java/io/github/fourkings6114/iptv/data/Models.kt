@@ -274,6 +274,64 @@ data class FavoriteFolder(
     val colorHex: Long = 0xFF38BDF8,
     val sortOrder: Int = 0,
     val createdAt: Long = 0L,
+    val isLocked: Boolean = false,
+)
+
+data class ChannelHealthRecord(
+    val channelKey: String,
+    val status: ProbeStatus,
+    val httpCode: Int? = null,
+    val latencyMs: Long = 0L,
+    val checkedAtMs: Long = 0L,
+)
+
+data class ChannelOverride(
+    val channelKey: String,
+    val customName: String = "",
+    val hidden: Boolean = false,
+    val locked: Boolean = false,
+    val aspectId: String = "",
+    val audioLang: String = "",
+    val subtitleLang: String = "",
+    val audioBoostPct: Int = 100, // 100..200
+)
+
+data class RecordingEntry(
+    val id: String,
+    val channelKey: String,
+    val channelName: String,
+    val title: String,
+    val filePath: String,
+    val contentUri: String = "",
+    val startedAtMs: Long,
+    val durationSec: Long = 0L,
+    val sizeBytes: Long = 0L,
+    val status: String = "COMPLETED", // RECORDING, COMPLETED, STOPPED, FAILED
+)
+
+data class ScheduledRecording(
+    val id: String,
+    val channelKey: String,
+    val channelName: String,
+    val channelLogo: String,
+    val packId: String,
+    val title: String,
+    val startMs: Long,
+    val stopMs: Long,
+)
+
+data class RecordingUiState(
+    val isRecording: Boolean = false,
+    val recordingId: String? = null,
+    val channelKey: String? = null,
+    val channelName: String = "",
+    val title: String = "",
+    val elapsedSec: Long = 0L,
+    val bytesWritten: Long = 0L,
+    val segmentCount: Int = 0,
+    val maxMinutes: Int = 120,
+    val errorFa: String? = null,
+    val errorEn: String? = null,
 )
 
 enum class ProbeStatus {
@@ -334,4 +392,20 @@ data class UserSettings(
     val lastBrightness: Float = -1f,
     val multiViewKeys: List<String> = emptyList(),
     val multiViewLayout: Int = 2,
-)
+    // Phase 3 preferences
+    val hideGeoBlocked: Boolean = false,
+    val dvrMaxMinutes: Int = 120,
+    val dvrMaxSizeMb: Int = 2048,
+    val parentalEnabled: Boolean = false,
+    val parentalPinHash: String = "",
+    val parentalPinSalt: String = "",
+    val lockedGroups: Set<String> = emptySet(),
+    val kidsMode: Boolean = false,
+    val autoCheckUpdates: Boolean = true,
+    val lastUpdateCheckMs: Long = 0L,
+    val availableUpdateTag: String = "",
+    val lastNotifiedUpdateTag: String = "",
+) {
+    val hasParentalPin: Boolean
+        get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()
+}

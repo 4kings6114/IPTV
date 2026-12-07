@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Pure Cinema OLED dark background -->
+    <path
+        android:fillColor="#050811"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Subtle diagonal ambient cinema ribbons -->
+    <path
+        android:fillColor="#1638BDF8"
+        android:pathData="M0,0 L210,0 L120,180 L0,180 Z" />
+    <path
+        android:fillColor="#12A78BFA"
+        android:pathData="M210,0 L320,0 L320,180 L150,180 Z" />
+    <!-- Top & bottom thin accent border hairlines -->
+    <path
+        android:fillColor="#5538BDF8"
+        android:pathData="M0,0h320v2.5h-320z" />
+    <path
+        android:fillColor="#44FBBF24"
+        android:pathData="M0,177.5h320v2.5h-320z" />
+    <!-- Badge emblem frame on left-center -->
+    <path
+        android:fillColor="#141E35"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="2.4"
+        android:pathData="M56,50 h64 a18,18 0 0 1 18,18 v44 a18,18 0 0 1 -18,18 h-64 a18,18 0 0 1 -18,-18 v-44 a18,18 0 0 1 18,-18 z" />
+    <!-- Golden 4Kings Crown inside emblem -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M58,108 L54,74 L74,89 L88,68 L102,89 L122,74 L118,108 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M58,112 h60 v4.5 h-60 z" />
+    <!-- Geometric "4K" + "TV" mark -->
+    <!-- Live dot -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M168,66 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <!-- Horizontal bar representing "LIVE · 4KINGS TV" crisp graphic stripes -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M164,84 h10 v14 h12 v-14 h10 v34 h-10 v-11 h-22 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M206,84 h10 v15 l14,-15 h12 l-16,17 l17,17 h-12 l-15,-15 v15 h-10 Z" />
+    <!-- Subtitle wave / signal bars -->
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M186,63 h58 v5.5 h-58 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M164,126 h44 v3.5 h-44 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M214,126 h28 v3.5 h-28 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M248,126 h18 v3.5 h-18 Z" />
+    <!-- Play triangle accent far right -->
+    <path
+        android:fillColor="#2538BDF8"
+        android:pathData="M255,85 L286,101 L255,117 Z" />
+</vector>

@@ -10,24 +10,38 @@ import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.BuildSummary
 import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.ChannelHealthRecord
+import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.ChannelSort
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.FavoriteFolder
 import io.github.fourkings6114.iptv.data.FfmpegMode
 import io.github.fourkings6114.iptv.data.HistoryEntry
+import io.github.fourkings6114.iptv.data.LiveNowFilter
+import io.github.fourkings6114.iptv.data.LiveTopic
+import io.github.fourkings6114.iptv.data.MirrorProbeResult
 import io.github.fourkings6114.iptv.data.NowNext
+import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.data.PlaylistPack
+import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.data.ProgrammeReminder
+import io.github.fourkings6114.iptv.data.RecordingEntry
+import io.github.fourkings6114.iptv.data.RecordingUiState
 import io.github.fourkings6114.iptv.data.RepoCatalog
+import io.github.fourkings6114.iptv.data.ScheduledRecording
 import io.github.fourkings6114.iptv.data.SyncProgress
 import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.data.UpdateDownloadState
 import io.github.fourkings6114.iptv.data.UpdateInfo
 import io.github.fourkings6114.iptv.data.UserSettings
 import io.github.fourkings6114.iptv.data.ViewMode
+import io.github.fourkings6114.iptv.dvr.RecordingScheduler
+import io.github.fourkings6114.iptv.dvr.StreamRecorderService
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import io.github.fourkings6114.iptv.update.ApkUpdater
+import io.github.fourkings6114.iptv.widget.PinnedChannelsWidgetProvider
+import android.net.Uri
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +67,7 @@ data class MainUiState(
     val selectedGroup: String? = null,
     val selectedQuality: String? = null,
     val selectedCountry: String? = null,
+    val selectedLiveTopic: LiveTopic? = null,
     val onlyWithBackup: Boolean = false,
     val searchQuery: String = "",
     val nowNext: Map<String, NowNext> = emptyMap(),
@@ -60,7 +75,14 @@ data class MainUiState(
     val favorites: Set<String> = emptySet(),
     val folders: List<FavoriteFolder> = emptyList(),
     val folderChannelMap: Map<String, Set<String>> = emptyMap(),
+    val folderOrderedMap: Map<String, List<String>> = emptyMap(),
     val pinnedKeys: List<String> = emptyList(),
+    val channelHealth: Map<String, ChannelHealthRecord> = emptyMap(),
+    val channelOverrides: Map<String, ChannelOverride> = emptyMap(),
+    val recordings: List<RecordingEntry> = emptyList(),
+    val scheduledRecordings: List<ScheduledRecording> = emptyList(),
+    val recordingUi: RecordingUiState = RecordingUiState(),
+    val parentalUnlocked: Boolean = false,
     val history: List<HistoryEntry> = emptyList(),
     val reminders: List<ProgrammeReminder> = emptyList(),
     val summary: BuildSummary? = null,
@@ -87,6 +109,28 @@ data class MainUiState(
         }
         return null
     }
+
+    fun displayNameFor(channel: Channel): String =
+        channelOverrides[channel.key]?.customName?.takeIf { it.isNotBlank() } ?: channel.cleanName
+
+    fun healthFor(channel: Channel): ChannelHealthRecord? = channelHealth[channel.key]
+
+    fun isChannelLocked(channel: Channel): Boolean =
+        !parentalUnlocked && ParentalLock.isChannelLocked(
+            channel = channel,
+            settings = settings,
+            override = channelOverrides[channel.key],
+            folders = folders,
+            folderChannelMap = folderChannelMap,
+        )
+
+    fun isFolderLocked(folder: FavoriteFolder): Boolean =
+        settings.hasParentalPin && folder.isLocked && !parentalUnlocked
+
+    val hasUpdateBadge: Boolean
+        get() = (updateInfo?.isNewer == true) ||
+            (settings.availableUpdateTag.isNotBlank() &&
+                settings.availableUpdateTag.removePrefix("v") != io.github.fourkings6114.iptv.BuildConfig.VERSION_NAME)
 }
 
 private fun alignedHour(epochMs: Long): Long = (epochMs / 3_600_000L) * 3_600_000L
@@ -122,6 +166,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            StreamRecorderService.state.collect { rec ->
+                val wasRec = _state.value.recordingUi.isRecording
+                _state.update { it.copy(recordingUi = rec) }
+                if (wasRec && !rec.isRecording) {
+                    _state.update { it.copy(recordings = repo.getRecordings()) }
+                }
+            }
+        }
+        viewModelScope.launch {
+            PlaybackSession.parentalUnlocked.collect { unlocked ->
+                _state.update { it.copy(parentalUnlocked = unlocked) }
+            }
+        }
+        viewModelScope.launch {
             bootInitial()
         }
         // Keep live EPG progress bars and Now/Next fresh every 60 seconds.
@@ -145,7 +203,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val favs = repo.getFavorites()
         val folders = repo.getFolders()
         val folderMap = repo.getFolderChannelMap()
+        val folderOrdered = repo.getFolderChannelOrderedMap()
         val pinned = repo.getPinnedKeys()
+        val health = repo.getChannelHealthMap()
+        val overrides = repo.getChannelOverridesMap()
+        val recordings = repo.getRecordings()
+        val scheduled = repo.getScheduledRecordings()
         val hist = repo.getHistory()
         val rems = repo.getReminders()
         val sum = repo.loadCachedSummary()
@@ -161,7 +224,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 favorites = favs,
                 folders = folders,
                 folderChannelMap = folderMap,
+                folderOrderedMap = folderOrdered,
                 pinnedKeys = pinned,
+                channelHealth = health,
+                channelOverrides = overrides,
+                recordings = recordings,
+                scheduledRecordings = scheduled,
                 history = hist,
                 reminders = rems,
                 summary = sum,
@@ -243,7 +311,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val favs = repo.getFavorites()
             val folders = repo.getFolders()
             val folderMap = repo.getFolderChannelMap()
+            val folderOrdered = repo.getFolderChannelOrderedMap()
             val pinned = repo.getPinnedKeys()
+            val health = repo.getChannelHealthMap()
+            val overrides = repo.getChannelOverridesMap()
+            val recordings = repo.getRecordings()
+            val scheduled = repo.getScheduledRecordings()
             val hist = repo.getHistory()
             val rems = repo.getReminders()
             _state.update {
@@ -251,11 +324,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     favorites = favs,
                     folders = folders,
                     folderChannelMap = folderMap,
+                    folderOrderedMap = folderOrdered,
                     pinnedKeys = pinned,
+                    channelHealth = health,
+                    channelOverrides = overrides,
+                    recordings = recordings,
+                    scheduledRecordings = scheduled,
                     history = hist,
                     reminders = rems,
                 )
             }
+            recomputeFiltered()
         }
     }
 
@@ -270,14 +349,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 colorHex = colorHex,
                 sortOrder = existing?.sortOrder ?: _state.value.folders.size,
                 createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+                isLocked = existing?.isLocked ?: false,
             )
             repo.saveFolder(folder)
             _state.update {
                 it.copy(
                     folders = repo.getFolders(),
                     folderChannelMap = repo.getFolderChannelMap(),
+                    folderOrderedMap = repo.getFolderChannelOrderedMap(),
                 )
             }
+        }
+    }
+
+    fun toggleFolderLocked(folderId: String) {
+        viewModelScope.launch {
+            val f = _state.value.folders.firstOrNull { it.id == folderId } ?: return@launch
+            repo.saveFolder(f.copy(isLocked = !f.isLocked))
+            _state.update { it.copy(folders = repo.getFolders()) }
         }
     }
 
@@ -288,6 +377,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     folders = repo.getFolders(),
                     folderChannelMap = repo.getFolderChannelMap(),
+                    folderOrderedMap = repo.getFolderChannelOrderedMap(),
                 )
             }
         }
@@ -300,8 +390,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     favorites = repo.getFavorites(),
                     folderChannelMap = repo.getFolderChannelMap(),
+                    folderOrderedMap = repo.getFolderChannelOrderedMap(),
                 )
             }
+        }
+    }
+
+    fun moveFolderChannel(folderId: String, channelKey: String, delta: Int) {
+        viewModelScope.launch {
+            val current = _state.value.folderOrderedMap[folderId]?.toMutableList() ?: return@launch
+            val idx = current.indexOf(channelKey)
+            val target = (idx + delta).coerceIn(0, current.lastIndex)
+            if (idx < 0 || idx == target) return@launch
+            val moved = current.removeAt(idx)
+            current.add(target, moved)
+            repo.replaceFolderMemberOrder(folderId, current)
+            _state.update {
+                it.copy(folderOrderedMap = repo.getFolderChannelOrderedMap())
+            }
+        }
+    }
+
+    fun movePinned(channelKey: String, delta: Int) {
+        viewModelScope.launch {
+            val current = _state.value.pinnedKeys.toMutableList()
+            val idx = current.indexOf(channelKey)
+            val target = (idx + delta).coerceIn(0, current.lastIndex)
+            if (idx < 0 || idx == target) return@launch
+            val moved = current.removeAt(idx)
+            current.add(target, moved)
+            repo.replacePinnedKeys(current)
+            _state.update { it.copy(pinnedKeys = repo.getPinnedKeys()) }
+            PinnedChannelsWidgetProvider.requestUpdate(app)
         }
     }
 
@@ -320,6 +440,203 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     },
                 )
             }
+            PinnedChannelsWidgetProvider.requestUpdate(app)
+        }
+    }
+
+    // ---- Phase 3: Health memory, Per-channel overrides, Live EPG topics, DVR, Parental Lock ----
+
+    fun setLiveTopic(topic: LiveTopic?) {
+        _state.update { it.copy(selectedLiveTopic = if (it.selectedLiveTopic == topic) null else topic) }
+        recomputeFiltered()
+    }
+
+    fun setHideGeoBlocked(hide: Boolean) = prefs.update { it.copy(hideGeoBlocked = hide) }
+
+    fun recordProbeResults(channelKey: String, results: Map<Int, MirrorProbeResult>) {
+        val values = results.values
+        if (values.isEmpty()) return
+        val best = values.firstOrNull { it.status == ProbeStatus.OK }
+            ?: values.firstOrNull { it.status == ProbeStatus.GEO_BLOCKED }
+            ?: values.firstOrNull { it.status == ProbeStatus.SERVER_ERROR }
+            ?: values.firstOrNull { it.status == ProbeStatus.OFFLINE }
+            ?: values.first()
+        viewModelScope.launch {
+            repo.recordChannelHealth(
+                channelKey = channelKey,
+                status = best.status,
+                httpCode = best.httpCode,
+                latencyMs = best.latencyMs,
+            )
+            _state.update { it.copy(channelHealth = repo.getChannelHealthMap()) }
+            if (prefs.current.hideGeoBlocked) recomputeFiltered()
+        }
+    }
+
+    fun renameChannel(channelKey: String, customName: String) {
+        viewModelScope.launch {
+            repo.updateChannelOverride(channelKey) { it.copy(customName = customName.trim().take(64)) }
+            _state.update { it.copy(channelOverrides = repo.getChannelOverridesMap()) }
+            recomputeFiltered()
+            PinnedChannelsWidgetProvider.requestUpdate(app)
+        }
+    }
+
+    fun toggleHideChannel(channelKey: String) {
+        viewModelScope.launch {
+            val nextHidden = !(_state.value.channelOverrides[channelKey]?.hidden ?: false)
+            repo.updateChannelOverride(channelKey) { it.copy(hidden = nextHidden) }
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    channelOverrides = repo.getChannelOverridesMap(),
+                    bannerMessage = if (nextHidden) {
+                        if (isFa) "شبکه مخفی شد (قابل بازگشت از تنظیمات)" else "Channel hidden (restore from Settings)"
+                    } else {
+                        if (isFa) "شبکه دوباره نمایش داده می‌شود" else "Channel restored"
+                    },
+                )
+            }
+            recomputeFiltered()
+        }
+    }
+
+    fun unhideAllChannels() {
+        viewModelScope.launch {
+            val hiddenKeys = _state.value.channelOverrides.values.filter { it.hidden }.map { it.channelKey }
+            for (k in hiddenKeys) {
+                repo.updateChannelOverride(k) { it.copy(hidden = false) }
+            }
+            _state.update { it.copy(channelOverrides = repo.getChannelOverridesMap()) }
+            recomputeFiltered()
+        }
+    }
+
+    fun toggleLockChannel(channelKey: String) {
+        viewModelScope.launch {
+            val next = !(_state.value.channelOverrides[channelKey]?.locked ?: false)
+            repo.updateChannelOverride(channelKey) { it.copy(locked = next) }
+            _state.update { it.copy(channelOverrides = repo.getChannelOverridesMap()) }
+        }
+    }
+
+    fun startLiveRecording(channel: Channel, mirrorIdx: Int = 0) {
+        val src = channel.sources.getOrElse(mirrorIdx) { channel.primarySource }
+        val title = _state.value.nowNextFor(channel)?.now?.title ?: _state.value.displayNameFor(channel)
+        StreamRecorderService.start(app, channel, src, title)
+        val isFa = prefs.current.language == AppLanguage.FA
+        _state.update {
+            it.copy(bannerMessage = if (isFa) "ضبط زنده شروع شد: ${channel.cleanName}" else "Recording started: ${channel.cleanName}")
+        }
+    }
+
+    fun stopLiveRecording() {
+        StreamRecorderService.stop(app)
+    }
+
+    fun toggleScheduledRecording(channel: Channel, programme: EpgProgramme) {
+        viewModelScope.launch {
+            val id = "rec_${channel.key}@${programme.startMs}"
+            val exists = _state.value.scheduledRecordings.any { it.id == id }
+            val isFa = prefs.current.language == AppLanguage.FA
+            if (exists) {
+                RecordingScheduler.cancel(app, id)
+                repo.deleteScheduledRecording(id)
+                _state.update {
+                    it.copy(
+                        scheduledRecordings = repo.getScheduledRecordings(),
+                        bannerMessage = if (isFa) "ضبط زمان‌بندی‌شده لغو شد" else "Scheduled recording canceled",
+                    )
+                }
+            } else {
+                val sr = ScheduledRecording(
+                    id = id,
+                    channelKey = channel.key,
+                    channelName = _state.value.displayNameFor(channel),
+                    channelLogo = channel.logoUrl,
+                    packId = _state.value.activePack.id,
+                    title = programme.title,
+                    startMs = programme.startMs,
+                    stopMs = programme.stopMs,
+                )
+                repo.saveScheduledRecording(sr)
+                RecordingScheduler.schedule(app, sr)
+                _state.update {
+                    it.copy(
+                        scheduledRecordings = repo.getScheduledRecordings(),
+                        bannerMessage = if (isFa) "ضبط خودکار برنامه ثبت شد" else "Auto-recording scheduled",
+                    )
+                }
+            }
+        }
+    }
+
+    fun cancelScheduledRecording(id: String) {
+        viewModelScope.launch {
+            RecordingScheduler.cancel(app, id)
+            repo.deleteScheduledRecording(id)
+            _state.update { it.copy(scheduledRecordings = repo.getScheduledRecordings()) }
+        }
+    }
+
+    fun deleteRecording(entry: RecordingEntry) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val target = entry.contentUri.ifBlank { entry.filePath }
+                    val uri = Uri.parse(target)
+                    if (uri.scheme == "content") {
+                        app.contentResolver.delete(uri, null, null)
+                    }
+                    if (entry.filePath.isNotBlank()) {
+                        val f = File(entry.filePath)
+                        if (f.exists()) f.delete()
+                    }
+                }
+            }
+            repo.deleteRecording(entry.id)
+            _state.update { it.copy(recordings = repo.getRecordings()) }
+        }
+    }
+
+    fun setParentalPin(pin4: String) {
+        if (!ParentalLock.isValidPin(pin4)) return
+        val salt = ParentalLock.generateSalt()
+        val hash = ParentalLock.hashPin(pin4, salt)
+        prefs.update { it.copy(parentalEnabled = true, parentalPinSalt = salt, parentalPinHash = hash) }
+        PlaybackSession.setParentalUnlocked(true)
+    }
+
+    fun clearParentalPin() {
+        prefs.update {
+            it.copy(
+                parentalEnabled = false,
+                parentalPinSalt = "",
+                parentalPinHash = "",
+                kidsMode = false,
+                lockedGroups = emptySet(),
+            )
+        }
+        PlaybackSession.setParentalUnlocked(false)
+    }
+
+    fun verifyParentalPin(pin4: String): Boolean {
+        val s = prefs.current
+        val ok = ParentalLock.verifyPin(pin4, s.parentalPinSalt, s.parentalPinHash)
+        if (ok) PlaybackSession.setParentalUnlocked(true)
+        return ok
+    }
+
+    fun lockParentalNow() = PlaybackSession.setParentalUnlocked(false)
+    fun setKidsMode(enabled: Boolean) = prefs.update { it.copy(kidsMode = enabled) }
+    fun setRecordingMaxMinutes(minutes: Int) = prefs.update { it.copy(dvrMaxMinutes = minutes.coerceIn(10, 480)) }
+    fun setRecordingMaxMb(mb: Int) = prefs.update { it.copy(dvrMaxSizeMb = mb.coerceIn(128, 16_384)) }
+    fun setBackgroundUpdateCheck(enabled: Boolean) = prefs.update { it.copy(autoCheckUpdates = enabled) }
+
+    fun toggleLockedGroup(group: String) {
+        prefs.update { s ->
+            val next = if (group in s.lockedGroups) s.lockedGroups - group else s.lockedGroups + group
+            s.copy(lockedGroups = next)
         }
     }
 
@@ -375,11 +692,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 selectedGroup = null,
                 selectedQuality = null,
                 selectedCountry = null,
+                selectedLiveTopic = null,
                 onlyWithBackup = false,
                 searchQuery = "",
             )
         }
-        prefs.update { it.copy(onlyWithEpg = false) }
+        prefs.update { it.copy(onlyWithEpg = false, hideGeoBlocked = false) }
         recomputeFiltered()
     }
 
@@ -504,6 +822,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(updateChecking = true, updateError = null) }
             repo.checkForUpdate()
                 .onSuccess { info ->
+                    prefs.update {
+                        it.copy(
+                            availableUpdateTag = if (info.isNewer) info.tagName else "",
+                            lastUpdateCheckMs = System.currentTimeMillis(),
+                        )
+                    }
                     _state.update { it.copy(updateChecking = false, updateInfo = info) }
                 }
                 .onFailure { err ->
@@ -521,17 +845,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val favs = repo.getFavorites()
                     val folders = repo.getFolders()
                     val folderMap = repo.getFolderChannelMap()
+                    val folderOrdered = repo.getFolderChannelOrderedMap()
                     val pinned = repo.getPinnedKeys()
+                    val overrides = repo.getChannelOverridesMap()
                     val isFa = prefs.current.language == AppLanguage.FA
                     _state.update {
                         it.copy(
                             favorites = favs,
                             folders = folders,
                             folderChannelMap = folderMap,
+                            folderOrderedMap = folderOrdered,
                             pinnedKeys = pinned,
+                            channelOverrides = overrides,
                             bannerMessage = if (isFa) "$count شبکه علاقه‌مندی بازیابی شد" else "Imported $count favorites",
                         )
                     }
+                    recomputeFiltered()
+                    PinnedChannelsWidgetProvider.requestUpdate(app)
                 }
                 .onFailure {
                     val isFa = prefs.current.language == AppLanguage.FA
@@ -625,8 +955,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     emptyMap()
                 }
 
+                val topicBase = if (st.selectedLiveTopic != null) {
+                    LiveNowFilter.filterChannels(all, st.nowNext, st.selectedLiveTopic, limit = 500)
+                        .mapTo(HashSet()) { it.first.key }
+                } else {
+                    null
+                }
                 val filtered = all.filter { ch ->
                     if (ch.group in hidden) return@filter false
+                    val ov = st.channelOverrides[ch.key]
+                    if (ov?.hidden == true) return@filter false
+                    if (st.settings.kidsMode && !st.parentalUnlocked && !ParentalLock.isChannelKidsFriendly(ch)) {
+                        return@filter false
+                    }
+                    if (st.settings.hideGeoBlocked && st.channelHealth[ch.key]?.status == ProbeStatus.GEO_BLOCKED) {
+                        return@filter false
+                    }
+                    if (topicBase != null && ch.key !in topicBase) return@filter false
                     if (st.selectedGroup != null && ch.group != st.selectedGroup) return@filter false
                     if (st.selectedQuality != null && !ch.quality.equals(st.selectedQuality, ignoreCase = true)) {
                         return@filter false
@@ -638,7 +983,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (st.settings.onlyWithEpg && st.nowNextFor(ch)?.now == null) return@filter false
                     if (q.isNotEmpty()) {
                         val nn = st.nowNextFor(ch)
+                        val custom = ov?.customName?.lowercase().orEmpty()
                         ch.cleanName.lowercase().contains(q) ||
+                            custom.contains(q) ||
                             ch.name.lowercase().contains(q) ||
                             ch.group.lowercase().contains(q) ||
                             ch.country.equals(q, ignoreCase = true) ||

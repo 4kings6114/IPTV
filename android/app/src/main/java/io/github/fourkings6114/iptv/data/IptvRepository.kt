@@ -306,6 +306,7 @@ class IptvRepository(
         val folders = db.getFolders()
         val members = db.getFolderChannelMap()
         val pinned = db.getPinnedKeys()
+        val overrides = db.getChannelOverridesMap().values
         val folderArr = JSONArray()
         for (f in folders) {
             folderArr.put(
@@ -313,18 +314,35 @@ class IptvRepository(
                     put("id", f.id)
                     put("name", f.name)
                     put("color_hex", f.colorHex)
+                    put("is_locked", f.isLocked)
                     put("channels", JSONArray(members[f.id]?.toList().orEmpty()))
                 }
             )
         }
+        val ovArr = JSONArray()
+        for (ov in overrides) {
+            ovArr.put(
+                JSONObject().apply {
+                    put("channel_key", ov.channelKey)
+                    if (ov.customName.isNotBlank()) put("custom_name", ov.customName)
+                    if (ov.hidden) put("hidden", true)
+                    if (ov.locked) put("locked", true)
+                    if (ov.aspectId.isNotBlank()) put("aspect_id", ov.aspectId)
+                    if (ov.audioLang.isNotBlank()) put("audio_lang", ov.audioLang)
+                    if (ov.subtitleLang.isNotBlank()) put("subtitle_lang", ov.subtitleLang)
+                    if (ov.audioBoostPct != 100) put("audio_boost_pct", ov.audioBoostPct)
+                }
+            )
+        }
         val obj = JSONObject().apply {
-            put("schema", 2)
+            put("schema", 3)
             put("app", "4Kings TV")
             put("version", BuildConfig.VERSION_NAME)
             put("exported_at_ms", System.currentTimeMillis())
             put("favorites", JSONArray(keys.toList()))
             put("pinned", JSONArray(pinned))
             put("folders", folderArr)
+            put("overrides", ovArr)
         }
         obj.toString(2)
     }
@@ -340,7 +358,7 @@ class IptvRepository(
         }
         db.replaceFavorites(keys)
 
-        // Optional v2 pinned channels
+        // Optional v2/v3 pinned channels (ordered)
         obj.optJSONArray("pinned")?.let { pinArr ->
             val pins = ArrayList<String>(pinArr.length())
             for (i in 0 until pinArr.length()) {
@@ -350,7 +368,7 @@ class IptvRepository(
             db.replacePinnedKeys(pins)
         }
 
-        // Optional v2 custom favorite folders
+        // Optional v2/v3 custom favorite folders
         obj.optJSONArray("folders")?.let { fArr ->
             val folders = ArrayList<FavoriteFolder>(fArr.length())
             val members = LinkedHashMap<String, List<String>>()
@@ -360,7 +378,8 @@ class IptvRepository(
                 val name = fo.optString("name", "").trim().take(48)
                 if (id.isEmpty() || name.isEmpty()) continue
                 val color = fo.optLong("color_hex", 0xFF38BDF8L)
-                folders.add(FavoriteFolder(id = id, name = name, colorHex = color, sortOrder = i))
+                val isLocked = fo.optBoolean("is_locked", false)
+                folders.add(FavoriteFolder(id = id, name = name, colorHex = color, sortOrder = i, isLocked = isLocked))
                 val chArr = fo.optJSONArray("channels")
                 val chList = ArrayList<String>()
                 if (chArr != null) {
@@ -372,6 +391,29 @@ class IptvRepository(
                 members[id] = chList
             }
             db.replaceFoldersAndMembers(folders, members)
+        }
+
+        // Optional v3 per-channel overrides (renames, hidden, locked, aspect, audio/sub prefs, boost)
+        obj.optJSONArray("overrides")?.let { ovArr ->
+            val list = ArrayList<ChannelOverride>(ovArr.length())
+            for (i in 0 until ovArr.length()) {
+                val o = ovArr.optJSONObject(i) ?: continue
+                val ck = o.optString("channel_key", "").trim()
+                if (ck.isEmpty() || ck.length > 256) continue
+                list.add(
+                    ChannelOverride(
+                        channelKey = ck,
+                        customName = o.optString("custom_name", "").trim().take(80),
+                        hidden = o.optBoolean("hidden", false),
+                        locked = o.optBoolean("locked", false),
+                        aspectId = o.optString("aspect_id", "").trim().take(24),
+                        audioLang = o.optString("audio_lang", "").trim().take(16),
+                        subtitleLang = o.optString("subtitle_lang", "").trim().take(16),
+                        audioBoostPct = o.optInt("audio_boost_pct", 100).coerceIn(100, 200),
+                    )
+                )
+            }
+            db.replaceChannelOverrides(list)
         }
         keys.size
     }
@@ -390,6 +432,10 @@ class IptvRepository(
         db.getFolderChannelMap()
     }
 
+    suspend fun getFolderChannelOrderedMap(): Map<String, List<String>> = withContext(Dispatchers.IO) {
+        db.getFolderChannelMap().mapValues { it.value.toList() }
+    }
+
     suspend fun setChannelInFolder(folderId: String, channelKey: String, member: Boolean) =
         withContext(Dispatchers.IO) {
             db.setChannelInFolder(folderId, channelKey, member)
@@ -398,11 +444,76 @@ class IptvRepository(
             }
         }
 
+    suspend fun replaceFolderMemberOrder(folderId: String, orderedKeys: List<String>) =
+        withContext(Dispatchers.IO) {
+            db.replaceFolderMemberOrder(folderId, orderedKeys)
+        }
+
     suspend fun getPinnedKeys(): List<String> = withContext(Dispatchers.IO) { db.getPinnedKeys() }
 
     suspend fun setPinned(channelKey: String, pinned: Boolean) = withContext(Dispatchers.IO) {
         db.setPinned(channelKey, pinned)
     }
+
+    suspend fun replacePinnedKeys(keys: List<String>) = withContext(Dispatchers.IO) {
+        db.replacePinnedKeys(keys)
+    }
+
+    suspend fun getChannelHealthMap(): Map<String, ChannelHealthRecord> =
+        withContext(Dispatchers.IO) { db.getChannelHealthMap() }
+
+    suspend fun recordChannelHealth(
+        channelKey: String,
+        status: ProbeStatus,
+        httpCode: Int? = null,
+        latencyMs: Long = 0L,
+    ) = withContext(Dispatchers.IO) {
+        db.upsertChannelHealth(
+            ChannelHealthRecord(
+                channelKey = channelKey,
+                status = status,
+                httpCode = httpCode,
+                latencyMs = latencyMs,
+                checkedAtMs = System.currentTimeMillis(),
+            )
+        )
+    }
+
+    suspend fun clearChannelHealth() = withContext(Dispatchers.IO) { db.clearChannelHealth() }
+
+    suspend fun getChannelOverridesMap(): Map<String, ChannelOverride> =
+        withContext(Dispatchers.IO) { db.getChannelOverridesMap() }
+
+    suspend fun getChannelOverride(channelKey: String): ChannelOverride? =
+        withContext(Dispatchers.IO) { db.getChannelOverride(channelKey) }
+
+    suspend fun updateChannelOverride(
+        channelKey: String,
+        transform: (ChannelOverride) -> ChannelOverride,
+    ): ChannelOverride = withContext(Dispatchers.IO) {
+        val cur = db.getChannelOverride(channelKey) ?: ChannelOverride(channelKey = channelKey)
+        val next = transform(cur).copy(channelKey = channelKey)
+        db.upsertChannelOverride(next)
+        next
+    }
+
+    suspend fun getRecordings(): List<RecordingEntry> =
+        withContext(Dispatchers.IO) { db.getRecordings() }
+
+    suspend fun saveRecording(rec: RecordingEntry) =
+        withContext(Dispatchers.IO) { db.upsertRecording(rec) }
+
+    suspend fun deleteRecording(id: String) =
+        withContext(Dispatchers.IO) { db.deleteRecording(id) }
+
+    suspend fun getScheduledRecordings(): List<ScheduledRecording> =
+        withContext(Dispatchers.IO) { db.getScheduledRecordings() }
+
+    suspend fun saveScheduledRecording(sr: ScheduledRecording) =
+        withContext(Dispatchers.IO) { db.upsertScheduledRecording(sr) }
+
+    suspend fun deleteScheduledRecording(id: String) =
+        withContext(Dispatchers.IO) { db.deleteScheduledRecording(id) }
 
     suspend fun recordWatch(channelKey: String, mirrorIndex: Int = 0) = withContext(Dispatchers.IO) {
         db.recordWatch(channelKey, mirrorIndex)

@@ -80,6 +80,7 @@ import io.github.fourkings6114.iptv.data.PlaybackAttempt
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
+import io.github.fourkings6114.iptv.ui.components.tvFocusRing
 import io.github.fourkings6114.iptv.ui.components.LivePulseDot
 import io.github.fourkings6114.iptv.ui.components.QualityBadge
 import io.github.fourkings6114.iptv.ui.i18n.tr
@@ -613,6 +614,7 @@ private fun MultiViewTile(
 
     Box(
         modifier = modifier
+            .tvFocusRing(shape, scaleOnFocus = 1.015f)
             .clip(shape)
             .background(Color(0xFF0A0E17))
             .border(

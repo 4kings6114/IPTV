@@ -63,6 +63,7 @@ import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
 import io.github.fourkings6114.iptv.ui.components.EpgProgressBar
 import io.github.fourkings6114.iptv.ui.components.LivePulseDot
+import io.github.fourkings6114.iptv.ui.components.tvFocusRing
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
@@ -83,6 +84,7 @@ fun EpgGuideScreen(
     onShiftHours: (Int) -> Unit,
     onJumpNow: () -> Unit,
     onToggleReminder: (Channel, EpgProgramme) -> Unit,
+    onToggleScheduledRec: (Channel, EpgProgramme) -> Unit,
     onSyncEpg: () -> Unit,
 ) {
     val palette = LocalOledPalette.current
@@ -519,6 +521,8 @@ fun EpgGuideScreen(
                         Text(tr("پخش شبکه", "Watch Channel"), fontWeight = FontWeight.Bold)
                     }
                     if (isUpcoming) {
+                        val recId = "rec_${ch.key}@${prog.startMs}"
+                        val hasRec = state.scheduledRecordings.any { it.id == recId }
                         OutlinedButton(
                             onClick = { onToggleReminder(ch, prog) },
                             shape = RoundedCornerShape(13.dp),
@@ -533,6 +537,22 @@ fun EpgGuideScreen(
                             Text(
                                 text = if (hasReminder) tr("حذف یادآور", "Cancel") else tr("یادآور", "Remind"),
                                 color = if (hasReminder) palette.gold else palette.textPrimary,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { onToggleScheduledRec(ch, prog) },
+                            shape = RoundedCornerShape(13.dp),
+                        ) {
+                            Icon(
+                                AppIcons.Record,
+                                null,
+                                tint = if (hasRec) palette.liveRed else palette.textPrimary,
+                                modifier = Modifier.size(17.dp),
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = if (hasRec) tr("لغو ضبط", "Cancel REC") else tr("ضبط خودکار", "Schedule REC"),
+                                color = if (hasRec) palette.liveRed else palette.textPrimary,
                             )
                         }
                     }
@@ -564,6 +584,7 @@ private fun EpgChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     Box(
         modifier = Modifier
+            .tvFocusRing(shape)
             .clip(shape)
             .background(if (selected) palette.accent else palette.card)
             .border(0.7.dp, if (selected) palette.accent else palette.stroke, shape)

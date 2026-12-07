@@ -41,10 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -55,7 +59,9 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.ChannelHealthRecord
 import io.github.fourkings6114.iptv.data.NowNext
+import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
@@ -229,6 +235,80 @@ fun EpgProgressBar(
     }
 }
 
+/**
+ * Adds a high-contrast luminous ring + subtle lift when focused via Android TV / Google TV D-Pad remote.
+ * Place before `.clickable` / `.combinedClickable`.
+ */
+fun Modifier.tvFocusRing(
+    shape: Shape = RoundedCornerShape(16.dp),
+    scaleOnFocus: Float = 1.02f,
+): Modifier = composed {
+    val palette = LocalOledPalette.current
+    var focused by remember { mutableStateOf(false) }
+    this
+        .graphicsLayer {
+            val s = if (focused) scaleOnFocus else 1f
+            scaleX = s
+            scaleY = s
+        }
+        .onFocusChanged { focused = it.isFocused }
+        .then(
+            if (focused) {
+                Modifier.border(2.2.dp, palette.accent, shape)
+            } else {
+                Modifier
+            }
+        )
+}
+
+@Composable
+fun ChannelHealthBadge(record: ChannelHealthRecord?) {
+    if (record == null) return
+    val palette = LocalOledPalette.current
+    when (record.status) {
+        ProbeStatus.GEO_BLOCKED -> {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(palette.gold.copy(alpha = 0.22f))
+                    .border(0.6.dp, palette.gold.copy(alpha = 0.7f), RoundedCornerShape(5.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = "VPN",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.gold,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        ProbeStatus.OFFLINE -> {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(palette.liveRed.copy(alpha = 0.20f))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = "OFF",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.rose,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        ProbeStatus.OK -> {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(palette.emerald)
+            )
+        }
+        else -> Unit
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChannelListRow(
@@ -239,6 +319,9 @@ fun ChannelListRow(
     showNumber: Boolean,
     isActive: Boolean = false,
     isPinned: Boolean = false,
+    isLocked: Boolean = false,
+    displayName: String? = null,
+    health: ChannelHealthRecord? = null,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onLongClick: (() -> Unit)? = null,
@@ -247,10 +330,12 @@ fun ChannelListRow(
     val palette = LocalOledPalette.current
     val shape = RoundedCornerShape(16.dp)
     val liveProg = nowNext?.now
+    val shownName = displayName?.takeIf { it.isNotBlank() } ?: channel.cleanName
 
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .tvFocusRing(shape)
             .clip(shape)
             .background(if (isActive) palette.accent.copy(alpha = 0.14f) else palette.card)
             .border(
@@ -271,21 +356,25 @@ fun ChannelListRow(
                 maxLines = 1,
             )
         }
-        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 48.dp)
+        ChannelLogo(name = shownName, logoUrl = channel.logoUrl, size = 48.dp)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Text(
-                    text = channel.cleanName,
+                    text = shownName,
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
+                if (isLocked) {
+                    Icon(AppIcons.ShieldLock, null, tint = palette.gold, modifier = Modifier.size(13.dp))
+                }
+                ChannelHealthBadge(health)
                 QualityBadge(channel.quality)
                 MirrorBadge(channel.mirrorCount)
             }
@@ -357,15 +446,20 @@ fun ChannelCompactRow(
     isFavorite: Boolean,
     showNumber: Boolean,
     isPinned: Boolean = false,
+    isLocked: Boolean = false,
+    displayName: String? = null,
+    health: ChannelHealthRecord? = null,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onLongClick: (() -> Unit)? = null,
 ) {
     val palette = LocalOledPalette.current
     val shape = RoundedCornerShape(12.dp)
+    val shownName = displayName?.takeIf { it.isNotBlank() } ?: channel.cleanName
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .tvFocusRing(shape, scaleOnFocus = 1.015f)
             .clip(shape)
             .background(palette.card)
             .border(0.6.dp, palette.stroke, shape)
@@ -381,11 +475,11 @@ fun ChannelCompactRow(
                 modifier = Modifier.width(34.dp),
             )
         }
-        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 32.dp, cornerRadius = 8.dp)
+        ChannelLogo(name = shownName, logoUrl = channel.logoUrl, size = 32.dp, cornerRadius = 8.dp)
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = channel.cleanName,
+                text = shownName,
                 style = MaterialTheme.typography.titleSmall,
                 color = palette.textPrimary,
                 maxLines = 1,
@@ -401,6 +495,12 @@ fun ChannelCompactRow(
                 )
             }
         }
+        if (isLocked) {
+            Icon(AppIcons.ShieldLock, null, tint = palette.gold, modifier = Modifier.size(12.dp))
+            Spacer(Modifier.width(3.dp))
+        }
+        ChannelHealthBadge(health)
+        Spacer(Modifier.width(3.dp))
         QualityBadge(channel.quality)
         Spacer(Modifier.width(4.dp))
         MirrorBadge(channel.mirrorCount)
@@ -424,6 +524,9 @@ fun ChannelGridCard(
     isFavorite: Boolean,
     showNumber: Boolean,
     isPinned: Boolean = false,
+    isLocked: Boolean = false,
+    displayName: String? = null,
+    health: ChannelHealthRecord? = null,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onLongClick: (() -> Unit)? = null,
@@ -432,10 +535,12 @@ fun ChannelGridCard(
     val palette = LocalOledPalette.current
     val shape = RoundedCornerShape(18.dp)
     val live = nowNext?.now
+    val shownName = displayName?.takeIf { it.isNotBlank() } ?: channel.cleanName
 
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .tvFocusRing(shape, scaleOnFocus = 1.03f)
             .clip(shape)
             .background(palette.card)
             .border(0.75.dp, if (isPinned) palette.gold.copy(alpha = 0.45f) else palette.stroke, shape)
@@ -494,13 +599,21 @@ fun ChannelGridCard(
             }
         }
         Spacer(Modifier.height(9.dp))
-        Text(
-            text = channel.cleanName,
-            style = MaterialTheme.typography.titleSmall,
-            color = palette.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = shownName,
+                style = MaterialTheme.typography.titleSmall,
+                color = palette.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (isLocked) Icon(AppIcons.ShieldLock, null, tint = palette.gold, modifier = Modifier.size(12.dp))
+            ChannelHealthBadge(health)
+        }
         Spacer(Modifier.height(2.dp))
         Text(
             text = live?.title ?: channel.group,

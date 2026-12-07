@@ -48,14 +48,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.FavoriteFolder
+import io.github.fourkings6114.iptv.data.RecordingEntry
 import io.github.fourkings6114.iptv.ui.MainUiState
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelListRow
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
+import io.github.fourkings6114.iptv.ui.components.LivePulseDot
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 
 val FOLDER_COLORS = listOf(
     0xFF38BDF8L,
@@ -78,9 +82,18 @@ fun SavedScreen(
     onToggleFavorite: (String) -> Unit,
     onChannelMenu: (Channel) -> Unit,
     onSaveFolder: (id: String?, name: String, colorHex: Long) -> Unit,
+    onToggleFolderLock: (String) -> Unit,
     onDeleteFolder: (String) -> Unit,
+    onRequestUnlockFolder: (FavoriteFolder, () -> Unit) -> Unit,
+    onMovePinned: (String, Int) -> Unit,
+    onMoveFolderChannel: (String, String, Int) -> Unit,
     onClearHistory: () -> Unit,
     onDeleteReminder: (String) -> Unit,
+    onStopRecording: () -> Unit,
+    onPlayRecording: (RecordingEntry) -> Unit,
+    onShareRecording: (RecordingEntry) -> Unit,
+    onDeleteRecording: (RecordingEntry) -> Unit,
+    onCancelScheduledRecording: (String) -> Unit,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -98,11 +111,18 @@ fun SavedScreen(
     val pinnedChannels = remember(state.pinnedKeys, channelMap) {
         state.pinnedKeys.mapNotNull { channelMap[it] }
     }
-    val shownFavorites = remember(activeFolderFilter, favoriteChannels, pinnedChannels, state.folderChannelMap, channelMap) {
+    val shownFavorites = remember(activeFolderFilter, favoriteChannels, pinnedChannels, state.folderOrderedMap, state.folderChannelMap, channelMap) {
         when (activeFolderFilter) {
             FILTER_ALL -> favoriteChannels
             FILTER_PINNED -> pinnedChannels
-            else -> state.folderChannelMap[activeFolderFilter].orEmpty().mapNotNull { channelMap[it] }
+            else -> {
+                val ordered = state.folderOrderedMap[activeFolderFilter]
+                if (!ordered.isNullOrEmpty()) {
+                    ordered.mapNotNull { channelMap[it] }
+                } else {
+                    state.folderChannelMap[activeFolderFilter].orEmpty().mapNotNull { channelMap[it] }
+                }
+            }
         }
     }
     val selectedFolderObj = remember(activeFolderFilter, state.folders) {
@@ -145,7 +165,7 @@ fun SavedScreen(
             }
         }
 
-        // Segmented Pills
+        // Segmented Pills (Favorites / History / Reminders / DVR)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -154,12 +174,14 @@ fun SavedScreen(
                 .background(palette.bgElevated)
                 .border(0.75.dp, palette.stroke, RoundedCornerShape(14.dp))
                 .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
+            val dvrCount = state.recordings.size + state.scheduledRecordings.size + if (state.recordingUi.isRecording) 1 else 0
             listOf(
-                "${tr("علاقه‌مندی", "Favorites")} (${favoriteChannels.size})",
+                "${tr("علاقه", "Favs")} (${favoriteChannels.size})",
                 "${tr("تاریخچه", "History")} (${historyPairs.size})",
-                "${tr("یادآورها", "Reminders")} (${state.reminders.size})",
+                "${tr("یادآور", "Alerts")} (${state.reminders.size})",
+                "${tr("ضبط", "DVR")} ($dvrCount)",
             ).forEachIndexed { idx, label ->
                 val selected = tab == idx
                 Box(
@@ -173,7 +195,7 @@ fun SavedScreen(
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         color = if (selected) Color(0xFF04101B) else palette.textSecondary,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
@@ -210,16 +232,23 @@ fun SavedScreen(
                     }
                     items(state.folders, key = { it.id }) { folder ->
                         val cnt = state.folderChannelMap[folder.id]?.count { it in channelMap } ?: 0
+                        val lockPrefix = if (folder.isLocked) "🔒 " else ""
                         FolderChip(
-                            label = "${folder.name} ($cnt)",
+                            label = "$lockPrefix${folder.name} ($cnt)",
                             dotColor = Color(folder.colorHex),
                             selected = activeFolderFilter == folder.id,
-                            onClick = { activeFolderFilter = folder.id },
+                            onClick = {
+                                if (state.isFolderLocked(folder)) {
+                                    onRequestUnlockFolder(folder) { activeFolderFilter = folder.id }
+                                } else {
+                                    activeFolderFilter = folder.id
+                                }
+                            },
                         )
                     }
                 }
 
-                // Edit / Delete Folder Row when viewing a custom folder
+                // Edit / Lock / Delete Folder Row when viewing a custom folder
                 if (selectedFolderObj != null) {
                     Row(
                         modifier = Modifier
@@ -236,6 +265,17 @@ fun SavedScreen(
                             Text(selectedFolderObj.name, style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
                         }
                         Row {
+                            IconButton(
+                                onClick = { onToggleFolderLock(selectedFolderObj.id) },
+                                modifier = Modifier.size(32.dp),
+                            ) {
+                                Icon(
+                                    AppIcons.ShieldLock,
+                                    null,
+                                    tint = if (selectedFolderObj.isLocked) palette.gold else palette.textMuted,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                             IconButton(onClick = { editingFolder = selectedFolderObj }, modifier = Modifier.size(32.dp)) {
                                 Icon(Icons.Filled.Edit, null, tint = palette.textSecondary, modifier = Modifier.size(16.dp))
                             }
@@ -277,22 +317,74 @@ fun SavedScreen(
                         },
                     )
                 } else {
+                    val canReorder = activeFolderFilter == FILTER_PINNED || selectedFolderObj != null
                     LazyColumn(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + 18.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(shownFavorites, key = { "saved_fav_${activeFolderFilter}_${it.key}" }) { ch ->
-                            ChannelListRow(
-                                channel = ch,
-                                nowNext = state.nowNextFor(ch),
-                                nowMs = state.nowMs,
-                                isFavorite = ch.key in state.favorites,
-                                isPinned = ch.key in pinnedSet,
-                                showNumber = state.settings.showChannelNumbers,
-                                onClick = { onPlayChannel(ch, shownFavorites) },
-                                onToggleFavorite = { onToggleFavorite(ch.key) },
-                                onLongClick = { onChannelMenu(ch) },
-                            )
+                        items(shownFavorites.size, key = { idx -> "saved_fav_${activeFolderFilter}_${shownFavorites[idx].key}" }) { idx ->
+                            val ch = shownFavorites[idx]
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (canReorder && shownFavorites.size > 1) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        IconButton(
+                                            enabled = idx > 0,
+                                            onClick = {
+                                                if (activeFolderFilter == FILTER_PINNED) {
+                                                    onMovePinned(ch.key, -1)
+                                                } else {
+                                                    onMoveFolderChannel(activeFolderFilter, ch.key, -1)
+                                                }
+                                            },
+                                            modifier = Modifier.size(26.dp),
+                                        ) {
+                                            Icon(
+                                                AppIcons.ChevronUp,
+                                                null,
+                                                tint = if (idx > 0) palette.textSecondary else palette.stroke,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                        IconButton(
+                                            enabled = idx < shownFavorites.lastIndex,
+                                            onClick = {
+                                                if (activeFolderFilter == FILTER_PINNED) {
+                                                    onMovePinned(ch.key, 1)
+                                                } else {
+                                                    onMoveFolderChannel(activeFolderFilter, ch.key, 1)
+                                                }
+                                            },
+                                            modifier = Modifier.size(26.dp),
+                                        ) {
+                                            Icon(
+                                                AppIcons.ChevronDown,
+                                                null,
+                                                tint = if (idx < shownFavorites.lastIndex) palette.textSecondary else palette.stroke,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                                Box(Modifier.weight(1f)) {
+                                    ChannelListRow(
+                                        channel = ch,
+                                        nowNext = state.nowNextFor(ch),
+                                        nowMs = state.nowMs,
+                                        isFavorite = ch.key in state.favorites,
+                                        isPinned = ch.key in pinnedSet,
+                                        isLocked = state.isChannelLocked(ch),
+                                        displayName = state.displayNameFor(ch),
+                                        health = state.healthFor(ch),
+                                        showNumber = state.settings.showChannelNumbers,
+                                        onClick = { onPlayChannel(ch, shownFavorites) },
+                                        onToggleFavorite = { onToggleFavorite(ch.key) },
+                                        onLongClick = { onChannelMenu(ch) },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -336,7 +428,7 @@ fun SavedScreen(
                     }
                 }
             }
-            else -> {
+            2 -> {
                 if (state.reminders.isEmpty()) {
                     EmptyLibraryState(
                         title = tr("یادآور فعالی ندارید", "No programme reminders"),
@@ -383,6 +475,160 @@ fun SavedScreen(
                                 }
                                 IconButton(onClick = { onDeleteReminder(rem.id) }) {
                                     Icon(AppIcons.Trash, null, tint = palette.textMuted, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else -> {
+                // Tab 3: DVR (Active Recording + Scheduled EPG REC + Offline Recordings)
+                val recUi = state.recordingUi
+                if (!recUi.isRecording && state.scheduledRecordings.isEmpty() && state.recordings.isEmpty()) {
+                    EmptyLibraryState(
+                        title = tr("هنوز برنامه‌ای ضبط نشده است", "No DVR recordings yet"),
+                        subtitle = tr(
+                            "در پلیر دکمه REC را بزنید یا در راهنمای EPG روی برنامه آینده «ضبط خودکار» انتخاب کنید. فایل‌ها در Movies/4KingsTV ذخیره می‌شوند.",
+                            "Tap REC in the player or schedule auto-recording from the EPG guide. Files are saved to Movies/4KingsTV.",
+                        ),
+                    )
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (recUi.isRecording) {
+                            item {
+                                val rMin = recUi.elapsedSec / 60
+                                val rSec = recUi.elapsedSec % 60
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(palette.liveRed.copy(alpha = 0.16f))
+                                        .border(1.dp, palette.liveRed, RoundedCornerShape(16.dp))
+                                        .padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    LivePulseDot(color = palette.liveRed, size = 10.dp)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${tr("در حال ضبط:", "Recording:")} ${recUi.channelName}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = palette.textPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = "%02d:%02d · %s".format(rMin, rSec, Formatters.formatBytes(recUi.bytesWritten).ifBlank { "0 MB" }),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.liveRed,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
+                                    Button(
+                                        onClick = onStopRecording,
+                                        colors = ButtonDefaults.buttonColors(containerColor = palette.liveRed, contentColor = Color.White),
+                                        shape = RoundedCornerShape(10.dp),
+                                    ) {
+                                        Text(tr("توقف", "Stop"), fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (state.scheduledRecordings.isNotEmpty()) {
+                            item {
+                                Text(
+                                    text = "${tr("ضبط‌های زمان‌بندی‌شده (EPG)", "Scheduled Recordings")} (${state.scheduledRecordings.size})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = palette.gold,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+                            items(state.scheduledRecordings, key = { it.id }) { sr ->
+                                val shape = RoundedCornerShape(16.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(shape)
+                                        .background(palette.card)
+                                        .border(0.75.dp, palette.stroke, shape)
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    ChannelLogo(sr.channelName, sr.channelLogo, size = 42.dp)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(sr.title, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            text = "${sr.channelName} · ${Formatters.formatDayClock(sr.startMs, lang)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = palette.gold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                    IconButton(onClick = { onCancelScheduledRecording(sr.id) }) {
+                                        Icon(AppIcons.Trash, null, tint = palette.rose, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+                        }
+
+                        if (state.recordings.isNotEmpty()) {
+                            item {
+                                Text(
+                                    text = "${tr("فایل‌های ضبط‌شده (آفلاین)", "Saved Recordings")} (${state.recordings.size})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = palette.accent,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+                            items(state.recordings, key = { it.id }) { rec ->
+                                val shape = RoundedCornerShape(16.dp)
+                                val dMin = rec.durationSec / 60
+                                val dSec = rec.durationSec % 60
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(shape)
+                                        .background(palette.card)
+                                        .border(0.75.dp, palette.stroke, shape)
+                                        .clickable { onPlayRecording(rec) }
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(42.dp)
+                                            .clip(RoundedCornerShape(11.dp))
+                                            .background(palette.accent.copy(alpha = 0.18f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(Icons.Filled.PlayArrow, null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                                    }
+                                    Spacer(Modifier.width(11.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(rec.title.ifBlank { rec.channelName }, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            text = "${rec.channelName} · %02d:%02d · %s".format(dMin, dSec, Formatters.formatBytes(rec.sizeBytes).ifBlank { "—" }),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.textSecondary,
+                                            maxLines = 1,
+                                        )
+                                        Text(
+                                            text = Formatters.formatRelativeAge(rec.startedAtMs, lang),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.textMuted,
+                                        )
+                                    }
+                                    IconButton(onClick = { onShareRecording(rec) }, modifier = Modifier.size(34.dp)) {
+                                        Icon(Icons.Filled.Share, null, tint = palette.textSecondary, modifier = Modifier.size(17.dp))
+                                    }
+                                    IconButton(onClick = { onDeleteRecording(rec) }, modifier = Modifier.size(34.dp)) {
+                                        Icon(AppIcons.Trash, null, tint = palette.rose, modifier = Modifier.size(17.dp))
+                                    }
                                 }
                             }
                         }

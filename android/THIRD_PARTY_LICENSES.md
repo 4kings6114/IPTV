@@ -1,6 +1,6 @@
 # Third-Party Open-Source Licenses (`android/`)
 
-- **AndroidX / Jetpack Compose / Material 3 / Media3 / MediaRouter / WorkManager**: Apache License 2.0
+- **AndroidX / Jetpack Compose / Material 3 / Media3 (ExoPlayer, UI, Session) / MediaRouter / WorkManager**: Apache License 2.0
 - **Jellyfin Media3 FFmpeg Decoder (`org.jellyfin.media3:media3-ffmpeg-decoder`)**: GNU General Public License v3.0 (GPL-3.0) — built from `https://github.com/jellyfin/jellyfin-androidx-media`
 - **Google Play Services Cast Framework (`com.google.android.gms:play-services-cast-framework`)**: Android Software Development Kit License Agreement (Google APIs)
 - **OkHttp (`com.squareup.okhttp3:okhttp`)**: Apache License 2.0

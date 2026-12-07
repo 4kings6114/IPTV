@@ -418,4 +418,87 @@ object AppIcons {
             moveTo(9f, 12.2f); lineTo(11.2f, 14.4f); lineTo(15.4f, 9.8f)
         }
     }
+
+    val Record: ImageVector by lazy {
+        stroked("Record") {
+            moveTo(12f, 4f)
+            curveTo(16.4f, 4f, 20f, 7.6f, 20f, 12f)
+            curveTo(20f, 16.4f, 16.4f, 20f, 12f, 20f)
+            curveTo(7.6f, 20f, 4f, 16.4f, 4f, 12f)
+            curveTo(4f, 7.6f, 7.6f, 4f, 12f, 4f)
+            moveTo(12f, 9f)
+            curveTo(13.7f, 9f, 15f, 10.3f, 15f, 12f)
+            curveTo(15f, 13.7f, 13.7f, 15f, 12f, 15f)
+            curveTo(10.3f, 15f, 9f, 13.7f, 9f, 12f)
+            curveTo(9f, 10.3f, 10.3f, 9f, 12f, 9f)
+        }
+    }
+
+    val Radio: ImageVector by lazy {
+        stroked("Radio") {
+            moveTo(12f, 12f); horizontalLineTo(12.2f)
+            moveTo(8.5f, 8.5f); curveTo(6.6f, 10.4f, 6.6f, 13.6f, 8.5f, 15.5f)
+            moveTo(15.5f, 8.5f); curveTo(17.4f, 10.4f, 17.4f, 13.6f, 15.5f, 15.5f)
+            moveTo(5.5f, 5.5f); curveTo(2f, 9f, 2f, 15f, 5.5f, 18.5f)
+            moveTo(18.5f, 5.5f); curveTo(22f, 9f, 22f, 15f, 18.5f, 18.5f)
+        }
+    }
+
+    val Equalizer: ImageVector by lazy {
+        stroked("Equalizer") {
+            moveTo(5f, 19f); verticalLineTo(11f)
+            moveTo(9.5f, 19f); verticalLineTo(5f)
+            moveTo(14.5f, 19f); verticalLineTo(8f)
+            moveTo(19f, 19f); verticalLineTo(13f)
+        }
+    }
+
+    val EyeOff: ImageVector by lazy {
+        stroked("EyeOff") {
+            moveTo(3f, 3f); lineTo(21f, 21f)
+            moveTo(9.9f, 4.4f); curveTo(10.6f, 4.1f, 11.3f, 4f, 12f, 4f)
+            curveTo(17f, 4f, 20.5f, 8.2f, 21.5f, 12f)
+            curveTo(21f, 13.6f, 20f, 15.2f, 18.6f, 16.5f)
+            moveTo(6.2f, 6.6f); curveTo(4.3f, 8.1f, 3f, 10f, 2.5f, 12f)
+            curveTo(3.5f, 15.8f, 7f, 20f, 12f, 20f)
+            curveTo(13.7f, 20f, 15.3f, 19.5f, 16.6f, 18.6f)
+        }
+    }
+
+    val ShieldLock: ImageVector by lazy {
+        stroked("ShieldLock") {
+            moveTo(12f, 3f); lineTo(19f, 6f); verticalLineTo(11.5f)
+            curveTo(19f, 16f, 15.8f, 19.2f, 12f, 21f)
+            curveTo(8.2f, 19.2f, 5f, 16f, 5f, 11.5f)
+            verticalLineTo(6f); close()
+            moveTo(9.5f, 11.5f); horizontalLineTo(14.5f); verticalLineTo(15f); horizontalLineTo(9.5f); close()
+            moveTo(10.5f, 11.5f); verticalLineTo(10f); curveTo(10.5f, 9f, 13.5f, 9f, 13.5f, 10f); verticalLineTo(11.5f)
+        }
+    }
+
+    val ChevronUp: ImageVector by lazy {
+        stroked("ChevronUp") {
+            moveTo(6f, 15f); lineTo(12f, 9f); lineTo(18f, 15f)
+        }
+    }
+
+    val ChevronDown: ImageVector by lazy {
+        stroked("ChevronDown") {
+            moveTo(6f, 9f); lineTo(12f, 15f); lineTo(18f, 9f)
+        }
+    }
+
+    val Rewind: ImageVector by lazy {
+        stroked("Rewind") {
+            moveTo(11f, 7f); lineTo(4f, 12f); lineTo(11f, 17f); close()
+            moveTo(20f, 7f); lineTo(13f, 12f); lineTo(20f, 17f); close()
+        }
+    }
+
+    val Forward: ImageVector by lazy {
+        stroked("Forward") {
+            moveTo(4f, 7f); lineTo(11f, 12f); lineTo(4f, 17f); close()
+            moveTo(13f, 7f); lineTo(20f, 12f); lineTo(13f, 17f); close()
+        }
+    }
 }

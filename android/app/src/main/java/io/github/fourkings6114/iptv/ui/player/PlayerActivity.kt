@@ -12,10 +12,12 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.drawable.Icon as AndroidIcon
 import android.media.AudioManager
+import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.KeyEvent
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
@@ -110,6 +112,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
@@ -117,6 +121,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaSession
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import io.github.fourkings6114.iptv.FourKingsApp
@@ -129,9 +134,11 @@ import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
 import io.github.fourkings6114.iptv.data.ProbeStatus
+import io.github.fourkings6114.iptv.data.RecordingUiState
 import io.github.fourkings6114.iptv.data.StreamHealthChecker
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.dvr.StreamRecorderService
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
@@ -145,6 +152,7 @@ import io.github.fourkings6114.iptv.ui.i18n.trLang
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
 import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -193,6 +201,8 @@ private enum class HudKind {
 class PlayerActivity : ComponentActivity() {
     private lateinit var app: FourKingsApp
     private var exoPlayer: ExoPlayer? = null
+    private var mediaSession: MediaSession? = null
+    private var loudnessEnhancer: LoudnessEnhancer? = null
     private lateinit var audioManager: AudioManager
     private var inPipModeState = MutableStateFlow(false)
     private var currentChannelState = MutableStateFlow<Channel?>(null)
@@ -204,11 +214,18 @@ class PlayerActivity : ComponentActivity() {
     private var tracksState = MutableStateFlow<Tracks>(Tracks.EMPTY)
     private var telemetryState = MutableStateFlow(CodecTelemetry())
     private var favoritesState = MutableStateFlow<Set<String>>(emptySet())
+    private var audioOnlyState = MutableStateFlow(false)
+    private var audioBoostPctState = MutableStateFlow(100)
+    private var savedAspectState = MutableStateFlow<AspectMode?>(null)
+    private var digitBufferState = MutableStateFlow("")
+    private var remoteOsdToggleNonce = MutableStateFlow(0)
+    private var digitCommitJob: Job? = null
     private var triedMirrors = HashSet<Int>()
     private var mirrorAttempts: List<PlaybackAttempt> = emptyList()
     private var mirrorAttemptIdx = 0
     private var activeAttemptUrl = ""
     private var enteringFloatingOverlay = false
+    private var appliedAudioSessionId = C.AUDIO_SESSION_ID_UNSET
 
     private val pipActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -256,8 +273,18 @@ class PlayerActivity : ComponentActivity() {
                     if (state == Player.STATE_READY) {
                         errorDiagnosisState.value = null
                         updateTelemetry(this@apply)
+                        applyLoudnessBoost(this@apply.audioSessionId, audioBoostPctState.value)
                         updatePipParams()
+                        currentChannelState.value?.let { ch ->
+                            lifecycleScope.launch {
+                                app.repository.recordChannelHealth(ch.key, ProbeStatus.OK, httpCode = 200)
+                            }
+                        }
                     }
+                }
+
+                override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                    applyLoudnessBoost(audioSessionId, audioBoostPctState.value)
                 }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -284,6 +311,44 @@ class PlayerActivity : ComponentActivity() {
                 }
             })
         }
+        exoPlayer?.let { p ->
+            val sessionPlayer = object : ForwardingPlayer(p) {
+                override fun getAvailableCommands(): Player.Commands =
+                    super.getAvailableCommands().buildUpon()
+                        .add(Player.COMMAND_SEEK_TO_NEXT)
+                        .add(Player.COMMAND_SEEK_TO_PREVIOUS)
+                        .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                        .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                        .build()
+
+                override fun hasNextMediaItem(): Boolean = PlaybackSession.state.value.queue.size > 1
+                override fun hasPreviousMediaItem(): Boolean = PlaybackSession.state.value.queue.size > 1
+                override fun seekToNext() = zapRelative(1)
+                override fun seekToNextMediaItem() = zapRelative(1)
+                override fun seekToPrevious() = zapRelative(-1)
+                override fun seekToPreviousMediaItem() = zapRelative(-1)
+                override fun getMediaMetadata(): MediaMetadata {
+                    val ch = currentChannelState.value
+                    val live = ch?.epgLookupKeys()?.firstNotNullOfOrNull {
+                        PlaybackSession.state.value.nowNext[it]?.now?.title
+                    }
+                    return MediaMetadata.Builder()
+                        .setTitle(ch?.cleanName ?: "4Kings TV")
+                        .setSubtitle(live ?: ch?.group ?: "Live TV")
+                        .setArtist("4Kings TV")
+                        .apply {
+                            val logo = ch?.logoUrl.orEmpty()
+                            if (logo.startsWith("https://")) setArtworkUri(Uri.parse(logo))
+                        }
+                        .build()
+                }
+            }
+            mediaSession = runCatching {
+                MediaSession.Builder(this, sessionPlayer)
+                    .setId("fourkings_player_session")
+                    .build()
+            }.getOrNull()
+        }
         playChannel(initial, snapshot.preferredMirrorIndex)
 
         setContent {
@@ -299,6 +364,12 @@ class PlayerActivity : ComponentActivity() {
             val telemetry by telemetryState.collectAsState()
             val inPip by inPipModeState.collectAsState()
             val favs by favoritesState.collectAsState()
+            val audioOnly by audioOnlyState.collectAsState()
+            val audioBoostPct by audioBoostPctState.collectAsState()
+            val savedAspect by savedAspectState.collectAsState()
+            val digitBuffer by digitBufferState.collectAsState()
+            val remoteNonce by remoteOsdToggleNonce.collectAsState()
+            val recordingState by StreamRecorderService.state.collectAsState()
 
             FourKingsTheme(language = settings.language, accent = settings.accent) {
                 val active = channel ?: initial
@@ -317,13 +388,26 @@ class PlayerActivity : ComponentActivity() {
                     tracks = tracks,
                     telemetry = telemetry,
                     showCodecHudInitial = settings.showCodecHud,
-                    defaultAspect = settings.defaultAspect,
+                    defaultAspect = savedAspect ?: settings.defaultAspect,
+                    audioOnly = audioOnly,
+                    audioBoostPct = audioBoostPct,
+                    digitBuffer = digitBuffer,
+                    remoteOsdNonce = remoteNonce,
+                    recordingState = recordingState,
                     streamClient = app.streamHttpClient,
                     castController = app.castController,
                     onBack = { finish() },
                     onTogglePlayPause = { togglePlayPause() },
                     onPrev = { zapRelative(-1) },
                     onNext = { zapRelative(1) },
+                    onSeekRelativeMs = { delta -> seekRelativeMs(delta) },
+                    onJumpToLive = { jumpToLive() },
+                    onToggleAudioOnly = { toggleAudioOnly() },
+                    onCycleAudioBoost = { cycleAudioBoost(active.key) },
+                    onToggleRecording = { toggleRecording(active, mirrorIdx) },
+                    onSaveChannelAspect = { mode -> saveChannelAspect(active.key, mode) },
+                    onSaveChannelAudioLang = { code -> saveChannelTrackLang(active.key, isAudio = true, code = code) },
+                    onSaveChannelSubLang = { code -> saveChannelTrackLang(active.key, isAudio = false, code = code) },
                     onPickChannel = { ch ->
                         PlaybackSession.selectChannel(ch)
                         playChannel(ch, 0)
@@ -394,8 +478,96 @@ class PlayerActivity : ComponentActivity() {
         hideSystemBars()
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> {
+                zapRelative(1)
+                return true
+            }
+            KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> {
+                zapRelative(-1)
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                togglePlayPause()
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PLAY -> {
+                exoPlayer?.play()
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> {
+                exoPlayer?.pause()
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_RECORD -> {
+                currentChannelState.value?.let { toggleRecording(it, currentMirrorIdxState.value) }
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                seekRelativeMs(-15_000L)
+                return true
+            }
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
+                seekRelativeMs(15_000L)
+                return true
+            }
+            KeyEvent.KEYCODE_INFO, KeyEvent.KEYCODE_MENU -> {
+                remoteOsdToggleNonce.value++
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                if (digitBufferState.value.isNotEmpty()) {
+                    commitDigitBuffer()
+                    return true
+                }
+            }
+            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> {
+                pushRemoteDigit((keyCode - KeyEvent.KEYCODE_0).toString())
+                return true
+            }
+            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> {
+                pushRemoteDigit((keyCode - KeyEvent.KEYCODE_NUMPAD_0).toString())
+                return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    private fun pushRemoteDigit(d: String) {
+        val next = (digitBufferState.value + d).take(4)
+        digitBufferState.value = next
+        digitCommitJob?.cancel()
+        digitCommitJob = lifecycleScope.launch {
+            delay(1_650L)
+            commitDigitBuffer()
+        }
+    }
+
+    private fun commitDigitBuffer() {
+        digitCommitJob?.cancel()
+        val raw = digitBufferState.value
+        digitBufferState.value = ""
+        val num = raw.toIntOrNull() ?: return
+        val queue = PlaybackSession.state.value.queue
+        val match = queue.firstOrNull { it.number == num }
+            ?: queue.getOrNull(num - 1)
+        if (match != null) {
+            PlaybackSession.selectChannel(match)
+            playChannel(match, 0)
+        } else {
+            val lang = app.prefs.current.language
+            statusToastState.value = trLang(lang, "شبکه #$num پیدا نشد", "Channel #$num not found")
+        }
+    }
+
     override fun onDestroy() {
+        digitCommitJob?.cancel()
         runCatching { unregisterReceiver(pipActionReceiver) }
+        runCatching { loudnessEnhancer?.release() }
+        loudnessEnhancer = null
+        runCatching { mediaSession?.release() }
+        mediaSession = null
         exoPlayer?.release()
         exoPlayer = null
         if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
@@ -420,6 +592,116 @@ class PlayerActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             app.repository.recordWatch(channel.key, safeIdx)
+            val ov = app.repository.getChannelOverride(channel.key)
+            savedAspectState.value = ov?.aspectId?.takeIf { it.isNotBlank() }?.let { AspectMode.fromId(it) }
+            val boost = ov?.audioBoostPct ?: 100
+            audioBoostPctState.value = boost
+            exoPlayer?.let { p ->
+                applyLoudnessBoost(p.audioSessionId, boost)
+                val b = p.trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, audioOnlyState.value)
+                if (!ov?.audioLang.isNullOrBlank()) {
+                    b.setPreferredAudioLanguage(ov!!.audioLang)
+                }
+                when (ov?.subtitleLang) {
+                    "off" -> b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    null, "" -> Unit
+                    else -> b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setPreferredTextLanguage(ov.subtitleLang)
+                }
+                p.trackSelectionParameters = b.build()
+            }
+        }
+    }
+
+    private fun applyLoudnessBoost(audioSessionId: Int, boostPct: Int) {
+        if (audioSessionId == C.AUDIO_SESSION_ID_UNSET || audioSessionId == 0) return
+        runCatching {
+            if (loudnessEnhancer == null || appliedAudioSessionId != audioSessionId) {
+                loudnessEnhancer?.release()
+                loudnessEnhancer = LoudnessEnhancer(audioSessionId)
+                appliedAudioSessionId = audioSessionId
+            }
+            val gainMb = ((boostPct - 100).coerceIn(0, 100) * 15) // up to +1500 mB (+15 dB)
+            loudnessEnhancer?.setTargetGain(gainMb)
+            loudnessEnhancer?.enabled = gainMb > 0
+        }
+    }
+
+    private fun toggleAudioOnly() {
+        val next = !audioOnlyState.value
+        audioOnlyState.value = next
+        exoPlayer?.let { p ->
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, next)
+                .build()
+        }
+        val lang = app.prefs.current.language
+        statusToastState.value = if (next) {
+            trLang(lang, "حالت رادیو (فقط صدا) فعال شد", "Radio / Audio-Only mode enabled")
+        } else {
+            trLang(lang, "پخش ویدیو فعال شد", "Video playback resumed")
+        }
+    }
+
+    private fun cycleAudioBoost(channelKey: String) {
+        val steps = listOf(100, 125, 150, 175, 200)
+        val cur = audioBoostPctState.value
+        val next = steps[(steps.indexOf(cur) + 1) % steps.size]
+        audioBoostPctState.value = next
+        exoPlayer?.let { applyLoudnessBoost(it.audioSessionId, next) }
+        lifecycleScope.launch {
+            app.repository.updateChannelOverride(channelKey) { it.copy(audioBoostPct = next) }
+        }
+        val lang = app.prefs.current.language
+        statusToastState.value = trLang(lang, "تقویت صدا: $next٪", "Audio Boost: $next%")
+    }
+
+    private fun saveChannelAspect(channelKey: String, mode: AspectMode) {
+        savedAspectState.value = mode
+        lifecycleScope.launch {
+            app.repository.updateChannelOverride(channelKey) { it.copy(aspectId = mode.id) }
+        }
+    }
+
+    private fun saveChannelTrackLang(channelKey: String, isAudio: Boolean, code: String) {
+        lifecycleScope.launch {
+            app.repository.updateChannelOverride(channelKey) {
+                if (isAudio) it.copy(audioLang = code) else it.copy(subtitleLang = code)
+            }
+        }
+    }
+
+    private fun seekRelativeMs(deltaMs: Long) {
+        val p = exoPlayer ?: return
+        if (!p.isCurrentMediaItemSeekable) {
+            val lang = app.prefs.current.language
+            statusToastState.value = trLang(lang, "این استریم زنده قابلیت عقب/جلو بردن ندارد", "Live stream does not support timeshift")
+            return
+        }
+        val dur = p.duration.takeIf { it > 0L } ?: Long.MAX_VALUE
+        val target = (p.currentPosition + deltaMs).coerceIn(0L, dur)
+        p.seekTo(target)
+    }
+
+    private fun jumpToLive() {
+        val p = exoPlayer ?: return
+        runCatching { p.seekToDefaultPosition() }
+        val lang = app.prefs.current.language
+        statusToastState.value = trLang(lang, "بازگشت به پخش زنده", "Jumped to live edge")
+    }
+
+    private fun toggleRecording(channel: Channel, mirrorIdx: Int) {
+        val lang = app.prefs.current.language
+        if (StreamRecorderService.state.value.isRecording) {
+            StreamRecorderService.stop(this)
+            statusToastState.value = trLang(lang, "ضبط متوقف و در کتابخانه ذخیره شد", "Recording stopped & saved to Library")
+        } else {
+            val src = channel.sources.getOrElse(mirrorIdx) { channel.primarySource }
+            val liveTitle = channel.epgLookupKeys()
+                .firstNotNullOfOrNull { PlaybackSession.state.value.nowNext[it]?.now?.title }
+                ?: channel.cleanName
+            StreamRecorderService.start(this, channel, src, liveTitle)
+            statusToastState.value = trLang(lang, "ضبط زنده شروع شد (Movies/4KingsTV)", "Live recording started (Movies/4KingsTV)")
         }
     }
 
@@ -475,6 +757,17 @@ class PlayerActivity : ComponentActivity() {
 
         isBufferingState.value = false
         errorDiagnosisState.value = diag
+
+        // Persist smart stream-health status (Geo-block / Offline / Server error) for list badges & filter
+        val mapped = when {
+            diag.likelyGeoBlocked || diag.statusCode in listOf(401, 403, 451) -> ProbeStatus.GEO_BLOCKED
+            diag.statusCode in listOf(404, 410) -> ProbeStatus.OFFLINE
+            diag.statusCode != null && diag.statusCode in 500..599 -> ProbeStatus.SERVER_ERROR
+            else -> ProbeStatus.ERROR
+        }
+        lifecycleScope.launch {
+            app.repository.recordChannelHealth(ch.key, mapped, httpCode = diag.statusCode)
+        }
     }
 
     private fun enterFloatingOverlay(channel: Channel, mirrorIdx: Int) {
@@ -686,12 +979,25 @@ private fun PlayerRoot(
     telemetry: CodecTelemetry,
     showCodecHudInitial: Boolean,
     defaultAspect: AspectMode,
+    audioOnly: Boolean,
+    audioBoostPct: Int,
+    digitBuffer: String,
+    remoteOsdNonce: Int,
+    recordingState: RecordingUiState,
     streamClient: OkHttpClient,
     castController: CastController,
     onBack: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
+    onSeekRelativeMs: (Long) -> Unit,
+    onJumpToLive: () -> Unit,
+    onToggleAudioOnly: () -> Unit,
+    onCycleAudioBoost: () -> Unit,
+    onToggleRecording: () -> Unit,
+    onSaveChannelAspect: (AspectMode) -> Unit,
+    onSaveChannelAudioLang: (String) -> Unit,
+    onSaveChannelSubLang: (String) -> Unit,
     onPickChannel: (Channel) -> Unit,
     onPickMirror: (Int) -> Unit,
     onRetry: () -> Unit,
@@ -714,7 +1020,14 @@ private fun PlayerRoot(
     var controlsVisible by remember { mutableStateOf(true) }
     var locked by remember { mutableStateOf(false) }
     var interactionNonce by remember { mutableIntStateOf(0) }
-    var aspectMode by remember { mutableStateOf(defaultAspect) }
+    var aspectMode by remember(channel.key, defaultAspect) { mutableStateOf(defaultAspect) }
+
+    LaunchedEffect(remoteOsdNonce) {
+        if (remoteOsdNonce > 0) {
+            controlsVisible = !controlsVisible
+            interactionNonce++
+        }
+    }
     var zoomScale by remember { mutableFloatStateOf(1f) }
     var showCodecHud by remember { mutableStateOf(showCodecHudInitial) }
     var drawerOpen by remember { mutableStateOf(false) }
@@ -1164,6 +1477,77 @@ private fun PlayerRoot(
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        if (audioOnly && !inPip) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(Color(0xCC070B14))
+                                    .border(1.dp, palette.accent.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Icon(AppIcons.Radio, null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = tr("حالت رادیو (فقط صدا)", "Radio / Audio-Only Mode"),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = palette.accent,
+                                        )
+                                        Text(
+                                            text = tr("دکود ویدیو برای صرفه‌جویی در باتری و اینترنت متوقف است", "Video decoding paused to save battery & data"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.7f),
+                                        )
+                                    }
+                                    TextButton(onClick = onToggleAudioOnly) {
+                                        Text(tr("ویدیو", "Video"), color = palette.accent)
+                                    }
+                                }
+                            }
+                        }
+                        if (digitBuffer.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xEE0B1222))
+                                    .border(1.5.dp, palette.accent, RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = "CH ${digitBuffer}_",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = palette.accent,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        if (recordingState.isRecording) {
+                            val rMin = recordingState.elapsedSec / 60
+                            val rSec = recordingState.elapsedSec % 60
+                            val rMb = Formatters.formatBytes(recordingState.bytesWritten)
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(palette.liveRed.copy(alpha = 0.24f))
+                                    .border(0.9.dp, palette.liveRed, RoundedCornerShape(10.dp))
+                                    .clickable { onToggleRecording() }
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                LivePulseDot(color = palette.liveRed, size = 7.dp)
+                                Text(
+                                    text = "REC %02d:%02d · %s".format(rMin, rSec, rMb.ifBlank { "0 MB" }),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
                         if (sleepRemainingSec > 0L) {
                             val mins = (sleepRemainingSec + 59) / 60
                             Text(
@@ -1242,10 +1626,43 @@ private fun PlayerRoot(
                                 onEnterFloating()
                             }
                             PlayerPill(
+                                AppIcons.Record,
+                                if (recordingState.isRecording) tr("توقف ضبط", "Stop REC") else tr("ضبط REC", "REC"),
+                                highlighted = recordingState.isRecording,
+                            ) {
+                                onToggleRecording()
+                                interactionNonce++
+                            }
+                            PlayerPill(
+                                AppIcons.Radio,
+                                if (audioOnly) tr("ویدیو", "Video") else tr("رادیو", "Audio Only"),
+                                highlighted = audioOnly,
+                            ) {
+                                onToggleAudioOnly()
+                                interactionNonce++
+                            }
+                            PlayerPill(
+                                AppIcons.Equalizer,
+                                if (audioBoostPct > 100) "${audioBoostPct}%" else tr("تقویت صدا", "Boost"),
+                                highlighted = audioBoostPct > 100,
+                            ) {
+                                onCycleAudioBoost()
+                                interactionNonce++
+                            }
+                            PlayerPill(AppIcons.Rewind, "-15s") {
+                                onSeekRelativeMs(-15_000L)
+                                interactionNonce++
+                            }
+                            PlayerPill(AppIcons.Forward, "LIVE") {
+                                onJumpToLive()
+                                interactionNonce++
+                            }
+                            PlayerPill(
                                 AppIcons.Aspect,
                                 if (lang == AppLanguage.FA) aspectMode.labelFa.take(6) else aspectMode.labelEn,
                             ) {
                                 aspectMode = aspectMode.next()
+                                onSaveChannelAspect(aspectMode)
                                 zoomScale = 1f
                                 interactionNonce++
                             }
@@ -1519,6 +1936,8 @@ private fun PlayerRoot(
                     TracksSheetContent(
                         player = player,
                         tracks = tracks,
+                        onAudioSelected = { langCode -> if (langCode.isNotBlank()) onSaveChannelAudioLang(langCode) },
+                        onSubtitleSelected = { langCode -> onSaveChannelSubLang(langCode) },
                         onDone = { activeSheet = PlayerSheet.NONE },
                     )
                 }
@@ -1636,6 +2055,8 @@ private fun PlayerRoot(
 private fun TracksSheetContent(
     player: ExoPlayer,
     tracks: Tracks,
+    onAudioSelected: (String) -> Unit,
+    onSubtitleSelected: (String) -> Unit,
     onDone: () -> Unit,
 ) {
     val palette = LocalOledPalette.current
@@ -1703,6 +2124,7 @@ private fun TracksSheetContent(
                         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
                             .build()
+                        onAudioSelected(f.language.orEmpty())
                         onDone()
                     }
                 }
@@ -1719,6 +2141,7 @@ private fun TracksSheetContent(
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                     .clearOverridesOfType(C.TRACK_TYPE_TEXT)
                     .build()
+                onSubtitleSelected("off")
                 onDone()
             }
         }
@@ -1732,6 +2155,7 @@ private fun TracksSheetContent(
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i))
                             .build()
+                        onSubtitleSelected(f.language.orEmpty())
                         onDone()
                     }
                 }

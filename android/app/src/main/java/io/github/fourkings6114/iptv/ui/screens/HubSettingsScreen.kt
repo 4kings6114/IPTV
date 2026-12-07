@@ -92,12 +92,22 @@ fun HubSettingsScreen(
     onOpenUrl: (String) -> Unit,
     onExportFavorites: () -> Unit,
     onImportFavorites: () -> Unit,
+    onSetParentalPin: () -> Unit,
+    onClearParentalPin: () -> Unit,
+    onLockParentalNow: () -> Unit,
+    onSetKidsMode: (Boolean) -> Unit,
+    onToggleLockedGroup: (String) -> Unit,
+    onUnhideAllChannels: () -> Unit,
+    onSetRecordingMaxMinutes: (Int) -> Unit,
+    onSetRecordingMaxMb: (Int) -> Unit,
+    onSetBackgroundUpdateCheck: (Boolean) -> Unit,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
     val s = state.settings
     var showChangelogSheet by remember { mutableStateOf(false) }
     var showHiddenGroupsSheet by remember { mutableStateOf(false) }
+    var showLockedGroupsSheet by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier
@@ -607,6 +617,181 @@ fun HubSettingsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.textMuted,
                     )
+                }
+                Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("بررسی خودکار آپدیت در پس‌زمینه", "Background update notifications"),
+                    subtitle = tr("هر ۲۴ ساعت نسخه جدید GitHub Release را چک و اعلان می‌دهد", "Check GitHub Releases every 24h and notify when a newer APK is out"),
+                    checked = s.autoCheckUpdates,
+                    onCheckedChange = onSetBackgroundUpdateCheck,
+                )
+            }
+        }
+
+        // Phase 3: Parental Control (4-digit PIN, Kids Mode, Locked Groups, Hidden Channels)
+        item {
+            val hiddenChannelCount = remember(state.channelOverrides) {
+                state.channelOverrides.values.count { it.hidden }
+            }
+            SettingsCard(title = tr("کنترل والدین و قفل PIN", "Parental Control & PIN Lock")) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        onClick = onSetParentalPin,
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color(0xFF04101B)),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Icon(AppIcons.ShieldLock, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = if (s.hasParentalPin) tr("تغییر رمز ۴ رقمی", "Change PIN") else tr("تنظیم رمز ۴ رقمی", "Set 4-Digit PIN"),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    if (s.hasParentalPin) {
+                        if (state.parentalUnlocked) {
+                            OutlinedButton(onClick = onLockParentalNow, shape = RoundedCornerShape(10.dp)) {
+                                Text(tr("قفل فوری", "Lock Now"), color = palette.gold)
+                            }
+                        }
+                        OutlinedButton(onClick = onClearParentalPin, shape = RoundedCornerShape(10.dp)) {
+                            Text(tr("حذف رمز", "Remove"), color = palette.rose)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("حالت کودک (Kids Mode)", "Kids Mode"),
+                    subtitle = tr("فقط شبکه‌های کودک و خانواده را نمایش می‌دهد", "Show only kid-friendly & family channels"),
+                    checked = s.kidsMode,
+                    onCheckedChange = onSetKidsMode,
+                )
+                if (s.hasParentalPin) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { showLockedGroupsSheet = true },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = "${tr("مدیریت دسته‌های قفل‌شده", "Locked Groups")} (${s.lockedGroups.size})",
+                            color = palette.textPrimary,
+                        )
+                    }
+                }
+                if (hiddenChannelCount > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onUnhideAllChannels,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = "${tr("بازگردانی شبکه‌های مخفی", "Restore Hidden Channels")} ($hiddenChannelCount)",
+                            color = palette.accent,
+                        )
+                    }
+                }
+            }
+        }
+
+        // Phase 3: Live DVR Recording Limits
+        item {
+            SettingsCard(title = tr("ضبط زنده (DVR) · Movies/4KingsTV", "Live Recording (DVR) Limits")) {
+                Text(
+                    text = "${tr("حداکثر مدت هر ضبط:", "Max duration:")} ${s.dvrMaxMinutes} ${tr("دقیقه", "min")}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(30, 60, 120, 240).forEach { m ->
+                        val active = s.dvrMaxMinutes == m
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) palette.accent else palette.bgElevated)
+                                .border(0.75.dp, if (active) palette.accent else palette.stroke, RoundedCornerShape(10.dp))
+                                .clickable { onSetRecordingMaxMinutes(m) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = "$m ${tr("دقیقه", "m")}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) Color(0xFF04101B) else palette.textPrimary,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "${tr("سقف حجم هر فایل ضبط:", "Max file size:")} ${s.dvrMaxSizeMb} MB",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(512, 1024, 2048, 4096).forEach { mb ->
+                        val active = s.dvrMaxSizeMb == mb
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) palette.accent else palette.bgElevated)
+                                .border(0.75.dp, if (active) palette.accent else palette.stroke, RoundedCornerShape(10.dp))
+                                .clickable { onSetRecordingMaxMb(mb) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = if (mb >= 1024) "${mb / 1024} GB" else "$mb MB",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) Color(0xFF04101B) else palette.textPrimary,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Locked Groups Manager Sheet
+    if (showLockedGroupsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showLockedGroupsSheet = false },
+            containerColor = palette.bgElevated,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+                Text(
+                    text = tr("قفل دسته‌های شبکه با رمز PIN", "Lock Channel Groups with PIN"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.textPrimary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                    items(state.allGroupNames, key = { "lock_grp_$it" }) { group ->
+                        val locked = group in s.lockedGroups
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onToggleLockedGroup(group) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = locked, onCheckedChange = { onToggleLockedGroup(group) })
+                            Spacer(Modifier.width(8.dp))
+                            Text(group, style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary)
+                        }
+                    }
                 }
             }
         }

@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelSort
+import io.github.fourkings6114.iptv.data.LiveTopic
 import io.github.fourkings6114.iptv.data.PlaylistPack
 import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.ViewMode
@@ -91,6 +92,8 @@ fun ChannelsScreen(
     onSetCountry: (String?) -> Unit,
     onSetOnlyEpg: (Boolean) -> Unit,
     onSetOnlyBackup: (Boolean) -> Unit,
+    onSetLiveTopic: (LiveTopic?) -> Unit,
+    onToggleHideGeo: (Boolean) -> Unit,
     onClearFilters: () -> Unit,
 ) {
     val palette = LocalOledPalette.current
@@ -101,15 +104,19 @@ fun ChannelsScreen(
     val activeFilterCount = remember(
         state.selectedQuality,
         state.selectedCountry,
+        state.selectedLiveTopic,
         state.onlyWithBackup,
         state.settings.onlyWithEpg,
+        state.settings.hideGeoBlocked,
         state.settings.sort,
     ) {
         listOf(
             state.selectedQuality != null,
             state.selectedCountry != null,
+            state.selectedLiveTopic != null,
             state.onlyWithBackup,
             state.settings.onlyWithEpg,
+            state.settings.hideGeoBlocked,
             state.settings.sort != ChannelSort.DEFAULT,
         ).count { it }
     }
@@ -325,6 +332,12 @@ fun ChannelsScreen(
                         activeFilterCount = activeFilterCount,
                         onClearFilters = onClearFilters,
                         onToggleOnlyEpg = { onSetOnlyEpg(!state.settings.onlyWithEpg) },
+                        onToggleHideGeo = { onToggleHideGeo(!state.settings.hideGeoBlocked) },
+                    )
+                    LiveTopicRow(
+                        selected = state.selectedLiveTopic,
+                        lang = lang,
+                        onSelect = onSetLiveTopic,
                     )
                     ChannelCollection(
                         state = state,
@@ -362,6 +375,12 @@ fun ChannelsScreen(
                 activeFilterCount = activeFilterCount,
                 onClearFilters = onClearFilters,
                 onToggleOnlyEpg = { onSetOnlyEpg(!state.settings.onlyWithEpg) },
+                onToggleHideGeo = { onToggleHideGeo(!state.settings.hideGeoBlocked) },
+            )
+            LiveTopicRow(
+                selected = state.selectedLiveTopic,
+                lang = lang,
+                onSelect = onSetLiveTopic,
             )
             ChannelCollection(
                 state = state,
@@ -589,11 +608,50 @@ fun ChannelsScreen(
 }
 
 @Composable
+private fun LiveTopicRow(
+    selected: LiveTopic?,
+    lang: AppLanguage,
+    onSelect: (LiveTopic?) -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    LazyRow(
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        items(LiveTopic.entries, key = { it.id }) { topic ->
+            val active = selected == topic
+            val shape = RoundedCornerShape(10.dp)
+            Box(
+                modifier = Modifier
+                    .clip(shape)
+                    .background(if (active) palette.accent.copy(alpha = 0.22f) else palette.bgElevated)
+                    .border(
+                        0.75.dp,
+                        if (active) palette.accent else palette.stroke,
+                        shape,
+                    )
+                    .clickable { onSelect(topic) }
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = if (lang == AppLanguage.FA) "🔴 ${topic.labelFa}" else "🔴 ${topic.labelEn}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (active) palette.accent else palette.textSecondary,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ChannelCountBar(
     state: MainUiState,
     activeFilterCount: Int,
     onClearFilters: () -> Unit,
     onToggleOnlyEpg: () -> Unit,
+    onToggleHideGeo: () -> Unit,
 ) {
     val palette = LocalOledPalette.current
     Row(
@@ -610,8 +668,26 @@ private fun ChannelCountBar(
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (state.settings.hideGeoBlocked) palette.gold.copy(alpha = 0.2f) else palette.card)
+                    .border(
+                        0.7.dp,
+                        if (state.settings.hideGeoBlocked) palette.gold else palette.stroke,
+                        RoundedCornerShape(8.dp),
+                    )
+                    .clickable(onClick = onToggleHideGeo)
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    text = tr("حذف Geo", "Hide Geo"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (state.settings.hideGeoBlocked) palette.gold else palette.textSecondary,
+                )
+            }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -622,7 +698,7 @@ private fun ChannelCountBar(
                         RoundedCornerShape(8.dp),
                     )
                     .clickable(onClick = onToggleOnlyEpg)
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
             ) {
                 Text(
                     text = tr("فقط EPGدار", "EPG only"),
@@ -688,6 +764,9 @@ private fun ChannelCollection(
                         isFavorite = ch.key in state.favorites,
                         showNumber = state.settings.showChannelNumbers,
                         isPinned = ch.key in state.pinnedKeys,
+                        isLocked = state.isChannelLocked(ch),
+                        displayName = state.displayNameFor(ch),
+                        health = state.healthFor(ch),
                         onClick = { onPlayChannel(ch, state.filteredChannels) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },
@@ -708,6 +787,9 @@ private fun ChannelCollection(
                         isFavorite = ch.key in state.favorites,
                         showNumber = state.settings.showChannelNumbers,
                         isPinned = ch.key in state.pinnedKeys,
+                        isLocked = state.isChannelLocked(ch),
+                        displayName = state.displayNameFor(ch),
+                        health = state.healthFor(ch),
                         onClick = { onPlayChannel(ch, state.filteredChannels) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },
@@ -729,6 +811,9 @@ private fun ChannelCollection(
                         isFavorite = ch.key in state.favorites,
                         showNumber = state.settings.showChannelNumbers,
                         isPinned = ch.key in state.pinnedKeys,
+                        isLocked = state.isChannelLocked(ch),
+                        displayName = state.displayNameFor(ch),
+                        health = state.healthFor(ch),
                         onClick = { onPlayChannel(ch, state.filteredChannels) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },

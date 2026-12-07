@@ -40,10 +40,14 @@ object ExoPlayerFactory {
             .setEnableDecoderFallback(true)
 
         val buf = if (lightweight) BufferPreset.LOW_LATENCY else s.bufferPreset
-        val loadControl = DefaultLoadControl.Builder()
+        val loadControlBuilder = DefaultLoadControl.Builder()
             .setBufferDurationsMs(buf.minBufferMs, buf.maxBufferMs, buf.playbackStartMs, buf.rebufferMs)
             .setPrioritizeTimeOverSizeThresholds(true)
-            .build()
+        if (!lightweight) {
+            // Keep up to 2 minutes of already-played media in RAM for instant live timeshift rewind.
+            loadControlBuilder.setBackBuffer(120_000, true)
+        }
+        val loadControl = loadControlBuilder.build()
 
         val audioAttrs = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)

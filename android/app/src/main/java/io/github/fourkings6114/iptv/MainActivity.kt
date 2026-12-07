@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -58,15 +59,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.RecordingEntry
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.MainViewModel
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
 import io.github.fourkings6114.iptv.ui.components.ChannelActionSheet
 import io.github.fourkings6114.iptv.ui.components.MiniPlayerBar
+import io.github.fourkings6114.iptv.ui.components.PinLockDialog
+import io.github.fourkings6114.iptv.ui.components.tvFocusRing
+import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
 import io.github.fourkings6114.iptv.ui.i18n.trLang
 import io.github.fourkings6114.iptv.ui.player.FloatingPlayerService
 import io.github.fourkings6114.iptv.ui.player.MultiViewActivity
@@ -93,6 +101,8 @@ private data class NavTab(
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
+    private val pendingDeepLinkChannelKey = MutableStateFlow<String?>(null)
+    private val pendingOpenSettingsUpdate = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,11 +113,25 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by vm.state.collectAsState()
             val session by PlaybackSession.state.collectAsState()
+            val pendingChKey by pendingDeepLinkChannelKey.collectAsState()
+            val openUpdateTab by pendingOpenSettingsUpdate.collectAsState()
             val scope = rememberCoroutineScope()
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
             var menuChannel by remember { mutableStateOf<Channel?>(null) }
             var castChannel by remember { mutableStateOf<Channel?>(null) }
             var showQuickNewFolder by remember { mutableStateOf(false) }
+            var showSetPinDialog by remember { mutableStateOf(false) }
+            var pinUnlockTitle by remember { mutableStateOf<String?>(null) }
+            var pendingUnlockedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+            var pinErrorMsg by remember { mutableStateOf<String?>(null) }
+
+            LaunchedEffect(openUpdateTab) {
+                if (openUpdateTab) {
+                    activeTab = 4
+                    pendingOpenSettingsUpdate.value = false
+                    vm.checkForUpdate()
+                }
+            }
 
             val notifPermLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
@@ -139,7 +163,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+            fun launchPlayerNow(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
                 val mirrorIdx = mirrorOverride
                     ?: state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex
                     ?: 0
@@ -153,6 +177,23 @@ class MainActivity : ComponentActivity() {
                 )
                 vm.recordChannelOpened(channel, mirrorIdx)
                 PlayerActivity.launch(this@MainActivity)
+            }
+
+            fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+                if (state.isChannelLocked(channel)) {
+                    pinErrorMsg = null
+                    pinUnlockTitle = state.displayNameFor(channel)
+                    pendingUnlockedAction = { launchPlayerNow(channel, queue, mirrorOverride) }
+                } else {
+                    launchPlayerNow(channel, queue, mirrorOverride)
+                }
+            }
+
+            LaunchedEffect(pendingChKey, state.allChannels) {
+                val key = pendingChKey ?: return@LaunchedEffect
+                val ch = state.allChannels.firstOrNull { it.key == key } ?: return@LaunchedEffect
+                pendingDeepLinkChannelKey.value = null
+                openPlayer(ch, state.allChannels)
             }
 
             fun openMultiView(seedKey: String? = null, layoutCount: Int? = null) {
@@ -293,12 +334,23 @@ class MainActivity : ComponentActivity() {
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
-                                        Icon(
-                                            tab.icon,
-                                            null,
-                                            tint = if (selected) palette.accent else palette.textMuted,
-                                            modifier = Modifier.size(21.dp),
-                                        )
+                                        Box {
+                                            Icon(
+                                                tab.icon,
+                                                null,
+                                                tint = if (selected) palette.accent else palette.textMuted,
+                                                modifier = Modifier.size(21.dp),
+                                            )
+                                            if (tab.index == 4 && state.hasUpdateBadge) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(8.dp)
+                                                        .align(Alignment.TopEnd)
+                                                        .clip(CircleShape)
+                                                        .background(palette.liveRed),
+                                                )
+                                            }
+                                        }
                                         Text(
                                             text = if (state.settings.language == AppLanguage.FA) tab.labelFa else tab.labelEn,
                                             style = MaterialTheme.typography.labelSmall,
@@ -354,6 +406,8 @@ class MainActivity : ComponentActivity() {
                                     onSetCountry = vm::setSelectedCountry,
                                     onSetOnlyEpg = vm::setOnlyWithEpg,
                                     onSetOnlyBackup = vm::setOnlyWithBackup,
+                                    onSetLiveTopic = vm::setLiveTopic,
+                                    onToggleHideGeo = vm::setHideGeoBlocked,
                                     onClearFilters = vm::clearAllFilters,
                                 )
                                 2 -> EpgGuideScreen(
@@ -377,6 +431,18 @@ class MainActivity : ComponentActivity() {
                                         }
                                         vm.toggleReminder(ch, prog)
                                     },
+                                    onToggleScheduledRec = { ch, prog ->
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            val granted = ContextCompat.checkSelfPermission(
+                                                this@MainActivity,
+                                                Manifest.permission.POST_NOTIFICATIONS,
+                                            ) == PackageManager.PERMISSION_GRANTED
+                                            if (!granted) {
+                                                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                            }
+                                        }
+                                        vm.toggleScheduledRecording(ch, prog)
+                                    },
                                     onSyncEpg = { vm.syncActivePack(forcePlaylist = false, forceEpg = true) },
                                 )
                                 3 -> SavedScreen(
@@ -386,9 +452,28 @@ class MainActivity : ComponentActivity() {
                                     onToggleFavorite = vm::toggleFavorite,
                                     onChannelMenu = { menuChannel = it },
                                     onSaveFolder = vm::saveFolder,
+                                    onToggleFolderLock = { fid ->
+                                        if (!state.settings.hasParentalPin) {
+                                            showSetPinDialog = true
+                                        } else {
+                                            vm.toggleFolderLocked(fid)
+                                        }
+                                    },
                                     onDeleteFolder = vm::deleteFolder,
+                                    onRequestUnlockFolder = { folder, onUnlock ->
+                                        pinErrorMsg = null
+                                        pinUnlockTitle = folder.name
+                                        pendingUnlockedAction = onUnlock
+                                    },
+                                    onMovePinned = vm::movePinned,
+                                    onMoveFolderChannel = vm::moveFolderChannel,
                                     onClearHistory = vm::clearHistory,
                                     onDeleteReminder = vm::deleteReminder,
+                                    onStopRecording = vm::stopLiveRecording,
+                                    onPlayRecording = { rec -> openRecordingExternal(rec, share = false) },
+                                    onShareRecording = { rec -> openRecordingExternal(rec, share = true) },
+                                    onDeleteRecording = vm::deleteRecording,
+                                    onCancelScheduledRecording = vm::cancelScheduledRecording,
                                 )
                                 else -> HubSettingsScreen(
                                     state = state,
@@ -417,8 +502,41 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup.json") },
+                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v3.json") },
                                     onImportFavorites = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
+                                    onSetParentalPin = {
+                                        if (state.settings.hasParentalPin && !state.parentalUnlocked) {
+                                            pinErrorMsg = null
+                                            pinUnlockTitle = trLang(state.settings.language, "تغییر رمز PIN", "Change PIN")
+                                            pendingUnlockedAction = { showSetPinDialog = true }
+                                        } else {
+                                            showSetPinDialog = true
+                                        }
+                                    },
+                                    onClearParentalPin = {
+                                        if (!state.parentalUnlocked) {
+                                            pinErrorMsg = null
+                                            pinUnlockTitle = trLang(state.settings.language, "حذف رمز PIN", "Remove PIN")
+                                            pendingUnlockedAction = { vm.clearParentalPin() }
+                                        } else {
+                                            vm.clearParentalPin()
+                                        }
+                                    },
+                                    onLockParentalNow = vm::lockParentalNow,
+                                    onSetKidsMode = { enable ->
+                                        if (!enable && state.settings.hasParentalPin && !state.parentalUnlocked) {
+                                            pinErrorMsg = null
+                                            pinUnlockTitle = trLang(state.settings.language, "خروج از حالت کودک", "Exit Kids Mode")
+                                            pendingUnlockedAction = { vm.setKidsMode(false) }
+                                        } else {
+                                            vm.setKidsMode(enable)
+                                        }
+                                    },
+                                    onToggleLockedGroup = vm::toggleLockedGroup,
+                                    onUnhideAllChannels = vm::unhideAllChannels,
+                                    onSetRecordingMaxMinutes = vm::setRecordingMaxMinutes,
+                                    onSetRecordingMaxMb = vm::setRecordingMaxMb,
+                                    onSetBackgroundUpdateCheck = vm::setBackgroundUpdateCheck,
                                 )
                             }
 
@@ -458,6 +576,7 @@ class MainActivity : ComponentActivity() {
                                     FloatingBottomNav(
                                         tabs = tabs,
                                         activeTab = activeTab,
+                                        hasUpdateBadge = state.hasUpdateBadge,
                                         language = state.settings.language,
                                         onSelect = { idx ->
                                             activeTab = idx
@@ -469,12 +588,17 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Shared Channel Context Action Sheet (Folders, Pin, Ping Mirrors, Multi-View, Floating, Cast, VLC)
+                    // Shared Channel Context Action Sheet (Folders, Pin, DVR REC, Rename, Lock, Hide, Ping, Multi-View, Floating, Cast, VLC)
                     menuChannel?.let { ch ->
+                        val ov = state.channelOverrides[ch.key]
                         ChannelActionSheet(
                             channel = ch,
+                            displayName = state.displayNameFor(ch),
                             isFavorite = ch.key in state.favorites,
                             isPinned = ch.key in state.pinnedKeys,
+                            isLocked = ov?.locked == true,
+                            isHidden = ov?.hidden == true,
+                            parentalEnabled = state.settings.hasParentalPin,
                             folders = state.folders,
                             folderChannelMap = state.folderChannelMap,
                             streamClient = app.streamHttpClient,
@@ -487,7 +611,72 @@ class MainActivity : ComponentActivity() {
                             onOpenMultiView = { openMultiView(seedKey = ch.key) },
                             onOpenFloating = { openFloating(ch) },
                             onOpenCast = { castChannel = ch },
+                            onStartRecording = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    val granted = ContextCompat.checkSelfPermission(
+                                        this@MainActivity,
+                                        Manifest.permission.POST_NOTIFICATIONS,
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (!granted) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                                vm.startLiveRecording(ch, 0)
+                            },
+                            onRenameChannel = { newName -> vm.renameChannel(ch.key, newName) },
+                            onToggleHidden = { vm.toggleHideChannel(ch.key) },
+                            onToggleLocked = {
+                                if (!state.settings.hasParentalPin) {
+                                    showSetPinDialog = true
+                                } else {
+                                    vm.toggleLockChannel(ch.key)
+                                }
+                            },
+                            onProbeCompleted = { bestRes -> vm.recordProbeResults(ch.key, mapOf(bestRes.mirrorIndex to bestRes)) },
                             onOpenExternal = { openExternalPlayer(ch) },
+                        )
+                    }
+
+                    if (showSetPinDialog) {
+                        val lang = state.settings.language
+                        PinLockDialog(
+                            title = trLang(lang, "تنظیم رمز ۴ رقمی والدین", "Set 4-Digit Parental PIN"),
+                            subtitle = trLang(lang, "برای قفل شبکه‌ها، پوشه‌ها و دسته‌ها", "Protects locked channels, folders & groups"),
+                            confirmMode = true,
+                            onDismiss = { showSetPinDialog = false },
+                            onSubmitPin = { pin ->
+                                vm.setParentalPin(pin)
+                                showSetPinDialog = false
+                                true
+                            },
+                        )
+                    }
+
+                    val pendingUnlock = pendingUnlockedAction
+                    if (pendingUnlock != null) {
+                        val lang = state.settings.language
+                        PinLockDialog(
+                            title = trLang(lang, "ورود رمز والدین", "Enter Parental PIN"),
+                            subtitle = pinUnlockTitle,
+                            confirmMode = false,
+                            errorMessage = pinErrorMsg,
+                            onDismiss = {
+                                pendingUnlockedAction = null
+                                pinUnlockTitle = null
+                                pinErrorMsg = null
+                            },
+                            onSubmitPin = { pin ->
+                                val ok = vm.verifyParentalPin(pin)
+                                if (ok) {
+                                    val act = pendingUnlock
+                                    pendingUnlockedAction = null
+                                    pinUnlockTitle = null
+                                    pinErrorMsg = null
+                                    act()
+                                    true
+                                } else {
+                                    pinErrorMsg = trLang(lang, "رمز اشتباه است", "Incorrect PIN")
+                                    false
+                                }
+                            },
                         )
                     }
 
@@ -526,22 +715,54 @@ class MainActivity : ComponentActivity() {
         handleReminderIntent(intent)
     }
 
+    private fun openRecordingExternal(rec: RecordingEntry, share: Boolean) {
+        val rawStr = rec.contentUri.ifBlank { rec.filePath }
+        val raw = Uri.parse(rawStr)
+        val safeUri = if (raw.scheme == "content") {
+            raw
+        } else {
+            val f = File(rec.filePath.ifBlank { raw.path ?: rawStr })
+            if (!f.exists()) {
+                val msg = trLang(vm.state.value.settings.language, "فایل ضبط‌شده پیدا نشد", "Recording file not found")
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                return
+            }
+            FileProvider.getUriForFile(this, "${packageName}.fileprovider", f)
+        }
+        val intent = if (share) {
+            Intent(Intent.ACTION_SEND).apply {
+                type = "video/mp2t"
+                putExtra(Intent.EXTRA_STREAM, safeUri)
+                putExtra(Intent.EXTRA_SUBJECT, rec.title.ifBlank { rec.channelName })
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(safeUri, "video/mp2t")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        runCatching {
+            startActivity(Intent.createChooser(intent, rec.title.ifBlank { rec.channelName }))
+        }.onFailure {
+            val msg = trLang(vm.state.value.settings.language, "اپلیکیشن پخش‌کننده ویدیو پیدا نشد", "No video player found")
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun handleReminderIntent(intent: Intent?) {
-        val chKey = intent?.getStringExtra(ReminderScheduler.EXTRA_CHANNEL_KEY) ?: return
+        if (intent == null) return
+        if (intent.getBooleanExtra(SyncWorker.EXTRA_OPEN_SETTINGS_UPDATE, false)) {
+            pendingOpenSettingsUpdate.value = true
+            return
+        }
+        val chKey = intent.getStringExtra(ReminderScheduler.EXTRA_CHANNEL_KEY) ?: return
         if (chKey.isBlank()) return
         val packId = intent.getStringExtra(ReminderScheduler.EXTRA_PACK_ID)
         if (!packId.isNullOrBlank() && packId != vm.state.value.activePack.id) {
             vm.selectPack(packId)
         }
-        val ch = vm.state.value.allChannels.firstOrNull { it.key == chKey } ?: return
-        PlaybackSession.open(
-            packId = vm.state.value.activePack.id,
-            epgPath = vm.state.value.activePack.epgPath,
-            queue = vm.state.value.allChannels,
-            channel = ch,
-            nowNext = vm.state.value.nowNext,
-        )
-        PlayerActivity.launch(this)
+        pendingDeepLinkChannelKey.value = chKey
     }
 }
 
@@ -549,6 +770,7 @@ class MainActivity : ComponentActivity() {
 private fun FloatingBottomNav(
     tabs: List<NavTab>,
     activeTab: Int,
+    hasUpdateBadge: Boolean,
     language: AppLanguage,
     onSelect: (Int) -> Unit,
 ) {
@@ -570,6 +792,7 @@ private fun FloatingBottomNav(
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .tvFocusRing(RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (selected) palette.accent.copy(alpha = 0.16f) else Color.Transparent)
                     .clickable { onSelect(tab.index) }
@@ -577,12 +800,23 @@ private fun FloatingBottomNav(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Icon(
-                    imageVector = tab.icon,
-                    contentDescription = null,
-                    tint = if (selected) palette.accent else palette.textMuted,
-                    modifier = Modifier.size(20.dp),
-                )
+                Box {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        tint = if (selected) palette.accent else palette.textMuted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    if (tab.index == 4 && hasUpdateBadge) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .align(Alignment.TopEnd)
+                                .clip(CircleShape)
+                                .background(palette.liveRed),
+                        )
+                    }
+                }
                 Text(
                     text = if (language == AppLanguage.FA) tab.labelFa else tab.labelEn,
                     style = MaterialTheme.typography.labelSmall,

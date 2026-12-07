@@ -65,6 +65,7 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         apkUpdater.cleanupOldApks()
 
         ReminderScheduler.ensureNotificationChannel(this)
+        io.github.fourkings6114.iptv.dvr.StreamRecorderService.ensureNotificationChannel(this)
         SyncWorker.schedule(this, prefs.current.autoRefreshHours)
     }
 
