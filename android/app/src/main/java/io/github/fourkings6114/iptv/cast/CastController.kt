@@ -122,8 +122,9 @@ class CastController(
         override fun onSessionResuming(session: CastSession, sessionId: String) {}
         override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
             val devName = session.castDevice?.friendlyName ?: "Chromecast"
+            val sid = session.sessionId ?: "resumed"
             _state.update {
-                it.copy(connectedDevice = CastDeviceItem("gms:$sessionId", devName, "Chromecast", CastProtocol.CHROMECAST))
+                it.copy(connectedDevice = CastDeviceItem("gms:$sid", devName, "Chromecast", CastProtocol.CHROMECAST))
             }
         }
         override fun onSessionResumeFailed(session: CastSession, error: Int) {}
