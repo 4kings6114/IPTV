@@ -329,7 +329,7 @@ https://setarehhls.wns.live/hls/stream.m3u8
 https://hlspackager.akamaized.net/live/DB/ALTERNATIVE_SHORAI_TV/HLS/ALTERNATIVE_SHORAI_TV-avc1_2500000=10002.m3u8
 #EXTINF:-1 tvg-id="ZedTV.ir" tvg-name="Zed TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ZedTV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir" tvg-chno="403",Zed TV
 https://zedhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="fight" tvg-logo="https://www.persianagroup.tv/assets/logos/fight.png" group-title="ورزشی" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaFight.fr@HD" tvg-chno="1038",Persiana Fight
+#EXTINF:-1 tvg-id="fight" tvg-logo="https://www.persianagroup.tv/assets/logos/fight.png" group-title="ورزشی" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaFight.fr@HD" tvg-chno="1040",Persiana Fight
 https://fighthls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="TelewebionSport1.ir" tvg-name="Telewebion Sport 1" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport1.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="1098",Telewebion Sport 1 | تلوبیون ورزشی ۱
 https://live-aburayhan1113.telewebion.ir/ek/sport1/live/108050p/index.m3u8
@@ -339,7 +339,7 @@ https://live-aburayhan1113.telewebion.ir/ek/sport2/live/108050p/index.m3u8
 https://live-aburayhan1109.telewebion.ir/ek/sport3/live/108050p/index.m3u8
 #EXTINF:-1 tvg-id="VarzeshTV.ir" tvg-name="IRIB Varzesh" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/VarzeshTV.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="24",Varzesh TV
 https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="junior" tvg-logo="https://i.imgur.com/zeKHZYG.png" group-title="کودک و کارتون - اروپا" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaJunior.fr@SD" tvg-chno="3330",Persiana Junior
+#EXTINF:-1 tvg-id="junior" tvg-logo="https://i.imgur.com/zeKHZYG.png" group-title="کودک و کارتون - اروپا" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaJunior.fr@SD" tvg-chno="3328",Persiana Junior
 https://junhls.persiana.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="PayamJavanTV.us@SD" tvg-logo="https://i.imgur.com/GYfsHh9.png" tvg-country="us" tvg-language="fa" group-title="مستند و علمی - سایر زبان‌ها" tvg-chno="3897",Payam Javan TV (720p)
 https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/chunklist_w2028768718.m3u8
