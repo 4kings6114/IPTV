@@ -175,7 +175,7 @@ class EpgIconAndAliasFallbackTests(unittest.TestCase):
             f'  <programme channel="182" start="{start}" stop="{stop}"><title>Movie A</title></programme>'
             f'  <programme channel="Direct.in" start="{start}" stop="{stop}"><title>Show B</title></programme>'
             "</tv>"
-        ).encode("utf-8")
+        ).encode()
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

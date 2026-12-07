@@ -236,6 +236,29 @@ class PlayerActivity : ComponentActivity() {
     private var catchupTitleOverride: String? = null
     private var streamGuardHandle: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
     private var hostQosByHost: Map<String, io.github.fourkings6114.iptv.data.HostQosStats> = emptyMap()
+    private var parentalOverrides: Map<String, io.github.fourkings6114.iptv.data.ChannelOverride> = emptyMap()
+    private var parentalFolders: List<io.github.fourkings6114.iptv.data.FavoriteFolder> = emptyList()
+    private var parentalFolderMap: Map<String, Set<String>> = emptyMap()
+
+    private fun refreshParentalCache() {
+        lifecycleScope.launch {
+            parentalOverrides = app.repository.getChannelOverridesMap()
+            parentalFolders = app.repository.getFolders()
+            parentalFolderMap = app.repository.getFolderChannelMap()
+        }
+    }
+
+    private fun isChannelParentalBlocked(channel: Channel): Boolean {
+        val s = app.prefs.current
+        if (!s.hasParentalPin || PlaybackSession.parentalUnlocked.value) return false
+        return io.github.fourkings6114.iptv.data.ParentalLock.isChannelLocked(
+            channel,
+            s,
+            parentalOverrides[channel.key],
+            parentalFolders,
+            parentalFolderMap,
+        )
+    }
 
     private val pipActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -279,6 +302,14 @@ class PlayerActivity : ComponentActivity() {
         lifecycleScope.launch {
             favoritesState.value = app.repository.getFavorites()
             hostQosByHost = app.repository.getTopHostQos(limit = 200).associateBy { it.host }
+            parentalOverrides = app.repository.getChannelOverridesMap()
+            parentalFolders = app.repository.getFolders()
+            parentalFolderMap = app.repository.getFolderChannelMap()
+            val active = currentChannelState.value
+            if (active != null && isChannelParentalBlocked(active)) {
+                exoPlayer?.stop()
+                finish()
+            }
         }
 
         registerPipReceiver()
@@ -511,6 +542,7 @@ class PlayerActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         enteringFloatingOverlay = false
+        refreshParentalCache()
         hideSystemBars()
     }
 
@@ -615,6 +647,15 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun playChannel(channel: Channel, mirrorIndex: Int, resetTried: Boolean = true) {
+        if (isChannelParentalBlocked(channel)) {
+            statusToastState.value = trLang(
+                app.prefs.current.language,
+                "این شبکه با قفل والدین محدود شده است",
+                "Channel locked by parental PIN",
+            )
+            if (currentChannelState.value == null) finish()
+            return
+        }
         if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
             catchupUrlOverride = null
             catchupTitleOverride = null
@@ -940,7 +981,28 @@ class PlayerActivity : ComponentActivity() {
 
     private fun zapRelative(delta: Int) {
         val cur = PlaybackSession.state.value
-        val next = PlaybackSession.selectIndex(cur.currentIndex + delta) ?: return
+        val size = cur.queue.size
+        if (size == 0) return
+        val step = if (delta >= 0) 1 else -1
+        val initialOffset = if (delta == 0) 0 else delta
+        var targetIdx = -1
+        for (attempt in 0 until size) {
+            val raw = cur.currentIndex + initialOffset + attempt * step
+            val wrapped = ((raw % size) + size) % size
+            if (!isChannelParentalBlocked(cur.queue[wrapped])) {
+                targetIdx = wrapped
+                break
+            }
+        }
+        if (targetIdx < 0) {
+            statusToastState.value = trLang(
+                app.prefs.current.language,
+                "شبکهٔ مجاز دیگری در صف نیست (قفل والدین)",
+                "No unlocked channels available in queue",
+            )
+            return
+        }
+        val next = PlaybackSession.selectIndex(targetIdx) ?: return
         val startIdx = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty() && next.sources.size > 1) {
             io.github.fourkings6114.iptv.data.MirrorQosRanker.bestInitialMirrorIndex(next.sources, hostQosByHost)
         } else 0

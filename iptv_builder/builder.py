@@ -31,18 +31,18 @@ from .playback import sample_channels, summarize_playback
 from .privacy import public_data, public_url
 from .reliability import daily_observation, reliability
 from .selection import (
-    assign_channel_numbers,
-    disambiguate_names,
-    select_channels,
+    _PROTOCOL_COMPAT_RANK as _PROTOCOL_COMPAT_RANK,
 )
 from .selection import (
-    _PROTOCOL_COMPAT_RANK as _PROTOCOL_COMPAT_RANK,
+    Selection as Selection,
 )
 from .selection import (
     _protocol_rank as _protocol_rank,
 )
 from .selection import (
-    Selection as Selection,
+    assign_channel_numbers,
+    disambiguate_names,
+    select_channels,
 )
 from .sources import fetch_sources
 from .storage import (

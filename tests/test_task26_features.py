@@ -8,9 +8,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "local_bot"))
-
 from iptv_builder import catalog as g
 from iptv_builder.classification import classify, load_overrides
 from iptv_builder.config import load_settings
@@ -22,17 +19,22 @@ from iptv_builder.personalization import load_personalization, personalized_outp
 from iptv_builder.playback import _parse_ffprobe
 from iptv_builder.selection import assign_channel_numbers, select_channels
 from iptv_builder.site import BASE_PLAYLISTS
-from iptv_bot.app import Bot
-from iptv_bot.config import Config
-from iptv_bot.probe import (
+from tests.helpers import channel, settings
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "local_bot") not in sys.path:
+    sys.path.insert(0, str(ROOT / "local_bot"))
+
+from iptv_bot.app import Bot  # noqa: E402
+from iptv_bot.config import Config  # noqa: E402
+from iptv_bot.probe import (  # noqa: E402
     clamp_clip_seconds,
     format_clip_caption,
     parse_clip_argument,
     probe_stream,
     record_clip,
 )
-from iptv_bot.views import links_text, resolve_download
-from tests.helpers import channel, settings
+from iptv_bot.views import links_text, resolve_download  # noqa: E402
 
 
 def _stable_history(probe_key: str, days: int = 5) -> dict:
@@ -170,6 +172,7 @@ class AudioOnlyBitrateFixTests(unittest.TestCase):
             return 0, b"out_time_us=3000000\nspeed=1.0x\n", b""
 
         with (
+            mock.patch("iptv_bot.probe._is_public_host", return_value=True),
             mock.patch("iptv_bot.probe.shutil.which", side_effect=lambda x: f"/usr/bin/{x}"),
             mock.patch("iptv_bot.probe._run_tool", side_effect=fake_run),
         ):
@@ -353,6 +356,7 @@ class LocalBotClipAndLinksTests(unittest.TestCase):
             return 0, b"", b""
 
         with (
+            mock.patch("iptv_bot.probe._is_public_host", return_value=True),
             mock.patch("iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
             mock.patch("iptv_bot.probe._run_tool", side_effect=fake_run),
         ):
@@ -372,6 +376,7 @@ class LocalBotClipAndLinksTests(unittest.TestCase):
             return 0, b"", b""
 
         with (
+            mock.patch("iptv_bot.probe._is_public_host", return_value=True),
             mock.patch("iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
             mock.patch("iptv_bot.probe._run_tool", side_effect=fake_huge),
         ):

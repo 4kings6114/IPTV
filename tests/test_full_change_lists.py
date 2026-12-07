@@ -177,7 +177,7 @@ class LocalBotFullChangesTests(unittest.TestCase):
         opened = Mock()
         opened.open.return_value = Response(b'{"ok":true,"result":{}}')
         with patch("local_bot.iptv_bot.network.build_opener", return_value=opened):
-            Telegram(TOKEN).send_document(42, "changes-abc.txt", "سلام".encode("utf-8"))
+            Telegram(TOKEN).send_document(42, "changes-abc.txt", "سلام".encode())
         body = opened.open.call_args.args[0].data
         self.assertIn(b"Content-Type: text/plain; charset=utf-8", body)
 

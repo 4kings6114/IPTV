@@ -16,7 +16,8 @@ from iptv_builder.config import EPGOptions, HealthCacheOptions, load_settings
 from iptv_builder.epg import parse_xmltv, validate_epg
 from iptv_builder.health import ProbeResult, _cached_dead_result, check_candidates, probe
 from iptv_builder.m3u import display_separator, parse
-from iptv_builder.manual_audit import audit_manual, format_report, main as manual_audit_main
+from iptv_builder.manual_audit import audit_manual, format_report
+from iptv_builder.manual_audit import main as manual_audit_main
 from iptv_builder.personalization import load_personalization
 from iptv_builder.project_epg import SOURCES as PROJECT_EPG_SOURCES
 from tests.helpers import channel, settings

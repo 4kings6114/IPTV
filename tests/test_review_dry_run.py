@@ -1,6 +1,8 @@
 import unittest
+
 from tests.helpers import channel
 from tools.review_dry_run import INDIA_IDS, select
+
 
 class ReviewDryRunTests(unittest.TestCase):
     def test_selection_only_seven_exact_ids_and_two_categories(self):
@@ -13,10 +15,12 @@ class ReviewDryRunTests(unittest.TestCase):
 
     def test_mislabelled_selected_id_fails_closed(self):
         rows = [channel(name=key,tvg_id=key,url=f'https://test.invalid/{i}',group='Hindi - News') for i,key in enumerate(sorted(INDIA_IDS))]
-        with self.assertRaises(ValueError): select('india', rows, [])
+        with self.assertRaises(ValueError):
+            select('india', rows, [])
 
     def test_oldenburg_not_added_if_same_url(self):
         item=channel(name='oldenburg eins',tvg_id='',url='https://test.invalid/local')
         self.assertEqual(select('main',[item],[item]),[])
 
-if __name__ == '__main__': unittest.main()
+if __name__ == '__main__':
+    unittest.main()

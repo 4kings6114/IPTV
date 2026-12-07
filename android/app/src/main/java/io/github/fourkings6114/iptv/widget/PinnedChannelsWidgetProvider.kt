@@ -24,17 +24,6 @@ import kotlinx.coroutines.launch
  */
 class PinnedChannelsWidgetProvider : AppWidgetProvider() {
 
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == ACTION_REFRESH) {
-            val mgr = AppWidgetManager.getInstance(context)
-            val ids = mgr.getAppWidgetIds(ComponentName(context, PinnedChannelsWidgetProvider::class.java))
-            if (ids.isNotEmpty()) {
-                onUpdate(context, mgr, ids)
-            }
-        }
-    }
-
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -101,7 +90,7 @@ class PinnedChannelsWidgetProvider : AppWidgetProvider() {
         val refreshPi = PendingIntent.getBroadcast(
             context,
             901,
-            Intent(context, PinnedChannelsWidgetProvider::class.java).setAction(ACTION_REFRESH),
+            Intent(context, WidgetRefreshReceiver::class.java).setAction(ACTION_REFRESH),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         views.setOnClickPendingIntent(R.id.widget_refresh, refreshPi)

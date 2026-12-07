@@ -2,7 +2,14 @@
 
 اپلیکیشن نیتیو اندروید ساخته‌شده با **Kotlin + Jetpack Compose + Media3 ExoPlayer + MediaSession + دکودر صوتی Jellyfin FFmpeg**، متصل به‌صورت اختصاصی و بدون نیاز به لاگین به خروجی‌های زندهٔ ریپازیتوری **`4kings6114/IPTV`**.
 
-## قابلیت‌های جدید (نسخه `0.4.2` — سخت‌سازی امنیتی و رفع کرش‌های اولویت بالا)
+## قابلیت‌های جدید (نسخه `0.4.3` — بسته ۲: سخت‌سازی زنجیرهٔ تأمین، CI و محافظت‌های تکمیلی)
+- **جداسازی امن رفرش ویجت (`WidgetRefreshReceiver`):** حذف اکشن سفارشی `io.github.fourkings6114.iptv.WIDGET_REFRESH` از `PinnedChannelsWidgetProvider` (اکسپورت‌شده) و انتقال به `WidgetRefreshReceiver` (`android:exported="false"`) با محدودیت نرخ ۲ ثانیه‌ای.
+- **لایهٔ دفاعی تکمیلی قفل والدین:** بررسی مستقل قفل والدین درون `PlayerActivity` هنگام جابه‌جایی شبکه (`zapRelative`، انتخاب شبکه و ورودی عددی) و همگام‌سازی فوری ویجت خانه و ردیف Android TV در `setParentalPin()`، `clearParentalPin()` و `lockParentalNow()`.
+- **هم‌ترازی قطعی `versionCode` با SemVer:** محاسبهٔ یکسان `major * 10000 + minor * 100 + patch` (نسخه `0.4.3` ← `403`، اکیداً بزرگ‌تر از `32` در `v0.4.2`) در هر دو فایل `android/app/build.gradle.kts` و `.github/workflows/android-apk.yml`.
+- **سخت‌سازی بیلد و زنجیرهٔ تأمین:** پین‌کردن `distributionSha256Sum` رسمی Gradle 8.13، افزودن **Android Lint** (گزارش SARIF/HTML و مسدودسازی خطاهای بحرانی امنیتی) و بررسی تراز **16 KiB ELF** کتابخانه‌های `.so` (اندروید ۱۵/۱۶) در CI، افزودن **Dependabot** برای `gradle` و `npm`، **CodeQL** و **Ruff** در CI، و قفل‌کردن هش `pillow==13.0.0` و `jsdom@26.1.0`.
+- **شفاف‌سازی حریم خصوصی ریدایرکت FAST (`jmp2.uk`):** برای شبکه‌های عمومی FAST (مانند Pluto TV) که توکن `jwt` ایستای آن‌ها منقضی می‌شود، اپ ممکن است درخواست بازیابی مستقیم به ریدایرکتور عمومی `jmp2.uk` ارسال کند؛ در این حالت اپراتور `jmp2.uk` فقط IP دستگاه، User-Agent و شناسهٔ عمومی کانال درخواستی را می‌بیند و هیچ اطلاعات کاربری یا بکاپی ارسال نمی‌شود (جزئیات بیشتر در `SECURITY.md`).
+
+## قابلیت‌های نسخه `0.4.2` — سخت‌سازی امنیتی و رفع کرش‌های اولویت بالا
 - **رمزنگاری رمز WebDAV (`SecureCredentialStore`):** نگهداری `webdav_pass` با **Android Keystore (`AES/GCM/NoPadding` 256-bit)** در فایل جداگانهٔ `fourkings_secrets.xml` (مستثنی در `backup_rules.xml` و `data_extraction_rules.xml`) با مهاجرت خودکار از مقدار متن‌سادهٔ نسخه‌های قبلی.
 - **آپدیتر Fail-Closed (`ApkUpdater` & `BuildSummaryParser`):** محدودسازی لینک‌های آپدیت و **تمام hopهای ریدایرکت** به HTTPS رسمی GitHub (`github.com/4kings6114/IPTV/releases/download/...` و `*.githubusercontent.com`)، سقف حجم دانلود (`80 MiB` APK / `64 KiB` چک‌سام)، کنترل `canonicalFile` و **تأیید اجباری SHA-256** پیش از نصب.
 - **بستن مسیرهای دورزدن قفل والدین و تقویت PIN:**

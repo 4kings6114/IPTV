@@ -1,0 +1,9 @@
+{
+  "name": "iptv-dashboard-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dev-only DOM regression test runner dependency (never shipped at runtime).",
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

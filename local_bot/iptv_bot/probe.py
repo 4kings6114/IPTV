@@ -4,9 +4,11 @@ Stream URLs are parsed transiently in memory from the published playlist and
 never written to disk caches or surfaced in error messages.
 """
 
+import ipaddress
 import json
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
 import time
@@ -50,14 +52,91 @@ ANOMALY_LABELS_FA = {
 }
 
 
+_CGNAT_NET = ipaddress.ip_network("100.64.0.0/10")
+_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".home.arpa", ".localdomain")
+
+
+def _is_global_ip(raw_ip: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(raw_ip.split("%", 1)[0])
+    except ValueError:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    if isinstance(ip, ipaddress.IPv4Address) and ip in _CGNAT_NET:
+        return False
+    return bool(
+        ip.is_global
+        and not ip.is_private
+        and not ip.is_loopback
+        and not ip.is_link_local
+        and not ip.is_multicast
+        and not ip.is_reserved
+        and not ip.is_unspecified
+    )
+
+
+def _has_safe_hostname_syntax(host: str) -> bool:
+    clean = (host or "").strip().rstrip(".").lower()
+    if not clean or len(clean) > 253:
+        return False
+    if clean == "localhost" or clean.endswith(_BLOCKED_HOST_SUFFIXES):
+        return False
+    bare = clean.split("%", 1)[0]
+    try:
+        ipaddress.ip_address(bare)
+        return _is_global_ip(bare)
+    except ValueError:
+        pass
+    if "." not in clean:
+        return False
+    parts = clean.split(".")
+    if any(not p for p in parts):
+        return False
+    # Reject non-canonical integer/octal/hex IPv4 shorthands (e.g. 0177.0.0.1, 0x7f.1).
+    if all(p.isdigit() or p.startswith("0x") for p in parts):
+        return False
+    return True
+
+
+def _is_public_host(host: str) -> bool:
+    if not _has_safe_hostname_syntax(host):
+        return False
+    clean = host.strip().rstrip(".").lower().split("%", 1)[0]
+    try:
+        ipaddress.ip_address(clean)
+        return _is_global_ip(clean)
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(clean, None, type=socket.SOCK_STREAM)
+    except OSError:
+        return False
+    if not infos:
+        return False
+    return all(_is_global_ip(info[4][0]) for info in infos)
+
+
 def _safe_http_url(url: str) -> bool:
-    if not url or any(ch in url for ch in "\r\n\x00"):
+    if not url or len(url) > 2048 or any(ch in url for ch in "\r\n\x00"):
         return False
     try:
         parsed = urlsplit(url)
+        _ = parsed.port
     except ValueError:
         return False
-    return parsed.scheme.lower() in {"http", "https"} and bool(parsed.hostname)
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return False
+    if parsed.username is not None or parsed.password is not None:
+        return False
+    return bool(parsed.hostname) and _has_safe_hostname_syntax(parsed.hostname)
+
+
+def _safe_public_stream_url(url: str) -> bool:
+    if not _safe_http_url(url):
+        return False
+    host = urlsplit(url).hostname or ""
+    return _is_public_host(host)
 
 
 def _split_url_and_headers(raw_url: str, vlc_headers: dict[str, str]) -> tuple[str, dict[str, str]]:
@@ -216,8 +295,8 @@ def probe_stream(
     snapshot: bool = False,
 ) -> tuple[dict, bytes | None]:
     """Run bounded ffprobe + short ffmpeg decode (and optional temporary JPEG frame)."""
-    if not _safe_http_url(url):
-        return {"status": "failed", "reason": "آدرس استریم معتبر نیست."}, None
+    if not _safe_public_stream_url(url):
+        return {"status": "failed", "reason": "آدرس استریم عمومی و معتبر نیست."}, None
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
     if not ffmpeg:
@@ -573,8 +652,8 @@ def record_clip(
     timeout: float = 45.0,
 ) -> tuple[dict, bytes | None]:
     """Record a short temporary MP4 test clip (5-15s, <=12 MB) and delete it immediately."""
-    if not _safe_http_url(url):
-        return {"status": "failed", "reason": "آدرس استریم معتبر نیست."}, None
+    if not _safe_public_stream_url(url):
+        return {"status": "failed", "reason": "آدرس استریم عمومی و معتبر نیست."}, None
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         return {"status": "unavailable", "reason": "ffmpeg روی سیستم محلی نصب نیست."}, None

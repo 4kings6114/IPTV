@@ -3,8 +3,12 @@
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
+const fs = require('node:fs');
 const path = require('node:path');
-const {JSDOM, VirtualConsole} = require(path.resolve('.cache/ui-test/node_modules/jsdom'));
+const jsdomPath = fs.existsSync(path.resolve('tests/ui-qa/node_modules/jsdom'))
+  ? path.resolve('tests/ui-qa/node_modules/jsdom')
+  : path.resolve('.cache/ui-test/node_modules/jsdom');
+const {JSDOM, VirtualConsole} = require(jsdomPath);
 const payload = execFileSync('python', ['-B', '-c', `
 import json
 from datetime import datetime, timedelta, timezone

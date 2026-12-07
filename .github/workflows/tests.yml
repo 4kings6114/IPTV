@@ -15,6 +15,9 @@ on:
       - "profiles.json"
       - "important_channels.json"
       - "tests/**.cjs"
+      - "tests/ui-qa/**"
+      - ".ruff.toml"
+      - ".github/requirements/**"
       - ".github/workflows/**"
   pull_request:
     paths:
@@ -30,6 +33,9 @@ on:
       - "profiles.json"
       - "important_channels.json"
       - "tests/**.cjs"
+      - "tests/ui-qa/**"
+      - ".ruff.toml"
+      - ".github/requirements/**"
       - ".github/workflows/**"
   workflow_dispatch:
     inputs:
@@ -71,6 +77,26 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Python lint (ruff)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install hash-pinned ruff
+        run: |
+          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes -r .github/requirements/lint.txt
+      - name: Verify Pillow mirror wheel hash matches PyPI spec
+        run: |
+          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes --dry-run -r .github/requirements/logo-mirror.txt
+      - name: Run ruff check (.ruff.toml)
+        run: ruff check build_playlist.py build_indian.py iptv_builder local_bot tools tests
+
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -339,8 +365,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - name: Install test-only DOM implementation (no runtime dependency)
-        run: npm install --prefix .cache/ui-test --no-audit --no-fund jsdom@26.1.0
+      - name: Install locked test-only DOM implementation (no runtime dependency)
+        run: npm ci --prefix tests/ui-qa --ignore-scripts --no-audit --no-fund
       - name: Verify static dashboard and local editor behaviour
         run: node tests/dashboard_browser.cjs
 
@@ -352,23 +378,23 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout diagnostic code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Checkout current published baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           path: .cache/published-baseline
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Check candidates, excluding all non-movie/music Indian groups
         run: python -m tools.source_validation --baseline .cache/published-baseline
       - name: Upload sanitized diagnostic report
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: candidate-source-review-${{ github.run_id }}
           path: .cache/source-review/report.json
@@ -387,16 +413,16 @@ jobs:
     timeout-minutes: 110
     steps:
       - name: Checkout diagnostic code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Checkout published baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 3b2cb9d18cd5eb4bca09359b79f5bc2ab0ede133
+          ref: main
           path: .cache/published-baseline
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Build candidate list in dry-run mode
@@ -406,7 +432,7 @@ jobs:
         run: python -m tools.review_dry_run --kind "$KIND" --baseline .cache/published-baseline
       - name: Upload sanitized summary only
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: candidate-dry-run-${{ matrix.kind }}-${{ github.run_id }}
           path: .cache/review-build/${{ matrix.kind }}/summary.json
@@ -419,10 +445,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Ensure decoder tools are available
@@ -437,7 +463,7 @@ jobs:
         run: python -m tools.review_playback
       - name: Upload sanitized technical summary only
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: candidate-short-decode-${{ github.run_id }}
           path: .cache/candidate-playback/report.json
