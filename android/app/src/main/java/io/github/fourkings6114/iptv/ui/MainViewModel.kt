@@ -13,6 +13,8 @@ import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelHealthRecord
 import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.ChannelSort
+import io.github.fourkings6114.iptv.data.CustomSource
+import io.github.fourkings6114.iptv.data.CustomSourceStore
 import io.github.fourkings6114.iptv.data.DvrStorageFolder
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.FavoriteFolder
@@ -117,6 +119,7 @@ data class MainUiState(
     val hostQos: List<HostQosStats> = emptyList(),
     val diagnosticReport: NetworkDiagnosticReport? = null,
     val diagnosticsRunning: Boolean = false,
+    val customSources: List<CustomSource> = emptyList(),
     val profiles: List<UserProfile> = emptyList(),
     val webdavBusy: Boolean = false,
     val logoMirrorCount: Int = 0,
@@ -163,7 +166,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(
         MainUiState(
             settings = prefs.current,
-            activePack = RepoCatalog.byId(prefs.current.activePackId),
+            activePack = repo.resolvePackSync(prefs.current.activePackId),
         )
     )
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -174,7 +177,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             prefs.settings.collect { next ->
-                _state.update { it.copy(settings = next, activePack = RepoCatalog.byId(next.activePackId)) }
+                _state.update { it.copy(settings = next, activePack = repo.resolvePackSync(next.activePackId)) }
                 recomputeFiltered()
             }
         }
@@ -221,7 +224,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun bootInitial() {
-        val pack = RepoCatalog.byId(prefs.current.activePackId)
+        val customSources = repo.getCustomSources()
+        val pack = repo.resolvePackSync(prefs.current.activePackId)
         val cached = repo.loadCachedChannels(pack.id)
         val favs = repo.getFavorites()
         val folders = repo.getFolders()
@@ -267,6 +271,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 keywordMatches = kwMatches,
                 hostQos = qos,
                 profiles = profiles,
+                customSources = customSources,
                 logoMirrorCount = mirrorCount,
                 summary = sum,
                 lastSyncMs = lastSync,
@@ -287,7 +292,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectPack(packId: String, forceSync: Boolean = false) {
-        val pack = RepoCatalog.byId(packId)
+        val pack = repo.resolvePackSync(packId)
         prefs.update { it.copy(activePackId = pack.id) }
         viewModelScope.launch {
             val cached = repo.loadCachedChannels(pack.id)
@@ -916,6 +921,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val folderOrdered = repo.getFolderChannelOrderedMap()
                     val pinned = repo.getPinnedKeys()
                     val overrides = repo.getChannelOverridesMap()
+                    val customSources = repo.getCustomSources()
                     val isFa = prefs.current.language == AppLanguage.FA
                     _state.update {
                         it.copy(
@@ -925,6 +931,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             folderOrderedMap = folderOrdered,
                             pinnedKeys = pinned,
                             channelOverrides = overrides,
+                            customSources = customSources,
                             bannerMessage = if (isFa) "$count شبکه علاقه‌مندی بازیابی شد" else "Imported $count favorites",
                         )
                     }
@@ -984,6 +991,84 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setSubtitleStyle(style: io.github.fourkings6114.iptv.data.SubtitleStylePreset) =
         prefs.update { it.copy(subtitleStyle = style) }
     fun setAutoFrameRate(enabled: Boolean) = prefs.update { it.copy(autoFrameRate = enabled) }
+    fun setPreferredAudioLang(code: String) =
+        prefs.update { it.copy(preferredAudioLang = code.trim().lowercase().take(12)) }
+    fun setPreferredSubtitleLang(code: String) =
+        prefs.update { it.copy(preferredSubtitleLang = code.trim().lowercase().take(12)) }
+    fun setSubtitleDelayMs(delayMs: Int) =
+        prefs.update { it.copy(subtitleDelayMs = delayMs.coerceIn(0, 5_000)) }
+
+    fun addCustomUrlSource(name: String, m3uUrl: String, xmltvUrl: String = "") {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            repo.addCustomUrlSource(name, m3uUrl, xmltvUrl)
+                .onSuccess { src ->
+                    val updated = repo.getCustomSources()
+                    _state.update {
+                        it.copy(
+                            customSources = updated,
+                            bannerMessage = if (isFa) "منبع «${src.name}» اضافه شد" else "Added source '${src.name}'",
+                        )
+                    }
+                    selectPack(src.packId, forceSync = true)
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            bannerMessage = if (isFa) {
+                                "افزودن منبع ناموفق: ${err.message ?: "خطا"}"
+                            } else {
+                                "Failed to add source: ${err.message ?: "Error"}"
+                            },
+                        )
+                    }
+                }
+        }
+    }
+
+    fun importCustomLocalSource(name: String, m3uContent: String) {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            repo.importCustomLocalSource(name, m3uContent)
+                .onSuccess { src ->
+                    val updated = repo.getCustomSources()
+                    _state.update {
+                        it.copy(
+                            customSources = updated,
+                            bannerMessage = if (isFa) {
+                                "فایل «${src.name}» با ${src.channelCount} شبکه وارد شد"
+                            } else {
+                                "Imported '${src.name}' (${src.channelCount} channels)"
+                            },
+                        )
+                    }
+                    selectPack(src.packId, forceSync = false)
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            bannerMessage = if (isFa) {
+                                "واردسازی M3U ناموفق: ${err.message ?: "خطا"}"
+                            } else {
+                                "M3U import failed: ${err.message ?: "Error"}"
+                            },
+                        )
+                    }
+                }
+        }
+    }
+
+    fun deleteCustomSource(sourceId: String) {
+        viewModelScope.launch {
+            val wasActive = prefs.current.activePackId == "${CustomSourceStore.PACK_PREFIX}$sourceId"
+            repo.deleteCustomSource(sourceId)
+            val updated = repo.getCustomSources()
+            _state.update { it.copy(customSources = updated) }
+            if (wasActive) {
+                selectPack("full", forceSync = false)
+            }
+        }
+    }
 
     fun addKeywordAlert(keyword: String, autoRemind: Boolean = true) {
         val clean = keyword.trim().take(64)

@@ -2,7 +2,7 @@ package io.github.fourkings6114.iptv.cast
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Handler
 import android.os.Looper
 import androidx.mediarouter.media.MediaRouteSelector
@@ -30,26 +30,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.Executors
-
-enum class CastProtocol { CHROMECAST, DLNA }
-
-data class CastDeviceItem(
-    val id: String,
-    val name: String,
-    val subtitle: String,
-    val protocol: CastProtocol,
-)
-
-data class CastUiState(
-    val scanning: Boolean = false,
-    val googleCastAvailable: Boolean = false,
-    val devices: List<CastDeviceItem> = emptyList(),
-    val connectedDevice: CastDeviceItem? = null,
-    val activeTitle: String? = null,
-    val isPlaying: Boolean = false,
-    val statusFa: String? = null,
-    val statusEn: String? = null,
-)
 
 /**
  * Unified casting manager combining:
@@ -300,7 +280,7 @@ class CastController(
         if (!StreamUrlHelper.isSafeExternalStreamUrl(url)) return
         val mime = inferMimeType(url)
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(url), mime)
+            setDataAndType(url.toUri(), mime)
             putExtra("title", channel.cleanName)
             putExtra(Intent.EXTRA_TITLE, channel.cleanName)
             val hdr = ArrayList<String>()
@@ -326,7 +306,7 @@ class CastController(
             putString(MediaMetadata.KEY_TITLE, channel.cleanName)
             putString(MediaMetadata.KEY_SUBTITLE, liveTitle?.takeIf { it.isNotBlank() } ?: channel.group)
             if (channel.logoUrl.startsWith("https://")) {
-                addImage(WebImage(Uri.parse(channel.logoUrl)))
+                addImage(WebImage(channel.logoUrl.toUri()))
             }
         }
         val mediaInfo = MediaInfo.Builder(url)

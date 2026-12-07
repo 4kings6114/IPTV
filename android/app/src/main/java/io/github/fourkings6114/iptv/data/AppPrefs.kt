@@ -2,6 +2,7 @@ package io.github.fourkings6114.iptv.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +22,7 @@ class AppPrefs(context: Context) {
         if (legacyPlain.isNotEmpty()) {
             // One-time migration from plaintext fourkings_prefs.xml into Keystore-encrypted fourkings_secrets.xml.
             secrets.putSecret(KEY_WEBDAV_PASS, legacyPlain)
-            prefs.edit().remove(KEY_WEBDAV_PASS).apply()
+            prefs.edit { remove(KEY_WEBDAV_PASS) }
             return legacyPlain
         }
         return secrets.getSecret(KEY_WEBDAV_PASS)
@@ -81,6 +82,9 @@ class AppPrefs(context: Context) {
         subtitleSize = SubtitleSizePreset.fromId(prefs.getString(KEY_SUBTITLE_SIZE, SubtitleSizePreset.NORMAL.id)),
         subtitleStyle = SubtitleStylePreset.fromId(prefs.getString(KEY_SUBTITLE_STYLE, SubtitleStylePreset.DARK_BOX.id)),
         autoFrameRate = prefs.getBoolean(KEY_AUTO_FRAME_RATE, true),
+        preferredAudioLang = (prefs.getString(KEY_PREF_AUDIO_LANG, "") ?: "").trim().lowercase().take(12),
+        preferredSubtitleLang = (prefs.getString(KEY_PREF_SUB_LANG, "off") ?: "off").trim().lowercase().take(12),
+        subtitleDelayMs = prefs.getInt(KEY_SUB_DELAY_MS, 0).coerceIn(0, 5_000),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -90,56 +94,59 @@ class AppPrefs(context: Context) {
         if (next.webdavPass != prev.webdavPass) {
             secrets.putSecret(KEY_WEBDAV_PASS, next.webdavPass)
         }
-        prefs.edit()
-            .putString(KEY_LANG, next.language.code)
-            .putString(KEY_ACCENT, next.accent.id)
-            .putString(KEY_PACK, next.activePackId)
-            .putString(KEY_VIEW_MODE, next.viewMode.id)
-            .putString(KEY_SORT, next.sort.id)
-            .putBoolean(KEY_AUTO_FAILOVER, next.autoFailover)
-            .putString(KEY_FFMPEG_MODE, next.ffmpegMode.id)
-            .putString(KEY_BUFFER, next.bufferPreset.id)
-            .putString(KEY_ASPECT, next.defaultAspect.id)
-            .putBoolean(KEY_BG_AUDIO, next.backgroundAudio)
-            .putBoolean(KEY_SHOW_CHNO, next.showChannelNumbers)
-            .putBoolean(KEY_CODEC_HUD, next.showCodecHud)
-            .putBoolean(KEY_ONLY_EPG, next.onlyWithEpg)
-            .putInt(KEY_REFRESH_HOURS, next.autoRefreshHours)
-            .putInt(KEY_EPG_OFFSET, next.epgOffsetMinutes)
-            .putStringSet(KEY_HIDDEN_GROUPS, next.hiddenGroups)
-            .putFloat(KEY_BRIGHTNESS, next.lastBrightness)
-            .putString(KEY_MV_KEYS, next.multiViewKeys.take(4).joinToString("\n"))
-            .putInt(KEY_MV_LAYOUT, if (next.multiViewLayout == 4) 4 else 2)
-            .putBoolean(KEY_HIDE_GEO, next.hideGeoBlocked)
-            .putInt(KEY_DVR_MAX_MIN, next.dvrMaxMinutes.coerceIn(15, MAX_DVR_MINUTES))
-            .putInt(KEY_DVR_MAX_MB, next.dvrMaxSizeMb)
-            .putBoolean(KEY_PARENTAL_ON, next.parentalEnabled)
-            .putString(KEY_PARENTAL_HASH, next.parentalPinHash)
-            .putString(KEY_PARENTAL_SALT, next.parentalPinSalt)
-            .putStringSet(KEY_LOCKED_GROUPS, next.lockedGroups)
-            .putBoolean(KEY_KIDS_MODE, next.kidsMode)
-            .putBoolean(KEY_AUTO_UPD, next.autoCheckUpdates)
-            .putLong(KEY_LAST_UPD_MS, next.lastUpdateCheckMs)
-            .putString(KEY_AVAIL_UPD_TAG, next.availableUpdateTag)
-            .putString(KEY_NOTIFIED_UPD_TAG, next.lastNotifiedUpdateTag)
-            .putString(KEY_ACTIVE_PROFILE, next.activeProfileId.ifBlank { UserProfile.DEFAULT_ID })
-            .putString(KEY_TIMESHIFT_MODE, next.timeshiftMode.id)
-            .putInt(KEY_TIMESHIFT_MAX_MB, next.timeshiftMaxMb.coerceIn(128, 2048))
-            .putString(KEY_DVR_FOLDER, next.dvrFolder.id)
-            .putString(KEY_WEBDAV_URL, next.webdavUrl)
-            .putString(KEY_WEBDAV_USER, next.webdavUser)
-            .remove(KEY_WEBDAV_PASS)
-            .putLong(KEY_WEBDAV_LAST_SYNC, next.webdavLastSyncMs)
-            .putBoolean(KEY_DSCP_VIDEO, next.dscpVideoPriority)
-            .putBoolean(KEY_WIFI_PERF_LOCK, next.wifiPerfLock)
-            .putBoolean(KEY_PAUSE_BG_PLAYBACK, next.pauseBgDuringPlayback)
-            .putBoolean(KEY_PREFER_IPV4, next.preferIpv4)
-            .putString(KEY_MAX_QUALITY, next.maxStreamQuality.id)
-            .putBoolean(KEY_SMART_MIRROR_QOS, next.smartMirrorQos)
-            .putString(KEY_SUBTITLE_SIZE, next.subtitleSize.id)
-            .putString(KEY_SUBTITLE_STYLE, next.subtitleStyle.id)
-            .putBoolean(KEY_AUTO_FRAME_RATE, next.autoFrameRate)
-            .apply()
+        prefs.edit {
+            putString(KEY_LANG, next.language.code)
+            putString(KEY_ACCENT, next.accent.id)
+            putString(KEY_PACK, next.activePackId)
+            putString(KEY_VIEW_MODE, next.viewMode.id)
+            putString(KEY_SORT, next.sort.id)
+            putBoolean(KEY_AUTO_FAILOVER, next.autoFailover)
+            putString(KEY_FFMPEG_MODE, next.ffmpegMode.id)
+            putString(KEY_BUFFER, next.bufferPreset.id)
+            putString(KEY_ASPECT, next.defaultAspect.id)
+            putBoolean(KEY_BG_AUDIO, next.backgroundAudio)
+            putBoolean(KEY_SHOW_CHNO, next.showChannelNumbers)
+            putBoolean(KEY_CODEC_HUD, next.showCodecHud)
+            putBoolean(KEY_ONLY_EPG, next.onlyWithEpg)
+            putInt(KEY_REFRESH_HOURS, next.autoRefreshHours)
+            putInt(KEY_EPG_OFFSET, next.epgOffsetMinutes)
+            putStringSet(KEY_HIDDEN_GROUPS, next.hiddenGroups)
+            putFloat(KEY_BRIGHTNESS, next.lastBrightness)
+            putString(KEY_MV_KEYS, next.multiViewKeys.take(4).joinToString("\n"))
+            putInt(KEY_MV_LAYOUT, if (next.multiViewLayout == 4) 4 else 2)
+            putBoolean(KEY_HIDE_GEO, next.hideGeoBlocked)
+            putInt(KEY_DVR_MAX_MIN, next.dvrMaxMinutes.coerceIn(15, MAX_DVR_MINUTES))
+            putInt(KEY_DVR_MAX_MB, next.dvrMaxSizeMb)
+            putBoolean(KEY_PARENTAL_ON, next.parentalEnabled)
+            putString(KEY_PARENTAL_HASH, next.parentalPinHash)
+            putString(KEY_PARENTAL_SALT, next.parentalPinSalt)
+            putStringSet(KEY_LOCKED_GROUPS, next.lockedGroups)
+            putBoolean(KEY_KIDS_MODE, next.kidsMode)
+            putBoolean(KEY_AUTO_UPD, next.autoCheckUpdates)
+            putLong(KEY_LAST_UPD_MS, next.lastUpdateCheckMs)
+            putString(KEY_AVAIL_UPD_TAG, next.availableUpdateTag)
+            putString(KEY_NOTIFIED_UPD_TAG, next.lastNotifiedUpdateTag)
+            putString(KEY_ACTIVE_PROFILE, next.activeProfileId.ifBlank { UserProfile.DEFAULT_ID })
+            putString(KEY_TIMESHIFT_MODE, next.timeshiftMode.id)
+            putInt(KEY_TIMESHIFT_MAX_MB, next.timeshiftMaxMb.coerceIn(128, 2048))
+            putString(KEY_DVR_FOLDER, next.dvrFolder.id)
+            putString(KEY_WEBDAV_URL, next.webdavUrl)
+            putString(KEY_WEBDAV_USER, next.webdavUser)
+            remove(KEY_WEBDAV_PASS)
+            putLong(KEY_WEBDAV_LAST_SYNC, next.webdavLastSyncMs)
+            putBoolean(KEY_DSCP_VIDEO, next.dscpVideoPriority)
+            putBoolean(KEY_WIFI_PERF_LOCK, next.wifiPerfLock)
+            putBoolean(KEY_PAUSE_BG_PLAYBACK, next.pauseBgDuringPlayback)
+            putBoolean(KEY_PREFER_IPV4, next.preferIpv4)
+            putString(KEY_MAX_QUALITY, next.maxStreamQuality.id)
+            putBoolean(KEY_SMART_MIRROR_QOS, next.smartMirrorQos)
+            putString(KEY_SUBTITLE_SIZE, next.subtitleSize.id)
+            putString(KEY_SUBTITLE_STYLE, next.subtitleStyle.id)
+            putBoolean(KEY_AUTO_FRAME_RATE, next.autoFrameRate)
+            putString(KEY_PREF_AUDIO_LANG, next.preferredAudioLang.trim().lowercase().take(12))
+            putString(KEY_PREF_SUB_LANG, next.preferredSubtitleLang.trim().lowercase().take(12))
+            putInt(KEY_SUB_DELAY_MS, next.subtitleDelayMs.coerceIn(0, 5_000))
+        }
     }
 
     companion object {
@@ -193,5 +200,8 @@ class AppPrefs(context: Context) {
         private const val KEY_SUBTITLE_SIZE = "subtitle_size"
         private const val KEY_SUBTITLE_STYLE = "subtitle_style"
         private const val KEY_AUTO_FRAME_RATE = "auto_frame_rate"
+        private const val KEY_PREF_AUDIO_LANG = "preferred_audio_lang"
+        private const val KEY_PREF_SUB_LANG = "preferred_subtitle_lang"
+        private const val KEY_SUB_DELAY_MS = "subtitle_delay_ms"
     }
 }

@@ -125,7 +125,8 @@ enum class PackCategory {
     MAIN,
     PROFILE,
     CATEGORY,
-    REGIONAL
+    REGIONAL,
+    CUSTOM
 }
 
 data class PlaylistPack(
@@ -553,6 +554,10 @@ data class UserSettings(
     val subtitleSize: SubtitleSizePreset = SubtitleSizePreset.NORMAL,
     val subtitleStyle: SubtitleStylePreset = SubtitleStylePreset.DARK_BOX,
     val autoFrameRate: Boolean = true,
+    // v0.4.5 global track language priorities & subtitle delay sync (ms, 0..+5000 step 250)
+    val preferredAudioLang: String = "",
+    val preferredSubtitleLang: String = "off",
+    val subtitleDelayMs: Int = 0,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

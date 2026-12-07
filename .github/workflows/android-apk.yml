@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.4.4 or tag)"
+        description: "Override versionName (default: 0.4.5 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.4.4)"
+        description: "Release tag when publish_release=true (e.g. v0.4.5)"
         required: false
-        default: "v0.4.4"
+        default: "v0.4.5"
 
 permissions:
   contents: read
@@ -83,7 +83,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.4.4"
+          version_name="0.4.5"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -211,12 +211,12 @@ jobs:
             echo "ANDROID_KEY_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
           fi
 
-      - name: Run JVM unit tests
+      - name: Run JVM unit tests (standard + foss flavors)
         working-directory: android
         run: |
           set -o pipefail
           LOG="${RUNNER_TEMP}/gradle-test.log"
-          if ! gradle :app:testDebugUnitTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+          if ! gradle :app:testStandardDebugUnitTest :app:testFossDebugUnitTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
             grep -E '^(e: |.* > .* FAILED|FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
@@ -228,7 +228,7 @@ jobs:
         run: |
           set -euo pipefail
           LOG="${RUNNER_TEMP}/gradle-lint.log"
-          if ! gradle :app:lintDebug --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+          if ! gradle :app:lintStandardDebug --console=plain --stacktrace 2>&1 | tee "$LOG"; then
             grep -E '^(FAILURE:|> |Caused by:|ERROR:|e: )' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
@@ -240,7 +240,9 @@ jobs:
           from collections import Counter
           from pathlib import Path
 
-          sarif_path = Path("app/build/reports/lint-results-debug.sarif")
+          sarif_path = Path("app/build/reports/lint-results-standardDebug.sarif")
+          if not sarif_path.is_file():
+              sarif_path = Path("app/build/reports/lint-results-debug.sarif")
           if not sarif_path.is_file():
               print("::warning::Android Lint SARIF report not generated.")
               raise SystemExit(0)
@@ -261,10 +263,9 @@ jobs:
                       if rid and lvl:
                           default_levels[rid] = lvl
               results.extend(run.get("results", []))
-          levels = Counter(
-              r.get("level") or default_levels.get(r.get("ruleId", ""), "warning")
-              for r in results
-          )
+          def effective_level(r):
+              return r.get("level") or default_levels.get(r.get("ruleId", ""), "warning")
+          levels = Counter(effective_level(r) for r in results)
           rules = Counter(r.get("ruleId", "unknown") for r in results)
           critical_security_rules = {
               "HardcodedDebugMode",
@@ -288,9 +289,17 @@ jobs:
               "TrulyRandom",
           }
           blocked = [r for r in results if r.get("ruleId") in critical_security_rules]
+          error_items = [r for r in results if effective_level(r) == "error"]
           api_or_backup = [r for r in results if r.get("ruleId") in {"NewApi", "FullBackupContent"}]
           top_str = ", ".join(f"{k}={v}" for k, v in rules.most_common(8))
-          print(f"::notice::Android Lint: total={len(results)} errors={levels.get('error', 0)} warnings={levels.get('warning', 0)} notes={levels.get('note', 0)} blocked_security={len(blocked)} new_api={rules.get('NewApi', 0)} backup_rules={rules.get('FullBackupContent', 0)} top=[{top_str}]")
+          err_rules = ", ".join(f"{k}={v}" for k, v in Counter(r.get("ruleId", "unknown") for r in error_items).items())
+          print(f"::notice::Android Lint: total={len(results)} errors={levels.get('error', 0)} [{err_rules}] warnings={levels.get('warning', 0)} notes={levels.get('note', 0)} blocked_security={len(blocked)} new_api={rules.get('NewApi', 0)} backup_rules={rules.get('FullBackupContent', 0)} top=[{top_str}]")
+          for item in error_items[:20]:
+              loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
+              uri = (loc.get("artifactLocation") or {}).get("uri", "")
+              line = (loc.get("region") or {}).get("startLine", 0)
+              msg = (item.get("message") or {}).get("text", "").replace("\n", " ")
+              print(f"::warning::Lint ERROR [{item.get('ruleId')}] {uri}:{line} — {msg}")
           for item in api_or_backup[:15]:
               loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
               uri = (loc.get("artifactLocation") or {}).get("uri", "")
@@ -301,10 +310,19 @@ jobs:
           if summary:
               with open(summary, "a", encoding="utf-8") as fh:
                   fh.write(
-                      f"### Android Lint (`lintDebug`)\n\n"
+                      f"### Android Lint (`lintStandardDebug`)\n\n"
                       f"- Errors: **{levels.get('error', 0)}**, Warnings: **{levels.get('warning', 0)}**, "
                       f"Notes: **{levels.get('note', 0)}**, Critical security hits: **{len(blocked)}**\n\n"
                   )
+                  if error_items:
+                      fh.write("#### Lint Errors\n")
+                      for item in error_items[:20]:
+                          loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
+                          uri = (loc.get("artifactLocation") or {}).get("uri", "")
+                          line = (loc.get("region") or {}).get("startLine", 0)
+                          msg = (item.get("message") or {}).get("text", "").replace("\n", " ")
+                          fh.write(f"- `{item.get('ruleId')}` (`{uri}:{line}`): {msg}\n")
+                      fh.write("\n")
           for item in blocked[:15]:
               msg = item.get("message", {}).get("text", "").replace("\n", " ")
               print(f"::error::Android Lint security finding [{item.get('ruleId')}]: {msg}")
@@ -318,13 +336,13 @@ jobs:
         with:
           name: android-lint-debug-${{ github.run_id }}
           path: |
-            android/app/build/reports/lint-results-debug.html
-            android/app/build/reports/lint-results-debug.sarif
-            android/app/build/reports/lint-results-debug.txt
+            android/app/build/reports/lint-results-*.html
+            android/app/build/reports/lint-results-*.sarif
+            android/app/build/reports/lint-results-*.txt
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Build signed Release APKs (ABI splits + universal)
+      - name: Build signed Release APKs (standard + foss, ABI splits + universal)
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEYSTORE_PASSWORD || env.ANDROID_KEYSTORE_PASSWORD }}
@@ -333,7 +351,7 @@ jobs:
         run: |
           set -o pipefail
           LOG="${RUNNER_TEMP}/gradle-release.log"
-          if ! gradle :app:assembleRelease \
+          if ! gradle :app:assembleStandardRelease :app:assembleFossRelease \
             -PenableAbiSplits=true \
             -PappVersionName="${{ steps.meta.outputs.version_name }}" \
             -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
@@ -344,7 +362,7 @@ jobs:
             exit 1
           fi
 
-      - name: Collect APKs and compute SHA-256 checksums
+      - name: Collect APKs, verify FOSS purity & compute SHA-256 checksums
         id: pack
         env:
           VER: ${{ steps.meta.outputs.version_name }}
@@ -359,28 +377,53 @@ jobs:
             suffix="-ci"
           fi
           shopt -s nullglob
-          for f in android/app/build/outputs/apk/release/*.apk; do
-            base="$(basename "$f")"
-            if [[ "$base" == *unsigned* ]]; then
-              echo "ERROR: Refusing to package unsigned APK: $base" >&2
-              exit 1
+          for flavor in standard foss; do
+            ftag=""
+            if [[ "${flavor}" == "foss" ]]; then
+              ftag="-foss"
             fi
-            case "$base" in
-              *arm64-v8a*)   dst="4kings-tv-${VER}-arm64-v8a${suffix}.apk" ;;
-              *armeabi-v7a*) dst="4kings-tv-${VER}-armeabi-v7a${suffix}.apk" ;;
-              *x86_64*)      dst="4kings-tv-${VER}-x86_64${suffix}.apk" ;;
-              *universal*)   dst="4kings-tv-${VER}-universal${suffix}.apk" ;;
-              *)             dst="4kings-tv-${VER}-${base}" ;;
-            esac
-            cp "$f" "${OUT}/${dst}"
+            for f in android/app/build/outputs/apk/${flavor}/release/*.apk; do
+              base="$(basename "$f")"
+              if [[ "$base" == *unsigned* ]]; then
+                echo "ERROR: Refusing to package unsigned APK: $base" >&2
+                exit 1
+              fi
+              case "$base" in
+                *arm64-v8a*)   dst="4kings-tv-${VER}${ftag}-arm64-v8a${suffix}.apk" ;;
+                *armeabi-v7a*) dst="4kings-tv-${VER}${ftag}-armeabi-v7a${suffix}.apk" ;;
+                *x86_64*)      dst="4kings-tv-${VER}${ftag}-x86_64${suffix}.apk" ;;
+                *universal*)   dst="4kings-tv-${VER}${ftag}-universal${suffix}.apk" ;;
+                *)             dst="4kings-tv-${VER}${ftag}-${base}" ;;
+              esac
+              cp "$f" "${OUT}/${dst}"
+            done
           done
           cd "${OUT}"
           ls -lh *.apk
           count=$(ls -1 *.apk | wc -l)
-          if [ "$count" -lt 4 ]; then
-            echo "ERROR: Expected 4 APKs (3 ABIs + universal), found $count" >&2
+          if [ "$count" -lt 8 ]; then
+            echo "ERROR: Expected 8 APKs (4 standard + 4 foss), found $count" >&2
             exit 1
           fi
+          # Confirm the pure GPL-3.0 FOSS APK contains zero Google Play Services / Cast SDK references.
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          foss_apks = sorted(Path(".").glob("*-foss-*.apk"))
+          assert foss_apks, "No FOSS APKs found"
+          for apk in foss_apks:
+              with zipfile.ZipFile(apk) as zf:
+                  bad_entries = [n for n in zf.namelist() if "play-services" in n.lower() or "google_play" in n.lower()]
+                  if bad_entries:
+                      raise SystemExit(f"FOSS purity check failed in {apk.name}: {bad_entries[:5]}")
+                  for info in zf.infolist():
+                      if info.filename.endswith(".dex"):
+                          blob = zf.read(info)
+                          if b"Lcom/google/android/gms/cast/" in blob:
+                              raise SystemExit(f"FOSS purity check failed: GMS Cast class found in {apk.name}::{info.filename}")
+          print(f"::notice::FOSS purity OK: zero Google Play Services / Cast SDK classes across {len(foss_apks)} FOSS APKs.")
+          PY
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -n "$APKSIGNER" ]; then
@@ -503,15 +546,27 @@ jobs:
 
           اپلیکیشن اختصاصی اندروید برای **\`4kings6114/IPTV\`** (موبایل، تبلت و **Android TV / Google TV** — Android 7.0+).
 
-          ### کدام فایل را دانلود کنم؟
-          - **\`arm64-v8a\`** *(پیشنهادی)*: کم‌حجم‌تر و مناسب ۹۹٪ گوشی‌ها، تبلت‌ها و Android TVهای جدید.
-          - **\`universal\`**: قابل نصب روی تمام دستگاه‌های اندرویدی (۶۴ بیتی، ۳۲ بیتی و شبیه‌ساز).
-          - **\`armeabi-v7a\`**: گوشی‌ها و TV Boxهای ۳۲ بیتی قدیمی‌تر.
-          - **\`x86_64\`**: شبیه‌سازها و دستگاه‌های اینتل/AMD.
+          ### کدام نسخه و فایل را دانلود کنم؟
+          - **نسخه `standard` (پیشنهادی برای اکثر کاربران — دارای Chromecast + DLNA):**
+            - **`4kings-tv-${VER}-arm64-v8a.apk`** *(پیشنهادی)*: کم‌حجم‌تر و مناسب ۹۹٪ گوشی‌ها، تبلت‌ها و Android TVهای جدید (آپدیت مستقیم روی `v0.4.3`/`v0.4.4`).
+            - **`4kings-tv-${VER}-universal.apk`**: قابل نصب روی تمام دستگاه‌های اندرویدی.
+            - **`armeabi-v7a`** (۳۲ بیتی قدیمی) و **`x86_64`** (شبیه‌ساز/اینتل).
+          - **نسخه `foss` (کاملاً متن‌باز GPL-3.0 — فقط DLNA، بدون Google Play Services / Chromecast):**
+            - **`4kings-tv-${VER}-foss-arm64-v8a.apk`** (مناسب دستگاه‌های بدون GMS، F-Droid / IzzyOnDroid و **Obtainium** با `android/obtainium-foss.json`).
+            - شامل فایل‌های `armeabi-v7a`، `x86_64` و `universal` (تأیید خودکار نبود هیچ کلاس `com.google.android.gms.cast` در CI).
 
           ### وضعیت امضای APK
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
+
+          ### تازه‌ها در \`v0.4.5\` (نسخه خالص FOSS، منابع دلخواه کاربر، بهبود پخش و بازساخت ماژولار)
+          - **دو نسخه مجزای \`standard\` و \`foss\` (GPL-3.0 خالص):** جداسازی کامل \`play-services-cast-framework\` و \`mediarouter\` به flavor \`standard\`؛ نسخه \`foss\` بدون هیچ کتابخانه اختصاصی گوگل با پشتیبانی DLNA و پلیر خارجی؛ انتخاب خودکار flavor هم‌نوع در آپدیتر درون‌برنامه‌ای (\`BuildSummaryParser.isFossApk\`) و بررسی خودکار پاکی DEX در CI
+          - **منابع دلخواه M3U و XMLTV کاربر (\`CustomSourceStore\`):** افزودن تا ۱۲ پلی‌لیست شخصی از طریق لینک عمومی \`http(s)\` یا ایمپورت فایل محلی \`.m3u/.m3u8\` (با سقف ایمن ۱۶ مگابایت) + راهنمای XMLTV اختیاری و ذخیره منابع لینکی در بکاپ JSON (**schema v5**، کاملاً سازگار با نسخه‌های v1–v4)
+          - **اولویت جهانی زبان صدا و زیرنویس + تأخیر زیرنویس:** انتخاب زبان پیش‌فرض صوت و زیرنویس در تنظیمات موتور پخش (با اولویت بالاتر تنظیم اختصاصی هر شبکه) و تنظیم تأخیر همگام‌سازی زیرنویس (\`0..+4000ms\`) با \`SubtitleDelayListener\`
+          - **پیش‌نمایش شناور Mini-EPG حین تعویض شبکه (\`PlayerMiniEpgBar\`):** نمایش خودکار شماره/نام شبکه، برنامه اکنون + نوار پیشرفت، برنامه بعدی، شماره میرور و کیفیت تصویر به مدت ۴ ثانیه در Android TV و موبایل
+          - **اتصال مجدد سریع‌تر HLS:** کاهش تأخیر بازتلاش اولیه در \`SmartStreamLoadErrorPolicy\` (\`250ms → 700ms → 1400ms → 2600ms\`)
+          - **پیکربندی Obtainium و Fastlane:** افزودن \`android/obtainium-standard.json\` و \`android/obtainium-foss.json\` + متادیتای دو‌زبانه \`fastlane/metadata/android/{fa-IR,en-US}/\`
+          - **بازساخت ماژولار و بهبود Android Lint:** استخراج \`BackupJsonCodec.kt\`، \`LocalDatabaseSchema.kt\`، \`CustomSourcesSection.kt\` و \`PlayerMiniEpgBar.kt\`، نمایش دقیق \`ruleId\` خطاهای SARIF در CI، رفع \`DefaultLocale\` و کاهش هشدارهای \`UseKtx\`
 
           ### تازه‌ها در \`v0.4.4\` (ارتقای Toolchain، تأیید امضای آپدیتر و امکانات پخش)
           - **آپدیت مستقیم با امضای دائمی (\`owner-release\` / \`versionCode = 404\`):** اولین نسخه با ارتقای مستقیم بدون Uninstall روی \`v0.4.3\` رسمی (بدون از دست رفتن علاقه‌مندی‌ها و تنظیمات)

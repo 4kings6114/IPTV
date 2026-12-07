@@ -210,6 +210,39 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val importCustomM3uLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.OpenDocument()
+            ) { uri ->
+                if (uri != null) {
+                    scope.launch {
+                        val lang = vm.state.value.settings.language
+                        runCatching {
+                            var displayName = "Local M3U"
+                            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                                if (c.moveToFirst()) {
+                                    val raw = c.getString(0)?.trim().orEmpty()
+                                    if (raw.isNotEmpty()) {
+                                        displayName = raw.substringBeforeLast('.').ifBlank { raw }.take(48)
+                                    }
+                                }
+                            }
+                            val text = contentResolver.openInputStream(uri)?.use { ins ->
+                                io.github.fourkings6114.iptv.data.CustomSourceStore.readBoundedUtf8(ins)
+                            }.orEmpty()
+                            displayName to text
+                        }.onSuccess { (name, text) ->
+                            if (text.isNotBlank()) vm.importCustomLocalSource(name, text)
+                        }.onFailure {
+                            Toast.makeText(
+                                this@MainActivity,
+                                trLang(lang, "خواندن فایل M3U ناموفق بود (حداکثر ۱۶ مگابایت).", "Failed to read M3U file (max 16 MiB)."),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
+                }
+            }
+
             fun requireParentalPin(title: String, action: () -> Unit) {
                 if (state.settings.hasParentalPin && !state.parentalUnlocked) {
                     pinErrorMsg = null
@@ -699,6 +732,18 @@ class MainActivity : ComponentActivity() {
                                     onSetSubtitleSize = vm::setSubtitleSize,
                                     onSetSubtitleStyle = vm::setSubtitleStyle,
                                     onSetAutoFrameRate = vm::setAutoFrameRate,
+                                    onSetPreferredAudioLang = vm::setPreferredAudioLang,
+                                    onSetPreferredSubtitleLang = vm::setPreferredSubtitleLang,
+                                    onSetSubtitleDelayMs = vm::setSubtitleDelayMs,
+                                    onAddCustomUrlSource = vm::addCustomUrlSource,
+                                    onImportCustomLocalFile = {
+                                        importCustomM3uLauncher.launch(arrayOf("audio/x-mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*"))
+                                    },
+                                    onOpenCustomSource = { src ->
+                                        vm.selectPack(src.packId, forceSync = false)
+                                        activeTab = 1
+                                    },
+                                    onDeleteCustomSource = vm::deleteCustomSource,
                                 )
                             }
 

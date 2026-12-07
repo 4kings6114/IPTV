@@ -14,7 +14,7 @@ fun computeSemVerCode(version: String): Int {
     return (major * 10_000 + minor * 100 + patch).coerceAtLeast(1)
 }
 
-val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.4.4"
+val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.4.5"
 val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: computeSemVerCode(appVersionName)
 
 val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
@@ -78,6 +78,22 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
+        }
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("standard") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "IS_FOSS", "false")
+            buildConfigField("String", "FLAVOR_NAME", "\"standard\"")
+            proguardFile("src/standard/proguard-rules.pro")
+        }
+        create("foss") {
+            dimension = "distribution"
+            buildConfigField("boolean", "IS_FOSS", "true")
+            buildConfigField("String", "FLAVOR_NAME", "\"foss\"")
         }
     }
 
@@ -165,9 +181,9 @@ dependencies {
     implementation("io.coil-kt:coil-gif:2.7.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
 
-    // Google Cast / Chromecast + AndroidX MediaRouter (gracefully guarded when Play Services absent)
-    implementation("androidx.mediarouter:mediarouter:1.9.0")
-    implementation("com.google.android.gms:play-services-cast-framework:23.0.0")
+    // Google Cast / Chromecast + AndroidX MediaRouter (standard flavor only; excluded from pure GPL-3.0 foss flavor)
+    "standardImplementation"("androidx.mediarouter:mediarouter:1.9.0")
+    "standardImplementation"("com.google.android.gms:play-services-cast-framework:23.0.0")
 
     // Media3 MediaSession (lockscreen, Bluetooth headset, smartwatch & notification controls)
     implementation("androidx.media3:media3-session:$media3Version")

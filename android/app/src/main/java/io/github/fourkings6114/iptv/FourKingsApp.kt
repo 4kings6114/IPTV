@@ -137,7 +137,7 @@ class FourKingsApp : Application(), ImageLoaderFactory {
 
         trafficGuard = StreamingTrafficGuard(this, logoDispatcher)
         database = LocalDatabase(this)
-        repository = IptvRepository(okHttpClient, database)
+        repository = IptvRepository(okHttpClient, database, filesDir)
         castController = CastController(this, okHttpClient)
         apkUpdater = ApkUpdater(this, okHttpClient)
         webDavSync = WebDavSyncClient(okHttpClient)
