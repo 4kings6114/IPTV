@@ -1,0 +1,287 @@
+package io.github.fourkings6114.iptv.data
+
+enum class AppLanguage(val code: String, val isRtl: Boolean) {
+    FA("fa", true),
+    EN("en", false);
+
+    companion object {
+        fun fromCode(code: String?): AppLanguage =
+            entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: FA
+    }
+}
+
+enum class AccentPreset(
+    val id: String,
+    val labelFa: String,
+    val labelEn: String,
+    val primaryHex: Long,
+    val secondaryHex: Long,
+) {
+    SAPPHIRE("sapphire", "یاقوتی آبی", "Sapphire", 0xFF38BDF8, 0xFF818CF8),
+    EMERALD("emerald", "زمردی", "Emerald", 0xFF10B981, 0xFF34D399),
+    AMETHYST("amethyst", "بنفش کهکشانی", "Amethyst", 0xFFA78BFA, 0xFFE879F9),
+    CRIMSON("crimson", "یاقوت سرخ", "Crimson", 0xFFFB7185, 0xFFF43F5E),
+    GOLD("gold", "طلایی سلطنتی", "Royal Gold", 0xFFFBBF24, 0xFFF59E0B);
+
+    companion object {
+        fun fromId(id: String?): AccentPreset =
+            entries.firstOrNull { it.id == id } ?: SAPPHIRE
+    }
+}
+
+enum class ViewMode(val id: String) {
+    LIST("list"),
+    GRID("grid"),
+    COMPACT("compact");
+
+    companion object {
+        fun fromId(id: String?): ViewMode =
+            entries.firstOrNull { it.id == id } ?: LIST
+    }
+}
+
+enum class ChannelSort(val id: String) {
+    DEFAULT("default"),
+    NUMBER("number"),
+    NAME_ASC("name_asc"),
+    MOST_WATCHED("most_watched"),
+    QUALITY("quality");
+
+    companion object {
+        fun fromId(id: String?): ChannelSort =
+            entries.firstOrNull { it.id == id } ?: DEFAULT
+    }
+}
+
+enum class BufferPreset(
+    val id: String,
+    val minBufferMs: Int,
+    val maxBufferMs: Int,
+    val playbackStartMs: Int,
+    val rebufferMs: Int,
+) {
+    LOW_LATENCY("low", 3_000, 12_000, 1_000, 2_000),
+    BALANCED("balanced", 8_000, 28_000, 2_000, 4_000),
+    HIGH_STABILITY("high", 15_000, 50_000, 4_500, 8_000);
+
+    companion object {
+        fun fromId(id: String?): BufferPreset =
+            entries.firstOrNull { it.id == id } ?: BALANCED
+    }
+}
+
+enum class FfmpegMode(val id: String) {
+    AUTO("auto"),
+    PREFER("prefer"),
+    OFF("off");
+
+    companion object {
+        fun fromId(id: String?): FfmpegMode =
+            entries.firstOrNull { it.id == id } ?: AUTO
+    }
+}
+
+enum class AspectMode(val id: String, val labelFa: String, val labelEn: String) {
+    FIT("fit", "تناسب کامل", "Fit"),
+    FILL("fill", "پر کردن صفحه", "Stretch"),
+    ZOOM("zoom", "بزرگ‌نمایی (برش)", "Zoom"),
+    RATIO_16_9("16_9", "16:9 سینمایی", "16:9"),
+    RATIO_4_3("4_3", "4:3 کلاسیک", "4:3");
+
+    fun next(): AspectMode {
+        val list = entries
+        return list[(ordinal + 1) % list.size]
+    }
+
+    companion object {
+        fun fromId(id: String?): AspectMode =
+            entries.firstOrNull { it.id == id } ?: FIT
+    }
+}
+
+enum class PackCategory {
+    MAIN,
+    PROFILE,
+    CATEGORY,
+    REGIONAL
+}
+
+data class PlaylistPack(
+    val id: String,
+    val path: String,
+    val alternativesPath: String?,
+    val backupPath: String?,
+    val epgPath: String,
+    val category: PackCategory,
+    val titleFa: String,
+    val titleEn: String,
+    val subtitleFa: String,
+    val subtitleEn: String,
+    val badge: String,
+    val startColor: Long,
+    val endColor: Long,
+)
+
+data class StreamSource(
+    val url: String,
+    val label: String,
+    val quality: String = "",
+    val userAgent: String = "",
+    val referer: String = "",
+    val origin: String = "",
+    val isBackup: Boolean = false,
+) {
+    fun headers(): Map<String, String> {
+        val map = LinkedHashMap<String, String>(3)
+        if (userAgent.isNotBlank()) map["User-Agent"] = userAgent
+        if (referer.isNotBlank()) map["Referer"] = referer
+        if (origin.isNotBlank()) map["Origin"] = origin
+        return map
+    }
+}
+
+data class Channel(
+    val key: String,
+    val packId: String,
+    val number: Int?,
+    val name: String,
+    val cleanName: String,
+    val group: String,
+    val tvgId: String,
+    val originalTvgId: String,
+    val canonicalId: String,
+    val logoUrl: String,
+    val country: String,
+    val language: String,
+    val quality: String,
+    val sources: List<StreamSource>,
+    val sortOrder: Int = 0,
+) {
+    val primarySource: StreamSource get() = sources.first()
+    val mirrorCount: Int get() = sources.size
+    val hasBackup: Boolean get() = sources.size > 1
+    val qualityRank: Int
+        get() = when (quality.uppercase()) {
+            "4K", "UHD" -> 4
+            "FHD" -> 3
+            "HD" -> 2
+            "SD" -> 1
+            else -> 0
+        }
+
+    fun epgLookupKeys(): List<String> {
+        val keys = ArrayList<String>(4)
+        fun add(v: String) {
+            if (v.isNotBlank() && v !in keys) keys.add(v)
+        }
+        add(tvgId.lowercase())
+        if (originalTvgId.isNotBlank()) add(originalTvgId.lowercase())
+        if (canonicalId.isNotBlank()) add(canonicalId)
+        val stable = XmltvIdCanonicalizer.stableId(tvgId)
+        if (stable.isNotBlank()) add(stable)
+        if (originalTvgId.isNotBlank()) {
+            val origStable = XmltvIdCanonicalizer.stableId(originalTvgId)
+            if (origStable.isNotBlank()) add(origStable)
+        }
+        return keys
+    }
+}
+
+data class EpgProgramme(
+    val channelIdKey: String,
+    val startMs: Long,
+    val stopMs: Long,
+    val title: String,
+    val description: String = "",
+    val category: String = "",
+) {
+    fun progress(nowMs: Long): Float {
+        val span = (stopMs - startMs).coerceAtLeast(1L)
+        return ((nowMs - startMs).toFloat() / span.toFloat()).coerceIn(0f, 1f)
+    }
+
+    fun isLive(nowMs: Long): Boolean = nowMs in startMs until stopMs
+    fun durationMinutes(): Int = ((stopMs - startMs) / 60_000L).toInt().coerceAtLeast(1)
+}
+
+data class NowNext(
+    val now: EpgProgramme? = null,
+    val next: EpgProgramme? = null,
+)
+
+data class HistoryEntry(
+    val channelKey: String,
+    val lastWatchedMs: Long,
+    val watchCount: Int,
+    val lastMirrorIndex: Int,
+)
+
+data class ProgrammeReminder(
+    val id: String,
+    val channelKey: String,
+    val channelName: String,
+    val channelLogo: String,
+    val packId: String,
+    val title: String,
+    val startMs: Long,
+    val stopMs: Long,
+)
+
+data class BuildSummary(
+    val generatedAt: String,
+    val channels: Int,
+    val epgCovered: Int,
+    val epgMissing: Int,
+    val epgNoId: Int,
+    val persianCovered: Int,
+    val persianTotal: Int,
+    val pagesMainCovered: Int = 0,
+    val pagesMainWithId: Int = 0,
+    val pagesIndianCovered: Int = 0,
+    val pagesIndianWithId: Int = 0,
+    val pagesGeneratedAt: String = "",
+    val addedChannels: List<String> = emptyList(),
+    val recoveredChannels: List<String> = emptyList(),
+    val removedChannels: List<String> = emptyList(),
+    val groupCounts: Map<String, Int> = emptyMap(),
+)
+
+data class SyncProgress(
+    val isSyncing: Boolean = false,
+    val fraction: Float = 0f,
+    val stageFa: String = "",
+    val stageEn: String = "",
+    val errorFa: String? = null,
+    val errorEn: String? = null,
+)
+
+data class UpdateInfo(
+    val tagName: String,
+    val versionName: String,
+    val htmlUrl: String,
+    val apkDownloadUrl: String?,
+    val apkSizeBytes: Long,
+    val releaseNotes: String,
+    val publishedAt: String,
+    val isNewer: Boolean,
+)
+
+data class UserSettings(
+    val language: AppLanguage = AppLanguage.FA,
+    val accent: AccentPreset = AccentPreset.SAPPHIRE,
+    val activePackId: String = "full",
+    val viewMode: ViewMode = ViewMode.LIST,
+    val sort: ChannelSort = ChannelSort.DEFAULT,
+    val autoFailover: Boolean = true,
+    val ffmpegMode: FfmpegMode = FfmpegMode.AUTO,
+    val bufferPreset: BufferPreset = BufferPreset.BALANCED,
+    val defaultAspect: AspectMode = AspectMode.FIT,
+    val backgroundAudio: Boolean = false,
+    val showChannelNumbers: Boolean = true,
+    val showCodecHud: Boolean = false,
+    val onlyWithEpg: Boolean = false,
+    val autoRefreshHours: Int = 12,
+    val epgOffsetMinutes: Int = 0,
+    val hiddenGroups: Set<String> = emptySet(),
+    val lastBrightness: Float = -1f,
+)

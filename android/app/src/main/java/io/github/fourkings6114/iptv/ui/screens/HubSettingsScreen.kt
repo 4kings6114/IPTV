@@ -1,0 +1,674 @@
+package io.github.fourkings6114.iptv.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.fourkings6114.iptv.BuildConfig
+import io.github.fourkings6114.iptv.data.AccentPreset
+import io.github.fourkings6114.iptv.data.AppLanguage
+import io.github.fourkings6114.iptv.data.AspectMode
+import io.github.fourkings6114.iptv.data.BufferPreset
+import io.github.fourkings6114.iptv.data.FfmpegMode
+import io.github.fourkings6114.iptv.data.RepoCatalog
+import io.github.fourkings6114.iptv.ui.MainUiState
+import io.github.fourkings6114.iptv.ui.components.AppIcons
+import io.github.fourkings6114.iptv.ui.i18n.Formatters
+import io.github.fourkings6114.iptv.ui.i18n.tr
+import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
+import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun HubSettingsScreen(
+    state: MainUiState,
+    bottomPadding: Dp,
+    onSetLanguage: (AppLanguage) -> Unit,
+    onSetAccent: (AccentPreset) -> Unit,
+    onSetAutoFailover: (Boolean) -> Unit,
+    onSetFfmpegMode: (FfmpegMode) -> Unit,
+    onSetBufferPreset: (BufferPreset) -> Unit,
+    onSetDefaultAspect: (AspectMode) -> Unit,
+    onSetBackgroundAudio: (Boolean) -> Unit,
+    onSetShowNumbers: (Boolean) -> Unit,
+    onSetShowCodecHud: (Boolean) -> Unit,
+    onSetRefreshHours: (Int) -> Unit,
+    onSetEpgOffset: (Int) -> Unit,
+    onToggleHiddenGroup: (String) -> Unit,
+    onResetHiddenGroups: () -> Unit,
+    onSyncAllNow: () -> Unit,
+    onClearEpgCache: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+    onExportFavorites: () -> Unit,
+    onImportFavorites: () -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    val lang = LocalAppLanguage.current
+    val s = state.settings
+    var showChangelogSheet by remember { mutableStateOf(false) }
+    var showHiddenGroupsSheet by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.bg),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = bottomPadding + 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            Text(
+                text = tr("مرکز کنترل و تنظیمات", "Hub & Settings"),
+                style = MaterialTheme.typography.headlineMedium,
+                color = palette.textPrimary,
+            )
+        }
+
+        // Live Repository Status + Changelog
+        item {
+            SettingsCard(title = tr("وضعیت زنده ریپازیتوری", "Live Repository Health")) {
+                val sum = state.summary
+                if (sum != null) {
+                    val liveEpg = if (sum.pagesMainCovered > 0) sum.pagesMainCovered else sum.epgCovered
+                    val liveId = if (sum.pagesMainWithId > 0) sum.pagesMainWithId else (sum.channels - sum.epgNoId).coerceAtLeast(1)
+                    val pct = (liveEpg * 100.0 / liveId.coerceAtLeast(1))
+                    Text(
+                        text = "${tr("آخرین بیلد:", "Last build:")} ${Formatters.shortIsoUtc(sum.generatedAt)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MiniStat("${Formatters.formatCount(sum.channels)}", tr("کل شبکه‌ها", "Channels"), palette.accent, Modifier.weight(1f))
+                        MiniStat("${Formatters.formatCount(liveEpg)} (${String.format("%.1f%%", pct)})", tr("پوشش EPG", "EPG Covered"), palette.emerald, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MiniStat("${sum.persianCovered} / ${sum.persianTotal}", tr("EPG فارسی", "Persian EPG"), palette.gold, Modifier.weight(1f))
+                        MiniStat("${sum.pagesIndianCovered} / ${sum.pagesIndianWithId}", tr("پک هند", "Indian EPG"), palette.accentSecondary, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = { showChangelogSheet = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(AppIcons.Sparkles, null, tint = palette.gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "${tr("لیست کامل تغییرات", "Full Changelog")} (+${sum.addedChannels.size} / ↺${sum.recoveredChannels.size} / −${sum.removedChannels.size})",
+                            color = palette.textPrimary,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = tr("برای مشاهده آمار کامل، همگام‌سازی را بزنید.", "Tap Sync Now to fetch live stats."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textMuted,
+                    )
+                }
+            }
+        }
+
+        // Sync & EPG Settings
+        item {
+            SettingsCard(title = tr("همگام‌سازی و EPG", "Sync & TV Guide")) {
+                Text(
+                    text = "${tr("آخرین آپدیت لیست:", "Playlist synced:")} ${Formatters.formatRelativeAge(state.lastSyncMs, lang)}\n${tr("آخرین آپدیت EPG:", "EPG synced:")} ${Formatters.formatRelativeAge(state.lastEpgSyncMs, lang)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onSyncAllNow,
+                        enabled = !state.sync.isSyncing,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color(0xFF04101B)),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(
+                            text = if (state.sync.isSyncing) tr("در حال آپدیت...", "Syncing...") else tr("آپدیت کامل الان", "Sync All Now"),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onClearEpgCache,
+                        enabled = !state.sync.isSyncing,
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(tr("بازسازی EPG", "Rebuild EPG"), color = palette.textPrimary)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(tr("به‌روزرسانی خودکار پس‌زمینه", "Auto Background Refresh"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0 to tr("دستی", "Manual"), 6 to "6h", 12 to "12h", 24 to "24h").forEach { (h, lbl) ->
+                        FilterChip(
+                            selected = s.autoRefreshHours == h,
+                            onClick = { onSetRefreshHours(h) },
+                            label = { Text(lbl) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(tr("تنظیم دستی ساعت EPG", "EPG Time Offset"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                    Text(
+                        text = "${if (s.epgOffsetMinutes > 0) "+" else ""}${s.epgOffsetMinutes} ${tr("دقیقه", "min")}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.accent,
+                    )
+                }
+                Slider(
+                    value = s.epgOffsetMinutes.toFloat(),
+                    onValueChange = { v -> onSetEpgOffset((v / 30f).roundToInt() * 30) },
+                    valueRange = -180f..180f,
+                    steps = 11,
+                )
+                OutlinedButton(
+                    onClick = { showHiddenGroupsSheet = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text(
+                        text = "${tr("مدیریت دسته‌های مخفی", "Manage Hidden Groups")} (${s.hiddenGroups.size})",
+                        color = palette.textPrimary,
+                    )
+                }
+            }
+        }
+
+        // Playback Engine (Media3 + Jellyfin FFmpeg)
+        item {
+            SettingsCard(title = tr("موتور پخش (Media3 + FFmpeg)", "Player Engine (Media3 + FFmpeg)")) {
+                ToggleRow(
+                    title = tr("تعویض خودکار لینک پشتیبان", "Automatic Backup Failover"),
+                    subtitle = tr(
+                        "در صورت قطع استریم، خودکار سراغ لینک جایگزین بعدی می‌رود",
+                        "Automatically tries next alternative/backup URL on error",
+                    ),
+                    checked = s.autoFailover,
+                    onCheckedChange = onSetAutoFailover,
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = tr("دکودر صوتی FFmpeg (AC3 / EAC3 / DTS / TrueHD / MP2)", "FFmpeg Audio Decoder (AC3 / EAC3 / DTS / TrueHD / MP2)"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.textPrimary,
+                )
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        FfmpegMode.AUTO to tr("هوشمند (پیشنهادی)", "Auto (Fallback)"),
+                        FfmpegMode.PREFER to tr("اولویت FFmpeg", "Prefer FFmpeg"),
+                        FfmpegMode.OFF to tr("فقط سخت‌افزاری", "Hardware Only"),
+                    ).forEach { (m, lbl) ->
+                        FilterChip(
+                            selected = s.ffmpegMode == m,
+                            onClick = { onSetFfmpegMode(m) },
+                            label = { Text(lbl) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(tr("اندازه بافر پخش", "Stream Buffer Size"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        BufferPreset.LOW_LATENCY to tr("سریع (Zap)", "Fast Zap"),
+                        BufferPreset.BALANCED to tr("متعادل", "Balanced"),
+                        BufferPreset.HIGH_STABILITY to tr("پایدار (نت ضعیف)", "High Stability"),
+                    ).forEach { (b, lbl) ->
+                        FilterChip(
+                            selected = s.bufferPreset == b,
+                            onClick = { onSetBufferPreset(b) },
+                            label = { Text(lbl) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(tr("نسبت تصویر پیش‌فرض", "Default Aspect Ratio"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AspectMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = s.defaultAspect == mode,
+                            onClick = { onSetDefaultAspect(mode) },
+                            label = { Text(if (lang == AppLanguage.FA) mode.labelFa else mode.labelEn) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("پخش صدا در پس‌زمینه", "Background Audio Playback"),
+                    subtitle = tr("ادامه پخش صدا هنگام خروج از صفحه (مناسب موزیک و خبر)", "Keep audio playing when minimizing the player"),
+                    checked = s.backgroundAudio,
+                    onCheckedChange = onSetBackgroundAudio,
+                )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("نمایش اطلاعات فنی کدک (Stats HUD)", "Show Live Codec & Bitrate HUD"),
+                    subtitle = tr("رزولوشن، FPS، کدک ویدیو/صدا و بیت‌ریت در پلیر", "Show resolution, FPS, video/audio codec & bitrate"),
+                    checked = s.showCodecHud,
+                    onCheckedChange = onSetShowCodecHud,
+                )
+            }
+        }
+
+        // Appearance & Language
+        item {
+            SettingsCard(title = tr("ظاهر OLED و زبان", "OLED Theme & Language")) {
+                Text(tr("زبان برنامه", "App Language"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = s.language == AppLanguage.FA,
+                        onClick = { onSetLanguage(AppLanguage.FA) },
+                        label = { Text("فارسی (RTL)") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                            selectedLabelColor = palette.accent,
+                        ),
+                    )
+                    FilterChip(
+                        selected = s.language == AppLanguage.EN,
+                        onClick = { onSetLanguage(AppLanguage.EN) },
+                        label = { Text("English (LTR)") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                            selectedLabelColor = palette.accent,
+                        ),
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(tr("رنگ تاکیدی تم OLED", "OLED Accent Color"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AccentPreset.entries.forEach { preset ->
+                        val active = preset == s.accent
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(Color(preset.primaryHex))
+                                .border(
+                                    width = if (active) 3.dp else 1.dp,
+                                    color = if (active) Color.White else palette.stroke,
+                                    shape = CircleShape,
+                                )
+                                .clickable { onSetAccent(preset) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (active) Text("✓", color = Color(0xFF040812), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                ToggleRow(
+                    title = tr("نمایش شماره شبکه‌ها (tvg-chno)", "Show Channel Numbers"),
+                    subtitle = null,
+                    checked = s.showChannelNumbers,
+                    onCheckedChange = onSetShowNumbers,
+                )
+            }
+        }
+
+        // Favorites Backup & Restore
+        item {
+            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها", "Backup & Restore Favorites")) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(
+                        onClick = onExportFavorites,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(AppIcons.Upload, null, tint = palette.accent, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("خروجی JSON", "Export JSON"), color = palette.textPrimary)
+                    }
+                    OutlinedButton(
+                        onClick = onImportFavorites,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(AppIcons.Download, null, tint = palette.emerald, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("بازیابی JSON", "Import JSON"), color = palette.textPrimary)
+                    }
+                }
+            }
+        }
+
+        // App Updates & About
+        item {
+            SettingsCard(title = tr("به‌روزرسانی و درباره برنامه", "Updates & About")) {
+                Text(
+                    text = "4Kings TV v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.textPrimary,
+                )
+                Text(
+                    text = "${tr("متصل به:", "Connected to:")} github.com/${BuildConfig.GITHUB_REPO}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textMuted,
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onCheckUpdate,
+                        enabled = !state.updateChecking,
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.cardHighlight, contentColor = palette.textPrimary),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(
+                            if (state.updateChecking) tr("در حال بررسی...", "Checking...")
+                            else tr("بررسی آپدیت APK", "Check APK Update")
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { onOpenUrl(RepoCatalog.repoWebUrl) },
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text("GitHub", color = palette.accent)
+                    }
+                }
+                state.updateInfo?.let { upd ->
+                    Spacer(Modifier.height(10.dp))
+                    if (upd.isNewer) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(palette.emerald.copy(alpha = 0.14f))
+                                .border(0.8.dp, palette.emerald.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                        ) {
+                            Text(
+                                text = "${tr("نسخه جدید آماده است:", "New version available:")} ${upd.tagName}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = palette.emerald,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            val sizeStr = Formatters.formatBytes(upd.apkSizeBytes)
+                            if (sizeStr.isNotEmpty()) {
+                                Text(sizeStr, style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Button(
+                                onClick = { onOpenUrl(upd.apkDownloadUrl ?: upd.htmlUrl) },
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.emerald, contentColor = Color(0xFF02140D)),
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text(tr("دانلود APK جدید", "Download APK"), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = tr("شما آخرین نسخه (${upd.tagName}) را نصب دارید ✓", "You are up to date (${upd.tagName}) ✓"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.emerald,
+                        )
+                    }
+                }
+                state.updateError?.let { err ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "${tr("خطا در بررسی نسخه:", "Update check failed:")} $err",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                    )
+                }
+            }
+        }
+    }
+
+    // Full Uncapped Changelog Bottom Sheet
+    if (showChangelogSheet && state.summary != null) {
+        val sum = state.summary
+        ModalBottomSheet(
+            onDismissRequest = { showChangelogSheet = false },
+            containerColor = palette.bgElevated,
+        ) {
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item {
+                    Text(
+                        text = tr("تغییرات کامل آخرین بیلد", "Full Latest Build Changes"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary,
+                    )
+                    Text(
+                        text = Formatters.shortIsoUtc(sum.generatedAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (sum.addedChannels.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "${tr("اضافه‌شده", "Added")} (${sum.addedChannels.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = palette.emerald,
+                        )
+                    }
+                    items(sum.addedChannels) { name ->
+                        Text("  + $name", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+                    }
+                }
+                if (sum.recoveredChannels.isNotEmpty()) {
+                    item {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "${tr("بازیابی‌شده", "Recovered")} (${sum.recoveredChannels.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = palette.accent,
+                        )
+                    }
+                    items(sum.recoveredChannels) { name ->
+                        Text("  ↺ $name", style = MaterialTheme.typography.bodySmall, color = palette.textPrimary)
+                    }
+                }
+                if (sum.removedChannels.isNotEmpty()) {
+                    item {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "${tr("حذف‌شده", "Removed")} (${sum.removedChannels.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = palette.rose,
+                        )
+                    }
+                    items(sum.removedChannels) { name ->
+                        Text("  − $name", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                    }
+                }
+                if (sum.addedChannels.isEmpty() && sum.recoveredChannels.isEmpty() && sum.removedChannels.isEmpty()) {
+                    item {
+                        Text(
+                            text = tr("در آخرین بیلد تغییری در فهرست شبکه‌ها ثبت نشده است.", "No channel list changes in the latest build."),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textMuted,
+                        )
+                    }
+                }
+                item { Spacer(Modifier.height(22.dp)) }
+            }
+        }
+    }
+
+    // Hidden Groups Manager Sheet
+    if (showHiddenGroupsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showHiddenGroupsSheet = false },
+            containerColor = palette.bgElevated,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = tr("نمایش / مخفی کردن دسته‌ها", "Show / Hide Groups"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = palette.textPrimary,
+                    )
+                    TextButton(onClick = onResetHiddenGroups) {
+                        Text(tr("نمایش همه", "Show all"), color = palette.accent)
+                    }
+                }
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                ) {
+                    items(state.allGroupNames) { group ->
+                        val visible = group !in s.hiddenGroups
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onToggleHiddenGroup(group) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = visible, onCheckedChange = { onToggleHiddenGroup(group) })
+                            Spacer(Modifier.width(8.dp))
+                            Text(group, style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsCard(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(palette.card)
+            .border(0.75.dp, palette.stroke, shape)
+            .padding(16.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.textPrimary,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(12.dp))
+        content()
+    }
+}
+
+@Composable
+private fun MiniStat(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
+    val palette = LocalOledPalette.current
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.bgElevated)
+            .border(0.6.dp, palette.stroke, RoundedCornerShape(12.dp))
+            .padding(10.dp),
+    ) {
+        Text(value, style = MaterialTheme.typography.titleSmall, color = color, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = palette.textMuted)
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = palette.textPrimary)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = palette.textMuted)
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
