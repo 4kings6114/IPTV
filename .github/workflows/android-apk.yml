@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.4.3 or tag)"
+        description: "Override versionName (default: 0.4.4 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.4.3)"
+        description: "Release tag when publish_release=true (e.g. v0.4.4)"
         required: false
-        default: "v0.4.3"
+        default: "v0.4.4"
 
 permissions:
   contents: read
@@ -54,18 +54,23 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 8.13
+      - name: Set up Gradle 9.9.3
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          gradle-version: "8.13"
+          gradle-version: "9.9.3"
 
-      - name: Accept Android SDK licenses
+      - name: Accept Android SDK licenses & ensure API 37.2 platform
         run: |
           set -euo pipefail
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses >/dev/null || true
+            if [ ! -d "$SDK_ROOT/platforms/android-37.2" ]; then
+              yes | "$SDKMANAGER" "platforms;android-37.2" >/dev/null 2>&1 || \
+                yes | "$SDKMANAGER" --channel=3 "platforms;android-37.2" >/dev/null 2>&1 || \
+                echo "::warning::Could not preinstall platforms;android-37.2; AGP will attempt auto-download."
+            fi
           fi
 
       - name: Compute version metadata
@@ -78,7 +83,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.4.3"
+          version_name="0.4.4"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -96,7 +101,7 @@ jobs:
             should_release="true"
           fi
           # Deterministic SemVer versionCode (major*10000 + minor*100 + patch), matching android/app/build.gradle.kts.
-          # Example: 0.4.3 -> 403 (strictly monotonic and > legacy GITHUB_RUN_NUMBER 32 from v0.4.2).
+          # Example: 0.4.4 -> 404 (strictly monotonic and > legacy GITHUB_RUN_NUMBER 32 from v0.4.2).
           core="${version_name%%-*}"
           IFS='.' read -r v_maj v_min v_pat _ <<< "${core}.0.0"
           v_maj=$(( 10#${v_maj:-0} ))
@@ -241,9 +246,25 @@ jobs:
               raise SystemExit(0)
           sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
           results = []
+          default_levels = {}
           for run in sarif.get("runs", []):
+              tool = run.get("tool", {})
+              for rule in tool.get("driver", {}).get("rules", []) or []:
+                  rid = rule.get("id")
+                  lvl = (rule.get("defaultConfiguration") or {}).get("level")
+                  if rid and lvl:
+                      default_levels[rid] = lvl
+              for ext in tool.get("extensions", []) or []:
+                  for rule in ext.get("rules", []) or []:
+                      rid = rule.get("id")
+                      lvl = (rule.get("defaultConfiguration") or {}).get("level")
+                      if rid and lvl:
+                          default_levels[rid] = lvl
               results.extend(run.get("results", []))
-          levels = Counter(r.get("level", "none") for r in results)
+          levels = Counter(
+              r.get("level") or default_levels.get(r.get("ruleId", ""), "warning")
+              for r in results
+          )
           rules = Counter(r.get("ruleId", "unknown") for r in results)
           critical_security_rules = {
               "HardcodedDebugMode",
@@ -267,8 +288,15 @@ jobs:
               "TrulyRandom",
           }
           blocked = [r for r in results if r.get("ruleId") in critical_security_rules]
+          api_or_backup = [r for r in results if r.get("ruleId") in {"NewApi", "FullBackupContent"}]
           top_str = ", ".join(f"{k}={v}" for k, v in rules.most_common(8))
-          print(f"::notice::Android Lint: total={len(results)} errors={levels.get('error', 0)} warnings={levels.get('warning', 0)} notes={levels.get('note', 0)} blocked_security={len(blocked)} top=[{top_str}]")
+          print(f"::notice::Android Lint: total={len(results)} errors={levels.get('error', 0)} warnings={levels.get('warning', 0)} notes={levels.get('note', 0)} blocked_security={len(blocked)} new_api={rules.get('NewApi', 0)} backup_rules={rules.get('FullBackupContent', 0)} top=[{top_str}]")
+          for item in api_or_backup[:15]:
+              loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
+              uri = (loc.get("artifactLocation") or {}).get("uri", "")
+              line = (loc.get("region") or {}).get("startLine", 0)
+              msg = (item.get("message") or {}).get("text", "").replace("\n", " ")
+              print(f"::warning::Lint [{item.get('ruleId')}] {uri}:{line} — {msg}")
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a", encoding="utf-8") as fh:
@@ -485,7 +513,18 @@ jobs:
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
 
-          ### تازه‌ها در \`v0.4.3\` (سخت‌سازی زنجیرهٔ تأمین، CI و محافظت‌های تکمیلی — بسته ۲)
+          ### تازه‌ها در \`v0.4.4\` (ارتقای Toolchain، تأیید امضای آپدیتر و امکانات پخش)
+          - **آپدیت مستقیم با امضای دائمی (\`owner-release\` / \`versionCode = 404\`):** اولین نسخه با ارتقای مستقیم بدون Uninstall روی \`v0.4.3\` رسمی (بدون از دست رفتن علاقه‌مندی‌ها و تنظیمات)
+          - **تأیید امضای دیجیتال و شناسه بسته در \`ApkUpdater\`:** علاوه بر چک اجباری \`SHA256SUMS.txt\`، گواهی SHA-256 (با پشتیبانی از چرخش کلید v3) و \`applicationId\` فایل APK با نسخه نصب‌شده تطبیق داده می‌شود؛ راهنمای واضح فارسی برای کاربران قدیمی \`-ci\` جهت تهیه بکاپ JSON
+          - **اولویت APK دائمی و پیش‌نمایش تغییرات در صفحه آپدیت:** انتخاب خودکار فایل رسمی غیر\`-ci\` در \`BuildSummaryParser\`، نمایش نشان امضای دائمی و خلاصه تغییرات در \`HubSettingsScreen\`، و حذف خودکار \`*-ci.apk\`های قدیمی هنگام انتشار \`owner-release\` در CI
+          - **تنظیمات ظاهر زیرنویس (\`CaptionStyleCompat\`):** انتخاب اندازه فونت (\`کوچک / عادی / بزرگ / خیلی بزرگ\`) و سبک/رنگ (\`کلاسیک تیره / شفاف با سایه / زرد سینمایی / کنتراست بالا\`) در تنظیمات موتور پخش
+          - **تطبیق خودکار نرخ فریم (Auto Frame Rate — AFR):** استراتژی بدون وقفه روی Android 11+ / Android TV برای پخش روان‌تر مسابقات و فیلم‌های ۲۵/۵۰/۶۰ فریم
+          - **تقویت قفل لمسی پلیر (Touch Lock):** باز کردن قفل با **دوبار لمس یا نگه‌داشتن**، برچسب راهنمای دو‌زبانه و محافظت دکمه \`Back\` در حالت قفل
+          - **پاک‌سازی هشدارهای Android Lint و تست‌های واحد جدید:** رفع \`NewApi\` و \`FullBackupContent\`، گزارش دقیق سطوح خطا در SARIF، و افزودن \`SecurityAndUpdaterTest.kt\`
+          - **ارتقای یکپارچه Toolchain اندروید:** Gradle \`9.9.3\` (با SHA-256 رسمی)، AGP \`9.5.3\` (built-in Kotlin)، Kotlin Compose \`2.5.0\`، \`compileSdk 37.2\` (\`targetSdk 36\`)، \`compose-bom:2026.12.00\`، \`work-runtime-ktx:2.12.0\`، \`mediarouter:1.9.0\` و \`play-services-cast-framework:23.0.0\`
+          - **گسترش نگاشت‌های تأییدشده EPG فارسی (\`epg_aliases.json\`):** افزودن ۲۰ نگاشت مستند IRIB/Persiana (\`QuranTV.ir\`، \`KhozestanTV.ir\`، \`NoorTV.ir\`، \`Tamasha.ir\`، \`PressTV.ir\`، \`PersianaTravel.fr\` و شبکه‌های استانی)
+
+          ### تازه‌های \`v0.4.3\` (شامل‌شده — سخت‌سازی زنجیرهٔ تأمین و CI)
           - **جداسازی امن رفرش ویجت (\`WidgetRefreshReceiver\`):** حذف اکشن سفارشی \`WIDGET_REFRESH\` از receiver اکسپورت‌شدهٔ ویجت و انتقال آن به receiver غیر‌اکسپورت‌شده (\`exported="false"\`) با محدودیت نرخ ۲ ثانیه‌ای برای جلوگیری از اسپم خواندن پایگاه‌داده توسط اپ‌های دیگر
           - **تقویت لایهٔ دفاعی قفل والدین در پخش‌کننده و تنظیمات:** بررسی مستقل قفل والدین در \`PlayerActivity\` هنگام جابه‌جایی شبکه (\`zapRelative\`, انتخاب شبکه و ورودی عددی) و همگام‌سازی فوری ویجت خانه و ردیف Android TV در \`setParentalPin\`، \`clearParentalPin\` و \`lockParentalNow\`
           - **هم‌ترازی قطعی \`versionCode\` با SemVer (\`403\` برای \`0.4.3\`):** جایگزینی \`GITHUB_RUN_NUMBER\` متغیر با فرمول یکسان \`major*10000 + minor*100 + patch\` در \`build.gradle.kts\` و CI (اکیداً بزرگ‌تر از \`32\` در \`v0.4.2\`)
@@ -510,6 +549,16 @@ jobs:
           if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${RUNNER_TEMP}/release-assets/"* --clobber --repo "${GITHUB_REPOSITORY}"
             gh release edit "${TAG}" --notes-file "${NOTE_FILE}" --repo "${GITHUB_REPOSITORY}"
+            if [[ "${MODE}" == "owner-release" ]]; then
+              stale_ci="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name | select(endswith("-ci.apk"))' || true)"
+              if [[ -n "${stale_ci}" ]]; then
+                while IFS= read -r asset_name; do
+                  [[ -n "${asset_name}" ]] || continue
+                  echo "Removing stale ephemeral asset: ${asset_name}"
+                  gh release delete-asset "${TAG}" "${asset_name}" --yes --repo "${GITHUB_REPOSITORY}"
+                done <<< "${stale_ci}"
+              fi
+            fi
           else
             gh release create "${TAG}" "${RUNNER_TEMP}/release-assets/"* \
               --repo "${GITHUB_REPOSITORY}" \
