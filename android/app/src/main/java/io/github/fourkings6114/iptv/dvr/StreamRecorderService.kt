@@ -201,8 +201,8 @@ class StreamRecorderService : Service() {
                     }
 
                     if (isHls && firstBodyText != null) {
-                        var mediaUrl = firstUrl
-                        var mediaText = firstBodyText
+                        var mediaUrl: String = firstUrl
+                        var mediaText: String = firstBodyText
                         if (HlsPlaylistParser.isMasterPlaylist(mediaText)) {
                             val variants = HlsPlaylistParser.parseMasterVariants(mediaText, mediaUrl)
                             val chosen = HlsPlaylistParser.pickRecordingVariant(variants)
@@ -225,8 +225,8 @@ class StreamRecorderService : Service() {
                                 val dedupKey = "${seg.sequence}|${seg.url.substringBefore('?')}"
                                 if (!seenSegments.add(dedupKey)) continue
                                 if (seenSegments.size > 600) {
-                                    val it = seenSegments.iterator()
-                                    repeat(150) { if (it.hasNext()) { it.next(); it.remove() } }
+                                    val iter = seenSegments.iterator()
+                                    repeat(150) { if (iter.hasNext()) { iter.next(); iter.remove() } }
                                 }
 
                                 // Optional fMP4/CMAF init segment

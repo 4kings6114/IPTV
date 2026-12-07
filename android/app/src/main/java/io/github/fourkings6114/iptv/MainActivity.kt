@@ -630,7 +630,7 @@ class MainActivity : ComponentActivity() {
                                     vm.toggleLockChannel(ch.key)
                                 }
                             },
-                            onProbeCompleted = { bestRes -> vm.recordProbeResults(ch.key, mapOf(bestRes.mirrorIndex to bestRes)) },
+                            onProbeCompleted = { bestRes -> vm.recordProbeResults(ch.key, mapOf(bestRes.index to bestRes)) },
                             onOpenExternal = { openExternalPlayer(ch) },
                         )
                     }
