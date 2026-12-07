@@ -89,9 +89,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install hash-pinned ruff
-        run: python -m pip install --quiet --no-input --only-binary=:all: --require-hashes -r .github/requirements/lint.txt
+        run: |
+          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes -r .github/requirements/lint.txt
       - name: Verify Pillow mirror wheel hash matches PyPI spec
-        run: python -m pip install --quiet --no-input --only-binary=:all: --require-hashes --dry-run -r .github/requirements/logo-mirror.txt
+        run: |
+          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes --dry-run -r .github/requirements/logo-mirror.txt
       - name: Run ruff check (.ruff.toml)
         run: ruff check build_playlist.py build_indian.py iptv_builder local_bot tools tests
 

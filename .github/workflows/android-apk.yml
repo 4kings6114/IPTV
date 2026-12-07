@@ -169,7 +169,13 @@ jobs:
         working-directory: android
         run: |
           set -euo pipefail
-          gradle :app:lintDebug --console=plain
+          LOG="${RUNNER_TEMP}/gradle-lint.log"
+          if ! gradle :app:lintDebug --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(FAILURE:|> |Caused by:|ERROR:|e: )' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
           python3 - <<'PY'
           import json
           import os
@@ -208,9 +214,8 @@ jobs:
               "TrulyRandom",
           }
           blocked = [r for r in results if r.get("ruleId") in critical_security_rules]
-          print(f"Android Lint findings: total={len(results)} levels={dict(levels)}")
-          if rules:
-              print("Top rules:", rules.most_common(12))
+          top_str = ", ".join(f"{k}={v}" for k, v in rules.most_common(8))
+          print(f"::notice::Android Lint: total={len(results)} errors={levels.get('error', 0)} warnings={levels.get('warning', 0)} notes={levels.get('note', 0)} blocked_security={len(blocked)} top=[{top_str}]")
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a", encoding="utf-8") as fh:
@@ -352,6 +357,8 @@ jobs:
                   fh.write("\n")
           for apk_name, so_name, min_align in unaligned:
               print(f"::warning::Native library {so_name} in {apk_name} has min PT_LOAD alignment 0x{min_align:x} (< 16 KiB).")
+          if rows and not unaligned:
+              print(f"::notice::16 KiB ELF alignment OK for all {len(rows)} 64-bit native library entries (min PT_LOAD >= 0x4000).")
           PY
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
