@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -43,6 +44,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -57,20 +60,27 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.MainViewModel
 import io.github.fourkings6114.iptv.ui.components.AppIcons
+import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
+import io.github.fourkings6114.iptv.ui.components.ChannelActionSheet
 import io.github.fourkings6114.iptv.ui.components.MiniPlayerBar
-import io.github.fourkings6114.iptv.ui.i18n.tr
+import io.github.fourkings6114.iptv.ui.i18n.trLang
+import io.github.fourkings6114.iptv.ui.player.FloatingPlayerService
+import io.github.fourkings6114.iptv.ui.player.MultiViewActivity
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import io.github.fourkings6114.iptv.ui.player.PlayerActivity
 import io.github.fourkings6114.iptv.ui.screens.ChannelsScreen
 import io.github.fourkings6114.iptv.ui.screens.EpgGuideScreen
+import io.github.fourkings6114.iptv.ui.screens.FolderEditorDialog
 import io.github.fourkings6114.iptv.ui.screens.HomeScreen
 import io.github.fourkings6114.iptv.ui.screens.HubSettingsScreen
 import io.github.fourkings6114.iptv.ui.screens.SavedScreen
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import io.github.fourkings6114.iptv.update.ApkUpdater
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -87,6 +97,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val app = application as FourKingsApp
         handleReminderIntent(intent)
 
         setContent {
@@ -94,6 +105,9 @@ class MainActivity : ComponentActivity() {
             val session by PlaybackSession.state.collectAsState()
             val scope = rememberCoroutineScope()
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
+            var menuChannel by remember { mutableStateOf<Channel?>(null) }
+            var castChannel by remember { mutableStateOf<Channel?>(null) }
+            var showQuickNewFolder by remember { mutableStateOf(false) }
 
             val notifPermLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
@@ -125,8 +139,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            fun openPlayer(channel: Channel, queue: List<Channel>) {
-                val mirrorIdx = state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex ?: 0
+            fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+                val mirrorIdx = mirrorOverride
+                    ?: state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex
+                    ?: 0
                 PlaybackSession.open(
                     packId = state.activePack.id,
                     epgPath = state.activePack.epgPath,
@@ -137,6 +153,60 @@ class MainActivity : ComponentActivity() {
                 )
                 vm.recordChannelOpened(channel, mirrorIdx)
                 PlayerActivity.launch(this@MainActivity)
+            }
+
+            fun openMultiView(seedKey: String? = null, layoutCount: Int? = null) {
+                val queue = state.allChannels
+                if (queue.isNotEmpty() && PlaybackSession.state.value.queue.isEmpty()) {
+                    val seed = seedKey?.let { k -> queue.firstOrNull { it.key == k } } ?: queue.first()
+                    PlaybackSession.open(
+                        packId = state.activePack.id,
+                        epgPath = state.activePack.epgPath,
+                        queue = queue,
+                        channel = seed,
+                        nowNext = state.nowNext,
+                    )
+                }
+                MultiViewActivity.launch(this@MainActivity, seedChannelKey = seedKey, layoutCount = layoutCount)
+            }
+
+            fun openFloating(channel: Channel) {
+                val lang = state.settings.language
+                if (!FloatingPlayerService.canDrawOverlays(this@MainActivity)) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        trLang(
+                            lang,
+                            "لطفاً مجوز «نمایش روی سایر برنامه‌ها» را فعال کنید و دوباره بزنید.",
+                            "Enable 'Display over other apps' permission and tap again.",
+                        ),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    FloatingPlayerService.requestOverlayPermission(this@MainActivity)
+                    return
+                }
+                PlaybackSession.open(
+                    packId = state.activePack.id,
+                    epgPath = state.activePack.epgPath,
+                    queue = state.allChannels.ifEmpty { listOf(channel) },
+                    channel = channel,
+                    nowNext = state.nowNext,
+                )
+                vm.recordChannelOpened(channel, 0)
+                FloatingPlayerService.start(this@MainActivity)
+            }
+
+            fun openExternalPlayer(channel: Channel) {
+                val src = channel.primarySource
+                val url = StreamUrlHelper.normalizeUrl(src.url)
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(Uri.parse(url), "video/*")
+                    putExtra("title", channel.cleanName)
+                    val hdr = ArrayList<String>()
+                    src.headers().forEach { (k, v) -> hdr.add(k); hdr.add(v) }
+                    if (hdr.isNotEmpty()) putExtra("headers", hdr.toTypedArray())
+                }
+                runCatching { startActivity(Intent.createChooser(intent, channel.cleanName)) }
             }
 
             fun openUrl(url: String) {
@@ -248,7 +318,9 @@ class MainActivity : ComponentActivity() {
                                     state = state,
                                     isTablet = isTablet,
                                     bottomPadding = bottomSpace,
-                                    onPlayChannel = ::openPlayer,
+                                    onPlayChannel = { ch, q -> openPlayer(ch, q) },
+                                    onChannelMenu = { menuChannel = it },
+                                    onOpenMultiView = { count -> openMultiView(layoutCount = count) },
                                     onSelectPack = { pack ->
                                         vm.selectPack(pack.id)
                                         activeTab = 1
@@ -269,8 +341,10 @@ class MainActivity : ComponentActivity() {
                                     state = state,
                                     isTablet = isTablet,
                                     bottomPadding = bottomSpace,
-                                    onPlayChannel = ::openPlayer,
+                                    onPlayChannel = { ch, q -> openPlayer(ch, q) },
                                     onToggleFavorite = vm::toggleFavorite,
+                                    onChannelMenu = { menuChannel = it },
+                                    onOpenMultiView = { openMultiView() },
                                     onSearchChange = vm::setSearchQuery,
                                     onSelectGroup = vm::setSelectedGroup,
                                     onSelectPack = { vm.selectPack(it.id) },
@@ -286,7 +360,7 @@ class MainActivity : ComponentActivity() {
                                     state = state,
                                     isTablet = isTablet,
                                     bottomPadding = bottomSpace,
-                                    onPlayChannel = ::openPlayer,
+                                    onPlayChannel = { ch, q -> openPlayer(ch, q) },
                                     onSelectGroup = vm::setEpgGroup,
                                     onSearchChange = vm::setEpgSearch,
                                     onShiftHours = vm::shiftEpgWindow,
@@ -308,8 +382,11 @@ class MainActivity : ComponentActivity() {
                                 3 -> SavedScreen(
                                     state = state,
                                     bottomPadding = bottomSpace,
-                                    onPlayChannel = ::openPlayer,
+                                    onPlayChannel = { ch, q -> openPlayer(ch, q) },
                                     onToggleFavorite = vm::toggleFavorite,
+                                    onChannelMenu = { menuChannel = it },
+                                    onSaveFolder = vm::saveFolder,
+                                    onDeleteFolder = vm::deleteFolder,
                                     onClearHistory = vm::clearHistory,
                                     onDeleteReminder = vm::deleteReminder,
                                 )
@@ -332,8 +409,15 @@ class MainActivity : ComponentActivity() {
                                     onSyncAllNow = { vm.syncActivePack(forcePlaylist = true, forceEpg = true) },
                                     onClearEpgCache = vm::clearEpgCacheAndResync,
                                     onCheckUpdate = vm::checkForUpdate,
+                                    onDownloadUpdate = { upd ->
+                                        vm.startApkDownload(upd) { file ->
+                                            runOnUiThread { ApkUpdater.launchInstaller(this@MainActivity, file) }
+                                        }
+                                    },
+                                    onCancelDownload = vm::cancelApkDownload,
+                                    onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-favorites.json") },
+                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup.json") },
                                     onImportFavorites = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                                 )
                             }
@@ -383,6 +467,49 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+                    }
+
+                    // Shared Channel Context Action Sheet (Folders, Pin, Ping Mirrors, Multi-View, Floating, Cast, VLC)
+                    menuChannel?.let { ch ->
+                        ChannelActionSheet(
+                            channel = ch,
+                            isFavorite = ch.key in state.favorites,
+                            isPinned = ch.key in state.pinnedKeys,
+                            folders = state.folders,
+                            folderChannelMap = state.folderChannelMap,
+                            streamClient = app.streamHttpClient,
+                            onDismiss = { menuChannel = null },
+                            onPlay = { mirrorIdx -> openPlayer(ch, state.filteredChannels.ifEmpty { state.allChannels }, mirrorIdx) },
+                            onToggleFavorite = { vm.toggleFavorite(ch.key) },
+                            onTogglePin = { vm.togglePinned(ch.key) },
+                            onToggleFolder = { fid, member -> vm.setChannelInFolder(fid, ch.key, member) },
+                            onCreateFolderQuick = { showQuickNewFolder = true },
+                            onOpenMultiView = { openMultiView(seedKey = ch.key) },
+                            onOpenFloating = { openFloating(ch) },
+                            onOpenCast = { castChannel = ch },
+                            onOpenExternal = { openExternalPlayer(ch) },
+                        )
+                    }
+
+                    castChannel?.let { ch ->
+                        CastPickerSheet(
+                            castController = app.castController,
+                            channel = ch,
+                            source = ch.primarySource,
+                            liveTitle = state.nowNextFor(ch)?.now?.title,
+                            onDismiss = { castChannel = null },
+                        )
+                    }
+
+                    if (showQuickNewFolder) {
+                        FolderEditorDialog(
+                            initial = null,
+                            onDismiss = { showQuickNewFolder = false },
+                            onSave = { name, color ->
+                                vm.saveFolder(null, name, color)
+                                showQuickNewFolder = false
+                            },
+                        )
                     }
                 }
             }

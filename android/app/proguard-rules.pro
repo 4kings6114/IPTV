@@ -8,6 +8,9 @@
 -keep class androidx.media3.exoplayer.smoothstreaming.SsMediaSource$Factory { <init>(androidx.media3.datasource.DataSource$Factory); }
 -keep class androidx.media3.exoplayer.rtsp.RtspMediaSource$Factory { <init>(); }
 
+# Keep Google Cast OptionsProvider discovered via manifest meta-data reflection.
+-keep class io.github.fourkings6114.iptv.cast.CastOptionsProvider { *; }
+
 # Suppress benign optional native/JVM platform warnings.
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**

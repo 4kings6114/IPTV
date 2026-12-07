@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.1.0 or tag)"
+        description: "Override versionName (default: 0.2.0 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.1.0)"
+        description: "Release tag when publish_release=true (e.g. v0.2.0)"
         required: false
-        default: "v0.1.0"
+        default: "v0.2.0"
 
 permissions:
   contents: read
@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.1.0"
+          version_name="0.2.0"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"

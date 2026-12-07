@@ -67,31 +67,49 @@ object BuildSummaryParser {
         val version = tag.removePrefix("v").removePrefix("V")
         val assets = obj.optJSONArray("assets")
         var bestUrl: String? = null
+        var bestName = ""
         var bestSize = 0L
         var universalUrl: String? = null
+        var universalName = ""
         var universalSize = 0L
         var fallbackUrl: String? = null
+        var fallbackName = ""
         var fallbackSize = 0L
+        var shaSumsUrl: String? = null
         if (assets != null) {
             for (i in 0 until assets.length()) {
                 val a = assets.optJSONObject(i) ?: continue
-                val name = a.optString("name", "").lowercase()
+                val origName = a.optString("name", "")
+                val name = origName.lowercase()
                 val url = a.optString("browser_download_url", "")
                 val size = a.optLong("size", 0L)
-                if (!name.endsWith(".apk") || !url.startsWith("https://")) continue
+                if (!url.startsWith("https://")) continue
+                if (name == "sha256sums.txt") {
+                    shaSumsUrl = url
+                    continue
+                }
+                if (!name.endsWith(".apk")) continue
                 if (name.contains(preferredAbi.lowercase())) {
                     bestUrl = url
+                    bestName = origName
                     bestSize = size
                 } else if (name.contains("universal")) {
                     universalUrl = url
+                    universalName = origName
                     universalSize = size
                 } else if (fallbackUrl == null) {
                     fallbackUrl = url
+                    fallbackName = origName
                     fallbackSize = size
                 }
             }
         }
         val chosenUrl = bestUrl ?: universalUrl ?: fallbackUrl
+        val chosenName = when (chosenUrl) {
+            bestUrl -> bestName
+            universalUrl -> universalName
+            else -> fallbackName
+        }
         val chosenSize = when (chosenUrl) {
             bestUrl -> bestSize
             universalUrl -> universalSize
@@ -102,11 +120,33 @@ object BuildSummaryParser {
             versionName = version,
             htmlUrl = obj.optString("html_url", RepoCatalog.repoWebUrl),
             apkDownloadUrl = chosenUrl,
+            apkFileName = chosenName,
             apkSizeBytes = chosenSize,
+            sha256SumsUrl = shaSumsUrl,
             releaseNotes = obj.optString("body", "").take(2_500),
             publishedAt = obj.optString("published_at", ""),
             isNewer = isNewerVersion(version, currentVersion),
         )
+    }
+
+    /**
+     * Parse standard `sha256sum` output lines (`<64-hex>  <filename>`) for [fileName].
+     */
+    fun parseSha256ForFile(sumsText: String, fileName: String): String? {
+        if (fileName.isBlank()) return null
+        val target = fileName.trim().substringAfterLast('/')
+        for (rawLine in sumsText.lineSequence()) {
+            val line = rawLine.trim()
+            if (line.length < 66) continue
+            val parts = line.split(Regex("\\s+"), limit = 2)
+            if (parts.size != 2) continue
+            val hash = parts[0].lowercase()
+            val name = parts[1].trimStart('*').substringAfterLast('/')
+            if (name.equals(target, ignoreCase = true) && hash.matches(Regex("^[0-9a-f]{64}$"))) {
+                return hash
+            }
+        }
+        return null
     }
 
     fun isNewerVersion(candidate: String, current: String): Boolean {

@@ -5,11 +5,14 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
+import io.github.fourkings6114.iptv.cast.CastController
 import io.github.fourkings6114.iptv.data.AppPrefs
 import io.github.fourkings6114.iptv.data.IptvRepository
 import io.github.fourkings6114.iptv.data.LocalDatabase
+import io.github.fourkings6114.iptv.data.StreamCookieJar
 import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
+import io.github.fourkings6114.iptv.update.ApkUpdater
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -20,11 +23,17 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         private set
     lateinit var streamHttpClient: OkHttpClient
         private set
+    lateinit var streamCookieJar: StreamCookieJar
+        private set
     lateinit var database: LocalDatabase
         private set
     lateinit var prefs: AppPrefs
         private set
     lateinit var repository: IptvRepository
+        private set
+    lateinit var castController: CastController
+        private set
+    lateinit var apkUpdater: ApkUpdater
         private set
 
     override fun onCreate() {
@@ -38,7 +47,9 @@ class FourKingsApp : Application(), ImageLoaderFactory {
             .retryOnConnectionFailure(true)
             .build()
 
+        streamCookieJar = StreamCookieJar()
         streamHttpClient = OkHttpClient.Builder()
+            .cookieJar(streamCookieJar)
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .followRedirects(true)
@@ -49,6 +60,9 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         database = LocalDatabase(this)
         prefs = AppPrefs(this)
         repository = IptvRepository(okHttpClient, database)
+        castController = CastController(this, okHttpClient)
+        apkUpdater = ApkUpdater(this, okHttpClient)
+        apkUpdater.cleanupOldApks()
 
         ReminderScheduler.ensureNotificationChannel(this)
         SyncWorker.schedule(this, prefs.current.autoRefreshHours)

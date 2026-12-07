@@ -63,6 +63,8 @@ fun HomeScreen(
     isTablet: Boolean,
     bottomPadding: androidx.compose.ui.unit.Dp,
     onPlayChannel: (Channel, List<Channel>) -> Unit,
+    onChannelMenu: (Channel) -> Unit,
+    onOpenMultiView: (Int) -> Unit,
     onSelectPack: (PlaylistPack) -> Unit,
     onSyncNow: () -> Unit,
     onToggleLanguage: () -> Unit,
@@ -74,6 +76,9 @@ fun HomeScreen(
     val lang = LocalAppLanguage.current
     val channelByKey = remember(state.allChannels) { state.allChannels.associateBy { it.key } }
 
+    val pinnedChannels = remember(state.pinnedKeys, channelByKey) {
+        state.pinnedKeys.mapNotNull { channelByKey[it] }
+    }
     val recentChannels = remember(state.history, channelByKey) {
         state.history.mapNotNull { channelByKey[it.channelKey] }.take(14)
     }
@@ -437,6 +442,128 @@ fun HomeScreen(
                     accent = palette.accentSecondary,
                     modifier = Modifier.weight(1f).clickable(onClick = onOpenChannelsTab),
                 )
+            }
+        }
+
+        // Phase 2 Quick Actions: Multi-View 2× / 4×
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(palette.accent.copy(alpha = 0.12f))
+                        .border(0.8.dp, palette.accent.copy(alpha = 0.35f), RoundedCornerShape(15.dp))
+                        .clickable { onOpenMultiView(2) }
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(AppIcons.SplitView, null, tint = palette.accent, modifier = Modifier.size(19.dp))
+                    Column {
+                        Text(tr("دو تصویر هم‌زمان", "2× Split View"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                        Text(tr("پخش دوشبکه‌ای", "Watch 2 live"), style = MaterialTheme.typography.labelSmall, color = palette.textMuted)
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(palette.accentSecondary.copy(alpha = 0.12f))
+                        .border(0.8.dp, palette.accentSecondary.copy(alpha = 0.35f), RoundedCornerShape(15.dp))
+                        .clickable { onOpenMultiView(4) }
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(AppIcons.MultiView, null, tint = palette.accentSecondary, modifier = Modifier.size(19.dp))
+                    Column {
+                        Text(tr("چهار تصویر (Quad)", "4× Multi-View"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
+                        Text(tr("عالی برای ورزش و تبلت", "Sports & tablet"), style = MaterialTheme.typography.labelSmall, color = palette.textMuted)
+                    }
+                }
+            }
+        }
+
+        // Pinned Home Channels Rail (user-pinned shortcuts)
+        if (pinnedChannels.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(AppIcons.Pin, null, tint = palette.gold, modifier = Modifier.size(17.dp))
+                        Text(
+                            text = "${tr("شبکه‌های پین‌شده", "Pinned Channels")} (${pinnedChannels.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(pinnedChannels, key = { "pin_${it.key}" }) { ch ->
+                            val nn = state.nowNextFor(ch)
+                            val shape = RoundedCornerShape(16.dp)
+                            Column(
+                                modifier = Modifier
+                                    .width(152.dp)
+                                    .clip(shape)
+                                    .background(palette.card)
+                                    .border(0.9.dp, palette.gold.copy(alpha = 0.42f), shape)
+                                    .clickable { onPlayChannel(ch, pinnedChannels) }
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    ChannelLogo(ch.cleanName, ch.logoUrl, size = 40.dp, cornerRadius = 10.dp)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(CircleShape)
+                                            .background(palette.gold.copy(alpha = 0.16f))
+                                            .clickable { onChannelMenu(ch) },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(AppIcons.Pin, null, tint = palette.gold, modifier = Modifier.size(13.dp))
+                                    }
+                                }
+                                Text(
+                                    text = ch.cleanName,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = palette.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = nn?.now?.title ?: ch.group,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.textMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                nn?.now?.let { live ->
+                                    EpgProgressBar(live.progress(state.nowMs), modifier = Modifier.fillMaxWidth())
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 

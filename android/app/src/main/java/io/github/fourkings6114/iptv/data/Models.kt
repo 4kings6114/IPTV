@@ -260,10 +260,58 @@ data class UpdateInfo(
     val versionName: String,
     val htmlUrl: String,
     val apkDownloadUrl: String?,
+    val apkFileName: String = "",
     val apkSizeBytes: Long,
+    val sha256SumsUrl: String? = null,
     val releaseNotes: String,
     val publishedAt: String,
     val isNewer: Boolean,
+)
+
+data class FavoriteFolder(
+    val id: String,
+    val name: String,
+    val colorHex: Long = 0xFF38BDF8,
+    val sortOrder: Int = 0,
+    val createdAt: Long = 0L,
+)
+
+enum class ProbeStatus {
+    CHECKING,
+    OK,
+    GEO_BLOCKED,
+    OFFLINE,
+    SERVER_ERROR,
+    TIMEOUT,
+    ERROR,
+}
+
+data class MirrorProbeResult(
+    val index: Int,
+    val status: ProbeStatus,
+    val httpCode: Int? = null,
+    val latencyMs: Long = 0L,
+    val streamHint: String = "",
+)
+
+enum class UpdateDownloadPhase {
+    IDLE,
+    DOWNLOADING,
+    VERIFYING,
+    READY,
+    NEEDS_PERMISSION,
+    ERROR,
+}
+
+data class UpdateDownloadState(
+    val phase: UpdateDownloadPhase = UpdateDownloadPhase.IDLE,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = 0L,
+    val progress: Float = 0f,
+    val sha256Verified: Boolean = false,
+    val apkFilePath: String? = null,
+    val errorFa: String? = null,
+    val errorEn: String? = null,
 )
 
 data class UserSettings(
@@ -284,4 +332,6 @@ data class UserSettings(
     val epgOffsetMinutes: Int = 0,
     val hiddenGroups: Set<String> = emptySet(),
     val lastBrightness: Float = -1f,
+    val multiViewKeys: List<String> = emptyList(),
+    val multiViewLayout: Int = 2,
 )

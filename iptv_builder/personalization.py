@@ -5,7 +5,7 @@ import json
 import re
 from dataclasses import replace
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from .classification import infer_language, language_code
 from .config import Settings, country_code
@@ -335,6 +335,44 @@ def personalized_outputs(
     return outputs, report
 
 
+_EPHEMERAL_VARIANT_QUERY_KEYS = frozenset(
+    {
+        "jwt",
+        "token",
+        "access_token",
+        "sid",
+        "session",
+        "sessionid",
+        "session_id",
+        "exp",
+        "expires",
+        "expiry",
+        "hdnts",
+        "hdnea",
+        "wmsauthsign",
+        "signature",
+        "sig",
+        "hmac",
+        "auth",
+        "policy",
+        "key-pair-id",
+        "x-amz-signature",
+    }
+)
+
+
+def _has_new_ephemeral_token(parent_url: str, variant_url: str) -> bool:
+    """Return True when an HLS sub-variant adds session/auth params minted at probe time.
+
+    Expanding redirected session URLs (e.g. Pluto TV 24h IP-bound JWT URLs resolved
+    from ``jmp2.uk/plu-*``) into static ``profile-*.m3u`` files causes HTTP 401/403/410
+    playback errors once the build runner's session expires or is opened from another IP.
+    """
+    parent_keys = {k.casefold() for k, _ in parse_qsl(urlsplit(parent_url).query, keep_blank_values=True)}
+    variant_keys = {k.casefold() for k, _ in parse_qsl(urlsplit(variant_url).query, keep_blank_values=True)}
+    return bool((variant_keys - parent_keys) & _EPHEMERAL_VARIANT_QUERY_KEYS)
+
+
 def expand_variants(candidates: list[Channel], results: dict, history: dict):
     expanded, observations, records = list(candidates), dict(results), dict(history)
     seen = {(channel.identity, channel.probe_key) for channel in candidates}
@@ -343,6 +381,8 @@ def expand_variants(candidates: list[Channel], results: dict, history: dict):
         if not result.healthy:
             continue
         for variant in result.variants:
+            if _has_new_ephemeral_token(channel.request_url, variant.url):
+                continue
             headers = child_request_headers(channel.headers, channel.request_url, variant.url)
             url = variant.url + ("|" + urlencode(headers) if headers else "")
             # Re-encode supported request headers exactly once and do not

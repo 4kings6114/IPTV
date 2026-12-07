@@ -80,6 +80,8 @@ fun ChannelsScreen(
     bottomPadding: Dp,
     onPlayChannel: (Channel, List<Channel>) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    onChannelMenu: (Channel) -> Unit,
+    onOpenMultiView: () -> Unit,
     onSearchChange: (String) -> Unit,
     onSelectGroup: (String?) -> Unit,
     onSelectPack: (PlaylistPack) -> Unit,
@@ -162,6 +164,18 @@ fun ChannelsScreen(
                     color = palette.textMuted,
                     style = MaterialTheme.typography.bodyMedium,
                 )
+            }
+
+            // Multi-View quick launch
+            IconButton(
+                onClick = onOpenMultiView,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(palette.card)
+                    .border(0.8.dp, palette.stroke, RoundedCornerShape(12.dp)),
+            ) {
+                Icon(AppIcons.MultiView, null, tint = palette.accentSecondary, modifier = Modifier.size(18.dp))
             }
 
             // Cycle view mode
@@ -318,6 +332,7 @@ fun ChannelsScreen(
                         bottomPadding = bottomPadding,
                         onPlayChannel = onPlayChannel,
                         onToggleFavorite = onToggleFavorite,
+                        onChannelMenu = onChannelMenu,
                     )
                 }
             }
@@ -354,6 +369,7 @@ fun ChannelsScreen(
                 bottomPadding = bottomPadding,
                 onPlayChannel = onPlayChannel,
                 onToggleFavorite = onToggleFavorite,
+                onChannelMenu = onChannelMenu,
             )
         }
     }
@@ -633,6 +649,7 @@ private fun ChannelCollection(
     bottomPadding: Dp,
     onPlayChannel: (Channel, List<Channel>) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    onChannelMenu: (Channel) -> Unit,
 ) {
     val palette = LocalOledPalette.current
     if (state.filteredChannels.isEmpty()) {
@@ -670,8 +687,10 @@ private fun ChannelCollection(
                         nowMs = state.nowMs,
                         isFavorite = ch.key in state.favorites,
                         showNumber = state.settings.showChannelNumbers,
+                        isPinned = ch.key in state.pinnedKeys,
                         onClick = { onPlayChannel(ch, state.filteredChannels) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
+                        onLongClick = { onChannelMenu(ch) },
                     )
                 }
             }
@@ -688,8 +707,10 @@ private fun ChannelCollection(
                         nowNext = state.nowNextFor(ch),
                         isFavorite = ch.key in state.favorites,
                         showNumber = state.settings.showChannelNumbers,
+                        isPinned = ch.key in state.pinnedKeys,
                         onClick = { onPlayChannel(ch, state.filteredChannels) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
+                        onLongClick = { onChannelMenu(ch) },
                     )
                 }
             }
@@ -707,8 +728,10 @@ private fun ChannelCollection(
                         nowMs = state.nowMs,
                         isFavorite = ch.key in state.favorites,
                         showNumber = state.settings.showChannelNumbers,
+                        isPinned = ch.key in state.pinnedKeys,
                         onClick = { onPlayChannel(ch, state.filteredChannels) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
+                        onLongClick = { onChannelMenu(ch) },
                     )
                 }
             }

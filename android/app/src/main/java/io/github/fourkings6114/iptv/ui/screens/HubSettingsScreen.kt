@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -54,6 +55,8 @@ import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.FfmpegMode
 import io.github.fourkings6114.iptv.data.RepoCatalog
+import io.github.fourkings6114.iptv.data.UpdateDownloadPhase
+import io.github.fourkings6114.iptv.data.UpdateInfo
 import io.github.fourkings6114.iptv.ui.MainUiState
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
@@ -83,6 +86,9 @@ fun HubSettingsScreen(
     onSyncAllNow: () -> Unit,
     onClearEpgCache: () -> Unit,
     onCheckUpdate: () -> Unit,
+    onDownloadUpdate: (UpdateInfo) -> Unit,
+    onCancelDownload: () -> Unit,
+    onInstallUpdate: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onExportFavorites: () -> Unit,
     onImportFavorites: () -> Unit,
@@ -378,9 +384,18 @@ fun HubSettingsScreen(
             }
         }
 
-        // Favorites Backup & Restore
+        // Favorites Backup & Restore (v2: includes custom folders & pinned Home channels)
         item {
-            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها", "Backup & Restore Favorites")) {
+            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها", "Backup & Restore Library (v2)")) {
+                Text(
+                    text = tr(
+                        "شامل علاقه‌مندی‌ها، پوشه‌های سفارشی و شبکه‌های پین‌شده صفحه خانه (سازگار با فایل‌های v1).",
+                        "Includes favorites, custom folders, and pinned Home channels (compatible with v1 backups).",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textMuted,
+                )
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
                         onClick = onExportFavorites,
@@ -456,15 +471,125 @@ fun HubSettingsScreen(
                             )
                             val sizeStr = Formatters.formatBytes(upd.apkSizeBytes)
                             if (sizeStr.isNotEmpty()) {
-                                Text(sizeStr, style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+                                Text(
+                                    text = "${upd.apkFileName.ifBlank { "APK" }} · $sizeStr",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.textSecondary,
+                                )
                             }
                             Spacer(Modifier.height(8.dp))
-                            Button(
-                                onClick = { onOpenUrl(upd.apkDownloadUrl ?: upd.htmlUrl) },
-                                colors = ButtonDefaults.buttonColors(containerColor = palette.emerald, contentColor = Color(0xFF02140D)),
-                                shape = RoundedCornerShape(10.dp),
-                            ) {
-                                Text(tr("دانلود APK جدید", "Download APK"), fontWeight = FontWeight.Bold)
+                            val dl = state.updateDownload
+                            when (dl.phase) {
+                                UpdateDownloadPhase.DOWNLOADING -> {
+                                    LinearProgressIndicator(
+                                        progress = { dl.progress.coerceIn(0.02f, 1f) },
+                                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
+                                        color = palette.emerald,
+                                        trackColor = Color.White.copy(alpha = 0.1f),
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = "${(dl.progress * 100).toInt()}% · ${Formatters.formatBytes(dl.downloadedBytes)} / ${Formatters.formatBytes(dl.totalBytes)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.textPrimary,
+                                        )
+                                        TextButton(onClick = onCancelDownload) {
+                                            Text(tr("لغو", "Cancel"), color = palette.rose)
+                                        }
+                                    }
+                                }
+                                UpdateDownloadPhase.VERIFYING -> {
+                                    Text(
+                                        text = tr("در حال بررسی اصالت SHA-256...", "Verifying SHA-256 checksum..."),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = palette.accent,
+                                    )
+                                }
+                                UpdateDownloadPhase.READY, UpdateDownloadPhase.NEEDS_PERMISSION -> {
+                                    if (dl.sha256Verified) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                        ) {
+                                            Icon(AppIcons.ShieldCheck, null, tint = palette.emerald, modifier = Modifier.size(16.dp))
+                                            Text(
+                                                text = tr("اصالت SHA-256 تأیید شد ✓", "SHA-256 verified ✓"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = palette.emerald,
+                                            )
+                                        }
+                                        Spacer(Modifier.height(6.dp))
+                                    }
+                                    if (dl.phase == UpdateDownloadPhase.NEEDS_PERMISSION) {
+                                        Text(
+                                            text = tr(
+                                                "برای نصب خودکار، مجوز «نصب از منابع ناشناس» را برای 4Kings TV فعال کنید.",
+                                                "Enable 'Install unknown apps' for 4Kings TV to install directly.",
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.gold,
+                                        )
+                                        Spacer(Modifier.height(6.dp))
+                                    }
+                                    Button(
+                                        onClick = onInstallUpdate,
+                                        colors = ButtonDefaults.buttonColors(containerColor = palette.emerald, contentColor = Color(0xFF02140D)),
+                                        shape = RoundedCornerShape(10.dp),
+                                    ) {
+                                        Text(
+                                            text = if (dl.phase == UpdateDownloadPhase.NEEDS_PERMISSION) {
+                                                tr("فعال‌سازی مجوز و نصب", "Allow & Install APK")
+                                            } else {
+                                                tr("نصب APK دانلودشده", "Install Downloaded APK")
+                                            },
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
+                                }
+                                else -> {
+                                    if (dl.phase == UpdateDownloadPhase.ERROR) {
+                                        val errMsg = if (s.language == AppLanguage.FA) dl.errorFa else dl.errorEn
+                                        if (!errMsg.isNullOrBlank()) {
+                                            Text(errMsg, style = MaterialTheme.typography.labelSmall, color = palette.rose)
+                                            Spacer(Modifier.height(6.dp))
+                                        }
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (upd.apkDownloadUrl != null) {
+                                            Button(
+                                                onClick = { onDownloadUpdate(upd) },
+                                                colors = ButtonDefaults.buttonColors(containerColor = palette.emerald, contentColor = Color(0xFF02140D)),
+                                                shape = RoundedCornerShape(10.dp),
+                                            ) {
+                                                Icon(AppIcons.Download, null, Modifier.size(16.dp))
+                                                Spacer(Modifier.width(5.dp))
+                                                Text(tr("دانلود و نصب خودکار", "Download & Install"), fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                        OutlinedButton(
+                                            onClick = { onOpenUrl(upd.apkDownloadUrl ?: upd.htmlUrl) },
+                                            shape = RoundedCornerShape(10.dp),
+                                        ) {
+                                            Text(tr("مرورگر", "Browser"), color = palette.textPrimary)
+                                        }
+                                    }
+                                    if (upd.apkFileName.contains("-ci.apk", ignoreCase = true)) {
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(
+                                            text = tr(
+                                                "نکته: بیلدهای -ci با کلید موقت امضا شده‌اند؛ اگر نصب نشد ابتدا نسخه قبلی را حذف کنید (یا کلید دائمی ANDROID_KEYSTORE_* تنظیم کنید).",
+                                                "Note: -ci builds use an ephemeral key; uninstall the previous version first if Android rejects the upgrade (or configure ANDROID_KEYSTORE_*).",
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.textMuted,
+                                        )
+                                    }
+                                }
                             }
                         }
                     } else {

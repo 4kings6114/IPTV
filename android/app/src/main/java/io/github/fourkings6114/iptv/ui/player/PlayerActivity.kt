@@ -34,6 +34,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -73,6 +75,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -96,6 +99,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -104,34 +108,36 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.okhttp.OkHttpDataSource
-import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import io.github.fourkings6114.iptv.FourKingsApp
+import io.github.fourkings6114.iptv.cast.CastController
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.EpgProgramme
-import io.github.fourkings6114.iptv.data.FfmpegMode
+import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
+import io.github.fourkings6114.iptv.data.MirrorProbeResult
+import io.github.fourkings6114.iptv.data.PlaybackAttempt
+import io.github.fourkings6114.iptv.data.ProbeStatus
+import io.github.fourkings6114.iptv.data.StreamHealthChecker
 import io.github.fourkings6114.iptv.data.StreamSource
+import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.ui.components.AppIcons
+import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
 import io.github.fourkings6114.iptv.ui.components.EpgProgressBar
 import io.github.fourkings6114.iptv.ui.components.LivePulseDot
+import io.github.fourkings6114.iptv.ui.components.MirrorProbeBadge
 import io.github.fourkings6114.iptv.ui.components.QualityBadge
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
@@ -142,6 +148,7 @@ import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
 import kotlin.math.roundToInt
 
 private data class CodecTelemetry(
@@ -175,7 +182,7 @@ private data class CodecTelemetry(
 }
 
 private enum class PlayerSheet {
-    NONE, TRACKS, MIRRORS, SCHEDULE, SLEEP_TIMER
+    NONE, TRACKS, MIRRORS, SCHEDULE, SLEEP_TIMER, CAST
 }
 
 private enum class HudKind {
@@ -192,12 +199,16 @@ class PlayerActivity : ComponentActivity() {
     private var currentMirrorIdxState = MutableStateFlow(0)
     private var isBufferingState = MutableStateFlow(true)
     private var isPlayingState = MutableStateFlow(true)
-    private var errorTextState = MutableStateFlow<String?>(null)
+    private var errorDiagnosisState = MutableStateFlow<HttpErrorDiagnosis?>(null)
     private var statusToastState = MutableStateFlow<String?>(null)
     private var tracksState = MutableStateFlow<Tracks>(Tracks.EMPTY)
     private var telemetryState = MutableStateFlow(CodecTelemetry())
     private var favoritesState = MutableStateFlow<Set<String>>(emptySet())
     private var triedMirrors = HashSet<Int>()
+    private var mirrorAttempts: List<PlaybackAttempt> = emptyList()
+    private var mirrorAttemptIdx = 0
+    private var activeAttemptUrl = ""
+    private var enteringFloatingOverlay = false
 
     private val pipActionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -216,7 +227,9 @@ class PlayerActivity : ComponentActivity() {
         app = application as FourKingsApp
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-        // Restore persisted gesture brightness if user set one earlier.
+        // Close any floating overlay player so audio never doubles.
+        FloatingPlayerService.stop(this)
+
         val savedBright = app.prefs.current.lastBrightness
         if (savedBright in 0.02f..1f) {
             window.attributes = window.attributes.apply { screenBrightness = savedBright }
@@ -236,7 +249,41 @@ class PlayerActivity : ComponentActivity() {
         }
 
         registerPipReceiver()
-        exoPlayer = buildExoPlayer()
+        exoPlayer = ExoPlayerFactory.buildPlayer(this, app, lightweight = false, handleAudioFocus = true).apply {
+            addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    isBufferingState.value = state == Player.STATE_BUFFERING
+                    if (state == Player.STATE_READY) {
+                        errorDiagnosisState.value = null
+                        updateTelemetry(this@apply)
+                        updatePipParams()
+                    }
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    isPlayingState.value = isPlaying
+                    PlaybackSession.setPlaying(isPlaying)
+                    updatePipParams()
+                }
+
+                override fun onTracksChanged(tracks: Tracks) {
+                    tracksState.value = tracks
+                    updateTelemetry(this@apply)
+                }
+
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    telemetryState.value = telemetryState.value.copy(
+                        width = videoSize.width,
+                        height = videoSize.height,
+                    )
+                    updatePipParams()
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    handleStreamError(error)
+                }
+            })
+        }
         playChannel(initial, snapshot.preferredMirrorIndex)
 
         setContent {
@@ -246,7 +293,7 @@ class PlayerActivity : ComponentActivity() {
             val mirrorIdx by currentMirrorIdxState.collectAsState()
             val buffering by isBufferingState.collectAsState()
             val playing by isPlayingState.collectAsState()
-            val errorText by errorTextState.collectAsState()
+            val diagnosis by errorDiagnosisState.collectAsState()
             val statusToast by statusToastState.collectAsState()
             val tracks by tracksState.collectAsState()
             val telemetry by telemetryState.collectAsState()
@@ -260,19 +307,19 @@ class PlayerActivity : ComponentActivity() {
                     channel = active,
                     queue = session.queue,
                     nowNextMap = session.nowNext,
-                    epgPath = session.epgPath,
                     mirrorIdx = mirrorIdx,
                     isBuffering = buffering,
                     isPlaying = playing,
                     isFavorite = active.key in favs,
                     inPip = inPip,
-                    errorText = errorText,
+                    diagnosis = diagnosis,
                     statusToast = statusToast,
                     tracks = tracks,
                     telemetry = telemetry,
                     showCodecHudInitial = settings.showCodecHud,
                     defaultAspect = settings.defaultAspect,
-                    epgOffsetMin = settings.epgOffsetMinutes,
+                    streamClient = app.streamHttpClient,
+                    castController = app.castController,
                     onBack = { finish() },
                     onTogglePlayPause = { togglePlayPause() },
                     onPrev = { zapRelative(-1) },
@@ -289,6 +336,12 @@ class PlayerActivity : ComponentActivity() {
                     },
                     onToggleFavorite = { toggleFavorite(active.key) },
                     onEnterPip = { enterPipSafe() },
+                    onEnterFloating = { enterFloatingOverlay(active, mirrorIdx) },
+                    onOpenMultiView = {
+                        exoPlayer?.pause()
+                        MultiViewActivity.launch(this@PlayerActivity, seedChannelKey = active.key)
+                        finish()
+                    },
                     onOpenExternal = { openInExternalPlayer(active, active.sources.getOrElse(mirrorIdx) { active.primarySource }) },
                     onToggleOrientation = { toggleOrientation() },
                     onSleepExpire = {
@@ -316,7 +369,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (!app.prefs.current.backgroundAudio && isPlayingState.value) {
+        if (!enteringFloatingOverlay && !app.prefs.current.backgroundAudio && isPlayingState.value) {
             enterPipSafe()
         }
     }
@@ -331,12 +384,13 @@ class PlayerActivity : ComponentActivity() {
         super.onStop()
         if (!isChangingConfigurations && !app.prefs.current.backgroundAudio) {
             exoPlayer?.pause()
-            PlaybackSession.setPlaying(false)
+            if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
         }
     }
 
     override fun onResume() {
         super.onResume()
+        enteringFloatingOverlay = false
         hideSystemBars()
     }
 
@@ -344,130 +398,105 @@ class PlayerActivity : ComponentActivity() {
         runCatching { unregisterReceiver(pipActionReceiver) }
         exoPlayer?.release()
         exoPlayer = null
-        PlaybackSession.setPlaying(false)
+        if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
         super.onDestroy()
     }
 
-    private fun buildExoPlayer(): ExoPlayer {
-        val s = app.prefs.current
-        val extMode = when (s.ffmpegMode) {
-            FfmpegMode.AUTO -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
-            FfmpegMode.PREFER -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
-            FfmpegMode.OFF -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF
-        }
-        val renderersFactory = DefaultRenderersFactory(this)
-            .setExtensionRendererMode(extMode)
-            .setEnableDecoderFallback(true)
-
-        val buf = s.bufferPreset
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(buf.minBufferMs, buf.maxBufferMs, buf.playbackStartMs, buf.rebufferMs)
-            .setPrioritizeTimeOverSizeThresholds(true)
-            .build()
-
-        val audioAttrs = AudioAttributes.Builder()
-            .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-            .build()
-
-        return ExoPlayer.Builder(this, renderersFactory)
-            .setLoadControl(loadControl)
-            .setAudioAttributes(audioAttrs, true)
-            .setHandleAudioBecomingNoisy(true)
-            .build()
-            .apply {
-                addListener(object : Player.Listener {
-                    override fun onPlaybackStateChanged(state: Int) {
-                        isBufferingState.value = state == Player.STATE_BUFFERING
-                        if (state == Player.STATE_READY) {
-                            errorTextState.value = null
-                            updateTelemetry(this@apply)
-                            updatePipParams()
-                        }
-                    }
-
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        isPlayingState.value = isPlaying
-                        PlaybackSession.setPlaying(isPlaying)
-                        updatePipParams()
-                    }
-
-                    override fun onTracksChanged(tracks: Tracks) {
-                        tracksState.value = tracks
-                        updateTelemetry(this@apply)
-                    }
-
-                    override fun onVideoSizeChanged(videoSize: VideoSize) {
-                        telemetryState.value = telemetryState.value.copy(
-                            width = videoSize.width,
-                            height = videoSize.height,
-                        )
-                        updatePipParams()
-                    }
-
-                    override fun onPlayerError(error: PlaybackException) {
-                        handleStreamError(error)
-                    }
-                })
-            }
-    }
-
     private fun playChannel(channel: Channel, mirrorIndex: Int, resetTried: Boolean = true) {
-        val player = exoPlayer ?: return
         val safeIdx = mirrorIndex.coerceIn(0, (channel.sources.size - 1).coerceAtLeast(0))
         if (resetTried) triedMirrors.clear()
         triedMirrors.add(safeIdx)
 
         currentChannelState.value = channel
         currentMirrorIdxState.value = safeIdx
-        errorTextState.value = null
+        errorDiagnosisState.value = null
         isBufferingState.value = true
         telemetryState.value = CodecTelemetry()
 
         val source = channel.sources[safeIdx]
-        val headers = LinkedHashMap<String, String>().apply {
-            put("User-Agent", source.userAgent.ifBlank { "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36" })
-            if (source.referer.isNotBlank()) put("Referer", source.referer)
-            if (source.origin.isNotBlank()) put("Origin", source.origin)
-        }
-        val okFactory = OkHttpDataSource.Factory(app.streamHttpClient)
-            .setDefaultRequestProperties(headers)
-        val mediaSourceFactory = DefaultMediaSourceFactory(okFactory)
-        val mediaItem = MediaItem.fromUri(source.url)
-
-        player.stop()
-        player.clearMediaItems()
-        player.setMediaSource(mediaSourceFactory.createMediaSource(mediaItem))
-        player.prepare()
-        player.playWhenReady = true
+        mirrorAttempts = StreamUrlHelper.buildAttempts(source)
+        mirrorAttemptIdx = 0
+        startCurrentAttempt()
 
         lifecycleScope.launch {
             app.repository.recordWatch(channel.key, safeIdx)
         }
     }
 
+    private fun startCurrentAttempt() {
+        val player = exoPlayer ?: return
+        val attempt = mirrorAttempts.getOrNull(mirrorAttemptIdx) ?: return
+        activeAttemptUrl = attempt.url
+        isBufferingState.value = true
+        errorDiagnosisState.value = null
+
+        player.stop()
+        player.clearMediaItems()
+        player.setMediaSource(ExoPlayerFactory.createMediaSource(app, attempt))
+        player.prepare()
+        player.playWhenReady = true
+    }
+
     private fun handleStreamError(error: PlaybackException) {
         val ch = currentChannelState.value ?: return
         val lang = app.prefs.current.language
-        if (app.prefs.current.autoFailover && ch.sources.size > 1) {
-            val nextIdx = ch.sources.indices.firstOrNull { it !in triedMirrors }
-            if (nextIdx != null) {
-                statusToastState.value = trLang(
-                    lang,
-                    "در حال اتصال خودکار به لینک جایگزین ${nextIdx + 1} از ${ch.sources.size}...",
-                    "Switching automatically to backup mirror ${nextIdx + 1}/${ch.sources.size}...",
-                )
-                playChannel(ch, nextIdx, resetTried = false)
-                return
+        val diag = ExoPlayerFactory.diagnoseError(error, activeAttemptUrl)
+
+        if (app.prefs.current.autoFailover) {
+            // 1) Try smart per-mirror retry attempts (Pluto TV gateway/fresh web session, or VLC User-Agent on 401/403).
+            val nextAttemptIdx = mirrorAttemptIdx + 1
+            if (nextAttemptIdx < mirrorAttempts.size) {
+                val shouldTry = StreamUrlHelper.extractPlutoChannelId(ch.sources[currentMirrorIdxState.value].url) != null ||
+                    diag.retryWithAlternateUa ||
+                    diag.statusCode in listOf(400, 401, 403, 406)
+                if (shouldTry) {
+                    mirrorAttemptIdx = nextAttemptIdx
+                    val next = mirrorAttempts[nextAttemptIdx]
+                    statusToastState.value = trLang(lang, next.tagFa, next.tagEn)
+                    startCurrentAttempt()
+                    return
+                }
+            }
+
+            // 2) Try next playlist backup mirror (playlist-alternatives.m3u / playlist-backup.m3u).
+            if (ch.sources.size > 1) {
+                val nextMirror = ch.sources.indices.firstOrNull { it !in triedMirrors }
+                if (nextMirror != null) {
+                    statusToastState.value = trLang(
+                        lang,
+                        "در حال اتصال خودکار به لینک جایگزین ${nextMirror + 1} از ${ch.sources.size}...",
+                        "Switching automatically to backup mirror ${nextMirror + 1}/${ch.sources.size}...",
+                    )
+                    playChannel(ch, nextMirror, resetTried = false)
+                    return
+                }
             }
         }
+
         isBufferingState.value = false
-        val code = error.errorCodeName
-        errorTextState.value = trLang(
-            lang,
-            "خطا در پخش استریم ($code). می‌توانید دوباره تلاش کنید یا با VLC/MX باز کنید.",
-            "Playback failed ($code). Retry, pick another mirror, or open in VLC/MX.",
-        )
+        errorDiagnosisState.value = diag
+    }
+
+    private fun enterFloatingOverlay(channel: Channel, mirrorIdx: Int) {
+        val lang = app.prefs.current.language
+        if (!FloatingPlayerService.canDrawOverlays(this)) {
+            Toast.makeText(
+                this,
+                trLang(
+                    lang,
+                    "لطفاً مجوز نمایش روی سایر برنامه‌ها را فعال کنید و دوباره بزنید.",
+                    "Please allow 'Display over other apps' permission and tap again.",
+                ),
+                Toast.LENGTH_LONG,
+            ).show()
+            FloatingPlayerService.requestOverlayPermission(this)
+            return
+        }
+        enteringFloatingOverlay = true
+        PlaybackSession.selectChannel(channel, mirrorIdx)
+        exoPlayer?.pause()
+        FloatingPlayerService.start(this)
+        finish()
     }
 
     private fun togglePlayPause() {
@@ -536,8 +565,9 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun openInExternalPlayer(channel: Channel, source: StreamSource) {
+        val url = StreamUrlHelper.normalizeUrl(source.url)
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(source.url), "video/*")
+            setDataAndType(Uri.parse(url), "video/*")
             putExtra("title", channel.cleanName)
             val headerList = ArrayList<String>()
             source.headers().forEach { (k, v) ->
@@ -645,19 +675,19 @@ private fun PlayerRoot(
     channel: Channel,
     queue: List<Channel>,
     nowNextMap: Map<String, io.github.fourkings6114.iptv.data.NowNext>,
-    epgPath: String,
     mirrorIdx: Int,
     isBuffering: Boolean,
     isPlaying: Boolean,
     isFavorite: Boolean,
     inPip: Boolean,
-    errorText: String?,
+    diagnosis: HttpErrorDiagnosis?,
     statusToast: String?,
     tracks: Tracks,
     telemetry: CodecTelemetry,
     showCodecHudInitial: Boolean,
     defaultAspect: AspectMode,
-    epgOffsetMin: Int,
+    streamClient: OkHttpClient,
+    castController: CastController,
     onBack: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onPrev: () -> Unit,
@@ -667,6 +697,8 @@ private fun PlayerRoot(
     onRetry: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEnterPip: () -> Unit,
+    onEnterFloating: () -> Unit,
+    onOpenMultiView: () -> Unit,
     onOpenExternal: () -> Unit,
     onToggleOrientation: () -> Unit,
     onSleepExpire: () -> Unit,
@@ -698,19 +730,21 @@ private fun PlayerRoot(
     var scheduleList by remember { mutableStateOf<List<EpgProgramme>>(emptyList()) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
+    var probeResults by remember(channel.key) { mutableStateOf<Map<Int, MirrorProbeResult>>(emptyMap()) }
+    var probingMirrors by remember(channel.key) { mutableStateOf(false) }
+
+    val castState by castController.state.collectAsState()
     val nowNext = remember(channel, nowNextMap) {
         channel.epgLookupKeys().firstNotNullOfOrNull { nowNextMap[it] }
     }
 
-    // Auto-hide controls after 4.5s while playing.
-    LaunchedEffect(controlsVisible, interactionNonce, isPlaying, drawerOpen, activeSheet) {
-        if (controlsVisible && isPlaying && !drawerOpen && activeSheet == PlayerSheet.NONE) {
+    LaunchedEffect(controlsVisible, interactionNonce, isPlaying, drawerOpen, activeSheet, diagnosis) {
+        if (controlsVisible && isPlaying && diagnosis == null && !drawerOpen && activeSheet == PlayerSheet.NONE) {
             delay(4_500L)
             controlsVisible = false
         }
     }
 
-    // Auto-dismiss gesture HUD.
     LaunchedEffect(hudNonce) {
         if (hudKind != HudKind.NONE) {
             delay(1_100L)
@@ -718,7 +752,6 @@ private fun PlayerRoot(
         }
     }
 
-    // Auto-dismiss failover toast.
     LaunchedEffect(statusToast) {
         if (statusToast != null) {
             delay(3_200L)
@@ -726,7 +759,6 @@ private fun PlayerRoot(
         }
     }
 
-    // Sleep timer countdown.
     LaunchedEffect(sleepRemainingSec > 0L) {
         while (sleepRemainingSec > 0L) {
             delay(1_000L)
@@ -735,7 +767,6 @@ private fun PlayerRoot(
         }
     }
 
-    // Keep EPG live bar ticking.
     LaunchedEffect(Unit) {
         while (true) {
             delay(30_000L)
@@ -749,7 +780,6 @@ private fun PlayerRoot(
             .background(Color.Black)
             .onSizeChanged { containerSize = it }
     ) {
-        // Video Surface
         val videoModifier = when (aspectMode) {
             AspectMode.RATIO_16_9 -> Modifier.fillMaxWidth().aspectRatio(16f / 9f).align(Alignment.Center)
             AspectMode.RATIO_4_3 -> Modifier.fillMaxHeight().aspectRatio(4f / 3f).align(Alignment.Center)
@@ -849,8 +879,7 @@ private fun PlayerRoot(
             )
         }
 
-        // Buffering indicator
-        if (isBuffering && errorText == null && !inPip) {
+        if (isBuffering && diagnosis == null && !inPip) {
             CircularProgressIndicator(
                 color = palette.accent,
                 strokeWidth = 3.dp,
@@ -858,22 +887,61 @@ private fun PlayerRoot(
             )
         }
 
-        // Error overlay with Retry / Mirror / External VLC options
-        if (errorText != null && !inPip) {
+        // Upgraded Diagnostic Error Card with exact HTTP status code, RTL-safe bidi, Mirror Ping & Back button
+        if (diagnosis != null && !inPip) {
             Column(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(24.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xE80A0E18))
-                    .border(1.dp, palette.liveRed.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 24.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color(0xF00B101B))
+                    .border(
+                        1.dp,
+                        (if (diagnosis.likelyGeoBlocked) palette.gold else palette.liveRed).copy(alpha = 0.55f),
+                        RoundedCornerShape(22.dp),
+                    )
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(channel.cleanName, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text(errorText, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFCA5A5))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = channel.cleanName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    diagnosis.statusCode?.let { code ->
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(7.dp))
+                                .background((if (diagnosis.likelyGeoBlocked) palette.gold else palette.liveRed).copy(alpha = 0.2f))
+                                .padding(horizontal = 7.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = "\u2066HTTP $code\u2069",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (diagnosis.likelyGeoBlocked) palette.gold else Color(0xFFFCA5A5),
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = if (lang == AppLanguage.FA) diagnosis.messageFa else diagnosis.messageEn,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (diagnosis.likelyGeoBlocked) Color(0xFFFDE68A) else Color(0xFFFCA5A5),
+                    textAlign = TextAlign.Center,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Button(
                         onClick = onRetry,
                         colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color(0xFF04101B)),
@@ -882,13 +950,21 @@ private fun PlayerRoot(
                         Spacer(Modifier.width(4.dp))
                         Text(tr("تلاش مجدد", "Retry"), fontWeight = FontWeight.Bold)
                     }
-                    if (channel.sources.size > 1) {
-                        OutlinedButton(onClick = { activeSheet = PlayerSheet.MIRRORS }) {
-                            Text(tr("لینک‌ها (${channel.sources.size})", "Mirrors (${channel.sources.size})"), color = Color.White)
-                        }
-                    }
                     OutlinedButton(onClick = onOpenExternal) {
                         Text("VLC/MX", color = palette.accent)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TextButton(onClick = { activeSheet = PlayerSheet.MIRRORS }) {
+                        Icon(AppIcons.Radar, null, tint = palette.textSecondary, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "${tr("تست لینک‌ها", "Ping Mirrors")} (${channel.sources.size})",
+                            color = palette.textSecondary,
+                        )
+                    }
+                    TextButton(onClick = onBack) {
+                        Text(tr("بازگشت", "Back"), color = palette.textMuted)
                     }
                 }
             }
@@ -912,7 +988,7 @@ private fun PlayerRoot(
             }
         }
 
-        // Gesture HUD Pill (Brightness / Volume / Zoom / Aspect)
+        // Gesture HUD Pill
         AnimatedVisibility(
             visible = hudKind != HudKind.NONE && !inPip,
             enter = fadeIn(),
@@ -931,15 +1007,14 @@ private fun PlayerRoot(
                 val icon = when (hudKind) {
                     HudKind.BRIGHTNESS -> AppIcons.Brightness
                     HudKind.VOLUME -> if (hudValue <= 0.01f) AppIcons.VolumeOff else AppIcons.Volume
-                    HudKind.ZOOM, HudKind.ASPECT -> AppIcons.Aspect
-                    HudKind.NONE -> AppIcons.Aspect
+                    HudKind.ZOOM, HudKind.ASPECT, HudKind.NONE -> AppIcons.Aspect
                 }
                 Icon(icon, null, tint = palette.accent, modifier = Modifier.size(22.dp))
                 Text(hudText, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
 
-        // Always-available Codec Nerd HUD when toggled on
+        // Codec Nerd HUD
         if (showCodecHud && !inPip && telemetry.summary().isNotBlank()) {
             Box(
                 modifier = Modifier
@@ -951,17 +1026,13 @@ private fun PlayerRoot(
                     .border(0.6.dp, palette.accent.copy(alpha = 0.4f), RoundedCornerShape(9.dp))
                     .padding(horizontal = 9.dp, vertical = 4.dp),
             ) {
-                Text(
-                    text = telemetry.summary(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.accent,
-                )
+                Text(telemetry.summary(), style = MaterialTheme.typography.labelSmall, color = palette.accent)
             }
         }
 
         // Main Frosted Cinema Controls Overlay
         AnimatedVisibility(
-            visible = controlsVisible && !inPip && !drawerOpen,
+            visible = (controlsVisible || diagnosis != null) && !inPip && !drawerOpen,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.fillMaxSize(),
@@ -989,18 +1060,18 @@ private fun PlayerRoot(
                             .align(Alignment.TopCenter)
                             .background(Brush.verticalGradient(listOf(Color(0xDC000000), Color.Transparent)))
                             .safeDrawingPadding()
-                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = onBack) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(38.dp)) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White)
                         }
-                        ChannelLogo(channel.cleanName, channel.logoUrl, size = 38.dp, cornerRadius = 9.dp)
-                        Spacer(Modifier.width(10.dp))
+                        ChannelLogo(channel.cleanName, channel.logoUrl, size = 36.dp, cornerRadius = 9.dp)
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
                                 LivePulseDot()
                                 channel.number?.let {
@@ -1008,7 +1079,7 @@ private fun PlayerRoot(
                                 }
                                 Text(
                                     text = channel.cleanName,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleSmall,
                                     color = Color.White,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -1024,65 +1095,73 @@ private fun PlayerRoot(
                                 )
                             }
                         }
-                        IconButton(onClick = { onToggleFavorite(); interactionNonce++ }) {
+                        IconButton(onClick = { onToggleFavorite(); interactionNonce++ }, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                 contentDescription = null,
                                 tint = if (isFavorite) palette.rose else Color.White,
+                                modifier = Modifier.size(19.dp),
                             )
                         }
-                        IconButton(onClick = { showCodecHud = !showCodecHud; interactionNonce++ }) {
-                            Icon(AppIcons.Speed, null, tint = if (showCodecHud) palette.accent else Color.White, modifier = Modifier.size(20.dp))
+                        IconButton(onClick = { activeSheet = PlayerSheet.CAST; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                AppIcons.Cast,
+                                null,
+                                tint = if (castState.connectedDevice != null) palette.emerald else Color.White,
+                                modifier = Modifier.size(19.dp),
+                            )
                         }
-                        IconButton(onClick = { activeSheet = PlayerSheet.SLEEP_TIMER; interactionNonce++ }) {
-                            Icon(AppIcons.Timer, null, tint = if (sleepRemainingSec > 0) palette.gold else Color.White, modifier = Modifier.size(20.dp))
+                        IconButton(onClick = { showCodecHud = !showCodecHud; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
+                            Icon(AppIcons.Speed, null, tint = if (showCodecHud) palette.accent else Color.White, modifier = Modifier.size(19.dp))
+                        }
+                        IconButton(onClick = { activeSheet = PlayerSheet.SLEEP_TIMER; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
+                            Icon(AppIcons.Timer, null, tint = if (sleepRemainingSec > 0) palette.gold else Color.White, modifier = Modifier.size(19.dp))
                         }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            IconButton(onClick = onEnterPip) {
-                                Icon(AppIcons.PiP, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                            IconButton(onClick = onEnterPip, modifier = Modifier.size(36.dp)) {
+                                Icon(AppIcons.PiP, null, tint = Color.White, modifier = Modifier.size(19.dp))
                             }
                         }
-                        IconButton(onClick = onOpenExternal) {
-                            Icon(AppIcons.External, null, tint = Color.White, modifier = Modifier.size(19.dp))
-                        }
-                        IconButton(onClick = { locked = true; interactionNonce++ }) {
-                            Icon(AppIcons.Lock, null, tint = Color.White, modifier = Modifier.size(19.dp))
+                        IconButton(onClick = { locked = true; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
+                            Icon(AppIcons.Lock, null, tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
 
-                    // Center Quick Zap Controls
-                    Row(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalArrangement = Arrangement.spacedBy(26.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        GlassCircleButton(AppIcons.SkipPrev, 48.dp) { onPrev(); interactionNonce++ }
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(palette.accent.copy(alpha = 0.92f))
-                                .clickable { onTogglePlayPause(); interactionNonce++ },
-                            contentAlignment = Alignment.Center,
+                    // Center Quick Zap Controls (hidden while error card is shown in center)
+                    if (diagnosis == null) {
+                        Row(
+                            modifier = Modifier.align(Alignment.Center),
+                            horizontalArrangement = Arrangement.spacedBy(26.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = if (isPlaying) AppIcons.Pause else Icons.Filled.PlayArrow,
-                                contentDescription = null,
-                                tint = Color(0xFF04101B),
-                                modifier = Modifier.size(34.dp),
-                            )
+                            GlassCircleButton(AppIcons.SkipPrev, 48.dp) { onPrev(); interactionNonce++ }
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.accent.copy(alpha = 0.92f))
+                                    .clickable { onTogglePlayPause(); interactionNonce++ },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = if (isPlaying) AppIcons.Pause else Icons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                    tint = Color(0xFF04101B),
+                                    modifier = Modifier.size(34.dp),
+                                )
+                            }
+                            GlassCircleButton(AppIcons.SkipNext, 48.dp) { onNext(); interactionNonce++ }
                         }
-                        GlassCircleButton(AppIcons.SkipNext, 48.dp) { onNext(); interactionNonce++ }
                     }
 
-                    // Bottom Gradient: Now/Next EPG + Action Pills
+                    // Bottom Gradient: Now/Next EPG + Horizontally Scrollable Action Pills
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.BottomCenter)
                             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE8000000))))
                             .safeDrawingPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         if (sleepRemainingSec > 0L) {
@@ -1129,10 +1208,11 @@ private fun PlayerRoot(
                             }
                         }
 
-                        // Action Bar Pills
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             PlayerPill(AppIcons.ChannelsDrawer, tr("شبکه‌ها", "Channels")) {
@@ -1140,8 +1220,8 @@ private fun PlayerRoot(
                             }
                             PlayerPill(
                                 AppIcons.Mirror,
-                                if (channel.sources.size > 1) "${tr("لینک", "Mirror")} (${channel.sources.size})"
-                                else tr("لینک", "Source"),
+                                if (channel.sources.size > 1) "${tr("لینک‌ها", "Mirrors")} (${channel.sources.size})"
+                                else tr("تست لینک", "Ping"),
                                 highlighted = channel.sources.size > 1,
                             ) {
                                 activeSheet = PlayerSheet.MIRRORS
@@ -1155,7 +1235,12 @@ private fun PlayerRoot(
                                     activeSheet = PlayerSheet.SCHEDULE
                                 }
                             }
-                            Spacer(Modifier.weight(1f))
+                            PlayerPill(AppIcons.MultiView, tr("چندتصویر", "Multi-View")) {
+                                onOpenMultiView()
+                            }
+                            PlayerPill(AppIcons.FloatingWindow, tr("شناور", "Float")) {
+                                onEnterFloating()
+                            }
                             PlayerPill(
                                 AppIcons.Aspect,
                                 if (lang == AppLanguage.FA) aspectMode.labelFa.take(6) else aspectMode.labelEn,
@@ -1163,6 +1248,9 @@ private fun PlayerRoot(
                                 aspectMode = aspectMode.next()
                                 zoomScale = 1f
                                 interactionNonce++
+                            }
+                            PlayerPill(AppIcons.External, "VLC/MX") {
+                                onOpenExternal()
                             }
                             IconButton(
                                 onClick = { onToggleOrientation(); interactionNonce++ },
@@ -1294,6 +1382,7 @@ private fun PlayerRoot(
     // Bottom Sheets inside Player
     when (activeSheet) {
         PlayerSheet.MIRRORS -> {
+            val fastestIdx = remember(probeResults) { StreamHealthChecker.fastestPlayableIndex(probeResults) }
             ModalBottomSheet(
                 onDismissRequest = { activeSheet = PlayerSheet.NONE },
                 containerColor = palette.bgElevated,
@@ -1303,15 +1392,67 @@ private fun PlayerRoot(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     item {
-                        Text(
-                            text = tr("انتخاب لینک / سرور جایگزین", "Select Stream Mirror"),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = palette.textPrimary,
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = tr("لینک‌ها و تست سرعت", "Mirrors & Speed Test"),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = palette.textPrimary,
+                            )
+                            TextButton(
+                                enabled = !probingMirrors,
+                                onClick = {
+                                    probingMirrors = true
+                                    probeResults = channel.sources.indices.associateWith {
+                                        MirrorProbeResult(it, ProbeStatus.CHECKING)
+                                    }
+                                    scope.launch {
+                                        val res = StreamHealthChecker.probeAll(streamClient, channel.sources) { i, r ->
+                                            probeResults = probeResults + (i to r)
+                                        }
+                                        probeResults = res
+                                        probingMirrors = false
+                                    }
+                                },
+                            ) {
+                                if (probingMirrors) {
+                                    CircularProgressIndicator(strokeWidth = 2.dp, color = palette.accent, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                } else {
+                                    Icon(AppIcons.Radar, null, tint = palette.accent, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                }
+                                Text(tr("تست همه", "Ping All"), color = palette.accent)
+                            }
+                        }
+                        if (fastestIdx != null && fastestIdx != mirrorIdx) {
+                            Spacer(Modifier.height(4.dp))
+                            Button(
+                                onClick = {
+                                    activeSheet = PlayerSheet.NONE
+                                    onPickMirror(fastestIdx)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = palette.emerald,
+                                    contentColor = Color(0xFF04101B),
+                                ),
+                            ) {
+                                Text(
+                                    text = "${tr("انتخاب سریع‌ترین لینک", "Switch to Fastest")} (#${fastestIdx + 1} · ${probeResults[fastestIdx]?.latencyMs ?: 0}ms)",
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(4.dp))
                     }
                     itemsIndexed(channel.sources) { idx, src ->
                         val active = idx == mirrorIdx
+                        val probe = probeResults[idx]
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1344,6 +1485,10 @@ private fun PlayerRoot(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            if (probe != null) {
+                                MirrorProbeBadge(probe)
+                                Spacer(Modifier.width(6.dp))
+                            }
                             QualityBadge(src.quality)
                             if (active) {
                                 Spacer(Modifier.width(8.dp))
@@ -1354,6 +1499,16 @@ private fun PlayerRoot(
                     item { Spacer(Modifier.height(20.dp)) }
                 }
             }
+        }
+        PlayerSheet.CAST -> {
+            val activeSource = channel.sources.getOrElse(mirrorIdx) { channel.primarySource }
+            CastPickerSheet(
+                castController = castController,
+                channel = channel,
+                source = activeSource,
+                liveTitle = nowNext?.now?.title,
+                onDismiss = { activeSheet = PlayerSheet.NONE },
+            )
         }
         PlayerSheet.TRACKS -> {
             if (player != null) {
@@ -1495,8 +1650,6 @@ private fun TracksSheetContent(
         item {
             Text(tr("کیفیت، صدا و زیرنویس", "Video, Audio & Subtitles"), style = MaterialTheme.typography.titleLarge, color = palette.textPrimary)
         }
-
-        // Video Quality
         item {
             Spacer(Modifier.height(6.dp))
             Text(tr("کیفیت تصویر", "Video Quality"), style = MaterialTheme.typography.titleSmall, color = palette.accent)
@@ -1530,8 +1683,6 @@ private fun TracksSheetContent(
                 }
             }
         }
-
-        // Audio Tracks
         item {
             Spacer(Modifier.height(8.dp))
             Text(tr("ترک صوتی", "Audio Track"), style = MaterialTheme.typography.titleSmall, color = palette.accent)
@@ -1557,8 +1708,6 @@ private fun TracksSheetContent(
                 }
             }
         }
-
-        // Subtitles
         item {
             Spacer(Modifier.height(8.dp))
             Text(tr("زیرنویس", "Subtitles / CC"), style = MaterialTheme.typography.titleSmall, color = palette.accent)

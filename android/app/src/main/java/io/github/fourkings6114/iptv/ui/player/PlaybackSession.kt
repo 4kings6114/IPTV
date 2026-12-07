@@ -70,7 +70,11 @@ object PlaybackSession {
             )
         } else {
             val nextQueue = listOf(channel) + cur.queue
-            _state.value = cur.copy(queue = nextQueue, currentIndex = 0, preferredMirrorIndex = 0)
+            _state.value = cur.copy(
+                queue = nextQueue,
+                currentIndex = 0,
+                preferredMirrorIndex = mirrorIndex.coerceIn(0, (channel.sources.size - 1).coerceAtLeast(0)),
+            )
         }
         return channel
     }

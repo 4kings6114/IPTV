@@ -75,7 +75,9 @@ object M3uParser {
                     if (eq > 0) {
                         val k = prop.substring(0, eq).trim().lowercase()
                         val v = prop.substring(eq + 1).trim()
-                        if (k == "inputstream.adaptive.stream_headers") {
+                        if (k == "inputstream.adaptive.stream_headers" ||
+                            k == "inputstream.adaptive.manifest_headers"
+                        ) {
                             parseInlineHeaders(v).forEach { (hk, hv) ->
                                 when (hk.lowercase()) {
                                     "user-agent" -> if (ua.isEmpty()) ua = hv
