@@ -122,6 +122,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaMetadata
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
@@ -247,6 +248,8 @@ class PlayerActivity : ComponentActivity() {
     private var smoothRecoveryJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val weakNetAdvisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor()
+    private var measuredBandwidthBps = -1L
+    private var bandwidthMeasuredAtMs = 0L
     private var hasPlayedFirstFrame = false
     private var reconnectAttemptCount = 0
     private var waitingForReconnect = false
@@ -257,6 +260,8 @@ class PlayerActivity : ComponentActivity() {
     private var activeAttemptUrl = ""
     private var attemptStartedAtMs = 0L
     private var attemptTtffRecorded = false
+    private var activityStarted = false
+    private var resumeAfterLifecycleStop = false
     private var enteringFloatingOverlay = false
     private var appliedAudioSessionId = C.AUDIO_SESSION_ID_UNSET
     private var timeshiftEngine: TimeshiftBufferEngine? = null
@@ -354,6 +359,19 @@ class PlayerActivity : ComponentActivity() {
         startSmoothRecoveryLoop()
         seedWeakNetworkAdvisor()
         exoPlayer = ExoPlayerFactory.buildPlayer(this, app, lightweight = false, handleAudioFocus = true).apply {
+            addAnalyticsListener(object : AnalyticsListener {
+                override fun onBandwidthEstimate(
+                    eventTime: AnalyticsListener.EventTime,
+                    totalLoadTimeMs: Int,
+                    totalBytesLoaded: Long,
+                    bitrateEstimate: Long,
+                ) {
+                    if (totalLoadTimeMs > 0 && totalBytesLoaded > 0 && bitrateEstimate > 0) {
+                        measuredBandwidthBps = bitrateEstimate
+                        bandwidthMeasuredAtMs = android.os.SystemClock.elapsedRealtime()
+                    }
+                }
+            })
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     isBufferingState.value = state == Player.STATE_BUFFERING
@@ -407,7 +425,9 @@ class PlayerActivity : ComponentActivity() {
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     isPlayingState.value = isPlaying
-                    PlaybackSession.setPlaying(isPlaying)
+                    // The floating service owns the session after handoff; an old Activity pause
+                    // must not overwrite the new owner's playing state.
+                    if (!enteringFloatingOverlay) PlaybackSession.setPlaying(isPlaying)
                     updateKeepScreenOn()
                     updatePipParams()
                 }
@@ -605,22 +625,43 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (streamGuardHandle == null) {
-            streamGuardHandle = app.acquireStreamGuard()
+        activityStarted = true
+        if (streamGuardHandle == null) streamGuardHandle = app.acquireStreamGuard()
+        if (resumeAfterLifecycleStop && !isFinishing && !enteringFloatingOverlay) {
+            resumeAfterLifecycleStop = false
+            exoPlayer?.let { player ->
+                if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
+                player.play()
+            }
         }
     }
 
     override fun onStop() {
-        super.onStop()
-        if (!isChangingConfigurations && !app.prefs.current.backgroundAudio) {
+        activityStarted = false
+        val decision = PlaybackLifecyclePolicy.onStop(
+            finishing = isFinishing,
+            changingConfiguration = isChangingConfigurations,
+            floatingHandoff = enteringFloatingOverlay,
+            backgroundAudio = app.prefs.current.backgroundAudio,
+            wantedPlayback = exoPlayer?.playWhenReady == true || waitingForReconnect,
+        )
+        resumeAfterLifecycleStop = decision.resumeOnStart
+        if (decision.pause) {
+            waitingForReconnect = false
+            reconnectJob?.cancel()
+            stallWatchdogJob?.cancel()
             exoPlayer?.pause()
-            if (!enteringFloatingOverlay) {
-                if (isFinishing) PlaybackSession.clear() else PlaybackSession.setPlaying(false)
-            }
+            if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
             streamGuardHandle?.release()
             streamGuardHandle = null
         }
+        if (decision.clearSession) PlaybackSession.clear()
+        super.onStop()
     }
+
+    private fun canAutoRecover(): Boolean = PlaybackLifecyclePolicy.canRecover(
+        activityStarted, app.prefs.current.backgroundAudio, isFinishing, isDestroyed, enteringFloatingOverlay,
+    )
 
     override fun onResume() {
         super.onResume()
@@ -713,6 +754,9 @@ class PlayerActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        activityStarted = false
+        waitingForReconnect = false
+        resumeAfterLifecycleStop = false
         digitCommitJob?.cancel()
         stallWatchdogJob?.cancel()
         reconnectJob?.cancel()
@@ -748,11 +792,14 @@ class PlayerActivity : ComponentActivity() {
         weakNetLevelState.value = lvl
     }
 
+    private fun freshBandwidthEstimate(): Long =
+        if (android.os.SystemClock.elapsedRealtime() - bandwidthMeasuredAtMs in 0L..30_000L) {
+            measuredBandwidthBps
+        } else -1L
+
     private fun onMidPlaybackStall() {
         val prev = weakNetLevelState.value
-        val estBps = exoPlayer?.totalBufferedDuration?.let {
-            if (it < 1_500L) telemetryState.value.bitrateBps.toLong() else -1L
-        } ?: -1L
+        val estBps = freshBandwidthEstimate()
         val next = weakNetAdvisor.recordStall(estimatedBitrateBps = estBps)
         if (next != prev) {
             weakNetLevelState.value = next
@@ -786,12 +833,12 @@ class PlayerActivity : ComponentActivity() {
         stallWatchdogJob = lifecycleScope.launch {
             delay(12_000L)
             val p = exoPlayer ?: return@launch
-            if (p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
+            if (!canAutoRecover() || p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
             // Step 1: downshift ABR cap live without stopping playback
             onMidPlaybackStall()
             delay(10_000L)
             val p2 = exoPlayer ?: return@launch
-            if (p2.playbackState != Player.STATE_BUFFERING || !p2.playWhenReady) return@launch
+            if (!canAutoRecover() || p2.playbackState != Player.STATE_BUFFERING || !p2.playWhenReady) return@launch
             // Step 2: if still stuck buffering for 22s total, try backup mirror or gently refresh live edge
             val ch = currentChannelState.value ?: return@launch
             val lang = app.prefs.current.language
@@ -832,7 +879,7 @@ class PlayerActivity : ComponentActivity() {
                 val p = exoPlayer ?: continue
                 if (p.playbackState == Player.STATE_READY && p.isPlaying) {
                     val prev = weakNetLevelState.value
-                    val next = weakNetAdvisor.evaluateSmooth()
+                    val next = weakNetAdvisor.evaluateSmooth(estimatedBitrateBps = freshBandwidthEstimate())
                     if (next != prev) {
                         weakNetLevelState.value = next
                         ExoPlayerFactory.applyWeakNetCap(
@@ -879,8 +926,9 @@ class PlayerActivity : ComponentActivity() {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                if (waitingForReconnect && app.prefs.current.smartWeakNetworkMode) {
-                    runOnUiThread {
+                runOnUiThread {
+                    // Recheck on the main thread: a queued callback must not resurrect a closed player.
+                    if (waitingForReconnect && app.prefs.current.smartWeakNetworkMode && canAutoRecover()) {
                         val ch = currentChannelState.value ?: return@runOnUiThread
                         waitingForReconnect = false
                         reconnectJob?.cancel()
@@ -1117,6 +1165,8 @@ class PlayerActivity : ComponentActivity() {
         } else {
             baseAttempt
         }
+        measuredBandwidthBps = -1L
+        bandwidthMeasuredAtMs = 0L
         activeAttemptUrl = attempt.url
         attemptStartedAtMs = System.currentTimeMillis()
         attemptTtffRecorded = false
@@ -1200,8 +1250,8 @@ class PlayerActivity : ComponentActivity() {
 
         // 3) Smart Weak-Internet auto-reconnect for transient disconnects / timeouts / 5xx blips
         //    (never loops on permanent 401/403/404/410/451 geo-block or offline links).
-        val isPermanentHttp = diag.likelyGeoBlocked || diag.statusCode in setOf(401, 403, 404, 410, 451)
-        if (app.prefs.current.smartWeakNetworkMode && !isPermanentHttp && reconnectAttemptCount < 12) {
+        val canReconnect = PlaybackRecoveryPolicy.shouldReconnect(error.errorCode, diag.statusCode, diag.likelyGeoBlocked)
+        if (app.prefs.current.smartWeakNetworkMode && canReconnect && canAutoRecover() && reconnectAttemptCount < 12) {
             reconnectAttemptCount++
             waitingForReconnect = true
             val nextLevel = weakNetAdvisor.recordStall()
@@ -1224,7 +1274,7 @@ class PlayerActivity : ComponentActivity() {
             reconnectJob?.cancel()
             reconnectJob = lifecycleScope.launch {
                 delay(delayMs)
-                if (!waitingForReconnect) return@launch
+                if (!waitingForReconnect || !canAutoRecover()) return@launch
                 triedMirrors.clear()
                 triedMirrors.add(currentMirrorIdxState.value)
                 startCurrentAttempt()
@@ -2736,12 +2786,7 @@ private fun PlayerRoot(
                         onOpenExternal()
                     },
                 )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+                PlayerToolsContainer {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
