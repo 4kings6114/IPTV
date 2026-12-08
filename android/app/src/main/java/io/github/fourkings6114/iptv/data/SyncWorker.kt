@@ -146,10 +146,15 @@ class SyncWorker(
                 return
             }
             val safeHours = intervalHours.coerceAtLeast(1).toLong()
+            val flexHours = (safeHours / 4L).coerceAtLeast(1L).coerceAtMost(safeHours)
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true)
                 .build()
-            val req = PeriodicWorkRequestBuilder<SyncWorker>(safeHours, TimeUnit.HOURS)
+            val req = PeriodicWorkRequestBuilder<SyncWorker>(
+                safeHours, TimeUnit.HOURS,
+                flexHours, TimeUnit.HOURS,
+            )
                 .setConstraints(constraints)
                 .build()
             wm.enqueueUniquePeriodicWork(

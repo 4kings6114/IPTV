@@ -67,26 +67,39 @@ object ExoPlayerFactory {
         capForMultiTile: Boolean = false,
     ): ExoPlayer {
         val s = app.prefs.current
-        val extMode = when (s.ffmpegMode) {
-            FfmpegMode.AUTO -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
-            FfmpegMode.PREFER -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
-            FfmpegMode.OFF -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF
+        val powerSave = app.isEffectiveBatterySaver()
+        // In Battery Saver mode avoid forcing software FFmpeg ahead of hardware audio decoders.
+        val extMode = when {
+            powerSave && s.ffmpegMode == FfmpegMode.PREFER -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
+            s.ffmpegMode == FfmpegMode.AUTO -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
+            s.ffmpegMode == FfmpegMode.PREFER -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
+            else -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF
         }
         val renderersFactory = DefaultRenderersFactory(context)
             .setExtensionRendererMode(extMode)
             .setEnableDecoderFallback(true)
 
-        val buf = if (lightweight) BufferPreset.LOW_LATENCY else s.bufferPreset
+        val buf = when {
+            lightweight -> BufferPreset.LOW_LATENCY
+            // Batch HLS fetches slightly longer in Battery Saver so the radio sleeps between chunks.
+            powerSave && s.bufferPreset == BufferPreset.LOW_LATENCY -> BufferPreset.BALANCED
+            else -> s.bufferPreset
+        }
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val isLowRam = am?.isLowRamDevice == true || (am?.memoryClass ?: 256) < 256
         val loadControlBuilder = DefaultLoadControl.Builder()
             .setBufferDurationsMs(buf.minBufferMs, buf.maxBufferMs, buf.playbackStartMs, buf.rebufferMs)
             .setPrioritizeTimeOverSizeThresholds(!isLowRam)
         if (!lightweight) {
-            // Keep up to 2 minutes (60s on low-RAM TV boxes) in RAM for live timeshift rewind
-            // without risking OOM on high-bitrate 4K/FHD streams.
-            val backBufferMs = if (isLowRam) 60_000 else 120_000
+            // Keep up to 2 minutes (60s on low-RAM TV boxes, 45s in Battery Saver) in RAM
+            // for live timeshift rewind without excess memory or GC churn.
+            val backBufferMs = when {
+                powerSave -> 45_000
+                isLowRam -> 60_000
+                else -> 120_000
+            }
             val targetBytes = when {
+                powerSave -> 24 * 1024 * 1024
                 isLowRam && buf == BufferPreset.ULTRA_STABLE -> 32 * 1024 * 1024
                 isLowRam -> 24 * 1024 * 1024
                 buf == BufferPreset.ULTRA_STABLE -> 96 * 1024 * 1024
@@ -108,10 +121,11 @@ object ExoPlayerFactory {
             /* bandwidthFraction = */ if (buf == BufferPreset.ULTRA_STABLE || buf == BufferPreset.HIGH_STABILITY) 0.65f else 0.72f,
         )
         val trackSelector = DefaultTrackSelector(context, abrFactory).apply {
-            val cap = if (capForMultiTile && s.maxStreamQuality == MaxStreamQuality.AUTO) {
-                MaxStreamQuality.P720
-            } else {
-                s.maxStreamQuality
+            val baseCap = s.maxStreamQuality
+            val cap = when {
+                (capForMultiTile || powerSave) && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > MaxStreamQuality.P720.maxHeight) ->
+                    MaxStreamQuality.P720
+                else -> baseCap
             }
             val pb = buildUponParameters()
                 .setAllowVideoMixedMimeTypeAdaptiveness(true)
@@ -140,7 +154,7 @@ object ExoPlayerFactory {
             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
             .build()
 
-        val frameRateStrategy = if (!lightweight && s.autoFrameRate) {
+        val frameRateStrategy = if (!lightweight && !powerSave && s.autoFrameRate) {
             C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
         } else {
             C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF

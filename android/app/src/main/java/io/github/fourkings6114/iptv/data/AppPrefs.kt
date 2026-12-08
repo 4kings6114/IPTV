@@ -74,7 +74,7 @@ class AppPrefs(context: Context) {
         webdavPass = loadWebDavPassword(),
         webdavLastSyncMs = prefs.getLong(KEY_WEBDAV_LAST_SYNC, 0L),
         dscpVideoPriority = prefs.getBoolean(KEY_DSCP_VIDEO, true),
-        wifiPerfLock = prefs.getBoolean(KEY_WIFI_PERF_LOCK, true),
+        wifiPerfLock = prefs.getBoolean(KEY_WIFI_PERF_LOCK, false),
         pauseBgDuringPlayback = prefs.getBoolean(KEY_PAUSE_BG_PLAYBACK, true),
         preferIpv4 = prefs.getBoolean(KEY_PREFER_IPV4, false),
         maxStreamQuality = MaxStreamQuality.fromId(prefs.getString(KEY_MAX_QUALITY, MaxStreamQuality.AUTO.id)),
@@ -85,6 +85,9 @@ class AppPrefs(context: Context) {
         preferredAudioLang = (prefs.getString(KEY_PREF_AUDIO_LANG, "") ?: "").trim().lowercase().take(12),
         preferredSubtitleLang = (prefs.getString(KEY_PREF_SUB_LANG, "off") ?: "off").trim().lowercase().take(12),
         subtitleDelayMs = prefs.getInt(KEY_SUB_DELAY_MS, 0).coerceIn(0, 5_000),
+        appFontScale = AppFontScale.fromId(prefs.getString(KEY_APP_FONT_SCALE, AppFontScale.NORMAL.id)),
+        inlinePlayerEnabled = prefs.getBoolean(KEY_INLINE_PLAYER, true),
+        batterySaver = prefs.getBoolean(KEY_BATTERY_SAVER, false),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -146,6 +149,9 @@ class AppPrefs(context: Context) {
             putString(KEY_PREF_AUDIO_LANG, next.preferredAudioLang.trim().lowercase().take(12))
             putString(KEY_PREF_SUB_LANG, next.preferredSubtitleLang.trim().lowercase().take(12))
             putInt(KEY_SUB_DELAY_MS, next.subtitleDelayMs.coerceIn(0, 5_000))
+            putString(KEY_APP_FONT_SCALE, next.appFontScale.id)
+            putBoolean(KEY_INLINE_PLAYER, next.inlinePlayerEnabled)
+            putBoolean(KEY_BATTERY_SAVER, next.batterySaver)
         }
     }
 
@@ -203,5 +209,8 @@ class AppPrefs(context: Context) {
         private const val KEY_PREF_AUDIO_LANG = "preferred_audio_lang"
         private const val KEY_PREF_SUB_LANG = "preferred_subtitle_lang"
         private const val KEY_SUB_DELAY_MS = "subtitle_delay_ms"
+        private const val KEY_APP_FONT_SCALE = "app_font_scale"
+        private const val KEY_INLINE_PLAYER = "inline_player_enabled"
+        private const val KEY_BATTERY_SAVER = "battery_saver"
     }
 }

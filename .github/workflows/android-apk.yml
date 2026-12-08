@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.4.5 or tag)"
+        description: "Override versionName (default: 0.5.0 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.4.5)"
+        description: "Release tag when publish_release=true (e.g. v0.5.0)"
         required: false
-        default: "v0.4.5"
+        default: "v0.5.0"
 
 permissions:
   contents: read
@@ -83,7 +83,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.4.5"
+          version_name="0.5.0"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -559,6 +559,20 @@ jobs:
           ### وضعیت امضای APK
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
+
+          ### تازه‌ها در \`v0.5.0\` (طراحی تاریک خالص OLED، پخش زنده در بالای لیست، تغییر اندازه فونت و بهینه‌سازی مصرف باتری)
+          - **رابط کاربری تاریک خالص True OLED (\`#000000\`):** بازطراحی کامل پالت رنگ برای صرفه‌جویی واقعی روی صفحه‌نمایش‌های AMOLED/OLED، حذف کارت‌های تو در تو و کاهش شلوغی بصری در تمام صفحات
+          - **پخش زنده درون‌صفحه‌ای در تب شبکه‌ها (\`InlineLivePlayerCard\`):** پخش‌کننده سبک ۱۶:۹ چسبان در بالای لیست شبکه‌ها با کنترل‌های سریع (تمام‌صفحه، پنجره شناور، کست، تعویض خودکار میرور و بستن)، هدر تک‌خطی خلوت (انتخاب پلی‌لیست + منابع دلخواه کاربر، جستجوی بازشو و صوتی، فیلتر و تنظیمات)، ردیف قرصی دسته‌بندی‌ها و کارت برجسته گرادیانی آبی-نیلی برای شبکه «در حال پخش» (با رعایت کامل قفل PIN والدین و آزادسازی خودکار پلیر هنگام خروج از تب)
+          - **تغییر اندازه فونت خود برنامه (\`AppFontScale\`):** انتخاب اندازه نوشته‌های کل اپلیکیشن (**کوچک ۸۸٪ / عادی ۱۰۰٪ / بزرگ ۱۱۲٪ / خیلی بزرگ ۱۲۴٪**) همراه با پیش‌نمایش زنده در *تنظیمات ← ظاهر، فونت و باتری*
+          - **تنظیمات خلوت و دسته‌بندی‌شده (\`SettingsOverview\`):** تبدیل ۱۳ کارت شلوغ به نوار وضعیت فشرده ریپازیتوری + **جستجوی فوری دوزبانه** + **۶ ردیف دسته‌بندی‌شده با زیرصفحه مجزا** و پشتیبانی کامل دکمه \`Back\` (بدون حذف حتی یک قابلیت)
+          - **صفحه خانه خلوت‌تر و نوار پایین ۴‌تب:** کاهش نوار پایین موبایل به ۴ تب اصلی (**خانه، پخش زنده، علاقه‌مندی، تنظیمات**) با دسترسی تک‌لمسی به **راهنمای پخش (EPG)** از خانه و هدر پخش زنده + نوار قرصی میان‌برهای ۲×/۴×
+          - **بهینه‌سازی جامع مصرف باتری اندروید + کلید «حالت صرفه‌جویی باتری»:**
+            - توقف حلقه بروزرسانی EPG در پس‌زمینه (\`onStart/onStop\`) و افزایش بازه به **۱۲۰ ثانیه** در حالت صرفه‌جویی (و ۶۰ ثانیه عادی)
+            - روشن‌نگه‌داشتن هوشمند صفحه (\`FLAG_KEEP_SCREEN_ON\`) فقط هنگام پخش/بافر ویدیو در \`PlayerActivity\` (خاموش در حالت فقط‌صدا و توقف)، \`MultiViewActivity\`، \`FloatingPlayerService\` و \`InlineLivePlayerCard\`
+            - محدودیت \`requiresBatteryNotLow\` و \`flexInterval\` برای \`SyncWorker\`
+            - خاموش شدن پیش‌فرض قفل پرمصرف \`WIFI_MODE_FULL_LOW_LATENCY\` و سرکوب خودکار آن در Battery Saver (سیستمی یا درون‌برنامه‌ای)
+            - توقف انیمیشن نقطه زنده (\`LivePulseDot\`) در حالت کاهش حرکت/باتری و استفاده از \`graphicsLayer\`
+            - بهینه‌سازی استخر اتصالات OkHttp و کش تصاویر Coil (\`allowRgb565\`)، سقف خودکار **۷۲۰p**، اولویت دکودر سخت‌افزاری، غیرفعال‌سازی AFR و کاهش بافر معکوس هنگام فعال بودن ذخیره باتری
 
           ### تازه‌ها در \`v0.4.5\` (نسخه خالص FOSS، منابع دلخواه کاربر، بهبود پخش و بازساخت ماژولار)
           - **دو نسخه مجزای \`standard\` و \`foss\` (GPL-3.0 خالص):** جداسازی کامل \`play-services-cast-framework\` و \`mediarouter\` به flavor \`standard\`؛ نسخه \`foss\` بدون هیچ کتابخانه اختصاصی گوگل با پشتیبانی DLNA و پلیر خارجی؛ انتخاب خودکار flavor هم‌نوع در آپدیتر درون‌برنامه‌ای (\`BuildSummaryParser.isFossApk\`) و بررسی خودکار پاکی DEX در CI

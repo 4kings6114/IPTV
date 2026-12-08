@@ -62,6 +62,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -173,6 +174,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var filterJob: Job? = null
     private var epgGridJob: Job? = null
+    private val appInForeground = MutableStateFlow(true)
+    @Volatile private var lastEpgRefreshTickMs: Long = System.currentTimeMillis()
 
     init {
         viewModelScope.launch {
@@ -208,19 +211,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             bootInitial()
         }
-        // Keep live EPG progress bars and Now/Next fresh every 60 seconds.
+        // Keep live EPG progress bars and Now/Next fresh ONLY while the app is in foreground
+        // (avoids waking SQLite/CPU every minute when screen is off or app is backgrounded).
         viewModelScope.launch {
             while (isActive) {
-                delay(60_000L)
-                val now = System.currentTimeMillis()
-                val st = _state.value
-                val refreshed = runCatching {
-                    repo.loadNowNext(st.activePack.epgPath, st.settings.epgOffsetMinutes)
-                }.getOrDefault(st.nowNext)
-                PlaybackSession.updateNowNext(refreshed)
-                _state.update { it.copy(nowMs = now, nowNext = refreshed) }
+                appInForeground.first { it }
+                val intervalMs = if (app.isEffectiveBatterySaver()) 120_000L else 60_000L
+                val elapsed = System.currentTimeMillis() - lastEpgRefreshTickMs
+                val waitMs = (intervalMs - elapsed).coerceAtLeast(1_000L)
+                delay(waitMs)
+                if (!appInForeground.value) continue
+                refreshNowNextTick()
             }
         }
+    }
+
+    fun setAppForeground(foreground: Boolean) {
+        val wasForeground = appInForeground.value
+        appInForeground.value = foreground
+        if (foreground && !wasForeground) {
+            val minGap = if (app.isEffectiveBatterySaver()) 120_000L else 60_000L
+            if (System.currentTimeMillis() - lastEpgRefreshTickMs >= minGap) {
+                viewModelScope.launch { refreshNowNextTick() }
+            }
+        }
+    }
+
+    private suspend fun refreshNowNextTick() {
+        val now = System.currentTimeMillis()
+        lastEpgRefreshTickMs = now
+        val st = _state.value
+        val refreshed = runCatching {
+            repo.loadNowNext(st.activePack.epgPath, st.settings.epgOffsetMinutes)
+        }.getOrDefault(st.nowNext)
+        PlaybackSession.updateNowNext(refreshed)
+        _state.update { it.copy(nowMs = now, nowNext = refreshed) }
     }
 
     private suspend fun bootInitial() {
@@ -976,11 +1001,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setDscpVideoPriority(enabled: Boolean) = prefs.update { it.copy(dscpVideoPriority = enabled) }
     fun setWifiPerfLock(enabled: Boolean) {
         prefs.update { it.copy(wifiPerfLock = enabled) }
-        app.trafficGuard.refreshSettings(enabled, prefs.current.pauseBgDuringPlayback)
+        app.trafficGuard.refreshSettings(
+            enabled && !app.isEffectiveBatterySaver(),
+            prefs.current.pauseBgDuringPlayback,
+        )
     }
     fun setPauseBgDuringPlayback(enabled: Boolean) {
         prefs.update { it.copy(pauseBgDuringPlayback = enabled) }
-        app.trafficGuard.refreshSettings(prefs.current.wifiPerfLock, enabled)
+        app.trafficGuard.refreshSettings(
+            prefs.current.wifiPerfLock && !app.isEffectiveBatterySaver(),
+            enabled,
+        )
+    }
+    fun setAppFontScale(scale: io.github.fourkings6114.iptv.data.AppFontScale) =
+        prefs.update { it.copy(appFontScale = scale) }
+    fun setInlinePlayerEnabled(enabled: Boolean) =
+        prefs.update { it.copy(inlinePlayerEnabled = enabled) }
+    fun setBatterySaver(enabled: Boolean) {
+        prefs.update { it.copy(batterySaver = enabled) }
+        app.trafficGuard.refreshSettings(
+            prefs.current.wifiPerfLock && !app.isEffectiveBatterySaver(),
+            prefs.current.pauseBgDuringPlayback,
+        )
     }
     fun setPreferIpv4(enabled: Boolean) = prefs.update { it.copy(preferIpv4 = enabled) }
     fun setMaxStreamQuality(q: io.github.fourkings6114.iptv.data.MaxStreamQuality) =

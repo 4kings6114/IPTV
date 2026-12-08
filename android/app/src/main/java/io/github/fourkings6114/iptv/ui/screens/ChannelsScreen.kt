@@ -31,6 +31,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -67,7 +69,8 @@ import io.github.fourkings6114.iptv.ui.MainUiState
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelCompactRow
 import io.github.fourkings6114.iptv.ui.components.ChannelGridCard
-import io.github.fourkings6114.iptv.ui.components.ChannelListRow
+import io.github.fourkings6114.iptv.ui.components.InlineLivePlayerCard
+import io.github.fourkings6114.iptv.ui.components.OledChannelListItem
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
@@ -96,11 +99,36 @@ fun ChannelsScreen(
     onToggleHideGeo: (Boolean) -> Unit,
     onClearFilters: () -> Unit,
     onVoiceSearch: (() -> Unit)? = null,
+    inlineChannel: Channel? = null,
+    onSelectInlineChannel: (Channel?) -> Unit = {},
+    onFullscreenInline: (Channel, List<Channel>, Int) -> Unit = { ch, q, _ -> onPlayChannel(ch, q) },
+    onFloatingChannel: (Channel) -> Unit = {},
+    onCastChannel: (Channel) -> Unit = {},
+    onBackHome: () -> Unit = {},
+    onOpenGuide: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    initialSearchOpen: Boolean = false,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
     var showFilters by remember { mutableStateOf(false) }
     var showPackPicker by remember { mutableStateOf(false) }
+    var searchExpanded by remember(initialSearchOpen) {
+        mutableStateOf(initialSearchOpen || state.searchQuery.isNotBlank())
+    }
+    val useInline = state.settings.inlinePlayerEnabled
+
+    val handleRowClick: (Channel) -> Unit = { ch ->
+        if (useInline) {
+            if (inlineChannel?.key == ch.key) {
+                onFullscreenInline(ch, state.filteredChannels, 0)
+            } else {
+                onSelectInlineChannel(ch)
+            }
+        } else {
+            onPlayChannel(ch, state.filteredChannels)
+        }
+    }
 
     val activeFilterCount = remember(
         state.selectedQuality,
@@ -127,191 +155,181 @@ fun ChannelsScreen(
             .fillMaxSize()
             .background(palette.bg)
     ) {
-        // Header: Pack Switcher + View Mode + Filters
+        // Sticky 16:9 True-OLED Inline Live Player (only active while a channel is selected)
+        if (useInline && inlineChannel != null) {
+            InlineLivePlayerCard(
+                channel = inlineChannel,
+                displayName = state.displayNameFor(inlineChannel),
+                nowNext = state.nowNextFor(inlineChannel),
+                onBack = onBackHome,
+                onFullscreen = { mirrorIdx ->
+                    onFullscreenInline(inlineChannel, state.filteredChannels, mirrorIdx)
+                },
+                onFloatingPiP = {
+                    val ch = inlineChannel
+                    onSelectInlineChannel(null)
+                    onFloatingChannel(ch)
+                },
+                onOpenCast = { onCastChannel(inlineChannel) },
+                onClose = { onSelectInlineChannel(null) },
+            )
+        }
+
+        // Calm single-line header directly under player: Playlist Title ▾ | Search | Filter | Guide | Settings
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+                .padding(start = 14.dp, end = 8.dp, top = if (useInline && inlineChannel != null) 8.dp else 12.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(palette.card)
-                    .border(0.8.dp, palette.stroke, RoundedCornerShape(13.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .clickable { showPackPicker = true }
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color(state.activePack.startColor).copy(alpha = 0.25f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                ) {
-                    Text(
-                        text = state.activePack.badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(state.activePack.startColor),
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
                 Text(
                     text = if (lang == AppLanguage.FA) state.activePack.titleFa else state.activePack.titleEn,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     color = palette.textPrimary,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                Text(
-                    text = "▾",
-                    color = palette.textMuted,
-                    style = MaterialTheme.typography.bodyMedium,
+                Icon(
+                    imageVector = AppIcons.ChevronDown,
+                    contentDescription = null,
+                    tint = palette.textMuted,
+                    modifier = Modifier.size(16.dp),
                 )
             }
 
-            // Multi-View quick launch
-            IconButton(
-                onClick = onOpenMultiView,
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(palette.card)
-                    .border(0.8.dp, palette.stroke, RoundedCornerShape(12.dp)),
-            ) {
-                Icon(AppIcons.MultiView, null, tint = palette.accentSecondary, modifier = Modifier.size(18.dp))
-            }
-
-            // Cycle view mode
             IconButton(
                 onClick = {
-                    val next = when (state.settings.viewMode) {
-                        ViewMode.LIST -> ViewMode.GRID
-                        ViewMode.GRID -> ViewMode.COMPACT
-                        ViewMode.COMPACT -> ViewMode.LIST
+                    if (searchExpanded && state.searchQuery.isNotEmpty()) {
+                        onSearchChange("")
                     }
-                    onSetViewMode(next)
+                    searchExpanded = !searchExpanded
                 },
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(palette.card)
-                    .border(0.8.dp, palette.stroke, RoundedCornerShape(12.dp)),
+                modifier = Modifier.size(38.dp),
             ) {
-                val icon = when (state.settings.viewMode) {
-                    ViewMode.LIST -> AppIcons.Grid
-                    ViewMode.GRID -> AppIcons.Compact
-                    ViewMode.COMPACT -> AppIcons.ViewList
-                }
-                Icon(icon, null, tint = palette.textPrimary, modifier = Modifier.size(19.dp))
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = tr("جستجو", "Search"),
+                    tint = if (searchExpanded || state.searchQuery.isNotEmpty()) palette.accent else palette.textSecondary,
+                    modifier = Modifier.size(21.dp),
+                )
             }
 
-            // Filter button with active badge
-            Box(
-                modifier = Modifier
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (activeFilterCount > 0) palette.accent.copy(alpha = 0.18f) else palette.card)
-                    .border(
-                        0.8.dp,
-                        if (activeFilterCount > 0) palette.accent else palette.stroke,
-                        RoundedCornerShape(12.dp),
-                    )
-                    .clickable { showFilters = true }
-                    .padding(horizontal = 11.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Box(contentAlignment = Alignment.Center) {
+                IconButton(
+                    onClick = { showFilters = true },
+                    modifier = Modifier.size(38.dp),
                 ) {
                     Icon(
                         imageVector = AppIcons.Filter,
-                        contentDescription = null,
-                        tint = if (activeFilterCount > 0) palette.accent else palette.textPrimary,
-                        modifier = Modifier.size(18.dp),
+                        contentDescription = tr("فیلتر و نما", "Filter & View"),
+                        tint = if (activeFilterCount > 0) palette.accent else palette.textSecondary,
+                        modifier = Modifier.size(19.dp),
                     )
-                    if (activeFilterCount > 0) {
+                }
+                if (activeFilterCount > 0) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 6.dp, end = 6.dp)
+                            .size(7.dp)
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(palette.accent),
+                    )
+                }
+            }
+
+            IconButton(onClick = onOpenGuide, modifier = Modifier.size(38.dp)) {
+                Icon(
+                    imageVector = AppIcons.Guide,
+                    contentDescription = tr("راهنمای پخش", "TV Guide"),
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+
+            IconButton(onClick = onOpenSettings, modifier = Modifier.size(38.dp)) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = tr("تنظیمات", "Settings"),
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+
+        // Collapsible sleek search bar (hidden by default for maximum calm!)
+        if (searchExpanded || state.searchQuery.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(palette.card)
+                    .border(0.75.dp, palette.stroke, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Search, null, tint = palette.textMuted, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (state.searchQuery.isEmpty()) {
                         Text(
-                            text = activeFilterCount.toString(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.accent,
-                            fontWeight = FontWeight.Bold,
+                            text = tr("جستجوی شبکه یا برنامه زنده...", "Search channel or live programme..."),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    BasicTextField(
+                        value = state.searchQuery,
+                        onValueChange = onSearchChange,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.textPrimary),
+                        cursorBrush = SolidColor(palette.accent),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (state.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchChange("") }, modifier = Modifier.size(26.dp)) {
+                        Icon(Icons.Filled.Close, null, tint = palette.textMuted, modifier = Modifier.size(15.dp))
+                    }
+                }
+                if (onVoiceSearch != null) {
+                    IconButton(onClick = onVoiceSearch, modifier = Modifier.size(26.dp)) {
+                        Icon(
+                            AppIcons.Mic,
+                            contentDescription = tr("جستجوی صوتی", "Voice Search"),
+                            tint = palette.accent,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
             }
         }
 
-        // Instant Search Box (searches channel name, number, country, group & live EPG title!)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(44.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(palette.bgElevated)
-                .border(0.8.dp, palette.stroke, RoundedCornerShape(14.dp))
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Filled.Search, null, tint = palette.textMuted, modifier = Modifier.size(19.dp))
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (state.searchQuery.isEmpty()) {
-                    Text(
-                        text = tr(
-                            "جستجوی شبکه، شماره یا برنامه در حال پخش...",
-                            "Search channel, number, or live EPG programme...",
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                BasicTextField(
-                    value = state.searchQuery,
-                    onValueChange = onSearchChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = palette.textPrimary),
-                    cursorBrush = SolidColor(palette.accent),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            if (state.searchQuery.isNotEmpty()) {
-                IconButton(onClick = { onSearchChange("") }, modifier = Modifier.size(28.dp)) {
-                    Icon(Icons.Filled.Close, null, tint = palette.textMuted, modifier = Modifier.size(16.dp))
-                }
-            }
-            if (onVoiceSearch != null) {
-                IconButton(onClick = onVoiceSearch, modifier = Modifier.size(28.dp)) {
-                    Icon(
-                        AppIcons.Mic,
-                        contentDescription = tr("جستجوی صوتی", "Voice Search"),
-                        tint = palette.accent,
-                        modifier = Modifier.size(17.dp),
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        // Adaptive Body: 2-pane split on Tablet, horizontal chips + list on Phone
+        // Adaptive Body: 2-pane split on Tablet, single horizontal pill row + spacious list on Phone
         if (isTablet) {
             Row(modifier = Modifier.fillMaxSize()) {
-                // Permanent Category Sidebar
                 LazyColumn(
                     modifier = Modifier
                         .width(235.dp)
                         .fillMaxHeight()
                         .padding(start = 12.dp, end = 6.dp),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = bottomPadding + 16.dp),
+                    contentPadding = PaddingValues(top = 6.dp, bottom = bottomPadding + 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     item {
@@ -333,71 +351,83 @@ fun ChannelsScreen(
                 }
                 Box(
                     modifier = Modifier
-                        .width(1.dp)
+                        .width(0.8.dp)
                         .fillMaxHeight()
                         .background(palette.stroke)
                 )
                 Column(Modifier.weight(1f)) {
-                    ChannelCountBar(
-                        state = state,
-                        activeFilterCount = activeFilterCount,
-                        onClearFilters = onClearFilters,
-                        onToggleOnlyEpg = { onSetOnlyEpg(!state.settings.onlyWithEpg) },
-                        onToggleHideGeo = { onToggleHideGeo(!state.settings.hideGeoBlocked) },
-                    )
-                    LiveTopicRow(
-                        selected = state.selectedLiveTopic,
-                        lang = lang,
-                        onSelect = onSetLiveTopic,
-                    )
+                    if (activeFilterCount > 0 || state.searchQuery.isNotBlank()) {
+                        ChannelCountBar(
+                            state = state,
+                            activeFilterCount = activeFilterCount,
+                            onClearFilters = onClearFilters,
+                            onToggleOnlyEpg = { onSetOnlyEpg(!state.settings.onlyWithEpg) },
+                            onToggleHideGeo = { onToggleHideGeo(!state.settings.hideGeoBlocked) },
+                        )
+                    }
                     ChannelCollection(
                         state = state,
                         isTablet = true,
                         bottomPadding = bottomPadding,
-                        onPlayChannel = onPlayChannel,
+                        watchingKey = if (useInline) inlineChannel?.key else null,
+                        onRowClick = handleRowClick,
                         onToggleFavorite = onToggleFavorite,
                         onChannelMenu = onChannelMenu,
                     )
                 }
             }
         } else {
-            // Horizontal Group Chips
+            // Single clean horizontal pill row matching reference screenshot
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
                 item {
                     GroupChip(
-                        label = "${tr("همه", "All")} (${Formatters.formatCount(state.allChannels.size)})",
+                        label = tr("همه", "All"),
                         selected = state.selectedGroup == null,
                         onClick = { onSelectGroup(null) },
                     )
                 }
                 items(state.groups, key = { it.name }) { grp ->
                     GroupChip(
-                        label = "${grp.name} (${grp.count})",
+                        label = grp.name,
                         selected = state.selectedGroup == grp.name,
                         onClick = { onSelectGroup(if (state.selectedGroup == grp.name) null else grp.name) },
                     )
                 }
             }
-            ChannelCountBar(
-                state = state,
-                activeFilterCount = activeFilterCount,
-                onClearFilters = onClearFilters,
-                onToggleOnlyEpg = { onSetOnlyEpg(!state.settings.onlyWithEpg) },
-                onToggleHideGeo = { onToggleHideGeo(!state.settings.hideGeoBlocked) },
-            )
-            LiveTopicRow(
-                selected = state.selectedLiveTopic,
-                lang = lang,
-                onSelect = onSetLiveTopic,
-            )
+            if (activeFilterCount > 0 || state.searchQuery.isNotBlank()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "${Formatters.formatCount(state.filteredChannels.size)} ${tr("شبکه", "channels")}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                    )
+                    Text(
+                        text = tr("پاک کردن فیلترها", "Clear filters"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.accent,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onClearFilters() }
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
             ChannelCollection(
                 state = state,
                 isTablet = false,
                 bottomPadding = bottomPadding,
-                onPlayChannel = onPlayChannel,
+                watchingKey = if (useInline) inlineChannel?.key else null,
+                onRowClick = handleRowClick,
                 onToggleFavorite = onToggleFavorite,
                 onChannelMenu = onChannelMenu,
             )
@@ -432,6 +462,45 @@ fun ChannelsScreen(
                         Text(tr("پاک کردن همه", "Reset all"), color = palette.accent)
                     }
                 }
+
+                // View mode + Multi-View moved cleanly into Filter sheet
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf(
+                        ViewMode.LIST to tr("لیست تمیز", "Clean List"),
+                        ViewMode.GRID to tr("شبکه‌ای", "Grid"),
+                        ViewMode.COMPACT to tr("فشرده", "Compact"),
+                    ).forEach { (vm, lbl) ->
+                        FilterChip(
+                            selected = state.settings.viewMode == vm,
+                            onClick = { onSetViewMode(vm) },
+                            label = { Text(lbl, style = MaterialTheme.typography.labelMedium) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.2f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = {
+                        showFilters = false
+                        onOpenMultiView()
+                    }) {
+                        Icon(AppIcons.MultiView, null, tint = palette.accentSecondary, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(tr("چندتصویر", "Multi"), color = palette.accentSecondary)
+                    }
+                }
+
+                // Quick live EPG topic filter
+                LiveTopicRow(
+                    selected = state.selectedLiveTopic,
+                    lang = lang,
+                    onSelect = onSetLiveTopic,
+                )
 
                 // Toggles
                 Row(
@@ -558,6 +627,58 @@ fun ChannelsScreen(
                         color = palette.textPrimary,
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
+                }
+                if (state.customSources.isNotEmpty()) {
+                    items(state.customSources, key = { it.packId }) { src ->
+                        val customPack = src.toPlaylistPack()
+                        val active = customPack.id == state.activePack.id
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (active) palette.accent.copy(alpha = 0.16f) else palette.card)
+                                .border(
+                                    if (active) 1.1.dp else 0.7.dp,
+                                    if (active) palette.accent else palette.stroke,
+                                    RoundedCornerShape(14.dp),
+                                )
+                                .clickable {
+                                    showPackPicker = false
+                                    onSelectPack(customPack)
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(palette.emerald.copy(alpha = 0.22f))
+                                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                            ) {
+                                Text(
+                                    text = customPack.badge,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.emerald,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            Spacer(Modifier.width(11.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = src.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = palette.textPrimary,
+                                )
+                                Text(
+                                    text = if (lang == AppLanguage.FA) customPack.subtitleFa else customPack.subtitleEn,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
                 }
                 items(RepoCatalog.packs, key = { it.id }) { pack ->
                     val active = pack.id == state.activePack.id
@@ -734,7 +855,8 @@ private fun ChannelCollection(
     state: MainUiState,
     isTablet: Boolean,
     bottomPadding: Dp,
-    onPlayChannel: (Channel, List<Channel>) -> Unit,
+    watchingKey: String?,
+    onRowClick: (Channel) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onChannelMenu: (Channel) -> Unit,
 ) {
@@ -762,7 +884,7 @@ private fun ChannelCollection(
             val cols = if (isTablet) GridCells.Adaptive(180.dp) else GridCells.Fixed(2)
             LazyVerticalGrid(
                 columns = cols,
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize(),
@@ -778,7 +900,7 @@ private fun ChannelCollection(
                         isLocked = state.isChannelLocked(ch),
                         displayName = state.displayNameFor(ch),
                         health = state.healthFor(ch),
-                        onClick = { onPlayChannel(ch, state.filteredChannels) },
+                        onClick = { onRowClick(ch) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },
                     )
@@ -787,7 +909,7 @@ private fun ChannelCollection(
         }
         ViewMode.COMPACT -> {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -801,7 +923,7 @@ private fun ChannelCollection(
                         isLocked = state.isChannelLocked(ch),
                         displayName = state.displayNameFor(ch),
                         health = state.healthFor(ch),
-                        onClick = { onPlayChannel(ch, state.filteredChannels) },
+                        onClick = { onRowClick(ch) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },
                     )
@@ -810,24 +932,26 @@ private fun ChannelCollection(
         }
         ViewMode.LIST -> {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(top = 2.dp, bottom = bottomPadding + 18.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(state.filteredChannels, key = { it.key }) { ch ->
-                    ChannelListRow(
+                val list = state.filteredChannels
+                itemsIndexed(list, key = { _, ch -> ch.key }) { index, ch ->
+                    val isWatching = watchingKey != null && ch.key == watchingKey
+                    val nextWatching = watchingKey != null && list.getOrNull(index + 1)?.key == watchingKey
+                    OledChannelListItem(
                         channel = ch,
-                        nowNext = state.nowNextFor(ch),
-                        nowMs = state.nowMs,
-                        isFavorite = ch.key in state.favorites,
-                        showNumber = state.settings.showChannelNumbers,
-                        isPinned = ch.key in state.pinnedKeys,
-                        isLocked = state.isChannelLocked(ch),
                         displayName = state.displayNameFor(ch),
-                        health = state.healthFor(ch),
-                        onClick = { onPlayChannel(ch, state.filteredChannels) },
+                        nowNext = state.nowNextFor(ch),
+                        isWatching = isWatching,
+                        isFavorite = ch.key in state.favorites,
+                        isLocked = state.isChannelLocked(ch),
+                        showNumber = state.settings.showChannelNumbers,
+                        accent = state.settings.accent,
+                        showDivider = !isWatching && !nextWatching && index < list.lastIndex,
+                        onClick = { onRowClick(ch) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
-                        onLongClick = { onChannelMenu(ch) },
+                        onMenuClick = { onChannelMenu(ch) },
                     )
                 }
             }
@@ -838,20 +962,24 @@ private fun ChannelCollection(
 @Composable
 private fun GroupChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val palette = LocalOledPalette.current
-    val shape = RoundedCornerShape(11.dp)
+    val shape = RoundedCornerShape(99.dp)
     Box(
         modifier = Modifier
             .clip(shape)
-            .background(if (selected) palette.accent else palette.card)
-            .border(0.75.dp, if (selected) palette.accent else palette.stroke, shape)
+            .background(if (selected) palette.accent.copy(alpha = 0.14f) else palette.card)
+            .border(
+                if (selected) 1.dp else 0.75.dp,
+                if (selected) palette.accent else palette.stroke,
+                shape,
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (selected) Color(0xFF04101B) else palette.textPrimary,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) palette.accent else palette.textSecondary,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
         )
     }
