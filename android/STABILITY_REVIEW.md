@@ -58,3 +58,22 @@ Do not promise all formats, DRM bypass, or hardware-independent 4K/HDR support.
 - Device run: `gradle :app:connectedStandardDebugAndroidTest` with a connected
   emulator/phone. PiP/system overlay, process death, TalkBack/D-pad, thermal and
   battery acceptance still require the manual matrix above.
+
+## Search, MultiView and backup follow-up
+
+- Shared search normalization handles Persian/Arabic letters, diacritics, digits,
+  common spoken aliases (MTV, Iran International, BBC, CNN, Manoto, PMC) and speech
+  alternatives. This is not general translation or guaranteed voice recognition.
+  Only channels present in the current catalog and permitted by filters can match.
+- MultiView uses the active pack database catalog instead of a potentially narrowed
+  playback queue; previous slot keys only seed selection. Lazy picker no longer
+  caps the catalog at 150 entries. Hidden/kids/parental restrictions are retained.
+- Backup schema 6 adds an explicit allowlist of display/playback settings. Secrets,
+  parental PINs, device permissions and local M3U blobs are not exported by this
+  settings codec. Legacy backups without settings preserve device preferences.
+  Library restore is transactional in SQLite; preferences are applied afterwards,
+  not a cross-store atomic transaction. Future schema versions are rejected.
+- Added connected SQLite tests for supported schema upgrades, preservation of
+  favorites/meta, nested-transaction rollback and backup roundtrip. They are
+  compiled in CI; execution still requires a device/emulator. Migration fixtures
+  use versioned DDL builders, not independently archived historical DB files.

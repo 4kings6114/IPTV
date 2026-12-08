@@ -5,6 +5,13 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.app.Activity
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import io.github.fourkings6114.iptv.data.ChannelSearch
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -134,8 +141,11 @@ class MultiViewActivity : ComponentActivity() {
         lifecycleScope.launch {
             val settings = app.prefs.current
             val packId = settings.activePackId
-            val rawChannels = PlaybackSession.state.value.queue.takeIf { it.isNotEmpty() }
-                ?: app.repository.loadCachedChannels(packId)
+            // A playback queue may be a search result or a handful of previous slots.
+            // Slot history must never become the catalog for the next picker.
+            val rawChannels = app.repository.loadCachedChannels(packId).ifEmpty {
+                PlaybackSession.state.value.queue.filter { it.packId == packId }
+            }
             val channels = if (settings.parentalEnabled && !PlaybackSession.parentalUnlocked.value) {
                 val overrides = app.repository.getChannelOverridesMap()
                 val folders = app.repository.getFolders()
@@ -148,8 +158,14 @@ class MultiViewActivity : ComponentActivity() {
             } else {
                 rawChannels
             }
-            allChannelsState.value = channels
-            val byKey = channels.associateBy { it.key }
+            val visibilityOverrides = app.repository.getChannelOverridesMap()
+            val visibleChannels = channels.filter { ch ->
+                visibilityOverrides[ch.key]?.hidden != true && ch.group !in settings.hiddenGroups &&
+                    (!settings.kidsMode || PlaybackSession.parentalUnlocked.value ||
+                        io.github.fourkings6114.iptv.data.ParentalLock.isChannelKidsFriendly(ch))
+            }
+            allChannelsState.value = visibleChannels
+            val byKey = visibleChannels.associateBy { it.key }
 
             val initialKeys = ArrayList<String>(4)
             if (!seedKey.isNullOrBlank() && seedKey in byKey) initialKeys.add(seedKey)
@@ -432,6 +448,7 @@ private fun MultiViewRoot(
     onExpandSlot: (Int) -> Unit,
 ) {
     val palette = LocalOledPalette.current
+    val lang = io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage.current
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var pickingForSlot by remember { mutableIntStateOf(-1) }
 
@@ -545,14 +562,16 @@ private fun MultiViewRoot(
 
     if (pickingForSlot in 0..3) {
         var q by remember(pickingForSlot) { mutableStateOf("") }
+        val context = LocalContext.current
+        val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val results = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty()
+                val spoken = ChannelSearch.bestSpeechResult(results, allChannels)
+                if (spoken.isNotBlank()) q = spoken
+            }
+        }
         val filtered = remember(allChannels, q) {
-            val s = q.trim().lowercase()
-            if (s.isEmpty()) allChannels.take(150)
-            else allChannels.filter {
-                it.cleanName.lowercase().contains(s) ||
-                    it.group.lowercase().contains(s) ||
-                    it.number?.toString() == s
-            }.take(150)
+            allChannels.filter { ChannelSearch.matches(it, q) }
         }
         ModalBottomSheet(
             onDismissRequest = { pickingForSlot = -1 },
@@ -594,6 +613,19 @@ private fun MultiViewRoot(
                             cursorBrush = SolidColor(palette.accent),
                             modifier = Modifier.fillMaxWidth(),
                         )
+                    }
+                    IconButton(onClick = {
+                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang == io.github.fourkings6114.iptv.data.AppLanguage.FA) "fa-IR" else "en-US")
+                            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                        }
+                        runCatching { voiceLauncher.launch(intent) }.onFailure {
+                            Toast.makeText(context, io.github.fourkings6114.iptv.ui.i18n.trLang(lang, "جستجوی صوتی در دسترس نیست؛ نام را تایپ کنید", "Voice search unavailable; type a name"), Toast.LENGTH_LONG).show()
+                        }
+                    }) {
+                        Icon(io.github.fourkings6114.iptv.ui.components.AppIcons.Mic,
+                            contentDescription = tr("جستجوی صوتی", "Voice search"), tint = palette.accent)
                     }
                     if (q.isNotEmpty()) {
                         IconButton(onClick = { q = "" }, modifier = Modifier.size(26.dp)) {

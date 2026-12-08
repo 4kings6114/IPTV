@@ -9,9 +9,9 @@ import org.json.JSONObject
  * (local imported `.m3u` blobs remain device-local and are not duplicated inside small JSON backups).
  */
 object BackupJsonCodec {
-    const val CURRENT_SCHEMA = 5
+    const val CURRENT_SCHEMA = 6
 
-    fun export(db: LocalDatabase, appVersion: String): String {
+    fun export(db: LocalDatabase, appVersion: String, settings: UserSettings? = null): String {
         val keys = db.getFavoriteKeys()
         val folders = db.getFolders()
         val members = db.getFolderChannelMap()
@@ -77,6 +77,8 @@ object BackupJsonCodec {
         val customSources = CustomSourceStore.decodeList(db.getMeta(CustomSourceStore.META_KEY))
         val obj = JSONObject().apply {
             put("schema", CURRENT_SCHEMA)
+            if (settings != null) put("settings", BackupSettingsCodec.encode(settings))
+            put("excludes", JSONArray(listOf("local_m3u_files", "credentials", "parental_security", "device_permissions")))
             put("app", "4Kings TV")
             put("version", appVersion)
             put("exported_at_ms", System.currentTimeMillis())
@@ -92,7 +94,9 @@ object BackupJsonCodec {
     }
 
     fun import(db: LocalDatabase, raw: String): Int {
+        require(raw.length <= 16 * 1024 * 1024) { "Backup exceeds size limit" }
         val obj = JSONObject(raw)
+        require(obj.optInt("schema", 1) in 1..CURRENT_SCHEMA) { "Unsupported backup schema" }
         val arr = obj.optJSONArray("favorites") ?: obj.optJSONArray("channels")
             ?: throw IllegalArgumentException("Invalid favorites JSON")
         val keys = ArrayList<String>(arr.length())

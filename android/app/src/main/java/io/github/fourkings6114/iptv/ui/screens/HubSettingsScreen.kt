@@ -776,11 +776,11 @@ fun HubSettingsScreen(
 
         // Favorites Backup & Restore (v5: includes custom folders, pinned Home channels & custom URL sources)
         if (selectedSection == SettingsSection.PRIVACY) item {
-            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها (v5)", "Backup & Restore Library (v5)")) {
+            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها (v6)", "Backup & Restore Library (v6)")) {
                 Text(
                     text = tr(
-                        "شامل علاقه‌مندی‌ها، پوشه‌های سفارشی، شبکه‌های پین‌شده و لینک‌های M3U دلخواه (سازگار با فایل‌های v1–v4).",
-                        "Includes favorites, custom folders, pinned channels, and custom URL sources (compatible with v1–v4 backups).",
+                        "شامل علاقه‌مندی‌ها، پوشه‌ها، شبکه‌های پین‌شده، منابع آنلاین و تنظیمات ظاهر و پخش است. فایل‌های M3U محلی، رمزها و مجوزهای دستگاه منتقل نمی‌شوند. سازگار با بکاپ‌های v1–v5.",
+                        "Includes favorites, folders, pinned channels, remote sources and selected display/playback settings. Local M3U files, secrets and device permissions are excluded. Reads v1–v5 backups.",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textMuted,
