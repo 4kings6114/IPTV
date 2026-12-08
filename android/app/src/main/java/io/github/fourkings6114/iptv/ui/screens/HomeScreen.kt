@@ -112,7 +112,7 @@ fun HomeScreen(
     val heroChannel = remember(state.history, state.favorites, state.allChannels, state.nowNext, channelByKey) {
         state.history.firstNotNullOfOrNull { channelByKey[it.channelKey] }
             ?: state.favorites.firstNotNullOfOrNull { channelByKey[it] }
-            ?: state.allChannels.firstOrNull { state.nowNextFor(it)?.now != null && it.logo.isNotBlank() }
+            ?: state.allChannels.firstOrNull { state.nowNextFor(it)?.now != null && it.logoUrl.isNotBlank() }
             ?: state.allChannels.firstOrNull()
     }
 
@@ -256,10 +256,12 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(AppIcons.Download, null, tint = palette.accent, modifier = Modifier.size(16.dp))
+                        val tagLabel = state.updateInfo?.tagName?.ifBlank { null }
+                            ?: state.settings.availableUpdateTag.ifBlank { "" }
                         Text(
                             text = tr(
-                                "نسخه جدید ${state.availableUpdate?.latestVersion.orEmpty()} آماده نصب است",
-                                "Update ${state.availableUpdate?.latestVersion.orEmpty()} available",
+                                "نسخه جدید $tagLabel آماده نصب است".replace("  ", " "),
+                                "Update $tagLabel available".replace("  ", " "),
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             color = palette.textPrimary,
@@ -348,7 +350,7 @@ fun HomeScreen(
                         ) {
                             ChannelLogo(
                                 name = state.displayNameFor(heroChannel),
-                                logoUrl = heroChannel.logo,
+                                logoUrl = heroChannel.logoUrl,
                                 size = 56.dp,
                                 cornerRadius = 15.dp,
                             )
@@ -486,7 +488,7 @@ fun HomeScreen(
                             ) {
                                 ChannelLogo(
                                     name = label,
-                                    logoUrl = ch.logo,
+                                    logoUrl = ch.logoUrl,
                                     size = 62.dp,
                                     cornerRadius = 17.dp,
                                 )
