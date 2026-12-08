@@ -195,10 +195,10 @@ EN_NEWS = "اخبار - انگلیسی"
 SPORT = "ورزشی"
 GAMING = "گیمینگ، ورزش‌های الکترونیک و پوکر"
 
-MUS_EN = "موزیک - انگلیسی‌زبان"
-MUS_EU = "موزیک - اروپا"
-MUS_LATAM = "موزیک - آمریکای لاتین"
-MUS_ME = "موزیک - خاورمیانه"
+MUS_EN = "موزیک انگلیسی و سایر"
+MUS_EU = MUS_EN
+MUS_LATAM = MUS_EN
+MUS_ME = MUS_EN
 MUS_ROCK = "موزیک - راک"
 MUS_RETRO = "موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک"
 MUS_CONCERT = "موزیک - کنسرت و زنده"
@@ -206,24 +206,24 @@ MUS_MTV = "موزیک - MTV"
 MUS_HIP = "موزیک - هیپ‌هاپ و رپ"
 MUS_OTHER = "موزیک - سایر"
 
-MOV_EN = "فیلم - انگلیسی‌زبان"
-MOV_EU = "فیلم - اروپا"
-MOV_LATAM = "فیلم - آمریکای لاتین"
-MOV_ME = "فیلم - خاورمیانه"
+MOV_EN = "فیلم انگلیسی و سایر"
+MOV_EU = MOV_EN
+MOV_LATAM = MOV_EN
+MOV_ME = MOV_EN
 MOV_ACT = "فیلم اکشن"
 MOV_HOR = "فیلم ترسناک"
 MOV_CLASS = "کلاسیک (فیلم و سریال قدیمی)"
 SERIES = "سریال و کمدی"
 
-ENT_EN = "سرگرمی - انگلیسی‌زبان"
-ENT_EU = "سرگرمی - اروپا"
-ENT_LATAM = "سرگرمی - آمریکای لاتین"
-ENT_ME = "سرگرمی - خاورمیانه"
+ENT_EN = "سرگرمی انگلیسی و سایر"
+ENT_EU = ENT_EN
+ENT_LATAM = ENT_EN
+ENT_ME = ENT_EN
 
-KIDS_EN = "کودک و کارتون - انگلیسی‌زبان"
-KIDS_EU = "کودک و کارتون - اروپا"
-KIDS_LATAM = "کودک و کارتون - آمریکای لاتین"
-KIDS_ME = "کودک و کارتون - خاورمیانه"
+KIDS_EN = "کارتون انگلیسی و سایر"
+KIDS_EU = KIDS_EN
+KIDS_LATAM = KIDS_EN
+KIDS_ME = KIDS_EN
 
 DOC = "مستند و علمی - انگلیسی"
 LIFE = "سبک زندگی، آشپزی و سفر"
@@ -239,9 +239,6 @@ ORDER = [
     SPORT,
     GAMING,
     MUS_EN,
-    MUS_EU,
-    MUS_LATAM,
-    MUS_ME,
     MUS_ROCK,
     MUS_RETRO,
     MUS_CONCERT,
@@ -249,21 +246,12 @@ ORDER = [
     MUS_HIP,
     MUS_OTHER,
     MOV_EN,
-    MOV_EU,
-    MOV_LATAM,
-    MOV_ME,
     MOV_ACT,
     MOV_HOR,
     MOV_CLASS,
     SERIES,
     ENT_EN,
-    ENT_EU,
-    ENT_LATAM,
-    ENT_ME,
     KIDS_EN,
-    KIDS_EU,
-    KIDS_LATAM,
-    KIDS_ME,
     DOC,
     LIFE,
     ANIMALS,
@@ -276,10 +264,7 @@ SPLIT = {
     "music.m3u": {
         FA_MUS,
         MUS_EN,
-        MUS_EU,
-        MUS_LATAM,
-        MUS_ME,
-        MUS_ROCK,
+                    MUS_ROCK,
         MUS_RETRO,
         MUS_CONCERT,
         MUS_MTV,
@@ -310,32 +295,20 @@ ENGLISH_GROUPS: dict[str, str] = {
     WORLD_NEWS: "News - International",
     SPORT: "Sports",
     GAMING: "Gaming, Esports & Poker",
-    MUS_EN: "Music - English",
-    MUS_EU: "Music - Europe",
-    MUS_LATAM: "Music - Latin America",
-    MUS_ME: "Music - Middle East",
+    MUS_EN: "Music - English & Other",
     MUS_ROCK: "Music - Rock & Metal",
     MUS_RETRO: "Music - 70s-2000s & Retro",
     MUS_CONCERT: "Music - Concerts & Live",
     MUS_MTV: "Music - MTV",
     MUS_HIP: "Music - Hip-Hop & R&B",
     MUS_OTHER: "Music - Other",
-    MOV_EN: "Movies - English",
-    MOV_EU: "Movies - Europe",
-    MOV_LATAM: "Movies - Latin America",
-    MOV_ME: "Movies - Middle East",
+    MOV_EN: "Movies - English & Other",
     MOV_ACT: "Movies - Action",
     MOV_HOR: "Movies - Horror",
     MOV_CLASS: "Movies - Classic",
     SERIES: "Series & Comedy",
-    ENT_EN: "Entertainment - English",
-    ENT_EU: "Entertainment - Europe",
-    ENT_LATAM: "Entertainment - Latin America",
-    ENT_ME: "Entertainment - Middle East",
-    KIDS_EN: "Kids - English",
-    KIDS_EU: "Kids - Europe",
-    KIDS_LATAM: "Kids - Latin America",
-    KIDS_ME: "Kids - Middle East",
+    ENT_EN: "Entertainment - English & Other",
+    KIDS_EN: "Cartoons - English & Other",
     DOC: "Documentary & Science - English",
     DOC_OTHER: "Documentary & Science - International",
     LIFE: "Lifestyle, Cooking & Travel",
@@ -346,3 +319,29 @@ ENGLISH_GROUPS: dict[str, str] = {
     "فیلم هندی": "Indian Movies",
     "موزیک هندی": "Indian Music",
 }
+
+
+# Preserve compatibility with manual playlists and older group overrides.
+LEGACY_GROUPS: dict[str, str] = {
+    "موزیک - انگلیسی‌زبان": "موزیک انگلیسی و سایر",
+    "موزیک - اروپا": "موزیک انگلیسی و سایر",
+    "موزیک - آمریکای لاتین": "موزیک انگلیسی و سایر",
+    "موزیک - خاورمیانه": "موزیک انگلیسی و سایر",
+    "فیلم - انگلیسی‌زبان": "فیلم انگلیسی و سایر",
+    "فیلم - اروپا": "فیلم انگلیسی و سایر",
+    "فیلم - آمریکای لاتین": "فیلم انگلیسی و سایر",
+    "فیلم - خاورمیانه": "فیلم انگلیسی و سایر",
+    "سرگرمی - انگلیسی‌زبان": "سرگرمی انگلیسی و سایر",
+    "سرگرمی - اروپا": "سرگرمی انگلیسی و سایر",
+    "سرگرمی - آمریکای لاتین": "سرگرمی انگلیسی و سایر",
+    "سرگرمی - خاورمیانه": "سرگرمی انگلیسی و سایر",
+    "کودک و کارتون - انگلیسی‌زبان": "کارتون انگلیسی و سایر",
+    "کودک و کارتون - اروپا": "کارتون انگلیسی و سایر",
+    "کودک و کارتون - آمریکای لاتین": "کارتون انگلیسی و سایر",
+    "کودک و کارتون - خاورمیانه": "کارتون انگلیسی و سایر",
+}
+
+
+def normalize_group(group: str) -> str:
+    """Merge legacy regional groups without changing unrelated categories."""
+    return LEGACY_GROUPS.get(group, group)

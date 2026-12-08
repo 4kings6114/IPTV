@@ -552,5 +552,5 @@ def prepare_channels(
             if source.language
             else 0
         )
-        result.append(replace(channel.with_group(group), metadata_priority=priority))
+        result.append(replace(channel.with_group(g.normalize_group(group)), metadata_priority=priority))
     return result
