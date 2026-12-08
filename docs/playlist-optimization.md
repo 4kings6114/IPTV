@@ -15,9 +15,11 @@ primary playlist and summary; it never silently falls back to unverified data.
 
 The Actions mode selector defaults to normal. Quick skips Indian, XMLTV and logo
 maintenance; existing cached guide/logo artifacts remain eligible for staging.
-These maintenance tasks are still sequential in normal/full mode, not independent
-workflows. This avoids adding cross-workflow publication races before testing a
-separate maintenance pipeline.
+The separate Playlist guide and logo maintenance workflow runs twice daily before
+the regular update schedule (or manually). It writes only its own cached artifacts,
+never Git or Pages. Updates adopt validated last-good guide/logo artifacts without
+waiting for that workflow. First-time deployments may have no guide until maintenance
+has succeeded; playlists still work.
 
 ## Implemented controls / correspondence to the 20-point plan
 
@@ -27,14 +29,14 @@ separate maintenance pipeline.
 4. New pre-publication duplicate request/category checks alongside M3U/count guards.
 5. Existing staged atomic replacement/rollback; failed guards preserve old outputs.
 6. New quick/normal/full CLI and workflow selector.
-7. Quick separates maintenance from urgent category publication; fully independent
-   maintenance workflows remain a follow-up (not claimed implemented).
+7. Independent guide/logo maintenance workflow, isolated cache and validation-only
+   adoption remove these jobs from the primary publication critical path.
 8. Existing per-host concurrency, request spacing and bounded Retry-After handling.
 9. New repeated source-failure cooldown with bounded, still-fresh last-good fallback.
    It never extends the original cache age and retries within at most an hour.
-10. Existing HTTP byte/wall budgets and workflow hard limits; new stage timings
-    expose slow work. Separate cooperative budgets for every internal stage remain
-    a follow-up; timings must not be presented as deadlines.
+10. Existing HTTP byte/wall budgets and workflow hard limits plus new cooperative
+    deadlines for source/metadata/guide/health/segment/decoder calls. Non-HTTP CPU
+    work is checked at stage boundaries, not forcibly interrupted in Python.
 11. Existing identity/request-aware deduplication and preserved alternative variants;
     new duplicate pair gate before publication (backup exempt).
 12. Existing compatibility and historical stability ranking ahead of resolution.
@@ -43,8 +45,8 @@ separate maintenance pipeline.
     full mode does not force a decoder sample of every channel.
 15. New named stage seconds in last_run.json and GitHub step summary, including
     partial timings on failure; Actions also records maintenance step duration.
-16. New category movement counts/routes alongside existing added/removed/recovered
-    and failure reason reporting (summary UI enrichment remains a follow-up).
+16. New category movement counts/routes in runtime and expandable dashboard details
+    alongside existing added/removed/recovered and failure reason reporting.
 17. New local content checksums and post-deployment SHA-256 verification of the
     **privacy-filtered Pages playlist**, not merely a successful build/deploy status.
 18. Settings Sources shows server build timestamp separately from device sync age.

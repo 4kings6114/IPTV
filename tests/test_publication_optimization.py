@@ -44,3 +44,34 @@ class PublicationOptimizationTests(unittest.TestCase):
             restore_release(root, snapshot, dry_run=False)
             self.assertEqual((root / "playlist.m3u").read_text(), playlist)
             verify_manifest(root)
+
+
+class StageBudgetTests(unittest.TestCase):
+    def test_stage_timeout_restores_parent_deadline(self):
+        import time
+        from types import SimpleNamespace
+
+        from iptv_builder import budget
+
+        with budget.build_budget(SimpleNamespace(max_seconds=60, max_http_bytes=100)) as active:
+            with self.assertRaises(budget.BudgetExceeded):
+                with budget.stage("sources", 10):
+                    active.stage_deadline = time.monotonic() - 1
+                    budget.check()
+            self.assertIsNone(active.stage_deadline)
+            budget.check()
+
+    def test_invalid_maintenance_guide_cannot_replace_good_cache(self):
+        from iptv_builder.maintenance import promote
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / ".cache/maintenance/project-epg"
+            target = root / ".cache/iptv/project-epg"
+            source.mkdir(parents=True)
+            target.mkdir(parents=True)
+            (source / "guide.xml.gz").write_bytes(b"bad")
+            (source / "coverage.json").write_text('{"sha256":"wrong"}')
+            (target / "guide.xml.gz").write_bytes(b"last-good")
+            promote(root)
+            self.assertEqual((target / "guide.xml.gz").read_bytes(), b"last-good")

@@ -89,10 +89,15 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 "segment_verification",
                 "budget",
                 "changed_files",
+                "stage_seconds",
+                "mode",
+                "health_rechecked",
             )
             if key in runtime
         }
     )
+    if "category_changes" in runtime:
+        report["category_changes"] = public_data(runtime["category_changes"])
     report["last_run"] = telemetry
     report["site"] = {"preview": preview, "omitted_sensitive_streams": 0}
     names = list(BASE_PLAYLISTS)

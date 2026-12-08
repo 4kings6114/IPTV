@@ -108,21 +108,15 @@ jobs:
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
           timeout --signal=TERM --kill-after=30s 10m python build_indian.py "${args[@]}" 2>&1 | tee indian-build.log
 
-      - name: Build project XMLTV guide
-        if: inputs.mode != 'quick'
-        id: project_epg
-        continue-on-error: true
-        run: timeout --signal=TERM --kill-after=30s 15m python -m iptv_builder.project_epg
+      - name: Restore independent guide and logo maintenance
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .cache/maintenance
+          key: playlist-maintenance-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: playlist-maintenance-${{ github.ref_name }}-
 
-      - name: Build self-hosted channel logo mirror (WebP for GitHub Pages)
-        if: inputs.mode != 'quick'
-        id: logo_mirror
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes -r .github/requirements/logo-mirror.txt || true
-          timeout --signal=TERM --kill-after=30s 8m python -m iptv_builder.logo_mirror \
-            --root . --cache .cache/iptv/logo-mirror --max-logos 1600 --max-fetch 400 --workers 12
+      - name: Adopt last validated maintenance artifacts
+        run: python -m iptv_builder.maintenance
 
       - name: Verify staged publication checksums
         run: python -c 'from pathlib import Path; from iptv_builder.publication import verify_manifest; verify_manifest(Path("."))'

@@ -220,7 +220,7 @@ def _build(
             "status": old_status,
             "probe_key": channel.probe_key,
         }
-    sources = fetch_sources(settings, cache_dir)
+    sources = budget.stage_call("sources", 600, fetch_sources, settings, cache_dir)
     runtime["sources"] = [
         dict(url=item.source.url, status=item.status, error=item.error) for item in sources
     ]
@@ -236,7 +236,7 @@ def _build(
         )
 
     checkpoint("sources")
-    reference = load_metadata(settings, cache_dir, input_dir)
+    reference = budget.stage_call("metadata", 600, load_metadata, settings, cache_dir, input_dir)
     channels = []
     for item in sources:
         if item.text:
@@ -273,12 +273,12 @@ def _build(
     if not channels:
         raise BuildError("No eligible channel candidates. Previous output preserved.")
     checkpoint("metadata_classification")
-    channels, epg_urls, epg_report, epg_status = validate_epg(
+    channels, epg_urls, epg_report, epg_status = budget.stage_call("epg", 900, validate_epg,
         settings, channels, cache_dir, input_dir
     )
     runtime["epg"] = epg_report
     checkpoint("epg")
-    results = check_candidates(channels, settings, previous_history)
+    results = budget.stage_call("health", 3600, check_candidates, channels, settings, previous_history)
     seg_enabled = bool(
         settings.check_links and settings.verify_selected_segments and not settings.check_segments
     )
@@ -290,7 +290,7 @@ def _build(
     if seg_enabled:
         initial_primary = {channel.identity: channel.probe_key for channel in selection.channels}
         for _ in range(3):
-            updates = verify_segments(selection.channels, results, settings, verified_keys)
+            updates = budget.stage_call("segments", 600, verify_segments, selection.channels, results, settings, verified_keys)
             if not updates:
                 break
             verified_keys.update(updates)
@@ -319,7 +319,7 @@ def _build(
             alt_only = [
                 channel for channel in alternative_entries if channel.probe_key not in primary_keys
             ]
-            updates = verify_segments(alt_only, results, settings, verified_keys)
+            updates = budget.stage_call("alternative_segments", 600, verify_segments, alt_only, results, settings, verified_keys)
             if not updates:
                 break
             verified_keys.update(updates)
@@ -511,7 +511,7 @@ def _build(
         ):
             backup_by_id[entry.identity] = entry
     checkpoint("selection_segments")
-    playback, next_playback_state = sample_channels(
+    playback, next_playback_state = budget.stage_call("playback", 600, sample_channels,
         final,
         settings,
         playback_state,
