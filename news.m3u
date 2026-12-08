@@ -671,27 +671,29 @@ https://tv-trthaber.medya.trt.com.tr/master.m3u8
 https://189790-castr.akamaized.net/633d685a281cd401ae82c2f7/live_bc04bf70449f11ed80952100db9e5fd9/tracks-v1a1/rewind-3600.m3u8
 #EXTINF:-1 tvg-id="Turno.cl@SD" tvg-logo="https://i.imgur.com/XuSeHBt.png" tvg-country="cl" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="805",Turno (720p)
 https://redirector.dps.live/hls/turno/playlist.m3u8
-#EXTINF:-1 tvg-id="TVPeruNoticias.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/TV_Per%C3%BA_Noticias_-_2019_logo.png/960px-TV_Per%C3%BA_Noticias_-_2019_logo.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="806",TV Peru Noticias (1080p)
+#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="806",TV Brusque (720p)
+https://5ad482a77183d.streamlock.net/rodrigotvbrusque.com.br/5d880199c902eb4a1e8df00d/playlist.m3u8
+#EXTINF:-1 tvg-id="TVPeruNoticias.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/TV_Per%C3%BA_Noticias_-_2019_logo.png/960px-TV_Per%C3%BA_Noticias_-_2019_logo.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="807",TV Peru Noticias (1080p)
 http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8
-#EXTINF:-1 tvg-id="TVSimSaoMateus.br@SD" tvg-logo="https://i.imgur.com/t5oUK3C.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="807",TV Sim Sao Mateus (720p)
+#EXTINF:-1 tvg-id="TVSimSaoMateus.br@SD" tvg-logo="https://i.imgur.com/t5oUK3C.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="808",TV Sim Sao Mateus (720p)
 https://5cf4a2c2512a2.streamlock.net/8236/8236/playlist.m3u8
-#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="808",TV5Monde Info (1080p)
+#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="809",TV5Monde Info (1080p)
 http://c9851ec-rbm-hilv-fsly.cdn.redbee.live/L4/b21193ce/2ee2c40a.isml/.m3u8
-#EXTINF:-1 tvg-id="TVideoNews.br@SD" tvg-logo="https://i.imgur.com/vstHOYx.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="809",TVideoNews (720p)
+#EXTINF:-1 tvg-id="TVideoNews.br@SD" tvg-logo="https://i.imgur.com/vstHOYx.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="810",TVideoNews (720p)
 https://video01.logicahost.com.br/tvideonews/tvideonews/playlist.m3u8
-#EXTINF:-1 tvg-id="TVKStella.pl@SD" tvg-logo="https://www.tvkstella.pl/img/poster.png" tvg-country="pl" tvg-language="pl" group-title="اخبار - سایر زبان‌ها" tvg-chno="810",TVK Stella (576p)
+#EXTINF:-1 tvg-id="TVKStella.pl@SD" tvg-logo="https://www.tvkstella.pl/img/poster.png" tvg-country="pl" tvg-language="pl" group-title="اخبار - سایر زبان‌ها" tvg-chno="811",TVK Stella (576p)
 https://stream.tvkstella.pl/stella/stella.m3u8
-#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="811",TVR Info (1440p)
+#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="812",TVR Info (1440p)
 https://tvr-info.lg.mncdn.com/tvrinfo/smil:tvrinfo.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="812",VEJA+ TV (1080p)
+#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="813",VEJA+ TV (1080p)
 https://gpa-vja.otteravision.com/gpa/vja/vja.m3u8
-#EXTINF:-1 tvg-id="VestiFM.ru@HD" tvg-logo="https://i.imgur.com/ZBHqSZj.png" tvg-country="ru" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="813",Vesti FM (720p)
+#EXTINF:-1 tvg-id="VestiFM.ru@HD" tvg-logo="https://i.imgur.com/ZBHqSZj.png" tvg-country="ru" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="814",Vesti FM (720p)
 https://stream.smotrim.ru/hls2/vesti_fm/playlist_4.m3u8
-#EXTINF:-1 tvg-id="VIVETV.ar@HD" tvg-logo="https://raw.githubusercontent.com/vivetvargentina/vive-tv/main/Logo%20512x512-04.png" tvg-country="ar" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="814",VIVE TV (1080p)
+#EXTINF:-1 tvg-id="VIVETV.ar@HD" tvg-logo="https://raw.githubusercontent.com/vivetvargentina/vive-tv/main/Logo%20512x512-04.png" tvg-country="ar" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="815",VIVE TV (1080p)
 https://vivo.solumedia.com:19360/vivetv/vivetv.m3u8
-#EXTINF:-1 tvg-id="VNP.pe@SD" tvg-logo="https://i.imgur.com/TOnknEW.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="815",VNP
+#EXTINF:-1 tvg-id="VNP.pe@SD" tvg-logo="https://i.imgur.com/TOnknEW.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="816",VNP
 https://videoserver.tmcreativos.com:19360/visionnoticias/visionnoticias.m3u8
-#EXTINF:-1 tvg-id="WELT.de" tvg-logo="https://i.imgur.com/s4TZoxx.png" tvg-country="de" tvg-language="de" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="WELT.de@SD" tvg-chno="816",WELT
+#EXTINF:-1 tvg-id="WELT.de" tvg-logo="https://i.imgur.com/s4TZoxx.png" tvg-country="de" tvg-language="de" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="WELT.de@SD" tvg-chno="817",WELT
 https://dash4.antik.sk/live/test_welt_tizen/playlist.m3u8
-#EXTINF:-1 tvg-name="Zerouno Tv News" tvg-logo="https://i.imgur.com/vxRzyjE.png" tvg-country="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="817",Zerouno Tv News
+#EXTINF:-1 tvg-name="Zerouno Tv News" tvg-logo="https://i.imgur.com/vxRzyjE.png" tvg-country="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="818",Zerouno Tv News
 https://5f22d76e220e1.streamlock.net/01news/01news/playlist.m3u8
