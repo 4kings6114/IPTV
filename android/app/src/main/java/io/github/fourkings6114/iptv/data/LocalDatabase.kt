@@ -41,6 +41,19 @@ class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null,
         }
     }
 
+    /** All restore mutations commit together, including nested bulk insert transactions. */
+    fun <T> restoreTransaction(block: () -> T): T {
+        val db = writableDatabase
+        db.beginTransaction()
+        return try {
+            val result = block()
+            db.setTransactionSuccessful()
+            result
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     fun replaceChannels(packId: String, channels: List<Channel>) {
         val db = writableDatabase
         db.beginTransactionNonExclusive()

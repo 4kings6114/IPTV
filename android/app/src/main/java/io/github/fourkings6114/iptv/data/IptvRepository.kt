@@ -20,6 +20,7 @@ class IptvRepository(
     val httpClient: OkHttpClient,
     private val db: LocalDatabase,
     private val appFilesDir: File? = null,
+    private val appPrefs: AppPrefs? = null,
 ) {
     private val syncMutex = Mutex()
     private val _syncProgress = MutableStateFlow(SyncProgress())
@@ -359,11 +360,15 @@ class IptvRepository(
     }
 
     suspend fun exportFavoritesJson(): String = withContext(Dispatchers.IO) {
-        BackupJsonCodec.export(db, BuildConfig.VERSION_NAME)
+        BackupJsonCodec.export(db, BuildConfig.VERSION_NAME, appPrefs?.current)
     }
 
     suspend fun importFavoritesJson(raw: String): Int = withContext(Dispatchers.IO) {
-        BackupJsonCodec.import(db, raw)
+        require(raw.length <= 16 * 1024 * 1024) { "Backup exceeds size limit" }
+        val obj = org.json.JSONObject(raw)
+        val count = db.restoreTransaction { BackupJsonCodec.import(db, raw) }
+        appPrefs?.update { current -> BackupSettingsCodec.decode(obj.optJSONObject("settings"), current) }
+        count
     }
 
     // ---- v0.4.5: User-defined custom M3U / XMLTV sources ----

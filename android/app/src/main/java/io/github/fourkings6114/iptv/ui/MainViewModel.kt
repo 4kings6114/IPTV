@@ -1503,13 +1503,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (q.isNotEmpty()) {
                         val nn = st.nowNextFor(ch)
                         val custom = ov?.customName?.lowercase().orEmpty()
-                        ch.cleanName.lowercase().contains(q) ||
-                            custom.contains(q) ||
-                            ch.name.lowercase().contains(q) ||
-                            ch.group.lowercase().contains(q) ||
-                            ch.country.equals(q, ignoreCase = true) ||
-                            ch.number?.toString() == q ||
-                            (nn?.now?.title?.lowercase()?.contains(q) == true)
+                        io.github.fourkings6114.iptv.data.ChannelSearch.matches(
+                            q, ch.cleanName, custom, ch.name, ch.group, ch.country,
+                            ch.number?.toString().orEmpty(), nn?.now?.title.orEmpty(),
+                        )
                     } else {
                         true
                     }

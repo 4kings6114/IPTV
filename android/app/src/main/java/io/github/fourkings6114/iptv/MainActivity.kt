@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
                 ActivityResultContracts.StartActivityForResult()
             ) { result ->
                 val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                val spoken = matches?.firstOrNull()?.trim().orEmpty()
+                val spoken = io.github.fourkings6114.iptv.data.ChannelSearch.bestSpeechResult(matches.orEmpty(), state.allChannels).trim()
                 if (spoken.isNotEmpty()) {
                     if (voiceTargetEpg) vm.setEpgSearch(spoken) else vm.setSearchQuery(spoken)
                 }
