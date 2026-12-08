@@ -43,7 +43,7 @@ https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIO
 http://185.9.2.18/chid_926/index.m3u8
 #EXTINF:-1 tvg-id="RadioFardaTV.us" tvg-name="Radio Farda TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RadioFardaTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="SD" tvg-country="us" tvg-chno="22",Radio Farda TV
 https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
-#EXTINF:-1 tvg-name="BBC News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-news-uk.png" tvg-id="BBCNews.uk" tvg-chno="23" tvg-country="uk" group-title="اخبار - انگلیسی" tvg-language="en",BBC News [UK]
+#EXTINF:-1 tvg-name="BBC News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-news-uk.png" tvg-id="BBCNews.uk" tvg-chno="23" tvg-country="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en",BBC News [UK]
 https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8
 #EXTINF:-1 tvg-id="VarzeshTV.ir" tvg-name="IRIB Varzesh" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/VarzeshTV.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="24",Varzesh TV
 https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/1080p/index.m3u8

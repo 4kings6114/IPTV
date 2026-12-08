@@ -167,396 +167,396 @@ https://hlspackager.akamaized.net/live/DB/ALTERNATIVE_SHORAI_TV/HLS/ALTERNATIVE_
 https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolonews/index.m3u8
 #EXTINF:-1 tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="12",VoA TV Persian (480p)
 https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist_0480.m3u8
-#EXTINF:-1 tvg-id="30AGeorgiaHollywoodReview.us@SD" tvg-name="30A Georgia Hollywood Review" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-logo="https://images.axios.com/JiG3RuYBwpU_WZFeU6HHjt03FAU=/111x0:1191x1080/320x320/2023/11/09/1699558891265.jpg" tvg-chno="450",30A Georgia Hollywood Review (720p)
+#EXTINF:-1 tvg-id="30AGeorgiaHollywoodReview.us@SD" tvg-name="30A Georgia Hollywood Review" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-logo="https://images.axios.com/JiG3RuYBwpU_WZFeU6HHjt03FAU=/111x0:1191x1080/320x320/2023/11/09/1699558891265.jpg" tvg-chno="450",30A Georgia Hollywood Review (720p)
 https://30a-tv.com/feeds/720p/47.m3u8
-#EXTINF:-1 tvg-name="ABC News" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/d/df/ABC_News_Channel.svg/500px-ABC_News_Channel.svg.png" tvg-id="ABCNews.au" tvg-chno="452" tvg-country="au" group-title="اخبار - انگلیسی" tvg-language="en",ABC News (360p)
+#EXTINF:-1 tvg-name="ABC News" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/d/df/ABC_News_Channel.svg/500px-ABC_News_Channel.svg.png" tvg-id="ABCNews.au" tvg-chno="452" tvg-country="au" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en",ABC News (360p)
 https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/7c7a6abe4d604faca4d6b91f6567558f/hdntl=exp=1796766730~acl=%2f*~data=hdntl~hmac=19b4b0222bdf54ddf2a13f72c59cfe13bef326fcf119610a3ca4a1d8e98eea3c/index_45.m3u8
-#EXTINF:-1 tvg-id="ABCNews.au@Sydney" tvg-logo="https://i.imgur.com/BrW7gk8.png" tvg-country="au" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="453",ABC News (360p)
+#EXTINF:-1 tvg-id="ABCNews.au@Sydney" tvg-logo="https://i.imgur.com/BrW7gk8.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="453",ABC News (360p)
 https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index_7.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive1.us@SD" tvg-name="ABC News Live 1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="454",ABC News Live 1 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive1.us@SD" tvg-name="ABC News Live 1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="454",ABC News Live 1 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive10.us@SD" tvg-name="ABC News Live 10" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="455",ABC News Live 10 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive10.us@SD" tvg-name="ABC News Live 10" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="455",ABC News Live 10 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/6a597119dbd5428a82dc11a2f514a1a2/abcn-live-10-cmaf-manifest/abcn-live-10-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive2.us@SD" tvg-name="ABC News Live 2" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="456",ABC News Live 2 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive2.us@SD" tvg-name="ABC News Live 2" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="456",ABC News Live 2 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/d2152c41f0834ad585e5157619b5887b/abcn-live-02-cmaf-manifest/abcn-live-02-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive3.us@SD" tvg-name="ABC News Live 3" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="457",ABC News Live 3 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive3.us@SD" tvg-name="ABC News Live 3" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="457",ABC News Live 3 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/db9dd7bcb4ae42a884cd9d77b3b2c672/abcn-live-03-cmaf-manifest/abcn-live-03-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive4.us@SD" tvg-name="ABC News Live 4" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="458",ABC News Live 4 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive4.us@SD" tvg-name="ABC News Live 4" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="458",ABC News Live 4 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/73789642c651477a9dda4ddf9e97cebd/abcn-live-04-cmaf-manifest/abcn-live-04-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive5.us@SD" tvg-name="ABC News Live 5" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="459",ABC News Live 5 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive5.us@SD" tvg-name="ABC News Live 5" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="459",ABC News Live 5 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/173a6e46d5c5423d9611bc7fb7899c73/abcn-live-05-cmaf-manifest/abcn-live-05-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive6.us@SD" tvg-name="ABC News Live 6" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="460",ABC News Live 6 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive6.us@SD" tvg-name="ABC News Live 6" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="460",ABC News Live 6 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/9a9ee355c85a41139f57059aa69e2dbb/abcn-live-06-cmaf-manifest/abcn-live-06-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive7.us@SD" tvg-name="ABC News Live 7" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="461",ABC News Live 7 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive7.us@SD" tvg-name="ABC News Live 7" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="461",ABC News Live 7 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/154d2c2958f641ebaff682b130320ea5/abcn-live-07-cmaf-manifest/abcn-live-07-index_5.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive8.us@SD" tvg-name="ABC News Live 8" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="462",ABC News Live 8 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive8.us@SD" tvg-name="ABC News Live 8" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="462",ABC News Live 8 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/b95119c72ad7477ca49c4d9dfd1271d5/abcn-live-08-cmaf-manifest/abcn-live-08-index_3.m3u8
-#EXTINF:-1 tvg-id="ABCNewsLive9.us@SD" tvg-name="ABC News Live 9" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="463",ABC News Live 9 (480p)
+#EXTINF:-1 tvg-id="ABCNewsLive9.us@SD" tvg-name="ABC News Live 9" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="463",ABC News Live 9 (480p)
 https://abcnews-livestreams.akamaized.net/out/v1/4122fc2fd19e4064861b3c6a096286fb/abcn-live-09-cmaf-manifest/abcn-live-09-index_3.m3u8
-#EXTINF:-1 tvg-name="America's Voice" tvg-logo="https://graph.facebook.com/RealAmericasVoice/picture?width=200&height=200" tvg-id="AmericasVoice.us" tvg-chno="464" tvg-country="us" group-title="اخبار - انگلیسی" tvg-language="en",America's Voice (480p)
+#EXTINF:-1 tvg-name="America's Voice" tvg-logo="https://graph.facebook.com/RealAmericasVoice/picture?width=200&height=200" tvg-id="AmericasVoice.us" tvg-chno="464" tvg-country="us" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en",America's Voice (480p)
 https://d2jiqiw4g5lj5k.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/AmericasVoiceChannel-prod/cf572491-c3e8-4598-9f12-ce91bb3a5508/2.m3u8
-#EXTINF:-1 tvg-id="BBCNews.uk@UKHD" tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" tvg-country="uk" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="466",BBC News (540p)
+#EXTINF:-1 tvg-id="BBCNews.uk@UKHD" tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" tvg-country="uk" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="466",BBC News (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_news/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="BBCNews.uk@NorthAmerica" tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" tvg-country="uk" tvg-language="en" tvg-chno="467",BBC News North America (576p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="BBCNews.uk@NorthAmerica" tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" tvg-country="uk" tvg-language="en" tvg-chno="467",BBC News North America (576p)
 https://tvsen1.aynaott.com/shn6jGTk/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="BBCNews.uk@SouthAsia" tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" tvg-country="uk" tvg-language="en" tvg-chno="468",BBC News South Asia (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="BBCNews.uk@SouthAsia" tvg-logo="https://dtil.tmsimg.com/assets/s158142_ld_h15_aa.png?lock=720x540" tvg-country="uk" tvg-language="en" tvg-chno="468",BBC News South Asia (720p)
 https://mumbai-edge.smartplaytv.in/BBCNews/index.m3u8
-#EXTINF:-1 tvg-id="BXInform.us@SD" tvg-logo="https://i.imgur.com/PF71rdZ.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="470",BX Inform (270p)
+#EXTINF:-1 tvg-id="BXInform.us@SD" tvg-logo="https://i.imgur.com/PF71rdZ.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="470",BX Inform (270p)
 https://reflect-stream-bronxnet.cablecast.tv/live-8/live/stream-4/CELL-496k-270p.m3u8?duration=0
-#EXTINF:-1 tvg-id="CBC.News.Network.ca2" tvg-name="CBC News Network" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/SjTdhvJ.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="CBCNewsNetwork.ca@SD" tvg-chno="471",CBC News Network (480p)
+#EXTINF:-1 tvg-id="CBC.News.Network.ca2" tvg-name="CBC News Network" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/SjTdhvJ.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="CBCNewsNetwork.ca@SD" tvg-chno="471",CBC News Network (480p)
 https://d2ny9lo79ujali.cloudfront.net/480p-en-vtt/index.m3u8
-#EXTINF:-1 tvg-id="CBNNews.us@SD" tvg-logo="https://i.imgur.com/9f9YMsA.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="472",CBN News (360p)
+#EXTINF:-1 tvg-id="CBNNews.us@SD" tvg-logo="https://i.imgur.com/9f9YMsA.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="472",CBN News (360p)
 https://fastly.live.brightcove.com/6380396819112/us-east-1/734546207001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiczFpM3ZpLmVncmVzcy50N2M3emwiLCJhY2NvdW50X2lkIjoiNzM0NTQ2MjA3MDAxIiwiZWhuIjoiZmFzdGx5LmxpdmUuYnJpZ2h0Y292ZS5jb20iLCJpc3MiOiJibGl2ZS1wbGF5YmFjay1zb3VyY2UtYXBpIiwic3ViIjoicGF0aG1hcHRva2VuIiwiYXVkIjpbIjczNDU0NjIwNzAwMSJdLCJqdGkiOiI2MzgwMzk2ODE5MTEyIn0.GDYp4IWtzwPkupEWeeOavnioVknO-Ev3UGlHvM1rE6I/chunklist__1.m3u8
-#EXTINF:-1 tvg-name="CBS News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/cbs-news-us.png" tvg-id="CBSNews.us" tvg-chno="473" group-title="اخبار - انگلیسی" tvg-country="us",CBS News (360p)
+#EXTINF:-1 tvg-name="CBS News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/cbs-news-us.png" tvg-id="CBSNews.us" tvg-chno="473" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us",CBS News (360p)
 https://dai.google.com/linear/hls/pa/event/Sid4xiTQTkCT1SLu6rjUSQ/stream/df4fb01f-6aec-4b26-ad10-8619a6892ab3:TUL/variant/d97af4c27467beea3da650488b681b9e/bandwidth/1083000.m3u8
-#EXTINF:-1 tvg-id="CBSNewsBaltimore.us@SD" tvg-name="CBS News Baltimore" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/jy3UfCe.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="474",CBS News Baltimore (360p)
+#EXTINF:-1 tvg-id="CBSNewsBaltimore.us@SD" tvg-name="CBS News Baltimore" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/jy3UfCe.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="474",CBS News Baltimore (360p)
 https://lineup.cbsivideo.com/playout/8877a7d5-b094-4ac8-bc72-75a5fed68e5b/2/chunklist.m3u8
-#EXTINF:-1 tvg-id="CBSNewsMiami.us@SD" tvg-name="CBS News Miami" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/DExbVa9.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="476",CBS News Miami (360p)
+#EXTINF:-1 tvg-id="CBSNewsMiami.us@SD" tvg-name="CBS News Miami" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/DExbVa9.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="476",CBS News Miami (360p)
 https://lineup.cbsivideo.com/playout/8796731e-7ce7-4bcf-bb04-41ef5a969c62/2/chunklist.m3u8
-#EXTINF:-1 tvg-id="CBSNewsSacramento.us@SD" tvg-name="CBS News Sacramento" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/0e1kSGX.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="477",CBS News Sacramento (360p)
+#EXTINF:-1 tvg-id="CBSNewsSacramento.us@SD" tvg-name="CBS News Sacramento" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/0e1kSGX.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="477",CBS News Sacramento (360p)
 https://lineup.cbsivideo.com/playout/c1ed69db-6b71-4581-a937-a70ab4089f8a/2/chunklist.m3u8
-#EXTINF:-1 tvg-id="CheddarNews.us@SD" tvg-logo="https://i.imgur.com/tuP9GW8.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="9000",Cheddar News (240p)
+#EXTINF:-1 tvg-id="CheddarNews.us@SD" tvg-logo="https://i.imgur.com/tuP9GW8.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="9000",Cheddar News (240p)
 https://hls.livecdn.io/cheddar.com/cheddar/cheddar.com/cheddarTS_240p/chunks.m3u8
-#EXTINF:-1 tvg-id="CityNewsCalgary.ca@SD" tvg-logo="https://m.media-amazon.com/images/I/51Icdznow+L.png" tvg-country="ca" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="478",CityNews Calgary (360p)
+#EXTINF:-1 tvg-id="CityNewsCalgary.ca@SD" tvg-logo="https://m.media-amazon.com/images/I/51Icdznow+L.png" tvg-country="ca" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="478",CityNews Calgary (360p)
 https://citynewsregional.akamaized.net/hls/live/1024053/Regional_Live_8/Video-1Mbps.m3u8
-#EXTINF:-1 tvg-id="CityNewsToronto.ca@SD" tvg-logo="https://m.media-amazon.com/images/I/51Icdznow+L.png" tvg-country="ca" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="480",CityNews Toronto (360p)
+#EXTINF:-1 tvg-id="CityNewsToronto.ca@SD" tvg-logo="https://m.media-amazon.com/images/I/51Icdznow+L.png" tvg-country="ca" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="480",CityNews Toronto (360p)
 https://citynewsregional.akamaized.net/hls/live/1024052/Regional_Live_7/Video-1Mbps.m3u8
-#EXTINF:-1 tvg-id="CityNewsVancouver.ca@SD" tvg-logo="https://m.media-amazon.com/images/I/51Icdznow+L.png" tvg-country="ca" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="481",CityNews Vancouver (360p)
+#EXTINF:-1 tvg-id="CityNewsVancouver.ca@SD" tvg-logo="https://m.media-amazon.com/images/I/51Icdznow+L.png" tvg-country="ca" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="481",CityNews Vancouver (360p)
 https://citynewsregional.akamaized.net/hls/live/1024054/Regional_Live_9/Video-1Mbps.m3u8
-#EXTINF:-1 tvg-id="CNBCUK.uk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bc/CNBC_2025.svg" tvg-country="uk" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="482",CNBC UK (360p)
+#EXTINF:-1 tvg-id="CNBCUK.uk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bc/CNBC_2025.svg" tvg-country="uk" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="482",CNBC UK (360p)
 https://amg01079-nbcuuk-amg01079c2-lg-gb-2030.playouts.now.amagi.tv/playlist360_p.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CNN.us@SD" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/CNN.png" tvg-country="us" tvg-language="en" tvg-chno="483",CNN (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CNN.us@SD" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/CNN.png" tvg-country="us" tvg-language="en" tvg-chno="483",CNN (720p)
 https://tvsen6.aynaott.com/cnn/index.m3u8
-#EXTINF:-1 tvg-id="CNNHeadlines.us@SD" tvg-name="CNN Headlines" tvg-country="us" tvg-language="en" tvg-logo="https://provider-static.plex.tv/epg/cms/production/de3851fb-9598-4d13-8e03-f421418c9b5b/CNN_Headlines_ChannelLogo_Dark_1500x1000_2025_-_Grace_Hartwig.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="484",CNN Headlines (480p)
+#EXTINF:-1 tvg-id="CNNHeadlines.us@SD" tvg-name="CNN Headlines" tvg-country="us" tvg-language="en" tvg-logo="https://provider-static.plex.tv/epg/cms/production/de3851fb-9598-4d13-8e03-f421418c9b5b/CNN_Headlines_ChannelLogo_Dark_1500x1000_2025_-_Grace_Hartwig.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="484",CNN Headlines (480p)
 https://amg01918-cnnus-amg01918c1-vizio-us-1813.playouts.now.amagi.tv/ts-us-w2-n2/playlist/amg01918-cnnus-cnnheadlines-vizious/cb513f007f707b8f9fcd2165d0d35add844c3bdd0b61cb3071aa448f269e4219d4f8a891b11ee4781cc34e973d532e154035945dc17a1fc7c768bc03352a467d9d9fb4668f9a100fafd90e7c2bae284c02f6131c8177512281b81b5ed565e54b05799061effdafefc76bc81540f8e554d23b7cdfbdbe2568390f1cbd7567d7de2f8362359077f251dfee5e0ccd3f34bad70090874d91b0ce6b9c55beaec6354e075b7fc3c0f0f6b8abca8427cf1d608237f6a17496db54b5dbd54a3195722941116fbfc9d9d341268f4b4f5db7aa85ef25b710c1843580743eb90c9d14c420866ab305aef25aedafb4cb0d1777f48d29015dc9a7c7aefe2638a969eba88a8c232b7997f2f0c7710bbc264a01ad5900f7da3552e58d2dcee9/107/854x480_1706830/index.m3u8
-#EXTINF:-1 tvg-id="CNNInternational.us@Europe" tvg-logo="https://i.imgur.com/dfxefQw.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="486",CNN International (360p)
+#EXTINF:-1 tvg-id="CNNInternational.us@Europe" tvg-logo="https://i.imgur.com/dfxefQw.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="486",CNN International (360p)
 https://d3bp6dwmpbdajl.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/e20d163c-629a-4fc2-8cfe-081702cceedc/3.m3u8
-#EXTINF:-1 tvg-id="CNNInternational.us@NorthAmerica" tvg-logo="https://i.imgur.com/dfxefQw.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="487",CNN International (540p)
+#EXTINF:-1 tvg-id="CNNInternational.us@NorthAmerica" tvg-logo="https://i.imgur.com/dfxefQw.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="487",CNN International (540p)
 https://d2sybdl23b9psq.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/fb76db86-ed5d-48a1-835a-26f84ef2a876/1.m3u8
-#EXTINF:-1 tvg-id="CNNOriginals.us@SD" tvg-name="CNN Originals" tvg-country="us" tvg-language="en" tvg-logo="https://provider-static.plex.tv/epg/cms/production/f351d697-1e1f-4e7d-86c7-5995698e593f/CNN_Originals_ChannelLogo_Dark_1500x1000_2025_-_Grace_Hartwig.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="488",CNN Originals (480p)
+#EXTINF:-1 tvg-id="CNNOriginals.us@SD" tvg-name="CNN Originals" tvg-country="us" tvg-language="en" tvg-logo="https://provider-static.plex.tv/epg/cms/production/f351d697-1e1f-4e7d-86c7-5995698e593f/CNN_Originals_ChannelLogo_Dark_1500x1000_2025_-_Grace_Hartwig.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="488",CNN Originals (480p)
 https://amg01918-cnnus-amg01918c2-vizio-us-9192.playouts.now.amagi.tv/ts-us-w2-n2/playlist/amg01918-cnnus-cnnoriginals-vizious/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45362e1626989be178c4cf1001bac50e2b7cb2674c59f80a088374007480ba4f5add6ce02b3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3be2228cc167597f375d5be18390686615e92a12b71ebc25105e67d/145/854x480_1706830/index.m3u8
-#EXTINF:-1 tvg-id="CP24.ca@SD" tvg-logo="https://i.imgur.com/YzjZUEl.png" tvg-country="ca" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="489",CP24 (576p)
+#EXTINF:-1 tvg-id="CP24.ca@SD" tvg-logo="https://i.imgur.com/YzjZUEl.png" tvg-country="ca" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="489",CP24 (576p)
 https://tvsen6.aynaott.com/cp24/index.m3u8
-#EXTINF:-1 tvg-id="DW.de@English" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="490",DW (480p)
+#EXTINF:-1 tvg-id="DW.de@English" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="490",DW (480p)
 https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45347b12269d9eb77dc4cf1001bac50e2b7cb2674c00fd0a088623502a8cbd4a508769e67b3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3be2229c81675cbf475d5be3c06ff4b602d6d9e258c7a114d6d09f9/151/854x480_1513600/index.m3u8
-#EXTINF:-1 tvg-id="EntertainmentTonight.us@SD" tvg-name="Entertainment Tonight" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Entertainment_Tonight_2021.svg/960px-Entertainment_Tonight_2021.svg.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="491",Entertainment Tonight (432p)
+#EXTINF:-1 tvg-id="EntertainmentTonight.us@SD" tvg-name="Entertainment Tonight" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Entertainment_Tonight_2021.svg/960px-Entertainment_Tonight_2021.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="491",Entertainment Tonight (432p)
 https://enterbcef94b.airspace-cdn.cbsivideo.com/master_4.m3u8
-#EXTINF:-1 tvg-id="EuronewsEnglish.fr@SD" tvg-logo="https://a.jsrdn.com/hls/22886/euronews/extras/1080_logo.png" tvg-country="fr" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="492",Euronews English (480p)
+#EXTINF:-1 tvg-id="EuronewsEnglish.fr@SD" tvg-logo="https://a.jsrdn.com/hls/22886/euronews/extras/1080_logo.png" tvg-country="fr" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="492",Euronews English (480p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/euronews-en-avc1_480000=12-mp4a_143200_eng=2.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="Fox.News.Channel.HD.us2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Fox_News_Channel_logo.svg/960px-Fox_News_Channel_logo.svg.png" tvg-country="us" tvg-language="en" x-original-tvg-id="FoxNewsChannel.us@SD" tvg-chno="493",Fox News Channel (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="Fox.News.Channel.HD.us2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Fox_News_Channel_logo.svg/960px-Fox_News_Channel_logo.svg.png" tvg-country="us" tvg-language="en" x-original-tvg-id="FoxNewsChannel.us@SD" tvg-chno="493",Fox News Channel (1080p)
 https://tvsen6.aynaott.com/foxnews/index.m3u8
-#EXTINF:-1 tvg-id="FoxNewsRadio.us@SD" tvg-logo="https://radio.foxnews.com/wp-content/uploads/2017/10/default_logo-150x150.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="494",Fox News Radio (432p)
+#EXTINF:-1 tvg-id="FoxNewsRadio.us@SD" tvg-logo="https://radio.foxnews.com/wp-content/uploads/2017/10/default_logo-150x150.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="494",Fox News Radio (432p)
 https://radiovid.foxnews.com/hls/live/661547/RADIOVID/index_728.m3u8
-#EXTINF:-1 tvg-id="France24.fr@English" tvg-logo="https://dtil.tmsimg.com/assets/s159111_ld_h15_aa.png?lock=720x540" tvg-country="fr" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="496",France 24 (480p)
+#EXTINF:-1 tvg-id="France24.fr@English" tvg-logo="https://dtil.tmsimg.com/assets/s159111_ld_h15_aa.png?lock=720x540" tvg-country="fr" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="496",France 24 (480p)
 https://ec02-pop1-hlc.tv360.vn/bpk-token/75ybsrj6ciuel2im7i6744azix7xagkf/bpk-tv/470/output/470-audio_198800_eng=196800-video=1067600.m3u8
-#EXTINF:-1 tvg-id="GBNews.uk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/3/35/GB_News_Logo.svg/960px-GB_News_Logo.svg.png" tvg-country="uk" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="498",GB News (720p)
+#EXTINF:-1 tvg-id="GBNews.uk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/3/35/GB_News_Logo.svg/960px-GB_News_Logo.svg.png" tvg-country="uk" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="498",GB News (720p)
 https://hlspackager.akamaized.net/live/DB/GB_NEWS/HLS/GB_NEWS-avc1_1500000=10001.m3u8
-#EXTINF:-1 tvg-name="Global News" tvg-logo="https://i.imgur.com/xk1QOhW.png" tvg-id="GlobalNews.ca" tvg-chno="500" group-title="اخبار - انگلیسی" tvg-country="ca" tvg-language="en",Global News (480p)
+#EXTINF:-1 tvg-name="Global News" tvg-logo="https://i.imgur.com/xk1QOhW.png" tvg-id="GlobalNews.ca" tvg-chno="500" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ca" tvg-language="en",Global News (480p)
 https://live.corusdigitaldev.com/groupd/live/49a91e7f-1023-430f-8d66-561055f3d0f7/live.isml/live-audio_1=96000-video=1249984.m3u8
-#EXTINF:-1 tvg-id="HollyWire.us@SD" tvg-logo="https://i.imgur.com/oVNjFoj.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="5166",HollyWire (360p)
+#EXTINF:-1 tvg-id="HollyWire.us@SD" tvg-logo="https://i.imgur.com/oVNjFoj.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="5166",HollyWire (360p)
 https://bozztv.com/hwotta/playlist/SD1200/SD1200.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="Newsmax2.us@KPVMLD" tvg-logo="https://i.imgur.com/iE1izWq.png" tvg-country="us" tvg-language="en" tvg-chno="504",KPVM Newsmax 2
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="Newsmax2.us@KPVMLD" tvg-logo="https://i.imgur.com/iE1izWq.png" tvg-country="us" tvg-language="en" tvg-chno="504",KPVM Newsmax 2
 https://2-fss-2.streamhoster.com/pl_120/206858-4404556-1/playlist.m3u8
-#EXTINF:-1 tvg-id="LiveNOWfromFOX.us@SD" tvg-logo="https://i.imgur.com/1JnyzHv.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="506",LiveNOW from FOX (480p)
+#EXTINF:-1 tvg-id="LiveNOWfromFOX.us@SD" tvg-logo="https://i.imgur.com/1JnyzHv.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="506",LiveNOW from FOX (480p)
 https://amg00488-foxdigital-livenowbyfox-lgus-y0a81.amagi.tv/ts-us-e2-n1/playlist/amg00488-foxdigital-livenowbyfox-lgus/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba453374127c93cbb22ec4cf1001bac50e2b7cb2674f54f7070885235674dcba425ed364b47a3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3bc2a9cf807a1c4ffaf05d284d4e5c4bc5bb39ca99ef33645e6/9/848x480_963600/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="MSNOW.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/MS_NOW_logo.svg/960px-MS_NOW_logo.svg.png" tvg-country="us" tvg-language="en" tvg-chno="507",MS NOW (432p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="MSNOW.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/MS_NOW_logo.svg/960px-MS_NOW_logo.svg.png" tvg-country="us" tvg-language="en" tvg-chno="507",MS NOW (432p)
 https://tvsen6.aynaott.com/msnbc/index.m3u8
-#EXTINF:-1 tvg-id="NBCNewsNOW.us@SD" tvg-logo="https://i.imgur.com/JZt2qh5.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="508",NBC News NOW (432p)
+#EXTINF:-1 tvg-id="NBCNewsNOW.us@SD" tvg-logo="https://i.imgur.com/JZt2qh5.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="508",NBC News NOW (432p)
 https://d1bl6tskrpq9ze.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_lgchannels-cdp-springserve/832d699a-d719-43e0-ad9e-744bfcd6a41b/0.m3u8
-#EXTINF:-1 tvg-id="News12NewYork.us@SD" tvg-name="News12 New York" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Ez7qAZP.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="510",News12 New York (360p)
+#EXTINF:-1 tvg-id="News12NewYork.us@SD" tvg-name="News12 New York" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Ez7qAZP.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="510",News12 New York (360p)
 https://cda7bae2.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTmV3czEyTmV3WW9ya19ITFM/ba4979e8-fba0-4114-946f-f4bdedb388a8/2.m3u8
-#EXTINF:-1 tvg-id="News12PlusLongIsland.us@HD" tvg-logo="https://i.ibb.co/p6FPNcCk/news12plus-LI.jpg" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="511",News12+ Long Island (360p)
+#EXTINF:-1 tvg-id="News12PlusLongIsland.us@HD" tvg-logo="https://i.ibb.co/p6FPNcCk/news12plus-LI.jpg" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="511",News12+ Long Island (360p)
 https://mdc4.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12LH_WEST_A1/.swnf6ef2953-fe0a-4963-9b72-4abb8fa06dcaapple2apple/.rate_1657580/index_new_v_1657580_2.m3u8?lbhdk=-1686381223&sn=&corp=&lineupid=&fipscode=
-#EXTINF:-1 tvg-id="News24.au" tvg-logo="https://cf-images.ap-southeast-2.prod.boltdns.net/v1/static/5647924203001/8e3eba6d-3ed7-4687-8793-ce06bebb0f37/4f567b79-c56c-426c-91c3-0b277e41879e/1920x1080/match/image.jpg" tvg-country="au" tvg-language="en" group-title="اخبار - انگلیسی" x-original-tvg-id="News24.au@SD" tvg-chno="512",News24 (360p)
+#EXTINF:-1 tvg-id="News24.au" tvg-logo="https://cf-images.ap-southeast-2.prod.boltdns.net/v1/static/5647924203001/8e3eba6d-3ed7-4687-8793-ce06bebb0f37/4f567b79-c56c-426c-91c3-0b277e41879e/1920x1080/match/image.jpg" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="News24.au@SD" tvg-chno="512",News24 (360p)
 https://skynewsau-live-premium.akamaized.net/hls/live/2105299/skynews/live_360p.m3u8
-#EXTINF:-1 tvg-id="Newsmax2.us@SD" tvg-name="Newsmax 2" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/iE1izWq.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="514",Newsmax 2 (240p)
+#EXTINF:-1 tvg-id="Newsmax2.us@SD" tvg-name="Newsmax 2" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/iE1izWq.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="514",Newsmax 2 (240p)
 https://nmxdistro.akamaized.net/hls/live/529965/Live_1/4.m3u8
-#EXTINF:-1 tvg-id="NewsmaxTV.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Newsmax_logo.svg/960px-Newsmax_logo.svg.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="515",Newsmax TV (360p)
+#EXTINF:-1 tvg-id="NewsmaxTV.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Newsmax_logo.svg/960px-Newsmax_logo.svg.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="515",Newsmax TV (360p)
 https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/1.m3u8
-#EXTINF:-1 tvg-id="Newsy.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Newsy_2021.svg/960px-Newsy_2021.svg.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="516",Newsy (360p)
+#EXTINF:-1 tvg-id="Newsy.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Newsy_2021.svg/960px-Newsy_2021.svg.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="516",Newsy (360p)
 https://547f72e6652371c3.mediapackage.us-east-1.amazonaws.com/out/v1/e3e6e29095844c4ba7d887f01e44a5ef/index_14.m3u8
-#EXTINF:-1 tvg-id="NowMediaTelevision.us@HD" tvg-logo="https://i.imgur.com/8m8gy0n.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="517",NowMedia Television (360p)
+#EXTINF:-1 tvg-id="NowMediaTelevision.us@HD" tvg-logo="https://i.imgur.com/8m8gy0n.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="517",NowMedia Television (360p)
 https://stream-204968.castr.net/64e0c91d08bff3041638aee3/live_a4243540d4b911f0b624bda5e9a32aa9/tracks-v3a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="NTDTVEnglish.us@UK" tvg-logo="https://i.imgur.com/26uv1ww.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="519",NTD TV English (360p)
+#EXTINF:-1 tvg-id="NTDTVEnglish.us@UK" tvg-logo="https://i.imgur.com/26uv1ww.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="519",NTD TV English (360p)
 https://ntd02.akamaized.net/NTD-UK/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="NTDTVEnglish.us@USA" tvg-logo="https://i.imgur.com/26uv1ww.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="518",NTD TV English (480p)
+#EXTINF:-1 tvg-id="NTDTVEnglish.us@USA" tvg-logo="https://i.imgur.com/26uv1ww.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="518",NTD TV English (480p)
 https://amg17596-amg17596c1-ntdtv-worldwide-3276.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg17596-newtangdynastytelevision-ntdtv-ntdtvworldwide/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45352a1f7d929fb373c4cf1001bac50e2b7cb2671759f90a08d7275771dcbc4e50d03cec783713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3be222dcd1675e4f475d5beda7c7fe7e1d402f3a0f8132d463ab460/114/848x480_1686360/index.m3u8
-#EXTINF:-1 tvg-id="OANPlus.us@SD" tvg-name="OAN Plus" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/0xW69iu.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="520",OAN Plus (288p)
+#EXTINF:-1 tvg-id="OANPlus.us@SD" tvg-name="OAN Plus" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/0xW69iu.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="520",OAN Plus (288p)
 https://oneamericanews-roku-us.amagi.tv/playlistR288p.m3u8
-#EXTINF:-1 tvg-id="presstv" tvg-name="Press TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Press_TV_logo.svg/960px-Press_TV_logo.svg.png" group-title="اخبار - انگلیسی" tvg-language="en" tvg-quality="HD" tvg-country="ir" x-original-tvg-id="PressTV.ir" tvg-chno="524",Press TV (576p)
+#EXTINF:-1 tvg-id="presstv" tvg-name="Press TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Press_TV_logo.svg/960px-Press_TV_logo.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" tvg-quality="HD" tvg-country="ir" x-original-tvg-id="PressTV.ir" tvg-chno="524",Press TV (576p)
 https://live-aburayhan1111.telewebion.ir/ek/presstv/live/576p/index.m3u8
-#EXTINF:-1 tvg-name="Reuters" tvg-logo="https://i.imgur.com/6eQ2nCJ.png" tvg-id="ReutersTV.us" tvg-chno="525" group-title="اخبار - انگلیسی" tvg-country="us" tvg-language="en",Reuters TV (480p)
+#EXTINF:-1 tvg-name="Reuters" tvg-logo="https://i.imgur.com/6eQ2nCJ.png" tvg-id="ReutersTV.us" tvg-chno="525" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en",Reuters TV (480p)
 https://amg00453-reuters-amg00453c1-rakuten-uk-2110.playouts.now.amagi.tv/ts-us-w2-n1/playlist/amg00453-reuters-reuters-rakutenuk/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba4536791e27cbceb378c4cf1001bac50e2b7cb2671654fd5d08d2705725dae84a09d164e5213713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3bf2a297997f2ccfb710bbbd6e1261890893563d59da0fd62fa14/95/854x480_1706830/index.m3u8
-#EXTINF:-1 tvg-name="Russia Today" tvg-logo="https://dtil.tmsimg.com/assets/s142401_ld_h15_aa.png?lock=720x540" tvg-id="RT.ru" tvg-chno="526" group-title="اخبار - انگلیسی" tvg-country="ru" tvg-language="en",RT (540p)
+#EXTINF:-1 tvg-name="Russia Today" tvg-logo="https://dtil.tmsimg.com/assets/s142401_ld_h15_aa.png?lock=720x540" tvg-id="RT.ru" tvg-chno="526" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ru" tvg-language="en",RT (540p)
 https://rt-glb.rttv.com/live/rtnews/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="SalemNewsChannel.us@SD" tvg-logo="https://i.imgur.com/aDbc64y.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="528",Salem News Channel (480p)
+#EXTINF:-1 tvg-id="SalemNewsChannel.us@SD" tvg-logo="https://i.imgur.com/aDbc64y.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="528",Salem News Channel (480p)
 https://amg00732-salemmediagroup-snc-ono-ekp8j.amagi.tv/ts-us-w2-n2/playlist/amg00732-salemmediagroup-snc-ono/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45352a432592cdb772c4cf1001bac50e2b7cb2674c55aa0b08837050768bb04d50dc6de62b3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3bf242b799788cbfb710bf117fcfd0b0a997ae6114a22f4433076/77/854x480_1856404/index.m3u8
-#EXTINF:-1 tvg-id="SCCurrents.us@SD" tvg-name="SC Currents" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/8FZsNyK.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="529",SC Currents (540p)
+#EXTINF:-1 tvg-id="SCCurrents.us@SD" tvg-name="SC Currents" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/8FZsNyK.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="529",SC Currents (540p)
 https://reflect-communitytv.cablecast.tv/live-5/live/stream-3/WIFI-1596k-540p.m3u8
-#EXTINF:-1 tvg-name="Scripps News" tvg-logo="https://i.imgur.com/W0Jvi5o.png" tvg-id="Scripps.News.us2" tvg-chno="530" group-title="اخبار - انگلیسی" tvg-country="us" tvg-language="en" x-original-tvg-id="ScrippsNews.us",Scripps News (360p)
+#EXTINF:-1 tvg-name="Scripps News" tvg-logo="https://i.imgur.com/W0Jvi5o.png" tvg-id="Scripps.News.us2" tvg-chno="530" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en" x-original-tvg-id="ScrippsNews.us",Scripps News (360p)
 https://content-ause1-up-2.uplynk.com/channel/4bb4901b934c4e029fd4c1abfc766c37/a.m3u8?pbs=d0e91fe2c69347f9b7f5061af402507f
-#EXTINF:-1 tvg-id="SkyNewsExtra1.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="532",Sky News Extra 1 (468p)
+#EXTINF:-1 tvg-id="SkyNewsExtra1.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="532",Sky News Extra 1 (468p)
 https://skynewsau-live.akamaized.net/hls/live/2002689/skynewsau-extra1/master_468p.m3u8
-#EXTINF:-1 tvg-id="SkyNewsExtra2.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="533",Sky News Extra 2 (468p)
+#EXTINF:-1 tvg-id="SkyNewsExtra2.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="533",Sky News Extra 2 (468p)
 https://skynewsau-live.akamaized.net/hls/live/2002690/skynewsau-extra2/master_468p.m3u8
-#EXTINF:-1 tvg-id="SkyNewsExtra3.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="534",Sky News Extra 3 (468p)
+#EXTINF:-1 tvg-id="SkyNewsExtra3.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="534",Sky News Extra 3 (468p)
 https://skynewsau-live.akamaized.net/hls/live/2002691/skynewsau-extra3/master_468p.m3u8
-#EXTINF:-1 tvg-id="SkyNewsWeather.uk@SD" tvg-logo="https://pbs.twimg.com/profile_images/1604994875459518464/lGt2wEqM_400x400.jpg" tvg-country="uk" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="535",Sky News Weather (360p)
+#EXTINF:-1 tvg-id="SkyNewsWeather.uk@SD" tvg-logo="https://pbs.twimg.com/profile_images/1604994875459518464/lGt2wEqM_400x400.jpg" tvg-country="uk" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="535",Sky News Weather (360p)
 https://distro001-gb-hls1-prd.delivery.skycdp.com/easel_cdn/ngrp:weather_loop.stream_all/chunklist_b696000.m3u8
-#EXTINF:-1 tvg-id="TheFirstTV.us@SD" tvg-logo="https://i.imgur.com/rOSlp93.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="536",The First TV (240p)
+#EXTINF:-1 tvg-id="TheFirstTV.us@SD" tvg-logo="https://i.imgur.com/rOSlp93.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="536",The First TV (240p)
 https://thefirst-oando.amagi.tv/240p-cc/index.m3u8
-#EXTINF:-1 tvg-id="TheYoungTurks.us@SD" tvg-name="The Young Turks" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/XDNXJCl.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="537",The Young Turks (480p)
+#EXTINF:-1 tvg-id="TheYoungTurks.us@SD" tvg-name="The Young Turks" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/XDNXJCl.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="537",The Young Turks (480p)
 https://tyt-samsungus.amagi.tv/playlist480p.m3u8
-#EXTINF:-1 tvg-id="tickerNews.au@SD" tvg-logo="https://i.imgur.com/z7M0QxV.png" tvg-country="au" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="538",ticker News (480p)
+#EXTINF:-1 tvg-id="tickerNews.au@SD" tvg-logo="https://i.imgur.com/z7M0QxV.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="538",ticker News (480p)
 https://live-hls-7agy.livepush.io/live_abr_cdn/nsitWAl1pTZtwca/emnmZbKZcO8RfwJR/tracks-v3a1/mono.m3u8
-#EXTINF:-1 tvg-id="TODAYAllDay.us@SD" tvg-name="TODAY All Day" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/LhbQ8Mr.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="539",TODAY All Day (432p)
+#EXTINF:-1 tvg-id="TODAYAllDay.us@SD" tvg-name="TODAY All Day" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/LhbQ8Mr.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="539",TODAY All Day (432p)
 https://d37kx062o4ii0p.cloudfront.net/master_1.m3u8
-#EXTINF:-1 tvg-id="TRTWorld.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" tvg-country="tr" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="540",TRT World (360p)
+#EXTINF:-1 tvg-id="TRTWorld.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" tvg-country="tr" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="540",TRT World (360p)
 https://cdn.pishow.tv/ott/live/266/266_2.m3u8
-#EXTINF:-1 tvg-name="USA Today" tvg-logo="https://i.imgur.com/37K0AZX.png" tvg-id="USATODAY.us" tvg-chno="543" group-title="اخبار - انگلیسی" tvg-country="us" tvg-language="en",USA TODAY (480p)
+#EXTINF:-1 tvg-name="USA Today" tvg-logo="https://i.imgur.com/37K0AZX.png" tvg-id="USATODAY.us" tvg-chno="543" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en",USA TODAY (480p)
 https://amg00731-gannettcoinc-usatodaynews-plex-r45dz.amagi.tv/ts-us-e2-n1/playlist/amg00731-gannettcoinc-usatodaynews-plex/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45317e4273c99cba2ec4cf1001bac50e2b7cb2671656af5c08d223052289bd490bd53cb42f3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3be2225cc1675caf375d5be7fc2073456585c36aec83776034c3af2/195/848x480_1686360/index.m3u8
-#EXTINF:-1 tvg-id="VoATV.us@SD" tvg-name="VoA TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/rtRnlqN.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="544",VoA TV (480p)
+#EXTINF:-1 tvg-id="VoATV.us@SD" tvg-name="VoA TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/rtRnlqN.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="544",VoA TV (480p)
 https://voa-ingest.akamaized.net/hls/live/2033874/tvmc06/playlist_0480.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="W14DKD142.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/NewsNetLogo2022.png" tvg-country="us" tvg-language="en" tvg-chno="545",W14DK-D 14.2 NEWSNET
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="W14DKD142.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/NewsNetLogo2022.png" tvg-country="us" tvg-language="en" tvg-chno="545",W14DK-D 14.2 NEWSNET
 https://2-fss-2.streamhoster.com/pl_118/204972-1954106-1/playlist.m3u8
-#EXTINF:-1 tvg-id="WFTSTV321.us@HD" tvg-name="WFTS-TV 32.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/27/WWAY_logo.png" group-title="اخبار - انگلیسی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="546",WFTS-TV 32.1 (288p)
+#EXTINF:-1 tvg-id="WFTSTV321.us@HD" tvg-name="WFTS-TV 32.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/27/WWAY_logo.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="546",WFTS-TV 32.1 (288p)
 https://amg01438-amg01438c12-vizio-us-10904.playouts.now.amagi.tv/playlistR288p.m3u8
-#EXTINF:-1 tvg-id="WSOCNow.us@SD" tvg-logo="https://i.imgur.com/tUb1mdc.png" tvg-country="us" tvg-language="en" group-title="اخبار - انگلیسی" tvg-chno="547",WSOC Now (480p)
+#EXTINF:-1 tvg-id="WSOCNow.us@SD" tvg-logo="https://i.imgur.com/tUb1mdc.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="547",WSOC Now (480p)
 https://amg00327-coxmediagroup-wsocbreaking-plex-t51et.amagi.tv/ts-us-e2-n1/playlist/amg00327-coxmediagroup-wsocbreaking-plex/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45367d1e74cf9ab278c4cf1001bac50e2b7cb2671758aa5808862355718cb04b5ad06de22e3713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3be222acc1675e7f475d5be496e09b3b5fba7598fc0afdf07a83067/165/848x480_1985360/index.m3u8
-#EXTINF:-1 tvg-id="24Horas.es@SD" tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" tvg-country="es" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="601",24 Horas (540p)
+#EXTINF:-1 tvg-id="24Horas.es@SD" tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" tvg-country="es" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="601",24 Horas (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/24h/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="24HorasCanarias.es@SD" tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" tvg-country="es" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="602",24 Horas Canarias (360p)
+#EXTINF:-1 tvg-id="24HorasCanarias.es@SD" tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" tvg-country="es" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="602",24 Horas Canarias (360p)
 https://rtvelivestream.rtve.es/rtvesec/can/24h_can_main_360.m3u8
-#EXTINF:-1 tvg-id="24HorasCatalunya.es@SD" tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" tvg-country="es" tvg-language="cat" group-title="اخبار - سایر زبان‌ها" tvg-chno="603",24 Horas Catalunya (360p)
+#EXTINF:-1 tvg-id="24HorasCatalunya.es@SD" tvg-logo="https://i.ibb.co/21sXZ3GT/24h.png" tvg-country="es" tvg-language="cat" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="603",24 Horas Catalunya (360p)
 https://rtvelivestream.rtve.es/rtvesec/cat/24h_cat_main_360.m3u8
-#EXTINF:-1 tvg-id="24Kanal.ua@SD" tvg-logo="https://pbs.twimg.com/profile_images/1498285886714298374/EMSJzC-0_400x400.jpg" tvg-country="ua" tvg-language="uk" group-title="اخبار - سایر زبان‌ها" tvg-chno="604",24 Kanal (720p)
+#EXTINF:-1 tvg-id="24Kanal.ua@SD" tvg-logo="https://pbs.twimg.com/profile_images/1498285886714298374/EMSJzC-0_400x400.jpg" tvg-country="ua" tvg-language="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="604",24 Kanal (720p)
 https://cdn15.live-tv.cloud/ua_infinitas_tv/news24-abr/news24/news24_720p/chunks.m3u8?nimblesessionid=55781767
-#EXTINF:-1 tvg-id="24TV.tr@SD" tvg-logo="https://i.imgur.com/8FO41es.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="605",24 TV (720p)
+#EXTINF:-1 tvg-id="24TV.tr@SD" tvg-logo="https://i.imgur.com/8FO41es.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="605",24 TV (720p)
 https://tv.ensonhaber.com/tv24/tv24.m3u8
-#EXTINF:-1 tvg-id="247CanaldeNoticias.ar@SD" tvg-logo="https://i.imgur.com/4hDCB1M.png" tvg-country="ar" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="606",24/7 Canal de Noticias (720p)
+#EXTINF:-1 tvg-id="247CanaldeNoticias.ar@SD" tvg-logo="https://i.imgur.com/4hDCB1M.png" tvg-country="ar" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="606",24/7 Canal de Noticias (720p)
 https://panel.host-live.com:19360/cn247tv/Source.m3u8
-#EXTINF:-1 tvg-name="360 Новости" tvg-logo="https://i.imgur.com/YXDeX8q.png" tvg-id="360News.ru@SD" tvg-country="ru" group-title="اخبار - سایر زبان‌ها" tvg-language="ru" x-original-tvg-id="360News.ru" tvg-chno="607",360° News (576p)
+#EXTINF:-1 tvg-name="360 Новости" tvg-logo="https://i.imgur.com/YXDeX8q.png" tvg-id="360News.ru@SD" tvg-country="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="ru" x-original-tvg-id="360News.ru" tvg-chno="607",360° News (576p)
 https://live-vgtrksmotrim.cdnvideo.ru/vgtrksmotrim/smotrim-live-03-srt.smil/tracks-v1a1/mono.ts.m3u8?hls_proxy_host=5a1d3b5f5754e92f17cc47f3adee28f3
-#EXTINF:-1 tvg-id="A.HABER.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="AHaber.tr@SD" tvg-chno="608",A Haber (480p)
+#EXTINF:-1 tvg-id="A.HABER.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/7c/Ahaber_Logo.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="AHaber.tr@SD" tvg-chno="608",A Haber (480p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_480p.m3u8
-#EXTINF:-1 tvg-id="A.PARA.tr" tvg-logo="https://i.imgur.com/GjHnq0c.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="APara.tr@SD" tvg-chno="609",A Para (480p)
+#EXTINF:-1 tvg-id="A.PARA.tr" tvg-logo="https://i.imgur.com/GjHnq0c.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="APara.tr@SD" tvg-chno="609",A Para (480p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara_480p.m3u8
-#EXTINF:-1 tvg-id="A24.ar@SD" tvg-logo="https://i.ibb.co/TxJWSBds/A24-2025-svg.png" tvg-country="ar" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="610",A24 (720p)
+#EXTINF:-1 tvg-id="A24.ar@SD" tvg-logo="https://i.ibb.co/TxJWSBds/A24-2025-svg.png" tvg-country="ar" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="610",A24 (720p)
 https://g5.vxral-slo.transport.edge-access.net/a12/ngrp:a24-100056_all/a24-100056_720p.m3u8|user-agent=Mozilla%2F5.0+%28Linux%3B+Android+13%3B+Pixel+7%29+AppleWebKit%2F537.36+%28KHTML%2C+como+Gecko%29+Chrome%2F112.0.0.0+Mobile+Safari%2F537.36
-#EXTINF:-1 tvg-id="Actualidad360.es@SD" tvg-logo="https://i.imgur.com/3YeTu0n.png" tvg-country="es" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="611",Actualidad 360 (480p)
+#EXTINF:-1 tvg-id="Actualidad360.es@SD" tvg-logo="https://i.imgur.com/3YeTu0n.png" tvg-country="es" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="611",Actualidad 360 (480p)
 https://amg01821-lovetv-amg01821c27-lg-es-6726.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg01821-lovetvfast-lovenews-lges/cb563f007f707b8f9fcd2167d1f562baa65928d80b6c852a6ab454876d924004c5edb59abf17ba634cdf438f28563412197a99469a6307d9de63ba45347517219fceb67fc4cf1001bac50e2b7cb2671704fe0d08862305258fb84a09d76fe0293713827106d79910df739f1331d7bd6fd5266ddef9cd027d2c1e0adc7f75df9220d2df7c8988ea469ccf430ad1775596df178b8d4feaaae441ae41904e2923bc416520270052f4e14a613461f1f24c1addd3ef589ecc4fbfd99b261a94782b47195adcfaf9b463339c4e4f50f9b09ef135bf5bcd8628916123b202944adf709a67ab10abe85db4e0b9d0560e6fea94121347da8ce2eddf3020b672f4b2e3be222cce1675cef475d5bea3294ab28475ace8fdd7bf481d41668b/107/848x480_1284800/index.m3u8
-#EXTINF:-1 tvg-id="AlephNews.ro@SD" tvg-logo="https://i.imgur.com/qPRQZMI.png" tvg-country="ro" tvg-language="ro" group-title="اخبار - سایر زبان‌ها" tvg-chno="616",Aleph News (720p)
+#EXTINF:-1 tvg-id="AlephNews.ro@SD" tvg-logo="https://i.imgur.com/qPRQZMI.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="616",Aleph News (720p)
 https://stream-aleph.m.ro/Aleph/ngrp:Alephnewsmain.stream_all/chunklist_b1398304.m3u8
-#EXTINF:-1 tvg-id="AlertTV.gr@SD" tvg-logo="https://i.imgur.com/xqa87lG.png" tvg-country="gr" tvg-language="el" group-title="اخبار - سایر زبان‌ها" tvg-chno="4359",Alert TV (576p)
+#EXTINF:-1 tvg-id="AlertTV.gr@SD" tvg-logo="https://i.imgur.com/xqa87lG.png" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="4359",Alert TV (576p)
 https://itv.streams.ovh/ALEERT/ALEERT/playlist.m3u8
-#EXTINF:-1 tvg-id="AMXNoticias.mx@SD" tvg-logo="https://i.imgur.com/snIU1UA.jpg" tvg-country="mx" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="618",AMX Noticias (720p)
+#EXTINF:-1 tvg-id="AMXNoticias.mx@SD" tvg-logo="https://i.imgur.com/snIU1UA.jpg" tvg-country="mx" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="618",AMX Noticias (720p)
 https://5e50264bd6766.streamlock.net/mexiquense2/videomexiquense2/chunklist_w1483897017.m3u8
-#EXTINF:-1 tvg-id="Antena.3.CNN.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/8/82/Antena_3_CNN_2022_v1.png/revision/latest/scale-to-width-down/512" tvg-country="ro" tvg-language="ro" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="Antena3CNN.ro@SD" tvg-chno="619",Antena 3 CNN (1080p)
+#EXTINF:-1 tvg-id="Antena.3.CNN.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/8/82/Antena_3_CNN_2022_v1.png/revision/latest/scale-to-width-down/512" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="Antena3CNN.ro@SD" tvg-chno="619",Antena 3 CNN (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0
 https://live3vox.antenaplay.ro/a3free/a3free.m3u8
-#EXTINF:-1 tvg-id="Astrahan24.ru@SD" tvg-logo="https://i.imgur.com/9WcnjQN.png" tvg-country="ru" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="627",Astrahan 24 (360p)
+#EXTINF:-1 tvg-id="Astrahan24.ru@SD" tvg-logo="https://i.imgur.com/9WcnjQN.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="627",Astrahan 24 (360p)
 https://streaming.astrakhan.ru/astrakhan24/tracks-v3a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="ATVPlus.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/56/ATV%2B_logo_2020.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="630",ATV+ (1080p)
+#EXTINF:-1 tvg-id="ATVPlus.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/56/ATV%2B_logo_2020.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="630",ATV+ (1080p)
 http://45.171.108.253:8888/ATV/index.m3u8
-#EXTINF:-1 tvg-id="BBCArabic.uk@SD" tvg-name="BBC Arabic" tvg-country="uk" tvg-language="ar" tvg-logo="https://i.imgur.com/ScyTG6P.png" group-title="اخبار - سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="633",BBC Arabic
+#EXTINF:-1 tvg-id="BBCArabic.uk@SD" tvg-name="BBC Arabic" tvg-country="uk" tvg-language="ar" tvg-logo="https://i.imgur.com/ScyTG6P.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="633",BBC Arabic
 https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_arabic_tv/pc_hd_abr_v2.m3u8
-#EXTINF:-1 tvg-id="BFMBusiness.fr@SD" tvg-logo="https://i.imgur.com/psqIHn4.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="635",BFM Business (540p)
+#EXTINF:-1 tvg-id="BFMBusiness.fr@SD" tvg-logo="https://i.imgur.com/psqIHn4.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="635",BFM Business (540p)
 https://live-cdn-stream-euw1.bfmb.bct.nextradiotv.com/m5/media.m3u8?bpkio_serviceid=7de32147a4f1055b7de133c00ff64f92&bpkio_sessionid=10b0d220e50-6ed76db7-2782-4ab9-b5f5-e32723747c96&category=all&mm_sp
-#EXTINF:-1 tvg-id="BFMLyon.fr@SD" tvg-logo="https://i.imgur.com/0uiiZRo.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="636",BFM Lyon (540p)
+#EXTINF:-1 tvg-id="BFMLyon.fr@SD" tvg-logo="https://i.imgur.com/0uiiZRo.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="636",BFM Lyon (540p)
 https://live-cdn-bfmtvlyo-euw1.bfmtv.bct.nextradiotv.com/m5/media.m3u8
-#EXTINF:-1 tvg-id="BFMTV.fr@SD" tvg-logo="https://i.imgur.com/YJCcczD.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="637",BFM TV (540p)
+#EXTINF:-1 tvg-id="BFMTV.fr@SD" tvg-logo="https://i.imgur.com/YJCcczD.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="637",BFM TV (540p)
 https://live-cdn-stream-euw1.bfmtv.bct.nextradiotv.com/m5/media.m3u8?bpkio_serviceid=7de32147a4f1055b7ea82c2886420955&bpkio_sessionid=10c0f171e130-edf5fe26-e3ac-4c1d-9173-129eeda404e7&category=all&mm_sp
-#EXTINF:-1 tvg-id="BFM2.fr" tvg-logo="https://alloforfait.fr/wp-content/uploads/2024/03/logo-bfm2-300x200.jpg" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="BFM2.fr@HD" tvg-chno="638",BFM2 (540p)
+#EXTINF:-1 tvg-id="BFM2.fr" tvg-logo="https://alloforfait.fr/wp-content/uploads/2024/03/logo-bfm2-300x200.jpg" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="BFM2.fr@HD" tvg-chno="638",BFM2 (540p)
 https://d1ib1gsg71oarf.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-scp7wda722jph/0492f061-4b54-4c20-bf86-9d97dc0102aa/2.m3u8
-#EXTINF:-1 tvg-id="CanalN.pe@SD" tvg-logo="https://i.imgur.com/Xytvw3J.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="645",Canal N (576p)
+#EXTINF:-1 tvg-id="CanalN.pe@SD" tvg-logo="https://i.imgur.com/Xytvw3J.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="645",Canal N (576p)
 http://190.108.91.206:9050/play/a0bd/18972934.m3u8
-#EXTINF:-1 tvg-id="CatamarcaTV.ar@SD" tvg-logo="https://i.imgur.com/CEuPoqG.png" tvg-country="ar" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="648",Catamarca TV (720p)
+#EXTINF:-1 tvg-id="CatamarcaTV.ar@SD" tvg-logo="https://i.imgur.com/CEuPoqG.png" tvg-country="ar" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="648",Catamarca TV (720p)
 https://stream.arcast.com.ar/canal7catamarca/ngrp:canal7catamarca_all/chunklist_w978047877_b1528000.m3u8
-#EXTINF:-1 tvg-id="Channel24.ua@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/24_Group_Ukraine_04.png/960px-24_Group_Ukraine_04.png" tvg-country="ua" tvg-language="uk" group-title="اخبار - سایر زبان‌ها" tvg-chno="650",Channel 24 (720p)
+#EXTINF:-1 tvg-id="Channel24.ua@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/24_Group_Ukraine_04.png/960px-24_Group_Ukraine_04.png" tvg-country="ua" tvg-language="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="650",Channel 24 (720p)
 https://streamvideol1.luxnet.ua/news24/livenews_720p/index.m3u8
-#EXTINF:-1 tvg-id="CNews.fr" tvg-logo="https://i.imgur.com/sSNhk2g.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="CNews.fr@SD" tvg-chno="652",CNews (540p)
+#EXTINF:-1 tvg-id="CNews.fr" tvg-logo="https://i.imgur.com/sSNhk2g.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="CNews.fr@SD" tvg-chno="652",CNews (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/cnews/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="CNEWSPRIME.fr@HD" tvg-logo="https://www.cnews.fr/themes/cnews/img/cnews-prime.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="653",CNEWS PRIME (477p)
+#EXTINF:-1 tvg-id="CNEWSPRIME.fr@HD" tvg-logo="https://www.cnews.fr/themes/cnews/img/cnews-prime.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="653",CNEWS PRIME (477p)
 https://live.eu-north-1b.cf.dmcdn.net/sec2(4aIJ55rnJmbjQEaZXMOw45P9cRMbzD4WfiYgUHTYCUf11e_g1O4yHTtShE2LZCeka5vQwaveuFp_4WRaEcjXp1_GpPHWvsVrhJNwt7rcxnS_nq9k9y6_nqloaXpLl7I_swLfyXwyrxLsACvD3GdRUZhMvfRhFS7F5TworrDcT-81Pp6hHvlxBhN4iF9kk4hT)/dm/003/3/x9u6iqo/s/live-h264-480@60.m3u8?startdate=2026-11-19T09%3A34%3A39%2B0000#cell=lcf-eu-north-1b
-#EXTINF:-1 tvg-id="CNNBrasil.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/CNN_Brasil.svg/960px-CNN_Brasil.svg.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="654",CNN Brasil (540p)
+#EXTINF:-1 tvg-id="CNNBrasil.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/CNN_Brasil.svg/960px-CNN_Brasil.svg.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="654",CNN Brasil (540p)
 https://d25usgadhphvwi.cloudfront.net/hls/stv-plus-960x540/playlist.m3u8
-#EXTINF:-1 tvg-id="CNNenEspanol.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Logo_de_CNN_en_Espa%C3%B1ol_%282010-2015%29.svg/960px-Logo_de_CNN_en_Espa%C3%B1ol_%282010-2015%29.svg.png" tvg-country="us" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="655",CNN en Espanol (540p)
+#EXTINF:-1 tvg-id="CNNenEspanol.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Logo_de_CNN_en_Espa%C3%B1ol_%282010-2015%29.svg/960px-Logo_de_CNN_en_Espa%C3%B1ol_%282010-2015%29.svg.png" tvg-country="us" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="655",CNN en Espanol (540p)
 https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist540p.m3u8
-#EXTINF:-1 tvg-id="Contivision.cl@SD" tvg-logo="https://i.imgur.com/Lz2OlKf.png" tvg-country="cl" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="660",Contivision (720p)
+#EXTINF:-1 tvg-id="Contivision.cl@SD" tvg-logo="https://i.imgur.com/Lz2OlKf.png" tvg-country="cl" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="660",Contivision (720p)
 https://unlimited1-cl-isp.dps.live/cm/cm.smil/cm/livestream1/chunks.m3u8?nimblesessionid=744490252
-#EXTINF:-1 tvg-id="Crimea24.ru@SD" tvg-name="Crimea 24" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/k4C0uvp.png" group-title="اخبار - سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="663",Crimea 24 (360p)
+#EXTINF:-1 tvg-id="Crimea24.ru@SD" tvg-name="Crimea 24" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/k4C0uvp.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="663",Crimea 24 (360p)
 https://streaming.televizor24.cc/live/28-req_offset_28000000-req_window_0-2k_v5.m3u8
-#EXTINF:-1 tvg-id="CurrentTimeTV.cz@SD" tvg-logo="https://i.imgur.com/hKo8ApU.png" tvg-country="cz" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="665",Current Time TV (480p)
+#EXTINF:-1 tvg-id="CurrentTimeTV.cz@SD" tvg-logo="https://i.imgur.com/hKo8ApU.png" tvg-country="cz" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="665",Current Time TV (480p)
 https://rferl-ingest.akamaized.net/hls/live/2121657-b/tvmc05/playlist_0480.m3u8
-#EXTINF:-1 tvg-id="DHA.tr@SD" tvg-logo="https://i.imgur.com/VZhag2x.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="666",DHA (720p)
+#EXTINF:-1 tvg-id="DHA.tr@SD" tvg-logo="https://i.imgur.com/VZhag2x.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="666",DHA (720p)
 https://603c568fccdf5.streamlock.net/live/dhaweb1_C5efC/chunklist_w1737012544.m3u8
-#EXTINF:-1 tvg-id="DiTV.se@SD" tvg-logo="https://i.imgur.com/zApTDWn.png" tvg-country="se" tvg-language="sv" group-title="اخبار - سایر زبان‌ها" tvg-chno="667",Di TV (480p)
+#EXTINF:-1 tvg-id="DiTV.se@SD" tvg-logo="https://i.imgur.com/zApTDWn.png" tvg-country="se" tvg-language="sv" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="667",Di TV (480p)
 https://cdn0-03837-liveedge0.dna.ip-only.net/03837-liveedge0/smil:03837-tx4/chunklist_b1628000.m3u8
-#EXTINF:-1 tvg-id="DimTV.tr@SD" tvg-name="Dim TV" tvg-country="tr" tvg-language="tr" tvg-logo="https://i.imgur.com/X4QFDhk.png" group-title="اخبار - سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="669",Dim TV (720p)
+#EXTINF:-1 tvg-id="DimTV.tr@SD" tvg-name="Dim TV" tvg-country="tr" tvg-language="tr" tvg-logo="https://i.imgur.com/X4QFDhk.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="669",Dim TV (720p)
 https://live.artidijitalmedya.com/artidijital_dimtv/dimtv/chunks.m3u8?nimblesessionid=4833008946
-#EXTINF:-1 tvg-name="DW" tvg-logo="https://i.imgur.com/A1xzjOI.png" tvg-id="DW.de@English" tvg-chno="671" group-title="اخبار - سایر زبان‌ها" tvg-country="de" x-original-tvg-id="DWEnglish.de",DW (270p)
+#EXTINF:-1 tvg-name="DW" tvg-logo="https://i.imgur.com/A1xzjOI.png" tvg-id="DW.de@English" tvg-chno="671" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="de" x-original-tvg-id="DWEnglish.de",DW (270p)
 https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/stream01/streamPlaylist.m3u8
-#EXTINF:-1 tvg-id="DW.de@Arabic" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="ar" group-title="اخبار - سایر زبان‌ها" tvg-chno="672",DW (270p)
+#EXTINF:-1 tvg-id="DW.de@Arabic" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="ar" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="672",DW (270p)
 https://dwamdstream103.akamaized.net/hls/live/2015526-b/dwstream103/stream01/streamPlaylist.m3u8
-#EXTINF:-1 tvg-id="DW.de@Russian" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="674",DW (270p)
+#EXTINF:-1 tvg-id="DW.de@Russian" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="674",DW (270p)
 https://dwamdstream110.akamaized.net/hls/live/2017971-b/dwstream110/stream01/streamPlaylist.m3u8
-#EXTINF:-1 tvg-id="DW.de@Espanol" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="673",DW (540p)
+#EXTINF:-1 tvg-id="DW.de@Espanol" tvg-logo="https://i.imgur.com/8MRNFb9.png" tvg-country="de" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="673",DW (540p)
 https://stream.ads.ottera.tv/cl/261207dcbikrjii5fs73eg02g0/960x540_1240800_1_f.m3u8?i=475_16660
-#EXTINF:-1 tvg-name="DW العربية" tvg-logo="https://i.imgur.com/A1xzjOI.png" tvg-id="DWArabic.de" tvg-chno="9001" group-title="اخبار - سایر زبان‌ها" tvg-country="de",DW العربية (270p)
+#EXTINF:-1 tvg-name="DW العربية" tvg-logo="https://i.imgur.com/A1xzjOI.png" tvg-id="DWArabic.de" tvg-chno="9001" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="de",DW العربية (270p)
 https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/stream01/streamPlaylist.m3u8
-#EXTINF:-1 tvg-id="Ekoturk.tr@SD" tvg-logo="https://www.dsmart.com.tr/epg/images/0x60/5ffc18c6cfef0b15933a8b65" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="679",Ekoturk (320p)
+#EXTINF:-1 tvg-id="Ekoturk.tr@SD" tvg-logo="https://www.dsmart.com.tr/epg/images/0x60/5ffc18c6cfef0b15933a8b65" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="679",Ekoturk (320p)
 https://cdn.ekoturk.net/hls/320p.m3u8
-#EXTINF:-1 tvg-id="ERTNews.gr@HD" tvg-logo="https://www.ert.gr/wp-content/uploads/2025/09/ert-news-white-bg-menu-optimized.svg" tvg-country="gr" tvg-language="el" group-title="اخبار - سایر زبان‌ها" tvg-chno="683",ERT News (360p)
+#EXTINF:-1 tvg-id="ERTNews.gr@HD" tvg-logo="https://www.ert.gr/wp-content/uploads/2025/09/ert-news-white-bg-menu-optimized.svg" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="683",ERT News (360p)
 https://702e2e484b144c71ba38bca0d41f37cd.msvdn.net/bpk-tv/ERTNews/default/ERTNews-video=1067600.m3u8
-#EXTINF:-1 tvg-id="Euronews.pl@FAST" tvg-logo="https://images-2.rakuten.tv/storage/global-live-channel/translation/artwork/bc84c3b7-6008-4ee3-8f6a-e4bb4365f082-width200-quality90.jpeg" tvg-country="pl" tvg-language="pl" group-title="اخبار - سایر زبان‌ها" tvg-chno="9002",Euronews (240p)
+#EXTINF:-1 tvg-id="Euronews.pl@FAST" tvg-logo="https://images-2.rakuten.tv/storage/global-live-channel/translation/artwork/bc84c3b7-6008-4ee3-8f6a-e4bb4365f082-width200-quality90.jpeg" tvg-country="pl" tvg-language="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="9002",Euronews (240p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-pl/26382/euronews-pl-avc1_250000=28-mp4a_143200_pol=45.m3u8
-#EXTINF:-1 tvg-name="Euronews (720p)" tvg-logo="https://images-2.rakuten.tv/storage/global-live-channel/translation/artwork/bc84c3b7-6008-4ee3-8f6a-e4bb4365f082-width200-quality90.jpeg" tvg-id="Euronews.pl" tvg-chno="687" tvg-country="pl" group-title="اخبار - سایر زبان‌ها" tvg-language="pl",Euronews (480p)
+#EXTINF:-1 tvg-name="Euronews (720p)" tvg-logo="https://images-2.rakuten.tv/storage/global-live-channel/translation/artwork/bc84c3b7-6008-4ee3-8f6a-e4bb4365f082-width200-quality90.jpeg" tvg-id="Euronews.pl" tvg-chno="687" tvg-country="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="pl",Euronews (480p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-pl/26382/euronews-pl-avc1_480000=30-mp4a_143200_pol=45.m3u8
-#EXTINF:-1 tvg-id="EuronewsFrench.fr@SD" tvg-logo="https://i.imgur.com/5A0Wnrv.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="688",Euronews French (480p)
+#EXTINF:-1 tvg-id="EuronewsFrench.fr@SD" tvg-logo="https://i.imgur.com/5A0Wnrv.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="688",Euronews French (480p)
 https://2f6c5bf4.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/774a8d03-b713-4f28-942a-d43e0cdcd838/2.m3u8
-#EXTINF:-1 tvg-id="EuronewsGerman.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="de" group-title="اخبار - سایر زبان‌ها" tvg-chno="689",Euronews German (480p)
+#EXTINF:-1 tvg-id="EuronewsGerman.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="de" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="689",Euronews German (480p)
 https://575b7833.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0RldXRzY2hfSExT/59f1a6e2-4bf4-4c67-9d02-d7313d5f5b5c/2.m3u8
-#EXTINF:-1 tvg-id="EuronewsGreek.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="el" group-title="اخبار - سایر زبان‌ها" tvg-chno="690",Euronews Greek (480p)
+#EXTINF:-1 tvg-id="EuronewsGreek.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="690",Euronews Greek (480p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-el/25068/euronews-el-avc1_480000=17-mp4a_143200_ell=2.m3u8
-#EXTINF:-1 tvg-id="EuronewsHungarian.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="hu" group-title="اخبار - سایر زبان‌ها" tvg-chno="691",Euronews Hungarian (480p)
+#EXTINF:-1 tvg-id="EuronewsHungarian.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="hu" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="691",Euronews Hungarian (480p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-hu/25075/euronews-hu-avc1_480000=21-mp4a_143200_hun=2.m3u8
-#EXTINF:-1 tvg-id="EuronewsItalian.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="692",Euronews Italian (480p)
+#EXTINF:-1 tvg-id="EuronewsItalian.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="692",Euronews Italian (480p)
 https://acb6ca89.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0l0YWxpYW5vX0hMUw/acb9a8fe-7b19-47c1-9486-fcb84f616f87/2.m3u8
-#EXTINF:-1 tvg-id="EuronewsPortuguese.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="693",Euronews Portuguese (480p)
+#EXTINF:-1 tvg-id="EuronewsPortuguese.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="693",Euronews Portuguese (480p)
 https://6e52fb8b.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c1BvcnR1Z3Vlc19ITFM/3fe7ce7d-52ca-4aac-ad21-e711c480d342/2.m3u8
-#EXTINF:-1 tvg-id="EuronewsRussian.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="695",Euronews Russian (480p)
+#EXTINF:-1 tvg-id="EuronewsRussian.fr@SD" tvg-logo="https://i.imgur.com/8t9mdg9.png" tvg-country="fr" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="695",Euronews Russian (480p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-ru/25071/euronews-ru-avc1_480000=23-mp4a_143200_rus=2.m3u8
-#EXTINF:-1 tvg-id="EuronewsSpanish.fr@SD" tvg-logo="https://a.jsrdn.com/hls/22886/euronews-spa/extras/1080_logo.png" tvg-country="fr" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="696",Euronews Spanish (480p)
+#EXTINF:-1 tvg-id="EuronewsSpanish.fr@SD" tvg-logo="https://a.jsrdn.com/hls/22886/euronews-spa/extras/1080_logo.png" tvg-country="fr" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="696",Euronews Spanish (480p)
 https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/euronews-es-avc1_480000=16-mp4a_143200_esp=27.m3u8
-#EXTINF:-1 tvg-id="Europe1TV.fr@HD" tvg-logo="https://i.ibb.co/rGqB5FcH/Europe1-TV.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="698",Europe 1 TV (477p)
+#EXTINF:-1 tvg-id="Europe1TV.fr@HD" tvg-logo="https://i.ibb.co/rGqB5FcH/Europe1-TV.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="698",Europe 1 TV (477p)
 https://live2.eu-north-1a.cf.dmcdn.net/sec2(8pUKeuH2cWWcR_uwvBa0MYOfo_TQ-9Nc7Mvfpox4a--1kQidsXTwmtKu4BQycT53CZ1OsQWUYiRL16RMoatg3REfVKmv8aHsgosrxRrwT0C4H6DPLIbOSzrbpXKIh3kecPXfljDgM9UQD56n_3tCWoR_C3EkMh0xGy4I1sR9a7ty985gjAxxKtEL9q9m3t2g)/cloud/010/3/x9ukd6u/d/live-h264-480.m3u8#cell=lcf2-eu-north-1a
-#EXTINF:-1 tvg-id="ExitosaTV.pe@SD" tvg-logo="https://i.imgur.com/pu0BSB7.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="699",Exitosa TV (480p)
+#EXTINF:-1 tvg-id="ExitosaTV.pe@SD" tvg-logo="https://i.imgur.com/pu0BSB7.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="699",Exitosa TV (480p)
 https://luna-4-video.mediaserver.digital/exitosatv_233b-4b49-a726-5a451262/tracks-v2a1/mono.m3u8
-#EXTINF:-1 tvg-id="ExpressenTV.se@SD" tvg-logo="https://i.imgur.com/ai0BIci.png" tvg-country="se" tvg-language="sv" group-title="اخبار - سایر زبان‌ها" tvg-chno="700",Expressen TV (480p)
+#EXTINF:-1 tvg-id="ExpressenTV.se@SD" tvg-logo="https://i.imgur.com/ai0BIci.png" tvg-country="se" tvg-language="sv" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="700",Expressen TV (480p)
 https://cdn0-03837-liveedge0.dna.ip-only.net/03837-liveedge0/smil:03837-tx2/chunklist_b1628000.m3u8
-#EXTINF:-1 tvg-id="FinansTurkTV.tr@SD" tvg-logo="https://i.ibb.co/wBwmB1T/iY0osc7.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="701",Finans Turk TV (720p)
+#EXTINF:-1 tvg-id="FinansTurkTV.tr@SD" tvg-logo="https://i.ibb.co/wBwmB1T/iY0osc7.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="701",Finans Turk TV (720p)
 https://yayin30.haber100.com/live/finansturk/chunklist_w487980089.m3u8
-#EXTINF:-1 tvg-id="FlashHaberTV.tr@SD" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-logo="https://4kings6114.github.io/IPTV/icons/news.png" tvg-chno="702",Flash Haber TV (540p)
+#EXTINF:-1 tvg-id="FlashHaberTV.tr@SD" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-logo="https://4kings6114.github.io/IPTV/icons/news.png" tvg-chno="702",Flash Haber TV (540p)
 https://b01c02nl.mediatriple.net/videoonlylive/mtyycglqauzjhlive/broadcast_67c053c48829f.smil/mt_1.m3u8
-#EXTINF:-1 tvg-id="France24.fr@Spanish" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/France_24.png" tvg-country="fr" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="705",France 24 (720p)
+#EXTINF:-1 tvg-id="France24.fr@Spanish" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/France_24.png" tvg-country="fr" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="705",France 24 (720p)
 http://138.121.15.230:9002/FRANCE-24/index.m3u8
-#EXTINF:-1 tvg-id="Franceinfo.fr" tvg-logo="https://i.imgur.com/eITXz6A.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="Franceinfo.fr@SD" tvg-chno="707",Franceinfo (540p)
+#EXTINF:-1 tvg-id="Franceinfo.fr" tvg-logo="https://i.imgur.com/eITXz6A.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="Franceinfo.fr@SD" tvg-chno="707",Franceinfo (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/france_info/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="GovoritMoskva.ru@SD" tvg-logo="https://i.imgur.com/z2mxf3E.png" tvg-country="ru" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="711",Govorit Moskva (720p)
+#EXTINF:-1 tvg-id="GovoritMoskva.ru@SD" tvg-logo="https://i.imgur.com/z2mxf3E.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="711",Govorit Moskva (720p)
 https://video.govoritmoskva.ru/rufm/index.m3u8
-#EXTINF:-1 tvg-id="HaberGlobal.tr@SD" tvg-logo="https://i.imgur.com/fu6XeGS.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="712",Haber Global (720p)
+#EXTINF:-1 tvg-id="HaberGlobal.tr@SD" tvg-logo="https://i.imgur.com/fu6XeGS.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="712",Haber Global (720p)
 https://tv.ensonhaber.com/haberglobal/haberglobal.m3u8
-#EXTINF:-1 tvg-id="Haber61TV.tr@SD" tvg-logo="https://i.imgur.com/2a2XUKl.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="713",Haber61 TV (480p)
+#EXTINF:-1 tvg-id="Haber61TV.tr@SD" tvg-logo="https://i.imgur.com/2a2XUKl.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="713",Haber61 TV (480p)
 https://cdn-haber61tv.yayin.com.tr/haber61tv/smil:haber61tv.smil/tracks-v2a1/mono.m3u8
-#EXTINF:-1 tvg-id="HaberturkTV.tr@SD" tvg-logo="https://i.imgur.com/6Tw3rUp.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="714",Haberturk TV (480p)
+#EXTINF:-1 tvg-id="HaberturkTV.tr@SD" tvg-logo="https://i.imgur.com/6Tw3rUp.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="714",Haberturk TV (480p)
 https://tv.ensonhaber.com/haberturk/haberturk_480p.m3u8
-#EXTINF:-1 tvg-id="HalkTV.tr@SD" tvg-logo="https://i.imgur.com/xM0HA30.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="715",Halk TV (480p)
+#EXTINF:-1 tvg-id="HalkTV.tr@SD" tvg-logo="https://i.imgur.com/xM0HA30.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="715",Halk TV (480p)
 https://halktv-live.daioncdn.net/halktv/halktv_480p.m3u8
-#EXTINF:-1 tvg-name="ICI RDI" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/ICI_RDI_logo.svg/500px-ICI_RDI_logo.svg.png" tvg-id="IciRDI.ca" tvg-chno="718" tvg-country="ca" group-title="اخبار - سایر زبان‌ها" tvg-language="fr",Ici RDI (360p)
+#EXTINF:-1 tvg-name="ICI RDI" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/ICI_RDI_logo.svg/500px-ICI_RDI_logo.svg.png" tvg-id="IciRDI.ca" tvg-chno="718" tvg-country="ca" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="fr",Ici RDI (360p)
 https://rcavlive.akamaized.net/hls/live/704025/xcanrdi/master_700.m3u8
-#EXTINF:-1 tvg-id="LaltroCorriereTV.it@SD" tvg-logo="https://i.imgur.com/05YWVCq.png" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="725",L'altro Corriere TV (720p)
+#EXTINF:-1 tvg-id="LaltroCorriereTV.it@SD" tvg-logo="https://i.imgur.com/05YWVCq.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="725",L'altro Corriere TV (720p)
 https://52ee6512fee4427889eba89957975fa0.msvdn.net/live/S24350460/BEj8ZmQiQ9UG/playlist.m3u8
-#EXTINF:-1 tvg-name="LaC News 24" tvg-logo="https://i.imgur.com/02vCECa.png" tvg-country="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="9003",LaC News 24 (300p)
+#EXTINF:-1 tvg-name="LaC News 24" tvg-logo="https://i.imgur.com/02vCECa.png" tvg-country="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="9003",LaC News 24 (300p)
 https://StreamCdnE2-f5842579ff984c1c98d63b8d789673eb.msvdn.net/live/S27391994/HVvPMzy/chunklist_b632000.m3u8
-#EXTINF:-1 tvg-id="LaCNews24.it@SD" tvg-logo="https://www.omnys.com/media/news/lac-news24-icona.png" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="726",LaC News 24 (480p)
+#EXTINF:-1 tvg-id="LaCNews24.it@SD" tvg-logo="https://www.omnys.com/media/news/lac-news24-icona.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="726",LaC News 24 (480p)
 https://StreamCdnE2-f5842579ff984c1c98d63b8d789673eb.msvdn.net/live/S27391994/HVvPMzy/chunklist_b1364000.m3u8
-#EXTINF:-1 tvg-id="LatinaNoticias247.pe@SD" tvg-logo="https://assets.rudo.video/assets/latina/live/logoApi_4b43aad719f5bbf7aa2813c2199e6e3e1755620584.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="727",Latina Noticias 24/7 (480p)
+#EXTINF:-1 tvg-id="LatinaNoticias247.pe@SD" tvg-logo="https://assets.rudo.video/assets/latina/live/logoApi_4b43aad719f5bbf7aa2813c2199e6e3e1755620584.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="727",Latina Noticias 24/7 (480p)
 https://dai.google.com/linear/hls/pa/event/oYQGDqEGTmGdHE_fz9oLlg/stream/36b6923a-1ef0-47fe-b2db-342d1d494e84:MRN2/variant/dca78385fa6e9d55f2ddb5fe349781a5/bandwidth/667172.m3u8
-#EXTINF:-1 tvg-id="LCI.fr" tvg-logo="https://i.imgur.com/DED8EXs.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="LCI.fr@SD" tvg-chno="728",LCI (360p)
+#EXTINF:-1 tvg-id="LCI.fr" tvg-logo="https://i.imgur.com/DED8EXs.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="LCI.fr@SD" tvg-chno="728",LCI (360p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/lci/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 tvg-id="LiraTV.it@SD" tvg-logo="https://i.imgur.com/sC9ELuY.jpg" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="730",Lira TV (480p)
+#EXTINF:-1 tvg-id="LiraTV.it@SD" tvg-logo="https://i.imgur.com/sC9ELuY.jpg" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="730",Lira TV (480p)
 https://StreamCdnL2-a928c0678d284da5b383f29ecc5dfeec.msvdn.net/live/S57315730/8kTBWibNteJA/chunklist_b1178000.m3u8
-#EXTINF:-1 tvg-id="MEGA.NEWS.HD.gr" tvg-logo="https://i.imgur.com/Z3k7iA0.png" tvg-country="gr" tvg-language="el" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="MegaNews.gr@HD" tvg-chno="9004",Mega News (180p)
+#EXTINF:-1 tvg-id="MEGA.NEWS.HD.gr" tvg-logo="https://i.imgur.com/Z3k7iA0.png" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="MegaNews.gr@HD" tvg-chno="9004",Mega News (180p)
 https://streamcdne1-c98db5952cb54b358365984178fb898a.msvdn.net/live/S99841657/NU0xOarAMJ5X/chunklist_b332000.m3u8
-#EXTINF:-1 tvg-id="MekameleenTV.tr@SD" tvg-logo="https://i.imgur.com/q7iVchl.png" tvg-country="tr" tvg-language="ar" group-title="اخبار - سایر زبان‌ها" tvg-chno="734",Mekameleen TV (404p)
+#EXTINF:-1 tvg-id="MekameleenTV.tr@SD" tvg-logo="https://i.imgur.com/q7iVchl.png" tvg-country="tr" tvg-language="ar" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="734",Mekameleen TV (404p)
 https://mn-nl.mncdn.com/mekameleen/smil:mekameleentv.smil/chunklist_b928000.m3u8
-#EXTINF:-1 tvg-id="MinformoTV.it@SD" tvg-logo="https://i.imgur.com/9Oq6fLw.png" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="735",Minformo TV (720p)
+#EXTINF:-1 tvg-id="MinformoTV.it@SD" tvg-logo="https://i.imgur.com/9Oq6fLw.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="735",Minformo TV (720p)
 https://5db313b643fd8.streamlock.net/MinformoTV/MinformoTV/chunklist_w424218693.m3u8
-#EXTINF:-1 tvg-id="MiracleChannel.se@SD" tvg-logo="https://i.imgur.com/rc68GZJ.png" tvg-country="se" tvg-language="ar" group-title="اخبار - سایر زبان‌ها" tvg-chno="737",Miracle Channel (360p)
+#EXTINF:-1 tvg-id="MiracleChannel.se@SD" tvg-logo="https://i.imgur.com/rc68GZJ.png" tvg-country="se" tvg-language="ar" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="737",Miracle Channel (360p)
 https://miracle.stream.boxigy.com/s/1796723376/a1CuV36FiD4rhLdJqaCOYg/mc-360/stream_0.m3u8
-#EXTINF:-1 tvg-name="MTV Uutiset Live" tvg-logo="https://i.imgur.com/IyB6mIb.png" tvg-id="MTVUutiset.fi" tvg-chno="740" tvg-country="fi" group-title="اخبار - سایر زبان‌ها" tvg-language="fin",MTV Uutiset (216p)
+#EXTINF:-1 tvg-name="MTV Uutiset Live" tvg-logo="https://i.imgur.com/IyB6mIb.png" tvg-id="MTVUutiset.fi" tvg-chno="740" tvg-country="fi" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="fin",MTV Uutiset (216p)
 https://live.streaming.a2d.tv/content/channels/uutiset/sc-gaFEQg/V4_index.m3u8
-#EXTINF:-1 tvg-id="Naftemporiki.TV.gr" tvg-logo="https://i.imgur.com/9OFdMud.png" tvg-country="gr" tvg-language="el" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="NaftemporikiTV.gr@HD" tvg-chno="742",Naftemporiki TV (720p)
+#EXTINF:-1 tvg-id="Naftemporiki.TV.gr" tvg-logo="https://i.imgur.com/9OFdMud.png" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="NaftemporikiTV.gr@HD" tvg-chno="742",Naftemporiki TV (720p)
 https://telmaco.ascdn.broadpeak.io/nafteboriki/default/nafteboriki-audio_106621_und=106400-video=1600000.m3u8
-#EXTINF:-1 tvg-id="NewsmaxSpanish.us@SD" tvg-logo="https://i.imgur.com/mrXMW7H.png" tvg-country="us" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="747",Newsmax Spanish (480p)
+#EXTINF:-1 tvg-id="NewsmaxSpanish.us@SD" tvg-logo="https://i.imgur.com/mrXMW7H.png" tvg-country="us" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="747",Newsmax Spanish (480p)
 https://n1ottesorkatv.akamaized.net/hls/live/2113795/Live_1/index-480p.m3u8
-#EXTINF:-1 tvg-id="Noticiero90Minutos.co@SD" tvg-logo="https://i.imgur.com/ThaRRCN.png" tvg-country="co" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="749",Noticiero 90 Minutos (480p)
+#EXTINF:-1 tvg-id="Noticiero90Minutos.co@SD" tvg-logo="https://i.imgur.com/ThaRRCN.png" tvg-country="co" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="749",Noticiero 90 Minutos (480p)
 https://live-edge-par-1.cdn.enetres.net/621B146D29C541AFB1507809F038F471021/live-900/index.m3u8
-#EXTINF:-1 tvg-id="NowMediaTelevision.us@Spanish" tvg-logo="https://i.imgur.com/8m8gy0n.png" tvg-country="us" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="751",NowMedia Television (360p)
+#EXTINF:-1 tvg-id="NowMediaTelevision.us@Spanish" tvg-logo="https://i.imgur.com/8m8gy0n.png" tvg-country="us" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="751",NowMedia Television (360p)
 https://stream-204968.castr.net/64e0c91d08bff3041638aee3/live_a16fa020f4c411f09ddaa1978319689a/tracks-v3a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="NTDTV.us@East" tvg-logo="https://i.imgur.com/QtFM5Oo.png" tvg-country="us" tvg-language="zho" group-title="اخبار - سایر زبان‌ها" tvg-chno="753",NTD TV (480p)
+#EXTINF:-1 tvg-id="NTDTV.us@East" tvg-logo="https://i.imgur.com/QtFM5Oo.png" tvg-country="us" tvg-language="zho" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="753",NTD TV (480p)
 https://ntd02.akamaized.net/HD-NY/tracks-v2a1/mono.m3u8
-#EXTINF:-1 tvg-id="NTDTV.us@West" tvg-logo="https://i.imgur.com/QtFM5Oo.png" tvg-country="us" tvg-language="zho" group-title="اخبار - سایر زبان‌ها" tvg-chno="752",NTD TV (720p)
+#EXTINF:-1 tvg-id="NTDTV.us@West" tvg-logo="https://i.imgur.com/QtFM5Oo.png" tvg-country="us" tvg-language="zho" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="752",NTD TV (720p)
 https://ntd02.akamaized.net/HD-LA/tracks-a1/mono.m3u8
-#EXTINF:-1 tvg-id="NTN24.co@SD" tvg-logo="https://i.imgur.com/UoKmSAP.png" tvg-country="co" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="758",NTN24 (720p)
+#EXTINF:-1 tvg-id="NTN24.co@SD" tvg-logo="https://i.imgur.com/UoKmSAP.png" tvg-country="co" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="758",NTN24 (720p)
 http://181.224.200.5:2277/play/a026/71428257.m3u8
-#EXTINF:-1 tvg-id="ObservatorNews.ro@SD" tvg-logo="https://i.imgur.com/f6xEIAr.png" tvg-country="ro" tvg-language="ro" group-title="اخبار - سایر زبان‌ها" tvg-chno="759",Observator News (480p)
+#EXTINF:-1 tvg-id="ObservatorNews.ro@SD" tvg-logo="https://i.imgur.com/f6xEIAr.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="759",Observator News (480p)
 https://live77cdn2.antenaplay.ro/live_ObservatorNews/live_ObservatorNews_1400k.m3u8
-#EXTINF:-1 tvg-name="oe24" tvg-logo="https://i.imgur.com/8UTkcPn.png" tvg-id="Oe24TV.at" tvg-chno="760" tvg-country="at" group-title="اخبار - سایر زبان‌ها" tvg-language="de",oe24.TV (360p)
+#EXTINF:-1 tvg-name="oe24" tvg-logo="https://i.imgur.com/8UTkcPn.png" tvg-id="Oe24TV.at" tvg-chno="760" tvg-country="at" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="de",oe24.TV (360p)
 https://oe24.mdn.ors.at/live/eds/oe24tv_hd/hls_nodrm/oe24tv_hd-avc1_1200000=10005.m3u8
-#EXTINF:-1 tvg-id="PBO.pe@SD" tvg-logo="https://i.imgur.com/vBpxX4S.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="763",PBO (480p)
+#EXTINF:-1 tvg-id="PBO.pe@SD" tvg-logo="https://i.imgur.com/vBpxX4S.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="763",PBO (480p)
 https://live-evg11.tv360.bitel.com.pe/bitel/pbo_abr/bitel/pbo_480p/chunks.m3u8
-#EXTINF:-1 tvg-id="PervyyRespublikanskiy.ru@SD" tvg-name="Pervyy Respublikanskiy" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/ti4OMBv.png" group-title="اخبار - سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="764",Pervyy Respublikanskiy (360p)
+#EXTINF:-1 tvg-id="PervyyRespublikanskiy.ru@SD" tvg-name="Pervyy Respublikanskiy" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/ti4OMBv.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="764",Pervyy Respublikanskiy (360p)
 https://streaming.televizor24.cc/live/27-req_offset_28000000-req_window_0-2k_v5.m3u8
-#EXTINF:-1 tvg-id="PTV.ua@SD" tvg-logo="https://i.imgur.com/WDHoSVz.png" tvg-country="ua" tvg-language="uk" group-title="اخبار - سایر زبان‌ها" tvg-chno="772",PTV (576p)
+#EXTINF:-1 tvg-id="PTV.ua@SD" tvg-logo="https://i.imgur.com/WDHoSVz.png" tvg-country="ua" tvg-language="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="772",PTV (576p)
 https://cdn15.live-tv.cloud/ua_infinitas_tv/hrpl-abr/hrpl/720p/chunks.m3u8?nimblesessionid=55780990
-#EXTINF:-1 tvg-id="RadioCapitalTiVu.it@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/it/3/38/Radio_Capital_logo_%282020%29.svg" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="2562",Radio Capital TiVu (576p)
+#EXTINF:-1 tvg-id="RadioCapitalTiVu.it@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/it/3/38/Radio_Capital_logo_%282020%29.svg" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="2562",Radio Capital TiVu (576p)
 https://StreamCdnE1-4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/chunklist_b1728000.m3u8
-#EXTINF:-1 tvg-id="RaiNews24.it" tvg-logo="https://i.imgur.com/n2u57y3.png" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="RaiNews24.it@HD" tvg-chno="776",Rai News 24 (540p)
+#EXTINF:-1 tvg-id="RaiNews24.it" tvg-logo="https://i.imgur.com/n2u57y3.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RaiNews24.it@HD" tvg-chno="776",Rai News 24 (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rai_news_24/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="RecordNews.br@SD" tvg-logo="https://i.imgur.com/HZDRG0K.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="777",Record News (480p)
+#EXTINF:-1 tvg-id="RecordNews.br@SD" tvg-logo="https://i.imgur.com/HZDRG0K.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="777",Record News (480p)
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn_480p.m3u8
-#EXTINF:-1 tvg-id="RedPlus.co@SD" tvg-logo="https://i.imgur.com/kuqkTMC.png" tvg-country="co" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="5842",Red+ (386p)
+#EXTINF:-1 tvg-id="RedPlus.co@SD" tvg-logo="https://i.imgur.com/kuqkTMC.png" tvg-country="co" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="5842",Red+ (386p)
 https://inforedvos.lcdn.claro.net.co/Content/HLS_HLS_DIR/Live/channel(REDMASHDWEB)/03.m3u8
-#EXTINF:-1 tvg-id="Reporter.ua@SD" tvg-logo="https://i.imgur.com/LyA3kBR.png" tvg-country="ua" tvg-language="uk" group-title="اخبار - سایر زبان‌ها" tvg-chno="778",Reporter (720p)
+#EXTINF:-1 tvg-id="Reporter.ua@SD" tvg-logo="https://i.imgur.com/LyA3kBR.png" tvg-country="ua" tvg-language="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="778",Reporter (720p)
 http://cdn1.live-tv.od.ua:8081/31chod/31chod-abr/31chod/31chod/chunks.m3u8?nimblesessionid=67952175
-#EXTINF:-1 tvg-id="RSelvaTV.pe@SD" tvg-logo="https://i.imgur.com/DAK5ZnD.png" tvg-country="pe" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="780",RSelvaTV (720p)
+#EXTINF:-1 tvg-id="RSelvaTV.pe@SD" tvg-logo="https://i.imgur.com/DAK5ZnD.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="780",RSelvaTV (720p)
 https://live-evg11.tv360.bitel.com.pe/bitel/selvaticaSRT/chunks.m3u8
-#EXTINF:-1 tvg-name="RT العربية" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/500px-Russia-today-logo.svg.png" tvg-id="RTArabic.ru" tvg-chno="781" group-title="اخبار - سایر زبان‌ها" tvg-country="ru" tvg-language="ar",RT Arabic (540p)
+#EXTINF:-1 tvg-name="RT العربية" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/500px-Russia-today-logo.svg.png" tvg-id="RTArabic.ru" tvg-chno="781" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ru" tvg-language="ar",RT Arabic (540p)
 https://rt-arb.rttv.com/dvr/rtarab/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="RTBalkan.ru@SD" tvg-logo="https://pbs.twimg.com/media/FiHmjBrWIBsN41d.jpg" tvg-country="ru" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="782",RT Balkan (360p)
+#EXTINF:-1 tvg-id="RTBalkan.ru@SD" tvg-logo="https://pbs.twimg.com/media/FiHmjBrWIBsN41d.jpg" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="782",RT Balkan (360p)
 https://rt-srb.rttv.com/live/rtbalkan/playlist_800Kb.m3u8
-#EXTINF:-1 tvg-id="RTDE.de@SD" tvg-logo="https://i.imgur.com/v1PIbB2.png" tvg-country="de" tvg-language="de" group-title="اخبار - سایر زبان‌ها" tvg-chno="783",RT DE (540p)
+#EXTINF:-1 tvg-id="RTDE.de@SD" tvg-logo="https://i.imgur.com/v1PIbB2.png" tvg-country="de" tvg-language="de" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="783",RT DE (540p)
 https://rt-ger.rttv.com/live/rtdeutsch/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/960px-Russia-today-logo.svg.png" tvg-country="ru" tvg-language="es" group-title="اخبار - سایر زبان‌ها" tvg-chno="784",RT en Espanol (540p)
+#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/960px-Russia-today-logo.svg.png" tvg-country="ru" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="784",RT en Espanol (540p)
 https://live-evg10.tv360.bitel.com.pe/bitel/rt/chunks.m3u8
-#EXTINF:-1 tvg-id="RTFrance.fr@SD" tvg-name="RT France" tvg-country="fr" tvg-language="fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/RT-France-logo.svg/960px-RT-France-logo.svg.png" group-title="اخبار - سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="785",RT France (540p)
+#EXTINF:-1 tvg-id="RTFrance.fr@SD" tvg-name="RT France" tvg-country="fr" tvg-language="fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/RT-France-logo.svg/960px-RT-France-logo.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="785",RT France (540p)
 https://rt-fra.rttv.com/live/rtfrance/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="RTPNoticias.pt@SD" tvg-logo="https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtpnoticias_2026.png" tvg-country="pt" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="786",RTP Noticias (504p)
+#EXTINF:-1 tvg-id="RTPNoticias.pt@SD" tvg-logo="https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtpnoticias_2026.png" tvg-country="pt" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="786",RTP Noticias (504p)
 https://streaming-live.rtp.pt/livetvhlsDVR/rtpndvr.smil/chunklist_b1290000_slpt.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%3B+rv%3A93.0%29+Gecko%2F20100101+Firefox%2F93.0
-#EXTINF:-1 tvg-id="Russia24.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Rossiya-24_Logo.svg/960px-Rossiya-24_Logo.svg.png" tvg-country="ru" tvg-language="ru" group-title="اخبار - سایر زبان‌ها" tvg-chno="788",Russia-24 (576p)
+#EXTINF:-1 tvg-id="Russia24.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Rossiya-24_Logo.svg/960px-Rossiya-24_Logo.svg.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="788",Russia-24 (576p)
 https://live.smotrim.ru/vgtrk/0/russia24-hd/792000_576p.m3u8
-#EXTINF:-1 tvg-id="SBTNews.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="789",SBT News (360p)
+#EXTINF:-1 tvg-id="SBTNews.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="789",SBT News (360p)
 https://dai.google.com/linear/hls/pa/event/1XSOdtQ0SH2G8OEmEfGgjQ/stream/1fc963d2-3524-4167-a060-ffa3e3cf56f9:TUL/variant/34f4a658cabf6a860a662eeca0fea4ce/bandwidth/1311756.m3u8
-#EXTINF:-1 tvg-id="SK1.ua@SD" tvg-logo="https://i.imgur.com/XiXwr5h.png" tvg-country="ua" tvg-language="uk" group-title="اخبار - سایر زبان‌ها" tvg-chno="790",SK 1 (480p)
+#EXTINF:-1 tvg-id="SK1.ua@SD" tvg-logo="https://i.imgur.com/XiXwr5h.png" tvg-country="ua" tvg-language="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="790",SK 1 (480p)
 http://cdn10.live-tv.od.ua:8081/sk1zt/sk1zt-abr/sk1zt/sk1zt480p/chunks.m3u8?nimblesessionid=67436116
-#EXTINF:-1 tvg-id="StarKentrikisElladas.gr@SD" tvg-logo="https://i.imgur.com/ZBt6beo.png" tvg-country="gr" tvg-language="el" group-title="اخبار - سایر زبان‌ها" tvg-chno="792",Star Kentrikis Elladas (360p)
+#EXTINF:-1 tvg-id="StarKentrikisElladas.gr@SD" tvg-logo="https://i.imgur.com/ZBt6beo.png" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="792",Star Kentrikis Elladas (360p)
 https://telmaco-cdn.akamaized.net/starcgr/default/LAMIAStar-audio_384221_und=384000-video=800000.m3u8
-#EXTINF:-1 tvg-id="SterkTV.be@SD" tvg-logo="https://i.imgur.com/bIheNAI.png" tvg-country="be" tvg-language="kur" group-title="اخبار - سایر زبان‌ها" tvg-chno="793",Sterk TV (720p)
+#EXTINF:-1 tvg-id="SterkTV.be@SD" tvg-logo="https://i.imgur.com/bIheNAI.png" tvg-country="be" tvg-language="kur" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="793",Sterk TV (720p)
 https://hlspackager.akamaized.net/live/DB/STERK_TV/HLS/STERK_TV-avc1_1500000=10001.m3u8
-#EXTINF:-1 tvg-name="Super Express TV (1080p)" tvg-logo="https://i.imgur.com/HuIsALV.png" tvg-id="SuperExpressTV.pl" tvg-chno="795" tvg-country="pl" group-title="اخبار - سایر زبان‌ها" tvg-language="pl",Super Express TV (360p)
+#EXTINF:-1 tvg-name="Super Express TV (1080p)" tvg-logo="https://i.imgur.com/HuIsALV.png" tvg-id="SuperExpressTV.pl" tvg-chno="795" tvg-country="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="pl",Super Express TV (360p)
 https://prx-y5cf8.mediatool.tv/playout/sepl-abr67/tracks-v4a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="TGCom24.it@SD" tvg-logo="https://i.imgur.com/fPmvbGH.png" tvg-country="it" tvg-language="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="799",TGCom24 (540p)
+#EXTINF:-1 tvg-id="TGCom24.it@SD" tvg-logo="https://i.imgur.com/fPmvbGH.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="799",TGCom24 (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/tgcom24/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TimesBrasil.br@SD" tvg-logo="https://i.ibb.co/yTZgcyQ/timesbr.jpg" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="801",Times Brasil (360p)
+#EXTINF:-1 tvg-id="TimesBrasil.br@SD" tvg-logo="https://i.ibb.co/yTZgcyQ/timesbr.jpg" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="801",Times Brasil (360p)
 https://ssai2-ads.api.leiniao.com/global-adinsertion-api/hls/live/v2/21fdb6dd7491406bba86497a24390a25/manifest_abr/a7321fc8-5534-4603-b8d3-e91d0b4660b9/946cafd578f628eba5b742ec27dd1e98/2.m3u8
-#EXTINF:-1 tvg-id="Tolk.ru@HD" tvg-name="Tolk" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/l7JZ79P.png" group-title="اخبار - سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="802",Tolk
+#EXTINF:-1 tvg-id="Tolk.ru@HD" tvg-name="Tolk" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/l7JZ79P.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="802",Tolk
 https://live-tolknews.cdnvideo.ru/tolknews/stream/playlist.m3u8
-#EXTINF:-1 tvg-id="TRTArabi.tr@SD" tvg-logo="https://i.imgur.com/dEfI2M9.png" tvg-country="tr" tvg-language="ar" group-title="اخبار - سایر زبان‌ها" tvg-chno="804",TRT Arabi (360p)
+#EXTINF:-1 tvg-id="TRTArabi.tr@SD" tvg-logo="https://i.imgur.com/dEfI2M9.png" tvg-country="tr" tvg-language="ar" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="804",TRT Arabi (360p)
 https://tv-trtarabi.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRTHaber.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="اخبار - سایر زبان‌ها" tvg-chno="805",TRT Haber (360p)
+#EXTINF:-1 tvg-id="TRTHaber.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="805",TRT Haber (360p)
 https://tv-trthaber.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="808",TV Brusque (720p)
+#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="808",TV Brusque (720p)
 https://5ad482a77183d.streamlock.net/rodrigotvbrusque.com.br/5d880199c902eb4a1e8df00d/chunklist_w1192977800.m3u8
-#EXTINF:-1 tvg-id="TVSimSaoMateus.br@SD" tvg-logo="https://i.imgur.com/t5oUK3C.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="810",TV Sim Sao Mateus (720p)
+#EXTINF:-1 tvg-id="TVSimSaoMateus.br@SD" tvg-logo="https://i.imgur.com/t5oUK3C.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="810",TV Sim Sao Mateus (720p)
 https://5cf4a2c2512a2.streamlock.net/8236/8236/chunklist_w190566882.m3u8
-#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار - سایر زبان‌ها" tvg-chno="811",TV5Monde Info (576p)
+#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="811",TV5Monde Info (576p)
 http://c9851ec-rbm-hilv-fsly.cdn.redbee.live/L4/b21193ce/2ee2c40a.isml/2ee2c40a-video=700000.m3u8
-#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار - سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="814",TVR Info (480p)
+#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="814",TVR Info (480p)
 https://tvr-info.lg.mncdn.com/tvrinfo/smil:tvrinfo.smil/chunklist_b1600000.m3u8
-#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار - سایر زبان‌ها" tvg-chno="815",VEJA+ TV (540p)
+#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="815",VEJA+ TV (540p)
 https://gpa-vja.otteravision.com/gpa/vja/vja_540.m3u8
-#EXTINF:-1 tvg-name="Zerouno Tv News" tvg-logo="https://i.imgur.com/vxRzyjE.png" tvg-country="it" group-title="اخبار - سایر زبان‌ها" tvg-chno="821",Zerouno Tv News (720p)
+#EXTINF:-1 tvg-name="Zerouno Tv News" tvg-logo="https://i.imgur.com/vxRzyjE.png" tvg-country="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="821",Zerouno Tv News (720p)
 https://5f22d76e220e1.streamlock.net/01news/01news/chunklist_w2140940246.m3u8
 #EXTINF:-1 tvg-id="30AGolfKingdom.us@SD" tvg-name="30A Golf Kingdom" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Lv53nh4.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="900",30A Golf Kingdom (720p)
 https://30a-tv.com/feeds/720p/53.m3u8

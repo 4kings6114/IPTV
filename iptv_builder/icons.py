@@ -60,7 +60,6 @@ _GROUP_TO_SLUG: dict[str, str] = {
     g.FA_MUS: "persian-music",
     g.FA_NEWS: "news",
     g.EN_NEWS: "news",
-    g.WORLD_NEWS: "news",
     g.SPORT: "sports",
     g.GAMING: "gaming",
     g.MUS_EN: "music",
