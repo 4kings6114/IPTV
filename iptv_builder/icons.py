@@ -76,7 +76,6 @@ _GROUP_TO_SLUG: dict[str, str] = {
     g.ENT_EN: "entertainment",
     g.KIDS_EN: "kids",
     g.DOC: "documentary",
-    g.DOC_OTHER: "documentary",
     g.LIFE: "lifestyle",
     g.ANIMALS: "animals",
     "فیلم هندی و بالیوود": "indian-movies",

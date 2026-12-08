@@ -225,7 +225,7 @@ KIDS_EU = KIDS_EN
 KIDS_LATAM = KIDS_EN
 KIDS_ME = KIDS_EN
 
-DOC = "مستند و علمی - انگلیسی"
+DOC = "مستند وعلمی انگلیسی-سایر زبان ها"
 LIFE = "سبک زندگی، آشپزی و سفر"
 ANIMALS = "حیوانات و طبیعت"
 OTHER = "سایر"
@@ -280,9 +280,8 @@ SPLIT = {
 
 # Language-neutral groups for non-English news and documentaries.
 WORLD_NEWS = "اخبار - سایر زبان‌ها"
-DOC_OTHER = "مستند و علمی - سایر زبان‌ها"
+DOC_OTHER = DOC
 ORDER.insert(ORDER.index(EN_NEWS) + 1, WORLD_NEWS)
-ORDER.insert(ORDER.index(DOC) + 1, DOC_OTHER)
 SPLIT["news.m3u"].add(WORLD_NEWS)
 
 # English (LTR) group titles for Smart TVs and players that reverse RTL strings.
@@ -309,8 +308,7 @@ ENGLISH_GROUPS: dict[str, str] = {
     SERIES: "Series & Comedy",
     ENT_EN: "Entertainment - English & Other",
     KIDS_EN: "Cartoons - English & Other",
-    DOC: "Documentary & Science - English",
-    DOC_OTHER: "Documentary & Science - International",
+    DOC: "Documentary & Science - English & Other Languages",
     LIFE: "Lifestyle, Cooking & Travel",
     ANIMALS: "Animals & Nature",
     OTHER: "Other",
@@ -323,6 +321,9 @@ ENGLISH_GROUPS: dict[str, str] = {
 
 # Preserve compatibility with manual playlists and older group overrides.
 LEGACY_GROUPS: dict[str, str] = {
+    "مستند و علمی - انگلیسی": DOC,
+    "مستند و علمی - سایر زبان‌ها": DOC,
+
     "موزیک - انگلیسی‌زبان": "موزیک انگلیسی و سایر",
     "موزیک - اروپا": "موزیک انگلیسی و سایر",
     "موزیک - آمریکای لاتین": "موزیک انگلیسی و سایر",

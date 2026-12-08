@@ -10,14 +10,21 @@ from iptv_builder.classification import classify
 class MergedCategoryTests(unittest.TestCase):
     def test_regions_share_one_group_per_topic(self):
         for topic, expected in [('kids', g.KIDS_EN), ('movies', g.MOV_EN),
-                                ('music', g.MUS_EN), ('entertainment', g.ENT_EN)]:
+                                ('music', g.MUS_EN), ('entertainment', g.ENT_EN), ('documentary', g.DOC)]:
             for country, language in [('us', 'en'), ('fr', 'fr'), ('br', 'pt'), ('tr', 'tr')]:
                 with self.subTest(topic=topic, country=country):
                     self.assertEqual(classify('Example TV', country, language, topic), expected)
 
+    def test_documentary_title_and_alias(self):
+        self.assertEqual(g.DOC, "مستند وعلمی انگلیسی-سایر زبان ها")
+        self.assertEqual(g.DOC_OTHER, g.DOC)
+        self.assertEqual(g.ORDER.count(g.DOC), 1)
+        for language in ['en', 'ar', 'fa', 'fr', 'ru']:
+            self.assertEqual(classify('Example Science', '', language, 'documentary'), g.DOC)
+
     def test_legacy_names_and_order(self):
         self.assertEqual(len(g.ORDER), len(set(g.ORDER)))
-        self.assertEqual(len(g.LEGACY_GROUPS), 16)
+        self.assertEqual(len(g.LEGACY_GROUPS), 18)
         for old, new in g.LEGACY_GROUPS.items():
             self.assertEqual(g.normalize_group(old), new)
             self.assertIn(new, g.ORDER)

@@ -68,7 +68,6 @@ _GROUP_CHNO_START: dict[str, int] = {
     g.MUS_OTHER: 3000,
     g.KIDS_EN: 3100,
     g.DOC: 3700,
-    g.DOC_OTHER: 3820,
     g.ANIMALS: 3950,
     g.LIFE: 4050,
     g.ENT_EN: 4200,
