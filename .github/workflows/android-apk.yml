@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.5.2 or tag)"
+        description: "Override versionName (default: 0.5.3 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.5.2)"
+        description: "Release tag when publish_release=true (e.g. v0.5.3)"
         required: false
-        default: "v0.5.2"
+        default: "v0.5.3"
 
 permissions:
   contents: read
@@ -83,7 +83,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.5.2"
+          version_name="0.5.3"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -559,6 +559,15 @@ jobs:
           ### وضعیت امضای APK
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
+
+          ### تازه‌ها در \`v0.5.3\`
+          - بهبود پایداری چرخهٔ عمر پخش، ادامه پس از توقف پس‌زمینه و جلوگیری از اتصال مجدد ناخواسته پس از بستن پلیر؛ حفظ توقف دستی و مالکیت نشست شناور.
+          - استفاده از اندازه‌گیری واقعی پهنای باند برای ضدلگ و محدودکردن تلاش مجدد به خطاهای موقت شبکه.
+          - تطبیق نام‌های صوتی فارسی مثل «ام تی وی» و «ایران اینترنشنال» با نام لاتین و افزودن جست‌وجوی صوتی به MultiView.
+          - رفع محدودشدن انتخاب‌گر MultiView به صف پخش قبلی، حذف سقف ۱۵۰ نتیجه و حفظ محدودیت‌های والدین و شبکه‌های مخفی.
+          - بکاپ v6 با تنظیمات منتخب ظاهر و پخش، بازیابی تراکنشی کتابخانه و توضیح موارد خارج از بکاپ؛ پشتیبانی از بکاپ‌های قدیمی.
+          - اسکرول ابزارهای پلیر، محدودیت دریافت متادیتا، نمایش جداگانه زمان ساخت لیست در سرور و افزودن تست‌های رگرسیون.
+          - تست‌های دستگاهی SQLite و Compose کامپایل شده‌اند؛ اجرای آن‌ها روی دستگاه و سنجش باتری/حافظه هنوز تأیید نشده است. چرخش MultiView تغییر نکرده است.
 
           ### تازه‌ها در \`v0.5.2\` (آیکون جدید 4KINGS با تاج طلایی، هد نوتیفیکیشن آپدیت، پخش‌کننده خلوت، ضد لگ اینترنت بسیار ضعیف و رفع گیرکردن نوار پایین)
           - **آیکون جدید رسمی \`4KINGS\` با تاج طلایی:** جایگزینی کامل آیکون‌های تطبیقی (\`mipmap-*/ic_launcher_foreground.png\`)، گرد و مربعی در همه چگالی‌ها (\`mdpi\` تا \`xxxhdpi\`) به همراه آیکون متادیتای Fastlane با حاشیه امن استاندارد
