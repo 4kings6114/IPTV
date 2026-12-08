@@ -5,6 +5,13 @@ import android.database.sqlite.SQLiteDatabase
 /** Extracted SQLite DDL definitions keeping [LocalDatabase] compact and focused on queries. */
 internal object LocalDatabaseSchema {
     fun createAll(db: SQLiteDatabase) {
+        createV1Tables(db)
+        createV2Tables(db)
+        createV3Tables(db)
+        createV4Tables(db)
+    }
+
+    internal fun createV1Tables(db: SQLiteDatabase) {
         db.execSQL(
             """
             CREATE TABLE channels (
@@ -95,9 +102,6 @@ internal object LocalDatabaseSchema {
             """.trimIndent()
         )
 
-        createV2Tables(db)
-        createV3Tables(db)
-        createV4Tables(db)
     }
 
     fun createV2Tables(db: SQLiteDatabase) {

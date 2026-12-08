@@ -621,7 +621,7 @@ private fun MultiViewRoot(
                             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                         }
                         runCatching { voiceLauncher.launch(intent) }.onFailure {
-                            Toast.makeText(context, tr("جستجوی صوتی در دسترس نیست؛ نام را تایپ کنید", "Voice search unavailable; type a name"), Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, io.github.fourkings6114.iptv.ui.i18n.trLang(lang, "جستجوی صوتی در دسترس نیست؛ نام را تایپ کنید", "Voice search unavailable; type a name"), Toast.LENGTH_LONG).show()
                         }
                     }) {
                         Icon(io.github.fourkings6114.iptv.ui.components.AppIcons.Mic,

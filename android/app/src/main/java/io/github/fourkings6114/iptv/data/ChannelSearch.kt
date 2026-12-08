@@ -30,8 +30,8 @@ object ChannelSearch {
     fun query(text: String): String = normalize(text)
         .replace(Regex("^(?:لطفا )?(?:شبکه|کانال|پخش|جستجوی|جستجو)(?: ی)?\\s+"), "").trim()
 
-    fun matches(query: String, vararg fields: String): Boolean {
-        val q = query(query)
+    fun matches(text: String, vararg fields: String): Boolean {
+        val q = query(text)
         if (q.isEmpty()) return true
         val haystack = fields.joinToString(" ") { normalize(it) }
         return q.split(' ').all { it in haystack } ||

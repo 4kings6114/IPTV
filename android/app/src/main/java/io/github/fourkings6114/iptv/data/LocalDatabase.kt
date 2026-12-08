@@ -11,7 +11,7 @@ import org.json.JSONObject
  * WAL-mode SQLite store with prepared bulk inserts so ~5,000 channels and 150k+ XMLTV
  * programmes sync in ~1-2s with low peak memory and instant offline cold startup.
  */
-class LocalDatabase(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOpenHelper(context, databaseName, null, DB_VERSION) {
     init {
         setWriteAheadLoggingEnabled(true)
     }
