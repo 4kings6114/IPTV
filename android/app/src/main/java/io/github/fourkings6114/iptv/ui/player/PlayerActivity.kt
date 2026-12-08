@@ -425,7 +425,9 @@ class PlayerActivity : ComponentActivity() {
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     isPlayingState.value = isPlaying
-                    PlaybackSession.setPlaying(isPlaying)
+                    // The floating service owns the session after handoff; an old Activity pause
+                    // must not overwrite the new owner's playing state.
+                    if (!enteringFloatingOverlay) PlaybackSession.setPlaying(isPlaying)
                     updateKeepScreenOn()
                     updatePipParams()
                 }
