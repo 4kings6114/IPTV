@@ -314,7 +314,7 @@ class IptvRepository(
             try {
                 httpClient.newCall(req).execute().use { resp ->
                     if (resp.isSuccessful) {
-                        val text = resp.body?.string().orEmpty()
+                        val text = resp.body?.byteStream()?.use { BoundedTextReader.read(it, BoundedTextReader.METADATA_LIMIT) }.orEmpty()
                         if (text.isNotBlank()) return text
                     }
                     lastError = IOException("HTTP ${resp.code} ($relativePath)")
@@ -337,7 +337,7 @@ class IptvRepository(
                 if (!resp.isSuccessful) {
                     throw IOException("GitHub API HTTP ${resp.code}")
                 }
-                val body = resp.body?.string().orEmpty()
+                val body = resp.body?.byteStream()?.use { BoundedTextReader.read(it, BoundedTextReader.RELEASE_LIMIT) }.orEmpty()
                 val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
                 val info = BuildSummaryParser.parseReleaseUpdate(
                     jsonText = body,

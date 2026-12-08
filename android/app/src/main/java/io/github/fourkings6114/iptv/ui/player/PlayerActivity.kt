@@ -42,6 +42,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,6 +123,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaMetadata
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
@@ -247,6 +249,8 @@ class PlayerActivity : ComponentActivity() {
     private var smoothRecoveryJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val weakNetAdvisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor()
+    private var measuredBandwidthBps = -1L
+    private var bandwidthMeasuredAtMs = 0L
     private var hasPlayedFirstFrame = false
     private var reconnectAttemptCount = 0
     private var waitingForReconnect = false
@@ -354,6 +358,19 @@ class PlayerActivity : ComponentActivity() {
         startSmoothRecoveryLoop()
         seedWeakNetworkAdvisor()
         exoPlayer = ExoPlayerFactory.buildPlayer(this, app, lightweight = false, handleAudioFocus = true).apply {
+            addAnalyticsListener(object : AnalyticsListener {
+                override fun onBandwidthEstimate(
+                    eventTime: AnalyticsListener.EventTime,
+                    totalLoadTimeMs: Int,
+                    totalBytesLoaded: Long,
+                    bitrateEstimate: Long,
+                ) {
+                    if (totalLoadTimeMs > 0 && totalBytesLoaded > 0 && bitrateEstimate > 0) {
+                        measuredBandwidthBps = bitrateEstimate
+                        bandwidthMeasuredAtMs = android.os.SystemClock.elapsedRealtime()
+                    }
+                }
+            })
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     isBufferingState.value = state == Player.STATE_BUFFERING
@@ -748,11 +765,14 @@ class PlayerActivity : ComponentActivity() {
         weakNetLevelState.value = lvl
     }
 
+    private fun freshBandwidthEstimate(): Long =
+        if (android.os.SystemClock.elapsedRealtime() - bandwidthMeasuredAtMs in 0L..30_000L) {
+            measuredBandwidthBps
+        } else -1L
+
     private fun onMidPlaybackStall() {
         val prev = weakNetLevelState.value
-        val estBps = exoPlayer?.totalBufferedDuration?.let {
-            if (it < 1_500L) telemetryState.value.bitrateBps.toLong() else -1L
-        } ?: -1L
+        val estBps = freshBandwidthEstimate()
         val next = weakNetAdvisor.recordStall(estimatedBitrateBps = estBps)
         if (next != prev) {
             weakNetLevelState.value = next
@@ -832,7 +852,7 @@ class PlayerActivity : ComponentActivity() {
                 val p = exoPlayer ?: continue
                 if (p.playbackState == Player.STATE_READY && p.isPlaying) {
                     val prev = weakNetLevelState.value
-                    val next = weakNetAdvisor.evaluateSmooth()
+                    val next = weakNetAdvisor.evaluateSmooth(estimatedBitrateBps = freshBandwidthEstimate())
                     if (next != prev) {
                         weakNetLevelState.value = next
                         ExoPlayerFactory.applyWeakNetCap(
@@ -1117,6 +1137,8 @@ class PlayerActivity : ComponentActivity() {
         } else {
             baseAttempt
         }
+        measuredBandwidthBps = -1L
+        bandwidthMeasuredAtMs = 0L
         activeAttemptUrl = attempt.url
         attemptStartedAtMs = System.currentTimeMillis()
         attemptTtffRecorded = false
@@ -1200,8 +1222,8 @@ class PlayerActivity : ComponentActivity() {
 
         // 3) Smart Weak-Internet auto-reconnect for transient disconnects / timeouts / 5xx blips
         //    (never loops on permanent 401/403/404/410/451 geo-block or offline links).
-        val isPermanentHttp = diag.likelyGeoBlocked || diag.statusCode in setOf(401, 403, 404, 410, 451)
-        if (app.prefs.current.smartWeakNetworkMode && !isPermanentHttp && reconnectAttemptCount < 12) {
+        val canReconnect = PlaybackRecoveryPolicy.shouldReconnect(error.errorCode, diag.statusCode, diag.likelyGeoBlocked)
+        if (app.prefs.current.smartWeakNetworkMode && canReconnect && reconnectAttemptCount < 12) {
             reconnectAttemptCount++
             waitingForReconnect = true
             val nextLevel = weakNetAdvisor.recordStall()
@@ -2739,6 +2761,7 @@ private fun PlayerRoot(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
