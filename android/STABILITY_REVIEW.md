@@ -44,3 +44,17 @@ Start with common containers/audio formats; test actual container+codec pairs.
 Resume position, subtitles, audio track selection and audio media-session controls
 need separate acceptance tests. FFmpeg audio does not supply every video decoder.
 Do not promise all formats, DRM bypass, or hardware-independent 4K/HDR support.
+
+## Follow-up lifecycle regressions
+
+- Extracted stop/recovery decisions with exhaustive 32-combination JVM matrices.
+- Pending reconnect/watchdog tasks are cancelled on lifecycle pause; network
+  callbacks recheck foreground/background permission on the main thread.
+- Non-background playback paused by lifecycle resumes on start; a manual pause
+  remains paused. Finishing clears the session even with background-audio enabled;
+  floating handoff and configuration changes preserve their session.
+- Extracted Tools scroll container and added a connected Compose test for a short
+  viewport at 152% font. CI compiles its test APK; this is NOT a device test pass.
+- Device run: `gradle :app:connectedStandardDebugAndroidTest` with a connected
+  emulator/phone. PiP/system overlay, process death, TalkBack/D-pad, thermal and
+  battery acceptance still require the manual matrix above.

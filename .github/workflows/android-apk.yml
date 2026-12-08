@@ -216,7 +216,7 @@ jobs:
         run: |
           set -o pipefail
           LOG="${RUNNER_TEMP}/gradle-test.log"
-          if ! gradle :app:testStandardDebugUnitTest :app:testFossDebugUnitTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+          if ! gradle :app:testStandardDebugUnitTest :app:testFossDebugUnitTest :app:assembleStandardDebugAndroidTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
             grep -E '^(e: |.* > .* FAILED|FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
