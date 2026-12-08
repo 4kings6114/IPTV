@@ -100,24 +100,13 @@ fun HomeScreen(
     val epgActiveCount = remember(state.allChannels, state.nowNext) {
         state.allChannels.count { state.nowNextFor(it)?.now != null }
     }
-    val backupCount = remember(state.allChannels) {
-        state.allChannels.count { it.hasBackup }
-    }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        palette.accent.copy(alpha = 0.09f),
-                        palette.bg,
-                        palette.bg,
-                    )
-                )
-            ),
+            .background(palette.bg),
         contentPadding = PaddingValues(top = 12.dp, bottom = bottomPadding + 20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         // Brand Top Bar
         item {
@@ -416,76 +405,43 @@ fun HomeScreen(
             }
         }
 
-        // Compact Live Telemetry Strip
+        // Calm single-row OLED Quick Actions + Live Counter (replaces bulky 3-tile + 2-box wall)
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                StatTile(
-                    value = Formatters.formatCount(state.allChannels.size),
-                    label = tr("شبکه فعال", "Channels"),
-                    accent = palette.accent,
-                    modifier = Modifier.weight(1f).clickable(onClick = onOpenChannelsTab),
-                )
-                StatTile(
-                    value = Formatters.formatCount(epgActiveCount),
-                    label = tr("EPG زنده", "Live EPG"),
-                    accent = palette.emerald,
-                    modifier = Modifier.weight(1f).clickable(onClick = onOpenGuideTab),
-                )
-                StatTile(
-                    value = Formatters.formatCount(backupCount),
-                    label = tr("لینک پشتیبان", "Mirrors"),
-                    accent = palette.accentSecondary,
-                    modifier = Modifier.weight(1f).clickable(onClick = onOpenChannelsTab),
-                )
-            }
-        }
-
-        // Phase 2 Quick Actions: Multi-View 2× / 4×
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(palette.accent.copy(alpha = 0.12f))
-                        .border(0.8.dp, palette.accent.copy(alpha = 0.35f), RoundedCornerShape(15.dp))
-                        .clickable { onOpenMultiView(2) }
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(AppIcons.SplitView, null, tint = palette.accent, modifier = Modifier.size(19.dp))
-                    Column {
-                        Text(tr("دو تصویر هم‌زمان", "2× Split View"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
-                        Text(tr("پخش دوشبکه‌ای", "Watch 2 live"), style = MaterialTheme.typography.labelSmall, color = palette.textMuted)
-                    }
+                item {
+                    HomeQuickPill(
+                        icon = AppIcons.Guide,
+                        label = "${tr("راهنمای پخش", "TV Guide")} · ${Formatters.formatCount(epgActiveCount)}",
+                        tint = palette.emerald,
+                        onClick = onOpenGuideTab,
+                    )
                 }
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(palette.accentSecondary.copy(alpha = 0.12f))
-                        .border(0.8.dp, palette.accentSecondary.copy(alpha = 0.35f), RoundedCornerShape(15.dp))
-                        .clickable { onOpenMultiView(4) }
-                        .padding(horizontal = 12.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(AppIcons.MultiView, null, tint = palette.accentSecondary, modifier = Modifier.size(19.dp))
-                    Column {
-                        Text(tr("چهار تصویر (Quad)", "4× Multi-View"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
-                        Text(tr("عالی برای ورزش و تبلت", "Sports & tablet"), style = MaterialTheme.typography.labelSmall, color = palette.textMuted)
-                    }
+                item {
+                    HomeQuickPill(
+                        icon = AppIcons.SplitView,
+                        label = tr("دو تصویر ۲×", "2× Split"),
+                        tint = palette.accent,
+                        onClick = { onOpenMultiView(2) },
+                    )
+                }
+                item {
+                    HomeQuickPill(
+                        icon = AppIcons.MultiView,
+                        label = tr("چهار تصویر ۴×", "4× Quad"),
+                        tint = palette.accentSecondary,
+                        onClick = { onOpenMultiView(4) },
+                    )
+                }
+                item {
+                    HomeQuickPill(
+                        icon = AppIcons.Tv,
+                        label = "${Formatters.formatCount(state.allChannels.size)} ${tr("شبکه", "ch")}",
+                        tint = palette.textSecondary,
+                        onClick = onOpenChannelsTab,
+                    )
                 }
             }
         }
@@ -718,32 +674,30 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StatTile(
-    value: String,
+private fun HomeQuickPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
-    accent: Color,
-    modifier: Modifier = Modifier,
+    tint: Color,
+    onClick: () -> Unit,
 ) {
     val palette = LocalOledPalette.current
-    val shape = RoundedCornerShape(15.dp)
-    Column(
-        modifier = modifier
+    val shape = RoundedCornerShape(99.dp)
+    Row(
+        modifier = Modifier
             .clip(shape)
             .background(palette.card)
             .border(0.75.dp, palette.stroke, shape)
-            .padding(horizontal = 12.dp, vertical = 11.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 13.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge,
-            color = accent,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-        )
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.textSecondary,
+            style = MaterialTheme.typography.labelMedium,
+            color = palette.textPrimary,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
         )
     }

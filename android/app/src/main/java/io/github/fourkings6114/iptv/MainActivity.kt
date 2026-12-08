@@ -1,5 +1,7 @@
 package io.github.fourkings6114.iptv
 
+import androidx.activity.compose.BackHandler
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -118,6 +120,9 @@ class MainActivity : ComponentActivity() {
             val openUpdateTab by pendingOpenSettingsUpdate.collectAsState()
             val scope = rememberCoroutineScope()
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
+            var inlineChannel by remember { mutableStateOf<Channel?>(null) }
+            var openUpdateSection by remember { mutableStateOf(false) }
+            var openChangelogInSettings by remember { mutableStateOf(false) }
             var menuChannel by remember { mutableStateOf<Channel?>(null) }
             var castChannel by remember { mutableStateOf<Channel?>(null) }
             var showQuickNewFolder by remember { mutableStateOf(false) }
@@ -162,10 +167,26 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(openUpdateTab) {
                 if (openUpdateTab) {
+                    openUpdateSection = true
                     activeTab = 4
                     pendingOpenSettingsUpdate.value = false
                     vm.checkForUpdate()
                 }
+            }
+
+            // Battery safeguard: release inline ExoPlayer automatically when leaving Live TV tab or turning setting off
+            LaunchedEffect(activeTab, state.settings.inlinePlayerEnabled) {
+                if (activeTab != 1 || !state.settings.inlinePlayerEnabled) {
+                    inlineChannel = null
+                }
+                if (activeTab != 4) {
+                    openUpdateSection = false
+                    openChangelogInSettings = false
+                }
+            }
+
+            BackHandler(enabled = activeTab == 2) {
+                activeTab = 1
             }
 
             val notifPermLauncher = rememberLauncherForActivityResult(
@@ -265,6 +286,7 @@ class MainActivity : ComponentActivity() {
                 catchupUrl: String? = null,
                 catchupTitle: String? = null,
             ) {
+                inlineChannel = null
                 val mirrorIdx = mirrorOverride
                     ?: if (state.settings.smartMirrorQos && channel.sources.size > 1 && state.hostQos.isNotEmpty()) {
                         io.github.fourkings6114.iptv.data.MirrorQosRanker.bestInitialMirrorIndex(
@@ -318,6 +340,7 @@ class MainActivity : ComponentActivity() {
             }
 
             fun launchMultiViewNow(seedKey: String? = null, layoutCount: Int? = null) {
+                inlineChannel = null
                 val queue = safeQueueForParental(state.allChannels, allowChannelKey = seedKey)
                 if (queue.isNotEmpty()) {
                     val seed = seedKey?.let { k -> queue.firstOrNull { it.key == k } } ?: queue.first()
@@ -409,15 +432,19 @@ class MainActivity : ComponentActivity() {
 
             val tabs = listOf(
                 NavTab(0, "خانه", "Home", Icons.Filled.Home),
-                NavTab(1, "شبکه‌ها", "Live TV", AppIcons.Tv),
+                NavTab(1, "پخش زنده", "Live TV", AppIcons.Tv),
                 NavTab(2, "راهنما", "Guide", AppIcons.Guide),
-                NavTab(3, "کتابخانه", "Library", Icons.Filled.Favorite),
-                NavTab(4, "تنظیمات", "Hub", Icons.Filled.Settings),
+                NavTab(3, "علاقه‌مندی", "Saved", Icons.Filled.Favorite),
+                NavTab(4, "تنظیمات", "Settings", Icons.Filled.Settings),
             )
+            // Streamlined 4-tab OLED phone bar (EPG Guide remains 1 tap away from Home & Live TV header)
+            val phoneTabs = remember(tabs) { tabs.filter { it.index != 2 } }
 
             FourKingsTheme(
                 language = state.settings.language,
                 accent = state.settings.accent,
+                appFontScale = state.settings.appFontScale,
+                reducedMotion = state.settings.batterySaver,
             ) {
                 val palette = LocalOledPalette.current
                 val toastMsg = state.bannerMessage
@@ -437,12 +464,12 @@ class MainActivity : ComponentActivity() {
                         .statusBarsPadding(),
                 ) {
                     val isTablet = maxWidth >= 720.dp
-                    val miniChannel = session.currentChannel
+                    val miniChannel = if (activeTab == 1 && inlineChannel != null) null else session.currentChannel
                     val bottomSpace = when {
                         isTablet && miniChannel != null -> 74.dp
                         isTablet -> 12.dp
-                        miniChannel != null -> 148.dp
-                        else -> 86.dp
+                        miniChannel != null -> 144.dp
+                        else -> 82.dp
                     }
 
                     Row(modifier = Modifier.fillMaxSize()) {
@@ -538,7 +565,10 @@ class MainActivity : ComponentActivity() {
                                         activeTab = 2
                                         vm.refreshEpgGrid()
                                     },
-                                    onOpenChangelog = { activeTab = 4 },
+                                    onOpenChangelog = {
+                                        openChangelogInSettings = true
+                                        activeTab = 4
+                                    },
                                 )
                                 1 -> ChannelsScreen(
                                     state = state,
@@ -550,7 +580,10 @@ class MainActivity : ComponentActivity() {
                                     onOpenMultiView = { openMultiView() },
                                     onSearchChange = vm::setSearchQuery,
                                     onSelectGroup = vm::setSelectedGroup,
-                                    onSelectPack = { vm.selectPack(it.id) },
+                                    onSelectPack = {
+                                        inlineChannel = null
+                                        vm.selectPack(it.id)
+                                    },
                                     onSetViewMode = vm::setViewMode,
                                     onSetSort = vm::setSort,
                                     onSetQuality = vm::setSelectedQuality,
@@ -561,6 +594,39 @@ class MainActivity : ComponentActivity() {
                                     onToggleHideGeo = vm::setHideGeoBlocked,
                                     onClearFilters = vm::clearAllFilters,
                                     onVoiceSearch = { startVoiceSearch(forEpg = false) },
+                                    inlineChannel = inlineChannel,
+                                    onSelectInlineChannel = { ch ->
+                                        if (ch == null) {
+                                            inlineChannel = null
+                                        } else if (state.isChannelLocked(ch)) {
+                                            requireParentalPin(state.displayNameFor(ch)) {
+                                                inlineChannel = ch
+                                                vm.recordChannelOpened(ch, 0)
+                                            }
+                                        } else {
+                                            inlineChannel = ch
+                                            vm.recordChannelOpened(ch, 0)
+                                        }
+                                    },
+                                    onFullscreenInline = { ch, q, mirrorIdx ->
+                                        inlineChannel = null
+                                        openPlayer(ch, q, mirrorOverride = mirrorIdx)
+                                    },
+                                    onFloatingChannel = { ch -> launchFloatingNow(ch) },
+                                    onCastChannel = { ch -> castChannel = ch },
+                                    onBackHome = {
+                                        inlineChannel = null
+                                        activeTab = 0
+                                    },
+                                    onOpenGuide = {
+                                        inlineChannel = null
+                                        activeTab = 2
+                                        vm.refreshEpgGrid()
+                                    },
+                                    onOpenSettings = {
+                                        inlineChannel = null
+                                        activeTab = 4
+                                    },
                                 )
                                 2 -> EpgGuideScreen(
                                     state = state,
@@ -670,7 +736,7 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v4.json") },
+                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v5.json") },
                                     onImportFavorites = {
                                         requireParentalPin(trLang(state.settings.language, "بازیابی نسخه پشتیبان", "Restore Backup")) {
                                             importLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -744,6 +810,11 @@ class MainActivity : ComponentActivity() {
                                         activeTab = 1
                                     },
                                     onDeleteCustomSource = vm::deleteCustomSource,
+                                    onSetAppFontScale = vm::setAppFontScale,
+                                    onSetInlinePlayerEnabled = vm::setInlinePlayerEnabled,
+                                    onSetBatterySaver = vm::setBatterySaver,
+                                    openChangelogInitially = openChangelogInSettings,
+                                    openUpdateInitially = openUpdateSection,
                                 )
                             }
 
@@ -781,13 +852,12 @@ class MainActivity : ComponentActivity() {
                                 }
                                 if (!isTablet) {
                                     FloatingBottomNav(
-                                        tabs = tabs,
-                                        activeTab = activeTab,
+                                        tabs = phoneTabs,
+                                        activeTab = if (activeTab == 2) 1 else activeTab,
                                         hasUpdateBadge = state.hasUpdateBadge,
                                         language = state.settings.language,
                                         onSelect = { idx ->
                                             activeTab = idx
-                                            if (idx == 2) vm.refreshEpgGrid()
                                         },
                                     )
                                 }
@@ -979,6 +1049,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        vm.setAppForeground(true)
+    }
+
+    override fun onStop() {
+        vm.setAppForeground(false)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         vm.refreshUserData()
@@ -1066,11 +1146,11 @@ private fun FloatingBottomNav(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(62.dp)
+            .height(60.dp)
             .clip(shape)
-            .background(Color(0xF0090D16))
-            .border(0.9.dp, palette.strokeStrong, shape)
-            .padding(horizontal = 6.dp),
+            .background(Color(0xF506080D))
+            .border(0.75.dp, palette.strokeStrong, shape)
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {

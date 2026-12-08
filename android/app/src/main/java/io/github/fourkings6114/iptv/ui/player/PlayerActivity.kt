@@ -276,10 +276,18 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
+    private fun updateKeepScreenOn() {
+        val keepAwake = (isPlayingState.value || isBufferingState.value) && !audioOnlyState.value
+        if (keepAwake) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         app = application as FourKingsApp
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
@@ -323,6 +331,7 @@ class PlayerActivity : ComponentActivity() {
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     isBufferingState.value = state == Player.STATE_BUFFERING
+                    updateKeepScreenOn()
                     if (state == Player.STATE_READY) {
                         errorDiagnosisState.value = null
                         updateTelemetry(this@apply)
@@ -351,6 +360,7 @@ class PlayerActivity : ComponentActivity() {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     isPlayingState.value = isPlaying
                     PlaybackSession.setPlaying(isPlaying)
+                    updateKeepScreenOn()
                     updatePipParams()
                 }
 
@@ -432,7 +442,12 @@ class PlayerActivity : ComponentActivity() {
             val remoteNonce by remoteOsdToggleNonce.collectAsState()
             val recordingState by StreamRecorderService.state.collectAsState()
 
-            FourKingsTheme(language = settings.language, accent = settings.accent) {
+            FourKingsTheme(
+                language = settings.language,
+                accent = settings.accent,
+                appFontScale = settings.appFontScale,
+                reducedMotion = settings.batterySaver,
+            ) {
                 val active = channel ?: initial
                 PlayerRoot(
                     player = exoPlayer,
@@ -724,6 +739,7 @@ class PlayerActivity : ComponentActivity() {
     private fun toggleAudioOnly() {
         val next = !audioOnlyState.value
         audioOnlyState.value = next
+        updateKeepScreenOn()
         exoPlayer?.let { p ->
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                 .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, next)
@@ -1349,7 +1365,7 @@ private fun PlayerRoot(
 
     LaunchedEffect(Unit) {
         while (true) {
-            delay(30_000L)
+            delay(60_000L)
             nowMs = System.currentTimeMillis()
         }
     }

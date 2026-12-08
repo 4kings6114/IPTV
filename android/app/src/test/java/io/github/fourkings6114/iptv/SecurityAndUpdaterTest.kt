@@ -363,4 +363,20 @@ class SecurityAndUpdaterTest {
         }
         assertTrue(threw)
     }
+
+    @Test
+    fun appFontScale_andBatteryFriendlyDefaults_v050() {
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.SMALL, io.github.fourkings6114.iptv.data.AppFontScale.fromId("small"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, io.github.fourkings6114.iptv.data.AppFontScale.fromId("normal"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.LARGE, io.github.fourkings6114.iptv.data.AppFontScale.fromId("large"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.XLARGE, io.github.fourkings6114.iptv.data.AppFontScale.fromId("xlarge"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, io.github.fourkings6114.iptv.data.AppFontScale.fromId("unknown"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, io.github.fourkings6114.iptv.data.AppFontScale.fromId(null))
+
+        val defaults = io.github.fourkings6114.iptv.data.UserSettings()
+        assertFalse(defaults.wifiPerfLock)
+        assertTrue(defaults.inlinePlayerEnabled)
+        assertFalse(defaults.batterySaver)
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, defaults.appFontScale)
+    }
 }

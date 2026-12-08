@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.fourkings6114.iptv.BuildConfig
 import io.github.fourkings6114.iptv.data.AccentPreset
+import io.github.fourkings6114.iptv.data.AppFontScale
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.BufferPreset
@@ -125,13 +127,26 @@ fun HubSettingsScreen(
     onImportCustomLocalFile: () -> Unit = {},
     onOpenCustomSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onDeleteCustomSource: (String) -> Unit = {},
+    onSetAppFontScale: (AppFontScale) -> Unit = {},
+    onSetInlinePlayerEnabled: (Boolean) -> Unit = {},
+    onSetBatterySaver: (Boolean) -> Unit = {},
+    openChangelogInitially: Boolean = false,
+    openUpdateInitially: Boolean = false,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
     val s = state.settings
-    var showChangelogSheet by remember { mutableStateOf(false) }
+    var selectedSection by remember(openUpdateInitially) {
+        mutableStateOf(if (openUpdateInitially) SettingsSection.ABOUT else null)
+    }
+    var searchQuery by remember { mutableStateOf("") }
+    var showChangelogSheet by remember(openChangelogInitially) { mutableStateOf(openChangelogInitially) }
     var showHiddenGroupsSheet by remember { mutableStateOf(false) }
     var showLockedGroupsSheet by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = selectedSection != null) {
+        selectedSection = null
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -140,16 +155,28 @@ fun HubSettingsScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = bottomPadding + 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item {
-            Text(
-                text = tr("مرکز کنترل و تنظیمات", "Hub & Settings"),
-                style = MaterialTheme.typography.headlineMedium,
-                color = palette.textPrimary,
-            )
+        if (selectedSection == null) {
+            item(key = "settings_overview") {
+                SettingsHubOverview(
+                    state = state,
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    onSelectSection = { sec -> selectedSection = sec },
+                    onSyncAllNow = onSyncAllNow,
+                    onOpenChangelog = { showChangelogSheet = true },
+                )
+            }
+        } else {
+            item(key = "settings_sub_header") {
+                SettingsSubPageHeader(
+                    section = selectedSection!!,
+                    onBack = { selectedSection = null },
+                )
+            }
         }
 
-        // Live Repository Status + Changelog
-        item {
+        // Live Repository Status + Changelog (under Sources)
+        if (selectedSection == SettingsSection.SOURCES) item {
             SettingsCard(title = tr("وضعیت زنده ریپازیتوری", "Live Repository Health")) {
                 val sum = state.summary
                 if (sum != null) {
@@ -195,7 +222,7 @@ fun HubSettingsScreen(
         }
 
         // Sync & EPG Settings
-        item {
+        if (selectedSection == SettingsSection.SOURCES) item {
             SettingsCard(title = tr("همگام‌سازی و EPG", "Sync & TV Guide")) {
                 Text(
                     text = "${tr("آخرین آپدیت لیست:", "Playlist synced:")} ${Formatters.formatRelativeAge(state.lastSyncMs, lang)}\n${tr("آخرین آپدیت EPG:", "EPG synced:")} ${Formatters.formatRelativeAge(state.lastEpgSyncMs, lang)}",
@@ -283,7 +310,7 @@ fun HubSettingsScreen(
         }
 
         // Playback Engine (Media3 + Jellyfin FFmpeg)
-        item {
+        if (selectedSection == SettingsSection.PLAYER) item {
             SettingsCard(title = tr("موتور پخش (Media3 + FFmpeg)", "Player Engine (Media3 + FFmpeg)")) {
                 ToggleRow(
                     title = tr("تعویض خودکار لینک پشتیبان", "Automatic Backup Failover"),
@@ -503,7 +530,7 @@ fun HubSettingsScreen(
         }
 
         // Custom user M3U / XMLTV sources (v0.4.5)
-        item {
+        if (selectedSection == SettingsSection.SOURCES) item {
             CustomSourcesSection(
                 sources = state.customSources,
                 activePackId = s.activePackId,
@@ -514,9 +541,87 @@ fun HubSettingsScreen(
             )
         }
 
-        // Appearance & Language
-        item {
-            SettingsCard(title = tr("ظاهر OLED و زبان", "OLED Theme & Language")) {
+        // Appearance, Font Size, Inline Player & Battery Saver (v0.5.0)
+        if (selectedSection == SettingsSection.APPEARANCE) item {
+            SettingsCard(title = tr("اندازه فونت خود برنامه", "App Font Size")) {
+                Text(
+                    text = tr(
+                        "اندازه نوشته‌های منوها، لیست شبکه‌ها، راهنمای پخش و تنظیمات را کوچک یا بزرگ کنید.",
+                        "Scale all interface text across menus, channel lists, TV guide, and settings.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textMuted,
+                )
+                Spacer(Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    AppFontScale.entries.forEach { preset ->
+                        val pct = (preset.scale * 100f).roundToInt()
+                        FilterChip(
+                            selected = s.appFontScale == preset,
+                            onClick = { onSetAppFontScale(preset) },
+                            label = {
+                                Text(
+                                    "${if (lang == AppLanguage.FA) preset.labelFa else preset.labelEn} ($pct%)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.accent.copy(alpha = 0.22f),
+                                selectedLabelColor = palette.accent,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.bgElevated)
+                        .border(0.6.dp, palette.stroke, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = tr("پیش‌نمایش: شبکه ورزش (4K) — در حال پخش", "Preview: IRIB Varzesh (4K) — Watching"),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = palette.textPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = tr("لیگ قهرمانان اروپا · پخش زنده با کیفیت بالا", "UEFA Champions League · Live HD broadcast"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                    )
+                }
+            }
+        }
+
+        if (selectedSection == SettingsSection.APPEARANCE) item {
+            SettingsCard(title = tr("ظاهر OLED، چیدمان و باتری", "OLED Theme, Layout & Battery")) {
+                ToggleRow(
+                    title = tr("حالت صرفه‌جویی باتری", "Battery Saver Mode"),
+                    subtitle = tr(
+                        "سقف ۷۲۰p خودکار، اولویت دکودر سخت‌افزاری، توقف انیمیشن نقطه زنده، خاموش کردن قفل Wi-Fi و کاهش دفعات آپدیت EPG",
+                        "Auto 720p cap, hardware audio preference, static live dot, disables Wi-Fi perf lock & halves EPG polling",
+                    ),
+                    checked = s.batterySaver,
+                    onCheckedChange = onSetBatterySaver,
+                )
+                Spacer(Modifier.height(12.dp))
+                ToggleRow(
+                    title = tr("پخش زنده در بالای لیست شبکه‌ها", "Inline Player Above Channel List"),
+                    subtitle = tr(
+                        "پخش فوری ۱۶:۹ در بالای تب شبکه‌ها با تعویض سریع (با خروج از صفحه خودکار آزاد می‌شود)",
+                        "Sticky 16:9 live player on the Live TV tab (automatically released when leaving the tab)",
+                    ),
+                    checked = s.inlinePlayerEnabled,
+                    onCheckedChange = onSetInlinePlayerEnabled,
+                )
+                Spacer(Modifier.height(14.dp))
                 Text(tr("زبان برنامه", "App Language"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -572,13 +677,13 @@ fun HubSettingsScreen(
             }
         }
 
-        // Favorites Backup & Restore (v2: includes custom folders & pinned Home channels)
-        item {
-            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها", "Backup & Restore Library (v2)")) {
+        // Favorites Backup & Restore (v5: includes custom folders, pinned Home channels & custom URL sources)
+        if (selectedSection == SettingsSection.PRIVACY) item {
+            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها (v5)", "Backup & Restore Library (v5)")) {
                 Text(
                     text = tr(
-                        "شامل علاقه‌مندی‌ها، پوشه‌های سفارشی و شبکه‌های پین‌شده صفحه خانه (سازگار با فایل‌های v1).",
-                        "Includes favorites, custom folders, and pinned Home channels (compatible with v1 backups).",
+                        "شامل علاقه‌مندی‌ها، پوشه‌های سفارشی، شبکه‌های پین‌شده و لینک‌های M3U دلخواه (سازگار با فایل‌های v1–v4).",
+                        "Includes favorites, custom folders, pinned channels, and custom URL sources (compatible with v1–v4 backups).",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textMuted,
@@ -608,7 +713,7 @@ fun HubSettingsScreen(
         }
 
         // App Updates & About
-        item {
+        if (selectedSection == SettingsSection.ABOUT) item {
             SettingsCard(title = tr("به‌روزرسانی و درباره برنامه", "Updates & About")) {
                 Text(
                     text = "4Kings TV v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${if (BuildConfig.IS_FOSS) "FOSS (GPL-3.0)" else "Standard"}",
@@ -868,7 +973,7 @@ fun HubSettingsScreen(
         }
 
         // Phase 3: Parental Control (4-digit PIN, Kids Mode, Locked Groups, Hidden Channels)
-        item {
+        if (selectedSection == SettingsSection.PRIVACY) item {
             val hiddenChannelCount = remember(state.channelOverrides) {
                 state.channelOverrides.values.count { it.hidden }
             }
@@ -937,7 +1042,7 @@ fun HubSettingsScreen(
         }
 
         // Phase 3: Live DVR Recording Limits
-        item {
+        if (selectedSection == SettingsSection.ADVANCED) item {
             SettingsCard(title = tr("ضبط زنده (DVR) · Movies/4KingsTV", "Live Recording (DVR) Limits")) {
                 Text(
                     text = "${tr("حداکثر مدت هر ضبط:", "Max duration:")} ${s.dvrMaxMinutes} ${tr("دقیقه", "min")}",
@@ -1032,7 +1137,7 @@ fun HubSettingsScreen(
         }
 
         // v0.4.1: Rootless Streaming & Network Optimizations
-        item {
+        if (selectedSection == SettingsSection.ADVANCED) item {
             SettingsCard(title = tr("بهینه‌سازی شبکه و روان‌تر شدن استریم", "Streaming & Network Optimization")) {
                 Text(
                     text = tr(
@@ -1077,7 +1182,7 @@ fun HubSettingsScreen(
         }
 
         // Phase 4: Disk-backed Timeshift Buffer (v0.4.1 single-stream tee)
-        item {
+        if (selectedSection == SettingsSection.ADVANCED) item {
             SettingsCard(title = tr("تایم‌شیفت دیسکی تک‌استریم (Timeshift)", "Single-Stream Disk Timeshift")) {
                 Text(
                     text = tr(
@@ -1147,7 +1252,7 @@ fun HubSettingsScreen(
         }
 
         // Phase 4: Multi-User Profiles & Optional WebDAV Sync
-        item {
+        if (selectedSection == SettingsSection.PRIVACY) item {
             val activeProfile = state.profiles.firstOrNull { it.id == s.activeProfileId }
             SettingsCard(title = tr("پروفایل‌های کاربری و همگام‌سازی WebDAV", "Profiles & Optional WebDAV Sync")) {
                 Text(
@@ -1188,7 +1293,7 @@ fun HubSettingsScreen(
         }
 
         // Phase 4: Network / QoS Diagnostics, Logo Mirror & Android TV / TIF
-        item {
+        if (selectedSection == SettingsSection.ADVANCED) item {
             SettingsCard(title = tr("عیب‌یابی شبکه / QoS و Android TV", "Network / QoS Diagnostics & Android TV")) {
                 Text(
                     text = tr(

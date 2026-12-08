@@ -74,6 +74,21 @@ class FloatingPlayerService : Service() {
 
     private var streamGuardHandle: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
 
+    private var lastKeepScreenOn: Boolean = false
+
+    private fun updateOverlayKeepScreenOn(keepOn: Boolean) {
+        if (lastKeepScreenOn == keepOn) return
+        val lp = layoutParams ?: return
+        val rv = rootView ?: return
+        lastKeepScreenOn = keepOn
+        lp.flags = if (keepOn) {
+            lp.flags or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        } else {
+            lp.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON.inv()
+        }
+        runCatching { wm.updateViewLayout(rv, lp) }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -112,12 +127,14 @@ class FloatingPlayerService : Service() {
                 addListener(object : Player.Listener {
                     override fun onPlaybackStateChanged(state: Int) {
                         spinner?.visibility = if (state == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
+                        updateOverlayKeepScreenOn(this@apply.isPlaying || state == Player.STATE_BUFFERING)
                     }
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         playPauseBtn?.setImageResource(
                             if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
                         )
                         PlaybackSession.setPlaying(isPlaying)
+                        updateOverlayKeepScreenOn(isPlaying || this@apply.playbackState == Player.STATE_BUFFERING)
                     }
                     override fun onPlayerError(error: PlaybackException) {
                         tryNextAttempt()
@@ -214,10 +231,10 @@ class FloatingPlayerService : Service() {
             x = dm.widthPixels - wPx - dp(12)
             y = dp(90)
         }
-        // Keep clean flags: NOT_FOCUSABLE + HARDWARE_ACCELERATED + KEEP_SCREEN_ON
+        // Keep clean flags: NOT_FOCUSABLE + HARDWARE_ACCELERATED (KEEP_SCREEN_ON added dynamically while playing)
         params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
-            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        lastKeepScreenOn = false
         layoutParams = params
 
         val container = FrameLayout(this).apply {

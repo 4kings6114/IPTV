@@ -1,22 +1,28 @@
 package io.github.fourkings6114.iptv.ui.theme
 
+import android.os.PowerManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import io.github.fourkings6114.iptv.R
 import io.github.fourkings6114.iptv.data.AccentPreset
+import io.github.fourkings6114.iptv.data.AppFontScale
 import io.github.fourkings6114.iptv.data.AppLanguage
 
 val VazirmatnFamily = FontFamily(
@@ -26,16 +32,19 @@ val VazirmatnFamily = FontFamily(
     Font(R.font.vazirmatn_bold, FontWeight.Bold),
 )
 
+/**
+ * True pitch-black OLED Cinema palette (#000000 canvas turns AMOLED sub-pixels off to save battery).
+ */
 @Immutable
 data class OledPalette(
-    val bg: Color = Color(0xFF040509),
-    val bgElevated: Color = Color(0xFF0B0E16),
-    val card: Color = Color(0xFF101521),
-    val cardHighlight: Color = Color(0xFF171E2F),
-    val glass: Color = Color(0xD90B0F1A),
-    val glassLight: Color = Color(0x99161D2E),
-    val stroke: Color = Color(0x1AFFFFFF),
-    val strokeStrong: Color = Color(0x33FFFFFF),
+    val bg: Color = Color(0xFF000000),
+    val bgElevated: Color = Color(0xFF080A10),
+    val card: Color = Color(0xFF0E121C),
+    val cardHighlight: Color = Color(0xFF151B29),
+    val glass: Color = Color(0xE6080B12),
+    val glassLight: Color = Color(0x99151B29),
+    val stroke: Color = Color(0x14FFFFFF),
+    val strokeStrong: Color = Color(0x2BFFFFFF),
     val textPrimary: Color = Color(0xFFF3F6FC),
     val textSecondary: Color = Color(0xFFA0AEC0),
     val textMuted: Color = Color(0xFF64748B),
@@ -49,6 +58,7 @@ data class OledPalette(
 
 val LocalOledPalette = staticCompositionLocalOf { OledPalette() }
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.FA }
+val LocalReducedMotion = staticCompositionLocalOf { false }
 
 private val FourKingsTypography = Typography(
     displaySmall = TextStyle(
@@ -129,11 +139,25 @@ private val FourKingsTypography = Typography(
 fun FourKingsTheme(
     language: AppLanguage = AppLanguage.FA,
     accent: AccentPreset = AccentPreset.SAPPHIRE,
+    appFontScale: AppFontScale = AppFontScale.NORMAL,
+    reducedMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity.density, baseDensity.fontScale, appFontScale) {
+        val effFont = (baseDensity.fontScale * appFontScale.scale).coerceIn(0.78f, 1.65f)
+        Density(density = baseDensity.density, fontScale = effFont)
+    }
+    val osPowerSave = remember(context) {
+        runCatching { context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }
+            .getOrDefault(false)
+    }
     val primary = Color(accent.primaryHex)
     val secondary = Color(accent.secondaryHex)
-    val palette = OledPalette(accent = primary, accentSecondary = secondary)
+    val palette = remember(primary, secondary) {
+        OledPalette(accent = primary, accentSecondary = secondary)
+    }
 
     val colorScheme = darkColorScheme(
         primary = primary,
@@ -165,6 +189,8 @@ fun FourKingsTheme(
         LocalOledPalette provides palette,
         LocalAppLanguage provides language,
         LocalLayoutDirection provides layoutDir,
+        LocalDensity provides scaledDensity,
+        LocalReducedMotion provides (reducedMotion || osPowerSave),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

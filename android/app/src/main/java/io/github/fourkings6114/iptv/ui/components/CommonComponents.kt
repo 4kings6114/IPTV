@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -68,6 +67,7 @@ import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import io.github.fourkings6114.iptv.ui.theme.LocalReducedMotion
 import kotlin.math.abs
 
 private val monogramGradients = listOf(
@@ -258,25 +258,31 @@ fun LivePulseDot(
     size: Dp = 7.dp,
     animated: Boolean = true,
 ) {
-    val alpha = if (animated) {
+    val reducedMotion = LocalReducedMotion.current
+    if (animated && !reducedMotion) {
         val transition = rememberInfiniteTransition(label = "livePulse")
         val anim by transition.animateFloat(
             initialValue = 1f,
-            targetValue = 0.25f,
-            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            targetValue = 0.35f,
+            animationSpec = infiniteRepeatable(tween(1_800), RepeatMode.Reverse),
             label = "pulseAlpha",
         )
-        anim
+        // graphicsLayer updates only the render node without invalidating composition/layout.
+        Box(
+            modifier = Modifier
+                .size(size)
+                .graphicsLayer { alpha = anim }
+                .clip(CircleShape)
+                .background(color)
+        )
     } else {
-        1f
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(color)
+        )
     }
-    Box(
-        modifier = Modifier
-            .size(size)
-            .alpha(alpha)
-            .clip(CircleShape)
-            .background(color)
-    )
 }
 
 @Composable

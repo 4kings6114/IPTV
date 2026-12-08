@@ -414,6 +414,18 @@ enum class SubtitleSizePreset(val id: String, val scale: Float, val labelFa: Str
     }
 }
 
+enum class AppFontScale(val id: String, val scale: Float, val labelFa: String, val labelEn: String) {
+    SMALL("small", 0.88f, "کوچک", "Small"),
+    NORMAL("normal", 1.0f, "عادی", "Normal"),
+    LARGE("large", 1.12f, "بزرگ", "Large"),
+    XLARGE("xlarge", 1.24f, "خیلی بزرگ", "Extra Large");
+
+    companion object {
+        fun fromId(id: String?): AppFontScale =
+            entries.firstOrNull { it.id == id } ?: NORMAL
+    }
+}
+
 enum class SubtitleStylePreset(
     val id: String,
     val fgArgb: Int,
@@ -545,7 +557,7 @@ data class UserSettings(
     val webdavLastSyncMs: Long = 0L,
     // v0.4.1 streaming & network optimization preferences
     val dscpVideoPriority: Boolean = true,
-    val wifiPerfLock: Boolean = true,
+    val wifiPerfLock: Boolean = false,
     val pauseBgDuringPlayback: Boolean = true,
     val preferIpv4: Boolean = false,
     val maxStreamQuality: MaxStreamQuality = MaxStreamQuality.AUTO,
@@ -558,6 +570,10 @@ data class UserSettings(
     val preferredAudioLang: String = "",
     val preferredSubtitleLang: String = "off",
     val subtitleDelayMs: Int = 0,
+    // v0.5.0 True OLED redesign, app-wide font scaling & battery optimization
+    val appFontScale: AppFontScale = AppFontScale.NORMAL,
+    val inlinePlayerEnabled: Boolean = true,
+    val batterySaver: Boolean = false,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

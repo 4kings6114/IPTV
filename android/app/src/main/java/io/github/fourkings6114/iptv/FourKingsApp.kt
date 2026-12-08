@@ -2,6 +2,7 @@ package io.github.fourkings6114.iptv
 
 import android.app.Application
 import android.os.Build
+import android.os.PowerManager
 import coil.Coil
 import coil.ImageLoader
 import coil.ImageLoaderFactory
@@ -56,10 +57,17 @@ class FourKingsApp : Application(), ImageLoaderFactory {
     lateinit var trafficGuard: StreamingTrafficGuard
         private set
 
+    fun isEffectiveBatterySaver(): Boolean {
+        if (prefs.current.batterySaver) return true
+        return runCatching {
+            getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+        }.getOrDefault(false)
+    }
+
     fun acquireStreamGuard(): StreamingTrafficGuard.SessionHandle {
         val s = prefs.current
         return trafficGuard.acquire(
-            enableWifiLock = s.wifiPerfLock,
+            enableWifiLock = s.wifiPerfLock && !isEffectiveBatterySaver(),
             throttleBackground = s.pauseBgDuringPlayback,
         )
     }
@@ -78,13 +86,14 @@ class FourKingsApp : Application(), ImageLoaderFactory {
 
         // Dedicated HTTP client for channel logos so large EPG/M3U syncs never stall icons,
         // and host-compliant User-Agent headers prevent Wikimedia (403) / Imgur (403/429) drops.
+        // Compact pool & shorter idle keepalive minimize Wi-Fi/cellular radio tail drain.
         val logoDispatcher = Dispatcher().apply {
-            maxRequests = 48
+            maxRequests = 32
             maxRequestsPerHost = 6
         }
         logoHttpClient = OkHttpClient.Builder()
             .dispatcher(logoDispatcher)
-            .connectionPool(ConnectionPool(16, 2, TimeUnit.MINUTES))
+            .connectionPool(ConnectionPool(8, 45, TimeUnit.SECONDS))
             .connectTimeout(7, TimeUnit.SECONDS)
             .readTimeout(9, TimeUnit.SECONDS)
             .callTimeout(14, TimeUnit.SECONDS)
@@ -114,12 +123,12 @@ class FourKingsApp : Application(), ImageLoaderFactory {
 
         streamCookieJar = StreamCookieJar()
         val streamDispatcher = Dispatcher().apply {
-            maxRequests = 32
-            maxRequestsPerHost = 8
+            maxRequests = 24
+            maxRequestsPerHost = 6
         }
         streamHttpClient = OkHttpClient.Builder()
             .dispatcher(streamDispatcher)
-            .connectionPool(ConnectionPool(12, 3, TimeUnit.MINUTES))
+            .connectionPool(ConnectionPool(6, 60, TimeUnit.SECONDS))
             .socketFactory(
                 VideoPrioritySocketFactory(
                     isDscpEnabled = { prefs.current.dscpVideoPriority },
@@ -173,16 +182,17 @@ class FourKingsApp : Application(), ImageLoaderFactory {
             }
             .memoryCache {
                 MemoryCache.Builder(this)
-                    .maxSizePercent(0.24)
+                    .maxSizePercent(0.18)
                     .build()
             }
             .diskCache {
                 DiskCache.Builder()
                     .directory(File(cacheDir, "logo_cache"))
-                    .maxSizeBytes(160L * 1024 * 1024)
+                    .maxSizeBytes(120L * 1024 * 1024)
                     .build()
             }
-            .crossfade(160)
+            .allowRgb565(true)
+            .crossfade(120)
             .respectCacheHeaders(false)
             .build()
 

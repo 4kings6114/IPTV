@@ -109,10 +109,20 @@ class MultiViewActivity : ComponentActivity() {
     private val activeAudioSlotState = MutableStateFlow(0)
     private val muteAllState = MutableStateFlow(false)
 
+    private fun syncKeepScreenOn() {
+        val anyActive = players.any { p ->
+            p != null && (p.isPlaying || p.playbackState == Player.STATE_BUFFERING)
+        }
+        if (anyActive) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         FloatingPlayerService.stop(this)
         hideSystemBars()
 
@@ -165,7 +175,12 @@ class MultiViewActivity : ComponentActivity() {
             val muteAll by muteAllState.collectAsState()
             val session by PlaybackSession.state.collectAsState()
 
-            FourKingsTheme(language = settings.language, accent = settings.accent) {
+            FourKingsTheme(
+                language = settings.language,
+                accent = settings.accent,
+                appFontScale = settings.appFontScale,
+                reducedMotion = settings.batterySaver,
+            ) {
                 MultiViewRoot(
                     layoutCount = layoutCount,
                     slots = slots,
@@ -270,6 +285,10 @@ class MultiViewActivity : ComponentActivity() {
                             errorTag = if (state == Player.STATE_READY) null else it.errorTag,
                         )
                     }
+                    syncKeepScreenOn()
+                }
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    syncKeepScreenOn()
                 }
                 override fun onPlayerError(error: PlaybackException) {
                     if (app.prefs.current.autoFailover && attemptIdx[idx] + 1 < attempts[idx].size) {

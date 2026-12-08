@@ -1,0 +1,6 @@
+- True OLED dark UI (#000000) redesign with calmer spacing and less clutter
+- Sticky 16:9 inline live player on Live TV tab with elevated gradient "Watching" card
+- App-wide font scaling (Small 88% to Extra Large 124%) with live preview in Settings
+- Decluttered 6-group Settings screen with instant search and dedicated sub-pages
+- Streamlined Home screen and 4-tab mobile bottom bar with 1-tap EPG access
+- Battery optimizations & Battery Saver toggle (720p cap, HW decode, dynamic screen wake)
