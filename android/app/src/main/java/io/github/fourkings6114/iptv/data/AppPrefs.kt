@@ -88,6 +88,8 @@ class AppPrefs(context: Context) {
         appFontScale = AppFontScale.fromId(prefs.getString(KEY_APP_FONT_SCALE, AppFontScale.NORMAL.id)),
         inlinePlayerEnabled = prefs.getBoolean(KEY_INLINE_PLAYER, true),
         batterySaver = prefs.getBoolean(KEY_BATTERY_SAVER, false),
+        smartWeakNetworkMode = prefs.getBoolean(KEY_SMART_WEAK_NET, true),
+        notifPermissionAsked = prefs.getBoolean(KEY_NOTIF_PERM_ASKED, false),
     )
 
     fun update(transform: (UserSettings) -> UserSettings) {
@@ -152,6 +154,8 @@ class AppPrefs(context: Context) {
             putString(KEY_APP_FONT_SCALE, next.appFontScale.id)
             putBoolean(KEY_INLINE_PLAYER, next.inlinePlayerEnabled)
             putBoolean(KEY_BATTERY_SAVER, next.batterySaver)
+            putBoolean(KEY_SMART_WEAK_NET, next.smartWeakNetworkMode)
+            putBoolean(KEY_NOTIF_PERM_ASKED, next.notifPermissionAsked)
         }
     }
 
@@ -212,5 +216,7 @@ class AppPrefs(context: Context) {
         private const val KEY_APP_FONT_SCALE = "app_font_scale"
         private const val KEY_INLINE_PLAYER = "inline_player_enabled"
         private const val KEY_BATTERY_SAVER = "battery_saver"
+        private const val KEY_SMART_WEAK_NET = "smart_weak_network_mode"
+        private const val KEY_NOTIF_PERM_ASKED = "notif_permission_asked"
     }
 }

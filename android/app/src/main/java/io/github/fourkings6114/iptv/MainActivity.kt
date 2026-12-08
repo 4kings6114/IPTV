@@ -84,6 +84,8 @@ import io.github.fourkings6114.iptv.ui.player.MultiViewActivity
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import io.github.fourkings6114.iptv.ui.player.PlayerActivity
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import io.github.fourkings6114.iptv.ui.screens.ChannelsScreen
 import io.github.fourkings6114.iptv.ui.screens.EpgGuideScreen
 import io.github.fourkings6114.iptv.ui.screens.FolderEditorDialog
@@ -133,6 +135,7 @@ class MainActivity : ComponentActivity() {
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
             var inlineChannel by remember { mutableStateOf<Channel?>(null) }
             var openUpdateSection by remember { mutableStateOf(false) }
+            var openUpdateNonce by remember { mutableIntStateOf(0) }
             var openSourcesSection by remember { mutableStateOf(false) }
             var openChangelogInSettings by remember { mutableStateOf(false) }
             var openLiveSearch by remember { mutableStateOf(false) }
@@ -183,9 +186,10 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(openUpdateTab) {
                 if (openUpdateTab) {
                     openUpdateSection = true
+                    openUpdateNonce++
                     activeTab = 4
                     pendingOpenSettingsUpdate.value = false
-                    vm.checkForUpdate()
+                    vm.checkForUpdate(notifyIfNew = false)
                 }
             }
 
@@ -212,6 +216,24 @@ class MainActivity : ComponentActivity() {
             val notifPermLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
             ) {}
+
+            // Ask notification permission once on Android 13+ so heads-up update banners can appear.
+            LaunchedEffect(state.settings.autoCheckUpdates, state.settings.notifPermissionAsked) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    state.settings.autoCheckUpdates &&
+                    !state.settings.notifPermissionAsked
+                ) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    vm.markNotifPermissionAsked()
+                    if (!granted) {
+                        delay(1_800L)
+                        notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
 
             val exportLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.CreateDocument("application/json")
@@ -502,12 +524,26 @@ class MainActivity : ComponentActivity() {
                         .statusBarsPadding(),
                 ) {
                     val isTablet = maxWidth >= 720.dp
-                    val miniChannel = if (activeTab == 1 && inlineChannel != null) null else session.currentChannel
-                    val bottomSpace = when {
-                        isTablet && miniChannel != null -> 74.dp
-                        isTablet -> 12.dp
-                        miniChannel != null -> 144.dp
-                        else -> 82.dp
+                    val density = LocalDensity.current
+                    var bottomOverlayPx by remember { mutableIntStateOf(0) }
+                    // Only show floating MiniPlayer when a stream is genuinely playing in background / floating mode,
+                    // and NEVER cover the Settings tab or overlap the inline Live TV player.
+                    val miniChannel = when {
+                        !session.isPlaying -> null
+                        activeTab == 4 -> null
+                        activeTab == 1 && inlineChannel != null -> null
+                        else -> session.currentChannel
+                    }
+                    val fallbackBottom = when {
+                        isTablet && miniChannel != null -> 88.dp
+                        isTablet -> 16.dp
+                        miniChannel != null -> 168.dp
+                        else -> 96.dp
+                    }
+                    val bottomSpace = if (bottomOverlayPx > 0) {
+                        with(density) { bottomOverlayPx.toDp() } + 16.dp
+                    } else {
+                        fallbackBottom
                     }
 
                     Row(modifier = Modifier.fillMaxSize()) {
@@ -622,6 +658,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onOpenUpdate = {
                                         openUpdateSection = true
+                                        openUpdateNonce++
                                         activeTab = 4
                                     },
                                 )
@@ -784,7 +821,7 @@ class MainActivity : ComponentActivity() {
                                     onSyncAllNow = { vm.syncActivePack(forcePlaylist = true, forceEpg = true) },
                                     onClearEpgCache = vm::clearEpgCacheAndResync,
                                     onClearLogoCache = vm::clearLogoCache,
-                                    onCheckUpdate = vm::checkForUpdate,
+                                    onCheckUpdate = { vm.checkForUpdate(notifyIfNew = true) },
                                     onDownloadUpdate = { upd ->
                                         vm.startApkDownload(upd) { file ->
                                             runOnUiThread { ApkUpdater.launchInstaller(this@MainActivity, file) }
@@ -873,8 +910,10 @@ class MainActivity : ComponentActivity() {
                                     onSetAppFontScale = vm::setAppFontScale,
                                     onSetInlinePlayerEnabled = vm::setInlinePlayerEnabled,
                                     onSetBatterySaver = vm::setBatterySaver,
+                                    onSetSmartWeakNetworkMode = vm::setSmartWeakNetworkMode,
                                     openChangelogInitially = openChangelogInSettings,
                                     openUpdateInitially = openUpdateSection,
+                                    openUpdateNonce = openUpdateNonce,
                                     openSourcesInitially = openSourcesSection,
                                 )
                             }
@@ -896,10 +935,12 @@ class MainActivity : ComponentActivity() {
                             }
 
                             // Floating Mini-Player + Bottom Glass Navigation Bar
+                            // Dynamically measured so every tab scrolls cleanly clear even at 152% font scale.
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .fillMaxWidth()
+                                    .onSizeChanged { bottomOverlayPx = it.height }
                                     .navigationBarsPadding()
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -909,6 +950,12 @@ class MainActivity : ComponentActivity() {
                                         channel = miniChannel,
                                         nowNext = state.nowNextFor(miniChannel),
                                         onResume = { PlayerActivity.launch(this@MainActivity) },
+                                        onDismiss = {
+                                            PlaybackSession.clear()
+                                            runCatching {
+                                                stopService(Intent(this@MainActivity, FloatingPlayerService::class.java))
+                                            }
+                                        },
                                     )
                                 }
                                 if (!isTablet) {
@@ -1140,6 +1187,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleReminderIntent(intent)
     }
 

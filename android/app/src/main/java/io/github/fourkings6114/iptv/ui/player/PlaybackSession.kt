@@ -87,6 +87,14 @@ object PlaybackSession {
         _state.value = _state.value.copy(isPlaying = playing)
     }
 
+    /** Clears the active channel when the user explicitly closes playback so MiniPlayer disappears. */
+    fun clear() {
+        _state.value = _state.value.copy(
+            currentIndex = -1,
+            isPlaying = false,
+        )
+    }
+
     // In-memory parental PIN session unlock (clears when app exits or user taps Re-lock).
     private val _parentalUnlocked = MutableStateFlow(false)
     val parentalUnlocked: StateFlow<Boolean> = _parentalUnlocked.asStateFlow()

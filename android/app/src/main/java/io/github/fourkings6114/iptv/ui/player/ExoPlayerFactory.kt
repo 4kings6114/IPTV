@@ -20,6 +20,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import io.github.fourkings6114.iptv.FourKingsApp
@@ -29,6 +30,8 @@ import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.WeakNetLevel
+import io.github.fourkings6114.iptv.data.WeakNetworkAdvisor
 import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
 
 @OptIn(UnstableApi::class)
@@ -38,11 +41,13 @@ object ExoPlayerFactory {
     /**
      * Faster, smarter retry policy for live IPTV streams:
      * - Immediately stops retrying permanent HTTP status errors (401/403/404/410/451) so
-     *   `PlayerActivity` switches to alternate User-Agent / backup mirror without wasting ~12s.
-     * - Uses crisp exponential backoff (`400ms`, `900ms`, `1800ms`, `3000ms`) for transient
-     *   network blips, socket resets, or brief 5xx glitches before failing over.
+     *   `PlayerActivity` switches to alternate User-Agent / backup mirror without wasting time.
+     * - In smart weak-network mode, absorbs up to 8 transient socket drops / timeouts / 5xx blips
+     *   with progressive backoff so unstable mobile or VPN connections do not stop playback.
      */
-    private class SmartStreamLoadErrorPolicy : DefaultLoadErrorHandlingPolicy(4) {
+    private class SmartStreamLoadErrorPolicy(
+        private val weakNetwork: Boolean,
+    ) : DefaultLoadErrorHandlingPolicy(if (weakNetwork) 8 else 4) {
         override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
             val ex = loadErrorInfo.exception
             if (ex is HttpDataSource.InvalidResponseCodeException &&
@@ -50,13 +55,54 @@ object ExoPlayerFactory {
             ) {
                 return C.TIME_UNSET
             }
-            return when (loadErrorInfo.errorCount) {
-                1 -> 250L
-                2 -> 700L
-                3 -> 1_400L
-                else -> 2_600L
+            return if (weakNetwork) {
+                when (loadErrorInfo.errorCount) {
+                    1 -> 300L
+                    2 -> 700L
+                    3 -> 1_200L
+                    4 -> 2_000L
+                    5 -> 3_000L
+                    6 -> 4_000L
+                    7 -> 5_000L
+                    else -> 6_000L
+                }
+            } else {
+                when (loadErrorInfo.errorCount) {
+                    1 -> 250L
+                    2 -> 700L
+                    3 -> 1_400L
+                    else -> 2_600L
+                }
             }
         }
+    }
+
+    /** Dynamically adjusts ABR max height/bitrate on a live player without restarting playback. */
+    fun applyWeakNetCap(
+        player: ExoPlayer?,
+        userCap: MaxStreamQuality,
+        level: WeakNetLevel,
+        forceAudioOnly: Boolean = false,
+    ) {
+        val ts = player?.trackSelector as? DefaultTrackSelector ?: return
+        val effectiveHeight = minOf(userCap.maxHeight, level.maxHeight)
+        val effectiveBitrate = minOf(userCap.maxBitrateBps, level.maxBitrateBps)
+        val pb = ts.buildUponParameters()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, forceAudioOnly)
+        if (effectiveHeight == Int.MAX_VALUE && effectiveBitrate == Int.MAX_VALUE) {
+            pb.clearVideoSizeConstraints()
+                .setMaxVideoBitrate(Int.MAX_VALUE)
+        } else {
+            pb.setMaxVideoSize(Int.MAX_VALUE, effectiveHeight)
+                .setMaxVideoBitrate(effectiveBitrate)
+        }
+        ts.setParameters(pb)
+    }
+
+    fun isWeakNetworkActive(context: Context, app: FourKingsApp): Boolean {
+        val s = app.prefs.current
+        if (s.bufferPreset == BufferPreset.WEAK_NETWORK) return true
+        return s.smartWeakNetworkMode && WeakNetworkAdvisor.isDeviceLinkWeak(context)
     }
 
     fun buildPlayer(
@@ -79,8 +125,12 @@ object ExoPlayerFactory {
             .setExtensionRendererMode(extMode)
             .setEnableDecoderFallback(true)
 
+        val linkWeak = isWeakNetworkActive(context, app)
         val buf = when {
+            lightweight && linkWeak -> BufferPreset.BALANCED
             lightweight -> BufferPreset.LOW_LATENCY
+            linkWeak && (s.bufferPreset == BufferPreset.LOW_LATENCY || s.bufferPreset == BufferPreset.BALANCED) ->
+                BufferPreset.WEAK_NETWORK
             // Batch HLS fetches slightly longer in Battery Saver so the radio sleeps between chunks.
             powerSave && s.bufferPreset == BufferPreset.LOW_LATENCY -> BufferPreset.BALANCED
             else -> s.bufferPreset
@@ -100,8 +150,9 @@ object ExoPlayerFactory {
             }
             val targetBytes = when {
                 powerSave -> 24 * 1024 * 1024
-                isLowRam && buf == BufferPreset.ULTRA_STABLE -> 32 * 1024 * 1024
+                isLowRam && (buf == BufferPreset.ULTRA_STABLE || buf == BufferPreset.WEAK_NETWORK) -> 36 * 1024 * 1024
                 isLowRam -> 24 * 1024 * 1024
+                buf == BufferPreset.WEAK_NETWORK -> 112 * 1024 * 1024
                 buf == BufferPreset.ULTRA_STABLE -> 96 * 1024 * 1024
                 else -> 64 * 1024 * 1024
             }
@@ -109,16 +160,30 @@ object ExoPlayerFactory {
                 .setTargetBufferBytes(targetBytes)
                 .setBackBuffer(backBufferMs, true)
         } else {
-            loadControlBuilder.setTargetBufferBytes(12 * 1024 * 1024)
+            loadControlBuilder.setTargetBufferBytes(if (linkWeak) 20 * 1024 * 1024 else 12 * 1024 * 1024)
         }
         val loadControl = loadControlBuilder.build()
 
-        // Smart ABR track selector with optional user max-resolution / max-bitrate cap.
+        // Conservative initial estimate on weak networks so ABR starts with a smooth lower rendition
+        // instead of stalling on the first 1080p segment.
+        val bwBuilder = DefaultBandwidthMeter.Builder(context)
+            .setResetOnNetworkTypeChange(true)
+        if (linkWeak || s.smartWeakNetworkMode) {
+            bwBuilder.setInitialBitrateEstimate(if (linkWeak) 900_000L else 1_800_000L)
+        }
+        val bandwidthMeter = bwBuilder.build()
+
+        // Smart ABR track selector: fast downgrade & cautious upgrade on weak/high-jitter networks.
         val abrFactory = AdaptiveTrackSelection.Factory(
-            /* minDurationForQualityIncreaseMs = */ 12_000,
-            /* maxDurationForQualityDecreaseMs = */ 18_000,
+            /* minDurationForQualityIncreaseMs = */ if (linkWeak || s.bufferPreset == BufferPreset.WEAK_NETWORK) 28_000 else 12_000,
+            /* maxDurationForQualityDecreaseMs = */ if (linkWeak || s.smartWeakNetworkMode) 5_000 else 18_000,
             /* minDurationToRetainAfterDiscardMs = */ 20_000,
-            /* bandwidthFraction = */ if (buf == BufferPreset.ULTRA_STABLE || buf == BufferPreset.HIGH_STABILITY) 0.65f else 0.72f,
+            /* bandwidthFraction = */ when {
+                linkWeak || buf == BufferPreset.WEAK_NETWORK -> 0.52f
+                buf == BufferPreset.ULTRA_STABLE || buf == BufferPreset.HIGH_STABILITY -> 0.62f
+                s.smartWeakNetworkMode -> 0.64f
+                else -> 0.72f
+            },
         )
         val trackSelector = DefaultTrackSelector(context, abrFactory).apply {
             val baseCap = s.maxStreamQuality
@@ -163,6 +228,7 @@ object ExoPlayerFactory {
         return ExoPlayer.Builder(context, renderersFactory)
             .setTrackSelector(trackSelector)
             .setLoadControl(loadControl)
+            .setBandwidthMeter(bandwidthMeter)
             .setAudioAttributes(audioAttrs, handleAudioFocus)
             .setHandleAudioBecomingNoisy(handleAudioFocus)
             .setVideoChangeFrameRateStrategy(frameRateStrategy)
@@ -192,25 +258,51 @@ object ExoPlayerFactory {
         }
 
         val itemBuilder = MediaItem.Builder().setUri(attempt.url)
-        // Cushion slightly behind live edge on High/Ultra stability modes to avoid segment starvation.
-        when (app.prefs.current.bufferPreset) {
-            BufferPreset.HIGH_STABILITY -> {
+        val s = app.prefs.current
+        val weakDetected = s.smartWeakNetworkMode && WeakNetworkAdvisor.isDeviceLinkWeak(app)
+        // Cushion behind live edge on stability / weak-network modes to avoid chasing unbuffered segments.
+        when {
+            s.bufferPreset == BufferPreset.WEAK_NETWORK || weakDetected -> {
                 itemBuilder.setLiveConfiguration(
                     MediaItem.LiveConfiguration.Builder()
-                        .setMinOffsetMs(6_000L)
-                        .setTargetOffsetMs(12_000L)
+                        .setMinOffsetMs(14_000L)
+                        .setTargetOffsetMs(26_000L)
+                        .setMaxOffsetMs(60_000L)
+                        .setMinPlaybackSpeed(0.97f)
+                        .setMaxPlaybackSpeed(1.03f)
                         .build()
                 )
             }
-            BufferPreset.ULTRA_STABLE -> {
+            s.bufferPreset == BufferPreset.ULTRA_STABLE -> {
                 itemBuilder.setLiveConfiguration(
                     MediaItem.LiveConfiguration.Builder()
                         .setMinOffsetMs(12_000L)
                         .setTargetOffsetMs(24_000L)
+                        .setMinPlaybackSpeed(0.97f)
+                        .setMaxPlaybackSpeed(1.03f)
                         .build()
                 )
             }
-            else -> Unit
+            s.bufferPreset == BufferPreset.HIGH_STABILITY -> {
+                itemBuilder.setLiveConfiguration(
+                    MediaItem.LiveConfiguration.Builder()
+                        .setMinOffsetMs(6_000L)
+                        .setTargetOffsetMs(12_000L)
+                        .setMinPlaybackSpeed(0.98f)
+                        .setMaxPlaybackSpeed(1.03f)
+                        .build()
+                )
+            }
+            s.smartWeakNetworkMode -> {
+                itemBuilder.setLiveConfiguration(
+                    MediaItem.LiveConfiguration.Builder()
+                        .setMinOffsetMs(4_000L)
+                        .setTargetOffsetMs(9_000L)
+                        .setMinPlaybackSpeed(0.98f)
+                        .setMaxPlaybackSpeed(1.04f)
+                        .build()
+                )
+            }
         }
         if (!title.isNullOrBlank()) {
             val metaBuilder = MediaMetadata.Builder()
@@ -224,7 +316,9 @@ object ExoPlayerFactory {
             itemBuilder.setMediaMetadata(metaBuilder.build())
         }
         return DefaultMediaSourceFactory(finalFactory)
-            .setLoadErrorHandlingPolicy(SmartStreamLoadErrorPolicy())
+            .setLoadErrorHandlingPolicy(
+                SmartStreamLoadErrorPolicy(weakNetwork = s.smartWeakNetworkMode || s.bufferPreset == BufferPreset.WEAK_NETWORK)
+            )
             .createMediaSource(itemBuilder.build())
     }
 

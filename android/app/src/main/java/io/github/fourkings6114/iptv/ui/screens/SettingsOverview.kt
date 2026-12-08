@@ -449,7 +449,7 @@ private fun SettingsGroupRow(
                 style = MaterialTheme.typography.titleSmall,
                 color = palette.textPrimary,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

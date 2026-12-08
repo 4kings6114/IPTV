@@ -78,7 +78,8 @@ enum class BufferPreset(
     LOW_LATENCY("low", 3_000, 12_000, 1_000, 2_000),
     BALANCED("balanced", 8_000, 28_000, 2_000, 4_000),
     HIGH_STABILITY("high", 15_000, 50_000, 4_500, 8_000),
-    ULTRA_STABLE("ultra", 30_000, 90_000, 6_000, 12_000);
+    ULTRA_STABLE("ultra", 30_000, 90_000, 6_000, 12_000),
+    WEAK_NETWORK("weak_net", 25_000, 120_000, 1_800, 5_500);
 
     companion object {
         fun fromId(id: String?): BufferPreset =
@@ -589,6 +590,9 @@ data class UserSettings(
     val appFontScale: AppFontScale = AppFontScale.NORMAL,
     val inlinePlayerEnabled: Boolean = true,
     val batterySaver: Boolean = false,
+    // v0.5.2 smart anti-stall engine for very weak / unstable internet + notification prompt gate
+    val smartWeakNetworkMode: Boolean = true,
+    val notifPermissionAsked: Boolean = false,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

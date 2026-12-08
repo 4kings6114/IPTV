@@ -268,3 +268,132 @@ object MirrorQosRanker {
         nowMs: Long = System.currentTimeMillis(),
     ): Int = rankMirrorIndices(sources, qosByHost, nowMs).firstOrNull() ?: 0
 }
+
+/**
+ * Dynamic anti-stall protection levels computed by [WeakNetworkAdvisor] for weak, high-jitter,
+ * or congested mobile/VPN links. Each level progressively caps ABR video resolution/bitrate and
+ * increases live-edge cushioning so streams stay playing smoothly instead of freezing or stopping.
+ */
+enum class WeakNetLevel(
+    val maxHeight: Int,
+    val maxBitrateBps: Int,
+    val labelFa: String,
+    val labelEn: String,
+    val suggestAudioOnly: Boolean = false,
+) {
+    NORMAL(Int.MAX_VALUE, Int.MAX_VALUE, "عادی", "Normal"),
+    CONSERVATIVE(480, 1_600_000, "ضدلگ · 480p", "Anti-Stall · 480p"),
+    SURVIVAL(360, 800_000, "اینترنت ضعیف · 360p", "Weak Net · 360p"),
+    ULTRA_EMERGENCY(240, 450_000, "خیلی ضعیف · 240p", "Ultra Weak · 240p", suggestAudioOnly = true);
+}
+
+/**
+ * Pure sliding-window stall tracker + bandwidth estimator that steps down stream quality
+ * automatically during repeated buffering and safely steps back up once the link stays smooth.
+ */
+class WeakNetworkAdvisor(
+    private val windowMs: Long = 60_000L,
+    private val recoveryQuietMs: Long = 75_000L,
+) {
+    private val stallTimesMs = ArrayDeque<Long>()
+    private var lastStallMs: Long = 0L
+    private var currentLevel: WeakNetLevel = WeakNetLevel.NORMAL
+
+    fun level(): WeakNetLevel = currentLevel
+
+    fun reset() {
+        stallTimesMs.clear()
+        lastStallMs = 0L
+        currentLevel = WeakNetLevel.NORMAL
+    }
+
+    private fun prune(nowMs: Long) {
+        val cutoff = nowMs - windowMs
+        while (stallTimesMs.isNotEmpty() && stallTimesMs.first() < cutoff) {
+            stallTimesMs.removeFirst()
+        }
+    }
+
+    /** Records a mid-playback rebuffer event and returns the resulting [WeakNetLevel]. */
+    fun recordStall(nowMs: Long = System.currentTimeMillis(), estimatedBitrateBps: Long = -1L): WeakNetLevel {
+        prune(nowMs)
+        stallTimesMs.addLast(nowMs)
+        lastStallMs = nowMs
+        val count = stallTimesMs.size
+        val byStalls = when {
+            count >= 6 -> WeakNetLevel.ULTRA_EMERGENCY
+            count >= 4 -> WeakNetLevel.SURVIVAL
+            count >= 2 -> WeakNetLevel.CONSERVATIVE
+            else -> currentLevel
+        }
+        val byBw = classifyBandwidthBps(estimatedBitrateBps)
+        currentLevel = maxOf(currentLevel, byStalls, byBw)
+        return currentLevel
+    }
+
+    /** Called periodically during smooth playback to adapt to measured throughput or recover quality. */
+    fun evaluateSmooth(nowMs: Long = System.currentTimeMillis(), estimatedBitrateBps: Long = -1L): WeakNetLevel {
+        prune(nowMs)
+        val byBw = classifyBandwidthBps(estimatedBitrateBps)
+        if (byBw > currentLevel) {
+            currentLevel = byBw
+            return currentLevel
+        }
+        if (currentLevel != WeakNetLevel.NORMAL &&
+            stallTimesMs.isEmpty() &&
+            lastStallMs > 0L &&
+            (nowMs - lastStallMs) >= recoveryQuietMs &&
+            byBw < currentLevel
+        ) {
+            val prevOrd = (currentLevel.ordinal - 1).coerceAtLeast(byBw.ordinal)
+            currentLevel = WeakNetLevel.entries[prevOrd]
+            lastStallMs = nowMs // pace subsequent step-ups cleanly
+        }
+        return currentLevel
+    }
+
+    /** Initial recommendation from Android [android.net.NetworkCapabilities] downstream Kbps estimate. */
+    fun seedFromLinkKbps(downstreamKbps: Int, isMeteredCellular: Boolean): WeakNetLevel {
+        if (downstreamKbps <= 0) return currentLevel
+        val seeded = when {
+            downstreamKbps < 550 -> WeakNetLevel.ULTRA_EMERGENCY
+            downstreamKbps < 1_400 -> WeakNetLevel.SURVIVAL
+            downstreamKbps < 3_000 || (isMeteredCellular && downstreamKbps < 4_500) -> WeakNetLevel.CONSERVATIVE
+            else -> WeakNetLevel.NORMAL
+        }
+        if (seeded > currentLevel) currentLevel = seeded
+        return currentLevel
+    }
+
+    companion object {
+        fun classifyBandwidthBps(bitrateBps: Long): WeakNetLevel {
+            if (bitrateBps <= 0L) return WeakNetLevel.NORMAL
+            return when {
+                bitrateBps < 480_000L -> WeakNetLevel.ULTRA_EMERGENCY
+                bitrateBps < 1_250_000L -> WeakNetLevel.SURVIVAL
+                bitrateBps < 2_800_000L -> WeakNetLevel.CONSERVATIVE
+                else -> WeakNetLevel.NORMAL
+            }
+        }
+
+        /** True when the device currently appears to be on a slow cellular / constrained link. */
+        fun isDeviceLinkWeak(context: Context): Boolean {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+                ?: return false
+            val net = cm.activeNetwork ?: return true
+            val caps = cm.getNetworkCapabilities(net) ?: return false
+            val kbps = caps.linkDownstreamBandwidthKbps
+            val isCellular = caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)
+            return (kbps in 1..2_999) || (isCellular && kbps in 1..4_500)
+        }
+
+        /** Exponential backoff delay in ms for auto-reconnecting transient live stream disconnects. */
+        fun reconnectDelayMs(attempt: Int): Long = when (attempt.coerceAtLeast(1)) {
+            1 -> 2_500L
+            2 -> 5_000L
+            3 -> 9_000L
+            4 -> 15_000L
+            else -> 24_000L
+        }
+    }
+}

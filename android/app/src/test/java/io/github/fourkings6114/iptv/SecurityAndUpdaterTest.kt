@@ -384,6 +384,32 @@ class SecurityAndUpdaterTest {
         assertEquals(io.github.fourkings6114.iptv.data.AccentPreset.SAPPHIRE, io.github.fourkings6114.iptv.data.AccentPreset.fromId("unknown"))
 
         val defaults = io.github.fourkings6114.iptv.data.UserSettings()
+        assertEquals(true, defaults.smartWeakNetworkMode)
+        assertEquals(
+            io.github.fourkings6114.iptv.data.BufferPreset.WEAK_NETWORK,
+            io.github.fourkings6114.iptv.data.BufferPreset.fromId("weak_net"),
+        )
+        assertEquals("app_updates_headsup_v2", io.github.fourkings6114.iptv.data.SyncWorker.UPDATE_CHANNEL_ID)
+
+        // Verify WeakNetworkAdvisor progressive anti-stall ladder & smooth step-up recovery
+        val advisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor(windowMs = 60_000L, recoveryQuietMs = 75_000L)
+        assertEquals(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL, advisor.level())
+        advisor.recordStall(nowMs = 1_000L)
+        assertEquals(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL, advisor.level())
+        assertEquals(io.github.fourkings6114.iptv.data.WeakNetLevel.CONSERVATIVE, advisor.recordStall(nowMs = 5_000L))
+        advisor.recordStall(nowMs = 9_000L)
+        assertEquals(io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL, advisor.recordStall(nowMs = 13_000L))
+        advisor.recordStall(nowMs = 17_000L)
+        val emergency = advisor.recordStall(nowMs = 21_000L)
+        assertEquals(io.github.fourkings6114.iptv.data.WeakNetLevel.ULTRA_EMERGENCY, emergency)
+        assertEquals(true, emergency.suggestAudioOnly)
+        // Smooth playback after recovery window steps back up one level at a time
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL,
+            advisor.evaluateSmooth(nowMs = 100_000L, estimatedBitrateBps = 5_000_000L),
+        )
+        assertEquals(2_500L, io.github.fourkings6114.iptv.data.WeakNetworkAdvisor.reconnectDelayMs(1))
+        assertEquals(24_000L, io.github.fourkings6114.iptv.data.WeakNetworkAdvisor.reconnectDelayMs(8))
         assertFalse(defaults.wifiPerfLock)
         assertTrue(defaults.inlinePlayerEnabled)
         assertFalse(defaults.batterySaver)

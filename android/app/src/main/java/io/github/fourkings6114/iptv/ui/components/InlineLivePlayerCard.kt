@@ -180,11 +180,20 @@ fun InlineLivePlayerCard(
 
             override fun onPlayerError(error: PlaybackException) {
                 val nextIdx = currentAttemptIdx + 1
+                val code = ExoPlayerFactory.extractHttpStatusCode(error)
+                val permanent = code in setOf(401, 403, 404, 410, 451)
                 if (app.prefs.current.autoFailover && nextIdx < attemptPlan.size) {
                     currentAttemptIdx = nextIdx
+                } else if (app.prefs.current.smartWeakNetworkMode && !permanent && retryNonce < 4) {
+                    // Gently downshift inline preview quality & retry transient drops automatically.
+                    ExoPlayerFactory.applyWeakNetCap(
+                        player = exo,
+                        userCap = app.prefs.current.maxStreamQuality,
+                        level = io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL,
+                    )
+                    retryNonce++
                 } else {
                     isBuffering = false
-                    val code = ExoPlayerFactory.extractHttpStatusCode(error)
                     errorLabel = if (code != null) "HTTP $code" else error.errorCodeName.take(24)
                     showOverlay = true
                 }

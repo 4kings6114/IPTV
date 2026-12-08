@@ -137,8 +137,8 @@ class FourKingsApp : Application(), ImageLoaderFactory {
             )
             .dns(SmartIpv4FirstDns(isPreferIpv4 = { prefs.current.preferIpv4 }))
             .cookieJar(streamCookieJar)
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(18, TimeUnit.SECONDS)
+            .readTimeout(32, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
@@ -156,6 +156,7 @@ class FourKingsApp : Application(), ImageLoaderFactory {
 
         ReminderScheduler.ensureNotificationChannel(this)
         StreamRecorderService.ensureNotificationChannel(this)
+        SyncWorker.ensureUpdateNotificationChannel(this)
         SyncWorker.schedule(this, prefs.current.autoRefreshHours)
 
         // Load cached self-hosted logo mirror manifest & defer disk cleanup off the main thread.
