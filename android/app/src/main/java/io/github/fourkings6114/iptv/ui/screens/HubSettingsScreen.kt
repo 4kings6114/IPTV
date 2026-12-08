@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -38,6 +39,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -135,14 +137,17 @@ fun HubSettingsScreen(
     onSetAppFontScale: (AppFontScale) -> Unit = {},
     onSetInlinePlayerEnabled: (Boolean) -> Unit = {},
     onSetBatterySaver: (Boolean) -> Unit = {},
+    onSetSmartWeakNetworkMode: (Boolean) -> Unit = {},
     openChangelogInitially: Boolean = false,
     openUpdateInitially: Boolean = false,
+    openUpdateNonce: Int = 0,
     openSourcesInitially: Boolean = false,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
     val s = state.settings
-    var selectedSection by remember(openUpdateInitially, openSourcesInitially) {
+    val listState = rememberLazyListState()
+    var selectedSection by remember(openUpdateInitially, openUpdateNonce, openSourcesInitially) {
         mutableStateOf(
             when {
                 openUpdateInitially -> SettingsSection.ABOUT
@@ -150,6 +155,12 @@ fun HubSettingsScreen(
                 else -> null
             }
         )
+    }
+    LaunchedEffect(openUpdateInitially, openUpdateNonce) {
+        if (openUpdateInitially) {
+            selectedSection = SettingsSection.ABOUT
+            listState.scrollToItem(0)
+        }
     }
     var searchQuery by remember { mutableStateOf("") }
     var showChangelogSheet by remember(openChangelogInitially) { mutableStateOf(openChangelogInitially) }
@@ -161,6 +172,7 @@ fun HubSettingsScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(palette.bg),
@@ -334,6 +346,16 @@ fun HubSettingsScreen(
                     onCheckedChange = onSetAutoFailover,
                 )
                 Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("حالت هوشمند اینترنت بسیار ضعیف (ضد لگ)", "Smart Weak-Internet Mode (Anti-Stall)"),
+                    subtitle = tr(
+                        "کاهش خودکار کیفیت هنگام لگ، بافر عمیق، ۸ تلاش مجدد و اتصال خودکار پس از قطع موقت اینترنت",
+                        "Auto downshifts ABR on stalls, deepens buffer, retries transient drops & auto-reconnects",
+                    ),
+                    checked = s.smartWeakNetworkMode,
+                    onCheckedChange = onSetSmartWeakNetworkMode,
+                )
+                Spacer(Modifier.height(10.dp))
                 Text(
                     text = tr("دکودر صوتی FFmpeg (AC3 / EAC3 / DTS / TrueHD / MP2)", "FFmpeg Audio Decoder (AC3 / EAC3 / DTS / TrueHD / MP2)"),
                     style = MaterialTheme.typography.labelLarge,
@@ -366,6 +388,7 @@ fun HubSettingsScreen(
                         BufferPreset.BALANCED to tr("متعادل", "Balanced"),
                         BufferPreset.HIGH_STABILITY to tr("پایدار (۱۵–۵۰ث)", "High (15–50s)"),
                         BufferPreset.ULTRA_STABLE to tr("فوق‌پایدار (۳۰–۹۰ث)", "Ultra (30–90s)"),
+                        BufferPreset.WEAK_NETWORK to tr("اینترنت ضعیف (۲۵–۱۲۰ث)", "Weak Net (25–120s)"),
                     ).forEach { (b, lbl) ->
                         FilterChip(
                             selected = s.bufferPreset == b,

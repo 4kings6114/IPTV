@@ -1,0 +1,5 @@
+- New luxury 4KINGS golden crown app icon across all Android adaptive & legacy densities
+- High-importance heads-up update notification linking straight to Settings → Updates
+- Decluttered video player bottom bar (4 essentials + organized "More" tools grid sheet)
+- Smart weak-internet anti-stall engine (auto ABR downshift, deep buffer, 8x retries & auto-reconnect)
+- Fixed lingering mini-player blocking clicks after closing a channel (auto-clear, X button & dynamic inset)

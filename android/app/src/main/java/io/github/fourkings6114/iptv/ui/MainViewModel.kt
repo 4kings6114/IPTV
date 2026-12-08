@@ -211,6 +211,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             bootInitial()
         }
+        // Lightweight throttled foreground update check so OEM battery savers delaying WorkManager
+        // never prevent a heads-up update notification when a new GitHub release drops.
+        viewModelScope.launch {
+            delay(4_500L)
+            val s = prefs.current
+            if (s.autoCheckUpdates &&
+                (System.currentTimeMillis() - s.lastUpdateCheckMs) >= SyncWorker.UPDATE_CHECK_INTERVAL_MS
+            ) {
+                checkForUpdate(notifyIfNew = true)
+            }
+        }
         // Keep live EPG progress bars and Now/Next fresh ONLY while the app is in foreground
         // (avoids waking SQLite/CPU every minute when screen is off or app is backgrounded).
         viewModelScope.launch {
@@ -915,16 +926,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun checkForUpdate() {
+    fun checkForUpdate(notifyIfNew: Boolean = true) {
         viewModelScope.launch {
             _state.update { it.copy(updateChecking = true, updateError = null) }
             repo.checkForUpdate()
                 .onSuccess { info ->
+                    val prev = prefs.current
                     prefs.update {
                         it.copy(
                             availableUpdateTag = if (info.isNewer) info.tagName else "",
                             lastUpdateCheckMs = System.currentTimeMillis(),
                         )
+                    }
+                    if (notifyIfNew && info.isNewer && info.tagName != prev.lastNotifiedUpdateTag) {
+                        val posted = SyncWorker.notifyUpdateAvailable(
+                            context = app,
+                            tagName = info.tagName,
+                            isFa = prev.language == AppLanguage.FA,
+                            releaseNotes = info.releaseNotes,
+                        )
+                        if (posted) {
+                            prefs.update { it.copy(lastNotifiedUpdateTag = info.tagName) }
+                        }
                     }
                     _state.update { it.copy(updateChecking = false, updateInfo = info) }
                 }
@@ -999,6 +1022,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- v0.4.1: Streaming & Network Optimizations ----
     fun setDscpVideoPriority(enabled: Boolean) = prefs.update { it.copy(dscpVideoPriority = enabled) }
+    fun setSmartWeakNetworkMode(enabled: Boolean) = prefs.update { it.copy(smartWeakNetworkMode = enabled) }
+    fun markNotifPermissionAsked() = prefs.update { it.copy(notifPermissionAsked = true) }
     fun setWifiPerfLock(enabled: Boolean) {
         prefs.update { it.copy(wifiPerfLock = enabled) }
         app.trafficGuard.refreshSettings(

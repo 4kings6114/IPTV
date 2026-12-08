@@ -13,6 +13,9 @@ import android.content.res.Configuration
 import android.graphics.drawable.Icon as AndroidIcon
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.core.net.toUri
 import android.os.Build
@@ -68,6 +71,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -163,6 +167,7 @@ import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import kotlin.math.roundToInt
@@ -198,8 +203,16 @@ private data class CodecTelemetry(
 }
 
 private enum class PlayerSheet {
-    NONE, TRACKS, MIRRORS, SCHEDULE, SLEEP_TIMER, CAST
+    NONE, TRACKS, MIRRORS, SCHEDULE, SLEEP_TIMER, CAST, TOOLS
 }
+
+private data class PlayerToolTile(
+    val icon: ImageVector,
+    val label: String,
+    val active: Boolean = false,
+    val tint: Color,
+    val onClick: () -> Unit,
+)
 
 private enum class HudKind {
     NONE, BRIGHTNESS, VOLUME, ZOOM, ASPECT
@@ -227,7 +240,17 @@ class PlayerActivity : ComponentActivity() {
     private var savedAspectState = MutableStateFlow<AspectMode?>(null)
     private var digitBufferState = MutableStateFlow("")
     private var remoteOsdToggleNonce = MutableStateFlow(0)
+    private var weakNetLevelState = MutableStateFlow(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
     private var digitCommitJob: Job? = null
+    private var stallWatchdogJob: Job? = null
+    private var reconnectJob: Job? = null
+    private var smoothRecoveryJob: Job? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private val weakNetAdvisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor()
+    private var hasPlayedFirstFrame = false
+    private var reconnectAttemptCount = 0
+    private var waitingForReconnect = false
+    private var audioOnlyHintShown = false
     private var triedMirrors = HashSet<Int>()
     private var mirrorAttempts: List<PlaybackAttempt> = emptyList()
     private var mirrorAttemptIdx = 0
@@ -327,16 +350,41 @@ class PlayerActivity : ComponentActivity() {
         }
 
         registerPipReceiver()
+        registerNetworkRecoveryCallback()
+        startSmoothRecoveryLoop()
+        seedWeakNetworkAdvisor()
         exoPlayer = ExoPlayerFactory.buildPlayer(this, app, lightweight = false, handleAudioFocus = true).apply {
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     isBufferingState.value = state == Player.STATE_BUFFERING
                     updateKeepScreenOn()
+                    if (state == Player.STATE_BUFFERING) {
+                        if (hasPlayedFirstFrame && app.prefs.current.smartWeakNetworkMode) {
+                            onMidPlaybackStall()
+                        }
+                        armStallWatchdog()
+                    } else {
+                        stallWatchdogJob?.cancel()
+                    }
                     if (state == Player.STATE_READY) {
+                        hasPlayedFirstFrame = true
+                        reconnectAttemptCount = 0
+                        waitingForReconnect = false
+                        reconnectJob?.cancel()
                         errorDiagnosisState.value = null
                         updateTelemetry(this@apply)
                         applyLoudnessBoost(this@apply.audioSessionId, audioBoostPctState.value)
                         updatePipParams()
+                        if (app.prefs.current.smartWeakNetworkMode &&
+                            weakNetLevelState.value != io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL
+                        ) {
+                            ExoPlayerFactory.applyWeakNetCap(
+                                player = this@apply,
+                                userCap = app.prefs.current.maxStreamQuality,
+                                level = weakNetLevelState.value,
+                                forceAudioOnly = audioOnlyState.value,
+                            )
+                        }
                         if (!attemptTtffRecorded && attemptStartedAtMs > 0L && activeAttemptUrl.startsWith("http")) {
                             attemptTtffRecorded = true
                             val ttff = (System.currentTimeMillis() - attemptStartedAtMs).coerceIn(1L, 60_000L)
@@ -440,6 +488,7 @@ class PlayerActivity : ComponentActivity() {
             val savedAspect by savedAspectState.collectAsState()
             val digitBuffer by digitBufferState.collectAsState()
             val remoteNonce by remoteOsdToggleNonce.collectAsState()
+            val weakNetLevel by weakNetLevelState.collectAsState()
             val recordingState by StreamRecorderService.state.collectAsState()
 
             FourKingsTheme(
@@ -472,10 +521,18 @@ class PlayerActivity : ComponentActivity() {
                     audioBoostPct = audioBoostPct,
                     digitBuffer = digitBuffer,
                     remoteOsdNonce = remoteNonce,
+                    smartWeakNetEnabled = settings.smartWeakNetworkMode,
+                    weakNetLevel = weakNetLevel,
                     recordingState = recordingState,
                     streamClient = app.streamHttpClient,
                     castController = app.castController,
-                    onBack = { finish() },
+                    onBack = {
+                        if (!enteringFloatingOverlay && !app.prefs.current.backgroundAudio) {
+                            PlaybackSession.clear()
+                        }
+                        finish()
+                    },
+                    onToggleSmartWeakNet = { toggleSmartWeakNetMode() },
                     onTogglePlayPause = { togglePlayPause() },
                     onPrev = { zapRelative(-1) },
                     onNext = { zapRelative(1) },
@@ -557,7 +614,9 @@ class PlayerActivity : ComponentActivity() {
         super.onStop()
         if (!isChangingConfigurations && !app.prefs.current.backgroundAudio) {
             exoPlayer?.pause()
-            if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
+            if (!enteringFloatingOverlay) {
+                if (isFinishing) PlaybackSession.clear() else PlaybackSession.setPlaying(false)
+            }
             streamGuardHandle?.release()
             streamGuardHandle = null
         }
@@ -655,6 +714,10 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onDestroy() {
         digitCommitJob?.cancel()
+        stallWatchdogJob?.cancel()
+        reconnectJob?.cancel()
+        smoothRecoveryJob?.cancel()
+        unregisterNetworkRecoveryCallback()
         streamGuardHandle?.release()
         streamGuardHandle = null
         runCatching { timeshiftEngine?.release() }
@@ -666,8 +729,181 @@ class PlayerActivity : ComponentActivity() {
         mediaSession = null
         exoPlayer?.release()
         exoPlayer = null
-        if (!enteringFloatingOverlay) PlaybackSession.setPlaying(false)
+        if (!enteringFloatingOverlay && !isChangingConfigurations) {
+            PlaybackSession.clear()
+        }
         super.onDestroy()
+    }
+
+    private fun seedWeakNetworkAdvisor() {
+        if (!app.prefs.current.smartWeakNetworkMode) {
+            weakNetAdvisor.reset()
+            weakNetLevelState.value = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL
+            return
+        }
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } ?: return
+        val isCell = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+        val lvl = weakNetAdvisor.seedFromLinkKbps(caps.linkDownstreamBandwidthKbps, isCell)
+        weakNetLevelState.value = lvl
+    }
+
+    private fun onMidPlaybackStall() {
+        val prev = weakNetLevelState.value
+        val estBps = exoPlayer?.totalBufferedDuration?.let {
+            if (it < 1_500L) telemetryState.value.bitrateBps.toLong() else -1L
+        } ?: -1L
+        val next = weakNetAdvisor.recordStall(estimatedBitrateBps = estBps)
+        if (next != prev) {
+            weakNetLevelState.value = next
+            ExoPlayerFactory.applyWeakNetCap(
+                player = exoPlayer,
+                userCap = app.prefs.current.maxStreamQuality,
+                level = next,
+                forceAudioOnly = audioOnlyState.value,
+            )
+            val lang = app.prefs.current.language
+            statusToastState.value = if (next.suggestAudioOnly && !audioOnlyState.value && !audioOnlyHintShown) {
+                audioOnlyHintShown = true
+                trLang(
+                    lang,
+                    "اینترنت بسیار ضعیف است (${next.labelFa}) — برای قطع‌نشدن می‌توانید «حالت رادیو» را از بیشتر فعال کنید",
+                    "Very weak connection (${next.labelEn}) — try Audio-Only mode from More",
+                )
+            } else {
+                trLang(
+                    lang,
+                    "بهینه‌سازی خودکار ضد لگ: ${next.labelFa}",
+                    "Smart anti-stall active: ${next.labelEn}",
+                )
+            }
+        }
+    }
+
+    private fun armStallWatchdog() {
+        stallWatchdogJob?.cancel()
+        if (!app.prefs.current.smartWeakNetworkMode) return
+        stallWatchdogJob = lifecycleScope.launch {
+            delay(12_000L)
+            val p = exoPlayer ?: return@launch
+            if (p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
+            // Step 1: downshift ABR cap live without stopping playback
+            onMidPlaybackStall()
+            delay(10_000L)
+            val p2 = exoPlayer ?: return@launch
+            if (p2.playbackState != Player.STATE_BUFFERING || !p2.playWhenReady) return@launch
+            // Step 2: if still stuck buffering for 22s total, try backup mirror or gently refresh live edge
+            val ch = currentChannelState.value ?: return@launch
+            val lang = app.prefs.current.language
+            if (app.prefs.current.autoFailover && ch.sources.size > 1) {
+                val ordered = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty()) {
+                    io.github.fourkings6114.iptv.data.MirrorQosRanker.rankMirrorIndices(ch.sources, hostQosByHost)
+                } else {
+                    ch.sources.indices.toList()
+                }
+                val alt = ordered.firstOrNull { it != currentMirrorIdxState.value && it !in triedMirrors }
+                if (alt != null) {
+                    statusToastState.value = trLang(
+                        lang,
+                        "بافر طولانی شد · انتقال خودکار به لینک ${alt + 1}...",
+                        "Long stall · switching to mirror ${alt + 1}...",
+                    )
+                    playChannel(ch, alt, resetTried = false)
+                    return@launch
+                }
+            }
+            statusToastState.value = trLang(
+                lang,
+                "تازه‌سازی هوشمند اتصال زنده...",
+                "Refreshing live buffer automatically...",
+            )
+            p2.seekToDefaultPosition()
+            p2.prepare()
+            p2.playWhenReady = true
+        }
+    }
+
+    private fun startSmoothRecoveryLoop() {
+        smoothRecoveryJob?.cancel()
+        smoothRecoveryJob = lifecycleScope.launch {
+            while (isActive) {
+                delay(25_000L)
+                if (!app.prefs.current.smartWeakNetworkMode) continue
+                val p = exoPlayer ?: continue
+                if (p.playbackState == Player.STATE_READY && p.isPlaying) {
+                    val prev = weakNetLevelState.value
+                    val next = weakNetAdvisor.evaluateSmooth()
+                    if (next != prev) {
+                        weakNetLevelState.value = next
+                        ExoPlayerFactory.applyWeakNetCap(
+                            player = p,
+                            userCap = app.prefs.current.maxStreamQuality,
+                            level = next,
+                            forceAudioOnly = audioOnlyState.value,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun toggleSmartWeakNetMode() {
+        val next = !app.prefs.current.smartWeakNetworkMode
+        app.prefs.update { it.copy(smartWeakNetworkMode = next) }
+        val lang = app.prefs.current.language
+        if (!next) {
+            weakNetAdvisor.reset()
+            weakNetLevelState.value = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL
+            stallWatchdogJob?.cancel()
+            reconnectJob?.cancel()
+            ExoPlayerFactory.applyWeakNetCap(
+                player = exoPlayer,
+                userCap = app.prefs.current.maxStreamQuality,
+                level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
+                forceAudioOnly = audioOnlyState.value,
+            )
+            statusToastState.value = trLang(lang, "حالت هوشمند اینترنت ضعیف خاموش شد", "Smart weak-internet mode disabled")
+        } else {
+            seedWeakNetworkAdvisor()
+            ExoPlayerFactory.applyWeakNetCap(
+                player = exoPlayer,
+                userCap = app.prefs.current.maxStreamQuality,
+                level = weakNetLevelState.value,
+                forceAudioOnly = audioOnlyState.value,
+            )
+            statusToastState.value = trLang(lang, "حالت هوشمند ضد لگ و اینترنت ضعیف فعال شد", "Smart weak-internet anti-stall enabled")
+        }
+    }
+
+    private fun registerNetworkRecoveryCallback() {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                if (waitingForReconnect && app.prefs.current.smartWeakNetworkMode) {
+                    runOnUiThread {
+                        val ch = currentChannelState.value ?: return@runOnUiThread
+                        waitingForReconnect = false
+                        reconnectJob?.cancel()
+                        reconnectAttemptCount = 0
+                        statusToastState.value = trLang(
+                            app.prefs.current.language,
+                            "اینترنت متصل شد · ادامه خودکار پخش...",
+                            "Internet restored · resuming stream...",
+                        )
+                        playChannel(ch, currentMirrorIdxState.value, resetTried = true)
+                    }
+                }
+            }
+        }
+        networkCallback = cb
+        runCatching { cm.registerDefaultNetworkCallback(cb) }
+    }
+
+    private fun unregisterNetworkRecoveryCallback() {
+        val cb = networkCallback ?: return
+        networkCallback = null
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        runCatching { cm.unregisterNetworkCallback(cb) }
     }
 
     private fun playChannel(channel: Channel, mirrorIndex: Int, resetTried: Boolean = true) {
@@ -884,7 +1120,11 @@ class PlayerActivity : ComponentActivity() {
         activeAttemptUrl = attempt.url
         attemptStartedAtMs = System.currentTimeMillis()
         attemptTtffRecorded = false
+        hasPlayedFirstFrame = false
         inDiskTimeshiftReplay = false
+        stallWatchdogJob?.cancel()
+        reconnectJob?.cancel()
+        waitingForReconnect = false
         isBufferingState.value = true
         errorDiagnosisState.value = null
 
@@ -956,6 +1196,40 @@ class PlayerActivity : ComponentActivity() {
                     return
                 }
             }
+        }
+
+        // 3) Smart Weak-Internet auto-reconnect for transient disconnects / timeouts / 5xx blips
+        //    (never loops on permanent 401/403/404/410/451 geo-block or offline links).
+        val isPermanentHttp = diag.likelyGeoBlocked || diag.statusCode in setOf(401, 403, 404, 410, 451)
+        if (app.prefs.current.smartWeakNetworkMode && !isPermanentHttp && reconnectAttemptCount < 12) {
+            reconnectAttemptCount++
+            waitingForReconnect = true
+            val nextLevel = weakNetAdvisor.recordStall()
+            weakNetLevelState.value = nextLevel
+            ExoPlayerFactory.applyWeakNetCap(
+                player = exoPlayer,
+                userCap = app.prefs.current.maxStreamQuality,
+                level = nextLevel,
+                forceAudioOnly = audioOnlyState.value,
+            )
+            val delayMs = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor.reconnectDelayMs(reconnectAttemptCount)
+            val delaySec = (delayMs / 1000L).coerceAtLeast(1L)
+            isBufferingState.value = true
+            errorDiagnosisState.value = null
+            statusToastState.value = trLang(
+                lang,
+                "اتصال ضعیف شد · تلاش خودکار مجدد ($reconnectAttemptCount/12) تا ${delaySec}ث دیگر...",
+                "Weak connection · auto-reconnecting ($reconnectAttemptCount/12) in ${delaySec}s...",
+            )
+            reconnectJob?.cancel()
+            reconnectJob = lifecycleScope.launch {
+                delay(delayMs)
+                if (!waitingForReconnect) return@launch
+                triedMirrors.clear()
+                triedMirrors.add(currentMirrorIdxState.value)
+                startCurrentAttempt()
+            }
+            return
         }
 
         isBufferingState.value = false
@@ -1224,10 +1498,13 @@ private fun PlayerRoot(
     audioBoostPct: Int,
     digitBuffer: String,
     remoteOsdNonce: Int,
+    smartWeakNetEnabled: Boolean = true,
+    weakNetLevel: io.github.fourkings6114.iptv.data.WeakNetLevel = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
     recordingState: RecordingUiState,
     streamClient: OkHttpClient,
     castController: CastController,
     onBack: () -> Unit,
+    onToggleSmartWeakNet: () -> Unit = {},
     onTogglePlayPause: () -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
@@ -1735,7 +2012,7 @@ private fun PlayerRoot(
                         IconButton(onClick = { onToggleFavorite(); interactionNonce++ }, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                contentDescription = null,
+                                contentDescription = tr("علاقه‌مندی", "Favorite"),
                                 tint = if (isFavorite) palette.rose else Color.White,
                                 modifier = Modifier.size(19.dp),
                             )
@@ -1743,24 +2020,18 @@ private fun PlayerRoot(
                         IconButton(onClick = { activeSheet = PlayerSheet.CAST; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 AppIcons.Cast,
-                                null,
+                                tr("ارسال به تلویزیون", "Cast"),
                                 tint = if (castState.connectedDevice != null) palette.emerald else Color.White,
                                 modifier = Modifier.size(19.dp),
                             )
                         }
-                        IconButton(onClick = { showCodecHud = !showCodecHud; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
-                            Icon(AppIcons.Speed, null, tint = if (showCodecHud) palette.accent else Color.White, modifier = Modifier.size(19.dp))
-                        }
-                        IconButton(onClick = { activeSheet = PlayerSheet.SLEEP_TIMER; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
-                            Icon(AppIcons.Timer, null, tint = if (sleepRemainingSec > 0) palette.gold else Color.White, modifier = Modifier.size(19.dp))
-                        }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             IconButton(onClick = onEnterPip, modifier = Modifier.size(36.dp)) {
-                                Icon(AppIcons.PiP, null, tint = Color.White, modifier = Modifier.size(19.dp))
+                                Icon(AppIcons.PiP, tr("تصویر در تصویر", "PiP"), tint = Color.White, modifier = Modifier.size(19.dp))
                             }
                         }
                         IconButton(onClick = { locked = true; interactionNonce++ }, modifier = Modifier.size(36.dp)) {
-                            Icon(AppIcons.Lock, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.Lock, tr("قفل لمس", "Lock"), tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -1872,13 +2143,33 @@ private fun PlayerRoot(
                                 )
                             }
                         }
-                        if (sleepRemainingSec > 0L) {
-                            val mins = (sleepRemainingSec + 59) / 60
-                            Text(
-                                text = "⏱ ${tr("تایمر خواب:", "Sleep in:")} ${mins}m",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.gold,
-                            )
+                        if (sleepRemainingSec > 0L || (smartWeakNetEnabled && weakNetLevel != io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (smartWeakNetEnabled && weakNetLevel != io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL) {
+                                    Text(
+                                        text = "🛡 ${if (lang == AppLanguage.FA) weakNetLevel.labelFa else weakNetLevel.labelEn}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.emerald,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(99.dp))
+                                            .background(palette.emerald.copy(alpha = 0.18f))
+                                            .border(0.6.dp, palette.emerald.copy(alpha = 0.45f), RoundedCornerShape(99.dp))
+                                            .clickable { activeSheet = PlayerSheet.TOOLS }
+                                            .padding(horizontal = 9.dp, vertical = 3.dp),
+                                    )
+                                }
+                                if (sleepRemainingSec > 0L) {
+                                    val mins = (sleepRemainingSec + 59) / 60
+                                    Text(
+                                        text = "⏱ ${mins}m",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.gold,
+                                    )
+                                }
+                            }
                         }
                         nowNext?.now?.let { live ->
                             Column {
@@ -1902,105 +2193,53 @@ private fun PlayerRoot(
                                         color = Color.White.copy(alpha = 0.72f),
                                     )
                                 }
-                                nowNext.next?.let { nxt ->
-                                    Text(
-                                        text = "${tr("بعدی:", "Next:")} ${Formatters.formatClock(nxt.startMs)} · ${nxt.title}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.58f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                Spacer(Modifier.height(6.dp))
-                                EpgProgressBar(live.progress(nowMs), modifier = Modifier.fillMaxWidth(), height = 3.5.dp)
+                                Spacer(Modifier.height(5.dp))
+                                EpgProgressBar(live.progress(nowMs), modifier = Modifier.fillMaxWidth(), height = 3.dp)
                             }
                         }
 
+                        // Calm, decluttered bottom controls: 4 essentials + Rotate (all extra tools live in More sheet)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             PlayerPill(AppIcons.ChannelsDrawer, tr("شبکه‌ها", "Channels")) {
                                 drawerOpen = true
                             }
+                            PlayerPill(AppIcons.Tracks, tr("کیفیت", "Quality")) {
+                                activeSheet = PlayerSheet.TRACKS
+                            }
                             PlayerPill(
                                 AppIcons.Mirror,
                                 if (channel.sources.size > 1) "${tr("لینک‌ها", "Mirrors")} (${channel.sources.size})"
-                                else tr("تست لینک", "Ping"),
+                                else tr("لینک", "Source"),
                                 highlighted = channel.sources.size > 1,
                             ) {
                                 activeSheet = PlayerSheet.MIRRORS
                             }
-                            PlayerPill(AppIcons.Tracks, tr("صدا/کیفیت", "Tracks")) {
-                                activeSheet = PlayerSheet.TRACKS
-                            }
-                            PlayerPill(AppIcons.Guide, "EPG") {
-                                scope.launch {
-                                    scheduleList = onLoadSchedule(channel)
-                                    activeSheet = PlayerSheet.SCHEDULE
-                                }
-                            }
-                            PlayerPill(AppIcons.MultiView, tr("چندتصویر", "Multi-View")) {
-                                onOpenMultiView()
-                            }
-                            PlayerPill(AppIcons.FloatingWindow, tr("شناور", "Float")) {
-                                onEnterFloating()
-                            }
                             PlayerPill(
-                                AppIcons.Record,
-                                if (recordingState.isRecording) tr("توقف ضبط", "Stop REC") else tr("ضبط REC", "REC"),
-                                highlighted = recordingState.isRecording,
+                                Icons.Filled.MoreVert,
+                                tr("بیشتر", "More"),
+                                highlighted = recordingState.isRecording || audioOnly || sleepRemainingSec > 0L,
                             ) {
-                                onToggleRecording()
-                                interactionNonce++
-                            }
-                            PlayerPill(
-                                AppIcons.Radio,
-                                if (audioOnly) tr("ویدیو", "Video") else tr("رادیو", "Audio Only"),
-                                highlighted = audioOnly,
-                            ) {
-                                onToggleAudioOnly()
-                                interactionNonce++
-                            }
-                            PlayerPill(
-                                AppIcons.Equalizer,
-                                if (audioBoostPct > 100) "${audioBoostPct}%" else tr("تقویت صدا", "Boost"),
-                                highlighted = audioBoostPct > 100,
-                            ) {
-                                onCycleAudioBoost()
-                                interactionNonce++
-                            }
-                            PlayerPill(AppIcons.Rewind, "-15s") {
-                                onSeekRelativeMs(-15_000L)
-                                interactionNonce++
-                            }
-                            PlayerPill(AppIcons.Forward, "LIVE") {
-                                onJumpToLive()
-                                interactionNonce++
-                            }
-                            PlayerPill(
-                                AppIcons.Aspect,
-                                if (lang == AppLanguage.FA) aspectMode.labelFa.take(6) else aspectMode.labelEn,
-                            ) {
-                                aspectMode = aspectMode.next()
-                                onSaveChannelAspect(aspectMode)
-                                zoomScale = 1f
-                                interactionNonce++
-                            }
-                            PlayerPill(AppIcons.External, "VLC/MX") {
-                                onOpenExternal()
+                                activeSheet = PlayerSheet.TOOLS
                             }
                             IconButton(
                                 onClick = { onToggleOrientation(); interactionNonce++ },
                                 modifier = Modifier
-                                    .size(34.dp)
+                                    .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color.White.copy(alpha = 0.12f)),
+                                    .background(Color.White.copy(alpha = 0.14f)),
                             ) {
-                                Icon(AppIcons.Rotate, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    AppIcons.Rotate,
+                                    contentDescription = tr("چرخش صفحه", "Rotate"),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             }
                         }
                     }
@@ -2385,6 +2624,183 @@ private fun PlayerRoot(
                         }
                     }
                     Spacer(Modifier.height(20.dp))
+                }
+            }
+        }
+        PlayerSheet.TOOLS -> {
+            ModalBottomSheet(
+                onDismissRequest = { activeSheet = PlayerSheet.NONE },
+                containerColor = palette.bgElevated,
+            ) {
+                val tools = listOf(
+                    PlayerToolTile(
+                        AppIcons.Guide,
+                        tr("راهنمای EPG", "TV Guide"),
+                        tint = palette.textPrimary,
+                    ) {
+                        scope.launch {
+                            scheduleList = onLoadSchedule(channel)
+                            activeSheet = PlayerSheet.SCHEDULE
+                        }
+                    },
+                    PlayerToolTile(
+                        AppIcons.Aspect,
+                        if (lang == AppLanguage.FA) aspectMode.labelFa else aspectMode.labelEn,
+                        tint = palette.textPrimary,
+                    ) {
+                        aspectMode = aspectMode.next()
+                        onSaveChannelAspect(aspectMode)
+                        zoomScale = 1f
+                        interactionNonce++
+                    },
+                    PlayerToolTile(
+                        AppIcons.Radio,
+                        if (audioOnly) tr("پخش ویدیو", "Show Video") else tr("حالت رادیو", "Audio Only"),
+                        active = audioOnly,
+                        tint = if (audioOnly) palette.accent else palette.textPrimary,
+                    ) {
+                        onToggleAudioOnly()
+                        activeSheet = PlayerSheet.NONE
+                    },
+                    PlayerToolTile(
+                        AppIcons.Speed,
+                        if (smartWeakNetEnabled) tr("ضدلگ: روشن", "Anti-Stall: ON") else tr("ضدلگ: خاموش", "Anti-Stall: OFF"),
+                        active = smartWeakNetEnabled,
+                        tint = if (smartWeakNetEnabled) palette.emerald else palette.textPrimary,
+                    ) {
+                        onToggleSmartWeakNet()
+                    },
+                    PlayerToolTile(
+                        AppIcons.Record,
+                        if (recordingState.isRecording) tr("توقف ضبط", "Stop REC") else tr("ضبط REC", "Record"),
+                        active = recordingState.isRecording,
+                        tint = if (recordingState.isRecording) palette.liveRed else palette.textPrimary,
+                    ) {
+                        onToggleRecording()
+                        activeSheet = PlayerSheet.NONE
+                    },
+                    PlayerToolTile(
+                        AppIcons.FloatingWindow,
+                        tr("پنجره شناور", "Float"),
+                        tint = palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.NONE
+                        onEnterFloating()
+                    },
+                    PlayerToolTile(
+                        AppIcons.MultiView,
+                        tr("چندتصویره", "Multi-View"),
+                        tint = palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.NONE
+                        onOpenMultiView()
+                    },
+                    PlayerToolTile(
+                        AppIcons.Equalizer,
+                        if (audioBoostPct > 100) "${tr("صدا", "Boost")} ${audioBoostPct}%" else tr("تقویت صدا", "Audio Boost"),
+                        active = audioBoostPct > 100,
+                        tint = if (audioBoostPct > 100) palette.accent else palette.textPrimary,
+                    ) {
+                        onCycleAudioBoost()
+                    },
+                    PlayerToolTile(
+                        AppIcons.Rewind,
+                        tr("عقب ۱۵ ثانیه", "Rewind 15s"),
+                        tint = palette.textPrimary,
+                    ) {
+                        onSeekRelativeMs(-15_000L)
+                        activeSheet = PlayerSheet.NONE
+                    },
+                    PlayerToolTile(
+                        AppIcons.Forward,
+                        tr("پرش به زنده", "Jump Live"),
+                        tint = palette.textPrimary,
+                    ) {
+                        onJumpToLive()
+                        activeSheet = PlayerSheet.NONE
+                    },
+                    PlayerToolTile(
+                        AppIcons.Timer,
+                        if (sleepRemainingSec > 0L) "${(sleepRemainingSec + 59) / 60}m" else tr("تایمر خواب", "Sleep Timer"),
+                        active = sleepRemainingSec > 0L,
+                        tint = if (sleepRemainingSec > 0L) palette.gold else palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.SLEEP_TIMER
+                    },
+                    PlayerToolTile(
+                        AppIcons.External,
+                        "VLC / MX",
+                        tint = palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.NONE
+                        onOpenExternal()
+                    },
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = tr("ابزارهای پخش", "Player Tools"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = palette.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        TextButton(
+                            onClick = {
+                                showCodecHud = !showCodecHud
+                                activeSheet = PlayerSheet.NONE
+                            },
+                        ) {
+                            Text(
+                                text = if (showCodecHud) tr("مخفی آمار کدک", "Hide Stats") else tr("آمار کدک", "Codec Stats"),
+                                color = palette.accent,
+                            )
+                        }
+                    }
+                    tools.chunked(3).forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowItems.forEach { tile ->
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (tile.active) tile.tint.copy(alpha = 0.16f) else palette.card)
+                                        .border(
+                                            if (tile.active) 1.dp else 0.7.dp,
+                                            if (tile.active) tile.tint else palette.stroke,
+                                            RoundedCornerShape(14.dp),
+                                        )
+                                        .clickable(onClick = tile.onClick)
+                                        .padding(horizontal = 6.dp, vertical = 12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(tile.icon, contentDescription = null, tint = tile.tint, modifier = Modifier.size(21.dp))
+                                    Text(
+                                        text = tile.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (tile.active) tile.tint else palette.textSecondary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                            repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
                 }
             }
         }

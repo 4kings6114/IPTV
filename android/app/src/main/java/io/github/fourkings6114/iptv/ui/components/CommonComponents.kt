@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
@@ -711,8 +712,10 @@ fun MiniPlayerBar(
     nowNext: NowNext?,
     onResume: () -> Unit,
     modifier: Modifier = Modifier,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val palette = LocalOledPalette.current
+    val onAccent = MaterialTheme.colorScheme.onPrimary
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = modifier
@@ -720,15 +723,15 @@ fun MiniPlayerBar(
             .clip(shape)
             .background(
                 Brush.horizontalGradient(
-                    listOf(Color(0xF0121928), Color(0xF0182236))
+                    listOf(Color(0xF2090D16), Color(0xF20F1624))
                 )
             )
-            .border(1.dp, palette.accent.copy(alpha = 0.42f), shape)
+            .border(0.9.dp, palette.accent.copy(alpha = 0.45f), shape)
             .clickable(onClick = onResume)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 40.dp, cornerRadius = 10.dp)
+        ChannelLogo(name = channel.cleanName, logoUrl = channel.logoUrl, size = 38.dp, cornerRadius = 10.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Row(
@@ -745,27 +748,41 @@ fun MiniPlayerBar(
                 )
             }
             Text(
-                text = nowNext?.now?.title ?: tr("برای ادامه پخش لمس کنید", "Tap to resume live stream"),
+                text = nowNext?.now?.title ?: tr("در حال پخش · برای بازگشت لمس کنید", "Playing · Tap to return"),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(34.dp)
                 .clip(CircleShape)
                 .background(palette.accent),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,
-                contentDescription = null,
-                tint = Color(0xFF04101B),
-                modifier = Modifier.size(22.dp),
+                contentDescription = tr("ادامه پخش", "Resume"),
+                tint = onAccent,
+                modifier = Modifier.size(20.dp),
             )
+        }
+        if (onDismiss != null) {
+            Spacer(Modifier.width(4.dp))
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.size(34.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = tr("بستن نوار پخش", "Dismiss mini player"),
+                    tint = palette.textSecondary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
