@@ -191,7 +191,7 @@ FA_MOV = "فارسی - فیلم و سریال"
 FA_MUS = "فارسی - موزیک"
 FA_NEWS = "اخبار - فارسی"
 
-EN_NEWS = "اخبار - انگلیسی"
+EN_NEWS = "اخبار انگلیسی و سایر زبان‌ها"
 SPORT = "ورزشی"
 GAMING = "گیمینگ، ورزش‌های الکترونیک و پوکر"
 
@@ -279,9 +279,8 @@ SPLIT = {
 
 
 # Language-neutral groups for non-English news and documentaries.
-WORLD_NEWS = "اخبار - سایر زبان‌ها"
+WORLD_NEWS = EN_NEWS
 DOC_OTHER = DOC
-ORDER.insert(ORDER.index(EN_NEWS) + 1, WORLD_NEWS)
 SPLIT["news.m3u"].add(WORLD_NEWS)
 
 # English (LTR) group titles for Smart TVs and players that reverse RTL strings.
@@ -290,8 +289,7 @@ ENGLISH_GROUPS: dict[str, str] = {
     FA_MOV: "Persian - Movies & Series",
     FA_MUS: "Persian - Music",
     FA_NEWS: "News - Persian",
-    EN_NEWS: "News - English",
-    WORLD_NEWS: "News - International",
+    EN_NEWS: "News - English & Other Languages",
     SPORT: "Sports",
     GAMING: "Gaming, Esports & Poker",
     MUS_EN: "Music - English & Other",
@@ -321,6 +319,9 @@ ENGLISH_GROUPS: dict[str, str] = {
 
 # Preserve compatibility with manual playlists and older group overrides.
 LEGACY_GROUPS: dict[str, str] = {
+    "اخبار - انگلیسی": EN_NEWS,
+    "اخبار - سایر زبان‌ها": EN_NEWS,
+
     "مستند و علمی - انگلیسی": DOC,
     "مستند و علمی - سایر زبان‌ها": DOC,
 

@@ -90,71 +90,71 @@ https://live2.snn.ir/hls/snn2_hd720/index.m3u8
 https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolohd/tracks-v1a1/mono.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="TOLOnews.af@SD",TOLOnews (720p)
 https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolonews/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="ABCNews.au@Sydney",ABC News (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="ABCNews.au@Sydney",ABC News (720p)
 https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="BBCNews.uk@NorthAmerica",BBC News North America (576p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="BBCNews.uk@NorthAmerica",BBC News North America (576p)
 https://tvsen1.aynaott.com/shn6jGTk/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="BBCNews.uk@SouthAsia",BBC News South Asia (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="BBCNews.uk@SouthAsia",BBC News South Asia (720p)
 https://mumbai-edge.smartplaytv.in/BBCNews/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="BXInform.us@SD",BX Inform (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="BXInform.us@SD",BX Inform (1080p)
 https://reflect-stream-bronxnet.cablecast.tv/live-8/live/stream-4/live.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CBSNewsLosAngeles.us@SD",CBS News Los Angeles
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CBSNewsLosAngeles.us@SD",CBS News Los Angeles
 https://dai.google.com/linear/hls/pa/event/K_2aA7OVRTacJJli1oSi8w/stream/42e4ec14-fe53-469b-bc85-677ed0b245f4:ATL/variant/344ab3b460bc514714f94805d600b130/bandwidth/2121247.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CNN.us@SD",CNN (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CNN.us@SD",CNN (720p)
 https://tvsen6.aynaott.com/cnn/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CNNInternational.us@Europe",CNN International (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CNNInternational.us@Europe",CNN International (1080p)
 https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CNNInternational.us@NorthAmerica",CNN International North America (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CNNInternational.us@NorthAmerica",CNN International North America (1080p)
 https://d2sybdl23b9psq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/CNNFAST_GB.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CNNOriginals.us@SD",CNN Originals (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CNNOriginals.us@SD",CNN Originals (1080p)
 https://amg01918-cnnus-amg01918c2-vizio-us-9192.playouts.now.amagi.tv/playlist/amg01918-cnnus-cnnoriginals-vizious/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="CP24.ca@SD",CP24 (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CP24.ca@SD",CP24 (720p)
 http://107.167.16.138/cp24/index.m3u8?token=test
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="DW.de@English",DW English (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="DW.de@English",DW English (1080p)
 https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="FoxNewsChannel.us@SD",Fox News Channel (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="FoxNewsChannel.us@SD",Fox News Channel (1080p)
 https://tvsen6.aynaott.com/foxnews/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="FoxSportsNews.au@SD",Fox Sports News (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="FoxSportsNews.au@SD",Fox Sports News (1080p)
 https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="France24.fr@English",France 24 English (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="France24.fr@English",France 24 English (1080p)
 https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="FreeSpeechTV.us@SD",Free Speech TV (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="FreeSpeechTV.us@SD",Free Speech TV (720p)
 https://na.linear.zype.com/f2f02a72-71d0-45f3-829f-4ae51f721102/86ef0177-697d-41c4-be57-c4d1a2b83cad-hls4/live.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="HLN.us@SD",HLN (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="HLN.us@SD",HLN (720p)
 http://23.237.104.106:8080/USA_HLN/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="Newsmax2.us@KPVMLD",KPVM Newsmax 2
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="Newsmax2.us@KPVMLD",KPVM Newsmax 2
 https://2-fss-2.streamhoster.com/pl_120/206858-4404556-1/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="LiveNOWfromFOX.us@SD",LiveNOW from FOX (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="LiveNOWfromFOX.us@SD",LiveNOW from FOX (720p)
 https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="MSNOW.us@SD",MS NOW (432p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="MSNOW.us@SD",MS NOW (432p)
 https://tvsen6.aynaott.com/msnbc/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="NBCNewsNOW.us@SD",NBC News NOW (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="NBCNewsNOW.us@SD",NBC News NOW (1080p)
 https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99984003
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="News24.au@SD",News24 (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="News24.au@SD",News24 (1080p)
 https://skynewsau-live-premium.akamaized.net/hls/live/2105299/skynews/live.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="Newsy.us@SD",Newsy (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="Newsy.us@SD",Newsy (1080p)
 https://547f72e6652371c3.mediapackage.us-east-1.amazonaws.com/out/v1/e3e6e29095844c4ba7d887f01e44a5ef/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="NowMediaTelevision.us@HD",NowMedia Television (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="NowMediaTelevision.us@HD",NowMedia Television (1080p)
 https://stream-204968.castr.net/64e0c91d08bff3041638aee3/live_a4243540d4b911f0b624bda5e9a32aa9/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="NTDTVEnglish.us@USA",NTD TV English (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="NTDTVEnglish.us@USA",NTD TV English (1080p)
 https://amg17596-amg17596c1-ntdtv-worldwide-3276.playouts.now.amagi.tv/playlist/amg17596-newtangdynastytelevision-ntdtv-ntdtvworldwide/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="OANPlus.us@KPVMLD",OAN Plus KPVM-LD
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="OANPlus.us@KPVMLD",OAN Plus KPVM-LD
 https://2-fss-2.streamhoster.com/pl_118/206858-4404458-1/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="OneAmericaNewsNetwork.us@SD",One America News Network (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="OneAmericaNewsNetwork.us@SD",One America News Network (720p)
 http://23.237.104.106:8080/USA_OAN/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="PayvandTV.us@SD",Payvand TV (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="PayvandTV.us@SD",Payvand TV (720p)
 https://tgn.bozztv.com/cus01/ucur1/Payvand/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="SalemNewsChannel.us@SD",Salem News Channel (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="SalemNewsChannel.us@SD",Salem News Channel (1080p)
 https://amg00732-salemmediagroup-snc-ono-ekp8j.amagi.tv/playlist/amg00732-salemmediagroup-snc-ono/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="SkyNewsExtra.au@SD",Sky News Extra
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="SkyNewsExtra.au@SD",Sky News Extra
 https://skynewsau-live-premium.akamaized.net/hls/live/2105306/skynewsextra/live_540p.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="TheFirstTV.us@SD",The First TV (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="TheFirstTV.us@SD",The First TV (1080p)
 https://thefirst-oando.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="TRTWorld.tr@SD",TRT World (720p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="TRTWorld.tr@SD",TRT World (720p)
 https://mumbai-edge.smartplaytv.in/TRTWorld/index.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="UNWebTV.us@SD",UN Web TV (540p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="UNWebTV.us@SD",UN Web TV (540p)
 https://cdnapi.kaltura.com/p/2503451/sp/250345100/playManifest/entryId/1_gb6tjmle/protocol/https/format/applehttp/a.m3u8
-#EXTINF:-1 group-title="اخبار - انگلیسی" tvg-id="W14DKD142.us@SD",W14DK-D 14.2 NEWSNET
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="W14DKD142.us@SD",W14DK-D 14.2 NEWSNET
 https://2-fss-2.streamhoster.com/pl_118/204972-1954106-1/playlist.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="beINSPORTSXTRA.us@SD",beIN SPORTS XTRA (1080p)
 https://bein-xtra-bein.amagi.tv/playlist.m3u8
@@ -1605,7 +1605,7 @@ https://live.livetvstream.co.uk/LS-63503-4/index.m3u8
 https://dev-live.livetvstream.co.uk/LS-63503-4/index.m3u8
 #EXTINF:-1 tvg-id="IranInternational.uk@SD" tvg-language="fa" tvg-country="UK" group-title="اخبار - فارسی",Iran International Backup 3 (720p)
 https://live.playstop.me/LS-63503-4/index.m3u8
-#EXTINF:-1 tvg-id="PressTV.ir@SD" tvg-language="en" tvg-country="IR" group-title="اخبار - انگلیسی",Press TV Backup (720p)
+#EXTINF:-1 tvg-id="PressTV.ir@SD" tvg-language="en" tvg-country="IR" group-title="اخبار انگلیسی و سایر زبان‌ها",Press TV Backup (720p)
 https://cloud.odysee.live/content/26bcbcc342a5b143578f27dbfaf000201f06e417/master.m3u8
 
 # Higher-quality / HLS-compatible backups for favorite Persian channels

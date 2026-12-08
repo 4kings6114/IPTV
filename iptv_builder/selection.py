@@ -51,7 +51,6 @@ _GROUP_CHNO_START: dict[str, int] = {
     g.FA_MUS: 320,
     g.FA_NEWS: 380,
     g.EN_NEWS: 450,
-    g.WORLD_NEWS: 600,
     g.SPORT: 900,
     g.GAMING: 1120,
     g.MOV_EN: 1200,

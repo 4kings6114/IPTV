@@ -22,9 +22,18 @@ class MergedCategoryTests(unittest.TestCase):
         for language in ['en', 'ar', 'fa', 'fr', 'ru']:
             self.assertEqual(classify('Example Science', '', language, 'documentary'), g.DOC)
 
+    def test_news_merge_preserves_persian_news(self):
+        self.assertEqual(g.EN_NEWS, "اخبار انگلیسی و سایر زبان‌ها")
+        self.assertEqual(g.WORLD_NEWS, g.EN_NEWS)
+        self.assertEqual(g.ORDER.count(g.EN_NEWS), 1)
+        for code, language in [('us', 'en'), ('fr', 'fr'), ('tr', 'tr'), ('sa', 'ar')]:
+            self.assertEqual(classify('Example News', code, language, 'news'), g.EN_NEWS)
+        self.assertEqual(classify('Example News', 'ir', 'fa', 'news'), g.FA_NEWS)
+        self.assertNotEqual(g.FA_NEWS, g.EN_NEWS)
+
     def test_legacy_names_and_order(self):
         self.assertEqual(len(g.ORDER), len(set(g.ORDER)))
-        self.assertEqual(len(g.LEGACY_GROUPS), 18)
+        self.assertEqual(len(g.LEGACY_GROUPS), 20)
         for old, new in g.LEGACY_GROUPS.items():
             self.assertEqual(g.normalize_group(old), new)
             self.assertIn(new, g.ORDER)
