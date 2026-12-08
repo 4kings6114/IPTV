@@ -1,0 +1,126 @@
+"""Offline publication verification and reproducible content manifests."""
+
+import hashlib
+import re
+from collections import Counter
+from pathlib import Path
+
+from .catalog import LEGACY_GROUPS
+from .m3u import parse, validate_output
+from .storage import atomic_write, compact_json_text, read_json
+
+
+def verify_files(files: dict[str, str]) -> None:
+    for name, text in files.items():
+        if not name.endswith(".m3u"):
+            continue
+        channels = parse(text)
+        validate_output(text, len(channels))
+        if any(channel.group in LEGACY_GROUPS for channel in channels):
+            raise ValueError(f"Legacy regional category in {name}")
+        # Alternatives deliberately contain multiple variants of one identity.
+        keys = [(channel.identity, channel.probe_key) for channel in channels]
+        if len(keys) != len(set(keys)):
+            raise ValueError(f"Duplicate channel/request in {name}")
+
+
+def write_manifest(root: Path) -> dict:
+    files = {}
+    for path in sorted(root.glob("*.m3u")):
+        body = path.read_bytes()
+        files[path.name] = {
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "bytes": len(body),
+            "channels": len(parse(body.decode("utf-8"))),
+        }
+    manifest = {"schema_version": 1, "files": files}
+    manifest["revision"] = hashlib.sha256(compact_json_text(manifest).encode()).hexdigest()
+    atomic_write(root / "publication.json", compact_json_text(manifest))
+    return manifest
+
+
+def verify_manifest(root: Path) -> None:
+    manifest = read_json(root / "publication.json")
+    if not isinstance(manifest.get("files"), dict) or "playlist.m3u" not in manifest["files"]:
+        raise ValueError("Missing publication manifest")
+    revision = manifest.pop("revision", None)
+    if hashlib.sha256(compact_json_text(manifest).encode()).hexdigest() != revision:
+        raise ValueError("Publication revision mismatch")
+    for name, info in manifest["files"].items():
+        if not re.fullmatch(r"[a-z0-9-]+\.m3u", name):
+            raise ValueError("Unsafe manifest filename")
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != info["sha256"]:
+            raise ValueError(f"Publication checksum mismatch: {name}")
+
+
+def category_changes(previous, current) -> dict:
+    before = {channel.identity: channel.group for channel in previous}
+    moves = Counter(
+        (before[channel.identity], channel.group)
+        for channel in current
+        if channel.identity in before and before[channel.identity] != channel.group
+    )
+    return {
+        "moved": sum(moves.values()),
+        "routes": [
+            {"from": old, "to": new, "count": count} for (old, new), count in sorted(moves.items())
+        ],
+    }
+
+
+def archive_release(root: Path, keep: int = 7) -> Path:
+    """Keep bounded coherent output bundles, not credentials or source caches."""
+    import zipfile
+
+    manifest = write_manifest(root)
+    folder = root / ".cache/iptv/releases"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / (manifest["revision"] + ".zip")
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in [
+            *manifest["files"],
+            "publication.json",
+            "build_summary.json",
+            "build_stats.txt",
+        ]:
+            path = root / name
+            if path.is_file():
+                archive.write(path, name)
+    target.touch()
+    for old in sorted(folder.glob("*.zip"), key=lambda path: path.stat().st_mtime, reverse=True)[
+        keep:
+    ]:
+        old.unlink()
+    return target
+
+
+def restore_release(root: Path, snapshot: Path, dry_run: bool = True) -> list[str]:
+    """Validate the complete bundle before touching any live files."""
+    import tempfile
+    import zipfile
+
+    from .storage import build_lock, publish_files
+
+    with build_lock(root), tempfile.TemporaryDirectory() as temp:
+        stage = Path(temp)
+        outputs = {}
+        with zipfile.ZipFile(snapshot) as archive:
+            if (
+                len(archive.infolist()) > 200
+                or sum(item.file_size for item in archive.infolist()) > 128 * 1024 * 1024
+            ):
+                raise ValueError("Snapshot exceeds limits")
+            for item in archive.infolist():
+                if not re.fullmatch(r"[a-z0-9-]+\.(?:m3u|json|txt)", item.filename):
+                    raise ValueError("Unsafe snapshot entry")
+                if item.filename in outputs:
+                    raise ValueError("Duplicate snapshot entry")
+                outputs[item.filename] = archive.read(item).decode("utf-8")
+                (stage / item.filename).write_text(outputs[item.filename])
+        verify_manifest(stage)
+        if not parse(outputs.get("playlist.m3u", "")):
+            raise ValueError("Snapshot has no primary playlist")
+        if not dry_run:
+            archive_release(root)
+            publish_files(root, outputs)
+        return sorted(outputs)

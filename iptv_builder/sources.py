@@ -30,6 +30,21 @@ def cache_path(cache_dir: Path, url: str) -> Path:
 
 
 def fetch_source(source: Source, settings: Settings, cache_dir: Path) -> SourceResult:
+    failure_path = cache_path(cache_dir, source.url).with_suffix(".failures.json")
+    failure = read_json(failure_path)
+    cached = read_json(cache_path(cache_dir, source.url))
+    now = datetime.now(timezone.utc)
+    try:
+        age = (now - datetime.fromisoformat(cached["fetched_at"])).total_seconds()
+        wait = min(3600, 60 * 2 ** min(6, int(failure.get("count", 0))))
+        failed_age = (now - datetime.fromisoformat(failure["at"])).total_seconds()
+        if (failure.get("count", 0) >= 2 and 0 <= failed_age < wait
+                and cached.get("url") == source.url
+                and 0 <= age <= settings.source_cache_max_age_hours * 3600
+                and isinstance(cached.get("text"), str) and valid_source(cached["text"])):
+            return SourceResult(source, cached["text"], "cached", "Source cooldown; valid last-known-good retained")
+    except (KeyError, TypeError, ValueError, OverflowError):
+        pass
     error_text = "Download failed"
     for attempt in range(settings.source_attempts):
         retryable = True
@@ -54,6 +69,7 @@ def fetch_source(source: Source, settings: Settings, cache_dir: Path) -> SourceR
                     }
                 ),
             )
+            failure_path.unlink(missing_ok=True)
             return SourceResult(source, text, "fresh")
         except HTTPError as error:
             error_text = f"HTTP {error.code}"
@@ -67,6 +83,9 @@ def fetch_source(source: Source, settings: Settings, cache_dir: Path) -> SourceR
             break
         budget.pause(settings.retry_delay * (2**attempt))
 
+    count = failure.get("count", 0)
+    atomic_write(failure_path, json_text({"at": now.isoformat(),
+                 "count": min(100, count + 1) if type(count) is int else 1}))
     cached = read_json(cache_path(cache_dir, source.url))
     try:
         fetched_at = datetime.fromisoformat(cached["fetched_at"])

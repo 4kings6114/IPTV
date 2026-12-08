@@ -1,6 +1,7 @@
 """Build orchestration: collect -> probe alternatives -> guard -> publish."""
 
 import re
+import time
 from collections import Counter
 from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
@@ -26,6 +27,7 @@ from .personalization import (
 )
 from .playback import sample_channels
 from .privacy import public_data, public_url
+from .publication import archive_release, category_changes, verify_files
 from .reliability import daily_observation
 from .reporting import (
     _catalog as _catalog,
@@ -179,6 +181,16 @@ def _build(
     dry_run: bool,
     runtime: dict,
 ) -> dict:
+    stage_started = time.monotonic()
+    timings = runtime.setdefault("stage_seconds", {})
+
+    def checkpoint(name):
+        nonlocal stage_started
+        now = time.monotonic()
+        timings[name] = round(now - stage_started, 3)
+        stage_started = now
+        print(f"Stage {name}: {timings[name]:.3f}s", flush=True)
+
     overrides = load_overrides(input_dir / settings.overrides_file)
     excludes = load_excludes(input_dir / settings.exclude_file)
     favorites, profiles = load_personalization(settings, input_dir)
@@ -223,6 +235,7 @@ def _build(
             f"Only {available}/{len(sources)} sources available (including valid caches). Previous output preserved."
         )
 
+    checkpoint("sources")
     reference = load_metadata(settings, cache_dir, input_dir)
     channels = []
     for item in sources:
@@ -259,10 +272,12 @@ def _build(
     channels.extend(channel for channel in previous if channel.identity in current_ids)
     if not channels:
         raise BuildError("No eligible channel candidates. Previous output preserved.")
+    checkpoint("metadata_classification")
     channels, epg_urls, epg_report, epg_status = validate_epg(
         settings, channels, cache_dir, input_dir
     )
     runtime["epg"] = epg_report
+    checkpoint("epg")
     results = check_candidates(channels, settings, previous_history)
     seg_enabled = bool(
         settings.check_links and settings.verify_selected_segments and not settings.check_segments
@@ -270,6 +285,7 @@ def _build(
     verified_keys: set[str] = set()
     seg_checked = seg_healthy = seg_failed = seg_replaced = 0
     history = update_history(results, previous_history, runtime["generated_at"])
+    checkpoint("health")
     selection = select_channels(channels, results, history, previous, settings)
     if seg_enabled:
         initial_primary = {channel.identity: channel.probe_key for channel in selection.channels}
@@ -494,6 +510,7 @@ def _build(
             entry.identity
         ):
             backup_by_id[entry.identity] = entry
+    checkpoint("selection_segments")
     playback, next_playback_state = sample_channels(
         final,
         settings,
@@ -501,6 +518,7 @@ def _build(
         priority_ids=watched,
         alternatives=backup_by_id,
     )
+    report["category_changes"] = category_changes(old_channels, final)
     report["playback"] = playback
     profile_results = dict(results)
     playback_fps: dict[str, float] = {}
@@ -545,6 +563,7 @@ def _build(
                     bitrate=new_br,
                     bitrate_source=new_src,
                 )
+    checkpoint("playback")
     personal_outputs, personal_report = personalized_outputs(
         settings,
         channels_with_logos,
@@ -596,6 +615,7 @@ def _build(
         ALTERNATIVES_FILE: render_m3u(alternative_entries, epg_urls),
         **personal_outputs,
     }
+    checkpoint("profiles")
     validate_output(outputs[ALTERNATIVES_FILE], len(alternative_entries))
     validate_output(outputs["playlist.m3u"], len(final))
     for filename, groups in SPLIT.items():
@@ -640,6 +660,8 @@ def _build(
     main_changed = outputs["playlist.m3u"] != old_text
     if settings.save_backup and main_changed and valid_source(old_text):
         outputs["playlist-backup.m3u"] = old_text
+    verify_files({name: text for name, text in outputs.items() if name != "playlist-backup.m3u"})
+    checkpoint("validation_render")
     budget.check()
     if dry_run:
         runtime["status"] = "dry_run"
@@ -650,6 +672,8 @@ def _build(
         if settings.save_backup and main_changed and valid_source(old_text):
             archive_playlist(cache_dir / "backups", old_text, settings.backup_keep)
         changed = publish_files(output_dir, outputs)
+        archive_release(output_dir)
+        checkpoint("publication")
         runtime["changed_files"] = changed
         runtime["status"] = "published" if (changed and meaningful_change) else "unchanged"
         atomic_write(

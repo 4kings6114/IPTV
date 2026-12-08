@@ -253,6 +253,13 @@ fun HubSettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textSecondary,
                 )
+                state.summary?.generatedAt?.takeIf { it.isNotBlank() }?.let { builtAt ->
+                    Text(
+                        text = "${tr("زمان ساخت لیست در سرور:", "Server playlist built:")} $builtAt",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textMuted,
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
