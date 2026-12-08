@@ -31,9 +31,20 @@ class MergedCategoryTests(unittest.TestCase):
         self.assertEqual(classify('Example News', 'ir', 'fa', 'news'), g.FA_NEWS)
         self.assertNotEqual(g.FA_NEWS, g.EN_NEWS)
 
+    def test_music_merges_preserve_persian(self):
+        self.assertEqual(g.MUS_OTHER, g.MUS_EN)
+        self.assertEqual(g.MUS_ROCK, "موزیک راک و کلاسیک")
+        for name in ['Metal Rocks', "Vevo '80s", 'Qello Concerts', 'MTV', 'Vevo Hip-Hop']:
+            self.assertEqual(classify(name, 'us', 'en', 'music'), g.MUS_ROCK)
+            self.assertEqual(classify(name, 'ir', 'fa', 'music'), g.FA_MUS)
+        self.assertEqual(classify('Example TV', '', 'zh', 'music'), g.MUS_EN)
+        self.assertEqual(g.ORDER.count(g.MUS_ROCK), 1)
+        self.assertEqual(g.ORDER.count(g.MUS_EN), 1)
+        self.assertEqual(g.SPLIT['music.m3u'], {g.FA_MUS, g.MUS_EN, g.MUS_ROCK})
+
     def test_legacy_names_and_order(self):
         self.assertEqual(len(g.ORDER), len(set(g.ORDER)))
-        self.assertEqual(len(g.LEGACY_GROUPS), 20)
+        self.assertEqual(len(g.LEGACY_GROUPS), 26)
         for old, new in g.LEGACY_GROUPS.items():
             self.assertEqual(g.normalize_group(old), new)
             self.assertIn(new, g.ORDER)

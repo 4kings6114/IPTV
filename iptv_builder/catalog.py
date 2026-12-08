@@ -199,12 +199,12 @@ MUS_EN = "موزیک انگلیسی و سایر"
 MUS_EU = MUS_EN
 MUS_LATAM = MUS_EN
 MUS_ME = MUS_EN
-MUS_ROCK = "موزیک - راک"
-MUS_RETRO = "موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک"
-MUS_CONCERT = "موزیک - کنسرت و زنده"
-MUS_MTV = "موزیک - MTV"
-MUS_HIP = "موزیک - هیپ‌هاپ و رپ"
-MUS_OTHER = "موزیک - سایر"
+MUS_ROCK = "موزیک راک و کلاسیک"
+MUS_RETRO = MUS_ROCK
+MUS_CONCERT = MUS_ROCK
+MUS_MTV = MUS_ROCK
+MUS_HIP = MUS_ROCK
+MUS_OTHER = MUS_EN
 
 MOV_EN = "فیلم انگلیسی و سایر"
 MOV_EU = MOV_EN
@@ -240,11 +240,6 @@ ORDER = [
     GAMING,
     MUS_EN,
     MUS_ROCK,
-    MUS_RETRO,
-    MUS_CONCERT,
-    MUS_MTV,
-    MUS_HIP,
-    MUS_OTHER,
     MOV_EN,
     MOV_ACT,
     MOV_HOR,
@@ -264,12 +259,7 @@ SPLIT = {
     "music.m3u": {
         FA_MUS,
         MUS_EN,
-                    MUS_ROCK,
-        MUS_RETRO,
-        MUS_CONCERT,
-        MUS_MTV,
-        MUS_HIP,
-        MUS_OTHER,
+        MUS_ROCK,
     },
     "sports.m3u": {SPORT},
     "gaming.m3u": {GAMING},
@@ -293,12 +283,7 @@ ENGLISH_GROUPS: dict[str, str] = {
     SPORT: "Sports",
     GAMING: "Gaming, Esports & Poker",
     MUS_EN: "Music - English & Other",
-    MUS_ROCK: "Music - Rock & Metal",
-    MUS_RETRO: "Music - 70s-2000s & Retro",
-    MUS_CONCERT: "Music - Concerts & Live",
-    MUS_MTV: "Music - MTV",
-    MUS_HIP: "Music - Hip-Hop & R&B",
-    MUS_OTHER: "Music - Other",
+    MUS_ROCK: "Music - Rock & Classic",
     MOV_EN: "Movies - English & Other",
     MOV_ACT: "Movies - Action",
     MOV_HOR: "Movies - Horror",
@@ -319,6 +304,13 @@ ENGLISH_GROUPS: dict[str, str] = {
 
 # Preserve compatibility with manual playlists and older group overrides.
 LEGACY_GROUPS: dict[str, str] = {
+    "موزیک - راک": MUS_ROCK,
+    "موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک": MUS_ROCK,
+    "موزیک - کنسرت و زنده": MUS_ROCK,
+    "موزیک - MTV": MUS_ROCK,
+    "موزیک - هیپ‌هاپ و رپ": MUS_ROCK,
+    "موزیک - سایر": MUS_EN,
+
     "اخبار - انگلیسی": EN_NEWS,
     "اخبار - سایر زبان‌ها": EN_NEWS,
 
