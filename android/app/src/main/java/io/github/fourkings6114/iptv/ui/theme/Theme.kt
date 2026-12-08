@@ -10,6 +10,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -146,7 +147,7 @@ fun FourKingsTheme(
     val context = LocalContext.current
     val baseDensity = LocalDensity.current
     val scaledDensity = remember(baseDensity.density, baseDensity.fontScale, appFontScale) {
-        val effFont = (baseDensity.fontScale * appFontScale.scale).coerceIn(0.78f, 1.65f)
+        val effFont = (baseDensity.fontScale * appFontScale.scale).coerceIn(0.78f, 1.85f)
         Density(density = baseDensity.density, fontScale = effFont)
     }
     val osPowerSave = remember(context) {
@@ -159,13 +160,16 @@ fun FourKingsTheme(
         OledPalette(accent = primary, accentSecondary = secondary)
     }
 
+    val onPrimaryColor = if (primary.luminance() > 0.32f) Color(0xFF040812) else Color.White
+    val onSecondaryColor = if (secondary.luminance() > 0.32f) Color(0xFF040812) else Color.White
+
     val colorScheme = darkColorScheme(
         primary = primary,
-        onPrimary = Color(0xFF04101B),
+        onPrimary = onPrimaryColor,
         primaryContainer = primary.copy(alpha = 0.18f),
         onPrimaryContainer = primary,
         secondary = secondary,
-        onSecondary = Color(0xFF090A1A),
+        onSecondary = onSecondaryColor,
         secondaryContainer = secondary.copy(alpha = 0.18f),
         onSecondaryContainer = secondary,
         background = palette.bg,

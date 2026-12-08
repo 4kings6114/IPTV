@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.ChannelSort
@@ -108,11 +109,12 @@ fun ChannelsScreen(
     onOpenGuide: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     initialSearchOpen: Boolean = false,
+    initialPackPickerOpen: Boolean = false,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
     var showFilters by remember { mutableStateOf(false) }
-    var showPackPicker by remember { mutableStateOf(false) }
+    var showPackPicker by remember(initialPackPickerOpen) { mutableStateOf(initialPackPickerOpen) }
     var searchExpanded by remember(initialSearchOpen) {
         mutableStateOf(initialSearchOpen || state.searchQuery.isNotBlank())
     }
@@ -188,13 +190,16 @@ fun ChannelsScreen(
                     .weight(1f)
                     .clip(RoundedCornerShape(10.dp))
                     .clickable { showPackPicker = true }
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                    .padding(horizontal = 4.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     text = if (lang == AppLanguage.FA) state.activePack.titleFa else state.activePack.titleEn,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 19.5.sp,
+                        lineHeight = 26.sp,
+                    ),
                     color = palette.textPrimary,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -204,8 +209,8 @@ fun ChannelsScreen(
                 Icon(
                     imageVector = AppIcons.ChevronDown,
                     contentDescription = null,
-                    tint = palette.textMuted,
-                    modifier = Modifier.size(16.dp),
+                    tint = palette.accent,
+                    modifier = Modifier.size(21.dp),
                 )
             }
 
@@ -617,67 +622,107 @@ fun ChannelsScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item {
                     Text(
                         text = tr("انتخاب پلی‌لیست / پروفایل", "Switch Playlist / Profile"),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 22.sp,
+                            lineHeight = 30.sp,
+                        ),
                         color = palette.textPrimary,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
                 }
                 if (state.customSources.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = tr("پلی‌لیست‌های شخصی شما (M3U)", "Your Custom M3U Sources"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                            color = palette.emerald,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 2.dp, start = 2.dp),
+                        )
+                    }
                     items(state.customSources, key = { it.packId }) { src ->
                         val customPack = src.toPlaylistPack()
                         val active = customPack.id == state.activePack.id
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(if (active) palette.accent.copy(alpha = 0.16f) else palette.card)
                                 .border(
-                                    if (active) 1.1.dp else 0.7.dp,
+                                    if (active) 1.3.dp else 0.75.dp,
                                     if (active) palette.accent else palette.stroke,
-                                    RoundedCornerShape(14.dp),
+                                    RoundedCornerShape(16.dp),
                                 )
                                 .clickable {
                                     showPackPicker = false
                                     onSelectPack(customPack)
                                 }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                .padding(horizontal = 16.dp, vertical = 15.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(7.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(palette.emerald.copy(alpha = 0.22f))
-                                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                                    .padding(horizontal = 9.dp, vertical = 5.dp),
                             ) {
                                 Text(
                                     text = customPack.badge,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                                     color = palette.emerald,
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
-                            Spacer(Modifier.width(11.dp))
-                            Column(Modifier.weight(1f)) {
+                            Spacer(Modifier.width(12.dp))
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
                                 Text(
                                     text = src.name,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontSize = 18.sp,
+                                        lineHeight = 25.sp,
+                                    ),
                                     color = palette.textPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     text = if (lang == AppLanguage.FA) customPack.subtitleFa else customPack.subtitleEn,
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
                                     color = palette.textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            if (active) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "✓",
+                                    color = palette.accent,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
+                    }
+                    item {
+                        Text(
+                            text = tr("پکیج‌های رسمی 4Kings", "Official 4Kings Packs"),
+                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                            color = palette.textMuted,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 6.dp, start = 2.dp),
+                        )
                     }
                 }
                 items(RepoCatalog.packs, key = { it.id }) { pack ->
@@ -686,54 +731,69 @@ fun ChannelsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (active) accent.copy(alpha = 0.18f) else palette.card)
                             .border(
-                                if (active) 1.2.dp else 0.7.dp,
+                                if (active) 1.3.dp else 0.75.dp,
                                 if (active) accent else palette.stroke,
-                                RoundedCornerShape(14.dp),
+                                RoundedCornerShape(16.dp),
                             )
                             .clickable {
                                 showPackPicker = false
                                 onSelectPack(pack)
                             }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .padding(horizontal = 16.dp, vertical = 15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(7.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(accent.copy(alpha = 0.25f))
-                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                                .padding(horizontal = 9.dp, vertical = 5.dp),
                         ) {
                             Text(
                                 text = pack.badge,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f)) {
+                        Spacer(Modifier.width(12.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
                             Text(
                                 text = if (lang == AppLanguage.FA) pack.titleFa else pack.titleEn,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontSize = 18.sp,
+                                    lineHeight = 25.sp,
+                                ),
                                 color = palette.textPrimary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = if (lang == AppLanguage.FA) pack.subtitleFa else pack.subtitleEn,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
                                 color = palette.textSecondary,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                         if (active) {
-                            Text("✓", color = accent, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "✓",
+                                color = accent,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                     }
                 }
-                item { Spacer(Modifier.height(16.dp)) }
+                item { Spacer(Modifier.height(18.dp)) }
             }
         }
     }

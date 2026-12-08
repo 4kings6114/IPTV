@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,9 +54,11 @@ fun CustomSourcesSection(
     onOpenSource: (CustomSource) -> Unit,
     onDeleteSource: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRenameSource: (sourceId: String, newName: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
 ) {
     val palette = LocalOledPalette.current
     var showAddDialog by remember { mutableStateOf(false) }
+    var editingSource by remember { mutableStateOf<CustomSource?>(null) }
 
     Column(
         modifier = modifier
@@ -148,6 +152,14 @@ fun CustomSourcesSection(
                             color = if (isActive) palette.emerald else palette.accent,
                         )
                     }
+                    IconButton(onClick = { editingSource = src }) {
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = tr("تغییر نام منبع", "Rename source"),
+                            tint = palette.accent,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                     IconButton(onClick = { onDeleteSource(src.id) }) {
                         Icon(
                             AppIcons.Trash,
@@ -233,4 +245,166 @@ fun CustomSourcesSection(
             },
         )
     }
+
+    editingSource?.let { src ->
+        var name by remember(src.id) { mutableStateOf(src.name) }
+        var xmltvUrl by remember(src.id) { mutableStateOf(src.xmltvUrl) }
+        var error by remember(src.id) { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { editingSource = null },
+            containerColor = palette.card,
+            title = {
+                Text(
+                    tr("تغییر نام پلی‌لیست", "Rename Playlist"),
+                    color = palette.textPrimary,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(48); error = null },
+                        label = { Text(tr("نام دلخواه پلی‌لیست", "Custom Playlist Name")) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = xmltvUrl,
+                        onValueChange = { xmltvUrl = it.take(2_048); error = null },
+                        label = { Text(tr("آدرس XMLTV اختیاری (.xml / .xml.gz)", "Optional XMLTV URL (.xml / .xml.gz)")) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    error?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleanName = name.trim()
+                        val cleanEpg = xmltvUrl.trim()
+                        when {
+                            cleanName.isEmpty() -> error = "نام پلی‌لیست را وارد کنید / Enter a playlist name"
+                            cleanEpg.isNotEmpty() && !CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg) ->
+                                error = "آدرس XMLTV معتبر نیست / Invalid http(s) XMLTV URL"
+                            else -> {
+                                onRenameSource(src.id, cleanName, cleanEpg)
+                                editingSource = null
+                            }
+                        }
+                    },
+                ) {
+                    Text(tr("ذخیره", "Save"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingSource = null }) {
+                    Text(tr("انصراف", "Cancel"))
+                }
+            },
+        )
+    }
+}
+
+/**
+ * Dialog shown right after the user picks a local `.m3u` / `.m3u8` file so they can enter
+ * a custom display name (instead of being forced to keep the raw filename) and an optional XMLTV URL.
+ */
+@Composable
+fun LocalM3uNameDialog(
+    fileName: String,
+    suggestedName: String,
+    channelCountHint: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (customName: String, xmltvUrl: String) -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    var name by remember(fileName, suggestedName) { mutableStateOf(suggestedName.take(48)) }
+    var xmltvUrl by remember(fileName) { mutableStateOf("") }
+    var error by remember(fileName) { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = palette.card,
+        title = {
+            Text(
+                text = tr("نام‌گذاری فایل محلی M3U", "Name Local M3U File"),
+                color = palette.textPrimary,
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(palette.emerald.copy(alpha = 0.12f))
+                        .border(0.7.dp, palette.emerald.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = fileName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (channelCountHint > 0) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "$channelCountHint ${tr("شبکه", "ch")}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.emerald,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(48); error = null },
+                    label = { Text(tr("نام دلخواه پلی‌لیست *", "Custom Playlist Name *")) },
+                    placeholder = { Text(tr("مثلاً: فوتبال و فیلم خانه", "e.g. Home Sports")) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = xmltvUrl,
+                    onValueChange = { xmltvUrl = it.take(2_048); error = null },
+                    label = { Text(tr("لینک XMLTV اختیاری (.xml / .xml.gz)", "Optional XMLTV URL (.xml / .xml.gz)")) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                error?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val cleanName = name.trim()
+                    val cleanEpg = xmltvUrl.trim()
+                    when {
+                        cleanName.isEmpty() -> error = "لطفاً یک نام وارد کنید / Please enter a name"
+                        cleanEpg.isNotEmpty() && !CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg) ->
+                            error = "آدرس XMLTV معتبر نیست / Invalid http(s) XMLTV URL"
+                        else -> onConfirm(cleanName, cleanEpg)
+                    }
+                },
+            ) {
+                Text(tr("ذخیره منبع", "Save Source"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(tr("انصراف", "Cancel"))
+            }
+        },
+    )
 }

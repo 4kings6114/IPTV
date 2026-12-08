@@ -417,10 +417,15 @@ class IptvRepository(
     suspend fun importCustomLocalSource(
         name: String,
         m3uContent: String,
+        xmltvUrl: String = "",
     ): Result<CustomSource> = withContext(Dispatchers.IO) {
         runCatching {
             val baseDir = appFilesDir ?: throw IOException("Local storage unavailable")
             val cleanName = name.trim().filter { it.code >= 32 }.take(48).ifEmpty { "Local M3U" }
+            val cleanEpg = xmltvUrl.trim()
+            require(cleanEpg.isEmpty() || CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg)) {
+                "Invalid XMLTV URL"
+            }
             val bytes = m3uContent.toByteArray(Charsets.UTF_8)
             require(bytes.size <= CustomSourceStore.MAX_M3U_BYTES) { "M3U file exceeds 16 MiB limit" }
             val entries = StringReader(m3uContent).buffered().use { M3uParser.parseRaw(it) }
@@ -434,6 +439,7 @@ class IptvRepository(
             val src = CustomSource(
                 id = id,
                 name = cleanName,
+                xmltvUrl = cleanEpg,
                 isLocal = true,
                 enabled = true,
                 channelCount = entries.size,
@@ -451,6 +457,35 @@ class IptvRepository(
             list.add(src.copy(channelCount = merged.size))
             db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
             src.copy(channelCount = merged.size)
+        }
+    }
+
+    suspend fun renameCustomSource(
+        sourceId: String,
+        newName: String,
+        xmltvUrl: String? = null,
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val safeId = CustomSourceStore.sanitizeId(sourceId)
+            val cleanName = newName.trim().filter { it.code >= 32 }.take(48)
+            require(cleanName.isNotEmpty()) { "Source name required" }
+            val cleanEpg = xmltvUrl?.trim()
+            if (cleanEpg != null) {
+                require(cleanEpg.isEmpty() || CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg)) {
+                    "Invalid XMLTV URL"
+                }
+            }
+            val list = getCustomSourcesSync().toMutableList()
+            val idx = list.indexOfFirst { it.id == safeId }
+            require(idx >= 0) { "Source not found" }
+            val old = list[idx]
+            val updated = old.copy(
+                name = cleanName,
+                xmltvUrl = cleanEpg ?: old.xmltvUrl,
+            )
+            list[idx] = updated
+            db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            updated
         }
     }
 

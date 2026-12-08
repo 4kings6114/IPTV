@@ -1068,10 +1068,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun importCustomLocalSource(name: String, m3uContent: String) {
+    fun importCustomLocalSource(name: String, m3uContent: String, xmltvUrl: String = "") {
         viewModelScope.launch {
             val isFa = prefs.current.language == AppLanguage.FA
-            repo.importCustomLocalSource(name, m3uContent)
+            repo.importCustomLocalSource(name, m3uContent, xmltvUrl)
                 .onSuccess { src ->
                     val updated = repo.getCustomSources()
                     _state.update {
@@ -1084,7 +1084,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             },
                         )
                     }
-                    selectPack(src.packId, forceSync = false)
+                    selectPack(src.packId, forceSync = src.xmltvUrl.isNotBlank())
                 }
                 .onFailure { err ->
                     _state.update {
@@ -1093,6 +1093,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                 "واردسازی M3U ناموفق: ${err.message ?: "خطا"}"
                             } else {
                                 "M3U import failed: ${err.message ?: "Error"}"
+                            },
+                        )
+                    }
+                }
+        }
+    }
+
+    fun renameCustomSource(sourceId: String, newName: String, xmltvUrl: String? = null) {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            repo.renameCustomSource(sourceId, newName, xmltvUrl)
+                .onSuccess { src ->
+                    val updated = repo.getCustomSources()
+                    _state.update { st ->
+                        st.copy(
+                            customSources = updated,
+                            activePack = if (st.activePack.id == src.packId) src.toPlaylistPack() else st.activePack,
+                            bannerMessage = if (isFa) {
+                                "نام منبع به «${src.name}» تغییر یافت"
+                            } else {
+                                "Renamed source to '${src.name}'"
+                            },
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            bannerMessage = if (isFa) {
+                                "تغییر نام ناموفق بود: ${err.message.orEmpty()}"
+                            } else {
+                                "Failed to rename source: ${err.message.orEmpty()}"
                             },
                         )
                     }

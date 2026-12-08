@@ -18,12 +18,25 @@ enum class AccentPreset(
     val labelEn: String,
     val primaryHex: Long,
     val secondaryHex: Long,
+    val watchStartHex: Long,
+    val watchEndHex: Long,
 ) {
-    SAPPHIRE("sapphire", "یاقوتی آبی", "Sapphire", 0xFF38BDF8, 0xFF818CF8),
-    EMERALD("emerald", "زمردی", "Emerald", 0xFF10B981, 0xFF34D399),
-    AMETHYST("amethyst", "بنفش کهکشانی", "Amethyst", 0xFFA78BFA, 0xFFE879F9),
-    CRIMSON("crimson", "یاقوت سرخ", "Crimson", 0xFFFB7185, 0xFFF43F5E),
-    GOLD("gold", "طلایی سلطنتی", "Royal Gold", 0xFFFBBF24, 0xFFF59E0B);
+    SAPPHIRE("sapphire", "یاقوتی آبی", "Sapphire", 0xFF38BDF8, 0xFF818CF8, 0xFF0284C7, 0xFF6366F1),
+    EMERALD("emerald", "زمردی", "Emerald", 0xFF10B981, 0xFF34D399, 0xFF047857, 0xFF10B981),
+    AMETHYST("amethyst", "بنفش کهکشانی", "Amethyst", 0xFFA78BFA, 0xFFE879F9, 0xFF6D28D9, 0xFFA855F7),
+    CRIMSON("crimson", "یاقوت سرخ", "Crimson", 0xFFFB7185, 0xFFF43F5E, 0xFFBE123C, 0xFFF43F5E),
+    GOLD("gold", "طلایی سلطنتی", "Royal Gold", 0xFFFBBF24, 0xFFF59E0B, 0xFF92400E, 0xFFD97706),
+    TEAL("teal", "فیروزه‌ای", "Jade Teal", 0xFF2DD4BF, 0xFF06B6D4, 0xFF0F766E, 0xFF0891B2),
+    COBALT("cobalt", "آبی لاجوردی", "Cobalt", 0xFF60A5FA, 0xFF3B82F6, 0xFF1D4ED8, 0xFF3B82F6),
+    INDIGO("indigo", "نیلی عمیق", "Indigo", 0xFF818CF8, 0xFF6366F1, 0xFF3730A3, 0xFF6366F1),
+    ORCHID("orchid", "ارغوانی نئون", "Neon Orchid", 0xFFE879F9, 0xFFC084FC, 0xFF86198F, 0xFFC026D3),
+    MAGENTA("magenta", "سرخابی", "Hot Rose", 0xFFF472B6, 0xFFEC4899, 0xFF9D174D, 0xFFEC4899),
+    CORAL("coral", "مرجانی غروب", "Coral Sunset", 0xFFFB923C, 0xFFF97316, 0xFFC2410C, 0xFFEA580C),
+    SCARLET("scarlet", "قرمز سینمایی", "Cinema Red", 0xFFEF4444, 0xFFDC2626, 0xFF991B1B, 0xFFDC2626),
+    LIME("lime", "سبز لیمویی", "Volt Lime", 0xFFA3E635, 0xFF84CC16, 0xFF3F6212, 0xFF65A30D),
+    MINT("mint", "نعنایی یخی", "Arctic Mint", 0xFF5EEAD4, 0xFF38BDF8, 0xFF0E7490, 0xFF0284C7),
+    COPPER("copper", "مسی برنزی", "Warm Copper", 0xFFE5A97C, 0xFFD97757, 0xFF9A3412, 0xFFB45309),
+    SILVER("silver", "نقره‌ای مینیمال", "Pure Silver", 0xFFE2E8F0, 0xFF94A3B8, 0xFF334155, 0xFF64748B);
 
     companion object {
         fun fromId(id: String?): AccentPreset =
@@ -418,7 +431,9 @@ enum class AppFontScale(val id: String, val scale: Float, val labelFa: String, v
     SMALL("small", 0.88f, "کوچک", "Small"),
     NORMAL("normal", 1.0f, "عادی", "Normal"),
     LARGE("large", 1.12f, "بزرگ", "Large"),
-    XLARGE("xlarge", 1.24f, "خیلی بزرگ", "Extra Large");
+    XLARGE("xlarge", 1.24f, "خیلی بزرگ", "Extra Large"),
+    HUGE("huge", 1.38f, "درشت", "Huge"),
+    MAXIMUM("max", 1.52f, "فوق‌درشت", "Maximum");
 
     companion object {
         fun fromId(id: String?): AppFontScale =
