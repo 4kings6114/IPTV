@@ -370,8 +370,18 @@ class SecurityAndUpdaterTest {
         assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, io.github.fourkings6114.iptv.data.AppFontScale.fromId("normal"))
         assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.LARGE, io.github.fourkings6114.iptv.data.AppFontScale.fromId("large"))
         assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.XLARGE, io.github.fourkings6114.iptv.data.AppFontScale.fromId("xlarge"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.HUGE, io.github.fourkings6114.iptv.data.AppFontScale.fromId("huge"))
+        assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.MAXIMUM, io.github.fourkings6114.iptv.data.AppFontScale.fromId("max"))
+        assertEquals(6, io.github.fourkings6114.iptv.data.AppFontScale.entries.size)
         assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, io.github.fourkings6114.iptv.data.AppFontScale.fromId("unknown"))
         assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, io.github.fourkings6114.iptv.data.AppFontScale.fromId(null))
+
+        val accents = io.github.fourkings6114.iptv.data.AccentPreset.entries
+        assertEquals(16, accents.size)
+        assertEquals(16, accents.map { it.id }.toSet().size)
+        assertEquals(io.github.fourkings6114.iptv.data.AccentPreset.CORAL, io.github.fourkings6114.iptv.data.AccentPreset.fromId("coral"))
+        assertEquals(io.github.fourkings6114.iptv.data.AccentPreset.SILVER, io.github.fourkings6114.iptv.data.AccentPreset.fromId("silver"))
+        assertEquals(io.github.fourkings6114.iptv.data.AccentPreset.SAPPHIRE, io.github.fourkings6114.iptv.data.AccentPreset.fromId("unknown"))
 
         val defaults = io.github.fourkings6114.iptv.data.UserSettings()
         assertFalse(defaults.wifiPerfLock)

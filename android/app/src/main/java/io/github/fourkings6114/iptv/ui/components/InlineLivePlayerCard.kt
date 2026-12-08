@@ -549,7 +549,7 @@ fun OledChannelListItem(
             )
         } else {
             Brush.horizontalGradient(
-                listOf(Color(accent.primaryHex), Color(accent.secondaryHex))
+                listOf(Color(accent.watchStartHex), Color(accent.watchEndHex))
             )
         }
     }

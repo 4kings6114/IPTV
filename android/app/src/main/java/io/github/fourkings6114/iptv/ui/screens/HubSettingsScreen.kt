@@ -45,8 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.fourkings6114.iptv.BuildConfig
@@ -127,17 +131,25 @@ fun HubSettingsScreen(
     onImportCustomLocalFile: () -> Unit = {},
     onOpenCustomSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onDeleteCustomSource: (String) -> Unit = {},
+    onRenameCustomSource: (sourceId: String, newName: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
     onSetAppFontScale: (AppFontScale) -> Unit = {},
     onSetInlinePlayerEnabled: (Boolean) -> Unit = {},
     onSetBatterySaver: (Boolean) -> Unit = {},
     openChangelogInitially: Boolean = false,
     openUpdateInitially: Boolean = false,
+    openSourcesInitially: Boolean = false,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
     val s = state.settings
-    var selectedSection by remember(openUpdateInitially) {
-        mutableStateOf(if (openUpdateInitially) SettingsSection.ABOUT else null)
+    var selectedSection by remember(openUpdateInitially, openSourcesInitially) {
+        mutableStateOf(
+            when {
+                openUpdateInitially -> SettingsSection.ABOUT
+                openSourcesInitially -> SettingsSection.SOURCES
+                else -> null
+            }
+        )
     }
     var searchQuery by remember { mutableStateOf("") }
     var showChangelogSheet by remember(openChangelogInitially) { mutableStateOf(openChangelogInitially) }
@@ -529,7 +541,7 @@ fun HubSettingsScreen(
             }
         }
 
-        // Custom user M3U / XMLTV sources (v0.4.5)
+        // Custom user M3U / XMLTV sources (v0.4.5 + v0.5.1 custom local naming & rename)
         if (selectedSection == SettingsSection.SOURCES) item {
             CustomSourcesSection(
                 sources = state.customSources,
@@ -538,6 +550,7 @@ fun HubSettingsScreen(
                 onImportLocalFile = onImportCustomLocalFile,
                 onOpenSource = onOpenCustomSource,
                 onDeleteSource = onDeleteCustomSource,
+                onRenameSource = onRenameCustomSource,
             )
         }
 
@@ -644,26 +657,80 @@ fun HubSettingsScreen(
                         ),
                     )
                 }
-                Spacer(Modifier.height(12.dp))
-                Text(tr("رنگ تاکیدی تم OLED", "OLED Accent Color"), style = MaterialTheme.typography.labelLarge, color = palette.textPrimary)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AccentPreset.entries.forEach { preset ->
-                        val active = preset == s.accent
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(Color(preset.primaryHex))
-                                .border(
-                                    width = if (active) 3.dp else 1.dp,
-                                    color = if (active) Color.White else palette.stroke,
-                                    shape = CircleShape,
-                                )
-                                .clickable { onSetAccent(preset) },
-                            contentAlignment = Alignment.Center,
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = tr("رنگ تاکیدی تم OLED (۱۶ رنگ)", "OLED Accent Color (16 Presets)"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = palette.textPrimary,
+                    )
+                    Text(
+                        text = if (lang == AppLanguage.FA) s.accent.labelFa else s.accent.labelEn,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.accent,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AccentPreset.entries.chunked(4).forEach { rowPresets ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            if (active) Text("✓", color = Color(0xFF040812), fontWeight = FontWeight.Bold)
+                            rowPresets.forEach { preset ->
+                                val active = preset == s.accent
+                                val c1 = Color(preset.primaryHex)
+                                val c2 = Color(preset.secondaryHex)
+                                val checkColor = if (c1.luminance() > 0.35f) Color(0xFF040812) else Color.White
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(13.dp))
+                                        .background(if (active) c1.copy(alpha = 0.14f) else palette.bgElevated)
+                                        .border(
+                                            width = if (active) 1.2.dp else 0.7.dp,
+                                            color = if (active) c1 else palette.stroke,
+                                            shape = RoundedCornerShape(13.dp),
+                                        )
+                                        .clickable { onSetAccent(preset) }
+                                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(CircleShape)
+                                            .background(Brush.linearGradient(listOf(c1, c2)))
+                                            .border(
+                                                width = if (active) 2.2.dp else 1.dp,
+                                                color = if (active) Color.White else palette.strokeStrong,
+                                                shape = CircleShape,
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (active) {
+                                            Text("✓", color = checkColor, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Text(
+                                        text = if (lang == AppLanguage.FA) preset.labelFa else preset.labelEn,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (active) palette.textPrimary else palette.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                            repeat(4 - rowPresets.size) {
+                                Spacer(Modifier.weight(1f))
+                            }
                         }
                     }
                 }

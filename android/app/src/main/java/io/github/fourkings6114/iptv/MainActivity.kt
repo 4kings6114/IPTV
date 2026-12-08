@@ -83,17 +83,28 @@ import io.github.fourkings6114.iptv.ui.player.FloatingPlayerService
 import io.github.fourkings6114.iptv.ui.player.MultiViewActivity
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import io.github.fourkings6114.iptv.ui.player.PlayerActivity
+import androidx.compose.foundation.layout.heightIn
 import io.github.fourkings6114.iptv.ui.screens.ChannelsScreen
 import io.github.fourkings6114.iptv.ui.screens.EpgGuideScreen
 import io.github.fourkings6114.iptv.ui.screens.FolderEditorDialog
 import io.github.fourkings6114.iptv.ui.screens.HomeScreen
 import io.github.fourkings6114.iptv.ui.screens.HubSettingsScreen
+import io.github.fourkings6114.iptv.ui.screens.LocalM3uNameDialog
 import io.github.fourkings6114.iptv.ui.screens.SavedScreen
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import io.github.fourkings6114.iptv.update.ApkUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private data class PendingLocalM3uImport(
+    val fileName: String,
+    val suggestedName: String,
+    val rawText: String,
+    val channelCountHint: Int,
+)
 
 private data class NavTab(
     val index: Int,
@@ -122,7 +133,11 @@ class MainActivity : ComponentActivity() {
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
             var inlineChannel by remember { mutableStateOf<Channel?>(null) }
             var openUpdateSection by remember { mutableStateOf(false) }
+            var openSourcesSection by remember { mutableStateOf(false) }
             var openChangelogInSettings by remember { mutableStateOf(false) }
+            var openLiveSearch by remember { mutableStateOf(false) }
+            var openLivePackPicker by remember { mutableStateOf(false) }
+            var pendingLocalM3u by remember { mutableStateOf<PendingLocalM3uImport?>(null) }
             var menuChannel by remember { mutableStateOf<Channel?>(null) }
             var castChannel by remember { mutableStateOf<Channel?>(null) }
             var showQuickNewFolder by remember { mutableStateOf(false) }
@@ -179,8 +194,13 @@ class MainActivity : ComponentActivity() {
                 if (activeTab != 1 || !state.settings.inlinePlayerEnabled) {
                     inlineChannel = null
                 }
+                if (activeTab != 1) {
+                    openLiveSearch = false
+                    openLivePackPicker = false
+                }
                 if (activeTab != 4) {
                     openUpdateSection = false
+                    openSourcesSection = false
                     openChangelogInSettings = false
                 }
             }
@@ -238,21 +258,39 @@ class MainActivity : ComponentActivity() {
                     scope.launch {
                         val lang = vm.state.value.settings.language
                         runCatching {
-                            var displayName = "Local M3U"
-                            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                                if (c.moveToFirst()) {
-                                    val raw = c.getString(0)?.trim().orEmpty()
-                                    if (raw.isNotEmpty()) {
-                                        displayName = raw.substringBeforeLast('.').ifBlank { raw }.take(48)
+                            withContext(Dispatchers.IO) {
+                                var rawFileName = "playlist.m3u"
+                                var suggested = "Local M3U"
+                                contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                                    if (c.moveToFirst()) {
+                                        val raw = c.getString(0)?.trim().orEmpty()
+                                        if (raw.isNotEmpty()) {
+                                            rawFileName = raw.take(80)
+                                            suggested = raw.substringBeforeLast('.').ifBlank { raw }.take(48)
+                                        }
                                     }
                                 }
+                                val text = contentResolver.openInputStream(uri)?.use { ins ->
+                                    io.github.fourkings6114.iptv.data.CustomSourceStore.readBoundedUtf8(ins)
+                                }.orEmpty()
+                                val countHint = text.lineSequence().count { it.trimStart().startsWith("#EXTINF", ignoreCase = true) }
+                                PendingLocalM3uImport(
+                                    fileName = rawFileName,
+                                    suggestedName = suggested,
+                                    rawText = text,
+                                    channelCountHint = countHint,
+                                )
                             }
-                            val text = contentResolver.openInputStream(uri)?.use { ins ->
-                                io.github.fourkings6114.iptv.data.CustomSourceStore.readBoundedUtf8(ins)
-                            }.orEmpty()
-                            displayName to text
-                        }.onSuccess { (name, text) ->
-                            if (text.isNotBlank()) vm.importCustomLocalSource(name, text)
+                        }.onSuccess { pending ->
+                            if (pending.rawText.isNotBlank()) {
+                                pendingLocalM3u = pending
+                            } else {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    trLang(lang, "فایل انتخاب‌شده خالی است.", "Selected M3U file is empty."),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
@@ -569,6 +607,23 @@ class MainActivity : ComponentActivity() {
                                         openChangelogInSettings = true
                                         activeTab = 4
                                     },
+                                    onOpenSearch = {
+                                        openLiveSearch = true
+                                        activeTab = 1
+                                    },
+                                    onOpenSavedTab = { activeTab = 3 },
+                                    onOpenCustomSources = {
+                                        openSourcesSection = true
+                                        activeTab = 4
+                                    },
+                                    onOpenPackPicker = {
+                                        openLivePackPicker = true
+                                        activeTab = 1
+                                    },
+                                    onOpenUpdate = {
+                                        openUpdateSection = true
+                                        activeTab = 4
+                                    },
                                 )
                                 1 -> ChannelsScreen(
                                     state = state,
@@ -627,6 +682,8 @@ class MainActivity : ComponentActivity() {
                                         inlineChannel = null
                                         activeTab = 4
                                     },
+                                    initialSearchOpen = openLiveSearch,
+                                    initialPackPickerOpen = openLivePackPicker,
                                 )
                                 2 -> EpgGuideScreen(
                                     state = state,
@@ -810,11 +867,15 @@ class MainActivity : ComponentActivity() {
                                         activeTab = 1
                                     },
                                     onDeleteCustomSource = vm::deleteCustomSource,
+                                    onRenameCustomSource = { id, newName, xmltv ->
+                                        vm.renameCustomSource(id, newName, xmltv)
+                                    },
                                     onSetAppFontScale = vm::setAppFontScale,
                                     onSetInlinePlayerEnabled = vm::setInlinePlayerEnabled,
                                     onSetBatterySaver = vm::setBatterySaver,
                                     openChangelogInitially = openChangelogInSettings,
                                     openUpdateInitially = openUpdateSection,
+                                    openSourcesInitially = openSourcesSection,
                                 )
                             }
 
@@ -1044,6 +1105,19 @@ class MainActivity : ComponentActivity() {
                             onDismiss = { showWebDavDialog = false },
                         )
                     }
+
+                    pendingLocalM3u?.let { pending ->
+                        LocalM3uNameDialog(
+                            fileName = pending.fileName,
+                            suggestedName = pending.suggestedName,
+                            channelCountHint = pending.channelCountHint,
+                            onDismiss = { pendingLocalM3u = null },
+                            onConfirm = { customName, xmltvUrl ->
+                                pendingLocalM3u = null
+                                vm.importCustomLocalSource(customName, pending.rawText, xmltvUrl)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -1146,11 +1220,11 @@ private fun FloatingBottomNav(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(60.dp)
+            .heightIn(min = 60.dp)
             .clip(shape)
             .background(Color(0xF506080D))
             .border(0.75.dp, palette.strokeStrong, shape)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 6.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
