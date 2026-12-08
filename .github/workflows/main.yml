@@ -5,6 +5,11 @@ on:
     - cron: "0 3,15 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: Quick categories only, normal incremental, or full link checks
+        type: choice
+        options: [normal, quick, full]
+        default: normal
       force_check:
         description: Ignore cached healthy link results
         type: boolean
@@ -36,6 +41,7 @@ jobs:
       contents: write
     outputs:
       published_sha: ${{ steps.commit.outputs.sha }}
+      playlist_sha: ${{ steps.stage.outputs.playlist_sha }}
 
     steps:
       - name: Checkout
@@ -68,9 +74,10 @@ jobs:
           FORCE_CHECK: ${{ inputs.force_check }}
           PLAYBACK_CHECKS: ${{ inputs.playback_checks }}
           EVENT_NAME: ${{ github.event_name }}
+          BUILD_MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          args=()
+          args=(--mode "${BUILD_MODE:-normal}")
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
           weekly_playback=false
           if [[ "$EVENT_NAME" == 'schedule' ]] && [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
@@ -90,6 +97,7 @@ jobs:
           timeout --signal=TERM --kill-after=30s 105m python build_playlist.py "${args[@]}" 2>&1 | tee build.log
 
       - name: Build separate Indian playlist
+        if: inputs.mode != 'quick'
         id: indian
         continue-on-error: true
         env:
@@ -100,19 +108,35 @@ jobs:
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
           timeout --signal=TERM --kill-after=30s 10m python build_indian.py "${args[@]}" 2>&1 | tee indian-build.log
 
-      - name: Build project XMLTV guide
-        id: project_epg
-        continue-on-error: true
-        run: timeout --signal=TERM --kill-after=30s 15m python -m iptv_builder.project_epg
+      - name: Restore independent guide and logo maintenance
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .cache/maintenance
+          key: playlist-maintenance-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: playlist-maintenance-${{ github.ref_name }}-
 
-      - name: Build self-hosted channel logo mirror (WebP for GitHub Pages)
-        id: logo_mirror
-        continue-on-error: true
+      - name: Adopt last validated maintenance artifacts
+        run: python -m iptv_builder.maintenance
+
+      - name: Verify staged publication checksums
+        run: python -c 'from pathlib import Path; from iptv_builder.publication import verify_manifest; verify_manifest(Path("."))'
+
+      - name: Timing and freshness summary
+        if: always()
         run: |
-          set -euo pipefail
-          python -m pip install --quiet --no-input --only-binary=:all: --require-hashes -r .github/requirements/logo-mirror.txt || true
-          timeout --signal=TERM --kill-after=30s 8m python -m iptv_builder.logo_mirror \
-            --root . --cache .cache/iptv/logo-mirror --max-logos 1600 --max-fetch 400 --workers 12
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(".cache/iptv/last_run.json")
+          data = json.loads(path.read_text()) if path.exists() else {}
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("## Playlist build diagnostics\n")
+              out.write("Status: " + str(data.get("status", "unknown")) + "\n\n")
+              for name, seconds in data.get("stage_seconds", {}).items():
+                  out.write(f"- {name}: {seconds}s\n")
+              if data.get("health_rechecked") is False:
+                  out.write("\nQuick mode: previous health timestamps retained; no network checks.\n")
+          PY
 
       - name: Commit and push generated files only
         id: commit
@@ -133,7 +157,7 @@ jobs:
 
           names = ["playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u", "build_stats.txt", "build_summary.json",
                    "persian.m3u", "news.m3u", "music.m3u", "sports.m3u", "gaming.m3u", "movies.m3u", "kids.m3u",
-                   "dead_links.txt", "favorites.m3u"]
+                   "dead_links.txt", "favorites.m3u", "publication.json"]
           report = json.loads(Path("build_report.json").read_text(encoding="utf-8"))
           for name in report["personalization"]["managed_files"]:
               if not re.fullmatch(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u", name):
@@ -175,7 +199,10 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Stage Pages with latest telemetry and last meaningful publication
-        run: python -m iptv_builder.site --root . --runtime .cache/iptv/last_run.json --output .cache/pages-site
+        id: stage
+        run: |
+          python -m iptv_builder.site --root . --runtime .cache/iptv/last_run.json --output .cache/pages-site
+          echo "playlist_sha=$(sha256sum .cache/pages-site/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Include last valid project guide in Pages
         run: |
@@ -293,3 +320,24 @@ jobs:
         id: deployment
         if: steps.pages.outputs.ready == 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Verify live Pages playlist after deployment
+        if: steps.pages.outputs.ready == 'true'
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SHA: ${{ needs.update.outputs.playlist_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$PAGES_URL" && test -n "$EXPECTED_SHA"
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error --location --max-time 30 "${PAGES_URL%/}/playlist.m3u?revision=${EXPECTED_SHA}" -o /tmp/live-playlist.m3u; then
+              actual=$(sha256sum /tmp/live-playlist.m3u | cut -d' ' -f1)
+              if [ "$actual" = "$EXPECTED_SHA" ]; then
+                echo "Live playlist checksum verified" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::Live playlist is missing or stale; build success alone is not publication success"
+          exit 1

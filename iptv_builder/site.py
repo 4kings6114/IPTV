@@ -48,6 +48,9 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     ):
         raise ValueError("Pages snapshot and successful runtime/playlist counts disagree")
     destination.mkdir(parents=True, exist_ok=True)
+    manifest = read_json(root / "publication.json")
+    if manifest:
+        atomic_write(destination / "publication.json", compact_json_text(manifest))
     report = public_data(dict(snapshot))
     # Update telemetry every successful build, even when the meaningful static
     # snapshot and its original publication timestamp intentionally did not churn.
@@ -86,10 +89,15 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 "segment_verification",
                 "budget",
                 "changed_files",
+                "stage_seconds",
+                "mode",
+                "health_rechecked",
             )
             if key in runtime
         }
     )
+    if "category_changes" in runtime:
+        report["category_changes"] = public_data(runtime["category_changes"])
     report["last_run"] = telemetry
     report["site"] = {"preview": preview, "omitted_sensitive_streams": 0}
     names = list(BASE_PLAYLISTS)
