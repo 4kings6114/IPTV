@@ -77,3 +77,34 @@ Do not promise all formats, DRM bypass, or hardware-independent 4K/HDR support.
   favorites/meta, nested-transaction rollback and backup roundtrip. They are
   compiled in CI; execution still requires a device/emulator. Migration fixtures
   use versioned DDL builders, not independently archived historical DB files.
+
+## Pending source-only search/sync performance update (no APK requested)
+
+- Voice recognizer requests en-US in main and MultiView regardless of interface
+  locale; this config is not translation and recognizers may ignore language hints.
+- Prepared queries, precompiled regexes and bounded thread-safe normalization cache
+  avoid repeated normalization/regex compilation. Voice candidate scanning and
+  MultiView matching run on Default, not the UI thread; stale filters cooperate
+  with cancellation. Filters/parental restrictions remain in effect.
+- Main/alternative/backup downloads overlap (maximum three tasks); small optional
+  metadata downloads also overlap with shorter per-call timeouts. Channel results
+  reach the UI before EPG/metadata finishes. Active-pack checks prevent late results
+  replacing a newly selected pack. EPG retains validators on manual refresh and
+  accepts 304 without re-downloading/reindexing unchanged content.
+- Production ChannelSearch and VoiceSearchConfig compiled with Kotlin 2.5 and ran
+  against a narrow JVM Channel fixture, including aliases, locale independence,
+  concurrent cache access and 5,000 synthetic channels. Twenty warm catalog scans
+  took about 0.2 seconds total in this sandbox; NOT an Android/device or recognizer
+  latency measurement. No Android APK, release or full Android build was run.
+- Shared preferences/settings and the entire repository/Compose integration still
+  need Android compilation and device/network validation before publication.
+
+## Follow-up implementation status
+
+The previously listed search/sync bottlenecks now have source changes, documented
+in `TECHNICAL_REVIEW.fa.md`: local EPG staging outside SQLite write transactions,
+keyed synchronization/single-flight, IO-only pack resolution, catalog derivation
+cache/extraction, lifecycle-aware MultiView resume and removal of logo retry sleeps.
+Standalone Kotlin fixture checks passed. Full Android compilation, real-parser
+JUnit execution and device/SQLite integration still require validation. No APK or
+release was generated for this follow-up.

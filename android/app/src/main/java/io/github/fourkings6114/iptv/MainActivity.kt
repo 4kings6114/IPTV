@@ -156,19 +156,28 @@ class MainActivity : ComponentActivity() {
             val voiceSearchLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.StartActivityForResult()
             ) { result ->
+                if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
                 val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                val spoken = io.github.fourkings6114.iptv.data.ChannelSearch.bestSpeechResult(matches.orEmpty(), state.allChannels).trim()
-                if (spoken.isNotEmpty()) {
-                    if (voiceTargetEpg) vm.setEpgSearch(spoken) else vm.setSearchQuery(spoken)
+                val forEpg = voiceTargetEpg
+                val channels = state.allChannels
+                scope.launch {
+                    val spoken = withContext(Dispatchers.Default) {
+                        io.github.fourkings6114.iptv.data.ChannelSearch.bestSpeechResult(matches.orEmpty(), channels)
+                    }
+                    if (spoken.isNotEmpty()) {
+                        if (forEpg) vm.setEpgSearch(spoken) else vm.setSearchQuery(spoken)
+                    }
                 }
             }
 
             fun startVoiceSearch(forEpg: Boolean) {
                 voiceTargetEpg = forEpg
-                val langTag = if (state.settings.language == AppLanguage.FA) "fa-IR" else "en-US"
+                val langTag = io.github.fourkings6114.iptv.data.VoiceSearchConfig.LANGUAGE
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE, langTag)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, langTag)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, io.github.fourkings6114.iptv.data.VoiceSearchConfig.MAX_RESULTS)
                     putExtra(
                         RecognizerIntent.EXTRA_PROMPT,
                         trLang(state.settings.language, "نام شبکه یا برنامه را بگویید...", "Speak channel or show name..."),

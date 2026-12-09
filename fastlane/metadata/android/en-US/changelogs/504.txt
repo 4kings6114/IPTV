@@ -1,0 +1,1 @@
+English voice recognition independent of UI language. Faster catalog filtering and overlapping refreshes. Stage EPG before SQLite writes; share duplicate sync requests and cache catalog ordering. Fix EPG visibility filters, stale results and MultiView lifecycle resume. Device testing remains required.

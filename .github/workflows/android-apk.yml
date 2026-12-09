@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.5.3 or tag)"
+        description: "Override versionName (default: 0.5.4 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.5.3)"
+        description: "Release tag when publish_release=true (e.g. v0.5.4)"
         required: false
-        default: "v0.5.3"
+        default: "v0.5.4"
 
 permissions:
   contents: read
@@ -83,7 +83,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.5.3"
+          version_name="0.5.4"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -559,6 +559,12 @@ jobs:
           ### وضعیت امضای APK
           - Signing mode: **\`${MODE}\`**
           - ${SIGN_NOTE}
+
+          ### تازه‌ها در \`v0.5.4\`
+          - ورودی صوتی انگلیسی مستقل از زبان رابط؛ بهبود جست‌وجوی اصلی، EPG و MultiView.
+          - آماده‌سازی EPG پیش از تراکنش دیتابیس؛ کش ترتیب کانال‌ها و کاهش صف تازه‌سازی.
+          - اصلاح فیلتر مخفی/کودک، نتایج قدیمی EPG و ادامهٔ پخش MultiView.
+          - راهنمای تست: android/TEST_GUIDE.fa.md در مخزن. تست واقعی دستگاه همچنان لازم است.
 
           ### تازه‌ها در \`v0.5.3\`
           - بهبود پایداری چرخهٔ عمر پخش، ادامه پس از توقف پس‌زمینه و جلوگیری از اتصال مجدد ناخواسته پس از بستن پلیر؛ حفظ توقف دستی و مالکیت نشست شناور.

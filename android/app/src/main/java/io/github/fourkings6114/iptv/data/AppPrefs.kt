@@ -92,9 +92,11 @@ class AppPrefs(context: Context) {
         notifPermissionAsked = prefs.getBoolean(KEY_NOTIF_PERM_ASKED, false),
     )
 
+    @Synchronized
     fun update(transform: (UserSettings) -> UserSettings) {
         val prev = _settings.value
         val next = transform(prev)
+        if (next == prev) return
         _settings.value = next
         if (next.webdavPass != prev.webdavPass) {
             secrets.putSecret(KEY_WEBDAV_PASS, next.webdavPass)

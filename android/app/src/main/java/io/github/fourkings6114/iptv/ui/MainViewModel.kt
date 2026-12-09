@@ -63,8 +63,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -167,11 +169,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(
         MainUiState(
             settings = prefs.current,
-            activePack = repo.resolvePackSync(prefs.current.activePackId),
+            activePack = RepoCatalog.byId(prefs.current.activePackId),
         )
     )
     val state: StateFlow<MainUiState> = _state.asStateFlow()
 
+    private val catalogFilter = CatalogFilterEngine()
     private var filterJob: Job? = null
     private var epgGridJob: Job? = null
     private val appInForeground = MutableStateFlow(true)
@@ -179,9 +182,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            prefs.settings.collect { next ->
-                _state.update { it.copy(settings = next, activePack = repo.resolvePackSync(next.activePackId)) }
+            prefs.settings.collectLatest { next ->
+                val pack = withContext(Dispatchers.IO) { repo.resolvePackSync(next.activePackId) }
+                _state.update { it.copy(settings = next, activePack = pack) }
                 recomputeFiltered()
+                refreshEpgGrid()
             }
         }
         viewModelScope.launch {
@@ -206,6 +211,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             PlaybackSession.parentalUnlocked.collect { unlocked ->
                 _state.update { it.copy(parentalUnlocked = unlocked) }
+                recomputeFiltered()
+                refreshEpgGrid()
             }
         }
         viewModelScope.launch {
@@ -252,16 +259,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val now = System.currentTimeMillis()
         lastEpgRefreshTickMs = now
         val st = _state.value
-        val refreshed = runCatching {
+        val refreshed = try {
             repo.loadNowNext(st.activePack.epgPath, st.settings.epgOffsetMinutes)
-        }.getOrDefault(st.nowNext)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            st.nowNext
+        }
+        // A pack/offset may change while SQLite is running on IO.
+        val current = _state.value
+        if (current.activePack.id != st.activePack.id ||
+            current.settings.epgOffsetMinutes != st.settings.epgOffsetMinutes) return
         PlaybackSession.updateNowNext(refreshed)
         _state.update { it.copy(nowMs = now, nowNext = refreshed) }
+        if (current.settings.onlyWithEpg || current.selectedLiveTopic != null || current.searchQuery.isNotBlank()) {
+            recomputeFiltered()
+        }
     }
 
     private suspend fun bootInitial() {
         val customSources = repo.getCustomSources()
-        val pack = repo.resolvePackSync(prefs.current.activePackId)
+        val pack = withContext(Dispatchers.IO) { repo.resolvePackSync(prefs.current.activePackId) }
         val cached = repo.loadCachedChannels(pack.id)
         val favs = repo.getFavorites()
         val folders = repo.getFolders()
@@ -327,10 +345,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var selectPackJob: Job? = null
+
     fun selectPack(packId: String, forceSync: Boolean = false) {
-        val pack = repo.resolvePackSync(packId)
-        prefs.update { it.copy(activePackId = pack.id) }
-        viewModelScope.launch {
+        selectPackJob?.cancel()
+        selectPackJob = viewModelScope.launch {
+            val pack = withContext(Dispatchers.IO) { repo.resolvePackSync(packId) }
+            prefs.update { it.copy(activePackId = pack.id) }
             val cached = repo.loadCachedChannels(pack.id)
             val nowNext = repo.loadNowNext(pack.epgPath, prefs.current.epgOffsetMinutes)
             val lastSync = repo.loadLastSyncMs(pack.id)
@@ -361,12 +382,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun syncActivePack(forcePlaylist: Boolean = true, forceEpg: Boolean = true) {
         val pack = _state.value.activePack
         viewModelScope.launch {
-            val res = repo.syncPack(pack, forceEpg = forceEpg, forcePlaylist = forcePlaylist)
+            val res = repo.syncPack(pack, forceEpg = forceEpg, forcePlaylist = forcePlaylist,
+                onPlaylistReady = { channels ->
+                    withContext(Dispatchers.Main) {
+                        if (_state.value.activePack.id == pack.id) {
+                            _state.update { it.copy(allChannels = channels) }
+                            recomputeFiltered()
+                        }
+                    }
+                })
             res.onSuccess { freshChannels ->
+                if (_state.value.activePack.id != pack.id) return@onSuccess
                 val nowNext = repo.loadNowNext(pack.epgPath, prefs.current.epgOffsetMinutes)
                 val sum = repo.loadCachedSummary()
                 val lastSync = repo.loadLastSyncMs(pack.id)
                 val lastEpg = repo.loadLastEpgSyncMs(pack.epgPath)
+                if (_state.value.activePack.id != pack.id) return@onSuccess
                 PlaybackSession.updateNowNext(nowNext)
                 _state.update {
                     it.copy(
@@ -860,24 +891,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         epgGridJob = viewModelScope.launch {
             if (debounceMs > 0L) delay(debounceMs)
             val st = _state.value
-            val q = st.epgSearch.trim().lowercase()
+            val q = st.epgSearch.trim()
+            val search = io.github.fourkings6114.iptv.data.ChannelSearch.prepare(q)
             val hidden = st.settings.hiddenGroups
             val candidates = withContext(Dispatchers.Default) {
-                st.allChannels.filter { ch ->
+                // Stop at the display limit rather than materializing every matching channel.
+                st.allChannels.asSequence().filter { ch ->
+                    coroutineContext.ensureActive()
                     if (ch.group in hidden) return@filter false
-                    if (st.epgGroup != null && ch.group != st.epgGroup) return@filter false
-                    if (st.nowNextFor(ch) == null) return@filter false
-                    if (q.isNotEmpty()) {
-                        val liveTitle = st.nowNextFor(ch)?.now?.title?.lowercase().orEmpty()
-                        val nextTitle = st.nowNextFor(ch)?.next?.title?.lowercase().orEmpty()
-                        ch.cleanName.lowercase().contains(q) ||
-                            ch.number?.toString() == q ||
-                            liveTitle.contains(q) ||
-                            nextTitle.contains(q)
-                    } else {
-                        true
+                    val channelOverride = st.channelOverrides[ch.key]
+                    if (channelOverride?.hidden == true) return@filter false
+                    if (st.settings.kidsMode && !st.parentalUnlocked && !ParentalLock.isChannelKidsFriendly(ch)) {
+                        return@filter false
                     }
-                }.take(160) // Smooth 60fps virtualized 2D grid window per group/search.
+                    if (st.epgGroup != null && ch.group != st.epgGroup) return@filter false
+                    val nn = st.nowNextFor(ch) ?: return@filter false
+                    search.matches(ch.cleanName, ch.name, channelOverride?.customName.orEmpty(),
+                        ch.number?.toString().orEmpty(), nn.now?.title.orEmpty(), nn.next?.title.orEmpty())
+                }.take(160).toList()
             }
             _state.update { it.copy(epgLoading = true, epgChannels = candidates) }
             val start = st.epgWindowStartMs
@@ -1427,6 +1458,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val pack = _state.value.activePack
             val nn = repo.loadNowNext(pack.epgPath, clamped)
+            if (_state.value.activePack.id != pack.id || prefs.current.epgOffsetMinutes != clamped) return@launch
             PlaybackSession.updateNowNext(nn)
             _state.update { it.copy(nowNext = nn) }
             refreshEpgGrid()
@@ -1455,76 +1487,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (debounceMs > 0L) delay(debounceMs)
             val st = _state.value
             val computed = withContext(Dispatchers.Default) {
-                val all = st.allChannels
-                val hidden = st.settings.hiddenGroups
-                val groupCountsAll = LinkedHashMap<String, Int>()
-                val countries = LinkedHashSet<String>()
-                for (ch in all) {
-                    groupCountsAll[ch.group] = (groupCountsAll[ch.group] ?: 0) + 1
-                    if (ch.country.isNotBlank()) countries.add(ch.country)
-                }
-                val visibleGroups = groupCountsAll.entries
-                    .filter { it.key !in hidden }
-                    .map { GroupCount(it.key, it.value) }
-
-                val q = st.searchQuery.trim().lowercase()
-                val watchCounts = if (st.settings.sort == ChannelSort.MOST_WATCHED) {
-                    st.history.associate { it.channelKey to it.watchCount }
-                } else {
-                    emptyMap()
-                }
-
-                val topicBase = if (st.selectedLiveTopic != null) {
-                    LiveNowFilter.filterChannels(all, st.nowNext, st.selectedLiveTopic, limit = 500)
-                        .mapTo(HashSet()) { it.first.key }
-                } else {
-                    null
-                }
-                val filtered = all.filter { ch ->
-                    if (ch.group in hidden) return@filter false
-                    val ov = st.channelOverrides[ch.key]
-                    if (ov?.hidden == true) return@filter false
-                    if (st.settings.kidsMode && !st.parentalUnlocked && !ParentalLock.isChannelKidsFriendly(ch)) {
-                        return@filter false
-                    }
-                    if (st.settings.hideGeoBlocked && st.channelHealth[ch.key]?.status == ProbeStatus.GEO_BLOCKED) {
-                        return@filter false
-                    }
-                    if (topicBase != null && ch.key !in topicBase) return@filter false
-                    if (st.selectedGroup != null && ch.group != st.selectedGroup) return@filter false
-                    if (st.selectedQuality != null && !ch.quality.equals(st.selectedQuality, ignoreCase = true)) {
-                        return@filter false
-                    }
-                    if (st.selectedCountry != null && !ch.country.equals(st.selectedCountry, ignoreCase = true)) {
-                        return@filter false
-                    }
-                    if (st.onlyWithBackup && !ch.hasBackup) return@filter false
-                    if (st.settings.onlyWithEpg && st.nowNextFor(ch)?.now == null) return@filter false
-                    if (q.isNotEmpty()) {
-                        val nn = st.nowNextFor(ch)
-                        val custom = ov?.customName?.lowercase().orEmpty()
-                        io.github.fourkings6114.iptv.data.ChannelSearch.matches(
-                            q, ch.cleanName, custom, ch.name, ch.group, ch.country,
-                            ch.number?.toString().orEmpty(), nn?.now?.title.orEmpty(),
-                        )
-                    } else {
-                        true
-                    }
-                }
-
-                val sorted = when (st.settings.sort) {
-                    ChannelSort.DEFAULT -> filtered
-                    ChannelSort.NUMBER -> filtered.sortedWith(compareBy<Channel> { it.number ?: Int.MAX_VALUE }.thenBy { it.sortOrder })
-                    ChannelSort.NAME_ASC -> filtered.sortedBy { it.cleanName.lowercase() }
-                    ChannelSort.MOST_WATCHED -> filtered.sortedWith(
-                        compareByDescending<Channel> { watchCounts[it.key] ?: 0 }.thenBy { it.sortOrder }
-                    )
-                    ChannelSort.QUALITY -> filtered.sortedWith(
-                        compareByDescending<Channel> { it.qualityRank }.thenBy { it.sortOrder }
-                    )
-                }
-
-                Triple(sorted, visibleGroups, Pair(groupCountsAll.keys.toList(), countries.sorted()))
+                val context = coroutineContext
+                catalogFilter.compute(st) { context.ensureActive() }
             }
 
             _state.update {

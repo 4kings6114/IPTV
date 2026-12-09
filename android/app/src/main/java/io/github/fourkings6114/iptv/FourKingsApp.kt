@@ -109,15 +109,9 @@ class FourKingsApp : Application(), ImageLoaderFactory {
                     .removeHeader("Referer")
                     .removeHeader("Origin")
                     .build()
-                val resp = chain.proceed(req)
-                if (resp.code == 429) {
-                    val retrySec = resp.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 2L) ?: 1L
-                    resp.close()
-                    runCatching { Thread.sleep(retrySec * 650L) }
-                    chain.proceed(req)
-                } else {
-                    resp
-                }
+                // Do not sleep an OkHttp worker or immediately repeat a rate-limited request.
+                // Let the image layer display its fallback; a later load can retry normally.
+                chain.proceed(req)
             }
             .build()
 

@@ -8,8 +8,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * WAL-mode SQLite store with prepared bulk inserts so ~5,000 channels and 150k+ XMLTV
- * programmes sync in ~1-2s with low peak memory and instant offline cold startup.
+ * WAL-mode SQLite store with prepared bulk inserts and streaming XMLTV ingestion.
+ * Runtime and startup latency depend on the device, database and input size; benchmark
+ * on target hardware rather than assuming a fixed sync duration.
  */
 class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOpenHelper(context, databaseName, null, DB_VERSION) {
     init {

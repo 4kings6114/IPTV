@@ -96,6 +96,11 @@ import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 
 private data class SlotUiState(
     val channel: Channel? = null,
@@ -109,6 +114,8 @@ class MultiViewActivity : ComponentActivity() {
     private val players = arrayOfNulls<ExoPlayer>(4)
     private val attempts = Array<List<PlaybackAttempt>>(4) { emptyList() }
     private val attemptIdx = IntArray(4) { 0 }
+    private val resumeSlots = BooleanArray(4)
+    private var activityStarted = false
 
     private val allChannelsState = MutableStateFlow<List<Channel>>(emptyList())
     private val slotsState = MutableStateFlow(List(4) { SlotUiState() })
@@ -258,9 +265,18 @@ class MultiViewActivity : ComponentActivity() {
     private var streamGuardHandle: io.github.fourkings6114.iptv.data.StreamingTrafficGuard.SessionHandle? = null
 
     override fun onStop() {
+        activityStarted = false
         super.onStop()
         if (!isChangingConfigurations) {
-            for (i in players.indices) players[i]?.pause()
+            for (i in players.indices) {
+                val player = players[i]
+                resumeSlots[i] = PlaybackLifecyclePolicy.onStop(
+                    finishing = isFinishing, changingConfiguration = false,
+                    floatingHandoff = false, backgroundAudio = false,
+                    wantedPlayback = player?.playWhenReady == true,
+                ).resumeOnStart
+                player?.pause()
+            }
             streamGuardHandle?.release()
             streamGuardHandle = null
         }
@@ -268,12 +284,16 @@ class MultiViewActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        activityStarted = true
         if (streamGuardHandle == null) {
             streamGuardHandle = app.acquireStreamGuard()
         }
         val limit = layoutCountState.value
         for (i in 0 until limit) {
-            if (slotsState.value[i].channel != null) players[i]?.play()
+            if (resumeSlots[i] && slotsState.value[i].channel != null) {
+                if (players[i]?.playerError != null) playAttempt(i) else players[i]?.play()
+            }
+            resumeSlots[i] = false
         }
     }
 
@@ -307,7 +327,9 @@ class MultiViewActivity : ComponentActivity() {
                     syncKeepScreenOn()
                 }
                 override fun onPlayerError(error: PlaybackException) {
-                    if (app.prefs.current.autoFailover && attemptIdx[idx] + 1 < attempts[idx].size) {
+                    if (activityStarted && !isFinishing && !isDestroyed &&
+                        players[idx]?.playWhenReady == true && app.prefs.current.autoFailover &&
+                        attemptIdx[idx] + 1 < attempts[idx].size) {
                         attemptIdx[idx]++
                         playAttempt(idx)
                     } else {
@@ -563,15 +585,21 @@ private fun MultiViewRoot(
     if (pickingForSlot in 0..3) {
         var q by remember(pickingForSlot) { mutableStateOf("") }
         val context = LocalContext.current
+        val searchScope = rememberCoroutineScope()
         val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val results = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty()
-                val spoken = ChannelSearch.bestSpeechResult(results, allChannels)
-                if (spoken.isNotBlank()) q = spoken
+                searchScope.launch {
+                    val spoken = withContext(Dispatchers.Default) { ChannelSearch.bestSpeechResult(results, allChannels) }
+                    if (spoken.isNotBlank()) q = spoken
+                }
             }
         }
-        val filtered = remember(allChannels, q) {
-            allChannels.filter { ChannelSearch.matches(it, q) }
+        val filtered by produceState(initialValue = emptyList<Channel>(), allChannels, q) {
+            value = withContext(Dispatchers.Default) {
+                val search = ChannelSearch.prepare(q)
+                allChannels.filter { coroutineContext.ensureActive(); search.matches(it) }
+            }
         }
         ModalBottomSheet(
             onDismissRequest = { pickingForSlot = -1 },
@@ -617,8 +645,9 @@ private fun MultiViewRoot(
                     IconButton(onClick = {
                         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang == io.github.fourkings6114.iptv.data.AppLanguage.FA) "fa-IR" else "en-US")
-                            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, io.github.fourkings6114.iptv.data.VoiceSearchConfig.LANGUAGE)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, io.github.fourkings6114.iptv.data.VoiceSearchConfig.LANGUAGE)
+                            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, io.github.fourkings6114.iptv.data.VoiceSearchConfig.MAX_RESULTS)
                         }
                         runCatching { voiceLauncher.launch(intent) }.onFailure {
                             Toast.makeText(context, io.github.fourkings6114.iptv.ui.i18n.trLang(lang, "جستجوی صوتی در دسترس نیست؛ نام را تایپ کنید", "Voice search unavailable; type a name"), Toast.LENGTH_LONG).show()

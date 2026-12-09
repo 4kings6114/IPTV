@@ -3,9 +3,15 @@ package io.github.fourkings6114.iptv.data
 import android.os.Build
 import io.github.fourkings6114.iptv.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -22,7 +28,23 @@ class IptvRepository(
     private val appFilesDir: File? = null,
     private val appPrefs: AppPrefs? = null,
 ) {
-    private val syncMutex = Mutex()
+    // Same-pack writers serialize, unrelated packs do not wait for each other's metadata.
+    private val syncFlights = SyncSingleFlight<Result<List<Channel>>>()
+    private val packLocks = KeyedMutex()
+    private val epgLocks = KeyedMutex()
+    private val metadataMutex = Mutex()
+    private val activeSyncs = java.util.concurrent.atomic.AtomicInteger(0)
+    // Metadata must not hold the user behind several independent 45s read timeouts.
+    private val metadataClient = httpClient.newBuilder()
+        .connectTimeout(7, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+        .callTimeout(18, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
+
+    private suspend fun optionalEntries(path: String?): List<RawM3uEntry> {
+        if (path == null) return emptyList()
+        return try { fetchM3uEntriesWithFallback(path) } catch (error: IOException) { emptyList() }
+    }
     private val _syncProgress = MutableStateFlow(SyncProgress())
     val syncProgress: StateFlow<SyncProgress> = _syncProgress.asStateFlow()
 
@@ -113,132 +135,173 @@ class IptvRepository(
         pack: PlaylistPack,
         forceEpg: Boolean = false,
         forcePlaylist: Boolean = false,
+        onPlaylistReady: suspend (List<Channel>) -> Unit = {},
+    ): Result<List<Channel>> {
+        // Force flags are part of identity: never downgrade an explicit user refresh.
+        val key = "${pack.id}|${pack.path}|${pack.epgPath}|$forceEpg|$forcePlaylist"
+        val result = syncFlights.run(key) {
+            syncPackInternal(pack, forceEpg, forcePlaylist, onPlaylistReady)
+        }
+        // Followers receive the shared result too. The owner also received an early update.
+        result.getOrNull()?.let { onPlaylistReady(it) }
+        return result
+    }
+
+    private suspend fun syncPackInternal(
+        pack: PlaylistPack,
+        forceEpg: Boolean = false,
+        forcePlaylist: Boolean = false,
+        onPlaylistReady: suspend (List<Channel>) -> Unit = {},
     ): Result<List<Channel>> = withContext(Dispatchers.IO) {
-        syncMutex.withLock {
-            try {
-                val now = System.currentTimeMillis()
-                val existing = db.getChannels(pack.id)
-                val lastPackSync = db.getMeta("sync_pack_${pack.id}")?.toLongOrNull() ?: 0L
-                val needsPlaylist = forcePlaylist || existing.isEmpty() || (now - lastPackSync) > 1_800_000L
+        activeSyncs.incrementAndGet()
+        try {
+            packLocks.withLock(pack.id) {
+                try {
+                    val now = System.currentTimeMillis()
+                    val existing = db.getChannels(pack.id)
+                    val lastPackSync = db.getMeta("sync_pack_${pack.id}")?.toLongOrNull() ?: 0L
+                    val needsPlaylist = forcePlaylist || existing.isEmpty() || (now - lastPackSync) > 1_800_000L
 
-                val isCustom = CustomSourceStore.isCustomPackId(pack.id)
-                val customSrc = if (isCustom) {
-                    val sid = CustomSourceStore.extractSourceId(pack.id)
-                    getCustomSourcesSync().firstOrNull { it.id == sid }
-                        ?: throw IOException("Custom source not found")
-                } else null
+                    val isCustom = CustomSourceStore.isCustomPackId(pack.id)
+                    val customSrc = if (isCustom) {
+                        val sid = CustomSourceStore.extractSourceId(pack.id)
+                        getCustomSourcesSync().firstOrNull { it.id == sid }
+                            ?: throw IOException("Custom source not found")
+                    } else null
 
-                val channels = if (needsPlaylist) {
-                    _syncProgress.value = SyncProgress(
-                        isSyncing = true,
-                        fraction = 0.15f,
-                        stageFa = "در حال دریافت لیست شبکه‌ها (${pack.titleFa})...",
-                        stageEn = "Fetching playlist (${pack.titleEn})...",
-                    )
-                    val primaryEntries = if (customSrc != null) {
-                        fetchCustomM3uEntries(customSrc)
-                    } else {
-                        fetchM3uEntriesWithFallback(pack.path)
-                    }
-                    if (primaryEntries.isEmpty()) {
-                        throw IOException("Empty playlist returned for ${pack.path}")
-                    }
-
-                    _syncProgress.value = SyncProgress(
-                        isSyncing = true,
-                        fraction = 0.35f,
-                        stageFa = "در حال ادغام لینک‌های جایگزین و پشتیبان...",
-                        stageEn = "Merging alternative & backup mirrors...",
-                    )
-                    val altEntries = if (customSrc != null) emptyList() else pack.alternativesPath?.let { path ->
-                        runCatching { fetchM3uEntriesWithFallback(path) }
-                            .getOrDefault(emptyList())
-                    }.orEmpty()
-                    val backupEntries = if (customSrc != null) emptyList() else pack.backupPath?.let { path ->
-                        runCatching { fetchM3uEntriesWithFallback(path) }
-                            .getOrDefault(emptyList())
-                    }.orEmpty()
-
-                    val merged = M3uParser.buildChannelsWithMirrors(
-                        packId = pack.id,
-                        primaryEntries = primaryEntries,
-                        alternativeEntries = altEntries,
-                        backupEntries = backupEntries,
-                    )
-                    db.replaceChannels(pack.id, merged)
-                    db.putMeta("sync_pack_${pack.id}", now.toString())
-                    if (customSrc != null) {
-                        val updated = getCustomSourcesSync().map {
-                            if (it.id == customSrc.id) it.copy(channelCount = merged.size, lastSyncMs = now) else it
+                    val channels = if (needsPlaylist) {
+                        _syncProgress.value = SyncProgress(
+                            isSyncing = true,
+                            fraction = 0.15f,
+                            stageFa = "در حال دریافت لیست شبکه‌ها (${pack.titleFa})...",
+                            stageEn = "Fetching playlist (${pack.titleEn})...",
+                        )
+                        // Independent downloads overlap; primary remains mandatory. At most 3 requests.
+                        val downloaded = coroutineScope {
+                            val primary = async(Dispatchers.IO) {
+                                if (customSrc != null) fetchCustomM3uEntries(customSrc)
+                                else fetchM3uEntriesWithFallback(pack.path)
+                            }
+                            val alternatives = async(Dispatchers.IO) {
+                                if (customSrc != null) emptyList() else optionalEntries(pack.alternativesPath)
+                            }
+                            val backup = async(Dispatchers.IO) {
+                                if (customSrc != null) emptyList() else optionalEntries(pack.backupPath)
+                            }
+                            Triple(primary.await(), alternatives.await(), backup.await())
                         }
-                        db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(updated).toString())
-                    }
-                    merged
-                } else {
-                    existing
-                }
+                        val primaryEntries = downloaded.first
+                        val altEntries = downloaded.second
+                        val backupEntries = downloaded.third
+                        if (primaryEntries.isEmpty()) throw IOException("Empty playlist returned for ${pack.path}")
 
-                // Refresh EPG if forced, never synced, or older than 4 hours.
-                val lastEpgSync = db.getMeta("sync_epg_${pack.epgPath}")?.toLongOrNull() ?: 0L
-                val needsEpg = forceEpg || lastEpgSync == 0L || (now - lastEpgSync) > 4L * 3_600_000L
-                if (needsEpg) {
-                    _syncProgress.value = SyncProgress(
-                        isSyncing = true,
-                        fraction = 0.62f,
-                        stageFa = "در حال دریافت و پردازش راهنمای پخش (EPG)...",
-                        stageEn = "Downloading & indexing live TV Guide (EPG)...",
-                    )
-                    if (customSrc != null && customSrc.xmltvUrl.isNotBlank()) {
-                        runCatching { syncCustomXmltv(customSrc, now) }
+                        val merged = M3uParser.buildChannelsWithMirrors(
+                            packId = pack.id,
+                            primaryEntries = primaryEntries,
+                            alternativeEntries = altEntries,
+                            backupEntries = backupEntries,
+                        )
+                        db.replaceChannels(pack.id, merged)
+                        db.putMeta("sync_pack_${pack.id}", now.toString())
+                        if (customSrc != null) {
+                            val updated = getCustomSourcesSync().map {
+                                if (it.id == customSrc.id) it.copy(channelCount = merged.size, lastSyncMs = now) else it
+                            }
+                            db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(updated).toString())
+                        }
+                        merged
                     } else {
-                        runCatching { syncEpgInternal(pack.epgPath, forceEpg, now) }
+                        existing
                     }
-                }
 
-                // Refresh repo summary & live coverage metadata (non-fatal if offline/rate-limited).
-                val lastMetaSync = db.getMeta(META_SUMMARY_TS)?.toLongOrNull() ?: 0L
-                if (forcePlaylist || forceEpg || (now - lastMetaSync) > 3_600_000L) {
-                    _syncProgress.value = SyncProgress(
-                        isSyncing = true,
-                        fraction = 0.90f,
-                        stageFa = "به‌روزرسانی آمار و تغییرات اخیر...",
-                        stageEn = "Updating live stats & changelog...",
-                    )
-                    runCatching {
-                        val summary = fetchTextWithFallback(RepoCatalog.BUILD_SUMMARY_PATH)
-                        db.putMeta(META_SUMMARY_JSON, summary)
-                    }
-                    runCatching {
-                        val cov = fetchTextWithFallback(RepoCatalog.COVERAGE_JSON_PATH, allowRawFallback = false)
-                        db.putMeta(META_COVERAGE_JSON, cov)
-                    }
-                    runCatching {
-                        val logoJson = fetchTextWithFallback(RepoCatalog.LOGO_MANIFEST_PATH, allowRawFallback = false)
-                        if (LogoUrlHelper.loadMirrorManifestJson(logoJson, RepoCatalog.pagesBaseUrl) > 0) {
-                            db.putMeta(META_LOGO_MANIFEST_JSON, logoJson)
+                    // Make new channels searchable before slower XMLTV/metadata work completes.
+                    onPlaylistReady(channels)
+
+                    // Refresh EPG if forced, never synced, or older than 4 hours.
+                    val lastEpgSync = db.getMeta("sync_epg_${pack.epgPath}")?.toLongOrNull() ?: 0L
+                    val needsEpg = forceEpg || lastEpgSync == 0L || (now - lastEpgSync) > 4L * 3_600_000L
+                    if (needsEpg) {
+                        _syncProgress.value = SyncProgress(
+                            isSyncing = true,
+                            fraction = 0.62f,
+                            stageFa = "در حال دریافت و پردازش راهنمای پخش (EPG)...",
+                            stageEn = "Downloading & indexing live TV Guide (EPG)...",
+                        )
+                        epgLocks.withLock(pack.epgPath) {
+                            val context = currentCoroutineContext()
+                            // Another pack using this guide may have completed while we waited.
+                            val updated = db.getMeta("sync_epg_${pack.epgPath}")?.toLongOrNull() ?: 0L
+                            if (updated <= now) {
+                                try {
+                                    if (customSrc != null && customSrc.xmltvUrl.isNotBlank()) {
+                                        syncCustomXmltv(customSrc, now) { context.ensureActive() }
+                                    } else {
+                                        syncEpgInternal(pack.epgPath, forceEpg, now) { context.ensureActive() }
+                                    }
+                                } catch (error: IOException) {
+                                    // Retain the previous complete guide when offline or the new input is invalid.
+                                }
+                            }
                         }
                     }
-                    db.putMeta(META_SUMMARY_TS, now.toString())
-                }
 
-                _syncProgress.value = SyncProgress(isSyncing = false, fraction = 1f)
-                Result.success(channels)
-            } catch (err: Throwable) {
-                val msg = err.message?.take(120) ?: "Network error"
-                _syncProgress.value = SyncProgress(
-                    isSyncing = false,
-                    fraction = 0f,
-                    errorFa = "خطا در همگام‌سازی: $msg",
-                    errorEn = "Sync failed: $msg",
-                )
-                Result.failure(err)
+                    // Refresh repo summary & live coverage metadata (non-fatal if offline/rate-limited).
+                    // Optional metadata is already being fetched by another sync: do not queue behind it.
+                    if (metadataMutex.tryLock()) {
+                        try {
+                            val lastMetaSync = db.getMeta(META_SUMMARY_TS)?.toLongOrNull() ?: 0L
+                            if (forcePlaylist || forceEpg || (now - lastMetaSync) > 3_600_000L) {
+                                _syncProgress.value = SyncProgress(
+                                    isSyncing = true,
+                                    fraction = 0.90f,
+                                    stageFa = "به‌روزرسانی آمار و تغییرات اخیر...",
+                                    stageEn = "Updating live stats & changelog...",
+                                )
+                                val metadata = coroutineScope {
+                                    listOf(RepoCatalog.BUILD_SUMMARY_PATH, RepoCatalog.COVERAGE_JSON_PATH, RepoCatalog.LOGO_MANIFEST_PATH)
+                                        .map { path -> async(Dispatchers.IO) {
+                                            try { fetchTextWithFallback(path, allowRawFallback = path == RepoCatalog.BUILD_SUMMARY_PATH) }
+                                            catch (error: IOException) { null }
+                                        } }.map { it.await() }
+                                }
+                                metadata[0]?.let { db.putMeta(META_SUMMARY_JSON, it) }
+                                metadata[1]?.let { db.putMeta(META_COVERAGE_JSON, it) }
+                                metadata[2]?.let { logoJson ->
+                                    if (LogoUrlHelper.loadMirrorManifestJson(logoJson, RepoCatalog.pagesBaseUrl) > 0) {
+                                        db.putMeta(META_LOGO_MANIFEST_JSON, logoJson)
+                                    }
+                                }
+                                if (metadata.all { it != null }) db.putMeta(META_SUMMARY_TS, now.toString())
+                            }
+
+                        } finally { metadataMutex.unlock() }
+                    }
+                    _syncProgress.value = SyncProgress(isSyncing = activeSyncs.get() > 1, fraction = 1f)
+                    Result.success(channels)
+                } catch (cancelled: CancellationException) {
+                    _syncProgress.value = SyncProgress(isSyncing = activeSyncs.get() > 1)
+                    throw cancelled
+                } catch (err: Exception) {
+                    val msg = err.message?.take(120) ?: "Network error"
+                    _syncProgress.value = SyncProgress(
+                        isSyncing = activeSyncs.get() > 1,
+                        fraction = 0f,
+                        errorFa = "خطا در همگام‌سازی: $msg",
+                        errorEn = "Sync failed: $msg",
+                    )
+                    Result.failure(err)
+                }
             }
+        } finally {
+            activeSyncs.decrementAndGet()
+            _syncProgress.update { it.copy(isSyncing = activeSyncs.get() > 0) }
         }
     }
 
-    private fun syncEpgInternal(epgPath: String, force: Boolean, nowMs: Long) {
+    private fun syncEpgInternal(epgPath: String, force: Boolean, nowMs: Long, checkpoint: () -> Unit) {
         val etagKey = "etag_$epgPath"
-        val prevEtag = if (force) null else db.getMeta(etagKey)
+        // A forced refresh still revalidates; unchanged guides need no download/reindex.
+        val prevEtag = db.getMeta(etagKey)
         val url = RepoCatalog.pagesBaseUrl + epgPath.trimStart('/')
         val reqBuilder = Request.Builder()
             .url(url)
@@ -247,9 +310,10 @@ class IptvRepository(
         if (!prevEtag.isNullOrBlank()) {
             reqBuilder.header("If-None-Match", prevEtag)
         }
+        if (force) reqBuilder.header("Cache-Control", "no-cache")
         httpClient.newCall(reqBuilder.build()).execute().use { resp ->
             if (resp.code == 304) {
-                db.putMeta("sync_epg_$epgPath", nowMs.toString())
+                db.putMeta("sync_epg_$epgPath", System.currentTimeMillis().toString())
                 return
             }
             if (!resp.isSuccessful) {
@@ -259,16 +323,12 @@ class IptvRepository(
             val newEtag = resp.header("ETag")
             val stream: InputStream = body.byteStream()
             stream.use { input ->
-                db.replaceProgrammesStreaming(epgPath) { insertBatch ->
-                    XmltvStreamParser.parseStream(
-                        rawStream = input,
-                        nowMs = nowMs,
-                        onBatch = insertBatch,
-                    )
+                EpgImportStage.prepare(input, appFilesDir, nowMs, checkpoint) { batches ->
+                    db.replaceProgrammesStreaming(epgPath, batches)
                 }
             }
             if (!newEtag.isNullOrBlank()) db.putMeta(etagKey, newEtag)
-            db.putMeta("sync_epg_$epgPath", nowMs.toString())
+            db.putMeta("sync_epg_$epgPath", System.currentTimeMillis().toString())
         }
     }
 
@@ -313,7 +373,7 @@ class IptvRepository(
                 .header("User-Agent", APP_USER_AGENT)
                 .build()
             try {
-                httpClient.newCall(req).execute().use { resp ->
+                metadataClient.newCall(req).execute().use { resp ->
                     if (resp.isSuccessful) {
                         val text = resp.body?.byteStream()?.use { BoundedTextReader.read(it, BoundedTextReader.METADATA_LIMIT) }.orEmpty()
                         if (text.isNotBlank()) return text
@@ -530,7 +590,7 @@ class IptvRepository(
         }
     }
 
-    private fun syncCustomXmltv(src: CustomSource, nowMs: Long) {
+    private fun syncCustomXmltv(src: CustomSource, nowMs: Long, checkpoint: () -> Unit) {
         if (src.xmltvUrl.isBlank() || !CustomSourceStore.isSafeRemoteSourceUrl(src.xmltvUrl)) return
         val scope = src.epgScope
         val req = Request.Builder()
@@ -542,15 +602,11 @@ class IptvRepository(
             if (!resp.isSuccessful) throw IOException("Custom XMLTV HTTP ${resp.code}")
             val body = resp.body ?: throw IOException("Empty XMLTV body")
             body.byteStream().use { input ->
-                db.replaceProgrammesStreaming(scope) { insertBatch ->
-                    XmltvStreamParser.parseStream(
-                        rawStream = input,
-                        nowMs = nowMs,
-                        onBatch = insertBatch,
-                    )
+                EpgImportStage.prepare(input, appFilesDir, nowMs, checkpoint) { batches ->
+                    db.replaceProgrammesStreaming(scope, batches)
                 }
             }
-            db.putMeta("sync_epg_$scope", nowMs.toString())
+            db.putMeta("sync_epg_$scope", System.currentTimeMillis().toString())
         }
     }
 
