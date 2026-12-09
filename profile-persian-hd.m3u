@@ -57,6 +57,8 @@ https://live-aburayhan1107.telewebion.ir/ek/khorasanrazavi/live/1080p/index.m3u8
 https://live-aburayhan1106.telewebion.ir/ek/labbayk/live/720p/index.m3u8
 #EXTINF:-1 tvg-id="makran" tvg-name="Makran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MakranTV.ir.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="MakranTV.ir" tvg-chno="151",Makran | شبکه مکران (1080p)
 https://live-aburayhan1108.telewebion.ir/ek/makran/live/1080p/index.m3u8
+#EXTINF:-1 tvg-id="MohabatTV.us" tvg-name="Mohabat TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MohabatTV.us.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="152",Mohabat TV (1080p)
+https://5ad386ff92705.streamlock.net/live_transcodermh/ngrp:mohabat.stream_all/chunklist_w1349165577_b2625536.m3u8
 #EXTINF:-1 tvg-id="OmidJavedan.us" tvg-name="Omid Javedan" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/OmidJavedan.us.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="158",Omid Javedan (720p)
 https://livestream.5centscdn.com/pwocchurchweb1/cebac1e921182acff008ab1222f0c916.sdp/chunks.m3u8
 #EXTINF:-1 tvg-id="ParsTV.us" tvg-name="Pars TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ParsTV.us.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="159",Pars TV (720p)
@@ -83,8 +85,6 @@ https://simaytv.akamaized.net/hls/live/a162cb6c-3be1-4e57-87dc-a75a50b3b8d9/sima
 https://iptv.sohailtv.com/sohail/playlist/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="TamadonTV.af@SD" tvg-logo="https://i.imgur.com/edGyj5H.png" tvg-country="af" tvg-language="fa" tvg-chno="180",Tamadon TV (720p)
 https://hls.tamadon.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="TapeshIran.us" tvg-name="Tapesh Iran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TapeshIran.us.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="181",Tapesh Iran | تپش ایران
-https://iptv.tapesh.tv/tapeshiran/playlist.m3u8
 #EXTINF:-1 tvg-id="TehranTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/IRIBTV5.svg/500px-IRIBTV5.svg.png" group-title="فارسی - تلویزیون" tvg-country="ir" tvg-language="fa" x-original-tvg-id="TehranTV.ir@SD" tvg-chno="11",Tehran TV (1080p)
 https://live-aburayhan1105.telewebion.ir/ek/tehran/live/1080p/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" tvg-chno="12",VOA Persian (1080p)
@@ -141,13 +141,13 @@ https://ncdn.telewebion.ir/irinn2/live/playlist.m3u8
 https://iptv.mihantv.com/mihantv/playlist.m3u8
 #EXTINF:-1 tvg-id="ShoraiTV.us" tvg-name="Shorai TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ShoraiTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="400",Shorai TV | تلویزیون دمکراسی شورایی (1080p)
 https://hlspackager.akamaized.net/live/DB/ALTERNATIVE_SHORAI_TV/HLS/ALTERNATIVE_SHORAI_TV-avc1_2500000=10002.m3u8
-#EXTINF:-1 tvg-id="sport1" tvg-name="Telewebion Sport 1" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport1.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport1.ir" tvg-chno="1101",Telewebion Sport 1 | تلوبیون ورزشی ۱ (1082p)
+#EXTINF:-1 tvg-id="sport1" tvg-name="Telewebion Sport 1" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport1.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport1.ir" tvg-chno="1111",Telewebion Sport 1 | تلوبیون ورزشی ۱ (1082p)
 https://live-aburayhan1109.telewebion.ir/ek/sport1/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="sport2" tvg-name="Telewebion Sport 2" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport2.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport2.ir" tvg-chno="1102",Telewebion Sport 2 (1082p)
+#EXTINF:-1 tvg-id="sport2" tvg-name="Telewebion Sport 2" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport2.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport2.ir" tvg-chno="1112",Telewebion Sport 2 (1082p)
 https://live-aburayhan1108.telewebion.ir/ek/sport2/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="sport3" tvg-name="Telewebion Sport 3" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport3.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport3.ir" tvg-chno="1103",Telewebion Sport 3 (1082p)
+#EXTINF:-1 tvg-id="sport3" tvg-name="Telewebion Sport 3" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport3.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport3.ir" tvg-chno="1113",Telewebion Sport 3 (1082p)
 https://live-aburayhan1108.telewebion.ir/ek/sport3/live/108050p/index.m3u8
 #EXTINF:-1 tvg-name="IRIB Varzesh" tvg-logo="https://i.imgur.com/tRLSrxa.png" tvg-id="VarzeshTV.ir" tvg-chno="24" tvg-country="ir" group-title="ورزشی" tvg-language="fa",Varzesh TV (1082p)
-https://live-aburayhan1108.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="PayamJavanTV.us@SD" tvg-logo="https://i.imgur.com/GYfsHh9.png" tvg-country="us" tvg-language="fa" group-title="مستند وعلمی انگلیسی-سایر زبان ها" tvg-chno="3895",Payam Javan TV (720p)
+https://live-aburayhan1112.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
+#EXTINF:-1 tvg-id="PayamJavanTV.us@SD" tvg-logo="https://i.imgur.com/GYfsHh9.png" tvg-country="us" tvg-language="fa" group-title="مستند وعلمی انگلیسی-سایر زبان ها" tvg-chno="3833",Payam Javan TV (720p)
 https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/chunklist_w1876601032.m3u8
