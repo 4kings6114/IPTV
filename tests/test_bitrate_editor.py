@@ -233,3 +233,59 @@ class BitrateTests(unittest.TestCase):
         self.assertNotIn("secret", json.dumps(manifest))
         self.assertNotIn("do-not-publish", json.dumps(manifest))
         self.assertEqual(manifest["private_identities_omitted"], 2)
+
+    def test_expand_variants_skips_newly_minted_ephemeral_session_tokens(self):
+        pluto = channel(
+            name="Rock Pluto",
+            tvg_id="61d4b38226b8a50007fe03a6",
+            url="https://jmp2.uk/plu-61d4b38226b8a50007fe03a6.m3u8",
+        )
+        static = channel(
+            name="Static TV",
+            tvg_id="Static.it",
+            url="https://cdn.example/live/master.m3u8",
+        )
+        results = {
+            pluto.probe_key: ProbeResult(
+                "healthy",
+                "valid",
+                720,
+                bitrate=2500000,
+                bitrate_source="hls_master_max",
+                variants=(
+                    MediaVariant(
+                        "https://ipv4.pluto.tv/api/tn/video/playout/v2/stitch/hls/channel/61d4b38226b8a50007fe03a6/playlist.m3u8?sid=abc&jwt=eyJfake",
+                        720,
+                        2500000,
+                        "hls_variant",
+                    ),
+                    MediaVariant(
+                        "https://cdn.example/tok/low.m3u8?token=ephemeral&hdnts=exp=123",
+                        480,
+                        900000,
+                        "hls_variant",
+                    ),
+                ),
+            ),
+            static.probe_key: ProbeResult(
+                "healthy",
+                "valid",
+                1080,
+                bitrate=4800000,
+                bitrate_source="hls_master_max",
+                variants=(
+                    MediaVariant(
+                        "https://cdn.example/live/video=4800000.m3u8",
+                        1080,
+                        4800000,
+                        "hls_variant",
+                    ),
+                ),
+            ),
+        }
+        expanded, _, _ = expand_variants([pluto, static], results, {})
+        urls = [item.request_url for item in expanded]
+        self.assertIn("https://jmp2.uk/plu-61d4b38226b8a50007fe03a6.m3u8", urls)
+        self.assertFalse(any("jwt=" in u or "token=" in u or "hdnts=" in u for u in urls))
+        self.assertIn("https://cdn.example/live/video=4800000.m3u8", urls)
+

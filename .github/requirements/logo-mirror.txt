@@ -1,0 +1,4 @@
+# Pinned optional Pillow wheel for GitHub Pages logo mirror (ubuntu-24.04, Python 3.12, x86_64).
+# Update via PyPI digest check when bumping version or runner Python version.
+pillow==13.0.0 \
+    --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca

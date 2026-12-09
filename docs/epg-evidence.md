@@ -26,3 +26,23 @@ The same audit found provider `465021` named `CNN International` in the US guide
 Full-audit evidence at this initial phase-3 checkpoint: 37/37 fresh sources, 7,930 distinct URL/header requests checked, 5,179 structurally valid responses, 4,589 selected channels (330 temporarily retained unverified under the existing grace policy), +433 / −127 semantic identities, 213 URL/header changes. All production count/drop/source guards passed; the real production playlist and health/playback history were unchanged. This was a dry-run, not publication authorization and not all-channel decoding. EPG guide-level coverage: US 5,541/5,546, GB 752/755, DE 249/250, single-channel Iran International 1/1; selected-stream matched coverage at this checkpoint was only 1/4,589, before the two reviewed DE aliases were added.
 
 The follow-up full audit [42834844207](https://github.com/4kings6114/IPTV/actions/runs/42834844207) independently confirmed current programmes for all three adopted aliases (Iran International 292, Das Erste 121, ZDF 102). Selected-stream coverage became **3/4,576**, not full-catalog coverage. The final implementation-head live sample decoded both Cinecanal and Das Erste and matched all three deliberately prioritized national aliases; see [complete validation results](phase3-validation.md).
+
+## Reviewed Persiana & IRIB mappings
+
+Inspected directly in `Samhouston010/persiana-tv-epg` (`persiana.xml.gz`) and `Samhouston010/sepehr-irib-epg` (`sepehr.xml.gz`) on 2026-12-05:
+
+- `IRIB5.ir` → `TehranTV.ir` (`شبکه پنج (تهران)` in `sepehr.xml.gz`).
+- Persiana channels declared in `persiana.xml.gz` with live programmes: `PersianaCinema.fr` (`cinema`), `PersianaComedy.fr` (`comedy`), `PersianaDocs.fr` (`docs`), `PersianaFamily.fr` (`family`), `PersianaFight.fr` (`fight`), `PersianaJunior.fr` (`junior`), `PersianaKorea.fr` (`korea`), `PersianaMedical.fr` (`medical`), `PersianaPlus.fr` (`plus`), `PersianaPodcast.fr` (`Podcast`), `PersianaSeries.fr` (`series`), `PersianaTurkiye.fr` (`turkey`), `PersianaVoyage.fr` (`Voyage`).
+- Additional exact Persiana declarations in `persiana.xml.gz` present in `persian.m3u`: `PersianaFolk.fr` (`folk`, `سنتی`), `PersianaIranian.fr` (`iranian`, `Iranian`), `PersianaNostalgia.fr` (`nostalgia`, `Nostalgia`), `PersianaRap.fr` (`Rap`, `Rap`), `PersianaSetMix.fr` (`setmix`, `SetMix`). On 2026-12-05 these five had `0` programmes; `epg.py` does **not** count them as `covered` until upstream publishes current-window programmes.
+
+### Expanded IRIB provincial/thematic & Persiana mappings (2026-12-07)
+
+Inspected directly in `kgkaku/IRIB-Live-Channels-Playlist` (`epg.xml` at commit `5893d9fdf24357670e9e9482c7a3c425c9825169`) and `Samhouston010/persiana-tv-epg` (`persiana.xml.gz` at commit `d91e6e3f148d9e28ade7b3adecf6a52ea78dcadb`), both already registered in `iptv_builder/project_epg.py`. Each IRIB alias was cross-checked directly against its canonical Telewebion path slug (`/ek/<slug>/live/...` or `/<slug>/live/...`) in `persian.m3u`, and none of these channels are present in `sepehr.xml.gz`:
+
+- **With active programmes on 2026-12-07:** `QuranTV.ir` → `quran` (17 programmes), `KhozestanTV.ir` → `khoozestan` (5 programmes), `NoorTV.ir` → `noor` (3 programmes).
+- **Exact Telewebion/IRIB declarations in `kgkaku/epg.xml` (ready as soon as upstream publishes current-window programmes; not counted as `covered` while 0):** `AflakTV.ir` → `aflak`, `BoushehrTV.ir` → `bushehr`, `GolkhaneTv.ir` → `golkhane`, `IRIB1Plus.ir` → `tv1plus`, `KaroonTV.ir` → `karoon`, `KermanTV.ir` → `kerman`, `KhavaranTV.ir` → `khavaran`, `KishTV.ir` → `kish`, `LabbaykTV.ir` → `labbayk`, `MakranTV.ir` → `makran`, `PressTV.ir` → `presstv`, `RazaviTV.ir` → `razavi`, `SabzTV.ir` → `sabz`, `TabarestanTV.ir` → `tabarestan`, `Tamasha.ir` → `hdtest` (`Tamasha`), `WestAzerbaijanTV.ir` → `azarbayjangharbi`.
+- **Exact Persiana declaration in `persiana.xml.gz`:** `PersianaTravel.fr` → `travel` (`Travel`).
+- **Additional Telewebion/IRIB declarations in `playlist.m3u` matching `kgkaku/epg.xml` (`5893d9fd`):** `AlKawtharTV.ir` → `kawthar` (`/na/kawthar/live/`), `HabibTV.ir` → `habib`, `TelewebionSport1.ir` → `sport1`, `TelewebionSport2.ir` → `sport2`, `TelewebionSport3.ir` → `sport3`. `kgkaku/epg.xml` is also listed directly in `config.json["epg_urls"]` so same-run validation does not lag behind the previous Pages deployment.
+- **Intentionally NOT aliased:** US regional feeds such as `MBC1USA.us@SD`, `MBC3USA.us@SD`, `MBCDramaUSA.us@SD`, `MBCMasrUSA.us@SD`, `VelayatTVNetwork.us@SD`, and unrelated cross-country names (`Bigtime.pl` vs Arabic `shahid-951783`) remain separate per cross-region evidence policy.
+
+

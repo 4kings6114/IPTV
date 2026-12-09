@@ -15,6 +15,8 @@ class BuildBudget:
         self.seconds, self.maximum = seconds, maximum
         self.used, self.received = 0, 0
         self.lock = Lock()
+        self.stage_deadline = None
+        self.stage_name = ""
 
     def remaining(self) -> float:
         remaining = self.seconds - (time.monotonic() - self.started)
@@ -22,6 +24,13 @@ class BuildBudget:
             raise BudgetExceeded(
                 "Whole-build wall-time budget exhausted; previous output preserved"
             )
+        if self.stage_deadline is not None:
+            stage_remaining = self.stage_deadline - time.monotonic()
+            if stage_remaining <= 0:
+                raise BudgetExceeded(
+                    f"Stage {self.stage_name} deadline exhausted; previous output preserved"
+                )
+            remaining = min(remaining, stage_remaining)
         return remaining
 
     def read(self, response, size: int) -> bytes:
@@ -105,3 +114,27 @@ def read_response(response, maximum: int) -> bytes:
         chunks.append(body)
         count += len(body)
     return b"".join(chunks)
+
+
+@contextmanager
+def stage(name: str, seconds: float):
+    """Cooperative deadline shared by HTTP workers; outer workflow is hard limit."""
+    active = _ACTIVE
+    if active is None:
+        yield
+        return
+    previous = active.stage_deadline, active.stage_name
+    deadline = time.monotonic() + seconds
+    active.stage_deadline = min(previous[0], deadline) if previous[0] is not None else deadline
+    active.stage_name = name
+    try:
+        active.remaining()
+        yield
+        active.remaining()
+    finally:
+        active.stage_deadline, active.stage_name = previous
+
+
+def stage_call(name: str, seconds: float, function, *args, **kwargs):
+    with stage(name, seconds):
+        return function(*args, **kwargs)

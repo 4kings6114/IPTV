@@ -4,16 +4,35 @@
   "blocked_keywords": [],
   "stream_template": "",
   "extra_sources": [],
-  "epg_urls": ["https://4kings6114.github.io/IPTV/epg/guide.xml.gz"],
+  "epg_urls": [
+    "https://4kings6114.github.io/IPTV/indian/guide.xml.gz",
+    "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
+    "https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IN1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_IN4.xml.gz"
+  ],
+  "epg": {
+    "enabled": true,
+    "cache_hours": 24,
+    "refresh_hours": 12,
+    "freshness_hours": 48,
+    "max_bytes": 67108864,
+    "max_expanded_bytes": 536870912,
+    "aliases_file": "epg_aliases.json",
+    "keep_unverified": true
+  },
   "manual_file": "channels.m3u",
   "check_links": true,
   "drop_dead": true,
-  "max_workers": 20,
-  "timeout": 7,
+  "max_workers": 32,
+  "timeout": 5,
   "link_attempts": 2,
-  "retry_delay": 0.5,
+  "retry_delay": 0.25,
   "probe_bytes": 65536,
+  "manifest_bytes": 524288,
   "check_segments": false,
+  "verify_selected_segments": true,
+  "segment_probe_bytes": 4096,
   "failure_threshold": 2,
   "min_channels": 1,
   "max_drop_ratio": 0.3,
@@ -21,7 +40,25 @@
   "backup_keep": 7,
   "cache_dir": ".cache/iptv",
   "dashboard": false,
-  "health_cache": {"hours": 6, "max_hours": 24, "successes_per_step": 3},
-  "host_limit": {"concurrent": 2, "interval": 0.15, "max_retry_after": 10},
+  "metadata": {
+    "urls": [
+      "https://iptv-org.github.io/api/channels.json",
+      "https://iptv-org.github.io/api/feeds.json",
+      "https://iptv-org.github.io/api/logos.json"
+    ],
+    "cache_hours": 168,
+    "refresh_hours": 24,
+    "max_bytes": 33554432
+  },
+  "health_cache": {
+    "hours": 6,
+    "max_hours": 48,
+    "successes_per_step": 3,
+    "dead_hours": 72,
+    "dead_max_hours": 168,
+    "dead_after_failures": 5,
+    "restricted_hours": 24
+  },
+  "host_limit": {"concurrent": 4, "interval": 0.1, "max_retry_after": 10},
   "budget": {"max_seconds": 540, "max_http_bytes": 134217728}
 }

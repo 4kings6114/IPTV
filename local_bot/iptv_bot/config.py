@@ -22,6 +22,9 @@ class Config:
     branch: str = "main"
     owner_chat_id: int | None = None
     poll_seconds: int = 300
+    allow_workflow_dispatch: bool = False
+    github_token: str = field(default="", repr=False)
+    daily_important_check_hour: int = -1
 
     def __post_init__(self):
         if not re.fullmatch(r"\d{5,20}:[A-Za-z0-9_-]{20,200}", self.token):
@@ -45,15 +48,34 @@ class Config:
             raise ConfigurationError("Owner must be a positive private-chat ID.")
         if type(self.poll_seconds) is not int or not 120 <= self.poll_seconds <= 3600:
             raise ConfigurationError("poll_seconds must be between 120 and 3600 (default 300).")
+        if type(self.allow_workflow_dispatch) is not bool:
+            raise ConfigurationError("allow_workflow_dispatch must be boolean.")
+        if not isinstance(self.github_token, str) or any(
+            ord(char) < 32 for char in self.github_token
+        ):
+            raise ConfigurationError("github_token must be a clean string.")
+        if type(self.daily_important_check_hour) is not int or not (
+            -1 <= self.daily_important_check_hour <= 23
+        ):
+            raise ConfigurationError(
+                "daily_important_check_hour must be -1 (disabled) or 0..23 (UTC)."
+            )
 
     def data(self):
-        return {
+        out = {
             "token": self.token,
             "repository": self.repository,
             "branch": self.branch,
             "owner_chat_id": self.owner_chat_id,
             "poll_seconds": self.poll_seconds,
         }
+        if self.allow_workflow_dispatch:
+            out["allow_workflow_dispatch"] = True
+        if self.github_token:
+            out["github_token"] = self.github_token
+        if self.daily_important_check_hour >= 0:
+            out["daily_important_check_hour"] = self.daily_important_check_hour
+        return out
 
 
 def read_json(path: Path, default=None, maximum=8 * 1024 * 1024):
@@ -89,7 +111,16 @@ def atomic_json(path: Path, data: dict):
 
 def load_config(path: Path) -> Config:
     data = read_json(path, maximum=16384)
-    if set(data) - {"token", "repository", "branch", "owner_chat_id", "poll_seconds"}:
+    if set(data) - {
+        "token",
+        "repository",
+        "branch",
+        "owner_chat_id",
+        "poll_seconds",
+        "allow_workflow_dispatch",
+        "github_token",
+        "daily_important_check_hour",
+    }:
         raise ConfigurationError("Unknown configuration key.")
     try:
         return Config(**data)

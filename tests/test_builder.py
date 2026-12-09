@@ -150,6 +150,27 @@ class SelectionTests(unittest.TestCase):
         guard_output(settings(), 100, 70)
         guard_output(settings(max_drop_ratio=1), 100, 1)
 
+    def test_selection_prefers_non_drm_live_and_https_tiebreak(self):
+        drm = channel(name="Example (1080p)", url="https://a.test/drm")
+        vod = channel(name="Example (1080p)", url="https://b.test/vod")
+        plain_http = channel(name="Example (720p)", url="http://a.test/live")
+        plain_https = channel(name="Example (720p)", url="https://z.test/live")
+        results = {
+            drm.probe_key: ProbeResult("healthy", "hls", 1080, protocol="hls", drm=True),
+            vod.probe_key: ProbeResult("healthy", "hls", 1080, protocol="hls", vod=True),
+            plain_http.probe_key: ProbeResult("healthy", "hls", 720, protocol="hls"),
+            plain_https.probe_key: ProbeResult("healthy", "hls", 720, protocol="hls"),
+        }
+        chosen = select_channels(
+            [drm, vod, plain_http, plain_https], results, {}, [], settings()
+        ).channels[0]
+        self.assertEqual(chosen.url, plain_https.url)
+        # Higher live non-DRM resolution still beats HTTPS tie-breaker.
+        hd_http = channel(name="Example (1080p)", url="http://a.test/hd")
+        results[hd_http.probe_key] = ProbeResult("healthy", "hls", 1080, protocol="hls")
+        chosen = select_channels([plain_https, hd_http], results, {}, [], settings()).channels[0]
+        self.assertEqual(chosen.url, hd_http.url)
+
 
 class BuildTests(unittest.TestCase):
     def setUp(self):
@@ -263,3 +284,141 @@ class BuildTests(unittest.TestCase):
         self.build(channels=[self.item, new])
         final = parse((self.root / "playlist.m3u").read_text())
         self.assertEqual([item.name for item in final], ["New Channel"])
+
+    def test_verify_selected_segments_promotes_backup_and_hides_segment_urls(self):
+        from iptv_builder.builder import _stable_report
+
+        primary = channel(
+            name="Example (1080p)", tvg_id="Example.us", url="https://a.test/live.m3u8"
+        )
+        backup = channel(
+            name="Example (720p)", tvg_id="Example.us", url="https://b.test/live.m3u8"
+        )
+        alt_bad = channel(
+            name="Example (480p)", tvg_id="Example.us", url="https://c.test/live.m3u8"
+        )
+        alt_good = channel(
+            name="Example (360p)", tvg_id="Example.us", url="https://d.test/live.m3u8"
+        )
+        initial = {
+            primary.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                1080,
+                protocol="hls",
+                segment_url="https://a.test/secret-seg.ts",
+                segment_origin="https://a.test/live.m3u8",
+            ),
+            backup.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                720,
+                protocol="hls",
+                segment_url="https://b.test/good-seg.ts",
+                segment_origin="https://b.test/live.m3u8",
+            ),
+            alt_bad.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                480,
+                protocol="hls",
+                segment_url="https://c.test/bad-seg.ts",
+                segment_origin="https://c.test/live.m3u8",
+            ),
+            alt_good.probe_key: ProbeResult(
+                "healthy",
+                "ok",
+                360,
+                protocol="hls",
+                segment_url="https://d.test/good-seg.ts",
+                segment_origin="https://d.test/live.m3u8",
+            ),
+        }
+
+        def fake_verify(selected, results, cfg, verified_keys=None):
+            already = verified_keys or set()
+            out = {}
+            for item in selected:
+                key = item.probe_key
+                if key in already or key in out:
+                    continue
+                if key in {primary.probe_key, alt_bad.probe_key}:
+                    out[key] = ProbeResult("http_error", "Segment check failed: HTTP 403")
+                else:
+                    out[key] = replace(
+                        results[key],
+                        reason="Valid HLS playlist and verified selected segment",
+                        segment_url="",
+                        segment_origin="",
+                    )
+            return out
+
+        cfg = replace(self.config, check_links=True, verify_selected_segments=True)
+        with (
+            patch("iptv_builder.builder.check_candidates", return_value=dict(initial)),
+            patch("iptv_builder.builder.verify_segments", side_effect=fake_verify),
+        ):
+            report = self.build(channels=[primary, backup, alt_bad, alt_good], config=cfg)
+
+        final = parse((self.root / "playlist.m3u").read_text(encoding="utf-8"))
+        self.assertEqual([item.request_url for item in final], ["https://b.test/live.m3u8"])
+        alts = parse((self.root / "playlist-alternatives.m3u").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [item.request_url for item in alts],
+            ["https://b.test/live.m3u8", "https://d.test/live.m3u8"],
+        )
+        self.assertEqual(
+            report["segment_verification"],
+            {
+                "enabled": True,
+                "segment_probe_bytes": 4096,
+                "checked": 4,
+                "healthy": 2,
+                "failed": 2,
+                "replaced": 1,
+            },
+        )
+        # In-memory segment URLs must never leak into persisted history or reports
+        report_text = (self.root / "build_report.json").read_text(encoding="utf-8")
+        history_text = (self.root / ".cache/iptv/link-health.json").read_text(encoding="utf-8")
+        self.assertNotIn("secret-seg.ts", report_text)
+        self.assertNotIn("secret-seg.ts", history_text)
+        self.assertNotIn("segment_url", history_text)
+        self.assertEqual(
+            _stable_report({**report, "segment_verification": {"enabled": True, "checked": 1}}),
+            _stable_report({**report, "segment_verification": {"enabled": True, "checked": 99}}),
+        )
+
+    def test_fresh_checkout_without_heavy_report_files_does_not_churn_summary(self):
+        from local_bot.iptv_bot.views import compact_report
+
+        first = self.build()
+        self.assertEqual(first["status"], "published")
+        summary_path = self.root / "build_summary.json"
+        stats_path = self.root / "build_stats.txt"
+        report_path = self.root / "build_report.json"
+        html_path = self.root / "index.html"
+        self.assertTrue(summary_path.is_file())
+        # Compact JSON has no pretty-print indentation whitespace across lines.
+        self.assertEqual(len(report_path.read_text(encoding="utf-8").splitlines()), 1)
+        self.assertEqual(len(summary_path.read_text(encoding="utf-8").splitlines()), 1)
+        summary_data = read_json(summary_path)
+        compacted = compact_report(summary_data)
+        self.assertEqual(compacted["channels"], 1)
+        self.assertNotIn("editor", summary_data)
+
+        summary_before = summary_path.read_bytes()
+        stats_before = stats_path.read_bytes()
+        first_stamp = summary_data["generated_at"]
+
+        # Simulate a fresh CI checkout where heavy report/index files are not in Git,
+        # while .cache/iptv/ (containing report-state.json) is restored from cache.
+        report_path.unlink()
+        html_path.unlink()
+        second = self.build()
+        self.assertEqual(second["status"], "unchanged")
+        self.assertEqual(summary_path.read_bytes(), summary_before)
+        self.assertEqual(stats_path.read_bytes(), stats_before)
+        self.assertTrue(report_path.is_file())
+        self.assertTrue(html_path.is_file())
+        self.assertEqual(read_json(report_path)["generated_at"], first_stamp)

@@ -26,7 +26,10 @@ class IndianBuildTests(unittest.TestCase):
         self.output = self.path / "output"
         self.input.mkdir()
         self.config = self.input / "config.json"
-        self.config.write_text((ROOT / "indian/config.json").read_text(), encoding="utf-8")
+        cfg_data = json.loads((ROOT / "indian/config.json").read_text(encoding="utf-8"))
+        cfg_data.pop("metadata", None)
+        cfg_data.pop("epg", None)
+        self.config.write_text(json.dumps(cfg_data), encoding="utf-8")
         self.source = self.input / "channels.m3u"
         self.source.write_text(
             "#EXTM3U\n"
@@ -105,8 +108,11 @@ class IndianBuildTests(unittest.TestCase):
     def test_repository_input_excludes_known_secret_patterns(self):
         text = (ROOT / "indian/channels.m3u").read_text(encoding="utf-8")
         self.assertTrue(valid_source(text))
-        self.assertEqual(len(parse(text)), 92)
-        self.assertTrue(all(exportable_channel(c) for c in parse(text)))
+        entries = parse(text)
+        self.assertEqual(len(entries), 183)
+        self.assertEqual(len({c.request_url for c in entries}), len(entries))
+        self.assertEqual({c.group for c in entries}, {"فیلم هندی و بالیوود", "موزیک هندی"})
+        self.assertTrue(all(exportable_channel(c) for c in entries))
         self.assertEqual(
             json.loads((ROOT / "config.json").read_text())["blocked_countries"].count("in"), 1
         )

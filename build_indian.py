@@ -39,7 +39,10 @@ def build(config_path: Path, output_dir: Path, *, dry_run=False, force_check=Fal
             "Indian input contains potentially private URLs or headers; refusing publication"
         )
     if force_check:
-        settings = replace(settings, health_cache=replace(settings.health_cache, hours=0))
+        settings = replace(
+            settings,
+            health_cache=replace(settings.health_cache, hours=0, dead_hours=0, restricted_hours=0),
+        )
     return run_build(settings, output_dir, config_path.parent, dry_run=dry_run)
 
 

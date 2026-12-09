@@ -41,11 +41,23 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Enable bounded optional ffmpeg/ffprobe samples",
     )
+    parser.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = parser.parse_args(argv)
     try:
         settings = load_settings(args.config)
-        if args.force_check:
-            settings = replace(settings, health_cache=replace(settings.health_cache, hours=0))
+        if args.mode == "quick":
+            if args.force_check or args.playback_checks:
+                parser.error("quick mode cannot perform forced/playback network checks")
+            from iptv_builder.quick_refresh import refresh
+            refresh(args.output_dir, args.dry_run)
+            return 0
+        if args.force_check or args.mode == "full":
+            settings = replace(
+                settings,
+                health_cache=replace(
+                    settings.health_cache, hours=0, dead_hours=0, restricted_hours=0
+                ),
+            )
         if args.playback_checks:
             settings = replace(settings, playback=replace(settings.playback, enabled=True))
         if args.allow_large_drop:

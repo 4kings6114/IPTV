@@ -134,6 +134,7 @@ class ReferenceCatalog:
         logos.sort(
             key=lambda logo: (
                 not logo.get("in_use"),
+                not str(logo.get("url", "")).lower().startswith("https://"),
                 not bool(logo.get("feed")),
                 logo.get("url", ""),
             )

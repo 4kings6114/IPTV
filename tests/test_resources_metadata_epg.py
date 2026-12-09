@@ -300,6 +300,22 @@ class EPGTests(unittest.TestCase):
         self.assertEqual(report["missing"], 1)
 
     @patch("iptv_builder.resources.urlopen")
+    def test_canonical_fallback_matches_covered_id_over_empty_exact_declaration(self, opened):
+        body = (
+            b'<tv><channel id="DiscoveryChannel.it"/><channel id="Discovery.Channel.it"/>'
+            b'<programme channel="Discovery.Channel.it" '
+            b'start="20261110110000 +0000" stop="20261110130000 +0000"><title>Live</title></programme>'
+            b"</tv>"
+        )
+        opened.return_value = Response(body)
+        item = channel(tvg_id="DiscoveryChannel.it")
+        final, _, report, coverage = validate_epg(self.config, [item], self.root, self.root, NOW)
+        self.assertEqual(report["covered"], 1)
+        self.assertEqual(coverage[item.identity], "covered")
+        self.assertEqual(final[0].attrs["tvg-id"], "Discovery.Channel.it")
+        self.assertEqual(final[0].attrs["x-original-tvg-id"], "DiscoveryChannel.it")
+
+    @patch("iptv_builder.resources.urlopen")
     def test_quality_specific_alias_normalizes_gb_uk_without_merging_regional_ids(self, opened):
         opened.return_value = Response(xmltv())
         (self.root / "epg_aliases.json").write_text('{"channels":{"Example.gb@HD":"guide.one"}}')

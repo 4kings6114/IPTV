@@ -199,7 +199,8 @@ class LocalNetworkTests(unittest.TestCase):
         with patch("local_bot.iptv_bot.network.request_json", return_value=published()) as request:
             GitHub(Config(TOKEN)).report(SHA_A)
         self.assertIn(SHA_A, request.call_args.args[1])
-        self.assertEqual(request.call_args.kwargs["maximum"], 32 * 1024 * 1024)
+        self.assertIn("build_summary.json", request.call_args.args[1])
+        self.assertEqual(request.call_args.kwargs["maximum"], 8 * 1024 * 1024)
         with self.assertRaises(ServiceError):
             GitHub(Config(TOKEN)).report("main?anything")
 
@@ -454,6 +455,75 @@ class LocalPackageTests(unittest.TestCase):
             self.assertNotIn(TOKEN, first.read_bytes().decode("latin1"))
 
     def test_checked_in_report_can_be_compacted_without_runtime_dependencies(self):
-        report = compact_report(json.loads((ROOT / "build_report.json").read_text()))
+        report = compact_report(json.loads((ROOT / "build_summary.json").read_text(encoding="utf-8")))
         self.assertEqual(report["channels"], len(report["channel_catalog"]))
-        self.assertLess(len(json.dumps(report)), 8 * 1024 * 1024)
+        self.assertLess(len(json.dumps(report)), 2 * 1024 * 1024)
+
+    def test_probe_blocks_private_loopback_metadata_userinfo_and_dns_rebinding(self):
+        import socket
+
+        from local_bot.iptv_bot.probe import iter_m3u_channels, probe_stream, record_clip
+
+        blocked_urls = [
+            "http://127.0.0.1:8080/live.ts",
+            "http://localhost/live.m3u8",
+            "http://router.local/stream.m3u8",
+            "http://app.internal/stream.m3u8",
+            "http://intranet/stream.m3u8",
+            "http://10.0.0.5/stream.ts",
+            "http://172.16.0.10/stream.ts",
+            "http://192.168.1.50:9197/live.ts",
+            "http://100.64.0.1/live.ts",
+            "http://169.254.169.254/latest/meta-data/",
+            "http://0.0.0.0/live.ts",
+            "http://[::1]:8080/live.ts",
+            "http://[::ffff:127.0.0.1]/live.ts",
+            "http://[fe80::1]/live.ts",
+            "http://[fc00::1]/live.ts",
+            "http://0177.0.0.1/live.ts",
+            "https://user:pass@93.184.216.34/live.m3u8",
+            "file:///etc/passwd",
+        ]
+        with (
+            patch("local_bot.iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("local_bot.iptv_bot.probe._run_tool") as run_mock,
+        ):
+            for bad in blocked_urls:
+                res, img = probe_stream(bad)
+                self.assertEqual(res["status"], "failed", bad)
+                self.assertIsNone(img)
+                cres, cbytes = record_clip(bad)
+                self.assertEqual(cres["status"], "failed", bad)
+                self.assertIsNone(cbytes)
+            run_mock.assert_not_called()
+
+        # DNS resolving to private IP or failing DNS must fail closed
+        fake_private = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("192.168.1.9", 0))]
+        with (
+            patch("local_bot.iptv_bot.probe.socket.getaddrinfo", return_value=fake_private),
+            patch("local_bot.iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("local_bot.iptv_bot.probe._run_tool") as run_mock,
+        ):
+            res, _ = probe_stream("https://rebind.example/live.m3u8")
+            self.assertEqual(res["status"], "failed")
+            run_mock.assert_not_called()
+
+        with (
+            patch("local_bot.iptv_bot.probe.socket.getaddrinfo", side_effect=socket.gaierror("nx")),
+            patch("local_bot.iptv_bot.probe.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("local_bot.iptv_bot.probe._run_tool") as run_mock,
+        ):
+            res, _ = record_clip("https://missing.example/live.m3u8")
+            self.assertEqual(res["status"], "failed")
+            run_mock.assert_not_called()
+
+        # M3U iteration strips private literal URLs offline while keeping public domains
+        sample_m3u = (
+            "#EXTM3U\n"
+            "#EXTINF:-1,Bad Local\n"
+            "http://127.0.0.1/secret.m3u8\n"
+            "#EXTINF:-1,Good Public\n"
+            "https://cdn.example/public.m3u8\n"
+        )
+        parsed = list(iter_m3u_channels(sample_m3u))
+        self.assertEqual([c["name"] for c in parsed], ["Good Public"])

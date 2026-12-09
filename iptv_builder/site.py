@@ -7,11 +7,15 @@ from pathlib import Path
 from .alternatives import ALTERNATIVES_FILE
 from .compatibility_export import export as export_compatible
 from .dashboard import render_dashboard
+from .epg_gaps import gaps as epg_gaps_report
+from .formats_export import export_all as export_formats
+from .icons import write_icons
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
-from .site_extras import guide_programmes, stage_indian
+from .project_epg import file_digest
 from .simple_export import export as export_simple
-from .storage import atomic_write, json_text, read_json
+from .site_extras import guide_programmes, stage_indian
+from .storage import atomic_write, compact_json_text, json_text, read_json
 
 BASE_PLAYLISTS = (
     "playlist.m3u",
@@ -20,6 +24,7 @@ BASE_PLAYLISTS = (
     "news.m3u",
     "music.m3u",
     "sports.m3u",
+    "gaming.m3u",
     "movies.m3u",
     "kids.m3u",
     "favorites.m3u",
@@ -43,12 +48,16 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     ):
         raise ValueError("Pages snapshot and successful runtime/playlist counts disagree")
     destination.mkdir(parents=True, exist_ok=True)
+    manifest = read_json(root / "publication.json")
+    if manifest:
+        atomic_write(destination / "publication.json", compact_json_text(manifest))
     report = public_data(dict(snapshot))
     # Update telemetry every successful build, even when the meaningful static
     # snapshot and its original publication timestamp intentionally did not churn.
     for key in (
         "channel_catalog",
         "alternatives",
+        "segment_verification",
         "checked_links",
         "cached_links",
         "health",
@@ -77,12 +86,18 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 "checked_links",
                 "cached_links",
                 "health",
+                "segment_verification",
                 "budget",
                 "changed_files",
+                "stage_seconds",
+                "mode",
+                "health_rechecked",
             )
             if key in runtime
         }
     )
+    if "category_changes" in runtime:
+        report["category_changes"] = public_data(runtime["category_changes"])
     report["last_run"] = telemetry
     report["site"] = {"preview": preview, "omitted_sensitive_streams": 0}
     names = list(BASE_PLAYLISTS)
@@ -147,6 +162,64 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
             except (OSError, UnicodeError, ValueError):
                 pass
     report["site"]["simple_playlists"] = simple_playlists
+    extra_formats: dict[str, int] = {}
+    for source, target_dir, prefix, rows, title in (
+        (
+            "playlist.m3u",
+            destination,
+            "",
+            report.get("channel_catalog"),
+            "IPTV Playlist",
+        ),
+        (
+            "indian/playlist.m3u",
+            destination / "indian",
+            "indian/",
+            indian,
+            "IPTV Indian Playlist",
+        ),
+    ):
+        if (destination / source).is_file():
+            try:
+                extra_formats.update(
+                    export_formats(
+                        destination / source,
+                        target_dir,
+                        prefix=prefix,
+                        catalog_rows=rows,
+                        generated_at=str(report.get("generated_at", "")),
+                        title=title,
+                    )
+                )
+            except (OSError, UnicodeError, ValueError):
+                pass
+    report["site"]["extra_formats"] = extra_formats
+    epg_dir = root / ".cache/iptv/project-epg"
+    guide_file = epg_dir / "guide.xml.gz"
+    coverage_file = epg_dir / "coverage.json"
+    if (
+        not guide_file.is_symlink()
+        and guide_file.is_file()
+        and not coverage_file.is_symlink()
+        and coverage_file.is_file()
+        and (destination / "playlist.m3u").is_file()
+    ):
+        try:
+            cov = read_json(coverage_file)
+            if cov.get("sha256") == file_digest(guide_file):
+                gap_data = epg_gaps_report(destination / "playlist.m3u", coverage_file, "main")
+                atomic_write(destination / "epg/gaps.json", json_text(public_data(gap_data)))
+                report["site"]["epg_gaps_file"] = "epg/gaps.json"
+            indian_guide = epg_dir / "indian-guide.xml.gz"
+            if (
+                not indian_guide.is_symlink()
+                and indian_guide.is_file()
+                and cov.get("indian_sha256")
+                and cov.get("indian_sha256") == file_digest(indian_guide)
+            ):
+                report["site"]["indian_guide_file"] = "indian/guide.xml.gz"
+        except (OSError, UnicodeError, ValueError, TypeError):
+            pass
     report["indian_catalog"] = indian
     report["site"]["indian_alternatives"] = (
         destination / "indian/playlist-alternatives.m3u"
@@ -156,15 +229,30 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     programmes = guide_programmes(root / ".cache/iptv/project-epg", ids - {""})
     ids_by_identity = {c.identity: c.attrs.get("tvg-id", "") for c in original}
     for row in report.get("channel_catalog", []):
-        row["programmes"] = programmes.get(ids_by_identity.get(row.get("identity"), ""), [])
+        shows = programmes.get(ids_by_identity.get(row.get("identity"), ""), [])
+        if shows:
+            row["programmes"] = shows
+        else:
+            row.pop("programmes", None)
     for row in indian:
-        row["programmes"] = programmes.get(row.get("tvg_id", ""), [])
+        shows = programmes.get(row.get("tvg_id", ""), [])
+        if shows:
+            row["programmes"] = shows
+        else:
+            row.pop("programmes", None)
     # Program titles and Indian metadata also come from third parties.
     report = public_data(report)
     stats = root / "build_stats.txt"
     if stats.is_file() and not stats.is_symlink():
         atomic_write(destination / stats.name, stats.read_text(encoding="utf-8"))
-    atomic_write(destination / "build_report.json", json_text(report))
+    report["site"]["icons"] = write_icons(destination / "icons")
+    from .logo_mirror import copy_logo_mirror
+
+    mirrored_count = copy_logo_mirror(root / ".cache/iptv/logo-mirror", destination / "logos")
+    if mirrored_count:
+        report["site"]["logo_mirror_count"] = mirrored_count
+    public_report = {key: value for key, value in report.items() if key != "editor"}
+    atomic_write(destination / "build_report.json", compact_json_text(public_report))
     atomic_write(destination / "last_run.json", json_text(telemetry))
     atomic_write(destination / "index.html", render_dashboard(report))
     atomic_write(destination / ".nojekyll", "")

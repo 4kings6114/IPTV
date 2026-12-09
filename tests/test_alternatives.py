@@ -138,6 +138,30 @@ class ManualAlternativeTests(unittest.TestCase):
         entries, _ = self.choose(items, config=settings(preferred_sources=("c.test", "b.test")))
         self.assertEqual([item.url for item in entries], [items[2].url, items[1].url])
 
+    def test_alternate_prefers_distinct_host_at_equal_source_and_drm_live_tier(self):
+        primary = channel(name="Example (1080p)", url="https://cdn1.test/1080")
+        same_host = channel(name="Example (720p)", url="https://cdn1.test/720")
+        other_host = channel(name="Example (480p)", url="https://cdn2.test/480")
+        entries, report = self.choose([primary, same_host, other_host])
+        self.assertEqual([item.url for item in entries], [primary.url, other_host.url])
+        self.assertEqual(report["channels_with_distinct_host_alternative"], 1)
+
+        # Explicit source preference still overrides host diversity.
+        entries, report = self.choose(
+            [primary, same_host, other_host], config=settings(preferred_sources=("cdn1.test",))
+        )
+        self.assertEqual([item.url for item in entries], [primary.url, same_host.url])
+        self.assertEqual(report["channels_with_distinct_host_alternative"], 0)
+
+        # Clean live stream on same host still beats DRM stream on another host.
+        results = {
+            primary.probe_key: OK,
+            same_host.probe_key: OK,
+            other_host.probe_key: ProbeResult("healthy", "drm", drm=True),
+        }
+        entries, _ = self.choose([primary, same_host, other_host], results=results)
+        self.assertEqual([item.url for item in entries], [primary.url, same_host.url])
+
 
 class AlternativeBuildTests(unittest.TestCase):
     def test_publish_pages_no_churn_dry_run_and_guard_with_real_build(self):

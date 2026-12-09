@@ -8,7 +8,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-from iptv_builder.project_epg import create
+from iptv_builder.m3u import canonical_xmltv_ids
+from iptv_builder.project_epg import SOURCES, create
 from tools.compare_epg import compare
 
 NOW = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
@@ -140,6 +141,125 @@ class ProjectEPGTests(unittest.TestCase):
         report = self.generate({"bad": OSError(), "good": gzip.compress(guide("Film.in"))})
         self.assertEqual([x["status"] for x in report["sources"]], ["failed", "ok"])
         self.assertEqual(report["playlists"]["indian"]["covered"], 1)
+
+    def test_sources_are_unique_https_urls(self):
+        self.assertEqual(len(SOURCES), len(set(SOURCES)))
+        self.assertTrue(all(url.startswith("https://") for url in SOURCES))
+        self.assertGreaterEqual(len(SOURCES), 99)
+
+    def test_canonical_xmltv_ids_punctuation_country_variants_and_us_affiliates(self):
+        def keyset(identifier, *, source=False):
+            return {k for k, _ in canonical_xmltv_ids(identifier, allow_source_suffix=source)}
+
+        # Punctuation, diacritics, duplicated country code, and country alias folding.
+        self.assertIn("discoverychannel.it", keyset("Discovery.Channel.it.it", source=True))
+        self.assertIn("filmplus.hu", keyset("Film+.hu"))
+        self.assertIn("bbcnews.uk", keyset("BBC.News.gb", source=True))
+        self.assertIn("espn.us", keyset("ESPN.HD.us2", source=True))
+        # Unseparated trailing quality only strips on sources with stem length >= 4.
+        self.assertIn("globonews.br", keyset("GloboNewsHD.br", source=True))
+        self.assertNotIn("globonews.br", keyset("GloboNewsHD.br", source=False))
+        self.assertNotIn("tv.de", keyset("TVHD.de", source=True))
+        # Explicit @Country[HD] cross-country feeds map to target country only.
+        hu = keyset("Eurosport1.fr@Hungary")
+        self.assertIn("eurosport1.hu", hu)
+        self.assertNotIn("eurosport1.fr", hu)
+        self.assertNotIn("eurosport1.ro", hu)
+        self.assertIn("bbcnews.uk", keyset("BBCNews.uk@UKHD"))
+        # Quality-suffixed regional feeds keep their region and never collapse to base.
+        east_hd = keyset("Galavision.us@EastHD")
+        self.assertIn("galavision@east.us", east_hd)
+        self.assertNotIn("galavision.us", east_hd)
+        self.assertNotIn("example.us", keyset("Example.us@East"))
+        # US FCC affiliate matching requires network + primary callsign; rejects DT2+ and city names.
+        self.assertTrue(keyset("ABC.us@KEROTV") & keyset("ABCKEROBakersfieldCA.us", source=True))
+        self.assertTrue(keyset("ABC.us@WSBTV") & keyset("ABCWSBAtlantaGA.us", source=True))
+        self.assertTrue(keyset("3TV.us@KTVK") & keyset("3TVKTVKPhoenixAZ.us", source=True))
+        self.assertFalse(keyset("ABC.us@KECY") & keyset("ABCKECYDT2YumaAZ.us", source=True))
+        self.assertFalse(keyset("Newsmax2.us@KPVMLD") & keyset("OANPlus.us@KPVMLD"))
+        self.assertNotIn("abc@kan.us", keyset("ABCKansasCityMO.us", source=True))
+        self.assertEqual(keyset("ABCWestCoastCA.us", source=True), {"abcwestcoastca.us"})
+
+    def test_project_epg_canonical_matching_and_tier_priority(self):
+        self.main.write_text(
+            "#EXTM3U\n"
+            '#EXTINF:-1 tvg-id="DiscoveryChannel.it",Discovery\nhttps://a.test/1\n'
+            '#EXTINF:-1 tvg-id="Eurosport1.fr@Hungary",Eurosport HU\nhttps://a.test/2\n'
+            '#EXTINF:-1 tvg-id="ABC.us@KGTV",ABC KGTV\nhttps://a.test/3\n'
+            '#EXTINF:-1 tvg-id="GloboNews.br@SD",GloboNews\nhttps://a.test/4\n'
+            '#EXTINF:-1 tvg-id="Galavision.us@EastHD",Galavision East\nhttps://a.test/5\n'
+            '#EXTINF:-1 tvg-id="Eurosport1.fr@Romania",Eurosport RO\nhttps://a.test/6\n'
+            '#EXTINF:-1 tvg-id="Example.us@West",Example West\nhttps://a.test/7\n'
+        )
+
+        root = ET.Element("tv")
+        for cid, title in (
+            ("Discovery.Channel.HD.it", "HD stripped tier"),
+            ("Discovery.Channel.it", "Non-quality canonical tier"),
+            ("Eurosport1.hu", "Hungary schedule"),
+            ("Eurosport1.fr", "France schedule"),
+            ("ABCKGTVSanDiegoCA.us", "San Diego ABC"),
+            ("GloboNewsHD.br", "GloboNews live"),
+            ("Galavision.us@East", "Galavision East live"),
+            ("Example.us", "Base only"),
+        ):
+            ch = ET.SubElement(root, "channel", {"id": cid})
+            ET.SubElement(ch, "display-name").text = cid
+            p = ET.SubElement(
+                root,
+                "programme",
+                {
+                    "channel": cid,
+                    "start": "20261129110000 +0000",
+                    "stop": "20261129130000 +0000",
+                },
+            )
+            ET.SubElement(p, "title").text = title
+        root[:] = sorted(root, key=lambda item: item.tag != "channel")
+        report = self.generate({"one": ET.tostring(root, encoding="utf-8")})
+        self.assertEqual(report["playlists"]["main"]["covered"], 5)
+        out = ET.fromstring(gzip.decompress((self.out / "guide.xml.gz").read_bytes()))
+        titles = {p.get("channel"): p.findtext("title") for p in out.findall("programme")}
+        self.assertEqual(titles["DiscoveryChannel.it"], "Non-quality canonical tier")
+        self.assertEqual(titles["Eurosport1.fr@Hungary"], "Hungary schedule")
+        self.assertEqual(titles["ABC.us@KGTV"], "San Diego ABC")
+        self.assertEqual(titles["GloboNews.br@SD"], "GloboNews live")
+        self.assertEqual(titles["Galavision.us@EastHD"], "Galavision East live")
+        self.assertNotIn("Eurosport1.fr@Romania", titles)
+        self.assertNotIn("Example.us@West", titles)
+
+    def test_source_scoped_irib_aliases_only_apply_to_registered_source(self):
+        self.main.write_text(
+            "#EXTM3U\n"
+            '#EXTINF:-1 tvg-id="IRIB1.ir",IRIB 1\nhttps://a.test/1\n'
+            '#EXTINF:-1 tvg-id="VarzeshTV.ir",Varzesh\nhttps://a.test/2\n',
+            encoding="utf-8",
+        )
+        root = ET.Element("tv")
+        for cid, title in (("tv1", "Khabar 21"), ("varzesh", "Live Match")):
+            ET.SubElement(root, "channel", {"id": cid})
+            p = ET.SubElement(
+                root,
+                "programme",
+                {"channel": cid, "start": "20261129110000 +0000", "stop": "20261129130000 +0000"},
+            )
+            ET.SubElement(p, "title").text = title
+        root[:] = sorted(root, key=lambda item: item.tag != "channel")
+        payload = ET.tostring(root, encoding="utf-8")
+
+        irib_url = "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml"
+        self.assertIn(irib_url, SOURCES)
+
+        # Unrelated URL must NOT alias bare "tv1"
+        with self.assertRaises(ValueError):
+            self.generate({"https://other.test/epg.xml": payload})
+
+        # Registered Telewebion/IRIB feed rewrites channel attr to exact target tvg-id
+        report = self.generate({irib_url: payload})
+        self.assertEqual(report["playlists"]["main"]["covered"], 2)
+        out = ET.fromstring(gzip.decompress((self.out / "guide.xml.gz").read_bytes()))
+        titles = {p.get("channel"): p.findtext("title") for p in out.findall("programme")}
+        self.assertEqual(titles, {"IRIB1.ir": "Khabar 21", "VarzeshTV.ir": "Live Match"})
 
 
 if __name__ == "__main__":

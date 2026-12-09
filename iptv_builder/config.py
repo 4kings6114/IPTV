@@ -3,6 +3,7 @@
 import json
 import re
 from dataclasses import dataclass, field, fields
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -14,9 +15,13 @@ def country_code(value: str) -> str:
     return "uk" if code == "gb" else code
 
 
+_BAD_URL_CHAR = re.compile(r"[\s\x00-\x1f]")
+
+
+@lru_cache(maxsize=16384)
 def http_url(value: str) -> bool:
     try:
-        if any(char.isspace() or ord(char) < 32 for char in value):
+        if _BAD_URL_CHAR.search(value):
             return False
         parsed = urlsplit(value)
         # Accessing .port also validates malformed/non-numeric port numbers.
@@ -61,6 +66,8 @@ class PlaybackOptions:
     max_channels: int = 10
     seconds: float = 3
     timeout: float = 20
+    workers: int = 1
+    detect_anomalies: bool = True
     ffmpeg: str = "ffmpeg"
     ffprobe: str = "ffprobe"
 
@@ -70,6 +77,10 @@ class HealthCacheOptions:
     hours: float = 0
     max_hours: float = 24
     successes_per_step: int = 3
+    dead_hours: float = 0
+    dead_max_hours: float = 168
+    dead_after_failures: int = 5
+    restricted_hours: float = 0
 
 
 @dataclass(frozen=True)
@@ -135,13 +146,26 @@ def _load_options(name: str, data: dict):
                 raise ValueError(f"{label} must be a finite non-negative number")
             if item.type is int and type(value) is not int:
                 raise ValueError(f"{label} must be an integer")
-            if item.name not in {"hours", "interval", "max_retry_after"} and value <= 0:
+            if (
+                item.name
+                not in {"hours", "dead_hours", "restricted_hours", "interval", "max_retry_after"}
+                and value <= 0
+            ):
                 raise ValueError(f"{label} must be positive")
     options = cls(**data)
     if name == "budget" and (options.max_seconds > 86400 or options.max_http_bytes > 4294967296):
         raise ValueError("budget limits: max_seconds <= 86400, max_http_bytes <= 4 GiB")
-    if name == "health_cache" and options.hours > options.max_hours:
-        raise ValueError("health_cache.hours must not exceed max_hours")
+    if name == "health_cache":
+        if options.hours > options.max_hours:
+            raise ValueError("health_cache.hours must not exceed max_hours")
+        if options.dead_hours > options.dead_max_hours:
+            raise ValueError("health_cache.dead_hours must not exceed dead_max_hours")
+        if options.restricted_hours > options.dead_max_hours:
+            raise ValueError("health_cache.restricted_hours must not exceed dead_max_hours")
+        if options.dead_max_hours > 720:
+            raise ValueError("health_cache.dead_max_hours must not exceed 720")
+        if not 2 <= options.dead_after_failures <= 50:
+            raise ValueError("health_cache.dead_after_failures must be between 2 and 50")
     if name in {"metadata", "epg"} and options.refresh_hours > options.cache_hours:
         raise ValueError(f"{name}.refresh_hours must not exceed cache_hours")
     if name in {"epg", "metadata"} and not 512 <= options.max_bytes <= 67108864:
@@ -149,9 +173,14 @@ def _load_options(name: str, data: dict):
     if name == "epg" and not options.max_bytes <= options.max_expanded_bytes <= 536870912:
         raise ValueError("epg.max_expanded_bytes must be between max_bytes and 512 MiB")
     if name == "playback" and (
-        options.seconds > 30 or options.timeout > 120 or options.max_channels > 100
+        options.seconds > 30
+        or options.timeout > 120
+        or options.max_channels > 100
+        or options.workers > 8
     ):
-        raise ValueError("Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100")
+        raise ValueError(
+            "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, workers <= 8"
+        )
     return options
 
 
@@ -159,6 +188,7 @@ def _load_options(name: str, data: dict):
 class Settings:
     allowed_countries: tuple[str, ...] = tuple(sorted(ALLOWED_COUNTRIES))
     blocked_countries: tuple[str, ...] = tuple(sorted(BLOCKED_COUNTRIES))
+    blocked_languages: tuple[str, ...] = ()
     blocked_keywords: tuple[str, ...] = tuple(BLOCK_KEYWORDS)
     stream_template: str = (
         "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/{country}.m3u"
@@ -172,7 +202,10 @@ class Settings:
     link_attempts: int = 2
     retry_delay: float = 0.5
     probe_bytes: int = 65536
+    manifest_bytes: int = 0
     check_segments: bool = False
+    verify_selected_segments: bool = False
+    segment_probe_bytes: int = 4096
     failure_threshold: int = 2
     source_timeout: float = 30
     source_attempts: int = 3
@@ -218,7 +251,13 @@ def load_settings(path: Path) -> Settings:
     if unknown:
         raise ValueError(f"Unknown configuration keys: {', '.join(sorted(unknown))}")
 
-    for key in ("allowed_countries", "blocked_countries", "blocked_keywords", "epg_urls"):
+    for key in (
+        "allowed_countries",
+        "blocked_countries",
+        "blocked_languages",
+        "blocked_keywords",
+        "epg_urls",
+    ):
         if key not in data:
             continue
         if not isinstance(data[key], list) or not all(isinstance(item, str) for item in data[key]):
@@ -229,6 +268,12 @@ def load_settings(path: Path) -> Settings:
             data[key] = tuple(sorted({country_code(code) for code in data[key]}))
             if any(not re.fullmatch(r"[a-z]{2}", code) for code in data[key]):
                 raise ValueError(f"{key} must contain two-letter country codes")
+    if "blocked_languages" in data:
+        data["blocked_languages"] = tuple(
+            sorted({code.strip().lower() for code in data["blocked_languages"]})
+        )
+        if any(not re.fullmatch(r"[a-z]{2,3}", code) for code in data["blocked_languages"]):
+            raise ValueError("blocked_languages must contain 2- or 3-letter language codes")
 
     if "extra_sources" in data:
         if not isinstance(data["extra_sources"], list):
@@ -264,7 +309,14 @@ def load_settings(path: Path) -> Settings:
             raise ValueError("preferred_sources must be a list of URL prefixes or hostnames")
         data["preferred_sources"] = tuple(data["preferred_sources"])
     settings = Settings(**data)
-    for key in ("check_links", "drop_dead", "check_segments", "save_backup", "dashboard"):
+    for key in (
+        "check_links",
+        "drop_dead",
+        "check_segments",
+        "verify_selected_segments",
+        "save_backup",
+        "dashboard",
+    ):
         if type(getattr(settings, key)) is not bool:
             raise ValueError(f"{key} must be a boolean")
     for key in (
@@ -282,6 +334,16 @@ def load_settings(path: Path) -> Settings:
             raise ValueError(f"{key} must be a positive integer")
     if not 512 <= settings.probe_bytes <= 1048576:
         raise ValueError("probe_bytes must be between 512 and 1 MiB")
+    if type(settings.manifest_bytes) is not int or (
+        settings.manifest_bytes != 0
+        and not settings.probe_bytes <= settings.manifest_bytes <= 2097152
+    ):
+        raise ValueError("manifest_bytes must be 0 or between probe_bytes and 2 MiB")
+    if (
+        type(settings.segment_probe_bytes) is not int
+        or not 512 <= settings.segment_probe_bytes <= settings.probe_bytes
+    ):
+        raise ValueError("segment_probe_bytes must be between 512 and probe_bytes")
     for key, maximum in (
         ("max_workers", 64),
         ("source_workers", 16),

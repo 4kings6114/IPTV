@@ -1,0 +1,5 @@
+Improve playback lifecycle, transient reconnects and measured bandwidth adaptation.
+Persian/Latin voice matching and voice search in MultiView.
+Fix narrowed MultiView catalog and remove picker result cap.
+Backup v6 adds selected settings with legacy support and transactional library restore.
+Scrollable player tools, bounded metadata reads and separate server build timestamp.

@@ -52,7 +52,7 @@ def full_audit(config: Path, directory: Path) -> dict:
     settings = replace(
         settings,
         cache_dir=".cache/iptv",
-        health_cache=replace(settings.health_cache, hours=0),
+        health_cache=replace(settings.health_cache, hours=0, dead_hours=0),
         playback=replace(settings.playback, enabled=False),
     )
     error = ""

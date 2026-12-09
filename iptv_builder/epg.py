@@ -11,8 +11,8 @@ from pathlib import Path
 
 from . import budget
 from .classification import override_id
-from .config import Settings
-from .m3u import Channel, stable_id
+from .config import Settings, http_url
+from .m3u import Channel, canonical_xmltv_ids, stable_id
 from .resources import ResourceValidationError, fetch_resource
 
 
@@ -31,16 +31,35 @@ def xmltv_time(value: str) -> datetime | None:
         return None
 
 
+_SAFE_XMLTV_DOCTYPE = re.compile(
+    rb'^(?P<bom>\xef\xbb\xbf)?(?P<decl><\?xml[^?>]{0,120}\?>[ \t\r\n]*)?'
+    rb'<!DOCTYPE[ \t\r\n]+tv[ \t\r\n]+SYSTEM[ \t\r\n]+"xmltv\.dtd">[ \t\r\n]*(?=<tv[\s>])'
+)
+
+
 class _XMLReader:
     def __init__(self, stream, maximum):
         self.stream, self.maximum, self.total = stream, maximum, 0
         self.decoder = codecs.getincrementaldecoder("utf-8-sig")()
         self.tail = ""
+        self._prolog_checked = False
 
     def read(self, size=-1):
         budget.check()
-        body = self.stream.read(min(65536, size) if size >= 0 else 65536)
+        chunk_limit = min(65536, size) if size >= 0 else 65536
+        body = self.stream.read(chunk_limit)
         self.total += len(body)
+        if not self._prolog_checked:
+            while len(body) < 256:
+                more = self.stream.read(256 - len(body))
+                if not more:
+                    break
+                body += more
+                self.total += len(more)
+            self._prolog_checked = True
+            match = _SAFE_XMLTV_DOCTYPE.match(body)
+            if match:
+                body = (match.group("bom") or b"") + (match.group("decl") or b"") + body[match.end() :]
         if self.total > self.maximum:
             raise ResourceValidationError("Expanded resource exceeds byte limit")
         try:
@@ -79,13 +98,29 @@ def parse_xmltv_stream(stream, max_expanded_bytes: int) -> dict:
                     and len(identifier) <= 256
                     and not any(char in identifier for char in '\r\n\x00"')
                 ):
-                    channels[identifier] = {
+                    icon_el = element.find("icon")
+                    icon_src = (
+                        icon_el.get("src", "").strip()
+                        if icon_el is not None and isinstance(icon_el.get("src"), str)
+                        else ""
+                    )
+                    if not (
+                        icon_src.lower().startswith("https://")
+                        and http_url(icon_src)
+                        and '"' not in icon_src
+                        and len(icon_src) <= 512
+                    ):
+                        icon_src = ""
+                    record = {
                         "names": [
                             child.text.strip()[:160]
                             for child in element.findall("display-name")[:3]
                             if child.text and child.text.strip()
                         ]
                     }
+                    if icon_src:
+                        record["icon"] = icon_src
+                    channels[identifier] = record
                 if len(channels) > 50000:
                     raise ResourceValidationError("XMLTV channel count exceeds limit")
                 element.clear()
@@ -218,9 +253,9 @@ def validate_epg(
             stream_parser=lambda stream: parse_xmltv_stream(stream, options.max_expanded_bytes),
         )
 
-    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 4)) as pool:
+    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 6)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
-    guides, mapping, usable_urls = [], {}, []
+    guides, mapping, icons_map, usable_urls = [], {}, {}, []
     for resource in resources:
         value = resource.value or {}
         records = value.get("channels", {})
@@ -251,18 +286,66 @@ def validate_epg(
         for key, status in coverage.items():
             if key not in mapping or status == "covered":
                 mapping[key] = status
+            item = records.get(key)
+            if isinstance(item, dict):
+                icon = item.get("icon", "")
+                if (
+                    key not in icons_map
+                    and isinstance(icon, str)
+                    and icon.lower().startswith("https://")
+                    and http_url(icon)
+                    and '"' not in icon
+                ):
+                    icons_map[key] = icon
+    folded_mapping: dict[str, str] = {}
+    canonical_mapping: dict[str, tuple[int, str]] = {}
+    for key, status in mapping.items():
+        folded = key.casefold()
+        existing = folded_mapping.get(folded)
+        if existing is None or (status == "covered" and mapping.get(existing) != "covered"):
+            folded_mapping[folded] = key
+        if status == "covered":
+            for canon_key, quality_stripped in canonical_xmltv_ids(
+                key, allow_source_suffix=True
+            ):
+                rank = (1 if quality_stripped else 0, key)
+                prev = canonical_mapping.get(canon_key)
+                if prev is None or rank < prev:
+                    canonical_mapping[canon_key] = rank
     rewritten, channel_status, missing, changed = [], {}, [], 0
     for channel in channels:
         original_id = channel.channel_id
         alias = aliases.get(override_id(original_id)) or aliases.get(stable_id(original_id))
         base_id = original_id.split("@", 1)[0]
-        candidates = [alias] if alias else [channel.attrs.get("tvg-id", ""), original_id]
-        if not alias and stable_id(original_id) == stable_id(base_id):
-            candidates.append(base_id)
-        matched = next((key for key in candidates if key and key in mapping), "")
+        if alias:
+            candidates = [alias, channel.attrs.get("tvg-id", ""), original_id, base_id]
+        else:
+            candidates = [channel.attrs.get("tvg-id", ""), original_id]
+            if stable_id(original_id) == stable_id(base_id):
+                candidates.append(base_id)
+        matched = next((key for key in candidates if key and mapping.get(key) == "covered"), "")
+        if not matched:
+            matched = next((key for key in candidates if key and key in mapping), "")
+        if not matched:
+            matched = next(
+                (folded_mapping[key.casefold()] for key in candidates if key and key.casefold() in folded_mapping),
+                "",
+            )
+        if mapping.get(matched) != "covered" and original_id:
+            best_canon: tuple[int, str] | None = None
+            for key in candidates:
+                if not key:
+                    continue
+                for canon_key, _ in canonical_xmltv_ids(key):
+                    hit = canonical_mapping.get(canon_key)
+                    if hit is not None and (best_canon is None or hit < best_canon):
+                        best_canon = hit
+            if best_canon is not None:
+                matched = best_canon[1]
         status = mapping.get(matched, "missing_id" if original_id else "no_id")
-        channel_status[channel.identity] = status
-        if status != "covered":
+        if channel_status.get(channel.identity) != "covered":
+            channel_status[channel.identity] = status
+        if status != "covered" and channel_status[channel.identity] != "covered":
             missing.append(
                 {
                     "identity": channel.identity,
@@ -277,13 +360,22 @@ def validate_epg(
                 channel = channel.with_attribute("x-original-tvg-id", original_id)
             channel = channel.with_attribute("tvg-id", matched)
             changed += 1
+        if matched and not channel.attrs.get("tvg-logo") and matched in icons_map:
+            channel = channel.with_attribute("tvg-logo", icons_map[matched])
         rewritten.append(channel)
+    dedup_missing = list(
+        {
+            item["identity"]: item
+            for item in missing
+            if channel_status.get(item["identity"]) != "covered"
+        }.values()
+    )
     report = {
         "enabled": True,
         "guides": guides,
         "covered": sum(status == "covered" for status in channel_status.values()),
-        "missing": len(missing),
-        "missing_channels": missing,
+        "missing": len(dedup_missing),
+        "missing_channels": dedup_missing,
         "rewritten_ids": changed,
         "header_policy": "keep_unverified" if options.keep_unverified else "verified_only",
     }

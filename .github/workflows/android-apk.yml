@@ -1,0 +1,666 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Override versionName (default: 0.5.4 or tag)"
+        required: false
+        default: ""
+      publish_release:
+        description: "Publish downloadable GitHub Release with APKs (main branch only)"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag when publish_release=true (e.g. v0.5.4)"
+        required: false
+        default: "v0.5.4"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test & Build Release APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      version_name: ${{ steps.meta.outputs.version_name }}
+      signing_mode: ${{ steps.signing.outputs.mode }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Accept Android SDK licenses & ensure API 37.2 platform
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            if [ ! -d "$SDK_ROOT/platforms/android-37.2" ]; then
+              yes | "$SDKMANAGER" "platforms;android-37.2" >/dev/null 2>&1 || \
+                yes | "$SDKMANAGER" --channel=3 "platforms;android-37.2" >/dev/null 2>&1 || \
+                echo "::warning::Could not preinstall platforms;android-37.2; AGP will attempt auto-download."
+            fi
+          fi
+
+      - name: Compute version metadata
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version_name }}
+          INPUT_PUBLISH: ${{ inputs.publish_release }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          should_release="false"
+          release_tag=""
+          version_name="0.5.4"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
+            release_tag="${GITHUB_REF_NAME}"
+            version_name="${GITHUB_REF_NAME#v}"
+            should_release="true"
+          elif [[ -n "${INPUT_VERSION}" ]]; then
+            version_name="${INPUT_VERSION#v}"
+          fi
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${INPUT_PUBLISH}" == "true" && "${GITHUB_REF}" == "refs/heads/main" ]]; then
+            release_tag="${INPUT_TAG:-v${version_name}}"
+            if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+              echo "Invalid release_tag: $release_tag" >&2
+              exit 1
+            fi
+            version_name="${release_tag#v}"
+            should_release="true"
+          fi
+          # Deterministic SemVer versionCode (major*10000 + minor*100 + patch), matching android/app/build.gradle.kts.
+          # Example: 0.4.4 -> 404 (strictly monotonic and > legacy GITHUB_RUN_NUMBER 32 from v0.4.2).
+          core="${version_name%%-*}"
+          IFS='.' read -r v_maj v_min v_pat _ <<< "${core}.0.0"
+          v_maj=$(( 10#${v_maj:-0} ))
+          v_min=$(( 10#${v_min:-0} ))
+          v_pat=$(( 10#${v_pat:-0} ))
+          if (( v_min > 99 || v_pat > 99 )); then
+            echo "Minor/patch version must be <= 99 for deterministic versionCode: ${version_name}" >&2
+            exit 1
+          fi
+          version_code=$(( v_maj * 10000 + v_min * 100 + v_pat ))
+          if (( version_code < 1 )); then
+            version_code=1
+          fi
+          echo "version_name=${version_name}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${version_code}" >> "$GITHUB_OUTPUT"
+          echo "should_release=${should_release}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${release_tag}" >> "$GITHUB_OUTPUT"
+          echo "Building 4Kings TV v${version_name} (code ${version_code}, release=${should_release})"
+
+      - name: Configure APK signing (owner keystore secret or ephemeral CI key)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS_FILE="${RUNNER_TEMP}/release-signing.keystore"
+          set_count=0
+          [[ -n "${KEYSTORE_B64}" ]] && set_count=$((set_count + 1))
+          [[ -n "${KEYSTORE_PASS}" ]] && set_count=$((set_count + 1))
+          [[ -n "${KEY_ALIAS}" ]] && set_count=$((set_count + 1))
+          [[ -n "${KEY_PASS}" ]] && set_count=$((set_count + 1))
+          if (( set_count == 4 )); then
+            python3 - "$KS_FILE" <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          out = Path(sys.argv[1])
+          raw = os.environ.get("KEYSTORE_B64", "")
+          # Strip UTF-8 BOM, quotes if accidentally pasted, and all whitespace/newlines (e.g. Windows Set-Clipboard CRLF).
+          cleaned = raw.lstrip("\ufeff").strip()
+          if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+              cleaned = cleaned[1:-1]
+          cleaned = re.sub(r"\s+", "", cleaned)
+          if not cleaned:
+              print("::error::ANDROID_KEYSTORE_B64 is empty after stripping whitespace.")
+              raise SystemExit(1)
+          # Normalize URL-safe base64 if used and report invalid length/chars without printing any secret data.
+          invalid = len(re.findall(r"[^A-Za-z0-9+/=_-]", cleaned))
+          if invalid:
+              print(f"::error::ANDROID_KEYSTORE_B64 contains {invalid} non-Base64 character(s) (length={len(cleaned)}). Re-encode fourkings-release.jks to raw Base64 and update the secret.")
+              raise SystemExit(1)
+          cleaned = cleaned.replace("-", "+").replace("_", "/")
+          try:
+              data = base64.b64decode(cleaned, validate=True)
+          except binascii.Error:
+              print(f"::error::ANDROID_KEYSTORE_B64 failed Base64 decode (cleaned_length={len(cleaned)}, mod4={len(cleaned) % 4}). The secret may be truncated or not Base64-encoded.")
+              raise SystemExit(1)
+          if len(data) < 256:
+              print(f"::error::Decoded ANDROID_KEYSTORE_B64 is unexpectedly small ({len(data)} bytes). Expected a PKCS12/JKS keystore (~2500-4500 bytes).")
+              raise SystemExit(1)
+          out.write_bytes(data)
+          os.chmod(out, 0o600)
+          print(f"Decoded owner keystore ({len(data)} bytes).")
+          PY
+            if ! keytool -list -keystore "${KS_FILE}" -storepass:env KEYSTORE_PASS >/dev/null 2>&1; then
+              echo "::error::Failed to open decoded keystore with ANDROID_KEYSTORE_PASSWORD (wrong password, corrupted/wrong file in ANDROID_KEYSTORE_B64, or trailing newline in password)."
+              rm -f "${KS_FILE}"
+              exit 1
+            fi
+            if ! keytool -list -keystore "${KS_FILE}" -storepass:env KEYSTORE_PASS -alias "${KEY_ALIAS}" >/dev/null 2>&1; then
+              echo "::error::Keystore opened OK, but ANDROID_KEY_ALIAS was not found inside it (check exact spelling and no leading/trailing spaces; expected e.g. 'fourkings')."
+              rm -f "${KS_FILE}"
+              exit 1
+            fi
+            echo "mode=owner-release" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${KS_FILE}" >> "$GITHUB_ENV"
+            echo "::notice::Owner release keystore verified OK (mode=owner-release)."
+          elif (( set_count > 0 )); then
+            echo "::error::Incomplete Android signing secrets (${set_count}/4 configured). Set all four Repository secrets: ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            exit 1
+          else
+            # Generate an ephemeral signing key strictly for immediately installable CI/preview APKs.
+            GEN_PASS="$(openssl rand -hex 16)"
+            echo "::add-mask::${GEN_PASS}"
+            keytool -genkeypair -noprompt \
+              -keystore "${KS_FILE}" \
+              -storetype PKCS12 \
+              -storepass "${GEN_PASS}" \
+              -keypass "${GEN_PASS}" \
+              -alias "fourkings-ci" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 365 \
+              -dname "CN=4Kings TV CI, O=4kings6114, L=Unknown, C=US" >/dev/null 2>&1
+            chmod 600 "${KS_FILE}"
+            echo "mode=ephemeral-ci" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${KS_FILE}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=fourkings-ci" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run JVM unit tests (standard + foss flavors)
+        working-directory: android
+        run: |
+          set -o pipefail
+          LOG="${RUNNER_TEMP}/gradle-test.log"
+          if ! gradle :app:testStandardDebugUnitTest :app:testFossDebugUnitTest :app:assembleStandardDebugAndroidTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(e: |.* > .* FAILED|FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
+
+      - name: Run Android Lint (security gate + SARIF/HTML report)
+        working-directory: android
+        run: |
+          set -euo pipefail
+          LOG="${RUNNER_TEMP}/gradle-lint.log"
+          if ! gradle :app:lintStandardDebug --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(FAILURE:|> |Caused by:|ERROR:|e: )' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          sarif_path = Path("app/build/reports/lint-results-standardDebug.sarif")
+          if not sarif_path.is_file():
+              sarif_path = Path("app/build/reports/lint-results-debug.sarif")
+          if not sarif_path.is_file():
+              print("::warning::Android Lint SARIF report not generated.")
+              raise SystemExit(0)
+          sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+          results = []
+          default_levels = {}
+          for run in sarif.get("runs", []):
+              tool = run.get("tool", {})
+              for rule in tool.get("driver", {}).get("rules", []) or []:
+                  rid = rule.get("id")
+                  lvl = (rule.get("defaultConfiguration") or {}).get("level")
+                  if rid and lvl:
+                      default_levels[rid] = lvl
+              for ext in tool.get("extensions", []) or []:
+                  for rule in ext.get("rules", []) or []:
+                      rid = rule.get("id")
+                      lvl = (rule.get("defaultConfiguration") or {}).get("level")
+                      if rid and lvl:
+                          default_levels[rid] = lvl
+              results.extend(run.get("results", []))
+          def effective_level(r):
+              return r.get("level") or default_levels.get(r.get("ruleId", ""), "warning")
+          levels = Counter(effective_level(r) for r in results)
+          rules = Counter(r.get("ruleId", "unknown") for r in results)
+          critical_security_rules = {
+              "HardcodedDebugMode",
+              "AllowAllHostnameVerifier",
+              "BadHostnameVerifier",
+              "TrustAllX509TrustManager",
+              "SSLCertificateSocketFactoryCreateSocket",
+              "SSLCertificateSocketFactoryGetInsecure",
+              "SetJavaScriptEnabled",
+              "JavascriptInterface",
+              "AddJavascriptInterface",
+              "UnsafeProtectedBroadcastReceiver",
+              "UnspecifiedRegisterReceiverFlag",
+              "ExportedReceiver",
+              "ExportedService",
+              "ExportedContentProvider",
+              "IntentFilterExportedReceiver",
+              "SetWorldReadable",
+              "SetWorldWritable",
+              "WorldReadableFiles",
+              "WorldWriteableFiles",
+              "TrulyRandom",
+          }
+          blocked = [r for r in results if r.get("ruleId") in critical_security_rules]
+          error_items = [r for r in results if effective_level(r) == "error"]
+          api_or_backup = [r for r in results if r.get("ruleId") in {"NewApi", "FullBackupContent"}]
+          top_str = ", ".join(f"{k}={v}" for k, v in rules.most_common(8))
+          err_rules = ", ".join(f"{k}={v}" for k, v in Counter(r.get("ruleId", "unknown") for r in error_items).items())
+          print(f"::notice::Android Lint: total={len(results)} errors={levels.get('error', 0)} [{err_rules}] warnings={levels.get('warning', 0)} notes={levels.get('note', 0)} blocked_security={len(blocked)} new_api={rules.get('NewApi', 0)} backup_rules={rules.get('FullBackupContent', 0)} top=[{top_str}]")
+          for item in error_items[:20]:
+              loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
+              uri = (loc.get("artifactLocation") or {}).get("uri", "")
+              line = (loc.get("region") or {}).get("startLine", 0)
+              msg = (item.get("message") or {}).get("text", "").replace("\n", " ")
+              print(f"::warning::Lint ERROR [{item.get('ruleId')}] {uri}:{line} — {msg}")
+          for item in api_or_backup[:15]:
+              loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
+              uri = (loc.get("artifactLocation") or {}).get("uri", "")
+              line = (loc.get("region") or {}).get("startLine", 0)
+              msg = (item.get("message") or {}).get("text", "").replace("\n", " ")
+              print(f"::warning::Lint [{item.get('ruleId')}] {uri}:{line} — {msg}")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write(
+                      f"### Android Lint (`lintStandardDebug`)\n\n"
+                      f"- Errors: **{levels.get('error', 0)}**, Warnings: **{levels.get('warning', 0)}**, "
+                      f"Notes: **{levels.get('note', 0)}**, Critical security hits: **{len(blocked)}**\n\n"
+                  )
+                  if error_items:
+                      fh.write("#### Lint Errors\n")
+                      for item in error_items[:20]:
+                          loc = ((item.get("locations") or [{}])[0]).get("physicalLocation") or {}
+                          uri = (loc.get("artifactLocation") or {}).get("uri", "")
+                          line = (loc.get("region") or {}).get("startLine", 0)
+                          msg = (item.get("message") or {}).get("text", "").replace("\n", " ")
+                          fh.write(f"- `{item.get('ruleId')}` (`{uri}:{line}`): {msg}\n")
+                      fh.write("\n")
+          for item in blocked[:15]:
+              msg = item.get("message", {}).get("text", "").replace("\n", " ")
+              print(f"::error::Android Lint security finding [{item.get('ruleId')}]: {msg}")
+          if blocked:
+              raise SystemExit(1)
+          PY
+
+      - name: Upload Android Lint report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-lint-debug-${{ github.run_id }}
+          path: |
+            android/app/build/reports/lint-results-*.html
+            android/app/build/reports/lint-results-*.sarif
+            android/app/build/reports/lint-results-*.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Build signed Release APKs (standard + foss, ABI splits + universal)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEYSTORE_PASSWORD || env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_ALIAS || env.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD || env.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          LOG="${RUNNER_TEMP}/gradle-release.log"
+          if ! gradle :app:assembleStandardRelease :app:assembleFossRelease \
+            -PenableAbiSplits=true \
+            -PappVersionName="${{ steps.meta.outputs.version_name }}" \
+            -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
+            --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+            grep -E '^(e: |FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
+
+      - name: Collect APKs, verify FOSS purity & compute SHA-256 checksums
+        id: pack
+        env:
+          VER: ${{ steps.meta.outputs.version_name }}
+          MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/apk-dist"
+          rm -rf "${OUT}"
+          mkdir -p "${OUT}"
+          suffix=""
+          if [[ "${MODE}" != "owner-release" ]]; then
+            suffix="-ci"
+          fi
+          shopt -s nullglob
+          for flavor in standard foss; do
+            ftag=""
+            if [[ "${flavor}" == "foss" ]]; then
+              ftag="-foss"
+            fi
+            for f in android/app/build/outputs/apk/${flavor}/release/*.apk; do
+              base="$(basename "$f")"
+              if [[ "$base" == *unsigned* ]]; then
+                echo "ERROR: Refusing to package unsigned APK: $base" >&2
+                exit 1
+              fi
+              case "$base" in
+                *arm64-v8a*)   dst="4kings-tv-${VER}${ftag}-arm64-v8a${suffix}.apk" ;;
+                *armeabi-v7a*) dst="4kings-tv-${VER}${ftag}-armeabi-v7a${suffix}.apk" ;;
+                *x86_64*)      dst="4kings-tv-${VER}${ftag}-x86_64${suffix}.apk" ;;
+                *universal*)   dst="4kings-tv-${VER}${ftag}-universal${suffix}.apk" ;;
+                *)             dst="4kings-tv-${VER}${ftag}-${base}" ;;
+              esac
+              cp "$f" "${OUT}/${dst}"
+            done
+          done
+          cd "${OUT}"
+          ls -lh *.apk
+          count=$(ls -1 *.apk | wc -l)
+          if [ "$count" -lt 8 ]; then
+            echo "ERROR: Expected 8 APKs (4 standard + 4 foss), found $count" >&2
+            exit 1
+          fi
+          # Confirm the pure GPL-3.0 FOSS APK contains zero Google Play Services / Cast SDK references.
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          foss_apks = sorted(Path(".").glob("*-foss-*.apk"))
+          assert foss_apks, "No FOSS APKs found"
+          for apk in foss_apks:
+              with zipfile.ZipFile(apk) as zf:
+                  bad_entries = [n for n in zf.namelist() if "play-services" in n.lower() or "google_play" in n.lower()]
+                  if bad_entries:
+                      raise SystemExit(f"FOSS purity check failed in {apk.name}: {bad_entries[:5]}")
+                  for info in zf.infolist():
+                      if info.filename.endswith(".dex"):
+                          blob = zf.read(info)
+                          if b"Lcom/google/android/gms/cast/" in blob:
+                              raise SystemExit(f"FOSS purity check failed: GMS Cast class found in {apk.name}::{info.filename}")
+          print(f"::notice::FOSS purity OK: zero Google Play Services / Cast SDK classes across {len(foss_apks)} FOSS APKs.")
+          PY
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            for f in *.apk; do
+              "$APKSIGNER" verify --print-certs "$f" >/dev/null
+              echo "Verified signature: $f"
+            done
+          fi
+          for f in *arm64-v8a*.apk *universal*.apk; do
+            if ! unzip -l "$f" | grep -qiE "lib/arm64-v8a/lib.*ffmpeg.*\.so"; then
+              echo "ERROR: Missing FFmpeg native decoder .so in $f" >&2
+              unzip -l "$f" | grep "lib/" >&2 || true
+              exit 1
+            fi
+            echo "Verified FFmpeg native decoder in: $f"
+          done
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import tempfile
+          import zipfile
+          from pathlib import Path
+
+          # Verify Android 15/16 16 KiB ELF LOAD segment alignment on 64-bit native libraries.
+          target_abis = ("lib/arm64-v8a/", "lib/x86_64/")
+          rows = []
+          unaligned = []
+          with tempfile.TemporaryDirectory() as tmp:
+              for apk in sorted(Path(".").glob("*.apk")):
+                  with zipfile.ZipFile(apk) as zf:
+                      for info in zf.infolist():
+                          if not info.filename.endswith(".so") or not info.filename.startswith(target_abis):
+                              continue
+                          extracted = Path(tmp) / f"{apk.stem}_{Path(info.filename).name}"
+                          extracted.write_bytes(zf.read(info))
+                          out = subprocess.check_output(["readelf", "-lW", str(extracted)], text=True)
+                          aligns = []
+                          for line in out.splitlines():
+                              parts = line.split()
+                              if parts and parts[0] == "LOAD":
+                                  aligns.append(int(parts[-1], 16))
+                          min_align = min(aligns) if aligns else 0
+                          ok = min_align >= 16384
+                          rows.append((apk.name, info.filename, min_align, ok))
+                          print(f"ELF align {apk.name} :: {info.filename} -> min_LOAD=0x{min_align:x} ({'16KB OK' if ok else 'UNDER 16KB'})")
+                          if not ok:
+                              unaligned.append((apk.name, info.filename, min_align))
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary and rows:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("### 16 KiB ELF Native Alignment Check (Android 15/16)\n\n")
+                  fh.write("| APK | Library | Min `PT_LOAD` Align | Status |\n|---|---|---:|---|\n")
+                  for apk_name, so_name, min_align, ok in rows:
+                      fh.write(f"| `{apk_name}` | `{so_name}` | `0x{min_align:x}` ({min_align // 1024} KiB) | {'PASS' if ok else 'WARN (<16 KiB)'} |\n")
+                  fh.write("\n")
+          for apk_name, so_name, min_align in unaligned:
+              print(f"::warning::Native library {so_name} in {apk_name} has min PT_LOAD alignment 0x{min_align:x} (< 16 KiB).")
+          if rows and not unaligned:
+              print(f"::notice::16 KiB ELF alignment OK for all {len(rows)} 64-bit native library entries (min PT_LOAD >= 0x4000).")
+          PY
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          {
+            echo "### 4Kings TV v${VER} APK Build (${MODE})"
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "|---|---:|---|"
+            for f in *.apk; do
+              sz="$(du -h "$f" | cut -f1)"
+              sh="$(sha256sum "$f" | cut -d' ' -f1)"
+              echo "| \`${f}\` | ${sz} | \`${sh}\` |"
+            done
+            if [[ "${MODE}" != "owner-release" ]]; then
+              echo ""
+              echo "> **Note (ephemeral CI signing):** Built without permanent \`ANDROID_KEYSTORE_*\` secrets. Upgrading from an earlier ephemeral build requires uninstalling first. See \`android/README.fa.md\` for the one-time \`keytool\` setup to enable seamless in-app upgrades."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove temporary keystore from runner
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release-signing.keystore"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 4kings-tv-${{ steps.meta.outputs.version_name }}-apks-${{ steps.signing.outputs.mode }}
+          path: ${{ runner.temp }}/apk-dist/*
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: needs.build.outputs.should_release == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: 4kings-tv-${{ needs.build.outputs.version_name }}-apks-${{ needs.build.outputs.signing_mode }}
+          path: ${{ runner.temp }}/release-assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.release_tag }}
+          VER: ${{ needs.build.outputs.version_name }}
+          MODE: ${{ needs.build.outputs.signing_mode }}
+        run: |
+          set -euo pipefail
+          NOTE_FILE="${RUNNER_TEMP}/release-notes.md"
+          if [[ "${MODE}" == "owner-release" ]]; then
+            SIGN_NOTE="Signed with permanent repository release keystore (in-place upgrades supported)."
+          else
+            SIGN_NOTE="Signed with ephemeral CI test key (immediately installable; configure \`ANDROID_KEYSTORE_B64\` secrets per \`android/README.fa.md\` for seamless in-place upgrades)."
+          fi
+          cat > "${NOTE_FILE}" <<EOF
+          ## 4Kings TV ${TAG} (Android Phone, Tablet & Android TV)
+
+          اپلیکیشن اختصاصی اندروید برای **\`4kings6114/IPTV\`** (موبایل، تبلت و **Android TV / Google TV** — Android 7.0+).
+
+          ### کدام نسخه و فایل را دانلود کنم؟
+          - **نسخه `standard` (پیشنهادی برای اکثر کاربران — دارای Chromecast + DLNA):**
+            - **`4kings-tv-${VER}-arm64-v8a.apk`** *(پیشنهادی)*: کم‌حجم‌تر و مناسب ۹۹٪ گوشی‌ها، تبلت‌ها و Android TVهای جدید (آپدیت مستقیم روی `v0.4.3`/`v0.4.4`).
+            - **`4kings-tv-${VER}-universal.apk`**: قابل نصب روی تمام دستگاه‌های اندرویدی.
+            - **`armeabi-v7a`** (۳۲ بیتی قدیمی) و **`x86_64`** (شبیه‌ساز/اینتل).
+          - **نسخه `foss` (کاملاً متن‌باز GPL-3.0 — فقط DLNA، بدون Google Play Services / Chromecast):**
+            - **`4kings-tv-${VER}-foss-arm64-v8a.apk`** (مناسب دستگاه‌های بدون GMS، F-Droid / IzzyOnDroid و **Obtainium** با `android/obtainium-foss.json`).
+            - شامل فایل‌های `armeabi-v7a`، `x86_64` و `universal` (تأیید خودکار نبود هیچ کلاس `com.google.android.gms.cast` در CI).
+
+          ### وضعیت امضای APK
+          - Signing mode: **\`${MODE}\`**
+          - ${SIGN_NOTE}
+
+          ### تازه‌ها در \`v0.5.4\`
+          - ورودی صوتی انگلیسی مستقل از زبان رابط؛ بهبود جست‌وجوی اصلی، EPG و MultiView.
+          - آماده‌سازی EPG پیش از تراکنش دیتابیس؛ کش ترتیب کانال‌ها و کاهش صف تازه‌سازی.
+          - اصلاح فیلتر مخفی/کودک، نتایج قدیمی EPG و ادامهٔ پخش MultiView.
+          - راهنمای تست: android/TEST_GUIDE.fa.md در مخزن. تست واقعی دستگاه همچنان لازم است.
+
+          ### تازه‌ها در \`v0.5.3\`
+          - بهبود پایداری چرخهٔ عمر پخش، ادامه پس از توقف پس‌زمینه و جلوگیری از اتصال مجدد ناخواسته پس از بستن پلیر؛ حفظ توقف دستی و مالکیت نشست شناور.
+          - استفاده از اندازه‌گیری واقعی پهنای باند برای ضدلگ و محدودکردن تلاش مجدد به خطاهای موقت شبکه.
+          - تطبیق نام‌های صوتی فارسی مثل «ام تی وی» و «ایران اینترنشنال» با نام لاتین و افزودن جست‌وجوی صوتی به MultiView.
+          - رفع محدودشدن انتخاب‌گر MultiView به صف پخش قبلی، حذف سقف ۱۵۰ نتیجه و حفظ محدودیت‌های والدین و شبکه‌های مخفی.
+          - بکاپ v6 با تنظیمات منتخب ظاهر و پخش، بازیابی تراکنشی کتابخانه و توضیح موارد خارج از بکاپ؛ پشتیبانی از بکاپ‌های قدیمی.
+          - اسکرول ابزارهای پلیر، محدودیت دریافت متادیتا، نمایش جداگانه زمان ساخت لیست در سرور و افزودن تست‌های رگرسیون.
+          - تست‌های دستگاهی SQLite و Compose کامپایل شده‌اند؛ اجرای آن‌ها روی دستگاه و سنجش باتری/حافظه هنوز تأیید نشده است. چرخش MultiView تغییر نکرده است.
+
+          ### تازه‌ها در \`v0.5.2\` (آیکون جدید 4KINGS با تاج طلایی، هد نوتیفیکیشن آپدیت، پخش‌کننده خلوت، ضد لگ اینترنت بسیار ضعیف و رفع گیرکردن نوار پایین)
+          - **آیکون جدید رسمی \`4KINGS\` با تاج طلایی:** جایگزینی کامل آیکون‌های تطبیقی (\`mipmap-*/ic_launcher_foreground.png\`)، گرد و مربعی در همه چگالی‌ها (\`mdpi\` تا \`xxxhdpi\`) به همراه آیکون متادیتای Fastlane با حاشیه امن استاندارد
+          - **هد نوتیفیکیشن فوری آپدیت (Heads-Up):** ایجاد کانال جدید با اولویت بالا (\`app_updates_headsup_v2\` با \`IMPORTANCE_HIGH\`، صدا، لرزش و دکمه «رفتن به به‌روزرسانی»)، بررسی خودکار سبک هر ۶ ساعت در پس‌زمینه و هنگام اجرا، درخواست محترمانه مجوز اعلان در اندروید ۱۳+ و انتقال مستقیم به **تنظیمات ← به‌روزرسانی و درباره برنامه** با لمس اعلان
+          - **خلوت‌سازی کامل نوار پایین پخش‌کننده (\`PlayerActivity\`):** کاهش ۱۴ دکمه شلوغ قبلی به ۴ گزینه اصلی تمیز (**شبکه‌ها، کیفیت، لینک‌ها، بیشتر**) + چرخش، و انتقال تمام ابزارهای پیشرفته (EPG، نسبت تصویر، حالت رادیو، ضدلگ، ضبط REC، شناور، چندتصویره، تقویت صدا، \`-15s\`، \`LIVE\`، تایمر خواب، آمار کدک و VLC/MX) به منوی مرتب ۳‌ستونه **«ابزارهای پخش»**
+          - **موتور هوشمند ضد لگ و اینترنت بسیار ضعیف (\`WeakNetworkAdvisor\`):** روشن به صورت پیش‌فرض + پروفایل بافر جدید \`اینترنت ضعیف (۲۵–۱۲۰ث)\`، کاهش خودکار کیفیت ABR حین بافر (\`480p → 360p → 240p\`) بدون قطع پخش، نگهبان گیرکردن بافر (۱۲ث کاهش کیفیت / ۲۲ث سوئیچ لینک یا تازه‌سازی زنده)، ۸ تلاش مجدد برای خطاهای موقت شبکه، بازگشت خودکار با \`ConnectivityManager.NetworkCallback\` و افزایش تدریجی کیفیت پس از ۷۵ ثانیه پخش روان
+          - **رفع کامل باگ باکس پایین پس از بستن شبکه (\`MiniPlayerBar\`):** پاک‌شدن فوری \`PlaybackSession\` هنگام بستن شبکه، نمایش نوار کوچک فقط هنگام پخش واقعی در پس‌زمینه/شناور (هرگز روی تب تنظیمات)، افزودن دکمه بستن \`✕\`، و محاسبه پویا و دقیق ارتفاع نوار پایین با \`onSizeChanged\` برای اسکرول آزاد و کلیک راحت روی تمام گزینه‌ها حتی با فونت **۱۵۲٪ (فوق‌درشت)**
+
+          ### تازه‌ها در \`v0.5.1\` (صفحه خانه مینیمال، فونت‌های درشت‌تر تا ۱۵۲٪، ۱۶ رنگ OLED، نام‌گذاری M3U محلی و فونت بزرگ‌تر پلی‌لیست)
+          - **صفحه خانه خلوت و مینیمال (طرح ۱ — Ultra-Calm Cinema):** جایگزینی ۱۰ بخش شلوغ قبلی با ۳ بخش آرام و مشکی خالص OLED: هدر ساده (جستجو، راهنمای پخش، همگام‌سازی)، یک کارت بزرگ و تمیز «ادامه پخش»، یک ردیف لوگوی علاقه‌مندی‌ها (بدون کادرهای اضافه) و ۴ کاشی بسته اصلی (\`۲×۲\` در موبایل و \`۴×۱\` در تبلت) همراه با قرص‌های پلی‌لیست شخصی M3U
+          - **فونت‌های بزرگ‌تر برای کل برنامه (\`AppFontScale\` — ۶ سطح):** افزودن دو سطح جدید **درشت (\`۱۳۸٪\`)** و **فوق‌درشت (\`۱۵۲٪\`)** همراه با افزایش سقف ایمن \`fontScale\` در \`FourKingsTheme\` به \`1.85×\` و ارتفاع انعطاف‌پذیر نوار پایین
+          - **افزایش تنوع رنگ تاکیدی تم OLED (از ۵ به ۱۶ رنگ):** افزودن ۱۱ رنگ جدید اختصاصی OLED (*فیروزه‌ای، آبی لاجوردی، نیلی عمیق، ارغوانی نئون، سرخابی، مرجانی غروب، قرمز سینمایی، سبز لیمویی، نعنایی یخی، مسی برنزی، نقره‌ای مینیمال*) در جدول ۴‌ستونه با نام فارسی/انگلیسی، کنتراست خودکار \`onPrimary\` و گرادیان اختصاصی خوانا برای کارت «در حال پخش»
+          - **نام‌گذاری دلخواه فایل محلی M3U + تغییر نام (\`LocalM3uNameDialog\`):** پس از انتخاب فایل \`.m3u/.m3u8\`، پنجره اختصاصی با نمایش نام فایل و تعداد شبکه برای وارد کردن **نام دلخواه پلی‌لیست** و لینک XMLTV اختیاری باز می‌شود (خواندن فایل در \`Dispatchers.IO\`). دکمه **ویرایش نام** نیز برای همه منابع قبلی اضافه شد
+          - **فونت درشت‌تر در انتخاب پلی‌لیست / پروفایل (پخش زنده):** بزرگ‌تر شدن تیتر هدر بالای تب **پخش زنده** (\`19.5sp Bold\`) و آیتم‌های داخل شیت \`انتخاب پلی‌لیست / پروفایل\` (تیتر \`22sp\`، نام بسته‌ها \`18sp Bold\`، زیرعنوان \`13.5sp\`) همراه با دسته‌بندی مجزای پلی‌لیست‌های شخصی و رسمی
+
+          ### تازه‌ها در \`v0.5.0\` (طراحی تاریک خالص OLED، پخش زنده در بالای لیست، تغییر اندازه فونت و بهینه‌سازی مصرف باتری)
+          - **رابط کاربری تاریک خالص True OLED (\`#000000\`):** بازطراحی کامل پالت رنگ برای صرفه‌جویی واقعی روی صفحه‌نمایش‌های AMOLED/OLED، حذف کارت‌های تو در تو و کاهش شلوغی بصری در تمام صفحات
+          - **پخش زنده درون‌صفحه‌ای در تب شبکه‌ها (\`InlineLivePlayerCard\`):** پخش‌کننده سبک ۱۶:۹ چسبان در بالای لیست شبکه‌ها با کنترل‌های سریع (تمام‌صفحه، پنجره شناور، کست، تعویض خودکار میرور و بستن)، هدر تک‌خطی خلوت (انتخاب پلی‌لیست + منابع دلخواه کاربر، جستجوی بازشو و صوتی، فیلتر و تنظیمات)، ردیف قرصی دسته‌بندی‌ها و کارت برجسته گرادیانی آبی-نیلی برای شبکه «در حال پخش» (با رعایت کامل قفل PIN والدین و آزادسازی خودکار پلیر هنگام خروج از تب)
+          - **تغییر اندازه فونت خود برنامه (\`AppFontScale\`):** انتخاب اندازه نوشته‌های کل اپلیکیشن (**کوچک ۸۸٪ / عادی ۱۰۰٪ / بزرگ ۱۱۲٪ / خیلی بزرگ ۱۲۴٪**) همراه با پیش‌نمایش زنده در *تنظیمات ← ظاهر، فونت و باتری*
+          - **تنظیمات خلوت و دسته‌بندی‌شده (\`SettingsOverview\`):** تبدیل ۱۳ کارت شلوغ به نوار وضعیت فشرده ریپازیتوری + **جستجوی فوری دوزبانه** + **۶ ردیف دسته‌بندی‌شده با زیرصفحه مجزا** و پشتیبانی کامل دکمه \`Back\` (بدون حذف حتی یک قابلیت)
+          - **صفحه خانه خلوت‌تر و نوار پایین ۴‌تب:** کاهش نوار پایین موبایل به ۴ تب اصلی (**خانه، پخش زنده، علاقه‌مندی، تنظیمات**) با دسترسی تک‌لمسی به **راهنمای پخش (EPG)** از خانه و هدر پخش زنده + نوار قرصی میان‌برهای ۲×/۴×
+          - **بهینه‌سازی جامع مصرف باتری اندروید + کلید «حالت صرفه‌جویی باتری»:**
+            - توقف حلقه بروزرسانی EPG در پس‌زمینه (\`onStart/onStop\`) و افزایش بازه به **۱۲۰ ثانیه** در حالت صرفه‌جویی (و ۶۰ ثانیه عادی)
+            - روشن‌نگه‌داشتن هوشمند صفحه (\`FLAG_KEEP_SCREEN_ON\`) فقط هنگام پخش/بافر ویدیو در \`PlayerActivity\` (خاموش در حالت فقط‌صدا و توقف)، \`MultiViewActivity\`، \`FloatingPlayerService\` و \`InlineLivePlayerCard\`
+            - محدودیت \`requiresBatteryNotLow\` و \`flexInterval\` برای \`SyncWorker\`
+            - خاموش شدن پیش‌فرض قفل پرمصرف \`WIFI_MODE_FULL_LOW_LATENCY\` و سرکوب خودکار آن در Battery Saver (سیستمی یا درون‌برنامه‌ای)
+            - توقف انیمیشن نقطه زنده (\`LivePulseDot\`) در حالت کاهش حرکت/باتری و استفاده از \`graphicsLayer\`
+            - بهینه‌سازی استخر اتصالات OkHttp و کش تصاویر Coil (\`allowRgb565\`)، سقف خودکار **۷۲۰p**، اولویت دکودر سخت‌افزاری، غیرفعال‌سازی AFR و کاهش بافر معکوس هنگام فعال بودن ذخیره باتری
+
+          ### تازه‌ها در \`v0.4.5\` (نسخه خالص FOSS، منابع دلخواه کاربر، بهبود پخش و بازساخت ماژولار)
+          - **دو نسخه مجزای \`standard\` و \`foss\` (GPL-3.0 خالص):** جداسازی کامل \`play-services-cast-framework\` و \`mediarouter\` به flavor \`standard\`؛ نسخه \`foss\` بدون هیچ کتابخانه اختصاصی گوگل با پشتیبانی DLNA و پلیر خارجی؛ انتخاب خودکار flavor هم‌نوع در آپدیتر درون‌برنامه‌ای (\`BuildSummaryParser.isFossApk\`) و بررسی خودکار پاکی DEX در CI
+          - **منابع دلخواه M3U و XMLTV کاربر (\`CustomSourceStore\`):** افزودن تا ۱۲ پلی‌لیست شخصی از طریق لینک عمومی \`http(s)\` یا ایمپورت فایل محلی \`.m3u/.m3u8\` (با سقف ایمن ۱۶ مگابایت) + راهنمای XMLTV اختیاری و ذخیره منابع لینکی در بکاپ JSON (**schema v5**، کاملاً سازگار با نسخه‌های v1–v4)
+          - **اولویت جهانی زبان صدا و زیرنویس + تأخیر زیرنویس:** انتخاب زبان پیش‌فرض صوت و زیرنویس در تنظیمات موتور پخش (با اولویت بالاتر تنظیم اختصاصی هر شبکه) و تنظیم تأخیر همگام‌سازی زیرنویس (\`0..+4000ms\`) با \`SubtitleDelayListener\`
+          - **پیش‌نمایش شناور Mini-EPG حین تعویض شبکه (\`PlayerMiniEpgBar\`):** نمایش خودکار شماره/نام شبکه، برنامه اکنون + نوار پیشرفت، برنامه بعدی، شماره میرور و کیفیت تصویر به مدت ۴ ثانیه در Android TV و موبایل
+          - **اتصال مجدد سریع‌تر HLS:** کاهش تأخیر بازتلاش اولیه در \`SmartStreamLoadErrorPolicy\` (\`250ms → 700ms → 1400ms → 2600ms\`)
+          - **پیکربندی Obtainium و Fastlane:** افزودن \`android/obtainium-standard.json\` و \`android/obtainium-foss.json\` + متادیتای دو‌زبانه \`fastlane/metadata/android/{fa-IR,en-US}/\`
+          - **بازساخت ماژولار و بهبود Android Lint:** استخراج \`BackupJsonCodec.kt\`، \`LocalDatabaseSchema.kt\`، \`CustomSourcesSection.kt\` و \`PlayerMiniEpgBar.kt\`، نمایش دقیق \`ruleId\` خطاهای SARIF در CI، رفع \`DefaultLocale\` و کاهش هشدارهای \`UseKtx\`
+
+          ### تازه‌ها در \`v0.4.4\` (ارتقای Toolchain، تأیید امضای آپدیتر و امکانات پخش)
+          - **آپدیت مستقیم با امضای دائمی (\`owner-release\` / \`versionCode = 404\`):** اولین نسخه با ارتقای مستقیم بدون Uninstall روی \`v0.4.3\` رسمی (بدون از دست رفتن علاقه‌مندی‌ها و تنظیمات)
+          - **تأیید امضای دیجیتال و شناسه بسته در \`ApkUpdater\`:** علاوه بر چک اجباری \`SHA256SUMS.txt\`، گواهی SHA-256 (با پشتیبانی از چرخش کلید v3) و \`applicationId\` فایل APK با نسخه نصب‌شده تطبیق داده می‌شود؛ راهنمای واضح فارسی برای کاربران قدیمی \`-ci\` جهت تهیه بکاپ JSON
+          - **اولویت APK دائمی و پیش‌نمایش تغییرات در صفحه آپدیت:** انتخاب خودکار فایل رسمی غیر\`-ci\` در \`BuildSummaryParser\`، نمایش نشان امضای دائمی و خلاصه تغییرات در \`HubSettingsScreen\`، و حذف خودکار \`*-ci.apk\`های قدیمی هنگام انتشار \`owner-release\` در CI
+          - **تنظیمات ظاهر زیرنویس (\`CaptionStyleCompat\`):** انتخاب اندازه فونت (\`کوچک / عادی / بزرگ / خیلی بزرگ\`) و سبک/رنگ (\`کلاسیک تیره / شفاف با سایه / زرد سینمایی / کنتراست بالا\`) در تنظیمات موتور پخش
+          - **تطبیق خودکار نرخ فریم (Auto Frame Rate — AFR):** استراتژی بدون وقفه روی Android 11+ / Android TV برای پخش روان‌تر مسابقات و فیلم‌های ۲۵/۵۰/۶۰ فریم
+          - **تقویت قفل لمسی پلیر (Touch Lock):** باز کردن قفل با **دوبار لمس یا نگه‌داشتن**، برچسب راهنمای دو‌زبانه و محافظت دکمه \`Back\` در حالت قفل
+          - **پاک‌سازی هشدارهای Android Lint و تست‌های واحد جدید:** رفع \`NewApi\` و \`FullBackupContent\`، گزارش دقیق سطوح خطا در SARIF، و افزودن \`SecurityAndUpdaterTest.kt\`
+          - **ارتقای یکپارچه Toolchain اندروید:** Gradle \`9.9.3\` (با SHA-256 رسمی)، AGP \`9.5.3\` (built-in Kotlin)، Kotlin Compose \`2.5.0\`، \`compileSdk 37.2\` (\`targetSdk 36\`)، \`compose-bom:2026.12.00\`، \`work-runtime-ktx:2.12.0\`، \`mediarouter:1.9.0\` و \`play-services-cast-framework:23.0.0\`
+          - **گسترش نگاشت‌های تأییدشده EPG فارسی (\`epg_aliases.json\`):** افزودن ۲۰ نگاشت مستند IRIB/Persiana (\`QuranTV.ir\`، \`KhozestanTV.ir\`، \`NoorTV.ir\`، \`Tamasha.ir\`، \`PressTV.ir\`، \`PersianaTravel.fr\` و شبکه‌های استانی)
+
+          ### تازه‌های \`v0.4.3\` (شامل‌شده — سخت‌سازی زنجیرهٔ تأمین و CI)
+          - **جداسازی امن رفرش ویجت (\`WidgetRefreshReceiver\`):** حذف اکشن سفارشی \`WIDGET_REFRESH\` از receiver اکسپورت‌شدهٔ ویجت و انتقال آن به receiver غیر‌اکسپورت‌شده (\`exported="false"\`) با محدودیت نرخ ۲ ثانیه‌ای برای جلوگیری از اسپم خواندن پایگاه‌داده توسط اپ‌های دیگر
+          - **تقویت لایهٔ دفاعی قفل والدین در پخش‌کننده و تنظیمات:** بررسی مستقل قفل والدین در \`PlayerActivity\` هنگام جابه‌جایی شبکه (\`zapRelative\`, انتخاب شبکه و ورودی عددی) و همگام‌سازی فوری ویجت خانه و ردیف Android TV در \`setParentalPin\`، \`clearParentalPin\` و \`lockParentalNow\`
+          - **هم‌ترازی قطعی \`versionCode\` با SemVer (\`403\` برای \`0.4.3\`):** جایگزینی \`GITHUB_RUN_NUMBER\` متغیر با فرمول یکسان \`major*10000 + minor*100 + patch\` در \`build.gradle.kts\` و CI (اکیداً بزرگ‌تر از \`32\` در \`v0.4.2\`)
+          - **سخت‌سازی زنجیرهٔ تأمین و کیفیت CI:** افزودن \`distributionSha256Sum\` رسمی برای Gradle 8.13، اجرای خودکار **Android Lint** (گزارش SARIF/HTML + مسدودسازی خطاهای بحرانی امنیتی)، بررسی تراز **16 KiB ELF** برای فایل‌های \`.so\` (اندروید ۱۵/۱۶)، افزودن **CodeQL** و **Ruff** و Dependabot برای Gradle/npm، و قفل‌کردن هش \`pillow==13.0.0\` و \`jsdom@26.1.0\`
+          - **محافظ SSRF/IP در ربات محلی تلگرام (\`local_bot/iptv_bot/probe.py\`):** مسدودسازی آدرس‌های خصوصی/loopback/link-local/CGNAT/metadata (\`169.254.169.254\`), userinfo و DNS rebinding پیش از اجرای \`ffmpeg\`/\`ffprobe\` (به‌روزرسانی \`deliverables/IPTV-Local-Bot.zip\`)
+          - **به‌روزرسانی \`SECURITY.md\`:** اصلاح مستندات قابلیت بررسی استریم در ربات محلی، مستندسازی مرزهای امنیتی اپلیکیشن اندروید و شفاف‌سازی ریدایرکت‌های شخص ثالث FAST (\`jmp2.uk\`)
+
+          ### تازه‌های امنیتی و پایداری در \`v0.4.2\` (شامل‌شده)
+          - رمزنگاری رمز WebDAV با **Android Keystore (AES-256-GCM)** در \`fourkings_secrets.xml\` (مستثنی از بکاپ ابری)
+          - آپدیتر **Fail-Closed (\`ApkUpdater\`):** allowlist HTTPS رسمی GitHub روی هر hop ریدایرکت، سقف \`80 MiB\` و تأیید اجباری SHA-256
+          - قفل والدین با **PBKDF2-HMAC-SHA256 (120k دور)**، قفل موقت پس از ۵ تلاش اشتباه و گیت PIN روی Multi-View/شناور/Cast/DVR/پخش‌کننده خارجی/بکاپ
+          - محافظت SSRF در DLNA، سقف حجم خواندن در XMLTV/WebDAV/DVR/JSON، حذف \`.svg\` خام از میرور لوگو، و رفع کرش‌های Foreground Service روی Android 8–16 و حفظ فایل DVR
+
+          ### امکانات اصلی
+          - اتصال مستقیم به پلی‌لیست کامل، **۱۱ پروفایل هوشمند**، **۷ دسته‌بندی سریع** و **پک هند** (بدون نیاز به لاگین)
+          - موتور پخش **Media3 ExoPlayer 1.9 + Jellyfin FFmpeg** با **۷ بهینه‌سازی شبکه و پخش روان** (DSCP/WMM \`AC_VI\`، \`WifiLock\`، محدودسازی دانلودهای داخلی حین پخش، \`SO_RCVBUF 512 KiB\`، DNS IPv4-اول، بافر فوق‌پایدار ۳۰–۹۰ث، انتخاب هوشمند میرور با \`host_qos\` و تایم‌شیفت دیسکی تک‌استریم)
+          - **Android TV / Google TV:** جستجوی صوتی فارسی/انگلیسی، ردیف شبکه‌های صفحه خانه و یکپارچگی Live Channels (TIF)
+          - ضبط زنده (**DVR**) و زمان‌بندی ضبط، جدول زمانی زنده **EPG (2D Timeline)**، هشدار کلیدواژه، بازپخش (**Catch-up**)، چندنما (**Multi-View**)، پنجره شناور، **Chromecast / DLNA**، پروفایل‌های کاربری، قفل والدین و بکاپ JSON/WebDAV
+          EOF
+          sed -i 's/^          //' "${NOTE_FILE}"
+
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${RUNNER_TEMP}/release-assets/"* --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release edit "${TAG}" --notes-file "${NOTE_FILE}" --repo "${GITHUB_REPOSITORY}"
+            if [[ "${MODE}" == "owner-release" ]]; then
+              stale_ci="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name | select(endswith("-ci.apk"))' || true)"
+              if [[ -n "${stale_ci}" ]]; then
+                while IFS= read -r asset_name; do
+                  [[ -n "${asset_name}" ]] || continue
+                  echo "Removing stale ephemeral asset: ${asset_name}"
+                  gh release delete-asset "${TAG}" "${asset_name}" --yes --repo "${GITHUB_REPOSITORY}"
+                done <<< "${stale_ci}"
+              fi
+            fi
+          else
+            gh release create "${TAG}" "${RUNNER_TEMP}/release-assets/"* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "4Kings TV ${TAG}" \
+              --notes-file "${NOTE_FILE}"
+          fi

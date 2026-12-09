@@ -4,12 +4,109 @@
       "languages": [
         "fa",
         "en"
-      ]
+      ],
+      "exclude_drm": true,
+      "live_only": true
     },
     "low-bandwidth": {
       "max_resolution": 720,
       "include_unknown_resolution": false,
-      "max_bitrate": 2000000
+      "max_bitrate": 2000000,
+      "exclude_drm": true,
+      "live_only": true
+    },
+    "persian-clean": {
+      "languages": [
+        "fa"
+      ],
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_not_24_7": true
+    },
+    "https-hls": {
+      "https_only": true,
+      "protocols": [
+        "hls"
+      ],
+      "exclude_drm": true,
+      "live_only": true
+    },
+    "smart-tv": {
+      "https_only": true,
+      "protocols": [
+        "hls"
+      ],
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "exclude_not_24_7": true,
+      "dedupe_names": true
+    },
+    "music-pack": {
+      "groups": [
+        "فارسی - موزیک",
+        "موزیک انگلیسی و سایر",
+        "موزیک راک و کلاسیک"
+      ],
+      "https_only": true,
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_not_24_7": true,
+      "dedupe_names": true
+    },
+    "cinema-hd": {
+      "groups": [
+        "فارسی - فیلم و سریال",
+        "فیلم انگلیسی و سایر",
+        "فیلم اکشن",
+        "فیلم ترسناک",
+        "کلاسیک (فیلم و سریال قدیمی)",
+        "سریال و کمدی"
+      ],
+      "min_resolution": 720,
+      "include_unknown_resolution": false,
+      "https_only": true,
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "dedupe_names": true
+    },
+    "4k-fhd": {
+      "min_resolution": 1080,
+      "include_unknown_resolution": false,
+      "https_only": true,
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "dedupe_names": true
+    },
+    "persian-hd": {
+      "languages": [
+        "fa"
+      ],
+      "min_resolution": 720,
+      "include_unknown_resolution": false,
+      "exclude_drm": true,
+      "live_only": true,
+      "dedupe_names": true
+    },
+    "sports-hd": {
+      "groups": [
+        "ورزشی"
+      ],
+      "min_resolution": 720,
+      "include_unknown_resolution": false,
+      "exclude_drm": true,
+      "live_only": true,
+      "prefer_high_fps": true,
+      "dedupe_names": true
+    },
+    "gaming-poker": {
+      "groups": [
+        "گیمینگ، ورزش‌های الکترونیک و پوکر"
+      ],
+      "exclude_drm": true,
+      "live_only": true
     }
   }
 }

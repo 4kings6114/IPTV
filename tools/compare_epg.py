@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import shutil
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +23,24 @@ def compare(
     with tempfile.TemporaryDirectory(prefix="epg-compare-", dir=output) as temp:
         scratch = Path(temp)
         successes, failures = {}, set()
+
+        def prefetch(url):
+            cached = scratch / hashlib.sha256(url.encode()).hexdigest()
+            try:
+                fetch(url, cached)
+                return url, cached
+            except (OSError, ValueError):
+                cached.unlink(missing_ok=True)
+                return url, None
+
+        if fetch is download:
+            unique_urls = list(dict.fromkeys((*baseline, *candidates)))
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                for url, cached in pool.map(prefetch, unique_urls):
+                    if cached is None:
+                        failures.add(url)
+                    else:
+                        successes[url] = cached
 
         def cached_fetch(url, destination):
             if url in failures:
@@ -67,8 +86,15 @@ def main():
     parser.add_argument("--main", type=Path, default=Path("playlist.m3u"))
     parser.add_argument("--indian", type=Path, default=Path("indian/playlist.m3u"))
     parser.add_argument("--output", type=Path, default=Path(".cache/epg-comparison"))
+    parser.add_argument("--baseline-count", type=int, default=len(BASELINE_SOURCES))
     args = parser.parse_args()
-    result = compare({"main": args.main, "indian": args.indian}, args.output)
+    split = max(0, min(args.baseline_count, len(SOURCES)))
+    result = compare(
+        {"main": args.main, "indian": args.indian},
+        args.output,
+        baseline=SOURCES[:split],
+        candidates=SOURCES[split:],
+    )
     print(json_text(result))
 
 

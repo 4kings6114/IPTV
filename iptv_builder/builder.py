@@ -1,46 +1,81 @@
 """Build orchestration: collect -> probe alternatives -> guard -> publish."""
 
 import re
-from collections import Counter, defaultdict
-from copy import deepcopy
-from dataclasses import asdict, dataclass
+import time
+from collections import Counter
+from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import budget
 from .alerts import load_watch_ids, watched_failures
 from .alternatives import ALTERNATIVES_FILE, manual_alternatives
-from .catalog import ORDER, SPLIT
+from .catalog import SPLIT
 from .changes import channel_changes, remember_channels
 from .classification import load_excludes, load_overrides, prepare_channels
 from .config import Settings, Source
 from .dashboard import dashboard_revision, render_dashboard
 from .epg import validate_epg
-from .health import ProbeResult, check_candidates
-from .m3u import Channel, parse, render_m3u, res_of, valid_source, validate_output
+from .health import ProbeResult, check_candidates, verify_segments
+from .icons import ensure_logos, is_fallback_logo
+from .m3u import Channel, parse, render_m3u, valid_source, validate_output
 from .metadata import load_metadata
 from .personalization import (
-    channel_language,
     editor_manifest,
     load_personalization,
     personalized_outputs,
-    source_rank,
 )
 from .playback import sample_channels
 from .privacy import public_data, public_url
-from .reliability import daily_observation, reliability, stability_rank
+from .publication import archive_release, category_changes, verify_files
+from .reliability import daily_observation
+from .reporting import (
+    _catalog as _catalog,
+)
+from .reporting import (
+    _dead_text as _dead_text,
+)
+from .reporting import (
+    _stable_digest as _stable_digest,
+)
+from .reporting import (
+    _stable_report as _stable_report,
+)
+from .reporting import (
+    _stats_text as _stats_text,
+)
+from .reporting import (
+    summary_report as summary_report,
+)
+from .selection import (
+    _PROTOCOL_COMPAT_RANK as _PROTOCOL_COMPAT_RANK,
+)
+from .selection import (
+    Selection as Selection,
+)
+from .selection import (
+    _protocol_rank as _protocol_rank,
+)
+from .selection import (
+    assign_channel_numbers,
+    disambiguate_names,
+    select_channels,
+)
+from .source_scoring import score_sources, update_trend_history
 from .sources import fetch_sources
-from .storage import archive_playlist, atomic_write, build_lock, json_text, publish_files, read_json
+from .storage import (
+    archive_playlist,
+    atomic_write,
+    build_lock,
+    compact_json_text,
+    json_text,
+    publish_files,
+    read_json,
+)
 
 
 class BuildError(RuntimeError):
     """An unsafe build was rejected without replacing published outputs."""
-
-
-@dataclass(frozen=True)
-class Selection:
-    channels: list[Channel]
-    retained_unverified: int
 
 
 def update_history(results: dict[str, ProbeResult], previous: dict, now: str) -> dict:
@@ -84,6 +119,9 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             "bitrate": result.bitrate,
             "bitrate_source": result.bitrate_source,
             "variants": [asdict(item) for item in result.variants],
+            "protocol": result.protocol,
+            "drm": result.drm,
+            "vod": result.vod,
             "daily": daily_observation(old, checked_at, result.healthy),
             "consecutive_successes": successes + 1 if result.healthy else 0,
             # Attempts within one build count as one failed observation.
@@ -97,84 +135,6 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             reverse=True,
         )[:25000]
     )
-
-
-def select_channels(
-    channels: list[Channel],
-    results: dict[str, ProbeResult],
-    history: dict,
-    previous: list[Channel],
-    settings: Settings,
-) -> Selection:
-    groups = defaultdict(list)
-    for channel in channels:
-        groups[channel.identity].append(channel)
-    old_keys = {channel.probe_key for channel in previous}
-    selected, seen_urls = [], set()
-    retained = 0
-
-    def rank(channel: Channel):
-        resolution = results[channel.probe_key].resolution or res_of(channel.name)
-        return (
-            source_rank(channel, settings.preferred_sources),
-            -stability_rank(history.get(channel.probe_key, {})),
-            -resolution,
-            not channel.manual,
-            channel.source == "__previous__",
-            channel.url,
-        )
-
-    for identity in sorted(groups):
-        candidates = sorted(groups[identity], key=rank)
-        healthy = [channel for channel in candidates if results[channel.probe_key].healthy]
-        unchecked = [
-            channel for channel in candidates if results[channel.probe_key].status == "unchecked"
-        ]
-        eligible = healthy or unchecked
-        unverified = False
-        if not eligible and not settings.drop_dead:
-            eligible = candidates
-            unverified = True
-        if not eligible:
-            eligible = [
-                channel
-                for channel in candidates
-                if channel.probe_key in old_keys
-                and history[channel.probe_key]["consecutive_failures"] < settings.failure_threshold
-            ]
-            unverified = bool(eligible)
-        if not eligible:
-            continue
-        # A URL shared by different IDs is emitted once. Try another healthy
-        # alternative before dropping a channel because of such a collision.
-        chosen = next((channel for channel in eligible if channel.url not in seen_urls), None)
-        if chosen is None:
-            continue
-        metadata = min(
-            candidates,
-            key=lambda channel: (
-                channel.source == "__previous__",
-                -channel.metadata_priority,
-                not channel.manual,
-                channel.url,
-            ),
-        )
-        chosen = chosen.with_group(metadata.group)
-        for key in ("tvg-language", "tvg-country", "tvg-logo"):
-            if metadata.attrs.get(key):
-                chosen = chosen.with_attribute(key, metadata.attrs[key])
-        selected.append(chosen)
-        seen_urls.add(chosen.url)
-        retained += int(unverified)
-    order = {group: index for index, group in enumerate(ORDER)}
-    selected.sort(
-        key=lambda channel: (
-            order.get(channel.group, len(order)),
-            channel.name.casefold(),
-            channel.url,
-        )
-    )
-    return Selection(selected, retained)
 
 
 def guard_output(settings: Settings, old_count: int, new_count: int) -> None:
@@ -209,120 +169,8 @@ def _unavailable(
     ]
 
 
-def _dead_text(failures: list[dict]) -> str:
-    lines = ["# Unavailable links (not necessarily dead)", f"# count: {len(failures)}", ""]
-    for item in failures:
-        lines.extend(
-            (
-                item["name"],
-                item["url"],
-                f"{item['status']}: {item['reason']}",
-                f"last_success: {item['last_success'] or 'unknown'}",
-                "",
-            )
-        )
-    return "\n".join(lines) + "\n"
-
-
-def _stats_text(report: dict) -> str:
-    lines = [
-        f"OK: {report['channels']} channels",
-        f"Added: {report['added']} | Removed: {report['removed']} | Unavailable links: {len(report['unavailable_links'])}",
-        f"URL changes: {report.get('changed_urls', 0)} | Quality up/down: {report.get('upgraded', 0)}/{report.get('downgraded', 0)} | Recovered: {report.get('recovered', 0)}",
-        f"Checked now: {report['checked_links']} | Cached successes: {report.get('cached_links', 0)}",
-        f"Retained unverified: {report['retained_unverified']}",
-        f"Channels with manual alternative: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
-    ]
-    known = [group for group in ORDER if group in report["groups"]]
-    extra = sorted(set(report["groups"]) - set(known))
-    lines.extend(f"  {group}: {report['groups'][group]}" for group in (*known, *extra))
-    lines.append(f"Published: {report['generated_at']}")
-    return "\n".join(lines) + "\n"
-
-
 def _read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
-
-
-def _catalog(channels, results, epg_status, now, history=None):
-    return [
-        {
-            "identity": channel.identity,
-            "name": channel.name,
-            "url": channel.url,
-            "source": channel.source,
-            "group": channel.group,
-            "country": channel.attrs.get("tvg-country", ""),
-            "language": channel_language(channel),
-            "logo": channel.attrs.get("tvg-logo", ""),
-            "resolution": results[channel.probe_key].resolution or res_of(channel.name),
-            "bitrate": results[channel.probe_key].bitrate,
-            "bitrate_source": results[channel.probe_key].bitrate_source,
-            "reliability": reliability((history or {}).get(channel.probe_key, {}), now),
-            "status": results[channel.probe_key].status,
-            "reason": results[channel.probe_key].reason,
-            "cached": results[channel.probe_key].cached,
-            "checked_at": (results[channel.probe_key].checked_at or now)
-            if results[channel.probe_key].status != "unchecked"
-            else None,
-            "epg": epg_status.get(channel.identity, "unchecked"),
-        }
-        for channel in channels
-    ]
-
-
-def _stable_report(report: dict) -> dict:
-    # Publication timestamps, per-run observation times and deltas must not
-    # force daily Git commits when the underlying result is identical.
-    excluded = {
-        "generated_at",
-        "added",
-        "removed",
-        "changed_urls",
-        "upgraded",
-        "downgraded",
-        "recovered",
-        "returned_unverified",
-        "changes",
-        "previous_channels",
-        "previous_unique_identities",
-        "watched_failures",
-        "fresh_healthy_watched",
-        "budget",
-        "checked_links",
-        "cached_links",
-    }
-    stable = deepcopy({key: value for key, value in report.items() if key not in excluded})
-    for resources in (
-        stable.get("sources", []),
-        stable.get("metadata", {}).get("sources", []),
-        stable.get("epg", {}).get("guides", []),
-    ):
-        for resource in resources:
-            if resource.get("status") in {"fresh", "cached"}:
-                resource["status"] = "available"
-    for item in stable.get("unavailable_links", []):
-        item.pop("last_success", None)
-    stable["channel_catalog"] = [
-        {
-            key: (
-                {k: v for k, v in value.items() if k != "observations"}
-                if key == "reliability"
-                else value
-            )
-            for key, value in item.items()
-            if key not in {"checked_at", "cached"}
-        }
-        for item in report.get("channel_catalog", [])
-    ]
-    if isinstance(report.get("playback"), dict):
-        stable["playback"] = {**report["playback"]}
-        if "samples" in report["playback"]:
-            stable["playback"]["samples"] = [
-                {key: value for key, value in item.items() if key != "checked_at"}
-                for item in report["playback"]["samples"]
-            ]
-    return stable
 
 
 def _build(
@@ -333,6 +181,16 @@ def _build(
     dry_run: bool,
     runtime: dict,
 ) -> dict:
+    stage_started = time.monotonic()
+    timings = runtime.setdefault("stage_seconds", {})
+
+    def checkpoint(name):
+        nonlocal stage_started
+        now = time.monotonic()
+        timings[name] = round(now - stage_started, 3)
+        stage_started = now
+        print(f"Stage {name}: {timings[name]:.3f}s", flush=True)
+
     overrides = load_overrides(input_dir / settings.overrides_file)
     excludes = load_excludes(input_dir / settings.exclude_file)
     favorites, profiles = load_personalization(settings, input_dir)
@@ -340,6 +198,8 @@ def _build(
     old_text = _read_text(output_dir / "playlist.m3u")
     old_channels = parse(old_text)
     old_report = read_json(output_dir / "build_report.json")
+    old_summary = read_json(output_dir / "build_summary.json")
+    report_state = read_json(cache_dir / "report-state.json")
     state = read_json(cache_dir / "link-health.json")
     previous_history = state.get("links", {})
     previous_channels = state.get("channels", {})
@@ -360,7 +220,7 @@ def _build(
             "status": old_status,
             "probe_key": channel.probe_key,
         }
-    sources = fetch_sources(settings, cache_dir)
+    sources = budget.stage_call("sources", 600, fetch_sources, settings, cache_dir)
     runtime["sources"] = [
         dict(url=item.source.url, status=item.status, error=item.error) for item in sources
     ]
@@ -375,7 +235,8 @@ def _build(
             f"Only {available}/{len(sources)} sources available (including valid caches). Previous output preserved."
         )
 
-    reference = load_metadata(settings, cache_dir, input_dir)
+    checkpoint("sources")
+    reference = budget.stage_call("metadata", 600, load_metadata, settings, cache_dir, input_dir)
     channels = []
     for item in sources:
         if item.text:
@@ -411,22 +272,124 @@ def _build(
     channels.extend(channel for channel in previous if channel.identity in current_ids)
     if not channels:
         raise BuildError("No eligible channel candidates. Previous output preserved.")
-    channels, epg_urls, epg_report, epg_status = validate_epg(
+    checkpoint("metadata_classification")
+    channels, epg_urls, epg_report, epg_status = budget.stage_call("epg", 900, validate_epg,
         settings, channels, cache_dir, input_dir
     )
     runtime["epg"] = epg_report
-    results = check_candidates(channels, settings, previous_history)
+    checkpoint("epg")
+    results = budget.stage_call("health", 3600, check_candidates, channels, settings, previous_history)
+    seg_enabled = bool(
+        settings.check_links and settings.verify_selected_segments and not settings.check_segments
+    )
+    verified_keys: set[str] = set()
+    seg_checked = seg_healthy = seg_failed = seg_replaced = 0
     history = update_history(results, previous_history, runtime["generated_at"])
+    checkpoint("health")
     selection = select_channels(channels, results, history, previous, settings)
+    if seg_enabled:
+        initial_primary = {channel.identity: channel.probe_key for channel in selection.channels}
+        for _ in range(3):
+            updates = budget.stage_call("segments", 600, verify_segments, selection.channels, results, settings, verified_keys)
+            if not updates:
+                break
+            verified_keys.update(updates)
+            seg_checked += len(updates)
+            passed = sum(item.healthy for item in updates.values())
+            seg_healthy += passed
+            seg_failed += len(updates) - passed
+            results.update(updates)
+            history = update_history(results, previous_history, runtime["generated_at"])
+            selection = select_channels(channels, results, history, previous, settings)
+            if passed == len(updates):
+                break
+        seg_replaced = sum(
+            1
+            for channel in selection.channels
+            if initial_primary.get(channel.identity)
+            and initial_primary[channel.identity] != channel.probe_key
+        )
     final = selection.channels
+    alternative_entries, alternative_report = manual_alternatives(
+        channels, final, results, history, settings, select_channels
+    )
+    if seg_enabled:
+        primary_keys = {channel.probe_key for channel in final}
+        for _ in range(2):
+            alt_only = [
+                channel for channel in alternative_entries if channel.probe_key not in primary_keys
+            ]
+            updates = budget.stage_call("alternative_segments", 600, verify_segments, alt_only, results, settings, verified_keys)
+            if not updates:
+                break
+            verified_keys.update(updates)
+            seg_checked += len(updates)
+            passed = sum(item.healthy for item in updates.values())
+            seg_healthy += passed
+            seg_failed += len(updates) - passed
+            results.update(updates)
+            history = update_history(results, previous_history, runtime["generated_at"])
+            alternative_entries, alternative_report = manual_alternatives(
+                channels, final, results, history, settings, select_channels
+            )
+            if passed == len(updates):
+                break
+    final = ensure_logos(final)
+    final = disambiguate_names(final)
+    final = assign_channel_numbers(final, set(favorites))
+    chno_by_identity = {
+        ch.identity: ch.attrs["tvg-chno"] for ch in final if ch.attrs.get("tvg-chno")
+    }
+    alternative_entries = ensure_logos(
+        [
+            ch.with_attribute("tvg-chno", chno_by_identity[ch.identity])
+            if ch.identity in chno_by_identity
+            else ch
+            for ch in alternative_entries
+        ]
+    )
+    real_logo_by_id = {
+        channel.identity: channel.attrs["tvg-logo"]
+        for channel in final
+        if channel.attrs.get("tvg-logo")
+    }
+    channels_with_logos = ensure_logos(
+        [
+            channel.with_attribute("tvg-logo", real_logo_by_id[channel.identity])
+            if (
+                not channel.attrs.get("tvg-logo")
+                or is_fallback_logo(channel.attrs.get("tvg-logo", ""))
+            )
+            and channel.identity in real_logo_by_id
+            else channel
+            for channel in channels
+        ]
+    )
+    segment_report = (
+        {
+            "enabled": True,
+            "segment_probe_bytes": settings.segment_probe_bytes,
+            "checked": seg_checked,
+            "healthy": seg_healthy,
+            "failed": seg_failed,
+            "replaced": seg_replaced,
+        }
+        if seg_enabled
+        else {"enabled": False}
+    )
     failures = _unavailable(channels, results, history)
     changes = channel_changes(old_channels, final, results, previous_history, previous_channels)
     if epg_report["enabled"]:
-        old_epg = {
-            row.get("identity"): row.get("epg")
-            for row in old_report.get("channel_catalog", [])
-            if isinstance(row, dict)
-        }
+        if old_report.get("channel_catalog"):
+            old_epg = {
+                row.get("identity"): row.get("epg")
+                for row in old_report.get("channel_catalog", [])
+                if isinstance(row, dict)
+            }
+        elif isinstance(report_state.get("epg"), dict):
+            old_epg = report_state["epg"]
+        else:
+            old_epg = {}
         changes["epg_gained"] = [
             {"identity": channel.identity, "name": channel.name}
             for channel in final
@@ -434,26 +397,59 @@ def _build(
             in {"missing_id", "no_id", "no_programmes", "stale", "future"}
             and epg_status.get(channel.identity) == "covered"
         ]
-        selected_ids = {channel.identity for channel in final}
-        epg_report["missing_channels"] = list(
-            {
-                item["identity"]: item
-                for item in epg_report["missing_channels"]
-                if item["identity"] in selected_ids
-            }.values()
-        )
-        epg_report["missing"] = len(epg_report["missing_channels"])
-        epg_report["covered"] = sum(
-            epg_status.get(channel.identity) == "covered" for channel in final
-        )
+        missing_by_id = {
+            item["identity"]: item
+            for item in epg_report["missing_channels"]
+            if isinstance(item, dict) and "identity" in item
+        }
+        final_missing = []
+        for channel in final:
+            st = epg_status.get(channel.identity, "missing_id" if channel.channel_id else "no_id")
+            if st == "covered":
+                continue
+            existing = missing_by_id.get(channel.identity)
+            if existing is not None:
+                final_missing.append(existing)
+            else:
+                final_missing.append(
+                    {
+                        "identity": channel.identity,
+                        "name": channel.name,
+                        "id": channel.channel_id,
+                        "target": "",
+                        "status": st,
+                    }
+                )
+        epg_report["missing_channels"] = final_missing
+        epg_report["missing"] = len(final_missing)
+        epg_report["covered"] = len(final) - len(final_missing)
         epg_report["rewritten_ids"] = sum(
             bool(channel.attrs.get("x-original-tvg-id")) for channel in final
         )
-    alternative_entries, alternative_report = manual_alternatives(
-        channels, final, results, history, settings, select_channels
+    source_scores = score_sources(channels, results, final, runtime["sources"])
+    catalog_rows = _catalog(final, results, epg_status, runtime["generated_at"], history)
+    persian_total = persian_covered = 0
+    for row in catalog_rows:
+        grp = str(row.get("group", ""))
+        if grp.startswith("فارسی") or grp == "اخبار - فارسی":
+            persian_total += 1
+            if row.get("epg") == "covered":
+                persian_covered += 1
+    health_counts = dict(sorted(Counter(result.status for result in results.values()).items()))
+    prev_trend = read_json(cache_dir / "trend-history.json")
+    trend_history = update_trend_history(
+        prev_trend,
+        generated_at=runtime["generated_at"],
+        channels=len(final),
+        healthy=health_counts.get("healthy", 0),
+        unavailable=len(failures),
+        epg_covered=epg_report.get("covered", 0) if isinstance(epg_report, dict) else 0,
+        persian_covered=persian_covered,
+        persian_total=persian_total,
     )
     report = {
         "alternatives": alternative_report,
+        "segment_verification": segment_report,
         "schema_version": 2,
         "dashboard_revision": dashboard_revision() if settings.dashboard else "",
         "generated_at": runtime["generated_at"],
@@ -481,10 +477,15 @@ def _build(
         "checked_links": sum(
             result.status != "unchecked" and not result.cached for result in results.values()
         ),
-        "cached_links": sum(result.cached for result in results.values()),
-        "health": dict(sorted(Counter(result.status for result in results.values()).items())),
+        "cached_links": sum(result.cached and result.healthy for result in results.values()),
+        "cached_dead_links": sum(
+            result.cached and not result.healthy for result in results.values()
+        ),
+        "health": health_counts,
         "retained_unverified": selection.retained_unverified,
         "sources": runtime["sources"],
+        "source_scores": source_scores,
+        "trend_history": trend_history,
         "unavailable_links": failures,
         "changes": changes,
         "added": len(changes["added_channels"]),
@@ -496,34 +497,104 @@ def _build(
         "downgraded": sum(item["direction"] == "down" for item in changes["quality_changes"]),
         "metadata": metadata_report,
         "epg": epg_report,
-        "channel_catalog": _catalog(final, results, epg_status, runtime["generated_at"], history),
+        "channel_catalog": catalog_rows,
     }
     report = public_data(report)
     runtime.update(report)
     guard_output(settings, len(old_channels), len(final))
     playback_state = read_json(cache_dir / "playback.json")
-    playback, next_playback_state = sample_channels(final, settings, playback_state)
+    primary_keys = {ch.identity: ch.probe_key for ch in final}
+    backup_by_id = {}
+    for entry in alternative_entries:
+        if entry.identity not in backup_by_id and entry.probe_key != primary_keys.get(
+            entry.identity
+        ):
+            backup_by_id[entry.identity] = entry
+    checkpoint("selection_segments")
+    playback, next_playback_state = budget.stage_call("playback", 600, sample_channels,
+        final,
+        settings,
+        playback_state,
+        priority_ids=watched,
+        alternatives=backup_by_id,
+    )
+    report["category_changes"] = category_changes(old_channels, final)
     report["playback"] = playback
+    profile_results = dict(results)
+    playback_fps: dict[str, float] = {}
+    if isinstance(next_playback_state, dict) and next_playback_state:
+        probe_by_id = {ch.identity: next_playback_state.get(ch.probe_key) for ch in final}
+        for row in report.get("channel_catalog", []):
+            if not isinstance(row, dict):
+                continue
+            pb_item = probe_by_id.get(row.get("identity", ""))
+            if not isinstance(pb_item, dict):
+                continue
+            pb_res = pb_item.get("resolution")
+            if (not row.get("resolution")) and type(pb_res) is int and pb_res > 0:
+                row["resolution"] = pb_res
+            pb_br = pb_item.get("bitrate")
+            if (not row.get("bitrate")) and type(pb_br) is int and pb_br > 0:
+                row["bitrate"] = pb_br
+                row["bitrate_source"] = "ffprobe"
+        for probe_key, pb_item in next_playback_state.items():
+            if not isinstance(pb_item, dict):
+                continue
+            fps_val = pb_item.get("fps")
+            if isinstance(fps_val, (int, float)) and type(fps_val) is not bool and fps_val > 0:
+                playback_fps[probe_key] = float(fps_val)
+            existing = profile_results.get(probe_key)
+            if existing is None or not existing.healthy:
+                continue
+            new_res = existing.resolution
+            pb_res = pb_item.get("resolution")
+            if not new_res and type(pb_res) is int and pb_res > 0:
+                new_res = pb_res
+            new_br = existing.bitrate
+            new_src = existing.bitrate_source
+            pb_br = pb_item.get("bitrate")
+            if not new_br and type(pb_br) is int and pb_br > 0:
+                new_br = pb_br
+                new_src = "ffprobe"
+            if new_res != existing.resolution or new_br != existing.bitrate:
+                profile_results[probe_key] = replace(
+                    existing,
+                    resolution=new_res,
+                    bitrate=new_br,
+                    bitrate_source=new_src,
+                )
+    checkpoint("playback")
     personal_outputs, personal_report = personalized_outputs(
         settings,
-        channels,
+        channels_with_logos,
         final,
-        results,
+        profile_results,
         history,
         previous,
         favorites,
         profiles,
         epg_urls,
         select_channels,
+        playback_fps=playback_fps or None,
     )
     old_personalization = old_report.get("personalization", {})
     old_managed = (
-        old_personalization.get("managed_files", [])
+        old_personalization.get("managed_files")
         if isinstance(old_personalization, dict)
-        else []
+        else None
     )
     if not isinstance(old_managed, list):
-        old_managed = []
+        cached_managed = report_state.get("managed_files")
+        summary_managed = (
+            old_summary.get("personalization", {}).get("managed_files")
+            if isinstance(old_summary.get("personalization"), dict)
+            else None
+        )
+        old_managed = (
+            cached_managed
+            if isinstance(cached_managed, list)
+            else (summary_managed if isinstance(summary_managed, list) else [])
+        )
     managed = {
         name
         for name in old_managed
@@ -534,7 +605,9 @@ def _build(
     for name in managed:
         personal_outputs.setdefault(name, render_m3u([], epg_urls))
     report["personalization"] = personal_report
-    report["editor"] = editor_manifest(channels, results, history, epg_urls, favorites, profiles)
+    report["editor"] = editor_manifest(
+        channels_with_logos, profile_results, history, epg_urls, favorites, profiles
+    )
     report = public_data(report)
     runtime.update(report)
     outputs = {
@@ -542,6 +615,7 @@ def _build(
         ALTERNATIVES_FILE: render_m3u(alternative_entries, epg_urls),
         **personal_outputs,
     }
+    checkpoint("profiles")
     validate_output(outputs[ALTERNATIVES_FILE], len(alternative_entries))
     validate_output(outputs["playlist.m3u"], len(final))
     for filename, groups in SPLIT.items():
@@ -550,20 +624,44 @@ def _build(
         validate_output(outputs[filename], len(subset))
     outputs["dead_links.txt"] = _dead_text(report["unavailable_links"])
     content_changed = any(_read_text(output_dir / name) != text for name, text in outputs.items())
-    if (
+    current_digest = _stable_digest(report)
+    if old_report:
+        report_changed = _stable_report(old_report) != _stable_report(report)
+    else:
+        prior_digest = report_state.get("stable_sha256", "")
+        report_changed = not (isinstance(prior_digest, str) and prior_digest == current_digest)
+    meaningful_change = (
         content_changed
-        or _stable_report(old_report) != _stable_report(report)
+        or report_changed
         or not (output_dir / "build_stats.txt").exists()
-        or settings.dashboard
-        and not (output_dir / "index.html").exists()
-    ):
-        outputs["build_report.json"] = json_text(report)
+        or not (output_dir / "build_summary.json").exists()
+    )
+    report_missing = not (output_dir / "build_report.json").exists()
+    dashboard_missing = settings.dashboard and not (output_dir / "index.html").exists()
+    if meaningful_change:
+        outputs["build_report.json"] = compact_json_text(report)
+        outputs["build_summary.json"] = compact_json_text(summary_report(report))
         outputs["build_stats.txt"] = _stats_text(report)
         if settings.dashboard:
             outputs["index.html"] = render_dashboard(report)
+    elif report_missing or dashboard_missing:
+        # Regenerate untracked local/Pages report files on a fresh checkout
+        # without touching committed summary/stats or faking a publication date.
+        prior_stamp = (
+            old_summary.get("generated_at")
+            if isinstance(old_summary.get("generated_at"), str) and old_summary.get("generated_at")
+            else report["generated_at"]
+        )
+        hydrated = {**report, "generated_at": prior_stamp}
+        if report_missing:
+            outputs["build_report.json"] = compact_json_text(hydrated)
+        if dashboard_missing:
+            outputs["index.html"] = render_dashboard(hydrated)
     main_changed = outputs["playlist.m3u"] != old_text
     if settings.save_backup and main_changed and valid_source(old_text):
         outputs["playlist-backup.m3u"] = old_text
+    verify_files({name: text for name, text in outputs.items() if name != "playlist-backup.m3u"})
+    checkpoint("validation_render")
     budget.check()
     if dry_run:
         runtime["status"] = "dry_run"
@@ -574,11 +672,28 @@ def _build(
         if settings.save_backup and main_changed and valid_source(old_text):
             archive_playlist(cache_dir / "backups", old_text, settings.backup_keep)
         changed = publish_files(output_dir, outputs)
+        archive_release(output_dir)
+        checkpoint("publication")
         runtime["changed_files"] = changed
-        runtime["status"] = "published" if changed else "unchanged"
+        runtime["status"] = "published" if (changed and meaningful_change) else "unchanged"
+        atomic_write(
+            cache_dir / "report-state.json",
+            compact_json_text(
+                {
+                    "schema_version": 1,
+                    "stable_sha256": current_digest,
+                    "managed_files": personal_report["managed_files"],
+                    "epg": {
+                        row["identity"]: row["epg"]
+                        for row in report.get("channel_catalog", [])
+                        if isinstance(row, dict) and "identity" in row and "epg" in row
+                    },
+                }
+            ),
+        )
         atomic_write(
             cache_dir / "link-health.json",
-            json_text(
+            compact_json_text(
                 {
                     "schema_version": 3,
                     "links": history,
@@ -590,6 +705,10 @@ def _build(
         )
         if settings.playback.enabled:
             atomic_write(cache_dir / "playback.json", json_text(next_playback_state))
+        atomic_write(
+            cache_dir / "trend-history.json",
+            compact_json_text({"schema_version": 1, "points": trend_history}),
+        )
     print(_stats_text(report), end="")
     print(f"Build status: {runtime['status']}")
     return runtime
@@ -617,4 +736,4 @@ def run_build(
             raise
         finally:
             runtime["budget"] = meter.summary()
-            atomic_write(cache_dir / "last_run.json", json_text(public_data(runtime)))
+            atomic_write(cache_dir / "last_run.json", compact_json_text(public_data(runtime)))

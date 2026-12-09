@@ -10,6 +10,83 @@ from .alerts import alert_plan
 from .storage import atomic_write, json_text, read_json
 
 
+def _clean_name(value: object, limit: int = 120) -> str:
+    return " ".join(str(value or "").split())[:limit]
+
+
+def _full_change_sections(changes: object) -> list[str]:
+    if not isinstance(changes, dict):
+        return []
+    lines: list[str] = []
+    for key, label in (
+        ("added_channels", "➕ شبکه‌های اضافه‌شده"),
+        ("recovered_channels", "♻️ شبکه‌های بازیابی‌شده"),
+        ("removed_channels", "➖ شبکه‌های حذف‌شده"),
+    ):
+        items = changes.get(key, [])
+        if not isinstance(items, list) or not items:
+            continue
+        names = [
+            _clean_name(item.get("name", ""))
+            for item in items
+            if isinstance(item, dict) and _clean_name(item.get("name", ""))
+        ]
+        if names:
+            lines.append("")
+            lines.append(f"{label} ({len(names)}):")
+            lines.extend(f"• {name}" for name in names)
+    return lines
+
+
+def _utf16_len(text: str) -> int:
+    return len(text.encode("utf-16-le")) // 2
+
+
+def utf16_chunks(text: str, max_units: int = 3900) -> list[str]:
+    """Split text into Telegram-safe chunks measured in UTF-16 code units."""
+    if not text:
+        return []
+    if _utf16_len(text) <= max_units:
+        return [text]
+    chunks: list[str] = []
+    current: list[str] = []
+    current_units = 0
+
+    def flush() -> None:
+        nonlocal current, current_units
+        if current:
+            chunks.append("\n".join(current))
+            current = []
+            current_units = 0
+
+    for line in text.split("\n"):
+        line_units = _utf16_len(line)
+        if line_units > max_units:
+            flush()
+            part: list[str] = []
+            part_units = 0
+            for ch in line:
+                u = _utf16_len(ch)
+                if part_units + u > max_units and part:
+                    chunks.append("".join(part))
+                    part = [ch]
+                    part_units = u
+                else:
+                    part.append(ch)
+                    part_units += u
+            if part:
+                chunks.append("".join(part))
+            continue
+        added_units = line_units + (1 if current else 0)
+        if current and current_units + added_units > max_units:
+            flush()
+            added_units = line_units
+        current.append(line)
+        current_units += added_units
+    flush()
+    return chunks
+
+
 def message_text(
     report: dict, repository: str, run_id: str, failed: bool = False, changed: bool = False
 ) -> str:
@@ -25,24 +102,65 @@ def message_text(
         f"کانال‌ها: {report.get('channels', '?')}",
         f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
         f"تغییر آدرس: {report.get('changed_urls', 0)} | کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
-        f"بازیابی‌شده: {report.get('recovered', 0)} | نتیجهٔ سلامت از کش: {report.get('cached_links', 0)}",
+        f"بازیابی‌شده: {report.get('recovered', 0)} | نتیجهٔ سلامت از کش: {report.get('cached_links', 0)}"
+        + (
+            f" | بک‌آف مرده: {report['cached_dead_links']}"
+            if report.get("cached_dead_links")
+            else ""
+        ),
         f"لینک‌های ناموفق: {len(report.get('unavailable_links', []))}",
         f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
     ]
+    epg = report.get("epg", {})
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}")
+    pb = report.get("playback", {})
+    if isinstance(pb, dict) and pb.get("enabled"):
+        pb_sum = pb.get("summary") if isinstance(pb.get("summary"), dict) else {}
+        samples = pb.get("samples", []) if isinstance(pb.get("samples"), list) else []
+        decoded = pb_sum.get(
+            "decoded", sum(isinstance(s, dict) and s.get("status") == "decoded" for s in samples)
+        )
+        timeout_n = pb_sum.get(
+            "timeout", sum(isinstance(s, dict) and s.get("status") == "timeout" for s in samples)
+        )
+        failed_n = pb_sum.get(
+            "failed", sum(isinstance(s, dict) and s.get("status") == "failed" for s in samples)
+        )
+        sampled = pb.get("sampled", len(samples))
+        pb_line = (
+            f"تست واقعی پخش (ffmpeg): {decoded}/{sampled} سالم"
+            f" | timeout: {timeout_n} | ناموفق: {failed_n}"
+        )
+        anoms = [
+            f"{lbl}: {pb_sum.get(k, 0)}"
+            for k, lbl in (
+                ("black", "سیاه"),
+                ("frozen", "فریز"),
+                ("silent", "بی‌صدا"),
+                ("no_audio", "بدون صدا"),
+            )
+            if pb_sum.get(k, 0)
+        ]
+        if anoms:
+            pb_line += " | هشدار (" + "، ".join(anoms) + ")"
+        lines.append(pb_line)
     changes = report.get("changes", {})
+    lines.extend(_full_change_sections(changes))
     for key, label in (
-        ("added_channels", "جدید"),
-        ("removed_channels", "حذف‌شده"),
         ("name_changes", "تغییر نام"),
         ("epg_gained", "دارای برنامهٔ جدید"),
     ):
-        items = changes.get(key, [])
+        items = changes.get(key, []) if isinstance(changes, dict) else []
         if isinstance(items, list) and items:
-
-            def clean(value):
-                return " ".join(str(value).split())[:70]
-
-            examples = [clean(item.get("name", "")) for item in items[:3] if isinstance(item, dict)]
+            examples = [
+                _clean_name(item.get("name", ""), 70)
+                for item in items[:3]
+                if isinstance(item, dict) and _clean_name(item.get("name", ""), 70)
+            ]
             if examples:
                 lines.append(
                     f"{label}: "
@@ -76,11 +194,14 @@ def message_text(
 
 def indian_message_text(report: dict, repository: str, run_id: str) -> str:
     base = f"https://raw.githubusercontent.com/{repository}/main/indian"
-    return "\n".join(
+    lines = [
+        "🇮🇳 پلی‌لیست هندی به‌روزرسانی شد",
+        f"شبکه‌ها: {report.get('channels', '?')} | اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
+        f"لینک‌های دارای جایگزین: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
+    ]
+    lines.extend(_full_change_sections(report.get("changes", {})))
+    lines.extend(
         (
-            "🇮🇳 پلی‌لیست هندی به‌روزرسانی شد",
-            f"شبکه‌ها: {report.get('channels', '?')} | اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
-            f"لینک‌های دارای جایگزین: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
             "",
             "پلی‌لیست هندی:",
             f"{base}/playlist.m3u",
@@ -89,22 +210,25 @@ def indian_message_text(report: dict, repository: str, run_id: str) -> str:
             f"https://github.com/{repository}/actions/runs/{run_id}",
         )
     )
+    return "\n".join(lines)
 
 
 def send_message(token: str, chat_id: str, text: str) -> None:
-    payload = json.dumps(
-        {"chat_id": chat_id, "text": text[:4096], "disable_web_page_preview": True}
-    ).encode("utf-8")
-    request = Request(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urlopen(request, timeout=20) as response:
-        result = json.loads(response.read(65536))
-    if result.get("ok") is not True:
-        raise RuntimeError("Telegram API did not accept the message")
+    chunks = utf16_chunks(text) or [""]
+    for chunk in chunks:
+        payload = json.dumps(
+            {"chat_id": chat_id, "text": chunk, "disable_web_page_preview": True}
+        ).encode("utf-8")
+        request = Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=20) as response:
+            result = json.loads(response.read(65536))
+        if result.get("ok") is not True:
+            raise RuntimeError("Telegram API did not accept the message")
 
 
 def main() -> int:

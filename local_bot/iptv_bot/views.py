@@ -10,6 +10,16 @@ LINKS = (
     ("📥 همهٔ کانال‌ها", "playlist.m3u"),
     ("🔁 اصلی + جایگزین دستی", "playlist-alternatives.m3u"),
     ("🇮🇷 فارسی", "persian.m3u"),
+    ("🇮🇷 فارسی پاک (زنده)", "profile-persian-clean.m3u"),
+    ("🇮🇷 فارسی HD (720p+)", "profile-persian-hd.m3u"),
+    ("📺 تلویزیون هوشمند (Smart TV)", "profile-smart-tv.m3u"),
+    ("🔒 سازگار Apple/TV (HTTPS+HLS)", "profile-https-hls.m3u"),
+    ("⚽ ورزش HD (50/60fps)", "profile-sports-hd.m3u"),
+    ("🎮 گیمینگ، Esports و پوکر", "gaming.m3u"),
+    ("🎵 پک موزیک (HD/پاک)", "profile-music-pack.m3u"),
+    ("🎬 سینما HD (720p+)", "profile-cinema-hd.m3u"),
+    ("✨ 4K / Full HD (1080p+)", "profile-4k-fhd.m3u"),
+    ("🌐 گروه‌های انگلیسی (LTR)", "playlist-en-groups.m3u"),
     ("🇮🇳 هندی", "indian/playlist.m3u"),
     ("🇮🇳 هندی + جایگزین دستی", "indian/playlist-alternatives.m3u"),
     ("📰 اخبار", "news.m3u"),
@@ -19,14 +29,122 @@ LINKS = (
     ("👶 کودک", "kids.m3u"),
     ("⭐ علاقه‌مندی‌های پروژه", "favorites.m3u"),
 )
+DOWNLOAD_ALIASES = {
+    "all": "playlist.m3u",
+    "main": "playlist.m3u",
+    "alt": "playlist-alternatives.m3u",
+    "alternatives": "playlist-alternatives.m3u",
+    "fa": "persian.m3u",
+    "persian": "persian.m3u",
+    "persian-clean": "profile-persian-clean.m3u",
+    "persian-hd": "profile-persian-hd.m3u",
+    "fa-hd": "profile-persian-hd.m3u",
+    "smart-tv": "profile-smart-tv.m3u",
+    "smarttv": "profile-smart-tv.m3u",
+    "tv": "profile-smart-tv.m3u",
+    "https-hls": "profile-https-hls.m3u",
+    "hls": "profile-https-hls.m3u",
+    "low-bandwidth": "profile-low-bandwidth.m3u",
+    "low": "profile-low-bandwidth.m3u",
+    "fa-en": "profile-fa-en.m3u",
+    "music-pack": "profile-music-pack.m3u",
+    "cinema-hd": "profile-cinema-hd.m3u",
+    "cinema": "profile-cinema-hd.m3u",
+    "sports-hd": "profile-sports-hd.m3u",
+    "sport-hd": "profile-sports-hd.m3u",
+    "gaming": "gaming.m3u",
+    "esports": "gaming.m3u",
+    "poker": "gaming.m3u",
+    "gaming-poker": "profile-gaming-poker.m3u",
+    "4k-fhd": "profile-4k-fhd.m3u",
+    "fhd": "profile-4k-fhd.m3u",
+    "4k": "profile-4k-fhd.m3u",
+    "music": "music.m3u",
+    "movies": "movies.m3u",
+    "news": "news.m3u",
+    "sports": "sports.m3u",
+    "sport": "sports.m3u",
+    "kids": "kids.m3u",
+    "favorites": "favorites.m3u",
+    "fav": "favorites.m3u",
+    "indian": "indian/playlist.m3u",
+    "in": "indian/playlist.m3u",
+    "indian-alt": "indian/playlist-alternatives.m3u",
+    "en-groups": "playlist-en-groups.m3u",
+    "ltr": "playlist-en-groups.m3u",
+    "en": "playlist-en-groups.m3u",
+    "indian-en": "indian/playlist-en-groups.m3u",
+    "dvr": "playlist-dvr.m3u",
+    "jellyfin": "playlist-dvr.m3u",
+    "plex": "playlist-dvr.m3u",
+    "lineup": "lineup.json",
+    "hdhr": "lineup.json",
+    "indian-dvr": "indian/playlist-dvr.m3u",
+    "indian-lineup": "indian/lineup.json",
+}
+
+NOW_FILTERS = (
+    ("all", "همه", ""),
+    ("fa", "🇮🇷 فارسی", "فارسی"),
+    ("mov", "🎬 فیلم", "فیلم"),
+    ("mus", "🎵 موزیک", "موزیک"),
+    ("sport", "⚽ ورزش", "ورزش"),
+    ("game", "🎮 گیم/پوکر", "گیمینگ"),
+    ("news", "📰 خبر", "اخبار"),
+)
+
+
+def get_inline_keyboard():
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "📺 Smart TV", "callback_data": "get:smart-tv"},
+                {"text": "🇮🇷 فارسی", "callback_data": "get:persian"},
+            ],
+            [
+                {"text": "🇮🇷 فارسی پاک", "callback_data": "get:persian-clean"},
+                {"text": "⭐ علاقه‌مندی‌ها", "callback_data": "get:favorites"},
+            ],
+            [
+                {"text": "🇮🇷 فارسی HD", "callback_data": "get:persian-hd"},
+                {"text": "⚽ ورزش HD", "callback_data": "get:sports-hd"},
+            ],
+            [
+                {"text": "🎮 گیمینگ و پوکر", "callback_data": "get:gaming"},
+                {"text": "🌐 گروه انگلیسی (LTR)", "callback_data": "get:en-groups"},
+            ],
+            [
+                {"text": "🎵 پک موزیک", "callback_data": "get:music-pack"},
+                {"text": "🎬 سینما HD", "callback_data": "get:cinema-hd"},
+            ],
+            [
+                {"text": "✨ 4K / FHD", "callback_data": "get:4k-fhd"},
+                {"text": "🔒 HTTPS+HLS", "callback_data": "get:https-hls"},
+            ],
+            [
+                {"text": "📱 کم‌حجم", "callback_data": "get:low-bandwidth"},
+                {"text": "🇮🇳 هندی", "callback_data": "get:indian"},
+            ],
+            [
+                {"text": "🧩 DVR (Plex/Jellyfin)", "callback_data": "get:dvr"},
+                {"text": "📡 lineup.json", "callback_data": "get:lineup"},
+            ],
+            [
+                {"text": "📥 کل پلی‌لیست", "callback_data": "get:all"},
+                {"text": "🔁 با جایگزین", "callback_data": "get:alt"},
+            ],
+        ]
+    }
 MENU = {
     "keyboard": [
-        ["🇮🇷 فارسی", "📰 اخبار"],
-        ["🎵 موسیقی", "⚽ ورزشی"],
-        ["🇮🇳 هندی", "🇮🇳 هندی + جایگزین دستی"],
-        ["🎬 فیلم", "👶 کودک"],
+        ["🇮🇷 فارسی", "📺 تلویزیون هوشمند (Smart TV)"],
+        ["📰 اخبار", "🎵 موسیقی"],
+        ["⚽ ورزشی", "🎬 فیلم"],
+        ["👶 کودک", "🇮🇳 هندی"],
+        ["📺 الآن در پخش", "🚨 هشدار شبکه‌ها"],
         ["📥 همه لینک‌ها", "🔎 جستجو"],
         ["📊 آمار", "✅ وضعیت ساخت"],
+        ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
         ["📶 پروفایل‌ها", "🔄 آخرین تغییرات"],
         ["🔁 اصلی + جایگزین دستی", "🌐 داشبورد"],
         ["⚙️ راهنما"],
@@ -54,10 +172,19 @@ def dashboard_url(config):
     return f"https://{owner}.github.io/{repo}/"
 
 
+_PAGES_ONLY_FILES = ("playlist-dvr.m3u", "playlist-en-groups.m3u", "lineup.json")
+
+
+def public_file_url(config, filename):
+    if filename.endswith(_PAGES_ONLY_FILES):
+        return dashboard_url(config).rstrip("/") + "/" + filename
+    return raw_url(config, filename)
+
+
 def links_text(config):
     parts = ["📥 پلی‌لیست‌های پروژه"]
     for title, filename in LINKS:
-        parts.extend(("", title, raw_url(config, filename)))
+        parts.extend(("", title, public_file_url(config, filename)))
     parts.extend(
         (
             "",
@@ -100,9 +227,135 @@ def _compact_report(data):
         "downgraded",
         "recovered",
         "retained_unverified",
+        "checked_links",
+        "cached_links",
+        "cached_dead_links",
+        "unavailable_count",
     ):
         value = data.get(key, 0)
         result[key] = value if type(value) is int and value >= 0 else 0
+    raw_sources = data.get("sources")
+    if isinstance(raw_sources, dict):
+        result["sources"] = {
+            key: raw_sources[key]
+            if type(raw_sources.get(key)) is int and raw_sources[key] >= 0
+            else 0
+            for key in ("total", "fresh", "cached", "failed")
+        }
+    raw_health = data.get("health")
+    if isinstance(raw_health, dict):
+        result["health"] = {
+            clean(key, 40): value
+            for key, value in raw_health.items()
+            if type(value) is int and value >= 0
+        }
+    raw_watched = data.get("watched_failures")
+    if isinstance(raw_watched, list):
+        result["watched_failures"] = [
+            {
+                key: clean(item.get(key, ""), 120)
+                for key in ("identity", "name", "status", "reason")
+            }
+            for item in raw_watched[:100]
+            if isinstance(item, dict)
+        ]
+    raw_seg = data.get("segment_verification")
+    if isinstance(raw_seg, dict) and raw_seg.get("enabled") is True:
+        result["segment_verification"] = {
+            "enabled": True,
+            **{
+                key: raw_seg[key]
+                if type(raw_seg.get(key)) is int and raw_seg[key] >= 0
+                else 0
+                for key in ("checked", "healthy", "failed", "replaced")
+            },
+        }
+    raw_epg = data.get("epg")
+    if isinstance(raw_epg, dict) and raw_epg.get("enabled") is True:
+        epg_out = {
+            "enabled": True,
+            **{
+                key: raw_epg[key]
+                if type(raw_epg.get(key)) is int and raw_epg[key] >= 0
+                else 0
+                for key in (
+                    "covered",
+                    "missing",
+                    "no_id",
+                    "missing_id",
+                    "rewritten_ids",
+                    "persian_covered",
+                    "persian_total",
+                    "guides_total",
+                    "guides_fresh",
+                    "guides_cached",
+                    "guides_failed",
+                )
+            },
+        }
+        mbc = raw_epg.get("missing_by_country")
+        if isinstance(mbc, dict):
+            epg_out["missing_by_country"] = {
+                clean(k, 16): v
+                for k, v in list(mbc.items())[:20]
+                if type(v) is int and v >= 0
+            }
+        mbg = raw_epg.get("missing_by_group")
+        if isinstance(mbg, dict):
+            epg_out["missing_by_group"] = {
+                clean(k, 80): v
+                for k, v in list(mbg.items())[:15]
+                if type(v) is int and v >= 0
+            }
+        result["epg"] = epg_out
+    raw_pb = data.get("playback")
+    if isinstance(raw_pb, dict) and raw_pb.get("enabled") is True:
+        raw_sum = raw_pb.get("summary") if isinstance(raw_pb.get("summary"), dict) else {}
+        pb_sum = {
+            k: raw_sum[k] if type(raw_sum.get(k)) is int and raw_sum[k] >= 0 else 0
+            for k in (
+                "decoded",
+                "timeout",
+                "failed",
+                "unavailable",
+                "black",
+                "frozen",
+                "silent",
+                "no_audio",
+                "repeated_issues",
+            )
+        }
+        pb_issues = []
+        for item in (raw_pb.get("issues") or [])[:30]:
+            if not isinstance(item, dict):
+                continue
+            row_out = {
+                "identity": clean(item.get("identity", ""), 100),
+                "name": clean(item.get("name", ""), 100),
+                "status": clean(item.get("status", ""), 24),
+            }
+            if isinstance(item.get("anomalies"), list):
+                row_out["anomalies"] = [
+                    clean(a, 24) for a in item["anomalies"][:6] if isinstance(a, str)
+                ]
+            if type(item.get("issue_streak")) is int and item["issue_streak"] > 0:
+                row_out["issue_streak"] = item["issue_streak"]
+            if item.get("repeated_issue") is True:
+                row_out["repeated_issue"] = True
+            if isinstance(item.get("backup_status"), str) and item["backup_status"]:
+                row_out["backup_status"] = clean(item["backup_status"], 24)
+            pb_issues.append(row_out)
+        result["playback"] = {
+            "enabled": True,
+            "sampled": raw_pb["sampled"]
+            if type(raw_pb.get("sampled")) is int and raw_pb["sampled"] >= 0
+            else 0,
+            "total_channels": raw_pb["total_channels"]
+            if type(raw_pb.get("total_channels")) is int and raw_pb["total_channels"] >= 0
+            else 0,
+            "summary": pb_sum,
+            "issues": pb_issues,
+        }
     result["channel_catalog"] = [
         {
             key: clean(row.get(key, ""), 200)
@@ -127,6 +380,7 @@ def _compact_report(data):
         and re.fullmatch(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u", item["file"])
     }
     result["changes"] = {}
+    full_change_keys = {"added_channels", "removed_channels", "recovered_channels"}
     for key in (
         "added_channels",
         "removed_channels",
@@ -134,15 +388,101 @@ def _compact_report(data):
         "quality_changes",
         "recovered_channels",
     ):
+        raw_items = data.get("changes", {}).get(key, [])
+        if not isinstance(raw_items, list):
+            result["changes"][key] = []
+            continue
+        selected = raw_items[:50000] if key in full_change_keys else raw_items[:30]
         result["changes"][key] = [
-            clean(item.get("name", ""))
-            for item in data.get("changes", {}).get(key, [])[:30]
+            name
+            for item in selected
             if isinstance(item, dict)
+            for name in (clean(item.get("name", "")),)
+            if name
         ]
     return result
 
 
-def summary(config, report, sha, initial=False):
+INLINE_CHANGES_LIMIT = 300
+_FULL_CHANGE_SECTIONS = (
+    ("added_channels", "added", "➕ شبکه‌های اضافه‌شده"),
+    ("recovered_channels", "recovered", "♻️ شبکه‌های بازیابی‌شده"),
+    ("removed_channels", "removed", "➖ شبکه‌های حذف‌شده"),
+)
+
+
+def total_listed_changes(report):
+    changes = report.get("changes", {}) if isinstance(report, dict) else {}
+    if not isinstance(changes, dict):
+        return 0
+    return sum(
+        len(changes.get(key, []))
+        for key, _, _ in _FULL_CHANGE_SECTIONS
+        if isinstance(changes.get(key, []), list)
+    )
+
+
+def channel_changes_lines(report):
+    changes = report.get("changes", {}) if isinstance(report, dict) else {}
+    if not isinstance(changes, dict):
+        return []
+    lines = []
+    for key, count_key, label in _FULL_CHANGE_SECTIONS:
+        raw = changes.get(key, [])
+        names = [clean(n) for n in raw if isinstance(n, str) and clean(n)] if isinstance(raw, list) else []
+        reported_total = report.get(count_key, 0)
+        if type(reported_total) is not int or reported_total < len(names):
+            reported_total = len(names)
+        if not names:
+            continue
+        lines.append("")
+        lines.append(f"{label} ({reported_total}):")
+        lines.extend(f"• {name}" for name in names)
+        if reported_total > len(names):
+            lines.append(
+                f"… و {reported_total - len(names)} مورد دیگر (در خلاصهٔ این انتشار قدیمی فقط {len(names)} نام ثبت شده بود)."
+            )
+    return lines
+
+
+def changes_document_text(report, sha):
+    header = [
+        "فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شده",
+        f"زمان گزارش: {report.get('generated_at', 'نامشخص')}",
+        f"انتشار: {sha or 'نامشخص'}",
+        f"اضافه: {report.get('added', 0)} | بازیابی: {report.get('recovered', 0)} | حذف: {report.get('removed', 0)}",
+    ]
+    body = channel_changes_lines(report)
+    if not body:
+        body = ["", "تغییری در لیست شبکه‌ها ثبت نشده است."]
+    return "\n".join(header + body) + "\n"
+
+
+def _playback_line(report):
+    pb = report.get("playback")
+    if not isinstance(pb, dict) or not pb.get("enabled"):
+        return ""
+    ps = pb.get("summary") if isinstance(pb.get("summary"), dict) else {}
+    line = (
+        f"تست واقعی ffmpeg: {ps.get('decoded', 0)}/{pb.get('sampled', 0)} سالم"
+        f" | timeout: {ps.get('timeout', 0)} | ناموفق: {ps.get('failed', 0)}"
+    )
+    anoms = [
+        f"{lbl}: {ps.get(k, 0)}"
+        for k, lbl in (
+            ("black", "سیاه"),
+            ("frozen", "فریز"),
+            ("silent", "بی‌صدا"),
+            ("no_audio", "بدون صدا"),
+        )
+        if ps.get(k, 0)
+    ]
+    if anoms:
+        line += " | هشدار (" + "، ".join(anoms) + ")"
+    return line
+
+
+def summary(config, report, sha, initial=False, *, include_all_changes=True):
     title = "📌 آخرین تصویر منتشرشده (شروع پایش محلی)" if initial else "✅ انتشار جدید پلی‌لیست"
     lines = [
         title,
@@ -153,10 +493,41 @@ def summary(config, report, sha, initial=False):
         f"کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
         f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
     ]
-    for key, title in (("added_channels", "جدید"), ("removed_channels", "حذف‌شده")):
-        names = report.get("changes", {}).get(key, [])[:5]
-        if names:
-            lines.append(title + ": " + "، ".join(names))
+    if report.get("checked_links") or report.get("cached_links") or report.get("cached_dead_links"):
+        lines.append(
+            f"تست‌شده: {report.get('checked_links', 0)}"
+            f" | کش سالم: {report.get('cached_links', 0)}"
+            f" | بک‌آف کش: {report.get('cached_dead_links', 0)}"
+        )
+    if report.get("unavailable_count"):
+        lines.append(f"لینک‌های ناموفق: {report['unavailable_count']}")
+    epg = report.get("epg")
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(
+            f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}"
+            f" | بازنویسی ID: {epg.get('rewritten_ids', 0)}"
+        )
+    sources = report.get("sources")
+    if isinstance(sources, dict) and sources.get("total"):
+        lines.append(
+            f"منابع: {sources.get('fresh', 0)} تازه / {sources.get('cached', 0)} کش"
+            f" / {sources.get('failed', 0)} ناموفق (کل: {sources['total']})"
+        )
+    pb_line = _playback_line(report)
+    if pb_line:
+        lines.append(pb_line)
+    if include_all_changes:
+        lines.extend(channel_changes_lines(report))
+    else:
+        total_changes = total_listed_changes(report)
+        if total_changes:
+            lines.append("")
+            lines.append(
+                f"📎 به‌دلیل تعداد زیاد تغییرات ({total_changes} شبکه)، فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شده در فایل متنی ضمیمه ارسال شد."
+            )
     lines.extend(
         (
             "",
@@ -180,6 +551,23 @@ def stats(report):
         f"زمان: {report.get('generated_at', 'نامشخص')}",
         f"شبکه‌ها: {report['channels']} | دارای جایگزین: {report.get('alternatives', 0)}",
     ]
+    epg = report.get("epg")
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(f"پوشش EPG: {covered}/{total}{pct} | بدون EPG: {epg.get('missing', 0)}")
+    sources = report.get("sources")
+    if isinstance(sources, dict) and sources.get("total"):
+        lines.append(
+            f"منابع سالم: {sources.get('fresh', 0) + sources.get('cached', 0)}/{sources['total']}"
+            f" | ناموفق: {sources.get('failed', 0)}"
+        )
+    if report.get("cached_dead_links") or report.get("unavailable_count"):
+        lines.append(
+            f"بک‌آف کش: {report.get('cached_dead_links', 0)}"
+            f" | لینک ناموفق: {report.get('unavailable_count', 0)}"
+        )
     lines.extend(f"{name}: {count}" for name, count in list(report.get("groups", {}).items())[:60])
     return "\n".join(lines)
 
@@ -221,12 +609,255 @@ def search(config, report, query):
     return "\n".join(lines)
 
 
+def epg_view(report):
+    epg = report.get("epg")
+    if not isinstance(epg, dict) or not epg.get("enabled"):
+        return "📺 گزارش EPG در آخرین تصویر منتشرشده فعال یا ثبت نشده است."
+    total = report.get("channels", 0) or 0
+    covered = epg.get("covered", 0) or 0
+    pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+    lines = [
+        "📺 گزارش پوشش EPG",
+        f"کل پوشش: {covered}/{total}{pct}",
+        f"بدون EPG: {epg.get('missing', 0)} (شناسه نامنطبق: {epg.get('missing_id', 0)} | بدون شناسه: {epg.get('no_id', 0)})",
+        f"شناسه‌های بازنویسی‌شده: {epg.get('rewritten_ids', 0)}",
+    ]
+    fa_total = epg.get("persian_total", 0) or 0
+    if fa_total:
+        fa_cov = epg.get("persian_covered", 0) or 0
+        lines.append(f"فارسی: {fa_cov}/{fa_total} ({100.0 * fa_cov / fa_total:.1f}%)")
+    if epg.get("guides_total"):
+        ok_guides = epg["guides_total"] - epg.get("guides_failed", 0)
+        lines.append(
+            f"فایل‌های گاید سالم: {ok_guides}/{epg['guides_total']}"
+            f" (ناموفق: {epg.get('guides_failed', 0)})"
+        )
+    mbc = epg.get("missing_by_country") or {}
+    if mbc:
+        top = "، ".join(f"{k}: {v}" for k, v in list(mbc.items())[:10])
+        lines.extend(("", "بیشترین پسوندهای بدون EPG:", top))
+    return "\n".join(lines)
+
+
+def health_view(report):
+    lines = [
+        "🩺 وضعیت سلامت لینک‌ها",
+        f"زمان: {report.get('generated_at', 'نامشخص')}",
+        f"شبکه‌های منتشرشده: {report['channels']} | لینک‌های ناموفق: {report.get('unavailable_count', 0)}",
+        (
+            f"تست‌شده: {report.get('checked_links', 0)}"
+            f" | کش سالم: {report.get('cached_links', 0)}"
+            f" | بک‌آف کش: {report.get('cached_dead_links', 0)}"
+        ),
+    ]
+    sources = report.get("sources")
+    if isinstance(sources, dict) and sources.get("total"):
+        lines.append(
+            f"منابع: {sources.get('fresh', 0)} تازه / {sources.get('cached', 0)} کش"
+            f" / {sources.get('failed', 0)} ناموفق (کل: {sources['total']})"
+        )
+    health = report.get("health") or {}
+    if health:
+        labels = (
+            ("healthy", "سالم"),
+            ("restricted", "محدود/ژئوبلاک (401/403/451)"),
+            ("http_error", "خطای HTTP"),
+            ("network_error", "خطای شبکه/DNS/TLS"),
+            ("timeout", "اتمام زمان"),
+            ("invalid", "محتوای نامعتبر"),
+        )
+        lines.append("")
+        for key, label in labels:
+            if key in health:
+                lines.append(f"• {label}: {health[key]}")
+    seg = report.get("segment_verification")
+    if isinstance(seg, dict) and seg.get("enabled"):
+        lines.append(
+            f"\nتست سگمنت: بررسی {seg.get('checked', 0)} | سالم {seg.get('healthy', 0)}"
+            f" | ناموفق {seg.get('failed', 0)} | جایگزین‌شده {seg.get('replaced', 0)}"
+        )
+    pb_line = _playback_line(report)
+    if pb_line:
+        lines.append(pb_line)
+    return "\n".join(lines)
+
+
+def resolve_download(query):
+    key = (query or "").strip().lower().lstrip("/")
+    return DOWNLOAD_ALIASES.get(key, "")
+
+
+def _collect_now_matches(catalog, query="", now_epoch=None):
+    import time as _time
+    from datetime import datetime as _dt
+
+    now = _time.time() if now_epoch is None else float(now_epoch)
+    term = normalized(query) if query and query.strip() else ""
+    matches = []
+    for row in catalog or []:
+        if not isinstance(row, dict):
+            continue
+        progs = row.get("programmes")
+        if not isinstance(progs, list) or not progs:
+            continue
+        if term and term not in normalized(
+            f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
+        ):
+            continue
+        current = nxt = None
+        for p in progs:
+            if not isinstance(p, dict):
+                continue
+            try:
+                st = _dt.fromisoformat(str(p.get("start", "")).replace("Z", "+00:00")).timestamp()
+                en = _dt.fromisoformat(str(p.get("stop", "")).replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+            if st <= now < en:
+                current = p
+            elif st > now and nxt is None:
+                nxt = p
+        if current or nxt:
+            matches.append((row, current, nxt))
+    return matches
+
+
+def now_playing_view(catalog, query="", now_epoch=None):
+    """Render live Now & Next EPG entries from a published Pages report catalog."""
+    term = normalized(query) if query and query.strip() else ""
+    matches = _collect_now_matches(catalog, query, now_epoch)
+    if not matches:
+        if term:
+            return "📺 برنامهٔ فعالی برای این شبکه در راهنمای فعلی پیدا نشد."
+        return (
+            "📺 هنوز دادهٔ برنامهٔ «الآن در پخش» در دسترس نیست.\n"
+            "از دستور /now <نام شبکه> پس از انتشار راهنمای EPG در GitHub Pages استفاده کنید."
+        )
+    lines = [f"📺 الآن در پخش ({len(matches)} شبکه دارای جدول؛ نمایش حداکثر ۱۲ مورد):"]
+    for row, cur, nxt in matches[:12]:
+        chno = clean(str(row.get("chno", "")), 10)
+        prefix = f"#{chno} · " if chno else ""
+        lines.append(f"\n• {prefix}{clean(row.get('name', ''), 80)} ({clean(row.get('group', ''), 50)})")
+        if cur:
+            lines.append(f"  ▶ اکنون: {clean(cur.get('title', ''), 120)}")
+        if nxt:
+            lines.append(f"  ⏭ بعدی: {clean(nxt.get('title', ''), 120)}")
+    return "\n".join(lines)
+
+
+def now_playing_page(catalog, filter_key="all", page=0, now_epoch=None, per_page=8):
+    """Build paginated Now & Next text plus Telegram inline filter/navigation keyboard."""
+    filter_map = {key: (label, term) for key, label, term in NOW_FILTERS}
+    if filter_key not in filter_map:
+        filter_key = "all"
+    label, term = filter_map[filter_key]
+    matches = _collect_now_matches(catalog, term, now_epoch)
+    total = len(matches)
+    pages = max(1, (total + per_page - 1) // per_page)
+    safe_page = max(0, min(int(page), pages - 1))
+    start = safe_page * per_page
+    chunk = matches[start : start + per_page]
+    if not chunk:
+        text = (
+            f"📺 برنامهٔ فعالی برای دستهٔ «{label}» پیدا نشد."
+            if filter_key != "all"
+            else "📺 هنوز دادهٔ برنامهٔ «الآن در پخش» در دسترس نیست.\n"
+            "از دستور /now <نام شبکه> پس از انتشار راهنمای EPG در GitHub Pages استفاده کنید."
+        )
+    else:
+        lines = [
+            f"📺 الآن در پخش · {label} ({total} شبکه · صفحه {safe_page + 1}/{pages}):"
+        ]
+        for row, cur, nxt in chunk:
+            chno = clean(str(row.get("chno", "")), 10)
+            prefix = f"#{chno} · " if chno else ""
+            lines.append(
+                f"\n• {prefix}{clean(row.get('name', ''), 80)} ({clean(row.get('group', ''), 50)})"
+            )
+            if cur:
+                lines.append(f"  ▶ اکنون: {clean(cur.get('title', ''), 120)}")
+            if nxt:
+                lines.append(f"  ⏭ بعدی: {clean(nxt.get('title', ''), 120)}")
+        text = "\n".join(lines)
+    filter_rows = [
+        [
+            {
+                "text": ("• " + lbl if k == filter_key else lbl),
+                "callback_data": f"now:{k}:0",
+            }
+            for k, lbl, _ in NOW_FILTERS[:3]
+        ],
+        [
+            {
+                "text": ("• " + lbl if k == filter_key else lbl),
+                "callback_data": f"now:{k}:0",
+            }
+            for k, lbl, _ in NOW_FILTERS[3:]
+        ],
+    ]
+    nav = []
+    if safe_page > 0:
+        nav.append({"text": "◀ قبلی", "callback_data": f"now:{filter_key}:{safe_page - 1}"})
+    if safe_page + 1 < pages:
+        nav.append({"text": "بعدی ▶", "callback_data": f"now:{filter_key}:{safe_page + 1}"})
+    if nav:
+        filter_rows.append(nav)
+    return text, {"inline_keyboard": filter_rows}
+
+
+def alerts_view(report):
+    items = report.get("watched_failures")
+    pb = report.get("playback") if isinstance(report.get("playback"), dict) else {}
+    pb_issues = pb.get("issues") if pb.get("enabled") and isinstance(pb.get("issues"), list) else []
+    has_watched = isinstance(items, list) and bool(items)
+    if not has_watched and not pb_issues:
+        return "🚨 هشدار شبکه‌های مهم: همهٔ شبکه‌های فهرست important_channels.json سالم هستند (یا خطایی ثبت نشده)."
+    lines = []
+    if has_watched:
+        lines.append(f"🚨 {len(items)} شبکهٔ مهم در آخرین بررسی ناموفق بوده‌اند:")
+        for item in items[:25]:
+            name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+            status = clean(item.get("status", ""), 32)
+            reason = clean(item.get("reason", ""), 100)
+            detail = f"{status}: {reason}" if reason else status
+            lines.append(f"• {name}" + (f" — {detail}" if detail else ""))
+    else:
+        lines.append("✅ همهٔ شبکه‌های مهم از نظر بررسی لینک سالم هستند.")
+    if pb_issues:
+        anom_fa = {
+            "black": "سیاه",
+            "frozen": "فریز",
+            "silent": "بی‌صدا",
+            "no_audio": "بدون صدا",
+        }
+        lines.append(f"\n🎞️ موارد نیازمند بررسی در تست ffmpeg ({len(pb_issues)} مورد):")
+        for row in pb_issues[:15]:
+            name = clean(row.get("name") or row.get("identity") or "نامشخص", 80)
+            parts = [clean(row.get("status", ""), 24)]
+            anoms = row.get("anomalies") or []
+            if anoms:
+                parts.append("، ".join(anom_fa.get(a, clean(a, 24)) for a in anoms))
+            if row.get("repeated_issue"):
+                parts.append(f"تکراری ×{row.get('issue_streak', 2)}")
+            if row.get("backup_status"):
+                parts.append(f"بکاپ: {clean(row['backup_status'], 24)}")
+            lines.append(f"• {name} — " + " · ".join(p for p in parts if p))
+    return "\n".join(lines)
+
+
 HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
-    "/stats — آمار\n/status — آخرین وضعیت Update playlist\n"
-    "/changes — آخرین تغییرات\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
+    "/probe [snap] <نام یا #شماره> — تست زنده ffmpeg (رزولوشن، FPS، کدک، سیاه/فریز/بی‌صدا + عکس لحظه‌ای)\n"
+    "/clip <نام یا #شماره> [ثانیه 5-15] — ضبط و ارسال کلیپ کوتاه تست MP4 (حداکثر ۱۲ مگابایت، حذف خودکار)\n"
+    "/important [تعداد 1-24] — تست زنده شبکه‌های مهم (important_channels.json) و خلاصه سلامت\n"
+    "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json/en-groups (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)\n"
+    "/now [نام] — برنامهٔ الآن در پخش و بعدی با فیلتر گروه و صفحه‌بندی (EPG)\n"
+    "/alerts — وضعیت خرابی شبکه‌های مهم و هشدارهای ffmpeg\n"
+    "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
+    "/status — آخرین وضعیت Update playlist\n"
+    "/changes — فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شدهٔ آخرین انتشار\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
+    "/trigger [force|playback] — اجرای دستی ساخت (اختیاری؛ پیش‌فرض غیرفعال با allow_workflow_dispatch=false)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
-    "این برنامه پلی‌لیست را نمی‌سازد و اجازهٔ تغییر مخزن ندارد.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."
 )
