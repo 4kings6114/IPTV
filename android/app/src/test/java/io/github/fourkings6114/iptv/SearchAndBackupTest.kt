@@ -20,7 +20,7 @@ class SearchAndBackupTest {
         val source = UserSettings(accent = AccentPreset.GOLD, bufferPreset = BufferPreset.WEAK_NETWORK,
             smartWeakNetworkMode = false, batterySaver = true)
         val target = UserSettings(parentalEnabled = true, parentalPinHash = "local-secret",
-            notifPermissionAsked = true)
+            autoCheckUpdates = true)
         val restored = BackupSettingsCodec.decode(BackupSettingsCodec.encode(source), target)
         assertEquals(source.accent, restored.accent)
         assertEquals(source.bufferPreset, restored.bufferPreset)
@@ -28,7 +28,7 @@ class SearchAndBackupTest {
         assertTrue(restored.batterySaver)
         assertEquals(target.parentalPinHash, restored.parentalPinHash)
         assertTrue(restored.parentalEnabled)
-        assertTrue(restored.notifPermissionAsked)
+        assertTrue(restored.autoCheckUpdates)
         assertEquals(target, BackupSettingsCodec.decode(null, target))
         assertEquals(target, BackupSettingsCodec.decode(JSONObject("{\"accent\":\"unknown\",\"battery_saver\":\"false\"}"), target))
         assertFalse(BackupSettingsCodec.encode(source).has("parentalPinHash"))
