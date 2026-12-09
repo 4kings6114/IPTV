@@ -1,0 +1,4 @@
+Mobile playback resource caps now adapt to app heap, low-RAM devices, Battery Saver, and thermal status; constrained phones are limited to two simultaneous MultiView streams.
+Optional automatic audio-only mode for extremely weak networks.
+DVR preserves 128 MiB of free space, never auto-deletes older recordings, and rejects silent HLS captures.
+CI runs JVM tests, Lint, and Android emulator instrumentation. Codec, thermal, Bluetooth, and battery behavior still require real-device validation.

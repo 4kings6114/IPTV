@@ -403,6 +403,19 @@ class SecurityAndUpdaterTest {
         val emergency = advisor.recordStall(nowMs = 21_000L)
         assertEquals(io.github.fourkings6114.iptv.data.WeakNetLevel.ULTRA_EMERGENCY, emergency)
         assertEquals(true, emergency.suggestAudioOnly)
+
+        // Optional audio-only fallback is automatic only at the emergency level, restores video
+        // after recovery, and respects a manual override while the link remains weak.
+        val audioPolicy = io.github.fourkings6114.iptv.data.WeakNetworkAudioOnlyPolicy()
+        assertNull(audioPolicy.sync(enabled = true, level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL, currentAudioOnly = false))
+        assertEquals(true, audioPolicy.sync(enabled = true, level = emergency, currentAudioOnly = false))
+        assertNull(audioPolicy.sync(enabled = true, level = emergency, currentAudioOnly = true))
+        assertEquals(false, audioPolicy.sync(enabled = true, level = io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL, currentAudioOnly = true))
+        assertEquals(true, audioPolicy.sync(enabled = true, level = emergency, currentAudioOnly = false))
+        audioPolicy.onUserToggle(emergency)
+        assertNull(audioPolicy.sync(enabled = true, level = emergency, currentAudioOnly = false))
+        assertNull(audioPolicy.sync(enabled = true, level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL, currentAudioOnly = false))
+
         // Smooth playback after recovery window steps back up one level at a time
         assertEquals(
             io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL,
@@ -414,5 +427,46 @@ class SecurityAndUpdaterTest {
         assertTrue(defaults.inlinePlayerEnabled)
         assertFalse(defaults.batterySaver)
         assertEquals(io.github.fourkings6114.iptv.data.AppFontScale.NORMAL, defaults.appFontScale)
+    }
+
+    @Test
+    fun seededWeakLinkRecoversGraduallyAfterGoodBandwidthReturns() {
+        val advisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor(recoveryQuietMs = 75_000L)
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.ULTRA_EMERGENCY,
+            advisor.seedFromLinkKbps(downstreamKbps = 300, isMeteredCellular = true, nowMs = 1_000L),
+        )
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.ULTRA_EMERGENCY,
+            advisor.evaluateSmooth(nowMs = 70_000L, estimatedBitrateBps = 5_000_000L),
+        )
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL,
+            advisor.evaluateSmooth(nowMs = 76_001L, estimatedBitrateBps = 5_000_000L),
+        )
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.CONSERVATIVE,
+            advisor.evaluateSmooth(nowMs = 151_002L, estimatedBitrateBps = 5_000_000L),
+        )
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
+            advisor.evaluateSmooth(nowMs = 226_003L, estimatedBitrateBps = 5_000_000L),
+        )
+
+        val linkOnlyAdvisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor(recoveryQuietMs = 75_000L)
+        linkOnlyAdvisor.seedFromLinkKbps(downstreamKbps = 300, isMeteredCellular = true, nowMs = 1_000L)
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.ULTRA_EMERGENCY,
+            linkOnlyAdvisor.evaluateSmooth(nowMs = 200_000L, estimatedBitrateBps = -1L),
+        )
+        linkOnlyAdvisor.seedFromLinkKbps(downstreamKbps = 4_000, isMeteredCellular = false, nowMs = 201_000L)
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.ULTRA_EMERGENCY,
+            linkOnlyAdvisor.evaluateSmooth(nowMs = 275_999L, estimatedBitrateBps = -1L),
+        )
+        assertEquals(
+            io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL,
+            linkOnlyAdvisor.evaluateSmooth(nowMs = 276_001L, estimatedBitrateBps = -1L),
+        )
     }
 }

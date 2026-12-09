@@ -89,6 +89,7 @@ class AppPrefs(context: Context) {
         inlinePlayerEnabled = prefs.getBoolean(KEY_INLINE_PLAYER, true),
         batterySaver = prefs.getBoolean(KEY_BATTERY_SAVER, false),
         smartWeakNetworkMode = prefs.getBoolean(KEY_SMART_WEAK_NET, true),
+        autoAudioOnlyOnUltraWeak = prefs.getBoolean(KEY_AUTO_AUDIO_ONLY_WEAK, false),
     )
 
     @Synchronized
@@ -158,6 +159,7 @@ class AppPrefs(context: Context) {
             putBoolean(KEY_INLINE_PLAYER, next.inlinePlayerEnabled)
             putBoolean(KEY_BATTERY_SAVER, next.batterySaver)
             putBoolean(KEY_SMART_WEAK_NET, next.smartWeakNetworkMode)
+            putBoolean(KEY_AUTO_AUDIO_ONLY_WEAK, next.autoAudioOnlyOnUltraWeak)
             remove(KEY_NOTIF_PERM_ASKED)
         }
     }
@@ -220,6 +222,7 @@ class AppPrefs(context: Context) {
         private const val KEY_INLINE_PLAYER = "inline_player_enabled"
         private const val KEY_BATTERY_SAVER = "battery_saver"
         private const val KEY_SMART_WEAK_NET = "smart_weak_network_mode"
+        private const val KEY_AUTO_AUDIO_ONLY_WEAK = "auto_audio_only_ultra_weak"
         private const val KEY_NOTIF_PERM_ASKED = "notif_permission_asked" // removed legacy launch-prompt gate
     }
 }

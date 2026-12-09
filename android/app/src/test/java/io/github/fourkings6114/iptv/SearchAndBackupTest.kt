@@ -18,7 +18,7 @@ class SearchAndBackupTest {
 
     @Test fun settingsRoundTripAndOldBackupsPreserveSecurity() {
         val source = UserSettings(accent = AccentPreset.GOLD, bufferPreset = BufferPreset.WEAK_NETWORK,
-            smartWeakNetworkMode = false, batterySaver = true)
+            smartWeakNetworkMode = false, batterySaver = true, autoAudioOnlyOnUltraWeak = true)
         val target = UserSettings(parentalEnabled = true, parentalPinHash = "local-secret",
             autoCheckUpdates = true)
         val restored = BackupSettingsCodec.decode(BackupSettingsCodec.encode(source), target)
@@ -26,6 +26,7 @@ class SearchAndBackupTest {
         assertEquals(source.bufferPreset, restored.bufferPreset)
         assertFalse(restored.smartWeakNetworkMode)
         assertTrue(restored.batterySaver)
+        assertTrue(restored.autoAudioOnlyOnUltraWeak)
         assertEquals(target.parentalPinHash, restored.parentalPinHash)
         assertTrue(restored.parentalEnabled)
         assertTrue(restored.autoCheckUpdates)

@@ -6,6 +6,8 @@ data class HlsVariant(
     val url: String,
     val bandwidth: Long,
     val resolution: String = "",
+    val audioGroupId: String? = null,
+    val hasExternalAudio: Boolean = false,
 )
 
 data class HlsKeyInfo(
@@ -39,42 +41,65 @@ object HlsPlaylistParser {
         text.contains("#EXT-X-STREAM-INF", ignoreCase = true)
 
     fun parseMasterVariants(text: String, baseUrl: String): List<HlsVariant> {
+        val externalAudioGroups = text.lineSequence()
+            .mapNotNull { raw ->
+                val line = raw.trim()
+                if (!line.startsWith("#EXT-X-MEDIA:", ignoreCase = true)) return@mapNotNull null
+                val attrs = parseAttrs(line.substringAfter(':'))
+                attrs["GROUP-ID"]?.takeIf {
+                    attrs["TYPE"].equals("AUDIO", ignoreCase = true) && !attrs["URI"].isNullOrBlank()
+                }
+            }
+            .toSet()
         val variants = ArrayList<HlsVariant>()
-        var pendingBw: Long? = null
-        var pendingRes = ""
+        var pendingAttrs: Map<String, String>? = null
         for (raw in text.lineSequence()) {
             val line = raw.trim()
             if (line.isEmpty()) continue
             if (line.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true)) {
-                val attrs = parseAttrs(line.substringAfter(':'))
-                pendingBw = attrs["AVERAGE-BANDWIDTH"]?.toLongOrNull()
-                    ?: attrs["BANDWIDTH"]?.toLongOrNull()
-                    ?: 0L
-                pendingRes = attrs["RESOLUTION"].orEmpty()
-            } else if (!line.startsWith("#") && pendingBw != null) {
+                pendingAttrs = parseAttrs(line.substringAfter(':'))
+            } else if (!line.startsWith("#") && pendingAttrs != null) {
+                val attrs = pendingAttrs!!
+                val audioGroup = attrs["AUDIO"]
                 variants.add(
                     HlsVariant(
                         url = resolveUrl(baseUrl, line),
-                        bandwidth = pendingBw,
-                        resolution = pendingRes,
+                        bandwidth = attrs["AVERAGE-BANDWIDTH"]?.toLongOrNull()
+                            ?: attrs["BANDWIDTH"]?.toLongOrNull()
+                            ?: 0L,
+                        resolution = attrs["RESOLUTION"].orEmpty(),
+                        audioGroupId = audioGroup,
+                        hasExternalAudio = audioGroup != null && audioGroup in externalAudioGroups,
                     )
                 )
-                pendingBw = null
-                pendingRes = ""
+                pendingAttrs = null
             }
         }
         return variants.sortedByDescending { it.bandwidth }
     }
 
     /**
-     * Picks a reliable high-quality variant (prefers <= 10 Mbps to avoid runaway DVR file sizes
-     * when multiple streams exist, falling back to highest available).
+     * Picks a muxed-audio variant when one is available and keeps recording traffic modest while
+     * the player may be fetching the same channel. If no variant fits the cap, use the lowest
+     * known bitrate rather than unexpectedly choosing the most expensive rendition.
      */
-    fun pickRecordingVariant(variants: List<HlsVariant>, maxPreferredBandwidth: Long = 10_000_000L): HlsVariant? {
+    fun pickRecordingVariant(variants: List<HlsVariant>, maxPreferredBandwidth: Long = 4_500_000L): HlsVariant? {
         if (variants.isEmpty()) return null
-        val sorted = variants.sortedByDescending { it.bandwidth }
-        return sorted.firstOrNull { it.bandwidth in 1..maxPreferredBandwidth } ?: sorted.first()
+        val muxedAudioVariants = variants.filterNot { it.hasExternalAudio }
+        val candidates = (muxedAudioVariants.ifEmpty { variants })
+            .filter { it.bandwidth > 0L }
+            .ifEmpty { muxedAudioVariants.ifEmpty { variants } }
+        return candidates
+            .filter { it.bandwidth in 1..maxPreferredBandwidth }
+            .maxByOrNull { it.bandwidth }
+            ?: candidates.minByOrNull { it.bandwidth }
     }
+
+    /** Returns null when the selected rendition would omit a separate HLS audio playlist. */
+    fun pickMuxedAudioRecordingVariant(
+        variants: List<HlsVariant>,
+        maxPreferredBandwidth: Long = 4_500_000L,
+    ): HlsVariant? = pickRecordingVariant(variants, maxPreferredBandwidth)?.takeUnless { it.hasExternalAudio }
 
     fun parseMediaPlaylist(text: String, baseUrl: String): HlsMediaPlaylist {
         var targetDuration = 4.0

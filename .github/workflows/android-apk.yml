@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.5.5 or tag)"
+        description: "Override versionName (default: 0.5.6 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.5.5)"
+        description: "Release tag when publish_release=true (e.g. v0.5.6)"
         required: false
-        default: "v0.5.5"
+        default: "v0.5.6"
 
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.5.5"
+          version_name="0.5.6"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -210,6 +210,17 @@ jobs:
             echo "ANDROID_KEYSTORE_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
             echo "ANDROID_KEY_ALIAS=fourkings-ci" >> "$GITHUB_ENV"
             echo "ANDROID_KEY_PASSWORD=${GEN_PASS}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Require permanent signing for published releases
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          set -euo pipefail
+          if [[ "${SIGNING_MODE}" != "owner-release" ]]; then
+            echo "::error::Refusing to publish a GitHub Release signed with an ephemeral CI key. Configure the permanent owner-release keystore secrets first."
+            exit 1
           fi
 
       - name: Run JVM unit tests (standard + foss flavors)
@@ -515,9 +526,65 @@ jobs:
           path: ${{ runner.temp }}/apk-dist/*
           retention-days: 30
 
+  android-instrumented:
+    name: Instrumented tests on Android 15 emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Accept Android SDK licenses & ensure compile platform
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            if [ ! -d "$SDK_ROOT/platforms/android-37.2" ]; then
+              yes | "$SDKMANAGER" "platforms;android-37.2" >/dev/null 2>&1 || \
+                yes | "$SDKMANAGER" --channel=3 "platforms;android-37.2" >/dev/null 2>&1 || \
+                echo "::warning::Could not preinstall platforms;android-37.2; AGP will attempt auto-download."
+            fi
+          fi
+
+      - name: Enable KVM acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run connected Android tests on API 35 emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: android
+          script: gradle :app:connectedStandardDebugAndroidTest :app:connectedFossDebugAndroidTest --console=plain --stacktrace
+
   release:
     name: Publish GitHub Release
-    needs: build
+    needs: [build, android-instrumented]
     if: needs.build.outputs.should_release == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -567,15 +634,18 @@ jobs:
 
           ### تازه‌ها در @@TAG@@
 
-          - لینک‌های پخش HTTP بدون ارتقای اجباری به HTTPS پشتیبانی می‌شوند؛ سلامت لینک با اتصال واقعی پلیر بررسی و در صورت نیاز لینک جایگزین امتحان می‌شود.
-          - درخواست مجوز اعلان به انتخاب آگاهانهٔ کاربر برای بررسی آپدیت وابسته شد؛ در نصب تازه خاموش است و انتخاب ذخیره‌شدهٔ کاربران فعلی حفظ می‌شود.
-          - نام‌گذاری و ادغام دسته‌ها یکپارچه شد. MultiView تازه از منو خالی آغاز می‌شود و ورود از پلیر فقط همان شبکه را برای شروع وارد می‌کند.
+          - بهینه‌سازی ویژهٔ گوشی: سقف بافر ExoPlayer بر اساس heap، وضعیت کم‌رم و Battery Saver محدود می‌شود؛ حالت چندنمایی روی گوشی‌های کم‌حافظه حداکثر دو تصویر دارد و وضوح هر tile نیز محافظه‌کارانه‌تر است.
+          - از Android 10 به بعد، محدودکنندهٔ کیفیت به وضعیت حرارتی سیستم واکنش می‌دهد و پس از خنک‌شدن خودکار به سقف قبلی برمی‌گردد.
+          - گزینهٔ اختیاری «حالت رادیو خودکار» در اینترنت بسیار ضعیف، ویدیو را فقط در سطح اضطراری خاموش می‌کند و پس از بازیابی شبکه برمی‌گرداند؛ انتخاب پیش‌فرض خاموش است.
+          - DVR هنگام شروع و حین نوشتن فضای آزاد را کنترل می‌کند، حداقل ۱۲۸ MiB فضای دستگاه را محفوظ نگه می‌دارد و برای آزادکردن فضا هیچ ضبط قدیمی را خودکار حذف نمی‌کند.
+          - ضبط HLS صدای جداگانه را تشخیص می‌دهد تا فایل بی‌صدای ناقص به‌عنوان ضبط موفق ذخیره نشود؛ پخش‌کننده همچنان fallback دیکودر Media3 را فعال دارد.
 
           ### امضا و بررسی ساخت
 
           - وضعیت امضا: **`@@MODE@@`** — @@SIGN_NOTE@@
-          - CI برای هر دو flavor تست‌های JVM و Android Lint را با موفقیت گذراند؛ Lint صفر خطای امنیتیِ مسدودکننده گزارش کرد.
+          - CI تست‌های JVM هر دو flavor، Android Lint و تست‌های instrumentation روی شبیه‌ساز Android 15 را با موفقیت گذراند؛ Lint صفر خطای امنیتیِ مسدودکننده گزارش کرد.
           - CI تأیید کرد هر ۸ APK امضا شده‌اند، کتابخانه‌های بومی ۶۴‌بیتی تراز ۱۶ KiB دارند و APKهای FOSS فاقد کلاس‌های Google Play Services / Cast هستند.
+          - شبیه‌ساز جایگزین آزمون گوشی واقعی نیست: سازگاری کدک/دما، Bluetooth و مصرف باتری باید روی گوشی هدف هم بررسی شوند.
           - فایل [SHA256SUMS.txt](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/SHA256SUMS.txt) برای بررسی checksum همهٔ APKها همراه انتشار است.
           EOF
           sed -i 's/^          //' "${NOTE_FILE}"
