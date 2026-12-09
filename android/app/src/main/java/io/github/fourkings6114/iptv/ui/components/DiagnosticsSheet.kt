@@ -156,7 +156,7 @@ fun DiagnosticsSheet(
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                "DNS ${ep.dnsMs}ms" + (ep.httpCode?.let { " · $it" } ?: ""),
+                                "DNS ${ep.dnsMs}ms",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.textMuted,
                             )
@@ -235,7 +235,6 @@ fun DiagnosticsSheet(
                                 buildString {
                                     append("OK ${q.okCount} / Err ${q.errorCount}")
                                     if (q.avgTtffMs > 0) append(" · TTFF ${q.avgTtffMs}ms")
-                                    q.lastHttpCode?.let { append(" · HTTP $it") }
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.textMuted,

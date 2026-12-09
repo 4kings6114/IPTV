@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.screens
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -241,7 +242,7 @@ fun EpgGuideScreen(
                 EpgChip(tr("همه", "All"), state.epgGroup == null) { onSelectGroup(null) }
             }
             items(state.groups, key = { "epg_${it.name}" }) { grp ->
-                EpgChip(grp.name, state.epgGroup == grp.name) {
+                EpgChip(groupTitle(grp.name), state.epgGroup == grp.name) {
                     onSelectGroup(if (state.epgGroup == grp.name) null else grp.name)
                 }
             }

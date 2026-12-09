@@ -200,7 +200,7 @@ fun CustomSourcesSection(
                     OutlinedTextField(
                         value = m3uUrl,
                         onValueChange = { m3uUrl = it.take(2_048); error = null },
-                        label = { Text(tr("آدرس M3U / M3U8 (https://...)", "M3U / M3U8 URL (https://...)")) },
+                        label = { Text(tr("آدرس M3U / M3U8 (http:// یا https://...)", "M3U / M3U8 URL (http:// or https://...)")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -225,9 +225,9 @@ fun CustomSourcesSection(
                         when {
                             cleanName.isEmpty() -> error = "نام منبع را وارد کنید / Enter a name"
                             !CustomSourceStore.isSafeRemoteSourceUrl(cleanM3u) ->
-                                error = "آدرس M3U باید http/https عمومی معتبر باشد / Invalid http(s) M3U URL"
+                                error = "آدرس فهرست پخش معتبر نیست / Enter a valid playlist URL"
                             cleanEpg.isNotEmpty() && !CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg) ->
-                                error = "آدرس XMLTV معتبر نیست / Invalid http(s) XMLTV URL"
+                                error = "آدرس XMLTV معتبر نیست / Enter a valid XMLTV URL"
                             else -> {
                                 onAddUrlSource(cleanName, cleanM3u, cleanEpg)
                                 showAddDialog = false
@@ -289,7 +289,7 @@ fun CustomSourcesSection(
                         when {
                             cleanName.isEmpty() -> error = "نام پلی‌لیست را وارد کنید / Enter a playlist name"
                             cleanEpg.isNotEmpty() && !CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg) ->
-                                error = "آدرس XMLTV معتبر نیست / Invalid http(s) XMLTV URL"
+                                error = "آدرس XMLTV معتبر نیست / Enter a valid XMLTV URL"
                             else -> {
                                 onRenameSource(src.id, cleanName, cleanEpg)
                                 editingSource = null
@@ -393,7 +393,7 @@ fun LocalM3uNameDialog(
                     when {
                         cleanName.isEmpty() -> error = "لطفاً یک نام وارد کنید / Please enter a name"
                         cleanEpg.isNotEmpty() && !CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg) ->
-                            error = "آدرس XMLTV معتبر نیست / Invalid http(s) XMLTV URL"
+                            error = "آدرس XMLTV معتبر نیست / Enter a valid XMLTV URL"
                         else -> onConfirm(cleanName, cleanEpg)
                     }
                 },

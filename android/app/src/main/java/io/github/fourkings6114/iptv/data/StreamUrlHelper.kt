@@ -157,35 +157,31 @@ object StreamUrlHelper {
     }
 
     /**
-     * Build a clear, RTL-safe (LRI/PDI isolated) diagnosis for an ExoPlayer error & optional HTTP code.
+     * Keep technical response details for failover and diagnostics, but show viewers a calm,
+     * plain-language message rather than protocol names or raw status codes.
      */
-    fun diagnose(codeName: String, httpStatusCode: Int?, isPlutoOrFast: Boolean): HttpErrorDiagnosis {
-        val ltrTag = if (httpStatusCode != null) {
-            "\u2066HTTP $httpStatusCode\u2069"
-        } else {
-            "\u2066$codeName\u2069"
-        }
-        return when (httpStatusCode) {
+    fun diagnose(codeName: String, httpStatusCode: Int?, isPlutoOrFast: Boolean): HttpErrorDiagnosis =
+        when (httpStatusCode) {
             400 -> HttpErrorDiagnosis(
                 statusCode = 400,
                 codeName = codeName,
                 messageFa = if (isPlutoOrFast) {
-                    "سرور Pluto TV درخواست را رد کرد ($ltrTag) — احتمالاً محدودیت جغرافیایی منطقه (Geo-block) یا تغییر سشن است. با VPN منطقه شبکه یا VLC تست کنید."
+                    "این شبکه فعلاً در دسترس نیست. ممکن است لینک یا محدودهٔ پخش تغییر کرده باشد؛ لینک جایگزین را امتحان کنید."
                 } else {
-                    "درخواست نامعتبر از سمت سرور ($ltrTag). می‌توانید لینک جایگزین یا VLC/MX را امتحان کنید."
+                    "سرور فعلاً این لینک را نپذیرفت. می‌توانید لینک جایگزین را امتحان کنید."
                 },
                 messageEn = if (isPlutoOrFast) {
-                    "Pluto TV rejected the request ($ltrTag) — usually geo-restricted for your current IP or expired session. Try VPN or VLC/MX."
+                    "This channel is not available right now. Its link or regional availability may have changed; try another link."
                 } else {
-                    "Server rejected the stream request ($ltrTag). Try another mirror or VLC/MX."
+                    "The source did not accept this link. Try another link."
                 },
                 likelyGeoBlocked = isPlutoOrFast,
             )
             401, 403 -> HttpErrorDiagnosis(
                 statusCode = httpStatusCode,
                 codeName = codeName,
-                messageFa = "دسترسی به استریم مسدود است ($ltrTag) — احتمالاً محدودیت جغرافیایی (Geo-block / نیاز به VPN) یا توکن منقضی‌شده است.",
-                messageEn = "Stream access forbidden ($ltrTag) — likely geo-blocked (try VPN) or restricted token.",
+                messageFa = "این لینک فعلاً اجازهٔ پخش نمی‌دهد. می‌توانید لینک جایگزین را امتحان کنید.",
+                messageEn = "This link is not available for playback right now. Try another link.",
                 likelyGeoBlocked = true,
                 retryWithAlternateUa = true,
             )
@@ -193,44 +189,43 @@ object StreamUrlHelper {
                 statusCode = httpStatusCode,
                 codeName = codeName,
                 messageFa = if (isPlutoOrFast) {
-                    "استریم در دسترس نیست ($ltrTag) — شبکه در کشور فعلی شما ارائه نمی‌شود (Geo-block) یا لینک تغییر کرده است."
+                    "این شبکه فعلاً در دسترس نیست یا لینک آن تغییر کرده است. لینک جایگزین را امتحان کنید."
                 } else {
-                    "استریم موقتاً آفلاین یا منقضی شده است ($ltrTag). لینک جایگزین را بررسی کنید."
+                    "این لینک فعلاً در دسترس نیست یا منقضی شده است. لینک جایگزین را امتحان کنید."
                 },
                 messageEn = if (isPlutoOrFast) {
-                    "Stream unavailable ($ltrTag) — channel is either unavailable in your region or moved."
+                    "This channel is not available right now or its link has changed. Try another link."
                 } else {
-                    "Stream temporarily offline or expired ($ltrTag). Try another mirror."
+                    "This link is not available right now or has expired. Try another link."
                 },
                 likelyGeoBlocked = isPlutoOrFast,
             )
             429 -> HttpErrorDiagnosis(
                 statusCode = 429,
                 codeName = codeName,
-                messageFa = "محدودیت تعداد درخواست سرور ($ltrTag). چند ثانیه صبر کرده و دوباره تلاش کنید.",
-                messageEn = "Rate limited by stream server ($ltrTag). Wait a moment and retry.",
+                messageFa = "سرور موقتاً مشغول است. چند لحظه بعد دوباره تلاش کنید.",
+                messageEn = "The source is temporarily busy. Please try again in a moment.",
             )
             451 -> HttpErrorDiagnosis(
                 statusCode = 451,
                 codeName = codeName,
-                messageFa = "محدودیت جغرافیایی / قانونی ($ltrTag) — برای پخش این شبکه باید از VPN کشور مربوطه استفاده کنید.",
-                messageEn = "Unavailable for legal/regional reasons ($ltrTag) — geo-blocked for your IP.",
+                messageFa = "این شبکه در منطقهٔ فعلی در دسترس نیست. می‌توانید لینک دیگری را امتحان کنید.",
+                messageEn = "This channel is not available in the current region. Try another link.",
                 likelyGeoBlocked = true,
             )
             in 500..599 -> HttpErrorDiagnosis(
                 statusCode = httpStatusCode,
                 codeName = codeName,
-                messageFa = "خطای موقت سرور پخش‌کننده ($ltrTag). کمی بعد دوباره تلاش کنید یا لینک جایگزین بزنید.",
-                messageEn = "Temporary upstream server error ($ltrTag). Retry shortly or pick another mirror.",
+                messageFa = "سرور پخش موقتاً پاسخ نمی‌دهد. کمی بعد دوباره تلاش کنید یا لینک جایگزین را انتخاب کنید.",
+                messageEn = "The streaming source is temporarily unavailable. Retry shortly or choose another link.",
             )
             else -> HttpErrorDiagnosis(
                 statusCode = httpStatusCode,
                 codeName = codeName,
-                messageFa = "خطا در پخش استریم ($ltrTag). می‌توانید دوباره تلاش کنید، لینک جایگزین بزنید یا با VLC/MX باز کنید.",
-                messageEn = "Playback error ($ltrTag). Retry, ping another mirror, or open in VLC/MX.",
+                messageFa = "پخش این لینک انجام نشد. دوباره تلاش کنید یا یک لینک جایگزین انتخاب کنید.",
+                messageEn = "This link could not be played. Retry or choose another link.",
             )
         }
-    }
 
     fun isSafeExternalStreamUrl(rawUrl: String?): Boolean {
         val clean = rawUrl?.trim().orEmpty()

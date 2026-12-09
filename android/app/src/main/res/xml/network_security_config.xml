@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Allow cleartext HTTP solely for legacy IPTV video streams while keeping app metadata strictly HTTPS. -->
+    <!-- Some valid IPTV streams and user-provided playlists use HTTP; allow playback without a protocol warning.
+         The APK updater separately requires HTTPS for all release downloads. -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />

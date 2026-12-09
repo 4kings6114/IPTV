@@ -79,7 +79,7 @@ internal class CatalogFilterEngine {
                 val nn = st.nowNextFor(ch)
                 val custom = ov?.customName?.lowercase().orEmpty()
                 search.matches(
-                    ch.cleanName, custom, ch.name, ch.group, ch.country,
+                    ch.cleanName, custom, ch.name, ch.group, GroupNames.display(ch.group, st.settings.language), ch.country,
                     ch.number?.toString().orEmpty(), nn?.now?.title.orEmpty(),
                 )
             } else {

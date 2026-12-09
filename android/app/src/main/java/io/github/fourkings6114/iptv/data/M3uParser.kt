@@ -190,7 +190,7 @@ object M3uParser {
                     number = entry.number,
                     name = entry.name,
                     cleanName = XmltvIdCanonicalizer.cleanChannelName(entry.name),
-                    group = entry.group,
+                    group = GroupNames.canonical(entry.group),
                     tvgId = entry.tvgId,
                     originalTvgId = entry.originalTvgId,
                     canonicalId = XmltvIdCanonicalizer.canonicalKey(entry.tvgId.ifEmpty { entry.originalTvgId }),

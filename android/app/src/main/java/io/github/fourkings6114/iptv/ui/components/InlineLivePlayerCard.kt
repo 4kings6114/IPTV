@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.components
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.annotation.OptIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -194,7 +195,7 @@ fun InlineLivePlayerCard(
                     retryNonce++
                 } else {
                     isBuffering = false
-                    errorLabel = if (code != null) "HTTP $code" else error.errorCodeName.take(24)
+                    errorLabel = "UNAVAILABLE"
                     showOverlay = true
                 }
             }
@@ -203,6 +204,7 @@ fun InlineLivePlayerCard(
         onDispose { exo.removeListener(listener) }
     }
 
+    val localizedGroup = groupTitle(channel.group)
     // Start/switch stream whenever channel, attempt index, or player lifecycle changes.
     LaunchedEffect(player, channel.key, currentAttemptIdx, retryNonce) {
         val exo = player ?: return@LaunchedEffect
@@ -217,14 +219,14 @@ fun InlineLivePlayerCard(
                 app = app,
                 attempt = pair.second,
                 title = displayName,
-                subtitle = nowNext?.now?.title ?: channel.group,
+                subtitle = nowNext?.now?.title ?: localizedGroup,
             )
             exo.setMediaSource(mediaSource)
             exo.prepare()
             exo.playWhenReady = true
         }.onFailure {
             isBuffering = false
-            errorLabel = it.message?.take(24) ?: "ERR"
+            errorLabel = "UNAVAILABLE"
         }
     }
 
@@ -379,7 +381,7 @@ fun InlineLivePlayerCard(
                 ) {
                     Icon(Icons.Filled.Refresh, null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
                     Text(
-                        text = "${tr("خطا در پخش — تلاش مجدد", "Playback error — Retry")} ($errorLabel)",
+                        text = tr("پخش انجام نشد — دوباره تلاش کنید", "Playback unavailable — Retry"),
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White,
                     )
@@ -700,7 +702,7 @@ fun OledChannelListItem(
                         }
                     }
                     val sub = nowNext?.now?.title?.takeIf { it.isNotBlank() }
-                        ?: channel.group.takeIf { it.isNotBlank() }
+                        ?: groupTitle(channel.group).takeIf { it.isNotBlank() }
                     if (sub != null) {
                         Text(
                             text = sub,

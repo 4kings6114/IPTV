@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.player
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -91,6 +92,7 @@ import io.github.fourkings6114.iptv.ui.components.tvFocusRing
 import io.github.fourkings6114.iptv.ui.components.LivePulseDot
 import io.github.fourkings6114.iptv.ui.components.QualityBadge
 import io.github.fourkings6114.iptv.ui.i18n.tr
+import io.github.fourkings6114.iptv.ui.i18n.trLang
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -174,16 +176,10 @@ class MultiViewActivity : ComponentActivity() {
             allChannelsState.value = visibleChannels
             val byKey = visibleChannels.associateBy { it.key }
 
-            val initialKeys = ArrayList<String>(4)
-            if (!seedKey.isNullOrBlank() && seedKey in byKey) initialKeys.add(seedKey)
-            for (k in app.prefs.current.multiViewKeys) {
-                if (k !in initialKeys && k in byKey && initialKeys.size < 4) initialKeys.add(k)
-            }
-            if (initialKeys.isEmpty()) {
-                val cur = PlaybackSession.state.value.currentChannel
-                if (cur != null) initialKeys.add(cur.key)
-            }
-            initialKeys.forEachIndexed { idx, key ->
+            // Restore only this Activity instance (e.g. configuration recreation), never a new visit.
+            val initialKeys = MultiViewSelectionPolicy.initialKeys(
+                savedInstanceState?.getStringArrayList("multiview_session_keys"), seedKey)
+            initialKeys.take(4).forEachIndexed { idx, key ->
                 byKey[key]?.let { assignChannel(idx, it, persist = false) }
             }
             persistSlots()
@@ -297,6 +293,12 @@ class MultiViewActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putStringArrayList("multiview_session_keys",
+            ArrayList(slotsState.value.map { it.channel?.key.orEmpty() }))
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onDestroy() {
         streamGuardHandle?.release()
         streamGuardHandle = null
@@ -337,7 +339,7 @@ class MultiViewActivity : ComponentActivity() {
                         updateSlot(idx) {
                             it.copy(
                                 buffering = false,
-                                errorTag = if (code != null) "HTTP $code" else error.errorCodeName.take(22),
+                                errorTag = trLang(app.prefs.current.language, "پخش در دسترس نیست", "Playback unavailable"),
                             )
                         }
                     }
@@ -413,8 +415,8 @@ class MultiViewActivity : ComponentActivity() {
     }
 
     private fun persistSlots() {
-        val keys = slotsState.value.mapNotNull { it.channel?.key }
-        app.prefs.update { it.copy(multiViewKeys = keys, multiViewLayout = layoutCountState.value) }
+        // Slot selection belongs to this Activity only, never the next MultiView visit.
+        app.prefs.update { it.copy(multiViewKeys = emptyList(), multiViewLayout = layoutCountState.value) }
     }
 
     private fun toggleOrientation() {
@@ -686,7 +688,7 @@ private fun MultiViewRoot(
                             Column(Modifier.weight(1f)) {
                                 Text(ch.cleanName, style = MaterialTheme.typography.titleSmall, color = palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
-                                    text = nn?.now?.title ?: ch.group,
+                                    text = nn?.now?.title ?: groupTitle(ch.group),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.textMuted,
                                     maxLines = 1,

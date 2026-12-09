@@ -279,7 +279,7 @@ fun CastPickerSheet(
                 Text(
                     text = tr(
                         "توجه: برخی شبکه‌های دارای هدر اختصاصی (#EXTVLCOPT) روی Chromecast معمولی نیاز به Web Video Caster یا VLC دارند.",
-                        "Note: Streams with custom HTTP headers (#EXTVLCOPT) may cast best via Web Video Caster or VLC.",
+                        "Note: Some streams with extra playback settings may work better via Web Video Caster or VLC.",
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.gold,

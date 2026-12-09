@@ -44,7 +44,7 @@ class AppPrefs(context: Context) {
         onlyWithEpg = prefs.getBoolean(KEY_ONLY_EPG, false),
         autoRefreshHours = prefs.getInt(KEY_REFRESH_HOURS, 12),
         epgOffsetMinutes = prefs.getInt(KEY_EPG_OFFSET, 0),
-        hiddenGroups = prefs.getStringSet(KEY_HIDDEN_GROUPS, emptySet())?.toSet() ?: emptySet(),
+        hiddenGroups = GroupNames.canonicalSet(prefs.getStringSet(KEY_HIDDEN_GROUPS, emptySet())?.toSet() ?: emptySet()),
         lastBrightness = prefs.getFloat(KEY_BRIGHTNESS, -1f),
         multiViewKeys = (prefs.getString(KEY_MV_KEYS, "") ?: "")
             .split('\n')
@@ -58,9 +58,9 @@ class AppPrefs(context: Context) {
         parentalEnabled = prefs.getBoolean(KEY_PARENTAL_ON, false),
         parentalPinHash = prefs.getString(KEY_PARENTAL_HASH, "") ?: "",
         parentalPinSalt = prefs.getString(KEY_PARENTAL_SALT, "") ?: "",
-        lockedGroups = prefs.getStringSet(KEY_LOCKED_GROUPS, emptySet())?.toSet() ?: emptySet(),
+        lockedGroups = GroupNames.canonicalSet(prefs.getStringSet(KEY_LOCKED_GROUPS, emptySet())?.toSet() ?: emptySet()),
         kidsMode = prefs.getBoolean(KEY_KIDS_MODE, false),
-        autoCheckUpdates = prefs.getBoolean(KEY_AUTO_UPD, true),
+        autoCheckUpdates = prefs.getBoolean(KEY_AUTO_UPD, false),
         lastUpdateCheckMs = prefs.getLong(KEY_LAST_UPD_MS, 0L),
         availableUpdateTag = prefs.getString(KEY_AVAIL_UPD_TAG, "") ?: "",
         lastNotifiedUpdateTag = prefs.getString(KEY_NOTIFIED_UPD_TAG, "") ?: "",
@@ -89,13 +89,14 @@ class AppPrefs(context: Context) {
         inlinePlayerEnabled = prefs.getBoolean(KEY_INLINE_PLAYER, true),
         batterySaver = prefs.getBoolean(KEY_BATTERY_SAVER, false),
         smartWeakNetworkMode = prefs.getBoolean(KEY_SMART_WEAK_NET, true),
-        notifPermissionAsked = prefs.getBoolean(KEY_NOTIF_PERM_ASKED, false),
     )
 
     @Synchronized
     fun update(transform: (UserSettings) -> UserSettings) {
         val prev = _settings.value
-        val next = transform(prev)
+        val changed = transform(prev)
+        val next = changed.copy(hiddenGroups = GroupNames.canonicalSet(changed.hiddenGroups),
+            lockedGroups = GroupNames.canonicalSet(changed.lockedGroups))
         if (next == prev) return
         _settings.value = next
         if (next.webdavPass != prev.webdavPass) {
@@ -157,7 +158,7 @@ class AppPrefs(context: Context) {
             putBoolean(KEY_INLINE_PLAYER, next.inlinePlayerEnabled)
             putBoolean(KEY_BATTERY_SAVER, next.batterySaver)
             putBoolean(KEY_SMART_WEAK_NET, next.smartWeakNetworkMode)
-            putBoolean(KEY_NOTIF_PERM_ASKED, next.notifPermissionAsked)
+            remove(KEY_NOTIF_PERM_ASKED)
         }
     }
 
@@ -219,6 +220,6 @@ class AppPrefs(context: Context) {
         private const val KEY_INLINE_PLAYER = "inline_player_enabled"
         private const val KEY_BATTERY_SAVER = "battery_saver"
         private const val KEY_SMART_WEAK_NET = "smart_weak_network_mode"
-        private const val KEY_NOTIF_PERM_ASKED = "notif_permission_asked"
+        private const val KEY_NOTIF_PERM_ASKED = "notif_permission_asked" // removed legacy launch-prompt gate
     }
 }

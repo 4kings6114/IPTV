@@ -81,3 +81,8 @@ object Formatters {
         return iso.substring(0, 16).replace('T', ' ') + " UTC"
     }
 }
+
+/** Display-only translation; selection and persistence must keep canonical group keys. */
+@Composable
+fun groupTitle(group: String): String =
+    io.github.fourkings6114.iptv.data.GroupNames.display(group, LocalAppLanguage.current)

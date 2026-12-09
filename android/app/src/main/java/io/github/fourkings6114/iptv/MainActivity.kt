@@ -222,24 +222,24 @@ class MainActivity : ComponentActivity() {
                 activeTab = 1
             }
 
+            var pendingUpdateNotificationOptIn by remember { mutableStateOf(false) }
             val notifPermLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
-            ) {}
-
-            // Ask notification permission once on Android 13+ so heads-up update banners can appear.
-            LaunchedEffect(state.settings.autoCheckUpdates, state.settings.notifPermissionAsked) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    state.settings.autoCheckUpdates &&
-                    !state.settings.notifPermissionAsked
-                ) {
-                    val granted = ContextCompat.checkSelfPermission(
-                        this@MainActivity,
-                        Manifest.permission.POST_NOTIFICATIONS,
-                    ) == PackageManager.PERMISSION_GRANTED
-                    vm.markNotifPermissionAsked()
-                    if (!granted) {
-                        delay(1_800L)
-                        notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            ) { granted ->
+                if (pendingUpdateNotificationOptIn) {
+                    pendingUpdateNotificationOptIn = false
+                    if (granted) {
+                        vm.setBackgroundUpdateCheck(true)
+                    } else {
+                        Toast.makeText(
+                            this@MainActivity,
+                            trLang(
+                                state.settings.language,
+                                "بدون اجازهٔ اعلان، بررسی خودکار آپدیت فعال نشد.",
+                                "Background update notifications were not enabled because notification access was denied.",
+                            ),
+                            Toast.LENGTH_LONG,
+                        ).show()
                     }
                 }
             }
@@ -881,7 +881,26 @@ class MainActivity : ComponentActivity() {
                                     onUnhideAllChannels = vm::unhideAllChannels,
                                     onSetRecordingMaxMinutes = vm::setRecordingMaxMinutes,
                                     onSetRecordingMaxMb = vm::setRecordingMaxMb,
-                                    onSetBackgroundUpdateCheck = vm::setBackgroundUpdateCheck,
+                                    onSetBackgroundUpdateCheck = { enabled ->
+                                        if (!enabled) {
+                                            pendingUpdateNotificationOptIn = false
+                                            vm.setBackgroundUpdateCheck(false)
+                                        } else if (io.github.fourkings6114.iptv.data.NotificationPermissionPolicy.shouldRequestUpdateNotificationPermission(
+                                                enableRequested = enabled,
+                                                sdkInt = Build.VERSION.SDK_INT,
+                                                permissionGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                                                    ContextCompat.checkSelfPermission(
+                                                        this@MainActivity,
+                                                        Manifest.permission.POST_NOTIFICATIONS,
+                                                    ) == PackageManager.PERMISSION_GRANTED,
+                                            )
+                                        ) {
+                                            pendingUpdateNotificationOptIn = true
+                                            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        } else {
+                                            vm.setBackgroundUpdateCheck(true)
+                                        }
+                                    },
                                     onSetTimeshiftMode = vm::setTimeshiftMode,
                                     onSetTimeshiftMaxMb = vm::setTimeshiftMaxMb,
                                     onSetDvrFolder = vm::setDvrFolder,
