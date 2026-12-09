@@ -117,7 +117,7 @@ object TvHomeChannelPublisher {
                 put(TvContract.PreviewPrograms.COLUMN_TITLE, shown)
                 put(
                     TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION,
-                    liveProg?.title ?: ch.group,
+                    liveProg?.title ?: io.github.fourkings6114.iptv.data.GroupNames.display(ch.group, settings.language),
                 )
                 put(TvContract.PreviewPrograms.COLUMN_WEIGHT, MAX_PREVIEW_PROGRAMS - idx)
                 put(TvContract.PreviewPrograms.COLUMN_INTENT_URI, deepLinkUri(ch.key, pack.id))

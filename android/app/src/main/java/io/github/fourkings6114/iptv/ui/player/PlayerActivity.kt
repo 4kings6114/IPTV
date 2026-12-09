@@ -473,7 +473,7 @@ class PlayerActivity : ComponentActivity() {
                     }
                     return MediaMetadata.Builder()
                         .setTitle(ch?.cleanName ?: "4Kings TV")
-                        .setSubtitle(live ?: ch?.group ?: "Live TV")
+                        .setSubtitle(live ?: ch?.group?.let { io.github.fourkings6114.iptv.data.GroupNames.display(it, app.prefs.current.language) } ?: "Live TV")
                         .setArtist("4Kings TV")
                         .apply {
                             val logo = ch?.logoUrl.orEmpty()
@@ -1157,6 +1157,9 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun startCurrentAttempt() {
+        // Let ExoPlayer validate the real stream request with its playback headers instead of a
+        // separate HEAD/ping that some live hosts reject. STATE_READY records success; errors
+        // flow into automatic mirror failover without a protocol/security warning.
         val player = exoPlayer ?: return
         val baseAttempt = mirrorAttempts.getOrNull(mirrorAttemptIdx) ?: return
         val activeCatchup = catchupUrlOverride
@@ -1198,7 +1201,7 @@ class PlayerActivity : ComponentActivity() {
                 app = app,
                 attempt = attempt,
                 title = ch?.cleanName,
-                subtitle = liveTitle ?: ch?.group,
+                subtitle = liveTitle ?: ch?.group?.let { io.github.fourkings6114.iptv.data.GroupNames.display(it, app.prefs.current.language) },
                 artworkUrl = artwork,
                 timeshiftTee = activeTee,
             )
@@ -1814,7 +1817,7 @@ private fun PlayerRoot(
             )
         }
 
-        // Upgraded Diagnostic Error Card with exact HTTP status code, RTL-safe bidi, Mirror Ping & Back button
+        // Calm playback recovery card with automatic mirror checks and a simple retry path
         if (diagnosis != null && !inPip) {
             Column(
                 modifier = Modifier
@@ -1843,21 +1846,6 @@ private fun PlayerRoot(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    diagnosis.statusCode?.let { code ->
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(7.dp))
-                                .background((if (diagnosis.likelyGeoBlocked) palette.gold else palette.liveRed).copy(alpha = 0.2f))
-                                .padding(horizontal = 7.dp, vertical = 2.dp),
-                        ) {
-                            Text(
-                                text = "\u2066HTTP $code\u2069",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (diagnosis.likelyGeoBlocked) palette.gold else Color(0xFFFCA5A5),
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
                 }
                 Text(
                     text = if (lang == AppLanguage.FA) diagnosis.messageFa else diagnosis.messageEn,
@@ -2323,12 +2311,12 @@ private fun PlayerRoot(
             modifier = Modifier.align(Alignment.CenterStart).fillMaxHeight(),
         ) {
             var q by remember { mutableStateOf("") }
-            val visible = remember(queue, q) {
+            val visible = remember(queue, q, lang) {
                 val query = q.trim().lowercase()
                 if (query.isEmpty()) queue
                 else queue.filter {
                     it.cleanName.lowercase().contains(query) ||
-                        it.group.lowercase().contains(query) ||
+                        io.github.fourkings6114.iptv.data.GroupNames.display(it.group, lang).lowercase().contains(query) ||
                         it.number?.toString() == query
                 }
             }

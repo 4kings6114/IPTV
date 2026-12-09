@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.player
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -148,7 +149,7 @@ fun PlayerMiniEpgBar(
                     )
                 } else {
                     Text(
-                        text = ch.group.ifBlank { tr("پخش زنده", "Live stream") },
+                        text = groupTitle(ch.group).ifBlank { tr("پخش زنده", "Live stream") },
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.textMuted,
                         maxLines = 1,

@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.screens
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -347,7 +348,7 @@ fun ChannelsScreen(
                     }
                     items(state.groups, key = { it.name }) { grp ->
                         SidebarGroupItem(
-                            name = grp.name,
+                            name = groupTitle(grp.name),
                             count = grp.count,
                             selected = state.selectedGroup == grp.name,
                             onClick = { onSelectGroup(grp.name) },
@@ -396,7 +397,7 @@ fun ChannelsScreen(
                 }
                 items(state.groups, key = { it.name }) { grp ->
                     GroupChip(
-                        label = grp.name,
+                        label = groupTitle(grp.name),
                         selected = state.selectedGroup == grp.name,
                         onClick = { onSelectGroup(if (state.selectedGroup == grp.name) null else grp.name) },
                     )

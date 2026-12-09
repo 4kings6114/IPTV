@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.components
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -116,7 +117,7 @@ fun ChannelActionSheet(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(channel.group, style = MaterialTheme.typography.labelSmall, color = palette.textMuted, maxLines = 1)
+                            Text(groupTitle(channel.group), style = MaterialTheme.typography.labelSmall, color = palette.textMuted, maxLines = 1)
                             QualityBadge(channel.quality)
                             MirrorBadge(channel.mirrorCount)
                         }
@@ -413,20 +414,20 @@ fun MirrorProbeBadge(result: MirrorProbeResult) {
         ProbeStatus.GEO_BLOCKED -> Triple(
             palette.gold.copy(alpha = 0.18f),
             palette.gold,
-            "\u2066${result.httpCode ?: 403} Geo\u2069",
+            tr("محدودیت دسترسی", "Restricted"),
         )
         ProbeStatus.OFFLINE -> Triple(
             palette.liveRed.copy(alpha = 0.18f),
             palette.rose,
-            "\u2066${result.httpCode ?: 404} Off\u2069",
+            tr("آفلاین", "Offline"),
         )
         ProbeStatus.SERVER_ERROR -> Triple(
             palette.liveRed.copy(alpha = 0.18f),
             palette.rose,
-            "\u2066HTTP ${result.httpCode ?: 500}\u2069",
+            tr("خطای موقت", "Temporary issue"),
         )
-        ProbeStatus.TIMEOUT -> Triple(palette.liveRed.copy(alpha = 0.18f), palette.rose, "Timeout")
-        ProbeStatus.ERROR -> Triple(palette.liveRed.copy(alpha = 0.18f), palette.rose, "Err")
+        ProbeStatus.TIMEOUT -> Triple(palette.liveRed.copy(alpha = 0.18f), palette.rose, tr("پاسخ‌نداد", "No reply"))
+        ProbeStatus.ERROR -> Triple(palette.liveRed.copy(alpha = 0.18f), palette.rose, tr("ناموفق", "Unavailable"))
     }
     Box(
         modifier = Modifier

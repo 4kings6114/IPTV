@@ -123,7 +123,7 @@ class PinnedChannelsWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(chIds[i], "● $displayName")
             views.setTextViewText(
                 epgIds[i],
-                live?.title ?: ch.group.ifBlank { if (isFa) "پخش زنده" else "Live TV" },
+                live?.title ?: io.github.fourkings6114.iptv.data.GroupNames.display(ch.group, settings.language).ifBlank { if (isFa) "پخش زنده" else "Live TV" },
             )
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP

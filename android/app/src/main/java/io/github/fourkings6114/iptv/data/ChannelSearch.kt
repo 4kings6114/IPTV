@@ -52,7 +52,8 @@ object ChannelSearch {
                 normalized.any { it.replace(" ", "").contains(compact) }
         }
         fun matches(channel: Channel): Boolean = matches(channel.name, channel.cleanName,
-            channel.group, channel.country, channel.number?.toString().orEmpty())
+            channel.group, GroupNames.display(channel.group, AppLanguage.FA),
+            GroupNames.display(channel.group, AppLanguage.EN), channel.country, channel.number?.toString().orEmpty())
     }
 
     fun prepare(text: String): PreparedQuery = PreparedQuery(query(text))

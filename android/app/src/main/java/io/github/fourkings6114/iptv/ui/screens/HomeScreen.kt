@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.screens
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -371,7 +372,7 @@ fun HomeScreen(
                                         nowProg != null && remainingMin != null && remainingMin > 0 ->
                                             "${nowProg.title} · $remainingMin ${tr("دقیقه مانده", "m left")}"
                                         nowProg != null -> nowProg.title
-                                        else -> heroChannel.group.ifBlank {
+                                        else -> groupTitle(heroChannel.group).ifBlank {
                                             if (lang == AppLanguage.FA) state.activePack.titleFa else state.activePack.titleEn
                                         }
                                     },

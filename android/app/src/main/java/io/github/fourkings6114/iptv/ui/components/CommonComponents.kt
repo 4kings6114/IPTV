@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.components
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -479,7 +480,7 @@ fun ChannelListRow(
             } else {
                 Text(
                     text = buildString {
-                        append(channel.group)
+                        append(groupTitle(channel.group))
                         if (channel.country.isNotBlank()) {
                             append(" · ")
                             append(channel.country.uppercase())
@@ -691,7 +692,7 @@ fun ChannelGridCard(
         }
         Spacer(Modifier.height(2.dp))
         Text(
-            text = live?.title ?: channel.group,
+            text = live?.title ?: groupTitle(channel.group),
             style = MaterialTheme.typography.bodySmall,
             color = if (live != null) palette.textSecondary else palette.textMuted,
             maxLines = 1,

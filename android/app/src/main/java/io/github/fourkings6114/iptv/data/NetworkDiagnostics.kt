@@ -118,7 +118,7 @@ object NetworkDiagnostics {
                     t.id == "mirror" && code == 404 -> "Pending first Pages mirror build"
                     code == 403 || code == 429 -> "Rate-limited / Geo / Blocked"
                     ok -> "OK"
-                    else -> "HTTP $code"
+                    else -> "Service unavailable"
                 }
                 EndpointProbe(t.id, t.labelFa, t.labelEn, t.host, ok, code, dnsMs, totalMs, note)
             }

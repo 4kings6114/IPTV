@@ -558,7 +558,7 @@ data class UserSettings(
     val parentalPinSalt: String = "",
     val lockedGroups: Set<String> = emptySet(),
     val kidsMode: Boolean = false,
-    val autoCheckUpdates: Boolean = true,
+    val autoCheckUpdates: Boolean = false,
     val lastUpdateCheckMs: Long = 0L,
     val availableUpdateTag: String = "",
     val lastNotifiedUpdateTag: String = "",
@@ -590,9 +590,8 @@ data class UserSettings(
     val appFontScale: AppFontScale = AppFontScale.NORMAL,
     val inlinePlayerEnabled: Boolean = true,
     val batterySaver: Boolean = false,
-    // v0.5.2 smart anti-stall engine for very weak / unstable internet + notification prompt gate
+    // v0.5.2 smart anti-stall engine for very weak / unstable internet
     val smartWeakNetworkMode: Boolean = true,
-    val notifPermissionAsked: Boolean = false,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

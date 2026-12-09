@@ -77,6 +77,30 @@ class CoreParsersTest {
     }
 
     @Test
+    fun m3uParserKeepsReachableHttpStreamsPlayableWithoutSchemeUpgrade() {
+        val url = "http://cdn.example/live.m3u8"
+        val entries = M3uParser.parseRaw(
+            """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="Legacy.test" group-title="Test",Legacy HTTP Channel
+            $url
+            """.trimIndent(),
+        )
+
+        assertEquals(1, entries.size)
+        assertEquals(url, entries.single().url)
+        assertTrue(StreamUrlHelper.isSafeExternalStreamUrl(entries.single().url))
+        assertTrue(
+            io.github.fourkings6114.iptv.data.CustomSourceStore.isSafeRemoteSourceUrl(
+                "http://playlist.example/live.m3u",
+            ),
+        )
+
+        val attempts = StreamUrlHelper.buildAttempts(StreamSource(url = entries.single().url, label = "Primary"))
+        assertEquals(url, attempts.first().url)
+    }
+
+    @Test
     fun mirrorMergerAttachesUniqueAlternativesAndBackups() {
         val primary = M3uParser.parseRaw(
             """
@@ -266,8 +290,10 @@ class CoreParsersTest {
         val diag403 = StreamUrlHelper.diagnose("ERROR_CODE_IO_BAD_HTTP_STATUS", 403, isPlutoOrFast = true)
         assertEquals(403, diag403.statusCode)
         assertTrue(diag403.likelyGeoBlocked)
-        assertTrue(diag403.messageFa.contains("403"))
-        assertTrue(diag403.messageEn.contains("403"))
+        assertFalse(diag403.messageFa.contains("HTTP", ignoreCase = true))
+        assertFalse(diag403.messageEn.contains("HTTP", ignoreCase = true))
+        assertFalse(diag403.messageFa.contains("403"))
+        assertFalse(diag403.messageEn.contains("403"))
     }
 
     @Test

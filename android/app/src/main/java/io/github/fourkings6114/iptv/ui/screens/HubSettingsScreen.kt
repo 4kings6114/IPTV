@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.screens
 
+import io.github.fourkings6114.iptv.ui.i18n.groupTitle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1062,7 +1063,7 @@ fun HubSettingsScreen(
                 Spacer(Modifier.height(10.dp))
                 ToggleRow(
                     title = tr("بررسی خودکار آپدیت در پس‌زمینه", "Background update notifications"),
-                    subtitle = tr("هر ۲۴ ساعت نسخه جدید GitHub Release را چک و اعلان می‌دهد", "Check GitHub Releases every 24h and notify when a newer APK is out"),
+                    subtitle = tr("به‌صورت پیش‌فرض خاموش است؛ با روشن‌کردن، هر ۲۴ ساعت بررسی می‌شود و در Android 13+ اجازهٔ اعلان درخواست می‌شود", "Off by default. When enabled, checks GitHub Releases every 24h; Android 13+ asks for notification access at that point."),
                     checked = s.autoCheckUpdates,
                     onCheckedChange = onSetBackgroundUpdateCheck,
                 )
@@ -1453,7 +1454,7 @@ fun HubSettingsScreen(
                         ) {
                             Checkbox(checked = locked, onCheckedChange = { onToggleLockedGroup(group) })
                             Spacer(Modifier.width(8.dp))
-                            Text(group, style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary)
+                            Text(groupTitle(group), style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary)
                         }
                     }
                 }
@@ -1572,7 +1573,7 @@ fun HubSettingsScreen(
                         ) {
                             Checkbox(checked = visible, onCheckedChange = { onToggleHiddenGroup(group) })
                             Spacer(Modifier.width(8.dp))
-                            Text(group, style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary)
+                            Text(groupTitle(group), style = MaterialTheme.typography.bodyMedium, color = palette.textPrimary)
                         }
                     }
                 }

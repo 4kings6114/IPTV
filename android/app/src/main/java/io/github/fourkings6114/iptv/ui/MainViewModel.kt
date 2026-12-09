@@ -183,7 +183,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             prefs.settings.collectLatest { next ->
+                val languageChanged = _state.value.settings.language != next.language
                 val pack = withContext(Dispatchers.IO) { repo.resolvePackSync(next.activePackId) }
+                if (languageChanged) {
+                    PinnedChannelsWidgetProvider.requestUpdate(app)
+                    TvHomeChannelPublisher.publishAsync(app)
+                }
                 _state.update { it.copy(settings = next, activePack = pack) }
                 recomputeFiltered()
                 refreshEpgGrid()
@@ -1054,7 +1059,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---- v0.4.1: Streaming & Network Optimizations ----
     fun setDscpVideoPriority(enabled: Boolean) = prefs.update { it.copy(dscpVideoPriority = enabled) }
     fun setSmartWeakNetworkMode(enabled: Boolean) = prefs.update { it.copy(smartWeakNetworkMode = enabled) }
-    fun markNotifPermissionAsked() = prefs.update { it.copy(notifPermissionAsked = true) }
     fun setWifiPerfLock(enabled: Boolean) {
         prefs.update { it.copy(wifiPerfLock = enabled) }
         app.trafficGuard.refreshSettings(
