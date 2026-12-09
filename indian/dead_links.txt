@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 11
+# count: 9
 
 Andy Haryana (576p)
 https://mumt03.tangotv.in/Dsly5z3HANDYHARYANA/index.m3u8
@@ -36,11 +36,6 @@ https://live20.bozztv.com/giatvplayout7/giatv-209592/index.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Movies Now HD (576p)
-http://27.124.71.27/Movies_Now/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-05T21:49:26.881757+00:00
-
 Pocket Films
 https://vglivessai.akamaized.net/sg/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/b8ada260-bb81-472b-b7c1-3a79213a84b8/e02a0ce5-6c42-4cca-bb53-e5cfecff74a9/0.m3u8
 restricted: Segment check failed: HTTP 403
@@ -50,9 +45,4 @@ Tabbar Hits (576p)
 https://streams.tangotv.in/TABBARHITS/ORIGIN/index.m3u8
 timeout: Request timed out
 last_success: 2026-12-05T20:39:57.312779+00:00
-
-Vision Beats (720p)
-http://a-edge.bliscdn.com/Visionbeats/index.m3u8
-http_error: HTTP 404
-last_success: 2026-12-05T21:49:27.618386+00:00
 
