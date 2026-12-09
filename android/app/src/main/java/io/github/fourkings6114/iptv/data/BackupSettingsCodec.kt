@@ -15,6 +15,7 @@ object BackupSettingsCodec {
         put("smart_weak_network", s.smartWeakNetworkMode)
         put("battery_saver", s.batterySaver)
         put("auto_failover", s.autoFailover)
+        put("auto_audio_only_weak", s.autoAudioOnlyOnUltraWeak)
     }
 
     fun decode(obj: JSONObject?, current: UserSettings): UserSettings {
@@ -30,6 +31,7 @@ object BackupSettingsCodec {
             smartWeakNetworkMode = obj.opt("smart_weak_network") as? Boolean ?: current.smartWeakNetworkMode,
             batterySaver = obj.opt("battery_saver") as? Boolean ?: current.batterySaver,
             autoFailover = obj.opt("auto_failover") as? Boolean ?: current.autoFailover,
+            autoAudioOnlyOnUltraWeak = obj.opt("auto_audio_only_weak") as? Boolean ?: current.autoAudioOnlyOnUltraWeak,
         )
     }
 }

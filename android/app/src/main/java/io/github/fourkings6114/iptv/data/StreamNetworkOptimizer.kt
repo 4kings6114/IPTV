@@ -288,6 +288,45 @@ enum class WeakNetLevel(
 }
 
 /**
+ * Optional handoff to audio-only during the most severe weak-network state. Remembers whether the
+ * mode was enabled automatically so video is restored on recovery, without overriding a manual
+ * choice made by the viewer.
+ */
+class WeakNetworkAudioOnlyPolicy {
+    private var autoApplied = false
+    private var userOverrideUntilRecovery = false
+
+    /** Returns a new audio-only value when the policy should change it, otherwise null. */
+    fun sync(enabled: Boolean, level: WeakNetLevel, currentAudioOnly: Boolean): Boolean? {
+        if (!enabled) {
+            val restoreVideo = autoApplied
+            autoApplied = false
+            userOverrideUntilRecovery = false
+            return if (restoreVideo) false else null
+        }
+        if (!level.suggestAudioOnly) {
+            val restoreVideo = autoApplied
+            autoApplied = false
+            userOverrideUntilRecovery = false
+            return if (restoreVideo) false else null
+        }
+        if (userOverrideUntilRecovery || currentAudioOnly) return null
+        autoApplied = true
+        return true
+    }
+
+    fun onUserToggle(level: WeakNetLevel) {
+        autoApplied = false
+        if (level.suggestAudioOnly) userOverrideUntilRecovery = true
+    }
+
+    fun reset() {
+        autoApplied = false
+        userOverrideUntilRecovery = false
+    }
+}
+
+/**
  * Pure sliding-window stall tracker + bandwidth estimator that steps down stream quality
  * automatically during repeated buffering and safely steps back up once the link stays smooth.
  */
@@ -297,6 +336,7 @@ class WeakNetworkAdvisor(
 ) {
     private val stallTimesMs = ArrayDeque<Long>()
     private var lastStallMs: Long = 0L
+    private var linkEstimateLevel: WeakNetLevel? = null
     private var currentLevel: WeakNetLevel = WeakNetLevel.NORMAL
 
     fun level(): WeakNetLevel = currentLevel
@@ -304,6 +344,7 @@ class WeakNetworkAdvisor(
     fun reset() {
         stallTimesMs.clear()
         lastStallMs = 0L
+        linkEstimateLevel = null
         currentLevel = WeakNetLevel.NORMAL
     }
 
@@ -334,9 +375,14 @@ class WeakNetworkAdvisor(
     /** Called periodically during smooth playback to adapt to measured throughput or recover quality. */
     fun evaluateSmooth(nowMs: Long = System.currentTimeMillis(), estimatedBitrateBps: Long = -1L): WeakNetLevel {
         prune(nowMs)
-        val byBw = classifyBandwidthBps(estimatedBitrateBps)
+        val byBw = if (estimatedBitrateBps > 0L) {
+            classifyBandwidthBps(estimatedBitrateBps)
+        } else {
+            linkEstimateLevel ?: WeakNetLevel.NORMAL
+        }
         if (byBw > currentLevel) {
             currentLevel = byBw
+            lastStallMs = nowMs
             return currentLevel
         }
         if (currentLevel != WeakNetLevel.NORMAL &&
@@ -353,7 +399,11 @@ class WeakNetworkAdvisor(
     }
 
     /** Initial recommendation from Android [android.net.NetworkCapabilities] downstream Kbps estimate. */
-    fun seedFromLinkKbps(downstreamKbps: Int, isMeteredCellular: Boolean): WeakNetLevel {
+    fun seedFromLinkKbps(
+        downstreamKbps: Int,
+        isMeteredCellular: Boolean,
+        nowMs: Long = System.currentTimeMillis(),
+    ): WeakNetLevel {
         if (downstreamKbps <= 0) return currentLevel
         val seeded = when {
             downstreamKbps < 550 -> WeakNetLevel.ULTRA_EMERGENCY
@@ -361,7 +411,14 @@ class WeakNetworkAdvisor(
             downstreamKbps < 3_000 || (isMeteredCellular && downstreamKbps < 4_500) -> WeakNetLevel.CONSERVATIVE
             else -> WeakNetLevel.NORMAL
         }
+        val previousLinkEstimate = linkEstimateLevel
+        linkEstimateLevel = seeded
         if (seeded > currentLevel) currentLevel = seeded
+        if (seeded != previousLinkEstimate && currentLevel != WeakNetLevel.NORMAL) {
+            // Treat a network-capability change as the start of a new stability window. Repeated
+            // callbacks with the same estimate do not postpone recovery indefinitely.
+            lastStallMs = nowMs
+        }
         return currentLevel
     }
 

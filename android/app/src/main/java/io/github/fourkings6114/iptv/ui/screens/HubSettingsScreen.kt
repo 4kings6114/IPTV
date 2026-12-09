@@ -139,6 +139,7 @@ fun HubSettingsScreen(
     onSetInlinePlayerEnabled: (Boolean) -> Unit = {},
     onSetBatterySaver: (Boolean) -> Unit = {},
     onSetSmartWeakNetworkMode: (Boolean) -> Unit = {},
+    onSetAutoAudioOnlyOnUltraWeak: (Boolean) -> Unit = {},
     openChangelogInitially: Boolean = false,
     openUpdateInitially: Boolean = false,
     openUpdateNonce: Int = 0,
@@ -362,6 +363,16 @@ fun HubSettingsScreen(
                     ),
                     checked = s.smartWeakNetworkMode,
                     onCheckedChange = onSetSmartWeakNetworkMode,
+                )
+                Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("حالت رادیو خودکار در اینترنت بسیار ضعیف", "Auto Audio-Only on Extremely Weak Internet"),
+                    subtitle = tr(
+                        "با فعال‌بودن حالت هوشمند، در وضعیت اضطراری 240p ویدیو را موقتاً خاموش می‌کند و پس از بهبود اتصال برمی‌گرداند",
+                        "With Smart Weak-Internet Mode enabled, disables video at the 240p emergency level and restores it after recovery",
+                    ),
+                    checked = s.autoAudioOnlyOnUltraWeak,
+                    onCheckedChange = onSetAutoAudioOnlyOnUltraWeak,
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(

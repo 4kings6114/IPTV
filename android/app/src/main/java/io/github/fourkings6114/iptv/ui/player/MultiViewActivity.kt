@@ -1,6 +1,7 @@
 package io.github.fourkings6114.iptv.ui.player
 
 import io.github.fourkings6114.iptv.ui.i18n.groupTitle
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -124,6 +125,7 @@ class MultiViewActivity : ComponentActivity() {
     private val layoutCountState = MutableStateFlow(2)
     private val activeAudioSlotState = MutableStateFlow(0)
     private val muteAllState = MutableStateFlow(false)
+    private var maxLayoutCount = 4
 
     private fun syncKeepScreenOn() {
         val anyActive = players.any { p ->
@@ -143,8 +145,23 @@ class MultiViewActivity : ComponentActivity() {
         hideSystemBars()
 
         app = application as FourKingsApp
-        layoutCountState.value = intent.getIntExtra(EXTRA_LAYOUT, app.prefs.current.multiViewLayout)
+        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val appHeapMiB = (Runtime.getRuntime().maxMemory() / (1024L * 1024L))
+            .coerceIn(64L, Int.MAX_VALUE.toLong())
+            .toInt()
+        val lowRamDevice = activityManager?.isLowRamDevice == true ||
+            (activityManager?.memoryClass ?: appHeapMiB) < 256 || appHeapMiB < 192
+        maxLayoutCount = PlaybackResourcePolicy.maxMultiViewTiles(appHeapMiB, lowRamDevice)
+        val requestedLayout = intent.getIntExtra(EXTRA_LAYOUT, app.prefs.current.multiViewLayout)
             .let { if (it == 4) 4 else 2 }
+        layoutCountState.value = if (requestedLayout <= maxLayoutCount) requestedLayout else 2
+        if (requestedLayout > maxLayoutCount) {
+            Toast.makeText(
+                this,
+                trLang(app.prefs.current.language, "برای حفظ پایداری این گوشی، حالت دوصفحه‌ای فعال شد", "Two-view mode is enabled to protect this phone's memory"),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
 
         val seedKey = intent.getStringExtra(EXTRA_SEED_KEY)
         lifecycleScope.launch {
@@ -179,7 +196,7 @@ class MultiViewActivity : ComponentActivity() {
             // Restore only this Activity instance (e.g. configuration recreation), never a new visit.
             val initialKeys = MultiViewSelectionPolicy.initialKeys(
                 savedInstanceState?.getStringArrayList("multiview_session_keys"), seedKey)
-            initialKeys.take(4).forEachIndexed { idx, key ->
+            initialKeys.take(maxLayoutCount).forEachIndexed { idx, key ->
                 byKey[key]?.let { assignChannel(idx, it, persist = false) }
             }
             persistSlots()
@@ -210,6 +227,14 @@ class MultiViewActivity : ComponentActivity() {
                     nowNextMap = session.nowNext,
                     onBack = { finish() },
                     onSetLayout = { count ->
+                        if (count > maxLayoutCount) {
+                            Toast.makeText(
+                                this@MultiViewActivity,
+                                trLang(app.prefs.current.language, "این گوشی برای پخش پایدار حداکثر دو تصویر هم‌زمان را پشتیبانی می‌کند", "This phone is capped at two simultaneous videos for stable playback"),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                            return@MultiViewRoot
+                        }
                         layoutCountState.value = count
                         app.prefs.update { it.copy(multiViewLayout = count) }
                         if (count == 2) {

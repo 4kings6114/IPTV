@@ -141,6 +141,7 @@ import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
+import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
 import io.github.fourkings6114.iptv.data.ProbeStatus
@@ -248,6 +249,9 @@ class PlayerActivity : ComponentActivity() {
     private var smoothRecoveryJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val weakNetAdvisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor()
+    private val weakNetAudioPolicy = io.github.fourkings6114.iptv.data.WeakNetworkAudioOnlyPolicy()
+    private var thermalStatusMonitor: ThermalStatusMonitor? = null
+    private var thermalQualityCap: MaxStreamQuality? = null
     private var measuredBandwidthBps = -1L
     private var bandwidthMeasuredAtMs = 0L
     private var hasPlayedFirstFrame = false
@@ -393,14 +397,15 @@ class PlayerActivity : ComponentActivity() {
                         updateTelemetry(this@apply)
                         applyLoudnessBoost(this@apply.audioSessionId, audioBoostPctState.value)
                         updatePipParams()
-                        if (app.prefs.current.smartWeakNetworkMode &&
-                            weakNetLevelState.value != io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL
+                        if (thermalQualityCap != null || (app.prefs.current.smartWeakNetworkMode &&
+                                weakNetLevelState.value != io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
                         ) {
                             ExoPlayerFactory.applyWeakNetCap(
                                 player = this@apply,
                                 userCap = app.prefs.current.maxStreamQuality,
                                 level = weakNetLevelState.value,
                                 forceAudioOnly = audioOnlyState.value,
+                                thermalCap = thermalQualityCap,
                             )
                         }
                         if (!attemptTtffRecorded && attemptStartedAtMs > 0L && activeAttemptUrl.startsWith("http")) {
@@ -510,6 +515,17 @@ class PlayerActivity : ComponentActivity() {
             val remoteNonce by remoteOsdToggleNonce.collectAsState()
             val weakNetLevel by weakNetLevelState.collectAsState()
             val recordingState by StreamRecorderService.state.collectAsState()
+
+            LaunchedEffect(recordingState.recordingId, recordingState.errorEn, settings.language) {
+                if (!recordingState.isRecording) {
+                    val recordingError = if (settings.language == AppLanguage.FA) {
+                        recordingState.errorFa
+                    } else {
+                        recordingState.errorEn
+                    }
+                    if (!recordingError.isNullOrBlank()) statusToastState.value = recordingError
+                }
+            }
 
             FourKingsTheme(
                 language = settings.language,
@@ -626,6 +642,7 @@ class PlayerActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         activityStarted = true
+        registerThermalMonitor()
         if (streamGuardHandle == null) streamGuardHandle = app.acquireStreamGuard()
         if (resumeAfterLifecycleStop && !isFinishing && !enteringFloatingOverlay) {
             resumeAfterLifecycleStop = false
@@ -638,6 +655,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         activityStarted = false
+        unregisterThermalMonitor()
         val decision = PlaybackLifecyclePolicy.onStop(
             finishing = isFinishing,
             changingConfiguration = isChangingConfigurations,
@@ -667,6 +685,13 @@ class PlayerActivity : ComponentActivity() {
         super.onResume()
         enteringFloatingOverlay = false
         refreshParentalCache()
+        if (app.prefs.current.smartWeakNetworkMode) {
+            seedWeakNetworkAdvisor()
+            syncWeakNetworkLevel(weakNetLevelState.value)
+        } else {
+            weakNetAdvisor.reset()
+            syncWeakNetworkLevel(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
+        }
         hideSystemBars()
     }
 
@@ -761,6 +786,8 @@ class PlayerActivity : ComponentActivity() {
         stallWatchdogJob?.cancel()
         reconnectJob?.cancel()
         smoothRecoveryJob?.cancel()
+        weakNetAudioPolicy.reset()
+        unregisterThermalMonitor()
         unregisterNetworkRecoveryCallback()
         streamGuardHandle?.release()
         streamGuardHandle = null
@@ -779,17 +806,66 @@ class PlayerActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    private fun registerThermalMonitor() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || thermalStatusMonitor != null) return
+        val monitor = ThermalStatusMonitor(this) { status ->
+            runOnUiThread { applyThermalStatus(status) }
+        }
+        try {
+            thermalStatusMonitor = monitor
+            monitor.start()?.let(::applyThermalStatus)
+        } catch (_: RuntimeException) {
+            monitor.stop()
+            thermalStatusMonitor = null
+        }
+    }
+
+    private fun unregisterThermalMonitor() {
+        thermalStatusMonitor?.stop()
+        thermalStatusMonitor = null
+    }
+
+    private fun applyThermalStatus(status: Int) {
+        if (isDestroyed) return
+        val nextCap = PlaybackResourcePolicy.thermalQualityCeiling(status)
+        val previousCap = thermalQualityCap
+        if (nextCap == previousCap) return
+        thermalQualityCap = nextCap
+        ExoPlayerFactory.applyWeakNetCap(
+            player = exoPlayer,
+            userCap = app.prefs.current.maxStreamQuality,
+            level = weakNetLevelState.value,
+            forceAudioOnly = audioOnlyState.value,
+            thermalCap = nextCap,
+        )
+        val lang = app.prefs.current.language
+        statusToastState.value = if (nextCap == null) {
+            trLang(lang, "دمای گوشی کاهش یافت؛ محدودیت کیفیت برداشته شد", "Phone temperature recovered; the thermal quality cap was removed")
+        } else {
+            trLang(
+                lang,
+                "برای محافظت حرارتی، کیفیت تصویر حداکثر به ${nextCap.labelFa} محدود شد",
+                "Thermal protection limits video to ${nextCap.labelEn}",
+            )
+        }
+    }
+
     private fun seedWeakNetworkAdvisor() {
         if (!app.prefs.current.smartWeakNetworkMode) {
             weakNetAdvisor.reset()
-            weakNetLevelState.value = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL
+            syncWeakNetworkLevel(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
             return
         }
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
         val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) } ?: return
+        seedWeakNetworkAdvisor(caps)
+    }
+
+    private fun seedWeakNetworkAdvisor(caps: NetworkCapabilities) {
+        if (!app.prefs.current.smartWeakNetworkMode) return
         val isCell = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
         val lvl = weakNetAdvisor.seedFromLinkKbps(caps.linkDownstreamBandwidthKbps, isCell)
-        weakNetLevelState.value = lvl
+        syncWeakNetworkLevel(lvl)
     }
 
     private fun freshBandwidthEstimate(): Long =
@@ -797,28 +873,52 @@ class PlayerActivity : ComponentActivity() {
             measuredBandwidthBps
         } else -1L
 
+    private fun syncWeakNetworkLevel(level: io.github.fourkings6114.iptv.data.WeakNetLevel): Boolean {
+        val levelChanged = weakNetLevelState.value != level
+        weakNetLevelState.value = level
+        val audioModeChanged = applyWeakNetworkAudioPolicy(level)
+        if (levelChanged || audioModeChanged) {
+            ExoPlayerFactory.applyWeakNetCap(
+                player = exoPlayer,
+                userCap = app.prefs.current.maxStreamQuality,
+                level = level,
+                forceAudioOnly = audioOnlyState.value,
+                thermalCap = thermalQualityCap,
+            )
+        }
+        if (audioModeChanged) {
+            val lang = app.prefs.current.language
+            statusToastState.value = if (audioOnlyState.value) {
+                trLang(lang, "اینترنت بسیار ضعیف است؛ حالت رادیو خودکار شد", "Very weak connection; switched to audio-only mode")
+            } else {
+                trLang(lang, "اتصال بهتر شد؛ پخش ویدیو دوباره فعال شد", "Connection recovered; video playback resumed")
+            }
+        }
+        return audioModeChanged
+    }
+
     private fun onMidPlaybackStall() {
         val prev = weakNetLevelState.value
         val estBps = freshBandwidthEstimate()
         val next = weakNetAdvisor.recordStall(estimatedBitrateBps = estBps)
         if (next != prev) {
-            weakNetLevelState.value = next
-            ExoPlayerFactory.applyWeakNetCap(
-                player = exoPlayer,
-                userCap = app.prefs.current.maxStreamQuality,
-                level = next,
-                forceAudioOnly = audioOnlyState.value,
-            )
+            val audioModeChanged = syncWeakNetworkLevel(next)
             val lang = app.prefs.current.language
-            statusToastState.value = if (next.suggestAudioOnly && !audioOnlyState.value && !audioOnlyHintShown) {
-                audioOnlyHintShown = true
-                trLang(
+            statusToastState.value = when {
+                audioModeChanged && audioOnlyState.value -> trLang(
                     lang,
-                    "اینترنت بسیار ضعیف است (${next.labelFa}) — برای قطع‌نشدن می‌توانید «حالت رادیو» را از بیشتر فعال کنید",
-                    "Very weak connection (${next.labelEn}) — try Audio-Only mode from More",
+                    "اینترنت بسیار ضعیف است؛ برای ادامهٔ روان‌تر، حالت رادیو خودکار شد",
+                    "Very weak connection; switched to audio-only to keep playback going",
                 )
-            } else {
-                trLang(
+                next.suggestAudioOnly && !audioOnlyState.value && !audioOnlyHintShown -> {
+                    audioOnlyHintShown = true
+                    trLang(
+                        lang,
+                        "اینترنت بسیار ضعیف است (${next.labelFa}) — برای قطع‌نشدن می‌توانید «حالت رادیو» را از بیشتر فعال کنید",
+                        "Very weak connection (${next.labelEn}) — try Audio-Only mode from More",
+                    )
+                }
+                else -> trLang(
                     lang,
                     "بهینه‌سازی خودکار ضد لگ: ${next.labelFa}",
                     "Smart anti-stall active: ${next.labelEn}",
@@ -878,17 +978,8 @@ class PlayerActivity : ComponentActivity() {
                 if (!app.prefs.current.smartWeakNetworkMode) continue
                 val p = exoPlayer ?: continue
                 if (p.playbackState == Player.STATE_READY && p.isPlaying) {
-                    val prev = weakNetLevelState.value
                     val next = weakNetAdvisor.evaluateSmooth(estimatedBitrateBps = freshBandwidthEstimate())
-                    if (next != prev) {
-                        weakNetLevelState.value = next
-                        ExoPlayerFactory.applyWeakNetCap(
-                            player = p,
-                            userCap = app.prefs.current.maxStreamQuality,
-                            level = next,
-                            forceAudioOnly = audioOnlyState.value,
-                        )
-                    }
+                    syncWeakNetworkLevel(next)
                 }
             }
         }
@@ -900,15 +991,9 @@ class PlayerActivity : ComponentActivity() {
         val lang = app.prefs.current.language
         if (!next) {
             weakNetAdvisor.reset()
-            weakNetLevelState.value = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL
+            syncWeakNetworkLevel(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
             stallWatchdogJob?.cancel()
             reconnectJob?.cancel()
-            ExoPlayerFactory.applyWeakNetCap(
-                player = exoPlayer,
-                userCap = app.prefs.current.maxStreamQuality,
-                level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
-                forceAudioOnly = audioOnlyState.value,
-            )
             statusToastState.value = trLang(lang, "حالت هوشمند اینترنت ضعیف خاموش شد", "Smart weak-internet mode disabled")
         } else {
             seedWeakNetworkAdvisor()
@@ -917,6 +1002,7 @@ class PlayerActivity : ComponentActivity() {
                 userCap = app.prefs.current.maxStreamQuality,
                 level = weakNetLevelState.value,
                 forceAudioOnly = audioOnlyState.value,
+                thermalCap = thermalQualityCap,
             )
             statusToastState.value = trLang(lang, "حالت هوشمند ضد لگ و اینترنت ضعیف فعال شد", "Smart weak-internet anti-stall enabled")
         }
@@ -927,6 +1013,9 @@ class PlayerActivity : ComponentActivity() {
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 runOnUiThread {
+                    if (canAutoRecover()) {
+                        cm.getNetworkCapabilities(network)?.let { caps -> seedWeakNetworkAdvisor(caps) }
+                    }
                     // Recheck on the main thread: a queued callback must not resurrect a closed player.
                     if (waitingForReconnect && app.prefs.current.smartWeakNetworkMode && canAutoRecover()) {
                         val ch = currentChannelState.value ?: return@runOnUiThread
@@ -940,6 +1029,12 @@ class PlayerActivity : ComponentActivity() {
                         )
                         playChannel(ch, currentMirrorIdxState.value, resetTried = true)
                     }
+                }
+            }
+
+            override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+                runOnUiThread {
+                    if (canAutoRecover()) seedWeakNetworkAdvisor(networkCapabilities)
                 }
             }
         }
@@ -963,6 +1058,14 @@ class PlayerActivity : ComponentActivity() {
             )
             if (currentChannelState.value == null) finish()
             return
+        }
+        val activeRecording = StreamRecorderService.state.value
+        if (activeRecording.isRecording && activeRecording.channelKey != channel.key) {
+            statusToastState.value = trLang(
+                app.prefs.current.language,
+                "تماشای ${channel.cleanName}؛ ضبط ${activeRecording.channelName} همچنان ادامه دارد",
+                "Watching ${channel.cleanName}; recording continues on ${activeRecording.channelName}",
+            )
         }
         if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
             catchupUrlOverride = null
@@ -1020,15 +1123,34 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
-    private fun toggleAudioOnly() {
-        val next = !audioOnlyState.value
-        audioOnlyState.value = next
+    private fun setAudioOnlyMode(enabled: Boolean) {
+        if (audioOnlyState.value == enabled) return
+        audioOnlyState.value = enabled
         updateKeepScreenOn()
         exoPlayer?.let { p ->
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, next)
+                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, enabled)
                 .build()
         }
+    }
+
+    /** Applies the optional emergency audio-only fallback and restores video after network recovery. */
+    private fun applyWeakNetworkAudioPolicy(level: io.github.fourkings6114.iptv.data.WeakNetLevel): Boolean {
+        val requested = weakNetAudioPolicy.sync(
+            enabled = app.prefs.current.autoAudioOnlyOnUltraWeak && app.prefs.current.smartWeakNetworkMode,
+            level = level,
+            currentAudioOnly = audioOnlyState.value,
+        ) ?: return false
+        if (requested == audioOnlyState.value) return false
+        setAudioOnlyMode(requested)
+        return true
+    }
+
+    private fun toggleAudioOnly() {
+        val level = weakNetLevelState.value
+        weakNetAudioPolicy.onUserToggle(level)
+        val next = !audioOnlyState.value
+        setAudioOnlyMode(next)
         val lang = app.prefs.current.language
         statusToastState.value = if (next) {
             trLang(lang, "حالت رادیو (فقط صدا) فعال شد", "Radio / Audio-Only mode enabled")
@@ -1258,13 +1380,14 @@ class PlayerActivity : ComponentActivity() {
             reconnectAttemptCount++
             waitingForReconnect = true
             val nextLevel = weakNetAdvisor.recordStall()
-            weakNetLevelState.value = nextLevel
-            ExoPlayerFactory.applyWeakNetCap(
-                player = exoPlayer,
-                userCap = app.prefs.current.maxStreamQuality,
-                level = nextLevel,
-                forceAudioOnly = audioOnlyState.value,
-            )
+            val audioModeChanged = syncWeakNetworkLevel(nextLevel)
+            if (audioModeChanged && audioOnlyState.value) {
+                statusToastState.value = trLang(
+                    lang,
+                    "اینترنت بسیار ضعیف است؛ حالت رادیو خودکار شد",
+                    "Very weak connection; switched to audio-only mode",
+                )
+            }
             val delayMs = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor.reconnectDelayMs(reconnectAttemptCount)
             val delaySec = (delayMs / 1000L).coerceAtLeast(1L)
             isBufferingState.value = true
@@ -2174,10 +2297,18 @@ private fun PlayerRoot(
                             ) {
                                 LivePulseDot(color = palette.liveRed, size = 7.dp)
                                 Text(
-                                    text = "REC %02d:%02d · %s".format(rMin, rSec, rMb.ifBlank { "0 MB" }),
+                                    text = if (recordingState.channelKey == channel.key) {
+                                        "REC %02d:%02d · %s".format(rMin, rSec, rMb.ifBlank { "0 MB" })
+                                    } else {
+                                        "${tr("ضبط", "REC")} ${recordingState.channelName} · %02d:%02d · %s".format(
+                                            rMin, rSec, rMb.ifBlank { "0 MB" },
+                                        )
+                                    },
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

@@ -939,6 +939,7 @@ class MainActivity : ComponentActivity() {
                                     onSetInlinePlayerEnabled = vm::setInlinePlayerEnabled,
                                     onSetBatterySaver = vm::setBatterySaver,
                                     onSetSmartWeakNetworkMode = vm::setSmartWeakNetworkMode,
+                                    onSetAutoAudioOnlyOnUltraWeak = vm::setAutoAudioOnlyOnUltraWeak,
                                     openChangelogInitially = openChangelogInSettings,
                                     openUpdateInitially = openUpdateSection,
                                     openUpdateNonce = openUpdateNonce,

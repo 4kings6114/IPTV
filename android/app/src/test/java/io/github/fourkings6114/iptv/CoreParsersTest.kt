@@ -411,6 +411,9 @@ class CoreParsersTest {
         val picked = HlsPlaylistParser.pickRecordingVariant(variants, maxPreferredBandwidth = 10_000_000L)
         assertNotNull(picked)
         assertEquals("https://cdn.example/live/hd/index.m3u8", picked!!.url)
+        // The DVR chooses a lower-bandwidth rendition by default so a second download is less
+        // likely to compete with the stream currently playing.
+        assertEquals(1_200_000L, HlsPlaylistParser.pickRecordingVariant(variants)?.bandwidth)
 
         val media = """
             #EXTM3U
@@ -435,6 +438,33 @@ class CoreParsersTest {
         assertEquals("AES-128", pl.segments[0].key?.method)
         assertEquals("https://cdn.example/live/keys/k1.key", pl.segments[0].key?.uri)
         assertEquals("https://cdn.example/live/hd/init.mp4", pl.segments[0].initMapUrl)
+    }
+
+    @Test
+    fun hlsRecorderPrefersMuxedAudioAndFlagsExternalAudioRenditions() {
+        val master = """
+            #EXTM3U
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="separate",NAME="Persian",DEFAULT=YES,AUTOSELECT=YES,URI="audio/fa.m3u8"
+            #EXT-X-STREAM-INF:BANDWIDTH=1800000,RESOLUTION=1280x720,AUDIO="separate",CODECS="avc1.4d401f,mp4a.40.2"
+            video-only/index.m3u8
+            #EXT-X-STREAM-INF:BANDWIDTH=3200000,RESOLUTION=960x540,CODECS="avc1.4d401f,mp4a.40.2"
+            muxed/index.m3u8
+        """.trimIndent()
+
+        val variants = HlsPlaylistParser.parseMasterVariants(master, "https://cdn.example/live/master.m3u8")
+        assertEquals(2, variants.size)
+        assertTrue(variants.first { it.url.endsWith("video-only/index.m3u8") }.hasExternalAudio)
+        assertEquals("separate", variants.first { it.url.endsWith("video-only/index.m3u8") }.audioGroupId)
+        assertFalse(variants.first { it.url.endsWith("muxed/index.m3u8") }.hasExternalAudio)
+        assertEquals("https://cdn.example/live/muxed/index.m3u8", HlsPlaylistParser.pickRecordingVariant(variants)?.url)
+
+        val onlyExternal = variants.filter { it.hasExternalAudio }
+        assertTrue(HlsPlaylistParser.pickRecordingVariant(onlyExternal)?.hasExternalAudio == true)
+        assertNull(HlsPlaylistParser.pickMuxedAudioRecordingVariant(onlyExternal))
+        assertEquals(
+            "https://cdn.example/live/muxed/index.m3u8",
+            HlsPlaylistParser.pickMuxedAudioRecordingVariant(variants)?.url,
+        )
     }
 
     @Test

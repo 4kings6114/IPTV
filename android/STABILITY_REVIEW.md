@@ -14,6 +14,17 @@ No local Android SDK, emulator or physical phone is available in this workspace.
 - Shared bounded UTF-8 response reader for repository metadata and release JSON.
   Enforce actual bytes, not just Content-Length; caller owns stream lifetime.
 - JVM regressions for response limits, recovery policy and idempotent session close.
+- Mobile resource guardrails: heap-aware ExoPlayer buffer/back-buffer limits, lower
+  MultiView resolution and a two-tile ceiling on constrained phones, plus Android
+  10+ thermal caps (720p at severe, 480p at critical+) that restore after recovery.
+  These are conservative policies, not measured performance claims.
+- DVR checks usable storage before and during writes, preserves 128 MiB, avoids
+  duplicating a recording into MediaStore when the second copy would consume that
+  reserve, and never auto-deletes prior recordings.
+- Optional audio-only fallback remains opt-in; HLS recording refuses an external
+  audio-only rendition when it cannot mux that audio with video.
+- The Android APK workflow now runs connected instrumentation tests on an API 35
+  emulator in addition to compiling the test APK and running JVM tests/Lint.
 
 ## Remaining acceptance matrix — NOT executed or claimed complete
 
@@ -54,10 +65,12 @@ Do not promise all formats, DRM bypass, or hardware-independent 4K/HDR support.
   remains paused. Finishing clears the session even with background-audio enabled;
   floating handoff and configuration changes preserve their session.
 - Extracted Tools scroll container and added a connected Compose test for a short
-  viewport at 152% font. CI compiles its test APK; this is NOT a device test pass.
-- Device run: `gradle :app:connectedStandardDebugAndroidTest` with a connected
-  emulator/phone. PiP/system overlay, process death, TalkBack/D-pad, thermal and
-  battery acceptance still require the manual matrix above.
+  viewport at 152% font. The workflow now executes connected tests on an API 35
+  emulator; this does not certify physical phone behavior.
+- CI command: `gradle :app:connectedStandardDebugAndroidTest` on the configured
+  emulator. PiP/system overlay, process death, TalkBack/D-pad, codec fallback,
+  Bluetooth/audio routing, thermal response and battery use still require the
+  manual phone matrix in `TEST_GUIDE.fa.md`.
 
 ## Search, MultiView and backup follow-up
 

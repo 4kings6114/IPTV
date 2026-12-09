@@ -83,10 +83,11 @@ object ExoPlayerFactory {
         userCap: MaxStreamQuality,
         level: WeakNetLevel,
         forceAudioOnly: Boolean = false,
+        thermalCap: MaxStreamQuality? = null,
     ) {
         val ts = player?.trackSelector as? DefaultTrackSelector ?: return
-        val effectiveHeight = minOf(userCap.maxHeight, level.maxHeight)
-        val effectiveBitrate = minOf(userCap.maxBitrateBps, level.maxBitrateBps)
+        val effectiveHeight = minOf(userCap.maxHeight, level.maxHeight, thermalCap?.maxHeight ?: Int.MAX_VALUE)
+        val effectiveBitrate = minOf(userCap.maxBitrateBps, level.maxBitrateBps, thermalCap?.maxBitrateBps ?: Int.MAX_VALUE)
         val pb = ts.buildUponParameters()
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, forceAudioOnly)
         if (effectiveHeight == Int.MAX_VALUE && effectiveBitrate == Int.MAX_VALUE) {
@@ -136,19 +137,18 @@ object ExoPlayerFactory {
             else -> s.bufferPreset
         }
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        val isLowRam = am?.isLowRamDevice == true || (am?.memoryClass ?: 256) < 256
+        val appHeapMiB = (Runtime.getRuntime().maxMemory() / (1024L * 1024L))
+            .coerceIn(64L, Int.MAX_VALUE.toLong())
+            .toInt()
+        val isLowRam = am?.isLowRamDevice == true ||
+            (am?.memoryClass ?: appHeapMiB) < 256 || appHeapMiB < 192
         val loadControlBuilder = DefaultLoadControl.Builder()
             .setBufferDurationsMs(buf.minBufferMs, buf.maxBufferMs, buf.playbackStartMs, buf.rebufferMs)
             .setPrioritizeTimeOverSizeThresholds(!isLowRam)
-        if (!lightweight) {
-            // Keep up to 2 minutes (60s on low-RAM TV boxes, 45s in Battery Saver) in RAM
-            // for live timeshift rewind without excess memory or GC churn.
-            val backBufferMs = when {
-                powerSave -> 45_000
-                isLowRam -> 60_000
-                else -> 120_000
-            }
-            val targetBytes = when {
+        val requestedTargetBytes = if (lightweight) {
+            if (linkWeak) 20 * 1024 * 1024 else 12 * 1024 * 1024
+        } else {
+            when {
                 powerSave -> 24 * 1024 * 1024
                 isLowRam && (buf == BufferPreset.ULTRA_STABLE || buf == BufferPreset.WEAK_NETWORK) -> 36 * 1024 * 1024
                 isLowRam -> 24 * 1024 * 1024
@@ -156,11 +156,21 @@ object ExoPlayerFactory {
                 buf == BufferPreset.ULTRA_STABLE -> 96 * 1024 * 1024
                 else -> 64 * 1024 * 1024
             }
-            loadControlBuilder
-                .setTargetBufferBytes(targetBytes)
-                .setBackBuffer(backBufferMs, true)
-        } else {
-            loadControlBuilder.setTargetBufferBytes(if (linkWeak) 20 * 1024 * 1024 else 12 * 1024 * 1024)
+        }
+        val targetBytes = PlaybackResourcePolicy.capTargetBufferBytes(
+            requestedBytes = requestedTargetBytes,
+            appHeapMiB = appHeapMiB,
+            lowRamDevice = isLowRam,
+            batterySaver = powerSave,
+            lightweight = lightweight,
+            multiTile = capForMultiTile,
+        )
+        loadControlBuilder.setTargetBufferBytes(targetBytes)
+        if (!lightweight) {
+            // Retain a shorter in-memory rewind window on constrained/battery-saving phones;
+            // disk timeshift remains independently bounded by TimeshiftBufferEngine.
+            val backBufferMs = PlaybackResourcePolicy.backBufferDurationMs(appHeapMiB, isLowRam, powerSave)
+            loadControlBuilder.setBackBuffer(backBufferMs, true)
         }
         val loadControl = loadControlBuilder.build()
 
@@ -187,8 +197,10 @@ object ExoPlayerFactory {
         )
         val trackSelector = DefaultTrackSelector(context, abrFactory).apply {
             val baseCap = s.maxStreamQuality
+            val multiTileCap = PlaybackResourcePolicy.multiTileQualityCeiling(appHeapMiB, isLowRam)
             val cap = when {
-                (capForMultiTile || powerSave) && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > MaxStreamQuality.P720.maxHeight) ->
+                capForMultiTile && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > multiTileCap.maxHeight) -> multiTileCap
+                powerSave && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > MaxStreamQuality.P720.maxHeight) ->
                     MaxStreamQuality.P720
                 else -> baseCap
             }

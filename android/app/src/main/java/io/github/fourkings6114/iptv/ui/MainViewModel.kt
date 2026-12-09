@@ -1059,6 +1059,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---- v0.4.1: Streaming & Network Optimizations ----
     fun setDscpVideoPriority(enabled: Boolean) = prefs.update { it.copy(dscpVideoPriority = enabled) }
     fun setSmartWeakNetworkMode(enabled: Boolean) = prefs.update { it.copy(smartWeakNetworkMode = enabled) }
+    fun setAutoAudioOnlyOnUltraWeak(enabled: Boolean) = prefs.update { it.copy(autoAudioOnlyOnUltraWeak = enabled) }
     fun setWifiPerfLock(enabled: Boolean) {
         prefs.update { it.copy(wifiPerfLock = enabled) }
         app.trafficGuard.refreshSettings(
