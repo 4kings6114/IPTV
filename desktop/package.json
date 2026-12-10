@@ -8,9 +8,54 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true"
+    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:win-portable": "electron-builder --win portable --x64 --publish never"
   },
   "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3",
     "electron-packager": "17.1.2"
+  },
+  "build": {
+    "appId": "io.github.fourkings6114.iptv.desktop",
+    "productName": "4Kings TV",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "4KingsTV-Desktop-${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "4Kings TV"
+    },
+    "portable": {
+      "artifactName": "4KingsTV-Desktop-${version}-${arch}-portable.${ext}"
+    }
   }
 }

@@ -1,0 +1,85 @@
+name: Build Desktop Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+      publish_release:
+        description: "Upload installers to GitHub Release (desktop-v<version>)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows Installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install dependencies
+        shell: pwsh
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows installer + portable
+        shell: pwsh
+        working-directory: desktop
+        run: npx electron-builder --win nsis portable --x64 --publish never
+
+      - name: List build outputs
+        shell: pwsh
+        working-directory: desktop
+        run: Get-ChildItem -Recurse dist | Select-Object FullName,Length
+
+      - name: Collect release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Get-ChildItem desktop/dist/*.exe | Copy-Item -Destination out/
+          Get-ChildItem desktop/dist/*.zip -ErrorAction SilentlyContinue | Copy-Item -Destination out/
+          Compress-Archive -Path "desktop/dist/win-unpacked/*" -DestinationPath "out/4KingsTV-Desktop-${{ inputs.version || '1.0.0' }}-win-x64-unpacked.zip" -Force
+          $hashes = Get-ChildItem out/* | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" }
+          $hashes | Set-Content -Path out/SHA256SUMS.txt -Encoding utf8
+          Get-Content out/SHA256SUMS.txt
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4KingsTV-Desktop-Windows
+          path: out/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version || '1.0.0' }}"
+          TAG="desktop-v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, uploading assets..."
+          else
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV Desktop v${VERSION} (Windows)" --latest=false --notes "4Kings TV Desktop v${VERSION} for Windows (native Electron app)."
+          fi
+          gh release upload "$TAG" out/* --clobber
