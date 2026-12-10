@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Strict allowlist Auto Backup rules (API 23–30):
-  Because only `fourkings_prefs.xml` is listed under `<include>`, everything else —
-  including Keystore-encrypted `fourkings_secrets.xml`, SQLite databases, files,
-  and caches — is automatically excluded from cloud backups.
+  Strict allowlist Auto Backup rules (API 23–30): only ordinary settings are included.
+  Legacy mixed preferences and the Keystore-backed WebDAV/PIN secrets file are never
+  backed up. The secret file is intentionally device-local because its AES key belongs
+  to this Android Keystore installation.
 -->
 <full-backup-content>
-    <include domain="sharedpref" path="fourkings_prefs.xml" />
+    <include domain="sharedpref" path="fourkings_settings.xml" />
+    <exclude domain="sharedpref" path="fourkings_prefs.xml" />
+    <exclude domain="sharedpref" path="fourkings_secrets.xml" />
 </full-backup-content>

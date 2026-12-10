@@ -144,6 +144,7 @@ import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
+import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.data.RecordingUiState
 import io.github.fourkings6114.iptv.data.StreamHealthChecker
@@ -821,7 +822,9 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun unregisterThermalMonitor() {
-        thermalStatusMonitor?.stop()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            thermalStatusMonitor?.stop()
+        }
         thermalStatusMonitor = null
     }
 
@@ -1289,6 +1292,23 @@ class PlayerActivity : ComponentActivity() {
             baseAttempt.copy(url = activeCatchup)
         } else {
             baseAttempt
+        }
+        val unsupportedScheme = PlaybackProtocolSupport.unsupportedInternalScheme(attempt.url)
+        if (unsupportedScheme != null) {
+            stallWatchdogJob?.cancel()
+            reconnectJob?.cancel()
+            waitingForReconnect = false
+            timeshiftEngine?.stop()
+            player.stop()
+            player.clearMediaItems()
+            isBufferingState.value = false
+            errorDiagnosisState.value = null
+            statusToastState.value = trLang(
+                app.prefs.current.language,
+                "پروتکل $unsupportedScheme در پلیر داخلی پشتیبانی نمی‌شود؛ از پخش‌کنندهٔ خارجی استفاده کنید.",
+                "$unsupportedScheme is not supported by the built-in player; try an external player.",
+            )
+            return
         }
         measuredBandwidthBps = -1L
         bandwidthMeasuredAtMs = 0L

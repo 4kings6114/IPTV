@@ -786,13 +786,13 @@ fun HubSettingsScreen(
             }
         }
 
-        // Favorites Backup & Restore (v5: includes custom folders, pinned Home channels & custom URL sources)
+        // Favorites Backup & Restore (schema v6; credential-like source URLs are omitted)
         if (selectedSection == SettingsSection.PRIVACY) item {
             SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها (v6)", "Backup & Restore Library (v6)")) {
                 Text(
                     text = tr(
-                        "شامل علاقه‌مندی‌ها، پوشه‌ها، شبکه‌های پین‌شده، منابع آنلاین و تنظیمات ظاهر و پخش است. فایل‌های M3U محلی، رمزها و مجوزهای دستگاه منتقل نمی‌شوند. سازگار با بکاپ‌های v1–v5.",
-                        "Includes favorites, folders, pinned channels, remote sources and selected display/playback settings. Local M3U files, secrets and device permissions are excluded. Reads v1–v5 backups.",
+                        "شامل علاقه‌مندی‌ها، پوشه‌ها، شبکه‌های پین‌شده، منابع آنلاینِ بدون نشانهٔ رمز و تنظیمات ظاهر و پخش است. URLهایی که شبیه رمز یا token باشند حذف می‌شوند و شمارشان در JSON ثبت می‌شود؛ پس از بازیابی ممکن است لازم باشد آن منابع را دوباره وارد کنید. بکاپ‌های قدیمی ممکن است URL منابع نسخه‌های قبلی را بازیابی کنند؛ خروجی جدید دوباره آن‌ها را فیلتر می‌کند. فایل‌های M3U محلی، رمزها و مجوزهای دستگاه منتقل نمی‌شوند. سازگار با بکاپ‌های v1–v6.",
+                        "Includes favorites, folders, pinned channels, public-looking remote sources and selected display/playback settings. Credential-looking or signed URLs are omitted and counted; re-add those sources after restore if needed. Older backups may restore source URLs accepted by previous versions, but new exports filter them again. Local M3U files, secrets and device permissions are excluded. Reads v1–v6 backups.",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textMuted,

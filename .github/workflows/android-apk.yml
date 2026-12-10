@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.5.6 or tag)"
+        description: "Override versionName (default: 0.5.7 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.5.6)"
+        description: "Release tag when publish_release=true (e.g. v0.5.7)"
         required: false
-        default: "v0.5.6"
+        default: "v0.5.7"
 
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.5.6"
+          version_name="0.5.7"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -634,6 +634,8 @@ jobs:
 
           ### تازه‌ها در @@TAG@@
 
+          - بکاپ JSON به schema 6 ارتقا یافت؛ تنظیمات معمول از فایل اسرار جدا هستند، اطلاعات PIN والدین و WebDAV در Android Keystore محافظت می‌شوند و URLهای شناخته‌شدهٔ دارای credential در خروجی حذف می‌شوند.
+          - M3U ورودی‌های RTMP و UDP را برای پلیر خارجی حفظ می‌کند؛ پلیرهای داخلی پیش از درخواست شبکه این schemeها را با پیام روشن رد می‌کنند.
           - بهینه‌سازی ویژهٔ گوشی: سقف بافر ExoPlayer بر اساس heap، وضعیت کم‌رم و Battery Saver محدود می‌شود؛ حالت چندنمایی روی گوشی‌های کم‌حافظه حداکثر دو تصویر دارد و وضوح هر tile نیز محافظه‌کارانه‌تر است.
           - از Android 10 به بعد، محدودکنندهٔ کیفیت به وضعیت حرارتی سیستم واکنش می‌دهد و پس از خنک‌شدن خودکار به سقف قبلی برمی‌گردد.
           - گزینهٔ اختیاری «حالت رادیو خودکار» در اینترنت بسیار ضعیف، ویدیو را فقط در سطح اضطراری خاموش می‌کند و پس از بازیابی شبکه برمی‌گرداند؛ انتخاب پیش‌فرض خاموش است.

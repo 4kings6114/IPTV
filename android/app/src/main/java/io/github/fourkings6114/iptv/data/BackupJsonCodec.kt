@@ -4,12 +4,20 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Pure JSON codec for 4Kings TV local & WebDAV backup files (schema v5).
- * Backward-compatible with schema v1–v4 backups; includes remote [CustomSource] definitions
+ * Pure JSON codec for 4Kings TV local & WebDAV backup files (schema v6).
+ * Backward-compatible with schema v1–v5 backups; includes only remote [CustomSource] URLs that
+ * pass the credential-like URL filter. Local M3U blobs and sensitive-looking URLs are omitted.
  * (local imported `.m3u` blobs remain device-local and are not duplicated inside small JSON backups).
  */
 object BackupJsonCodec {
     const val CURRENT_SCHEMA = 6
+    const val MAX_BACKUP_BYTES = 2 * 1024 * 1024
+
+    fun validateSize(raw: String) {
+        require(raw.length <= MAX_BACKUP_BYTES && raw.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) {
+            "Backup exceeds 2 MiB safety limit"
+        }
+    }
 
     fun export(db: LocalDatabase, appVersion: String, settings: UserSettings? = null): String {
         val keys = db.getFavoriteKeys()
@@ -75,10 +83,23 @@ object BackupJsonCodec {
             )
         }
         val customSources = CustomSourceStore.decodeList(db.getMeta(CustomSourceStore.META_KEY))
+        val backupSources = CustomSourceStore.encodeBackupList(customSources)
         val obj = JSONObject().apply {
             put("schema", CURRENT_SCHEMA)
             if (settings != null) put("settings", BackupSettingsCodec.encode(settings))
-            put("excludes", JSONArray(listOf("local_m3u_files", "credentials", "parental_security", "device_permissions")))
+            put(
+                "excludes",
+                JSONArray(
+                    listOf(
+                        "local_m3u_files",
+                        "credentials",
+                        "credentialed_custom_source_urls",
+                        "parental_security",
+                        "device_permissions",
+                    )
+                ),
+            )
+            put("omitted_custom_source_count", backupSources.omittedCredentialedSources)
             put("app", "4Kings TV")
             put("version", appVersion)
             put("exported_at_ms", System.currentTimeMillis())
@@ -88,13 +109,13 @@ object BackupJsonCodec {
             put("overrides", ovArr)
             put("keyword_alerts", alertArr)
             put("profiles", profileArr)
-            put("custom_sources", CustomSourceStore.encodeList(customSources, includeLocal = false))
+            put("custom_sources", backupSources.sources)
         }
-        return obj.toString(2)
+        return obj.toString(2).also(::validateSize)
     }
 
     fun import(db: LocalDatabase, raw: String): Int {
-        require(raw.length <= 16 * 1024 * 1024) { "Backup exceeds size limit" }
+        validateSize(raw)
         val obj = JSONObject(raw)
         require(obj.optInt("schema", 1) in 1..CURRENT_SCHEMA) { "Unsupported backup schema" }
         val arr = obj.optJSONArray("favorites") ?: obj.optJSONArray("channels")

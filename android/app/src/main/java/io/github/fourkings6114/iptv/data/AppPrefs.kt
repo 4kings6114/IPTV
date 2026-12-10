@@ -8,25 +8,54 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class AppPrefs(context: Context) {
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("fourkings_prefs", Context.MODE_PRIVATE)
-    private val secrets = SecureCredentialStore(context)
+    private val appContext = context.applicationContext
+    private val legacyPrefs: SharedPreferences =
+        appContext.getSharedPreferences(LEGACY_PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val settingsPrefs: SharedPreferences =
+        appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private var activePrefs: SharedPreferences = legacyPrefs
+    private val prefs: SharedPreferences get() = activePrefs
+    private val secrets = SecureCredentialStore(appContext)
+
+    init {
+        // Keep the old mixed file out of future Auto Backup, even if Keystore migration fails.
+        activePrefs = if (
+            LegacySettingsMigrator.migrate(
+                legacyPreferences = legacyPrefs,
+                targetPreferences = settingsPrefs,
+                secretKeys = LEGACY_SECRET_KEYS,
+                completionMarker = KEY_SETTINGS_MIGRATED,
+            )
+        ) {
+            settingsPrefs
+        } else {
+            legacyPrefs
+        }
+    }
 
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<UserSettings> = _settings.asStateFlow()
 
     val current: UserSettings get() = _settings.value
 
-    private fun loadWebDavPassword(): String {
-        val legacyPlain = prefs.getString(KEY_WEBDAV_PASS, "").orEmpty()
+    private fun loadWebDavUrl(): String = loadSecretWithLegacyMigration(KEY_WEBDAV_URL)
+    private fun loadWebDavUser(): String = loadSecretWithLegacyMigration(KEY_WEBDAV_USER)
+    private fun loadWebDavPassword(): String = loadSecretWithLegacyMigration(KEY_WEBDAV_PASS)
+
+    /** Legacy data stays in a non-backed-up file unless its Keystore write is confirmed. */
+    private fun loadSecretWithLegacyMigration(key: String): String {
+        val legacyPlain = legacyPrefs.getString(key, "").orEmpty()
         if (legacyPlain.isNotEmpty()) {
-            // One-time migration from plaintext fourkings_prefs.xml into Keystore-encrypted fourkings_secrets.xml.
-            secrets.putSecret(KEY_WEBDAV_PASS, legacyPlain)
-            prefs.edit { remove(KEY_WEBDAV_PASS) }
+            if (secrets.putSecret(key, legacyPlain)) {
+                removeLegacySecret(key)
+            }
             return legacyPlain
         }
-        return secrets.getSecret(KEY_WEBDAV_PASS)
+        return secrets.getSecret(key)
     }
+
+    private fun removeLegacySecret(key: String): Boolean =
+        runCatching { legacyPrefs.edit().remove(key).commit() }.getOrDefault(false)
 
     private fun read(): UserSettings = UserSettings(
         language = AppLanguage.fromCode(prefs.getString(KEY_LANG, "fa")),
@@ -56,8 +85,8 @@ class AppPrefs(context: Context) {
         dvrMaxMinutes = prefs.getInt(KEY_DVR_MAX_MIN, 120).coerceIn(15, MAX_DVR_MINUTES),
         dvrMaxSizeMb = prefs.getInt(KEY_DVR_MAX_MB, 2048).coerceIn(256, 8192),
         parentalEnabled = prefs.getBoolean(KEY_PARENTAL_ON, false),
-        parentalPinHash = prefs.getString(KEY_PARENTAL_HASH, "") ?: "",
-        parentalPinSalt = prefs.getString(KEY_PARENTAL_SALT, "") ?: "",
+        parentalPinHash = loadSecretWithLegacyMigration(KEY_PARENTAL_HASH),
+        parentalPinSalt = loadSecretWithLegacyMigration(KEY_PARENTAL_SALT),
         lockedGroups = GroupNames.canonicalSet(prefs.getStringSet(KEY_LOCKED_GROUPS, emptySet())?.toSet() ?: emptySet()),
         kidsMode = prefs.getBoolean(KEY_KIDS_MODE, false),
         autoCheckUpdates = prefs.getBoolean(KEY_AUTO_UPD, false),
@@ -69,8 +98,8 @@ class AppPrefs(context: Context) {
         timeshiftMode = TimeshiftMode.fromId(prefs.getString(KEY_TIMESHIFT_MODE, TimeshiftMode.RAM.id)),
         timeshiftMaxMb = prefs.getInt(KEY_TIMESHIFT_MAX_MB, 512).coerceIn(128, 2048),
         dvrFolder = DvrStorageFolder.fromId(prefs.getString(KEY_DVR_FOLDER, DvrStorageFolder.MOVIES_4KINGS.id)),
-        webdavUrl = prefs.getString(KEY_WEBDAV_URL, "") ?: "",
-        webdavUser = prefs.getString(KEY_WEBDAV_USER, "") ?: "",
+        webdavUrl = loadWebDavUrl(),
+        webdavUser = loadWebDavUser(),
         webdavPass = loadWebDavPassword(),
         webdavLastSyncMs = prefs.getLong(KEY_WEBDAV_LAST_SYNC, 0L),
         dscpVideoPriority = prefs.getBoolean(KEY_DSCP_VIDEO, true),
@@ -92,17 +121,66 @@ class AppPrefs(context: Context) {
         autoAudioOnlyOnUltraWeak = prefs.getBoolean(KEY_AUTO_AUDIO_ONLY_WEAK, false),
     )
 
+    /** Updates regular settings while preserving the existing Unit-returning API. */
     @Synchronized
     fun update(transform: (UserSettings) -> UserSettings) {
+        updateInternal(transform)
+    }
+
+    /** Updates settings that may change Keystore-backed values; false means no state was applied. */
+    @Synchronized
+    fun updateSecure(transform: (UserSettings) -> UserSettings): Boolean = updateInternal(transform)
+
+    private fun updateInternal(transform: (UserSettings) -> UserSettings): Boolean {
         val prev = _settings.value
         val changed = transform(prev)
-        val next = changed.copy(hiddenGroups = GroupNames.canonicalSet(changed.hiddenGroups),
-            lockedGroups = GroupNames.canonicalSet(changed.lockedGroups))
-        if (next == prev) return
-        _settings.value = next
-        if (next.webdavPass != prev.webdavPass) {
-            secrets.putSecret(KEY_WEBDAV_PASS, next.webdavPass)
+        val next = changed.copy(
+            hiddenGroups = GroupNames.canonicalSet(changed.hiddenGroups),
+            lockedGroups = GroupNames.canonicalSet(changed.lockedGroups),
+        )
+        if (next == prev) return true
+
+        // Persist secrets first. If a Keystore write fails, keep the old settings active instead of
+        // silently reporting that a new PIN/password was saved. Roll back earlier writes best-effort.
+        val secretChanges = buildList {
+            if (next.parentalPinHash != prev.parentalPinHash) {
+                add(Triple(KEY_PARENTAL_HASH, prev.parentalPinHash, next.parentalPinHash))
+            }
+            if (next.parentalPinSalt != prev.parentalPinSalt) {
+                add(Triple(KEY_PARENTAL_SALT, prev.parentalPinSalt, next.parentalPinSalt))
+            }
+            if (next.webdavUrl != prev.webdavUrl) {
+                add(Triple(KEY_WEBDAV_URL, prev.webdavUrl, next.webdavUrl))
+            }
+            if (next.webdavUser != prev.webdavUser) {
+                add(Triple(KEY_WEBDAV_USER, prev.webdavUser, next.webdavUser))
+            }
+            if (next.webdavPass != prev.webdavPass) {
+                add(Triple(KEY_WEBDAV_PASS, prev.webdavPass, next.webdavPass))
+            }
         }
+        val appliedSecrets = mutableListOf<Pair<String, String>>()
+        for ((key, previousValue, nextValue) in secretChanges) {
+            if (!secrets.putSecret(key, nextValue)) {
+                appliedSecrets.asReversed().forEach { (rollbackKey, rollbackValue) ->
+                    secrets.putSecret(rollbackKey, rollbackValue)
+                }
+                return false
+            }
+            appliedSecrets += key to previousValue
+        }
+        if (secretChanges.isNotEmpty()) {
+            val editor = legacyPrefs.edit()
+            secretChanges.forEach { (key, _, _) -> editor.remove(key) }
+            if (!runCatching { editor.commit() }.getOrDefault(false)) {
+                appliedSecrets.asReversed().forEach { (rollbackKey, rollbackValue) ->
+                    secrets.putSecret(rollbackKey, rollbackValue)
+                }
+                return false
+            }
+        }
+
+        _settings.value = next
         prefs.edit {
             putString(KEY_LANG, next.language.code)
             putString(KEY_ACCENT, next.accent.id)
@@ -127,8 +205,9 @@ class AppPrefs(context: Context) {
             putInt(KEY_DVR_MAX_MIN, next.dvrMaxMinutes.coerceIn(15, MAX_DVR_MINUTES))
             putInt(KEY_DVR_MAX_MB, next.dvrMaxSizeMb)
             putBoolean(KEY_PARENTAL_ON, next.parentalEnabled)
-            putString(KEY_PARENTAL_HASH, next.parentalPinHash)
-            putString(KEY_PARENTAL_SALT, next.parentalPinSalt)
+            // Remove any stale copies from the active preferences only after secure writes succeeded.
+            if (next.parentalPinHash != prev.parentalPinHash) remove(KEY_PARENTAL_HASH)
+            if (next.parentalPinSalt != prev.parentalPinSalt) remove(KEY_PARENTAL_SALT)
             putStringSet(KEY_LOCKED_GROUPS, next.lockedGroups)
             putBoolean(KEY_KIDS_MODE, next.kidsMode)
             putBoolean(KEY_AUTO_UPD, next.autoCheckUpdates)
@@ -139,9 +218,9 @@ class AppPrefs(context: Context) {
             putString(KEY_TIMESHIFT_MODE, next.timeshiftMode.id)
             putInt(KEY_TIMESHIFT_MAX_MB, next.timeshiftMaxMb.coerceIn(128, 2048))
             putString(KEY_DVR_FOLDER, next.dvrFolder.id)
-            putString(KEY_WEBDAV_URL, next.webdavUrl)
-            putString(KEY_WEBDAV_USER, next.webdavUser)
-            remove(KEY_WEBDAV_PASS)
+            if (next.webdavUrl != prev.webdavUrl) remove(KEY_WEBDAV_URL)
+            if (next.webdavUser != prev.webdavUser) remove(KEY_WEBDAV_USER)
+            if (next.webdavPass != prev.webdavPass) remove(KEY_WEBDAV_PASS)
             putLong(KEY_WEBDAV_LAST_SYNC, next.webdavLastSyncMs)
             putBoolean(KEY_DSCP_VIDEO, next.dscpVideoPriority)
             putBoolean(KEY_WIFI_PERF_LOCK, next.wifiPerfLock)
@@ -162,11 +241,15 @@ class AppPrefs(context: Context) {
             putBoolean(KEY_AUTO_AUDIO_ONLY_WEAK, next.autoAudioOnlyOnUltraWeak)
             remove(KEY_NOTIF_PERM_ASKED)
         }
+        return true
     }
 
     companion object {
         /** Stays comfortably below Android 15/16's 6-hour `dataSync` foreground service limit. */
         const val MAX_DVR_MINUTES = 330
+        const val PREFERENCES_NAME = "fourkings_settings"
+        private const val LEGACY_PREFERENCES_NAME = "fourkings_prefs"
+        private const val KEY_SETTINGS_MIGRATED = "_legacy_settings_migrated_v1"
         private const val KEY_LANG = "language"
         private const val KEY_ACCENT = "accent"
         private const val KEY_PACK = "active_pack"
@@ -224,5 +307,12 @@ class AppPrefs(context: Context) {
         private const val KEY_SMART_WEAK_NET = "smart_weak_network_mode"
         private const val KEY_AUTO_AUDIO_ONLY_WEAK = "auto_audio_only_ultra_weak"
         private const val KEY_NOTIF_PERM_ASKED = "notif_permission_asked" // removed legacy launch-prompt gate
+        private val LEGACY_SECRET_KEYS = setOf(
+            KEY_PARENTAL_HASH,
+            KEY_PARENTAL_SALT,
+            KEY_WEBDAV_URL,
+            KEY_WEBDAV_USER,
+            KEY_WEBDAV_PASS,
+        )
     }
 }

@@ -232,10 +232,7 @@ object StreamUrlHelper {
         if (clean.isEmpty() || clean.length > 4096 || clean.any { it == '\r' || it == '\n' || it == '\u0000' }) {
             return false
         }
-        val low = clean.lowercase()
-        if (!low.startsWith("https://") && !low.startsWith("http://") && !low.startsWith("rtsp://")) {
-            return false
-        }
+        if (!PlaybackProtocolSupport.supportsExternalPlayerHandoff(clean)) return false
         val uri = runCatching { java.net.URI(clean) }.getOrNull() ?: return false
         return !uri.host.isNullOrBlank()
     }

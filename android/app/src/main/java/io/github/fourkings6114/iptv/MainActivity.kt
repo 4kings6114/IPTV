@@ -249,9 +249,18 @@ class MainActivity : ComponentActivity() {
             ) { uri ->
                 if (uri != null) {
                     scope.launch {
+                        val lang = vm.state.value.settings.language
                         runCatching {
                             val json = vm.exportFavoritesJson()
-                            contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                            val output = contentResolver.openOutputStream(uri)
+                                ?: throw java.io.IOException("Could not open backup destination")
+                            output.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        }.onFailure {
+                            Toast.makeText(
+                                this@MainActivity,
+                                trLang(lang, "ذخیرهٔ بکاپ ناموفق بود؛ مقصد را بررسی کنید و سقف ۲ مگابایت را رعایت کنید.", "Could not save backup; check the destination and keep it under 2 MiB."),
+                                Toast.LENGTH_LONG,
+                            ).show()
                         }
                     }
                 }
@@ -266,7 +275,10 @@ class MainActivity : ComponentActivity() {
                         runCatching {
                             contentResolver.openInputStream(uri)?.use { ins ->
                                 io.github.fourkings6114.iptv.data.WebDavSyncClient
-                                    .readBoundedBytes(ins)
+                                    .readBoundedBytes(
+                                        ins,
+                                        io.github.fourkings6114.iptv.data.BackupJsonCodec.MAX_BACKUP_BYTES,
+                                    )
                                     .toString(Charsets.UTF_8)
                             }
                         }.onSuccess { raw ->
@@ -274,7 +286,7 @@ class MainActivity : ComponentActivity() {
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
-                                trLang(lang, "حجم فایل پشتیبان بیش از حد مجاز (۲ مگابایت) است.", "Backup file exceeds 2 MiB safety limit."),
+                                trLang(lang, "خواندن بکاپ ناموفق بود؛ فایل را بررسی کنید (حداکثر ۲ مگابایت).", "Could not read backup; check the file (maximum 2 MiB)."),
                                 Toast.LENGTH_LONG,
                             ).show()
                         }
@@ -839,7 +851,7 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v5.json") },
+                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v6.json") },
                                     onImportFavorites = {
                                         requireParentalPin(trLang(state.settings.language, "بازیابی نسخه پشتیبان", "Restore Backup")) {
                                             importLauncher.launch(arrayOf("application/json", "text/plain"))

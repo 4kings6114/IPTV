@@ -16,6 +16,20 @@ class SearchAndBackupTest {
         assertFalse(ChannelSearch.matches("MTV", "Alborz TV"))
     }
 
+    @Test fun backupSizeLimitIsConsistentAcrossJsonCodecAndBoundedReader() {
+        assertEquals(2 * 1024 * 1024, BackupJsonCodec.MAX_BACKUP_BYTES)
+        assertEquals(BackupJsonCodec.MAX_BACKUP_BYTES, WebDavSyncClient.MAX_BACKUP_BYTES)
+        BackupJsonCodec.validateSize("x".repeat(BackupJsonCodec.MAX_BACKUP_BYTES))
+        assertTrue(runCatching {
+            BackupJsonCodec.validateSize("x".repeat(BackupJsonCodec.MAX_BACKUP_BYTES + 1))
+        }.isFailure)
+        assertTrue(runCatching {
+            WebDavSyncClient.readBoundedBytes(
+                java.io.ByteArrayInputStream(ByteArray(WebDavSyncClient.MAX_BACKUP_BYTES + 1)),
+            )
+        }.isFailure)
+    }
+
     @Test fun settingsRoundTripAndOldBackupsPreserveSecurity() {
         val source = UserSettings(accent = AccentPreset.GOLD, bufferPreset = BufferPreset.WEAK_NETWORK,
             smartWeakNetworkMode = false, batterySaver = true, autoAudioOnlyOnUltraWeak = true)
