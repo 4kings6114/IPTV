@@ -724,21 +724,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (!ParentalLock.isValidPin(pin4)) return
         val salt = ParentalLock.generateSalt()
         val hash = ParentalLock.hashPin(pin4, salt)
-        prefs.update { it.copy(parentalEnabled = true, parentalPinSalt = salt, parentalPinHash = hash) }
+        if (!prefs.updateSecure { it.copy(parentalEnabled = true, parentalPinSalt = salt, parentalPinHash = hash) }) {
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    bannerMessage = if (isFa) "ذخیرهٔ امن PIN ناموفق بود؛ دوباره تلاش کنید" else "Could not securely save PIN; please try again",
+                )
+            }
+            return
+        }
         PlaybackSession.setParentalUnlocked(true)
         PinnedChannelsWidgetProvider.requestUpdate(app)
         io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
     }
 
     fun clearParentalPin() {
-        prefs.update {
-            it.copy(
-                parentalEnabled = false,
-                parentalPinSalt = "",
-                parentalPinHash = "",
-                kidsMode = false,
-                lockedGroups = emptySet(),
-            )
+        if (!prefs.updateSecure {
+                it.copy(
+                    parentalEnabled = false,
+                    parentalPinSalt = "",
+                    parentalPinHash = "",
+                    kidsMode = false,
+                    lockedGroups = emptySet(),
+                )
+            }
+        ) {
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    bannerMessage = if (isFa) "حذف امن PIN ناموفق بود؛ دوباره تلاش کنید" else "Could not securely remove PIN; please try again",
+                )
+            }
+            return
         }
         PlaybackSession.setParentalUnlocked(false)
         PinnedChannelsWidgetProvider.requestUpdate(app)
@@ -752,7 +769,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Transparently migrate legacy SHA-256 PIN hashes to PBKDF2-HMAC-SHA256.
             if (ParentalLock.needsHashUpgrade(s.parentalPinHash)) {
                 val upgraded = ParentalLock.hashPin(pin4, s.parentalPinSalt)
-                prefs.update { it.copy(parentalPinHash = upgraded) }
+                prefs.updateSecure { it.copy(parentalPinHash = upgraded) }
             }
             PlaybackSession.setParentalUnlocked(true)
         }
@@ -1334,22 +1351,46 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveWebDavSettings(url: String, user: String, pass: String) {
-        prefs.update {
-            it.copy(webdavUrl = url.trim(), webdavUser = user.trim(), webdavPass = pass)
+        if (!prefs.updateSecure {
+                it.copy(webdavUrl = url.trim(), webdavUser = user.trim(), webdavPass = pass)
+            }
+        ) {
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    bannerMessage = if (isFa) "ذخیرهٔ امن اطلاعات WebDAV ناموفق بود" else "Could not securely save WebDAV settings",
+                )
+            }
         }
     }
 
     fun clearWebDavSettings() {
-        prefs.update {
-            it.copy(webdavUrl = "", webdavUser = "", webdavPass = "", webdavLastSyncMs = 0L)
+        if (!prefs.updateSecure {
+                it.copy(webdavUrl = "", webdavUser = "", webdavPass = "", webdavLastSyncMs = 0L)
+            }
+        ) {
+            val isFa = prefs.current.language == AppLanguage.FA
+            _state.update {
+                it.copy(
+                    bannerMessage = if (isFa) "حذف امن اطلاعات WebDAV ناموفق بود" else "Could not securely remove WebDAV credentials",
+                )
+            }
         }
     }
 
     fun uploadBackupToWebDav(url: String, user: String, pass: String) {
         viewModelScope.launch {
             _state.update { it.copy(webdavBusy = true) }
-            val json = repo.exportFavoritesJson()
             val isFa = prefs.current.language == AppLanguage.FA
+            val json = runCatching { repo.exportFavoritesJson() }.getOrElse {
+                _state.update {
+                    it.copy(
+                        webdavBusy = false,
+                        bannerMessage = if (isFa) "آماده‌سازی بکاپ ناموفق بود؛ حجم یا اطلاعات را بررسی کنید." else "Could not prepare backup; check its size and data.",
+                    )
+                }
+                return@launch
+            }
             app.webDavSync.uploadBackup(url, user, pass, json)
                 .onSuccess {
                     prefs.update { it.copy(webdavLastSyncMs = System.currentTimeMillis()) }

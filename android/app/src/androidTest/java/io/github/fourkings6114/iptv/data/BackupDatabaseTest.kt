@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +42,38 @@ class BackupDatabaseTest {
         }
     }
 
+    @Test fun legacyBackupsRemainImportableButCredentialedSourcesAreFilteredOnNextExport() {
+        val name = "legacy-backup-import-test.db"
+        context.deleteDatabase(name)
+        try {
+            LocalDatabase(context, name).use { db ->
+                val legacySource = JSONObject().apply {
+                    put("id", "src_oldcred1")
+                    put("name", "Legacy provider")
+                    put("m3u_url", "https://iptv.example/get.php?username=legacy&password=secret&type=m3u_plus")
+                    put("is_local", false)
+                    put("enabled", true)
+                }
+                val legacyBackup = JSONObject().apply {
+                    put("schema", 5)
+                    put("favorites", org.json.JSONArray(listOf("channel-a")))
+                    put("custom_sources", org.json.JSONArray().put(legacySource))
+                }.toString()
+
+                db.restoreTransaction { BackupJsonCodec.import(db, legacyBackup) }
+                val restored = CustomSourceStore.decodeList(db.getMeta(CustomSourceStore.META_KEY))
+                assertEquals(1, restored.size)
+                assertEquals(legacySource.getString("m3u_url"), restored.single().m3uUrl)
+
+                val reExported = JSONObject(BackupJsonCodec.export(db, "test", UserSettings()))
+                assertEquals(1, reExported.optInt("omitted_custom_source_count"))
+                assertEquals(0, reExported.getJSONArray("custom_sources").length())
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
     @Test fun failedRestoreRollsBackNestedMutationsAndBackupRoundTrips() {
         val name = "restore-test.db"
         context.deleteDatabase(name)
@@ -55,7 +88,20 @@ class BackupDatabaseTest {
                     fail("Restore should fail")
                 } catch (_: IllegalArgumentException) { }
                 assertEquals(setOf("original"), db.getFavoriteKeys())
+                val credentialedSource = CustomSource(
+                    id = "src_secret1",
+                    name = "Provider",
+                    m3uUrl = "https://iptv.example/get.php?username=alice&password=private&type=m3u_plus",
+                )
+                db.putMeta(
+                    CustomSourceStore.META_KEY,
+                    CustomSourceStore.encodeList(listOf(credentialedSource), includeLocal = false).toString(),
+                )
                 val backup = BackupJsonCodec.export(db, "test", UserSettings())
+                val backupObj = org.json.JSONObject(backup)
+                assertEquals(BackupJsonCodec.CURRENT_SCHEMA, backupObj.optInt("schema"))
+                assertEquals(1, backupObj.optInt("omitted_custom_source_count"))
+                assertEquals(0, backupObj.getJSONArray("custom_sources").length())
                 db.replaceFavorites(emptyList())
                 db.restoreTransaction { BackupJsonCodec.import(db, backup) }
                 assertEquals(setOf("original"), db.getFavoriteKeys())

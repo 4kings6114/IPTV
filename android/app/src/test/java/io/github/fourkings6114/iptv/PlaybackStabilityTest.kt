@@ -1,6 +1,7 @@
 package io.github.fourkings6114.iptv
 
 import io.github.fourkings6114.iptv.data.BoundedTextReader
+import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.ui.player.PlaybackRecoveryPolicy
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import org.junit.Assert.*
@@ -33,6 +34,15 @@ class PlaybackStabilityTest {
             assertFalse(PlaybackRecoveryPolicy.shouldReconnect(code, 503, false))
         }
         assertFalse(PlaybackRecoveryPolicy.shouldReconnect(2001, null, true))
+    }
+
+    @Test fun internalPlayerRejectsSchemesWithoutConfiguredMediaSources() {
+        for (url in listOf("http://example.org/live.m3u8", "https://example.org/live.m3u8", "rtsp://example.org/stream")) {
+            assertNull(PlaybackProtocolSupport.unsupportedInternalScheme(url))
+        }
+        assertEquals("rtmp", PlaybackProtocolSupport.unsupportedInternalScheme("rtmp://example.org/live"))
+        assertEquals("udp", PlaybackProtocolSupport.unsupportedInternalScheme("udp://239.0.0.1:1234"))
+        assertEquals("unknown", PlaybackProtocolSupport.unsupportedInternalScheme("not-a-url"))
     }
 
     @Test fun explicitCloseIsIdempotentAndCannotLeavePlayingFlag() {

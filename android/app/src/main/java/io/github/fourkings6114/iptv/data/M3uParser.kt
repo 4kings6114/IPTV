@@ -34,7 +34,6 @@ data class RawM3uEntry(
 object M3uParser {
     private val attrRegex = Regex("""([a-zA-Z0-9_-]+)="([^"]*)"""")
     private val resRegex = Regex("""\b(2160p|1080p|720p|576p|480p|360p|4K|UHD|FHD|HD|SD)\b""", RegexOption.IGNORE_CASE)
-    private val allowedSchemes = setOf("http://", "https://", "rtsp://", "rtmp://", "udp://")
 
     fun parseRaw(text: String): List<RawM3uEntry> = parseRaw(StringReader(text))
 
@@ -348,10 +347,8 @@ object M3uParser {
         return out
     }
 
-    private fun isAllowedStreamUrl(url: String): Boolean {
-        val low = url.lowercase()
-        return allowedSchemes.any { low.startsWith(it) } && url.length <= 2048
-    }
+    private fun isAllowedStreamUrl(url: String): Boolean =
+        url.length <= 2048 && PlaybackProtocolSupport.supportsPlaylistEntry(url)
 
     private fun sanitizeLogoUrl(url: String): String {
         val low = url.lowercase()

@@ -86,6 +86,7 @@ import androidx.media3.ui.PlayerView
 import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
+import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
@@ -394,6 +395,25 @@ class MultiViewActivity : ComponentActivity() {
 
     private fun playAttempt(idx: Int) {
         val attempt = attempts[idx].getOrNull(attemptIdx[idx]) ?: return
+        val unsupportedScheme = PlaybackProtocolSupport.unsupportedInternalScheme(attempt.url)
+        if (unsupportedScheme != null) {
+            players[idx]?.let { player ->
+                player.stop()
+                player.clearMediaItems()
+            }
+            updateSlot(idx) {
+                it.copy(
+                    buffering = false,
+                    errorTag = trLang(
+                        app.prefs.current.language,
+                        "پروتکل $unsupportedScheme در پخش داخلی پشتیبانی نمی‌شود؛ از پخش‌کنندهٔ خارجی استفاده کنید.",
+                        "The built-in player does not support $unsupportedScheme; use an external player.",
+                    ),
+                )
+            }
+            syncKeepScreenOn()
+            return
+        }
         val p = ensurePlayer(idx)
         updateSlot(idx) { it.copy(buffering = true, errorTag = null) }
         p.stop()

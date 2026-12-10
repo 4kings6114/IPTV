@@ -2,7 +2,14 @@
 
 این سند راهنمای اپ اندرویدی همین مخزن است؛ برای نمای کلی سازندهٔ پلی‌لیست، خروجی‌ها و ارتباط اجزای پروژه، [README اصلی](../README.md) را ببینید. **اپ پلیر است، نه سرویس تلویزیونی یا میزبان استریم**: پلی‌لیست‌های پروژه و منابع M3U/XMLTV کاربر را می‌خواند؛ دسترسی و پخش واقعی به منبع، مجوز، کشور، شبکه و دستگاه وابسته است.
 
-> **وضعیت نسخه و تغییرات:** تغییرات اصلی نسخه‌های `0.5.3` و `0.5.6` در این سند ثبت شده‌اند؛ Gradle و workflow برای ساخت عادی روی `0.5.6` تنظیم شده‌اند و workflow با تگ/ورودی نسخه قابل کنترل است. آخرین نسخهٔ منتشرشده، APKها، امضا و checksum را همیشه در [GitHub Releases](https://github.com/4kings6114/IPTV/releases) بررسی کنید.
+> **وضعیت نسخه و تغییرات:** تغییرات نسخه‌های `0.5.3`، `0.5.6` و `0.5.7` در این سند ثبت شده‌اند؛ Gradle و workflow برای ساخت عادی روی `0.5.7` تنظیم شده‌اند و workflow با تگ/ورودی نسخه قابل کنترل است. آخرین نسخهٔ منتشرشده، APKها، امضا و checksum را همیشه در [GitHub Releases](https://github.com/4kings6114/IPTV/releases) بررسی کنید.
+
+## تغییرات امنیتی و پروتکل در نسخهٔ `0.5.7`
+
+- تنظیمات معمول از اسرار جدا و به فایل allowlistشدهٔ `fourkings_settings.xml` منتقل می‌شوند؛ PIN والدین و اطلاعات WebDAV در Keystore نگهداری می‌شوند و فایل‌های legacy/secrets از Auto Backup و انتقال دستگاه مستثنا هستند.
+- بکاپ دستی schema 6 با سقف ۲ MiB دارد؛ فیلتر best-effort، URLهای M3U/XMLTV شناخته‌شدهٔ دارای credential یا امضای حساس را حذف می‌کند و شمار حذف‌ها را ثبت می‌کند.
+- Parser ورودی‌های RTMP/UDP را برای handoff به پلیر خارجی نگه می‌دارد؛ پلیر داخلی تمام‌صفحه، چندنمایی و شناور پیش از ساخت media source آن‌ها را رد می‌کنند.
+- تست JVM و instrumentation برای migration، backup و قرارداد پروتکل افزوده شده‌اند؛ اجرای CI/دستگاه برای همین نسخه را در `TEST_GUIDE.fa.md` دنبال کنید.
 
 ## تغییرات Android موبایل در نسخهٔ `0.5.6`
 
@@ -26,6 +33,10 @@
 ## معرفی اپلیکیشن
 
 اپلیکیشن نیتیو Android برای **موبایل، تبلت و Android TV** است؛ با **Kotlin، Jetpack Compose، Media3 ExoPlayer، MediaSession و دکودر صوتی Jellyfin FFmpeg** ساخته شده و طبق طراحی پروژه به خروجی‌های زندهٔ ریپازیتوری **`4kings6114/IPTV`** وصل می‌شود.
+
+### مرز پروتکل‌های پخش داخلی
+
+پلیر داخلی Media3 از HTTP(S) (از جمله HLS/DASH/SmoothStreaming) و RTSP پشتیبانی می‌کند. Parser ورودی‌های `rtmp://` و `udp://` را در M3U نگه می‌دارد تا به پلیر خارجیِ سازگار سپرده شوند؛ این دو scheme برای پخش داخلی پشتیبانی نمی‌شوند. پلیر تمام‌صفحه، چندنمایی و شناور پیش از ساخت media source و شروع درخواست شبکه آن‌ها را با پیام روشن رد می‌کنند. مسیر `Intent.ACTION_VIEW` نیز فقط schemeهای HTTP(S)، RTSP، RTMP و UDP را می‌پذیرد؛ سازگاری نهایی به پلیر خارجی نصب‌شده بستگی دارد. وجود URL سازگار در M3U تضمین نمی‌کند که کدک یا stream روی دستگاه قابل پخش باشد.
 
 ## قابلیت‌های جدید (نسخه `0.5.2` — آیکون جدید 4KINGS، هد نوتیفیکیشن آپدیت، پخش‌کننده خلوت، ضد لگ اینترنت ضعیف و رفع نوار مزاحم پایین)
 - **آیکون رسمی جدید `4KINGS` با تاج طلایی:** طراحی OLED لوکس در تمام چگالی‌های `mdpi` تا `xxxhdpi` (تطبیقی + گرد + مربعی + متادیتای `fastlane`).
@@ -51,7 +62,7 @@
 
 ## قابلیت‌های نسخه `0.4.5` — نسخه خالص FOSS، منابع دلخواه کاربر، بهبود پخش و صفر خطای Lint
 - **دو نسخه مجزای `standard` و `foss` (سازگار کامل با GPL-3.0):** جداسازی `play-services-cast-framework` و `mediarouter` صرفاً در flavor `standard` (`4kings-tv-0.4.5-*.apk`). نسخه `foss` (`4kings-tv-0.4.5-foss-*.apk`) بدون هیچ کتابخانه اختصاصی گوگل ساخته می‌شود، دارای DLNA و پخش‌کننده خارجی است، و در CI پاکی کامل فایل‌های DEX آن بررسی می‌شود. آپدیتر درون‌برنامه‌ای (`BuildSummaryParser.isFossApk`) به‌طور خودکار فقط فایل هم‌flavor را انتخاب می‌کند.
-- **منابع دلخواه M3U / XMLTV کاربر (`CustomSourceStore`):** افزودن تا ۱۲ پلی‌لیست شخصی با لینک عمومی `http(s)` یا ایمپورت فایل محلی `.m3u/.m3u8` (با سقف امن ۱۶ مگابایت) + راهنمای XMLTV اختیاری در بخش تنظیمات. منابع لینکی در بکاپ JSON (**schema v5**، سازگار با v1–v4) ذخیره و بازیابی می‌شوند.
+- **منابع دلخواه M3U / XMLTV کاربر (`CustomSourceStore`):** افزودن تا ۱۲ پلی‌لیست شخصی با لینک عمومی `http(s)` یا ایمپورت فایل محلی `.m3u/.m3u8` (با سقف امن ۱۶ مگابایت) + راهنمای XMLTV اختیاری در بخش تنظیمات. بکاپ JSON نسخهٔ schema v6 منابعی را که URL آن‌ها شبیه رمز، credential یا لینک امضاشده باشد حذف می‌کند و شمار موارد حذف‌شده را ثبت می‌کند؛ این تشخیص best-effort است و همهٔ الگوهای اختصاصی provider را تضمیناً نمی‌شناسد.
 - **اولویت جهانی زبان صدا و زیرنویس + تأخیر زیرنویس:** انتخاب زبان پیش‌فرض صوت و زیرنویس در تنظیمات موتور پخش (`ExoPlayerFactory`) و تنظیم تأخیر همگام‌سازی زیرنویس (`0..+4000ms`) روی پخش زنده با `SubtitleDelayListener`.
 - **پیش‌نمایش شناور Mini-EPG حین تعویض شبکه (`PlayerMiniEpgBar`):** نمایش ۴ ثانیه‌ای شماره/نام شبکه، برنامه اکنون + نوار پیشرفت، برنامه بعدی، شماره میرور و کیفیت تصویر هنگام جابه‌جایی شبکه در Android TV و موبایل.
 - **اتصال مجدد سریع‌تر HLS:** کاهش تأخیر بازتلاش اولیه در `SmartStreamLoadErrorPolicy` (`250ms → 700ms → 1400ms → 2600ms`).
@@ -65,7 +76,7 @@
 - **تنظیمات ظاهر زیرنویس (`CaptionStyleCompat`):** انتخاب اندازه فونت (`کوچک / عادی / بزرگ / خیلی بزرگ`) و سبک/رنگ (`کلاسیک تیره / شفاف با سایه / زرد سینمایی / کنتراست بالا`) در تنظیمات موتور پخش با اعمال فوری روی `PlayerView.subtitleView`.
 - **تطبیق خودکار نرخ فریم (Auto Frame Rate — AFR):** فعال‌سازی استراتژی بدون وقفه (`VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS`) روی Android 11+ / Android TV (قابل روشن/خاموش در تنظیمات) برای پخش روان‌تر ورزش و فیلم‌های ۲۵/۵۰/۶۰ فریم.
 - **تقویت قفل لمسی پلیر (Touch Lock):** باز کردن قفل صفحه از لمس تکی تصادفی به **دوبار لمس یا نگه‌داشتن** با برچسب راهنمای دو‌زبانه و محافظت دکمه `Back` در حالت قفل ارتقا یافت.
-- **پاک‌سازی هشدارهای Android Lint و تست‌های واحد جدید:** رفع هشدارهای `NewApi` (`@RequiresApi(O)` روی `buildPipParams`) و `FullBackupContent` (قوانین allowlist تمیز برای `fourkings_prefs.xml` بدون تغییر در استثنای `fourkings_secrets.xml`)، اصلاح شمارشگر واقعی سطوح SARIF در CI و افزودن مجموعه تست `SecurityAndUpdaterTest.kt`.
+- **پاک‌سازی هشدارهای Android Lint و تست‌های واحد جدید:** رفع هشدارهای `NewApi` (`@RequiresApi(O)` روی `buildPipParams`) و `FullBackupContent`؛ Auto Backup اکنون فقط فایل تنظیمات غیرحساس `fourkings_settings.xml` را allowlist می‌کند و فایل‌های legacy/secrets را خارج نگه می‌دارد. همچنین شمارشگر SARIF در CI اصلاح و مجموعه تست `SecurityAndUpdaterTest.kt` افزوده شد.
 - **ارتقای یکپارچه Toolchain اندروید:** **Gradle `9.9.3`** (با `distributionSha256Sum` رسمی)، **AGP `9.5.3`** با **built-in Kotlin**، **Kotlin Compose Plugin `2.5.0`**، `compileSdk 37.2` (`targetSdk 36`)، `compose-bom:2026.12.00`، `work-runtime-ktx:2.12.0`، `mediarouter:1.9.0` و `play-services-cast-framework:23.0.0`.
 - **گسترش نگاشت‌های تأییدشده EPG فارسی (`epg_aliases.json`):** افزودن ۲۰ نگاشت دقیق و مستند برای شبکه‌های IRIB (بر اساس slug رسمی Telewebion در `kgkaku/IRIB-Live-Channels-Playlist` از جمله `QuranTV.ir`، `KhozestanTV.ir`، `NoorTV.ir`، `Tamasha.ir` و شبکه‌های استانی)، `PressTV.ir` و `PersianaTravel.fr`.
 
@@ -77,7 +88,7 @@
 - **شفاف‌سازی حریم خصوصی ریدایرکت FAST (`jmp2.uk`):** برای شبکه‌های عمومی FAST (مانند Pluto TV) که توکن `jwt` ایستای آن‌ها منقضی می‌شود، اپ ممکن است درخواست بازیابی مستقیم به ریدایرکتور عمومی `jmp2.uk` ارسال کند؛ در این حالت اپراتور `jmp2.uk` فقط IP دستگاه، User-Agent و شناسهٔ عمومی کانال درخواستی را می‌بیند و هیچ اطلاعات کاربری یا بکاپی ارسال نمی‌شود (جزئیات بیشتر در `SECURITY.md`).
 
 ## قابلیت‌های نسخه `0.4.2` — سخت‌سازی امنیتی و رفع کرش‌های اولویت بالا
-- **رمزنگاری رمز WebDAV (`SecureCredentialStore`):** نگهداری `webdav_pass` با **Android Keystore (`AES/GCM/NoPadding` 256-bit)** در فایل جداگانهٔ `fourkings_secrets.xml` (مستثنی در `backup_rules.xml` و `data_extraction_rules.xml`) با مهاجرت خودکار از مقدار متن‌سادهٔ نسخه‌های قبلی.
+- **رمزنگاری اسرار محلی (`SecureCredentialStore`):** URL، نام‌کاربری و رمز WebDAV به‌همراه هش/salt رمز والدین با **Android Keystore (`AES/GCM/NoPadding` 256-bit)** در `fourkings_secrets.xml` ذخیره می‌شوند؛ این فایل، مانند فایل legacy `fourkings_prefs.xml`، از Auto Backup و انتقال دستگاه مستثناست. تنظیمات عادی به `fourkings_settings.xml` مهاجرت می‌کنند؛ هیچ secret به فایل allowlistشده کپی نمی‌شود و مقدار legacy فقط پس از تأیید ذخیرهٔ رمز‌شده حذف می‌شود. اگر Keystore در دسترس نباشد secret قدیمی می‌ماند اما فایل حاوی آن بکاپ نمی‌شود.
 - **آپدیتر Fail-Closed (`ApkUpdater` & `BuildSummaryParser`):** محدودسازی لینک‌های آپدیت و **تمام hopهای ریدایرکت** به HTTPS رسمی GitHub (`github.com/4kings6114/IPTV/releases/download/...` و `*.githubusercontent.com`)، سقف حجم دانلود (`80 MiB` APK / `64 KiB` چک‌سام)، کنترل `canonicalFile` و **تأیید اجباری SHA-256** پیش از نصب.
 - **بستن مسیرهای دورزدن قفل والدین و تقویت PIN:**
   - ارتقای هش جدید به **PBKDF2-HMAC-SHA256 (`120,000` دور)** با سازگاری و ارتقای خودکار هش‌های قدیمی SHA-256 + قفل موقت تصاعدی در `PinLockDialog` پس از ۵ تلاش اشتباه (`15s → 30s → 60s`).
@@ -87,7 +98,7 @@
   - `DlnaCastEngine`: بستن ریدایرکت‌ها، محدودسازی کشف به ۲۴ دستگاه، خواندن محدود `256 KiB` و بررسی `isPrivateLanHttp` روی `avTransportUrl` / `renderingControlUrl` / `sendSoap` (رد loopback و `169.254.169.254`).
   - محدودسازی جریان خواندن در RAM برای `XmltvStreamParser` (سقف `128 MiB` بازشده ضد GZIP bomb و سقف `50,000` کانال)، `WebDavSyncClient` (بستن ریدایرکت + سقف `2 MiB` روی chunked)، `StreamRecorderService` (سقف مانیفست/سگمنت/کلید + بررسی طول ۱۶ بایتی کلید AES-128 + سقف LRU برای `keyCache`) و ایمپورت JSON محلی (`2 MiB`).
   - `iptv_builder/logo_mirror.py`: عدم میزبانی `.svg` خام روی دامنهٔ داشبورد Pages (حذف ریسک XSS هم‌دامنه)، بررسی SSRF و حذف هدرهای حساس روی هر hop ریدایرکت (`_SafeRedirectHandler`) و چک ابعاد تصویر پیش از `img.load()`.
-  - اعتبارسنجی scheme لینک‌های خارجی (`http`/`https`/`rtsp`) پیش از `Intent.ACTION_VIEW`.
+  - اعتبارسنجی scheme لینک‌های خارجی (`http`/`https`/`rtsp`/`rtmp`/`udp`) پیش از `Intent.ACTION_VIEW`.
 - **رفع کرش‌های Foreground Service، جلوگیری از حذف فایل DVR و بهبود تایم‌شیفت:**
   - تضمین `startForeground()` پیش از خروج زودهنگام در `StreamRecorderService` و `FloatingPlayerService` (جلوگیری از `ForegroundServiceDidNotStartInTimeException`).
   - پیاده‌سازی `onTimeout(startId, fgsType)` و سقف `330` دقیقه (۵٫۵ ساعت) برای سازگاری کامل با محدودیت ۶ ساعته `dataSync` در Android 15/16 + نگهداری `WifiLock` حین ضبط.

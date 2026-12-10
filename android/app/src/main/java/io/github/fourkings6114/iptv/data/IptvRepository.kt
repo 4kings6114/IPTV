@@ -424,7 +424,7 @@ class IptvRepository(
     }
 
     suspend fun importFavoritesJson(raw: String): Int = withContext(Dispatchers.IO) {
-        require(raw.length <= 16 * 1024 * 1024) { "Backup exceeds size limit" }
+        BackupJsonCodec.validateSize(raw)
         val obj = org.json.JSONObject(raw)
         val count = db.restoreTransaction { BackupJsonCodec.import(db, raw) }
         appPrefs?.update { current -> BackupSettingsCodec.decode(obj.optJSONObject("settings"), current) }

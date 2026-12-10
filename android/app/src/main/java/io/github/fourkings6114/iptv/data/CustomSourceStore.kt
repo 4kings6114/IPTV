@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.URI
+import java.net.URLDecoder
 import java.util.UUID
 
 /**
@@ -55,6 +56,27 @@ object CustomSourceStore {
     const val MAX_M3U_BYTES = 16 * 1024 * 1024 // 16 MiB safety cap
     const val MAX_XMLTV_BYTES = 32 * 1024 * 1024 // 32 MiB safety cap
 
+    data class BackupEncoding(
+        val sources: JSONArray,
+        val omittedCredentialedSources: Int,
+    )
+
+    private val SENSITIVE_QUERY_KEYS = setOf(
+        "user", "username", "userid", "user_id", "pass", "password", "passwd",
+        "token", "access_token", "refresh_token", "auth", "authorization", "credential",
+        "credentials", "api_key", "apikey", "auth_key", "authkey", "access_key", "access_key_id", "key",
+        "client_secret", "secret", "signature", "sig", "jwt", "session", "session_id", "hdnea",
+        "hdnts", "policy", "expires", "aws_access_key_id", "awsaccesskeyid", "googleaccessid",
+        "sv", "ss", "srt", "sp", "se", "st", "spr", "sip", "sr",
+        "x_amz_credential", "x_amz_signature", "x_amz_security_token", "x_goog_credential",
+        "x_goog_signature", "key_pair_id",
+    )
+    private val SENSITIVE_PATH_SEGMENTS = setOf(
+        "user", "username", "pass", "password", "passwd", "token", "access_token", "auth",
+        "credential", "credentials", "api_key", "apikey", "auth_key", "key", "secret",
+        "signature", "sig", "jwt", "session", "hdnea", "hdnts", "policy", "expires",
+    )
+    private val MEDIA_PATH_SUFFIX = Regex("(?i).+\\.(?:ts|m3u8?|mp4|mkv|avi|mpg|mpeg|m4v)$")
     private val SAFE_ID_REGEX = Regex("^[a-z0-9_-]{3,32}$")
     private val BLOCKED_METADATA_HOSTS = setOf(
         "169.254.169.254",
@@ -96,6 +118,70 @@ object CustomSourceStore {
             return false
         }
         return true
+    }
+
+    /**
+     * Best-effort backup filter for URLs that commonly carry playlist credentials or signed tokens.
+     * Kept separate from [isSafeRemoteSourceUrl]: such a URL may still be valid for playback, but
+     * should not be copied into a portable plaintext JSON backup by default.
+     */
+    fun isBackupSafeRemoteSourceUrl(rawUrl: String): Boolean {
+        if (!isSafeRemoteSourceUrl(rawUrl)) return false
+        val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return false
+        val queryKeys = uri.rawQuery.orEmpty()
+            .split('&', ';')
+            .filter { it.isNotBlank() }
+            .map { pair ->
+                val rawKey = pair.substringBefore('=')
+                runCatching { URLDecoder.decode(rawKey, Charsets.UTF_8.name()) }
+                    .getOrDefault(rawKey)
+                    .trim()
+                    .lowercase()
+                    .replace('-', '_')
+            }
+        if (queryKeys.any { it in SENSITIVE_QUERY_KEYS || it.startsWith("x_amz_") || it.startsWith("x_goog_") }) {
+            return false
+        }
+        if (queryKeys.contains("u") && (queryKeys.contains("p") || queryKeys.contains("pass"))) {
+            return false
+        }
+
+        val rawPath = uri.rawPath.orEmpty()
+        val decodedPath = runCatching { URLDecoder.decode(rawPath, Charsets.UTF_8.name()) }.getOrDefault(rawPath)
+        val pathSegments = decodedPath.split('/').filter { it.isNotBlank() }
+        if (pathSegments.any { it.lowercase().replace('-', '_') in SENSITIVE_PATH_SEGMENTS }) return false
+        if (pathSegments.any(::looksLikeOpaqueCredential)) return false
+        if (looksLikeXtreamCredentialPath(pathSegments)) return false
+        return true
+    }
+
+    fun encodeBackupList(sources: List<CustomSource>): BackupEncoding {
+        val remote = sources.filterNot { it.isLocal }.take(MAX_SOURCES)
+        val safe = remote.filter { source ->
+            isBackupSafeRemoteSourceUrl(source.m3uUrl) &&
+                (source.xmltvUrl.isBlank() || isBackupSafeRemoteSourceUrl(source.xmltvUrl))
+        }
+        return BackupEncoding(
+            sources = encodeList(safe, includeLocal = false),
+            omittedCredentialedSources = remote.size - safe.size,
+        )
+    }
+
+    private fun looksLikeOpaqueCredential(segment: String): Boolean {
+        val value = segment.substringBeforeLast('.', segment)
+        if (value.length < 32 || !value.any { it.isDigit() }) return false
+        if (!value.all { it.isLetterOrDigit() || it == '-' || it == '_' || it == '~' }) return false
+        return value.toSet().size >= 10
+    }
+
+    private fun looksLikeXtreamCredentialPath(segments: List<String>): Boolean {
+        for (index in segments.indices) {
+            if (segments[index].lowercase() !in setOf("live", "movie", "series")) continue
+            // Common Xtream-style paths place username/password before a media-file segment.
+            if (index + 3 < segments.size && MEDIA_PATH_SUFFIX.matches(segments[index + 3])) return true
+            if (index >= 2 && index + 1 < segments.size && MEDIA_PATH_SUFFIX.matches(segments[index + 1])) return true
+        }
+        return false
     }
 
     fun encodeList(sources: List<CustomSource>, includeLocal: Boolean = true): JSONArray {

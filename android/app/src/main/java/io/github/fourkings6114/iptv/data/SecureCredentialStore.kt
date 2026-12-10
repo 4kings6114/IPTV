@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import androidx.core.content.edit
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -15,7 +14,7 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Hardware/OS-backed AES-256-GCM secret storage using `AndroidKeyStore` (`minSdk = 24`).
  *
- * Keeps sensitive credentials (such as the optional WebDAV backup password) in a dedicated
+ * Keeps parental PIN hash/salt and the WebDAV endpoint, username and password in a dedicated
  * `fourkings_secrets.xml` SharedPreferences file that is explicitly excluded from Android
  * cloud backups and device transfers, without pulling in deprecated `security-crypto` alphas.
  */
@@ -23,13 +22,16 @@ class SecureCredentialStore(context: Context) {
     private val secretPrefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun putSecret(key: String, plaintext: String) {
+    fun putSecret(key: String, plaintext: String): Boolean {
         if (plaintext.isEmpty()) {
-            secretPrefs.edit { remove(key) }
-            return
+            return runCatching {
+                secretPrefs.edit().remove(key).commit() && secretPrefs.getString(key, null) == null
+            }.getOrDefault(false)
         }
-        val encoded = runCatching { encrypt(plaintext) }.getOrNull() ?: return
-        secretPrefs.edit { putString(key, encoded) }
+        val encoded = runCatching { encrypt(plaintext) }.getOrNull() ?: return false
+        return runCatching {
+            secretPrefs.edit().putString(key, encoded).commit() && secretPrefs.getString(key, null) == encoded
+        }.getOrDefault(false)
     }
 
     fun getSecret(key: String): String {
@@ -39,7 +41,7 @@ class SecureCredentialStore(context: Context) {
     }
 
     fun removeSecret(key: String) {
-        secretPrefs.edit { remove(key) }
+        runCatching { secretPrefs.edit().remove(key).commit() }
     }
 
     private fun getOrCreateKey(): SecretKey {

@@ -103,8 +103,9 @@ class WebDavSyncClient(httpClient: OkHttpClient) {
     }
 
     companion object {
+        /** Stable remote path for existing WebDAV users; the JSON payload carries its own schema. */
         const val DEFAULT_FILE_NAME = "4kings-tv-backup-v4.json"
-        const val MAX_BACKUP_BYTES = 2 * 1024 * 1024
+        const val MAX_BACKUP_BYTES = BackupJsonCodec.MAX_BACKUP_BYTES
 
         fun readBoundedBytes(input: InputStream, maxBytes: Int = MAX_BACKUP_BYTES): ByteArray {
             val out = ByteArrayOutputStream(minOf(maxBytes, 16 * 1024))
