@@ -85,9 +85,9 @@ https://cc-3cyxq80qusspd.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da6
 https://streams.tangotv.in/EPICMUSIC/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3559" tvg-logo="https://d3bd0tgyk368z1.cloudfront.net/etvimages/etvbeats/LG/Logowithtransparentbackground400%C3%97200.png" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVBeats.in" tvg-chno="214",ETV Beats (1080p)
 https://jmp2.uk/stvp-IN4900002RV
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ETVCinema.in" tvg-logo="https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tel" tvg-chno="115",ETV Cinema HD (1080p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ETV.CINEMA.in" tvg-logo="https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVCinema.in" tvg-chno="115",ETV Cinema HD (1080p)
 https://d19no2mbkwydgn.cloudfront.net/v1/9f4a4268999d4404bcc570f313620c28/airtAOW5A.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ETVCinema.in" tvg-logo="https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tel" tvg-name="ETV Cinema HD (1080p) [جایگزین]" tvg-chno="115",ETV Cinema HD (1080p) [جایگزین]
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ETV.CINEMA.in" tvg-logo="https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVCinema.in" tvg-name="ETV Cinema HD (1080p) [جایگزین]" tvg-chno="115",ETV Cinema HD (1080p) [جایگزین]
 https://d1z9okhs5q5o80.cloudfront.net/e8903f8e970841deb594cc7c7f11bc8a/etv6N316.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="565" tvg-logo="https://etvcoin.s3.ap-south-1.amazonaws.com/uploads/channellogo1787822939Music-Logo-100x100-P.png" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVMusic.in" tvg-chno="215",ETV Music (1080p)
 https://cc-szivnms4rlah6.akamaized.net/WWBI/Amagi/ETV_Music_IN/playlist.m3u8
