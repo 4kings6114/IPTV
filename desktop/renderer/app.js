@@ -2479,6 +2479,27 @@
 
     // specific buttons/labels
     setText('btnApplySettings', 'اعمال تنظیمات', 'Apply settings');
+    // settings inspector nav labels
+    const si = (key, faText, enText) => { document.querySelectorAll(`[data-i18n="${key}"]`).forEach(n => { n.textContent = fa ? faText : enText; }); };
+    si('settingsGroupGeneral','عمومی','GENERAL');
+    si('settingsGroupData','داده','DATA');
+    si('settingsGroupSystem','سیستم','SYSTEM');
+    si('appearanceDesc','تم، فونت، زبان','Theme, font, language');
+    si('playbackDesc','بافر، failover، پخش','Buffer, failover, playback');
+    si('syncDesc','رفرش، کش، متادیتا','Refresh, cache, metadata');
+    si('sourcesBackup','منابع و بکاپ','Sources & backup');
+    si('sourcesDesc','M3U، JSON، پنهان‌ها','M3U, JSON, hidden');
+    si('updateDesc','نسخه و دانلود','Version & download');
+    si('diagnostics','عیب‌یابی','Diagnostics');
+    si('diagnosticsDesc','لاگ و گزارش','Logs & report');
+    si('aboutDesc','اطلاعات برنامه','App info');
+    si('appearancePanelSub','ظاهر برنامه را شخصی‌سازی کنید.','Customize the app appearance.');
+    si('playbackPanelSub','تنظیمات پخش، بافر و رفتار خطا.','Playback, buffer, and error-handling settings.');
+    si('syncPanelSub','رفرش خودکار، کش و وضعیت همگام‌سازی.','Auto-refresh, cache, and sync status.');
+    si('sourcesPanelSub','منابع M3U سفارشی، بکاپ JSON و کانال‌های پنهان.','Custom M3U sources, JSON backup, and hidden channels.');
+    si('updatePanelSub','نسخهٔ فعلی را بررسی کنید و نسخهٔ جدید را دانلود کنید.','Check the current version and download updates.');
+    si('preview','پیش‌نمایش','Preview');
+    si('previewHint','تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.','Apply theme/font/accent changes to affect the whole app.');
     setText('btnMvClose', 'بستن', 'Close');
     const mvLabel = document.querySelector('[data-i18n="multiView"]'); if (mvLabel) mvLabel.textContent = fa ? 'چندتصویری' : 'Multi-view';
     const mvHint = document.getElementById('multiViewHint'); if (mvHint && state.multiView && state.multiView.enabled) renderMultiViewLabels();
@@ -2812,7 +2833,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.3.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.4.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -3067,7 +3088,7 @@
       const downloadUrl = setup ? setup.browser_download_url : url;
       state.updateInfo = { tag, url, name, downloadUrl };
 
-      const current = String(window._appVersion || '1.3.0');
+      const current = String(window._appVersion || '1.4.0');
       const cmp = compareVersions(tag, current);
       if (cmp > 0) {
         el.updateStatus.textContent = t('updateAvailable') + ': ' + tag;
@@ -3085,9 +3106,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.3.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.4.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.3.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.4.0');
     }
   }
 
@@ -3488,9 +3509,23 @@
     try { rec.start(); } catch(e) { if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening'); _voiceRec = null; }
   }
 
+  function bindSettingsInspector() {
+    const navItems = Array.from(document.querySelectorAll('.settings-nav-item[data-settings-panel]'));
+    const panels = Array.from(document.querySelectorAll('.settings-panel[data-settings-panel]'));
+    if (!navItems.length || !panels.length) return;
+    navItems.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = btn.getAttribute('data-settings-panel');
+        navItems.forEach(b => b.classList.toggle('active', b === btn));
+        panels.forEach(p => p.classList.toggle('active', p.getAttribute('data-settings-panel') === panel));
+      });
+    });
+  }
+
   function bindExtraFeatures() {
     if (el.btnVoiceSearch) el.btnVoiceSearch.addEventListener('click', startVoiceSearch);
     bindMultiView();
+    bindSettingsInspector();
     if (el.navSettings) el.navSettings.addEventListener('click', showSettings);
 
     if (el.sortSelect) {
@@ -3882,7 +3917,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.3.0';
+    if (!window._appVersion) window._appVersion = '1.4.0';
 
     // Always-on-top initial state
     try {

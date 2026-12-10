@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.3.0</span>
+          <span id="appVersion">v1.4.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -249,185 +249,263 @@
         </section>
       </div>
 
-      <!-- Settings view -->
+      <!-- Settings view (Inspector layout - sample 4) -->
       <div class="settings-view" id="settingsView" style="display:none;">
         <div class="settings-actions-bar">
           <div>
             <div class="settings-actions-title" data-i18n="settingsTitle">تنظیمات</div>
-            <div class="settings-actions-sub" data-i18n="settingsSub">تغییرات را اعمال کنید و در صورت نیاز ذخیره می‌شوند.</div>
+            <div class="settings-actions-sub" data-i18n="settingsSub">تغییرات را بررسی کنید و با دکمهٔ اعمال ذخیره/اعمال کنید.</div>
           </div>
           <div class="setting-actions">
             <button class="btn-primary" id="btnApplySettings" data-i18n="applySettings">اعمال تنظیمات</button>
           </div>
         </div>
-        <div class="settings-grid">
-          <section class="settings-card glass">
-            <div class="settings-card-title" data-i18n="appearance">ظاهر</div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingTheme" data-i18n="theme">تم</label>
-              <select id="settingTheme" class="setting-input">
-                <option value="dark">Glass Aurora (Dark)</option>
-                <option value="midnight">Midnight</option>
-                <option value="ocean">Ocean</option>
-                <option value="emerald">Emerald</option>
-                <option value="light">Light</option>
-                <option value="amoled">AMOLED Black</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingAccent" data-i18n="accent">رنگ تأکیدی</label>
-              <select id="settingAccent" class="setting-input">
-                <option value="cyan">Cyan</option>
-                <option value="violet">Violet</option>
-                <option value="blue">Blue</option>
-                <option value="green">Green</option>
-                <option value="amber">Amber</option>
-                <option value="rose">Rose</option>
-                <option value="red">Red</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingFontSize" data-i18n="fontSize">اندازه فونت</label>
-              <select id="settingFontSize" class="setting-input">
-                <option value="12">12</option>
-                <option value="13">13</option>
-                <option value="14">14</option>
-                <option value="15" selected>15 (پیش‌فرض)</option>
-                <option value="16">16</option>
-                <option value="17">17</option>
-                <option value="18">18</option>
-                <option value="20">20</option>
-                <option value="22">22</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingCompact" data-i18n="compactMode">حالت فشرده</label>
-              <label class="switch"><input type="checkbox" id="settingCompact"><span class="switch-ui"></span></label>
-            </div>
-          </section>
 
-          <section class="settings-card glass">
-            <div class="settings-card-title" data-i18n="playbackSettings">پخش</div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingBuffer" data-i18n="bufferProfile">پروفایل بافر</label>
-              <select id="settingBuffer" class="setting-input">
-                <option value="low">کم (اینترنت ضعیف/سریع‌تر)</option>
-                <option value="medium" selected>متعادل (پیش‌فرض)</option>
-                <option value="high">زیاد (پخش نرم‌تر)</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingAutoNextMirror" data-i18n="autoFailover">Failover خودکار</label>
-              <label class="switch"><input type="checkbox" id="settingAutoNextMirror" checked><span class="switch-ui"></span></label>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingResume" data-i18n="resumeLast">ادامهٔ آخرین کانال</label>
-              <label class="switch"><input type="checkbox" id="settingResume" checked><span class="switch-ui"></span></label>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingLowData" data-i18n="lowDataMode">حالت کم‌مصرف</label>
-              <label class="switch"><input type="checkbox" id="settingLowData"><span class="switch-ui"></span></label>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingShowHidden" data-i18n="showHidden">نمایش کانال‌های پنهان</label>
-              <label class="switch"><input type="checkbox" id="settingShowHidden"><span class="switch-ui"></span></label>
-            </div>
-          </section>
+        <div class="settings-inspector">
+          <aside class="settings-inspector-nav glass">
+            <div class="settings-nav-group" data-i18n="settingsGroupGeneral">عمومی</div>
+            <button class="settings-nav-item active" data-settings-panel="appearance">
+              <span class="settings-nav-icon">🎨</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="appearance">ظاهر</span><span class="settings-nav-desc" data-i18n="appearanceDesc">تم، فونت، زبان</span></span>
+            </button>
+            <button class="settings-nav-item" data-settings-panel="playback">
+              <span class="settings-nav-icon">▶️</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="playbackSettings">پخش</span><span class="settings-nav-desc" data-i18n="playbackDesc">بافر، failover، پخش</span></span>
+            </button>
+            <div class="settings-nav-group" data-i18n="settingsGroupData">داده</div>
+            <button class="settings-nav-item" data-settings-panel="sync">
+              <span class="settings-nav-icon">🔄</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="syncSettings">پلی‌لیست و همگام‌سازی</span><span class="settings-nav-desc" data-i18n="syncDesc">رفرش، کش، متادیتا</span></span>
+            </button>
+            <button class="settings-nav-item" data-settings-panel="sources">
+              <span class="settings-nav-icon">📁</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="sourcesBackup">منابع و بکاپ</span><span class="settings-nav-desc" data-i18n="sourcesDesc">M3U، JSON، پنهان‌ها</span></span>
+            </button>
+            <div class="settings-nav-group" data-i18n="settingsGroupSystem">سیستم</div>
+            <button class="settings-nav-item" data-settings-panel="update">
+              <span class="settings-nav-icon">⬆️</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="updateSection">آپدیت</span><span class="settings-nav-desc" data-i18n="updateDesc">نسخه و دانلود</span></span>
+            </button>
+            <button class="settings-nav-item" data-settings-panel="diagnostics">
+              <span class="settings-nav-icon">🩺</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="diagnostics">عیب‌یابی</span><span class="settings-nav-desc" data-i18n="diagnosticsDesc">لاگ و گزارش</span></span>
+            </button>
+            <button class="settings-nav-item" data-settings-panel="about">
+              <span class="settings-nav-icon">ℹ️</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="aboutApp">درباره</span><span class="settings-nav-desc" data-i18n="aboutDesc">اطلاعات برنامه</span></span>
+            </button>
+          </aside>
 
-          <section class="settings-card glass">
-            <div class="settings-card-title" data-i18n="syncSettings">پلی‌لیست و همگام‌سازی</div>
-            <div class="setting-row">
-              <label class="setting-label" for="settingAutoRefresh" data-i18n="autoRefresh">رفرش خودکار</label>
-              <select id="settingAutoRefresh" class="setting-input">
-                <option value="0">خاموش</option>
-                <option value="6">هر ۶ ساعت</option>
-                <option value="12">هر ۱۲ ساعت</option>
-                <option value="24" selected>هر ۲۴ ساعت</option>
-              </select>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" data-i18n="lastSync">آخرین همگام‌سازی</label>
-              <div class="setting-value" id="settingLastSync">—</div>
-            </div>
-            <div class="setting-row">
-              <label class="setting-label" data-i18n="repoSource">منبع پروژه</label>
-              <div class="setting-value setting-value-wrap">github.com/4kings6114/IPTV</div>
-            </div>
-            <div class="setting-actions">
-              <button class="btn-secondary" id="btnSyncNow" data-i18n="syncNow">همگام‌سازی الان</button>
-              <button class="btn-secondary" id="btnClearCache" data-i18n="clearCache">پاک کردن کش</button>
-            </div>
-          </section>
+          <main class="settings-inspector-main glass">
+            <!-- Appearance -->
+            <section class="settings-panel active" data-settings-panel="appearance">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="appearance">ظاهر</h2>
+                <p class="settings-panel-sub" data-i18n="appearancePanelSub">ظاهر برنامه را شخصی‌سازی کنید.</p>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingTheme" data-i18n="theme">تم</label>
+                <select id="settingTheme" class="setting-input">
+                  <option value="dark">Glass Aurora (Dark)</option>
+                  <option value="midnight">Midnight</option>
+                  <option value="ocean">Ocean</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="light">Light</option>
+                  <option value="amoled">AMOLED Black</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingAccent" data-i18n="accent">رنگ تأکیدی</label>
+                <select id="settingAccent" class="setting-input">
+                  <option value="cyan">Cyan</option>
+                  <option value="violet">Violet</option>
+                  <option value="blue">Blue</option>
+                  <option value="green">Green</option>
+                  <option value="amber">Amber</option>
+                  <option value="rose">Rose</option>
+                  <option value="red">Red</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingFontSize" data-i18n="fontSize">اندازه فونت</label>
+                <select id="settingFontSize" class="setting-input">
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15" selected>15 (پیش‌فرض)</option>
+                  <option value="16">16</option>
+                  <option value="17">17</option>
+                  <option value="18">18</option>
+                  <option value="20">20</option>
+                  <option value="22">22</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingCompact" data-i18n="compactMode">حالت فشرده</label>
+                <label class="switch"><input type="checkbox" id="settingCompact"><span class="switch-ui"></span></label>
+              </div>
+              <div class="settings-preview-box">
+                <div class="settings-preview-title" data-i18n="preview">پیش‌نمایش</div>
+                <div class="muted" data-i18n="previewHint">تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.</div>
+              </div>
+            </section>
 
-          <section class="settings-card glass">
-            <div class="settings-card-title" data-i18n="dataSettings">داده و بکاپ</div>
-            <p class="setting-note" data-i18n="dataNote">خروجی/ورودی علاقه‌مندی‌ها، تنظیمات و منابع سفارشی (JSON).</p>
-            <div class="setting-actions">
-              <button class="btn-secondary" id="btnExportData" data-i18n="exportData">خروجی JSON</button>
-              <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON</button>
-            </div>
-            <div class="setting-actions" style="margin-top:10px;">
-              <button class="btn-secondary" id="btnClearRecent" data-i18n="clearRecent">پاک کردن اخیر</button>
-              <button class="btn-secondary" id="btnClearFavorites" data-i18n="clearFavorites">پاک کردن علاقه‌مندی‌ها</button>
-              <button class="btn-secondary" id="btnUnhideAll" data-i18n="unhideAll">نمایش همهٔ کانال‌ها</button>
-            </div>
-            <input type="file" id="importDataFile" accept=".json,application/json" style="display:none" />
-            <div class="setting-row" style="margin-top:14px;">
-              <label class="setting-label" data-i18n="customSourcesCount">منابع سفارشی</label>
-              <div class="setting-value" id="customSourcesCount">0</div>
-            </div>
-            <div class="custom-sources-list" id="customSourcesList"></div>
-          </section>
+            <!-- Playback -->
+            <section class="settings-panel" data-settings-panel="playback">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="playbackSettings">پخش</h2>
+                <p class="settings-panel-sub" data-i18n="playbackPanelSub">تنظیمات پخش، بافر و رفتار خطا.</p>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingBuffer" data-i18n="bufferProfile">پروفایل بافر</label>
+                <select id="settingBuffer" class="setting-input">
+                  <option value="low">کم (اینترنت ضعیف/سریع‌تر)</option>
+                  <option value="medium" selected>متعادل (پیش‌فرض)</option>
+                  <option value="high">زیاد (پخش نرم‌تر)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingAutoNextMirror" data-i18n="autoFailover">Failover خودکار</label>
+                <label class="switch"><input type="checkbox" id="settingAutoNextMirror" checked><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingResume" data-i18n="resumeLast">ادامهٔ آخرین کانال</label>
+                <label class="switch"><input type="checkbox" id="settingResume" checked><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingLowData" data-i18n="lowDataMode">حالت کم‌مصرف</label>
+                <label class="switch"><input type="checkbox" id="settingLowData"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingShowHidden" data-i18n="showHidden">نمایش کانال‌های پنهان</label>
+                <label class="switch"><input type="checkbox" id="settingShowHidden"><span class="switch-ui"></span></label>
+              </div>
+            </section>
 
-          <section class="settings-card glass settings-card-wide">
-            <div class="settings-card-title" data-i18n="updateSection">آپدیت برنامه</div>
-            <div class="update-box">
-              <div class="update-meta">
-                <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.3.0</strong></div>
-                <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
-                <div class="update-latest" id="updateLatest"></div>
+            <!-- Sync -->
+            <section class="settings-panel" data-settings-panel="sync">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="syncSettings">پلی‌لیست و همگام‌سازی</h2>
+                <p class="settings-panel-sub" data-i18n="syncPanelSub">رفرش خودکار، کش و وضعیت همگام‌سازی.</p>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingAutoRefresh" data-i18n="autoRefresh">رفرش خودکار</label>
+                <select id="settingAutoRefresh" class="setting-input">
+                  <option value="0">خاموش</option>
+                  <option value="6">هر ۶ ساعت</option>
+                  <option value="12">هر ۱۲ ساعت</option>
+                  <option value="24" selected>هر ۲۴ ساعت</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" data-i18n="lastSync">آخرین همگام‌سازی</label>
+                <div class="setting-value" id="settingLastSync">—</div>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" data-i18n="repoSource">منبع پروژه</label>
+                <div class="setting-value setting-value-wrap">github.com/4kings6114/IPTV</div>
               </div>
               <div class="setting-actions">
-                <button class="btn-primary" id="btnCheckUpdate" data-i18n="checkUpdate">بررسی آپدیت</button>
-                <button class="btn-secondary" id="btnOpenUpdate" data-i18n="downloadUpdate">دانلود آپدیت</button>
+                <button class="btn-secondary" id="btnSyncNow" data-i18n="syncNow">همگام‌سازی الان</button>
+                <button class="btn-secondary" id="btnClearCache" data-i18n="clearCache">پاک کردن کش</button>
               </div>
-            </div>
-          </section>
+            </section>
 
-          <section class="settings-card glass settings-card-wide">
-            <div class="settings-card-title" data-i18n="aboutApp">درباره این برنامه</div>
-            <p class="setting-note" id="aboutText">
-              4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید.
-            </p>
-            <div class="detail-links">
-              <button class="text-btn" id="btnOpenRepo">GitHub</button>
-              <button class="text-btn" id="btnOpenReleases">Releases</button>
-            </div>
-          </section>
+            <!-- Sources & Backup -->
+            <section class="settings-panel" data-settings-panel="sources">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="sourcesBackup">منابع و بکاپ</h2>
+                <p class="settings-panel-sub" data-i18n="sourcesPanelSub">منابع M3U سفارشی، بکاپ JSON و کانال‌های پنهان.</p>
+              </div>
 
-          <section class="settings-card glass settings-card-wide">
-            <div class="settings-card-title">عیب‌یابی و گزارش (Diagnostics)</div>
-            <p class="setting-note">آخرین خطاها و رویدادهای پخش برای بررسی مشکل.</p>
-            <div class="kv-list" style="margin-bottom:10px;">
-              <div class="kv-row"><span class="kv-k">آخرین خطا</span><span class="kv-v" id="diagLastError">—</span></div>
-              <div class="kv-row"><span class="kv-k">وضعیت پخش</span><span class="kv-v" id="diagPlayState">—</span></div>
-            </div>
-            <div class="diag-log" id="diagLog">
-              <div class="muted-note">هنوز رویدادی ثبت نشده.</div>
-            </div>
-            <div class="setting-actions">
-              <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
-              <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
-            </div>
-          </section>
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="customSources">منابع سفارشی</div>
+                  <div class="settings-subcard-meta"><span id="customSourcesCount">0</span></div>
+                </div>
+                <div class="custom-sources-list" id="customSourcesList"></div>
+              </div>
 
-          <section class="settings-card glass settings-card-wide">
-            <div class="settings-card-title">کانال‌های پنهان</div>
-            <p class="setting-note">کانال‌هایی که مخفی کرده‌اید اینجا نمایش داده می‌شوند.</p>
-            <div class="custom-sources-list" id="hiddenChannelsList">
-              <div class="muted-note">کانال پنهانی وجود ندارد.</div>
-            </div>
-          </section>
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="dataSettings">داده و بکاپ</div>
+                </div>
+                <p class="setting-note" data-i18n="dataNote">خروجی/ورودی علاقه‌مندی‌ها، تنظیمات و منابع سفارشی (JSON).</p>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="btnExportData" data-i18n="exportData">خروجی JSON</button>
+                  <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON</button>
+                </div>
+                <div class="setting-actions" style="margin-top:10px;">
+                  <button class="btn-secondary" id="btnClearRecent" data-i18n="clearRecent">پاک کردن اخیر</button>
+                  <button class="btn-secondary" id="btnClearFavorites" data-i18n="clearFavorites">پاک کردن علاقه‌مندی‌ها</button>
+                  <button class="btn-secondary" id="btnUnhideAll" data-i18n="unhideAll">نمایش همهٔ کانال‌ها</button>
+                </div>
+                <input type="file" id="importDataFile" accept=".json,application/json" style="display:none" />
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title">کانال‌های پنهان</div>
+                </div>
+                <div class="custom-sources-list" id="hiddenChannelsList">
+                  <div class="muted-note">کانال پنهانی وجود ندارد.</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Update -->
+            <section class="settings-panel" data-settings-panel="update">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="updateSection">آپدیت برنامه</h2>
+                <p class="settings-panel-sub" data-i18n="updatePanelSub">نسخهٔ فعلی را بررسی کنید و نسخهٔ جدید را دانلود کنید.</p>
+              </div>
+              <div class="update-box">
+                <div class="update-meta">
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.4.0</strong></div>
+                  <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
+                  <div class="update-latest" id="updateLatest"></div>
+                </div>
+                <div class="setting-actions">
+                  <button class="btn-primary" id="btnCheckUpdate" data-i18n="checkUpdate">بررسی آپدیت</button>
+                  <button class="btn-secondary" id="btnOpenUpdate" data-i18n="downloadUpdate">دانلود آپدیت</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Diagnostics -->
+            <section class="settings-panel" data-settings-panel="diagnostics">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title">عیب‌یابی و گزارش (Diagnostics)</h2>
+                <p class="settings-panel-sub">آخرین خطاها و رویدادهای پخش برای بررسی مشکل.</p>
+              </div>
+              <div class="kv-list" style="margin-bottom:10px;">
+                <div class="kv-row"><span class="kv-k">آخرین خطا</span><span class="kv-v" id="diagLastError">—</span></div>
+                <div class="kv-row"><span class="kv-k">وضعیت پخش</span><span class="kv-v" id="diagPlayState">—</span></div>
+              </div>
+              <div class="diag-log" id="diagLog">
+                <div class="muted-note">هنوز رویدادی ثبت نشده.</div>
+              </div>
+              <div class="setting-actions">
+                <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
+                <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
+              </div>
+            </section>
+
+            <!-- About -->
+            <section class="settings-panel" data-settings-panel="about">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="aboutApp">درباره این برنامه</h2>
+                <p class="settings-panel-sub">4Kings TV Desktop</p>
+              </div>
+              <p class="setting-note" id="aboutText">
+                4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید.
+              </p>
+              <div class="detail-links">
+                <button class="text-btn" id="btnOpenRepo">GitHub</button>
+                <button class="text-btn" id="btnOpenReleases">Releases</button>
+              </div>
+            </section>
+          </main>
         </div>
       </div>
     </main>

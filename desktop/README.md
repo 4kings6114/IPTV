@@ -8,8 +8,8 @@ Desktop companion player for the 4Kings IPTV project.
 
 ## دانلود نسخهٔ آماده (Windows)
 
-- صفحهٔ انتشار: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.3.0
-- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.3.0/4KingsTV-Desktop-1.3.0-Setup.exe
+- صفحهٔ انتشار: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.4.0
+- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.4.0/4KingsTV-Desktop-1.4.0-Setup.exe
 
 فایل نصب‌شده یک اپ دسکتاپ واقعی (Electron + NSIS) است؛ مرورگر باز نمی‌کند.
 
