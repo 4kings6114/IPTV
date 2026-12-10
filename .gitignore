@@ -43,3 +43,6 @@ key-proof-*/
 desktop/dist/
 desktop/dist-standalone/
 desktop/*.exe
+
+# Design mockups (local previews)
+desktop/design-samples/

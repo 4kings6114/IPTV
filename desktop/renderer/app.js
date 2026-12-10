@@ -343,6 +343,7 @@
     loading: false,
     loadingError: null,
     packCache: new Map(),  // packId -> {channels, ts}
+    buildMeta: null,       // {generatedAt, channels, revision}
   };
 
   // ---------------------------------------------------------------------------
@@ -848,6 +849,76 @@
       return await res.text();
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  async function fetchBuildMeta() {
+    // Read build_summary.json / publication.json like the Android app, for sync info.
+    const candidates = [
+      PAGES_BASE + 'build_summary.json',
+      RAW_BASE + 'build_summary.json',
+    ];
+    for (const url of candidates) {
+      try {
+        const text = await fetchText(url, 12000);
+        const j = JSON.parse(text);
+        if (j && typeof j === 'object') {
+          return {
+            generatedAt: j.generated_at || j.generatedAt || '',
+            channels: Number.isFinite(j.channels) ? j.channels : null,
+            total: j.total || null,
+            source: url,
+          };
+        }
+      } catch (_) { /* try next */ }
+    }
+    // Fallback: publication.json
+    const pubCandidates = [PAGES_BASE + 'publication.json', RAW_BASE + 'publication.json'];
+    for (const url of pubCandidates) {
+      try {
+        const text = await fetchText(url, 12000);
+        const j = JSON.parse(text);
+        if (j && typeof j === 'object') {
+          return { generatedAt: '', channels: null, revision: j.revision || '', source: url };
+        }
+      } catch (_) { /* try next */ }
+    }
+    return null;
+  }
+
+  function formatBuildMetaShort(meta) {
+    if (!meta) return '';
+    const parts = [];
+    if (meta.generatedAt) {
+      try {
+        const d = new Date(meta.generatedAt);
+        if (!Number.isNaN(d.getTime())) {
+          const locale = state.lang === 'fa' ? 'fa-IR' : 'en-US';
+          parts.push(d.toLocaleString(locale, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }));
+        }
+      } catch (_) { /* ignore */ }
+    }
+    if (Number.isFinite(meta.channels)) {
+      parts.push((state.lang === 'fa' ? 'کانال‌ها: ' : 'channels: ') + meta.channels.toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US'));
+    }
+    return parts.join(' · ');
+  }
+
+  async function refreshBuildMeta() {
+    try {
+      const meta = await fetchBuildMeta();
+      if (meta) {
+        state.buildMeta = meta;
+        updateSyncStatusLine();
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  function updateSyncStatusLine() {
+    const meta = state.buildMeta;
+    const metaText = formatBuildMetaShort(meta);
+    if (metaText) {
+      el.sidebarStatus.textContent = (state.lang === 'fa' ? 'آخرین آپدیت: ' : 'Updated: ') + metaText;
     }
   }
 
@@ -1643,6 +1714,9 @@
     renderGroups();
     renderChannelList();
 
+    // Refresh build metadata (sync with project playlist updates) in background.
+    refreshBuildMeta();
+
     try {
       setStatus(t('loadingPlaylist'));
       const channels = await loadPack(pack, { force });
@@ -1655,6 +1729,7 @@
       renderGroups();
       renderChannelList();
       setStatus(t('ready'));
+      updateSyncStatusLine();
     } catch (err) {
       console.error('Load pack failed', err);
       state.loading = false;
@@ -2156,6 +2231,11 @@
       if (!exists) state.activePackId = 'full';
       await loadAndShowActivePack(false);
     }
+
+    // Periodic sync (like Android background refresh, but foreground-safe): refresh metadata every 15 min.
+    setInterval(() => {
+      refreshBuildMeta();
+    }, 15 * 60 * 1000);
   }
 
   // Start

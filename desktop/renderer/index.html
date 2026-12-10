@@ -8,9 +8,13 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="ambient ambient-c"></div>
+
   <div id="app" class="app">
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar glass">
       <div class="brand">
         <div class="brand-icon">
           <img src="../assets/icon.png" alt="4Kings TV" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
@@ -34,7 +38,7 @@
           <span class="nav-count" id="favCount">0</span>
         </button>
         <button class="nav-item" data-nav="recent" id="navRecent">
-          <span class="nav-icon">⟲</span>
+          <span class="nav-icon">↺</span>
           <span class="nav-label" data-i18n="recent">آخرین‌ها</span>
         </button>
       </div>
@@ -65,9 +69,9 @@
 
     <!-- Main -->
     <main class="main">
-      <!-- Top bar -->
-      <header class="topbar">
+      <header class="topbar glass">
         <div class="topbar-left">
+          <div class="page-kicker">4KINGS TV • LIVE</div>
           <div class="page-title-wrap">
             <div class="page-title" id="pageTitle">همه شبکه‌ها</div>
             <div class="page-subtitle" id="pageSubtitle">پلی‌لیست اصلی 4Kings TV</div>
@@ -83,23 +87,24 @@
             <span class="chip-icon">↻</span>
             <span class="chip-label" data-i18n="reload">بروزرسانی</span>
           </button>
-          <button class="chip-btn" id="btnLang" title="Switch language">
+          <button class="chip-btn chip-btn-accent" id="btnLang" title="Switch language">
             <span class="chip-icon">文</span>
             <span class="chip-label" id="langLabel">EN</span>
           </button>
         </div>
       </header>
 
-      <!-- Content -->
       <div class="content">
-        <!-- Channel browser -->
-        <section class="browser">
+        <section class="browser glass">
           <div class="browser-toolbar">
+            <div class="browser-toolbar-left">
+              <div class="section-title" data-i18n="channels">کانال‌ها</div>
+              <div class="browser-meta">
+                <span id="channelCount">0 کانال</span>
+              </div>
+            </div>
             <div class="group-pills" id="groupPills">
               <button class="pill active" data-group="__all__" id="pillAll">همه</button>
-            </div>
-            <div class="browser-meta">
-              <span id="channelCount">0 کانال</span>
             </div>
           </div>
 
@@ -120,9 +125,8 @@
           </div>
         </section>
 
-        <!-- Player panel -->
         <section class="player-panel">
-          <div class="player-shell">
+          <div class="player-shell glass">
             <div class="player-video-wrap" id="playerVideoWrap">
               <video id="video" playsinline></video>
               <div class="player-overlay" id="playerOverlay">
@@ -149,6 +153,7 @@
                   <div class="now-playing-name" id="nowName">هنوز شبکه‌ای پخش نشده</div>
                   <div class="now-playing-sub" id="nowSub">—</div>
                 </div>
+                <div class="now-playing-pill" id="nowPill">HLS</div>
               </div>
 
               <div class="control-row">
@@ -175,7 +180,7 @@
             </div>
           </div>
 
-          <div class="player-details">
+          <div class="player-details glass">
             <div class="detail-card">
               <div class="detail-title" data-i18n="aboutApp">درباره این برنامه</div>
               <p class="detail-text" id="aboutText">
@@ -195,7 +200,7 @@
   <!-- Add URL modal -->
   <div class="modal" id="urlModal" aria-hidden="true">
     <div class="modal-backdrop" id="urlModalBackdrop"></div>
-    <div class="modal-card">
+    <div class="modal-card glass">
       <div class="modal-title" id="urlModalTitle">افزودن لینک M3U</div>
       <div class="modal-sub" id="urlModalSub">یک لینک مستقیم به فایل .m3u یا .m3u8 وارد کنید.</div>
       <label class="field">
