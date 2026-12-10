@@ -36,14 +36,10 @@
         {
           "target": "nsis",
           "arch": ["x64"]
-        },
-        {
-          "target": "portable",
-          "arch": ["x64"]
         }
       ],
       "icon": "assets/icon.png",
-      "artifactName": "4KingsTV-Desktop-${version}-${arch}-${target}.${ext}"
+      "artifactName": "4KingsTV-Desktop-${version}-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -52,10 +48,8 @@
       "uninstallerIcon": "assets/icon.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "4Kings TV"
-    },
-    "portable": {
-      "artifactName": "4KingsTV-Desktop-${version}-${arch}-portable.${ext}"
+      "shortcutName": "4Kings TV",
+      "artifactName": "4KingsTV-Desktop-${version}-Setup.${ext}"
     }
   }
 }
