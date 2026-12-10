@@ -1212,6 +1212,48 @@ body.audio-only .player-video-wrap video { opacity: 0.08; }
 :root[data-theme="light"] .select-input option,
 :root[data-theme="light"] .setting-select option { background: #ffffff; color: #16263a; }
 
+/* Info panel wide */
+.info-item-wide { grid-column: 1 / -1; }
+
+/* Multi-view */
+.multiview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; background:#050810; }
+.multiview-grid.mv4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.mv-cell { position:relative; aspect-ratio:16/9; background:#111827; border:2px solid #2a3550; border-radius:12px; overflow:hidden; cursor:pointer; min-height:0; }
+.mv-cell.active-slot { border-color: var(--accent, #a78bfa); box-shadow: 0 0 0 1px var(--accent, #a78bfa); }
+.mv-cell video { width:100%; height:100%; object-fit:contain; background:#000; display:block; }
+.mv-label { position:absolute; left:8px; bottom:8px; background:rgba(0,0,0,.65); color:#fff; font-size:11px; padding:4px 8px; border-radius:8px; max-width:80%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+.multiview-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-top:1px solid rgba(255,255,255,.08); background: rgba(0,0,0,0.12); }
+.multiview-bar .setting-actions { margin-top:0; }
+
+/* Voice search */
+.voice-btn {
+  border: none;
+  background: transparent;
+  color: #d7d3f4;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  line-height: 1;
+}
+.voice-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.voice-btn.listening { color: #fb7185; background: rgba(251,113,133,0.15); box-shadow: 0 0 0 2px rgba(251,113,133,0.2); }
+
+/* Settings actions bar */
+.settings-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+.settings-actions-title { font-size: 20px; font-weight: 800; color: #f4f2ff; }
+.settings-actions-sub { margin-top: 4px; font-size: 12px; color: var(--muted, #a7a3c9); }
+
 /* Diagnostics log */
 .diag-log {
   margin-top: 10px;

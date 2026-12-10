@@ -473,6 +473,7 @@
     logs: [],
     lastError: '',
     playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
+    multiView: { enabled: false, count: 2, activeSlot: 0, slots: [null, null, null, null] },
   };
 
   // ---------------------------------------------------------------------------
@@ -485,6 +486,7 @@
     channelList: $('channelList'),
     groupPills: $('groupPills'),
     searchInput: $('searchInput'),
+    btnVoiceSearch: $('btnVoiceSearch'),
     pageTitle: $('pageTitle'),
     pageSubtitle: $('pageSubtitle'),
     channelCount: $('channelCount'),
@@ -585,6 +587,7 @@
     btnClearDiag: $('btnClearDiag'),
     hiddenChannelsList: $('hiddenChannelsList'),
     playStats: $('playStats'),
+    btnApplySettings: $('btnApplySettings'),
     urlModal: $('urlModal'),
     urlModalBackdrop: $('urlModalBackdrop'),
     urlModalTitle: $('urlModalTitle'),
@@ -837,13 +840,15 @@
   function normalizeSettings() {
     const s = state.settings || {};
     // migrate old values
-    const themeMap = { aurora: 'dark', midnight: 'dark', dark: 'dark', light: 'light', ocean: 'ocean' };
-    const accentMap = { violet: 'violet', cyan: 'cyan', amber: 'amber', rose: 'rose', green: 'cyan' };
-    const fontMap = { small: '13', normal: '15', large: '17', xlarge: '19', '13':'13','15':'15','17':'17','19':'19' };
+    const themeMap = { aurora: 'dark', oled: 'amoled', midnight: 'midnight', dark: 'dark', light: 'light', ocean: 'ocean', emerald: 'emerald', amoled: 'amoled' };
+    const accentMap = { violet: 'violet', cyan: 'cyan', amber: 'amber', rose: 'rose', green: 'green', blue: 'blue', red: 'red' };
+    const fontMap = { small: '13', normal: '15', large: '17', xlarge: '20' };
+    const allowedFont = ['12','13','14','15','16','17','18','20','22'];
     const bufMap = { low: 'low', balanced: 'medium', medium: 'medium', stable: 'high', high: 'high', weak: 'low' };
     s.theme = themeMap[s.theme] || 'dark';
-    s.accent = accentMap[s.accent] || 'cyan';
-    s.fontSize = fontMap[String(s.fontSize)] || '15';
+    s.accent = accentMap[s.accent] || 'violet';
+    const fs = fontMap[String(s.fontSize)] || String(s.fontSize || '15');
+    s.fontSize = allowedFont.includes(fs) ? fs : '15';
     s.buffer = bufMap[s.buffer] || 'medium';
     s.compact = !!s.compact;
     s.autoFailover = s.autoFailover !== false;
@@ -871,52 +876,61 @@
     body.style.fontSize = fs + 'px';
 
     // Theme colors
-    if (s.theme === 'light') {
-      root.style.setProperty('--bg', '#eef4fb');
-      root.style.setProperty('--bg2', '#f8fbff');
-      root.style.setProperty('--panel', '#ffffff');
-      root.style.setProperty('--panel-2', '#f4f8fd');
-      root.style.setProperty('--panel-soft', '#edf3fa');
-      root.style.setProperty('--line', '#d7e3f1');
-      root.style.setProperty('--line-strong', '#b8ccdf');
-      root.style.setProperty('--text', '#152235');
-      root.style.setProperty('--muted', '#5e7188');
-      root.style.setProperty('--shadow', '0 18px 40px rgba(17, 35, 56, 0.10)');
-      body.style.background = 'linear-gradient(180deg, #f7fbff 0%, #eaf2fb 100%)';
-    } else if (s.theme === 'ocean') {
-      root.style.setProperty('--bg', '#061a24');
-      root.style.setProperty('--bg2', '#082230');
-      root.style.setProperty('--panel', '#0d2b3a');
-      root.style.setProperty('--panel-2', '#123446');
-      root.style.setProperty('--panel-soft', '#184459');
-      root.style.setProperty('--line', '#22536a');
-      root.style.setProperty('--line-strong', '#2f6f8b');
-      root.style.setProperty('--text', '#eaf8ff');
-      root.style.setProperty('--muted', '#96b9ca');
-      root.style.setProperty('--shadow', '0 18px 40px rgba(0,0,0,0.30)');
-      body.style.background = '';
-    } else {
-      // dark (default aurora-glass base)
-      root.style.setProperty('--bg', '#07131f');
-      root.style.setProperty('--bg2', '#0b1a2a');
-      root.style.setProperty('--panel', '#102235');
-      root.style.setProperty('--panel-2', '#132a40');
-      root.style.setProperty('--panel-soft', '#18344d');
-      root.style.setProperty('--line', '#234059');
-      root.style.setProperty('--line-strong', '#315775');
-      root.style.setProperty('--text', '#ebf5ff');
-      root.style.setProperty('--muted', '#93aaca');
-      root.style.setProperty('--shadow', '0 18px 40px rgba(0,0,0,0.28)');
-      body.style.background = '';
-    }
+    const themes = {
+      dark: {
+        bg:'#07131f', bg2:'#0b1a2a', panel:'#102235', panel2:'#132a40', panelSoft:'#18344d',
+        line:'#234059', lineStrong:'#315775', text:'#ebf5ff', muted:'#93aaca',
+        shadow:'0 18px 40px rgba(0,0,0,0.28)', bodyBg:''
+      },
+      midnight: {
+        bg:'#0a0b1a', bg2:'#11132a', panel:'#171a33', panel2:'#1c2040', panelSoft:'#232852',
+        line:'#2d3566', lineStrong:'#3e4a86', text:'#eef0ff', muted:'#a3a9d1',
+        shadow:'0 18px 40px rgba(0,0,0,0.32)', bodyBg:''
+      },
+      ocean: {
+        bg:'#061a24', bg2:'#082230', panel:'#0d2b3a', panel2:'#123446', panelSoft:'#184459',
+        line:'#22536a', lineStrong:'#2f6f8b', text:'#eaf8ff', muted:'#96b9ca',
+        shadow:'0 18px 40px rgba(0,0,0,0.30)', bodyBg:''
+      },
+      emerald: {
+        bg:'#071a16', bg2:'#0a231d', panel:'#102d26', panel2:'#153832', panelSoft:'#1b4740',
+        line:'#245a51', lineStrong:'#2f7a6d', text:'#ecfffb', muted:'#96c9bf',
+        shadow:'0 18px 40px rgba(0,0,0,0.30)', bodyBg:''
+      },
+      light: {
+        bg:'#eef4fb', bg2:'#f8fbff', panel:'#ffffff', panel2:'#f4f8fd', panelSoft:'#edf3fa',
+        line:'#d7e3f1', lineStrong:'#b8ccdf', text:'#152235', muted:'#5e7188',
+        shadow:'0 18px 40px rgba(17,35,56,0.10)', bodyBg:'linear-gradient(180deg, #f7fbff 0%, #eaf2fb 100%)'
+      },
+      amoled: {
+        bg:'#000000', bg2:'#050505', panel:'#0a0a0a', panel2:'#121212', panelSoft:'#1a1a1a',
+        line:'#2a2a2a', lineStrong:'#3a3a3a', text:'#f5f5f5', muted:'#a0a0a0',
+        shadow:'0 18px 40px rgba(0,0,0,0.45)', bodyBg:'#000000'
+      }
+    };
+    const t = themes[s.theme] || themes.dark;
+    root.style.setProperty('--bg', t.bg);
+    root.style.setProperty('--bg2', t.bg2);
+    root.style.setProperty('--panel', t.panel);
+    root.style.setProperty('--panel-2', t.panel2);
+    root.style.setProperty('--panel-soft', t.panelSoft);
+    root.style.setProperty('--line', t.line);
+    root.style.setProperty('--line-strong', t.lineStrong);
+    root.style.setProperty('--text', t.text);
+    root.style.setProperty('--muted', t.muted);
+    root.style.setProperty('--shadow', t.shadow);
+    body.style.background = t.bodyBg || '';
 
     const accents = {
-      cyan:   { a:'#43d3c2', glow:'rgba(67,211,194,0.14)', border:'rgba(67,211,194,0.35)' },
+      cyan:   { a:'#43d3c2', glow:'rgba(67,211,194,0.14)',  border:'rgba(67,211,194,0.35)' },
       violet: { a:'#a78bfa', glow:'rgba(167,139,250,0.14)', border:'rgba(167,139,250,0.35)' },
-      amber:  { a:'#ffb454', glow:'rgba(255,180,84,0.14)', border:'rgba(255,180,84,0.35)' },
+      blue:   { a:'#60a5fa', glow:'rgba(96,165,250,0.14)',  border:'rgba(96,165,250,0.35)' },
+      green:  { a:'#4ade80', glow:'rgba(74,222,128,0.14)',  border:'rgba(74,222,128,0.35)' },
+      amber:  { a:'#ffb454', glow:'rgba(255,180,84,0.14)',  border:'rgba(255,180,84,0.35)' },
       rose:   { a:'#fb7185', glow:'rgba(251,113,133,0.14)', border:'rgba(251,113,133,0.35)' },
+      red:    { a:'#f87171', glow:'rgba(248,113,113,0.14)', border:'rgba(248,113,113,0.35)' },
     };
-    const ac = accents[s.accent] || accents.cyan;
+    const ac = accents[s.accent] || accents.violet;
     root.style.setProperty('--accent', ac.a);
     root.style.setProperty('--accent-glow', ac.glow);
     root.style.setProperty('--accent-border', ac.border);
@@ -940,15 +954,18 @@
   function getHlsConfig() {
     const buf = (state.settings && state.settings.buffer) || 'medium';
     const presets = {
-      low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1 },
-      medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 2, manifestLoadingMaxRetry: 2 },
-      high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 4, manifestLoadingMaxRetry: 3 },
+      low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
+      medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
+      high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 2, manifestLoadingMaxRetry: 2, manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 15000 },
     };
     const p = { ...(presets[buf] || presets.medium) };
     if (state.settings && state.settings.lowData) {
       p.maxBufferLength = Math.min(p.maxBufferLength, 12);
       p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 24);
       p.backBufferLength = Math.min(p.backBufferLength, 20);
+      p.manifestLoadingTimeOut = Math.min(p.manifestLoadingTimeOut, 7000);
+      p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 7000);
+      p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 9000);
     }
     return {
       enableWorker: true,
@@ -957,10 +974,11 @@
       maxBufferLength: p.maxBufferLength,
       maxMaxBufferLength: p.maxMaxBufferLength,
       liveSyncDurationCount: p.liveSyncDurationCount,
-      manifestLoadingTimeOut: 15000,
+      manifestLoadingTimeOut: p.manifestLoadingTimeOut,
       manifestLoadingMaxRetry: p.manifestLoadingMaxRetry,
-      levelLoadingTimeOut: 15000,
-      fragLoadingTimeOut: 20000,
+      levelLoadingTimeOut: p.levelLoadingTimeOut,
+      levelLoadingMaxRetry: 1,
+      fragLoadingTimeOut: p.fragLoadingTimeOut,
       fragLoadingMaxRetry: p.fragLoadingMaxRetry,
     };
   }
@@ -1890,6 +1908,16 @@
     const channel = getChannelByKey(key);
     if (!channel) return;
 
+    // Multi-view routing
+    if (state.multiView && state.multiView.enabled) {
+      state.selectedChannelKey = key;
+      markChannelSelected(key);
+      await playChannelInSlot(state.multiView.activeSlot, channel);
+      pushRecent(channel);
+      persist();
+      return;
+    }
+
     state.selectedChannelKey = key;
     markChannelSelected(key);
 
@@ -2450,6 +2478,12 @@
     });
 
     // specific buttons/labels
+    setText('btnApplySettings', 'اعمال تنظیمات', 'Apply settings');
+    setText('btnMvClose', 'بستن', 'Close');
+    const mvLabel = document.querySelector('[data-i18n="multiView"]'); if (mvLabel) mvLabel.textContent = fa ? 'چندتصویری' : 'Multi-view';
+    const mvHint = document.getElementById('multiViewHint'); if (mvHint && state.multiView && state.multiView.enabled) renderMultiViewLabels();
+    const st = document.querySelector('[data-i18n="settingsTitle"]'); if (st) st.textContent = fa ? 'تنظیمات' : 'Settings';
+    const ss = document.querySelector('[data-i18n="settingsSub"]'); if (ss) ss.textContent = fa ? 'تغییرات را بررسی کنید و با دکمهٔ اعمال ذخیره/اعمال کنید.' : 'Review changes and click Apply to save them.';
     setText('btnSyncNow', 'همگام‌سازی اکنون', 'Sync now');
     setText('btnClearCache', 'پاک کردن کش', 'Clear cache');
     setText('btnExportData', 'خروجی تنظیمات/داده', 'Export settings/data');
@@ -2468,19 +2502,34 @@
 
     // Select options
     setOpt('settingTheme','dark','تیره (Glass Aurora)','Dark (Glass Aurora)');
-    setOpt('settingTheme','light','روشن','Light');
+    setOpt('settingTheme','midnight','نیمه‌شب','Midnight');
     setOpt('settingTheme','ocean','اقیانوسی','Ocean');
+    setOpt('settingTheme','emerald','زمردی','Emerald');
+    setOpt('settingTheme','light','روشن','Light');
+    setOpt('settingTheme','amoled','سیاه کامل (AMOLED)','AMOLED Black');
     setOpt('settingAccent','cyan','فیروزه‌ای','Cyan');
     setOpt('settingAccent','violet','بنفش','Violet');
+    setOpt('settingAccent','blue','آبی','Blue');
+    setOpt('settingAccent','green','سبز','Green');
     setOpt('settingAccent','amber','کهربایی','Amber');
     setOpt('settingAccent','rose','صورتی','Rose');
-    setOpt('settingFontSize','13','کوچک','Small');
-    setOpt('settingFontSize','15','معمولی','Normal');
-    setOpt('settingFontSize','17','بزرگ','Large');
-    setOpt('settingFontSize','19','خیلی بزرگ','Extra large');
+    setOpt('settingAccent','red','قرمز','Red');
+    setOpt('settingFontSize','12','12 (ریز)','12 (Small)');
+    setOpt('settingFontSize','13','13','13');
+    setOpt('settingFontSize','14','14','14');
+    setOpt('settingFontSize','15','15 (پیش‌فرض)','15 (Default)');
+    setOpt('settingFontSize','16','16','16');
+    setOpt('settingFontSize','17','17','17');
+    setOpt('settingFontSize','18','18','18');
+    setOpt('settingFontSize','20','20 (بزرگ)','20 (Large)');
+    setOpt('settingFontSize','22','22 (خیلی بزرگ)','22 (XL)');
+    // buffer profile (support both old and new values)
     setOpt('settingBuffer','low','کم (پایداری بیشتر)','Low (more stable)');
     setOpt('settingBuffer','medium','متعادل (پیش‌فرض)','Medium (default)');
     setOpt('settingBuffer','high','زیاد (پخش نرم‌تر)','High (smoother)');
+    setOpt('settingBuffer','balanced','متعادل (پیش‌فرض)','Balanced (default)');
+    setOpt('settingBuffer','stable','پایدار','Stable');
+    setOpt('settingBuffer','weak','اینترنت ضعیف','Weak internet');
     setOpt('settingAutoRefresh','0','خاموش','Off');
     setOpt('settingAutoRefresh','6','هر ۶ ساعت','Every 6 hours');
     setOpt('settingAutoRefresh','12','هر ۱۲ ساعت','Every 12 hours');
@@ -2570,6 +2619,10 @@
     } else if (state.nav === 'recent') {
       el.pageTitle.textContent = t('recent');
       el.pageSubtitle.textContent = t('officialRepo');
+    } else if (state.nav === 'settings') {
+      el.pageTitle.textContent = t('settings');
+      el.pageSubtitle.textContent = t('officialRepo');
+      renderSettings();
     }
     // Reload active pack labels inside list? source labels change language; re-render list is cheap enough
     // but don't refetch. Just rerender.
@@ -2759,7 +2812,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.2.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.3.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -2922,6 +2975,8 @@
     const url = (channel.sources && channel.sources[0] && channel.sources[0].url) || '';
     el.infoFormat.textContent = isHlsUrl(url) ? 'HLS/M3U8' : (url ? 'Stream' : '—');
     renderMirrorsList(channel);
+    renderEpgForChannel(channel);
+    if (!state.epg.loaded && !state.epg.loading) fetchEpg();
   }
 
   function renderMirrorsList(channel) {
@@ -3012,7 +3067,7 @@
       const downloadUrl = setup ? setup.browser_download_url : url;
       state.updateInfo = { tag, url, name, downloadUrl };
 
-      const current = String(window._appVersion || '1.2.0');
+      const current = String(window._appVersion || '1.3.0');
       const cmp = compareVersions(tag, current);
       if (cmp > 0) {
         el.updateStatus.textContent = t('updateAvailable') + ': ' + tag;
@@ -3030,9 +3085,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.2.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.3.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.2.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.3.0');
     }
   }
 
@@ -3137,7 +3192,305 @@
     else if (cmd === 'prev') playRelative(-1);
   }
 
+  const mvHls = [null, null, null, null];
+
+  // ---------------- EPG (lightweight) ----------------
+  state.epg = { loaded:false, loading:false, lastFetch:0, map:{} }; // map: normalized id/name -> [{s,e,t}]
+  function epgNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'').trim(); }
+  function parseEpgDate(s){
+    // XMLTV: 20261210120000 +0000
+    if (!s) return null;
+    const m = String(s).trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4})?/);
+    if (!m) return null;
+    const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7] ? (m[7].slice(0,3)+':'+m[7].slice(3)) : 'Z'}`;
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  async function fetchEpg() {
+    if (state.epg.loading) return;
+    if (state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return;
+    state.epg.loading = true;
+    logEvent('info', 'EPG fetch started');
+    const urls = [
+      'https://4kings6114.github.io/IPTV/epg/guide.xml.gz',
+      'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml.gz',
+      'https://4kings6114.github.io/IPTV/epg/guide.xml',
+      'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml',
+    ];
+    let xmlText = '';
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        if (url.endsWith('.gz')) {
+          if (typeof DecompressionStream !== 'undefined' && res.body) {
+            const ds = new DecompressionStream('gzip');
+            const decompressed = res.body.pipeThrough(ds);
+            xmlText = await new Response(decompressed).text();
+          } else {
+            // no decompression support
+            continue;
+          }
+        } else {
+          xmlText = await res.text();
+        }
+        if (xmlText && xmlText.includes('<tv')) { logEvent('good', 'EPG loaded: ' + url); break; }
+        xmlText = '';
+      } catch (e) {
+        // try next
+      }
+    }
+    if (!xmlText) {
+      state.epg.loading = false;
+      logEvent('warn', 'EPG not available (no fetch/decompress source)');
+      return;
+    }
+    try {
+      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      const map = {};
+      const add = (key, item) => {
+        const k = epgNorm(key);
+        if (!k) return;
+        (map[k] = map[k] || []).push(item);
+      };
+      const progs = Array.from(doc.getElementsByTagName('programme'));
+      for (const p of progs) {
+        const ch = p.getAttribute('channel') || '';
+        const start = parseEpgDate(p.getAttribute('start'));
+        const stop = parseEpgDate(p.getAttribute('stop'));
+        const titleNode = p.getElementsByTagName('title')[0];
+        const title = titleNode ? titleNode.textContent.trim() : '';
+        if (!ch || !title || !start || !stop) continue;
+        add(ch, { s:start.getTime(), e:stop.getTime(), t:title });
+      }
+      // sort each
+      Object.keys(map).forEach(k => map[k].sort((a,b)=>a.s-b.s));
+      state.epg.map = map;
+      state.epg.loaded = true;
+      state.epg.lastFetch = Date.now();
+      logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' channels');
+      // refresh current channel info
+      const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
+      if (cur) updateChannelInfoPanel(cur);
+    } catch (e) {
+      logEvent('error', 'EPG parse failed: ' + (e && e.message ? e.message : e));
+    } finally {
+      state.epg.loading = false;
+    }
+  }
+
+  function getNowNextForChannel(channel) {
+    if (!state.epg.loaded || !channel) return null;
+    const keys = [];
+    if (channel.tvgId) keys.push(channel.tvgId);
+    if (channel.name) keys.push(channel.name);
+    let list = null;
+    for (const k of keys) {
+      const norm = epgNorm(k);
+      if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; }
+    }
+    if (!list) return null;
+    const now = Date.now();
+    let nowItem = null, nextItem = null;
+    for (let i=0;i<list.length;i++) {
+      const it = list[i];
+      if (it.s <= now && now < it.e) { nowItem = it; nextItem = list[i+1] || null; break; }
+      if (it.s > now) { nextItem = it; break; }
+    }
+    return { now: nowItem, next: nextItem };
+  }
+
+  function renderEpgForChannel(channel) {
+    const elEpg = document.getElementById('infoEpg');
+    if (!elEpg) return;
+    if (!state.epg.loaded) {
+      elEpg.textContent = state.epg.loading ? (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...') : (state.lang==='fa'?'EPG بارگذاری نشده':'EPG not loaded');
+      return;
+    }
+    const nn = getNowNextForChannel(channel);
+    if (!nn || (!nn.now && !nn.next)) { elEpg.textContent = state.lang==='fa' ? 'برنامه‌ای یافت نشد' : 'No EPG data'; return; }
+    const fmt = (ms) => { const d=new Date(ms); return d.toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'}); };
+    const parts = [];
+    if (nn.now) parts.push((state.lang==='fa'?'اکنون: ':'Now: ') + nn.now.t + ' (' + fmt(nn.now.s) + '-' + fmt(nn.now.e) + ')');
+    if (nn.next) parts.push((state.lang==='fa'?'بعدی: ':'Next: ') + nn.next.t + ' (' + fmt(nn.next.s) + ')');
+    elEpg.textContent = parts.join(' | ');
+  }
+
+  function getMvEls() {
+    return {
+      grid: document.getElementById('multiViewGrid'),
+      bar: document.getElementById('multiViewBar'),
+      hint: document.getElementById('multiViewHint'),
+      btn: el.btnMultiView || document.getElementById('btnMultiView'),
+      btn2: document.getElementById('btnMv2'),
+      btn4: document.getElementById('btnMv4'),
+      btnClose: document.getElementById('btnMvClose'),
+      wrap: document.getElementById('playerVideoWrap'),
+    };
+  }
+
+  function destroyMvSlot(i) {
+    try { if (mvHls[i]) { mvHls[i].destroy(); } } catch (_) {}
+    mvHls[i] = null;
+    const v = document.getElementById('mvVideo' + i);
+    if (v) { try { v.pause(); } catch(_) {} v.removeAttribute('src'); v.load(); }
+  }
+
+  function destroyAllMv() {
+    for (let i=0;i<4;i++) destroyMvSlot(i);
+  }
+
+  function setMultiViewEnabled(enabled, count) {
+    const mv = state.multiView;
+    mv.enabled = !!enabled;
+    if (count === 2 || count === 4) mv.count = count;
+    if (mv.activeSlot >= mv.count) mv.activeSlot = 0;
+    const els = getMvEls();
+    if (els.grid) els.grid.style.display = mv.enabled ? 'grid' : 'none';
+    if (els.bar) els.bar.style.display = mv.enabled ? 'flex' : 'none';
+    if (els.wrap) els.wrap.style.display = mv.enabled ? 'none' : '';
+    if (els.btn) els.btn.classList.toggle('active', mv.enabled);
+    // show/hide slots
+    for (let i=0;i<4;i++) {
+      const cell = document.querySelector(`.mv-cell[data-mv-slot="${i}"]`);
+      if (cell) cell.style.display = (mv.enabled && i < mv.count) ? '' : 'none';
+      if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
+    }
+    if (!mv.enabled) {
+      destroyAllMv();
+    } else {
+      renderMultiViewLabels();
+    }
+  }
+
+  function renderMultiViewLabels() {
+    const mv = state.multiView;
+    for (let i=0;i<4;i++) {
+      const label = document.getElementById('mvLabel' + i);
+      const key = mv.slots[i];
+      const ch = key ? getChannelByKey(key) : null;
+      if (label) label.textContent = ch ? ch.name : (state.lang==='fa' ? `اسلات ${i+1}` : `Slot ${i+1}`);
+      const cell = document.querySelector(`.mv-cell[data-mv-slot="${i}"]`);
+      if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
+    }
+    const hint = document.getElementById('multiViewHint');
+    if (hint) hint.textContent = state.lang === 'fa'
+      ? `حالت چندتصویری ${mv.count} تایی — روی یک کادر کلیک کنید سپس کانال را انتخاب کنید.`
+      : `Multi-view ${mv.count} — click a slot, then pick a channel.`;
+  }
+
+  async function playChannelInSlot(slotIndex, channel) {
+    if (!channel) return;
+    const mv = state.multiView;
+    if (slotIndex < 0 || slotIndex >= 4) return;
+    mv.slots[slotIndex] = channel.key;
+    renderMultiViewLabels();
+
+    destroyMvSlot(slotIndex);
+    const video = document.getElementById('mvVideo' + slotIndex);
+    if (!video) return;
+    const source = (channel.sources || [])[0];
+    if (!source) return;
+
+    // apply headers for this source
+    try { await applyStreamHeadersForChannel(channel, source); } catch(_) {}
+
+    const url = source.url;
+    const useHls = isHlsUrl(url);
+    if (useHls && window.Hls && window.Hls.isSupported()) {
+      const hlsConfig = getHlsConfig();
+      const hls = new window.Hls({ ...hlsConfig, xhrSetup: function(xhr){ xhr.withCredentials = false; } });
+      mvHls[slotIndex] = hls;
+      let recovered = 0;
+      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url));
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => { video.play().catch(()=>{}); });
+      hls.on(window.Hls.Events.ERROR, (_e, data) => {
+        if (!data || !data.fatal) return;
+        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+          // try next mirror
+          const next = (channel.sources || [])[1];
+          if (next && next.url && next.url !== url) {
+            logEvent('warn', 'Multi-view slot '+(slotIndex+1)+' failover to mirror 2');
+            try { hls.destroy(); } catch(_) {}
+            mvHls[slotIndex] = null;
+            const h2 = new window.Hls({ ...getHlsConfig(), xhrSetup: function(xhr){ xhr.withCredentials=false; } });
+            mvHls[slotIndex] = h2;
+            h2.on(window.Hls.Events.MEDIA_ATTACHED, () => h2.loadSource(next.url));
+            h2.on(window.Hls.Events.MANIFEST_PARSED, () => { video.play().catch(()=>{}); });
+            h2.attachMedia(video);
+            return;
+          }
+        }
+        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && recovered < 1) {
+          recovered++; try { hls.recoverMediaError(); } catch(_) {}
+          return;
+        }
+        logEvent('error', 'Multi-view slot '+(slotIndex+1)+' error: '+(data.type||''));
+      });
+      hls.attachMedia(video);
+    } else {
+      video.src = url;
+      video.load();
+      video.play().catch(()=>{});
+    }
+  }
+
+  function bindMultiView() {
+    const els = getMvEls();
+    if (els.btn) els.btn.addEventListener('click', () => {
+      if (state.multiView.enabled) { setMultiViewEnabled(false, state.multiView.count); }
+      else { setMultiViewEnabled(true, state.multiView.count || 2); }
+    });
+    if (els.btn2) els.btn2.addEventListener('click', () => setMultiViewEnabled(true, 2));
+    if (els.btn4) els.btn4.addEventListener('click', () => setMultiViewEnabled(true, 4));
+    if (els.btnClose) els.btnClose.addEventListener('click', () => setMultiViewEnabled(false, state.multiView.count));
+    document.querySelectorAll('.mv-cell').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const idx = Number(cell.getAttribute('data-mv-slot'));
+        if (!Number.isFinite(idx)) return;
+        state.multiView.activeSlot = idx;
+        renderMultiViewLabels();
+      });
+    });
+  }
+
+  let _voiceRec = null;
+  function startVoiceSearch() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast(state.lang==='fa' ? 'جستجوی صوتی در این محیط پشتیبانی نمی‌شود' : 'Voice search not supported', 'error'); return; }
+    if (_voiceRec) { try { _voiceRec.stop(); } catch(_) {} _voiceRec = null; if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening'); return; }
+    const rec = new SR();
+    _voiceRec = rec;
+    rec.lang = 'en-US'; // English only, per request
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    if (el.btnVoiceSearch) el.btnVoiceSearch.classList.add('listening');
+    rec.onresult = (e) => {
+      let text = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        text += e.results[i][0].transcript;
+      }
+      if (text) {
+        el.searchInput.value = text.trim();
+        state.search = text.trim();
+        applyFilter(); renderGroups(); renderChannelList();
+      }
+    };
+    rec.onerror = (e) => {
+      logEvent('warn', 'Voice search error: ' + (e && e.error ? e.error : 'unknown'));
+      if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
+      _voiceRec = null;
+    };
+    rec.onend = () => {
+      if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
+      _voiceRec = null;
+    };
+    try { rec.start(); } catch(e) { if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening'); _voiceRec = null; }
+  }
+
   function bindExtraFeatures() {
+    if (el.btnVoiceSearch) el.btnVoiceSearch.addEventListener('click', startVoiceSearch);
+    bindMultiView();
     if (el.navSettings) el.navSettings.addEventListener('click', showSettings);
 
     if (el.sortSelect) {
@@ -3279,6 +3632,27 @@
     }
     if (el.btnCheckUpdate) el.btnCheckUpdate.addEventListener('click', checkForUpdate);
     if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => openExternal((state.updateInfo && (state.updateInfo.downloadUrl || state.updateInfo.url)) || 'https://github.com/4kings6114/IPTV/releases/latest'));
+    if (el.btnApplySettings) el.btnApplySettings.addEventListener('click', () => {
+      // Read current control values (in case)
+      if (el.settingTheme) state.settings.theme = el.settingTheme.value;
+      if (el.settingAccent) state.settings.accent = el.settingAccent.value;
+      if (el.settingFontSize) state.settings.fontSize = el.settingFontSize.value;
+      if (el.settingBuffer) state.settings.buffer = el.settingBuffer.value;
+      if (el.settingAutoRefresh) state.settings.autoRefreshHours = Number(el.settingAutoRefresh.value);
+      if (el.settingCompact) state.settings.compact = !!el.settingCompact.checked;
+      if (el.settingAutoNextMirror) state.settings.autoFailover = !!el.settingAutoNextMirror.checked;
+      if (el.settingResume) state.settings.resume = !!el.settingResume.checked;
+      if (el.settingLowData) state.settings.lowData = !!el.settingLowData.checked;
+      if (el.settingShowHidden) state.settings.showHidden = !!el.settingShowHidden.checked;
+      normalizeSettings();
+      applySettingsToUI();
+      persist();
+      applyLanguage();
+      renderPacks();
+      if (state.nav === 'settings') renderSettings();
+      logEvent('info', 'Settings applied');
+      showToast(state.lang === 'fa' ? 'تنظیمات اعمال شد' : 'Settings applied', 'good');
+    });
 
     // Drag & drop M3U
     document.addEventListener('dragover', (e) => { e.preventDefault(); });
@@ -3508,7 +3882,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.2.0';
+    if (!window._appVersion) window._appVersion = '1.3.0';
 
     // Always-on-top initial state
     try {

@@ -123,15 +123,9 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  mainWindow.on('close', (e) => {
-    if (!isQuitting && process.platform !== 'darwin') {
-      // Keep running in tray if tray exists
-      if (tray) {
-        e.preventDefault();
-        mainWindow.hide();
-        return;
-      }
-    }
+  mainWindow.on('close', () => {
+    // User requested: closing the window should fully exit the app.
+    isQuitting = true;
   });
 
   mainWindow.on('closed', () => { mainWindow = null; });
@@ -140,9 +134,21 @@ function createWindow() {
 app.whenReady().then(() => {
   try {
     session.defaultSession.setUserAgent(
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/1.2'
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/1.3'
     );
   } catch (_) { /* noop */ }
+
+  // Permissions (voice search / fullscreen)
+  try {
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+      const allowed = ['media', 'microphone', 'audioCapture', 'fullscreen', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'];
+      callback(allowed.includes(permission));
+    });
+    session.defaultSession.setPermissionCheckHandler((_wc, permission) => {
+      const allowed = ['media', 'microphone', 'audioCapture', 'fullscreen', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'];
+      return allowed.includes(permission);
+    });
+  } catch (_) {}
 
   installHeaderInterceptor();
   createWindow();

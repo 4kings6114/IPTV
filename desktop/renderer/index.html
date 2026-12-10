@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.2.0</span>
+          <span id="appVersion">v1.3.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -85,6 +85,7 @@
           <div class="search-wrap">
             <span class="search-icon">⌕</span>
             <input id="searchInput" class="search-input" type="search" placeholder="جستجوی شبکه..." autocomplete="off" spellcheck="false" />
+            <button class="voice-btn" id="btnVoiceSearch" title="Voice search (English)">🎤</button>
             <kbd class="search-kbd" id="searchKbd">/</kbd>
           </div>
           <select id="sortSelect" class="chip-select" title="Sort">
@@ -153,6 +154,21 @@
               </div>
             </div>
 
+            <div class="multiview-grid" id="multiViewGrid" style="display:none;">
+              <div class="mv-cell" data-mv-slot="0"><video id="mvVideo0" playsinline muted></video><div class="mv-label" id="mvLabel0">Slot 1</div></div>
+              <div class="mv-cell" data-mv-slot="1"><video id="mvVideo1" playsinline muted></video><div class="mv-label" id="mvLabel1">Slot 2</div></div>
+              <div class="mv-cell" data-mv-slot="2" style="display:none;"><video id="mvVideo2" playsinline muted></video><div class="mv-label" id="mvLabel2">Slot 3</div></div>
+              <div class="mv-cell" data-mv-slot="3" style="display:none;"><video id="mvVideo3" playsinline muted></video><div class="mv-label" id="mvLabel3">Slot 4</div></div>
+            </div>
+            <div class="multiview-bar" id="multiViewBar" style="display:none;">
+              <span class="muted" id="multiViewHint">برای پخش در هر کادر، کانال را انتخاب کنید.</span>
+              <div class="setting-actions">
+                <button class="btn-secondary btn-small" id="btnMv2">2</button>
+                <button class="btn-secondary btn-small" id="btnMv4">4</button>
+                <button class="btn-secondary btn-small" id="btnMvClose" data-i18n="closeMultiView">بستن</button>
+              </div>
+            </div>
+
             <div class="player-controls">
               <div class="now-playing">
                 <div class="now-playing-logo" id="nowLogo">
@@ -206,6 +222,7 @@
                   </select>
                 </label>
                 <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Audio only mode">🎧 <span data-i18n="audioOnly">فقط صدا</span></button>
+                <button class="chip-btn chip-btn-sm" id="btnMultiView" title="Multi-view">▦ <span data-i18n="multiView">چندتصویری</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
               </div>
@@ -223,6 +240,7 @@
                 <div class="info-item"><span class="info-k" data-i18n="qualityLabel">کیفیت</span><span class="info-v" id="infoQuality">—</span></div>
                 <div class="info-item"><span class="info-k" data-i18n="mirrors">آینه‌ها</span><span class="info-v" id="infoMirrors">—</span></div>
                 <div class="info-item"><span class="info-k" data-i18n="format">فرمت</span><span class="info-v" id="infoFormat">—</span></div>
+                <div class="info-item info-item-wide"><span class="info-k" data-i18n="epgNow">EPG / Now</span><span class="info-v" id="infoEpg">—</span></div>
               </div>
               <div class="mirrors-list" id="mirrorsList"></div>
               <div class="health-log" id="healthLog"></div>
@@ -233,34 +251,53 @@
 
       <!-- Settings view -->
       <div class="settings-view" id="settingsView" style="display:none;">
+        <div class="settings-actions-bar">
+          <div>
+            <div class="settings-actions-title" data-i18n="settingsTitle">تنظیمات</div>
+            <div class="settings-actions-sub" data-i18n="settingsSub">تغییرات را اعمال کنید و در صورت نیاز ذخیره می‌شوند.</div>
+          </div>
+          <div class="setting-actions">
+            <button class="btn-primary" id="btnApplySettings" data-i18n="applySettings">اعمال تنظیمات</button>
+          </div>
+        </div>
         <div class="settings-grid">
           <section class="settings-card glass">
             <div class="settings-card-title" data-i18n="appearance">ظاهر</div>
             <div class="setting-row">
               <label class="setting-label" for="settingTheme" data-i18n="theme">تم</label>
               <select id="settingTheme" class="setting-input">
-                <option value="aurora">Glass Aurora</option>
-                <option value="oled">OLED Dark</option>
+                <option value="dark">Glass Aurora (Dark)</option>
+                <option value="midnight">Midnight</option>
+                <option value="ocean">Ocean</option>
+                <option value="emerald">Emerald</option>
                 <option value="light">Light</option>
+                <option value="amoled">AMOLED Black</option>
               </select>
             </div>
             <div class="setting-row">
               <label class="setting-label" for="settingAccent" data-i18n="accent">رنگ تأکیدی</label>
               <select id="settingAccent" class="setting-input">
-                <option value="violet">Violet / Aqua</option>
+                <option value="cyan">Cyan</option>
+                <option value="violet">Violet</option>
                 <option value="blue">Blue</option>
                 <option value="green">Green</option>
                 <option value="amber">Amber</option>
                 <option value="rose">Rose</option>
+                <option value="red">Red</option>
               </select>
             </div>
             <div class="setting-row">
               <label class="setting-label" for="settingFontSize" data-i18n="fontSize">اندازه فونت</label>
               <select id="settingFontSize" class="setting-input">
-                <option value="small">کوچک</option>
-                <option value="normal" selected>معمولی</option>
-                <option value="large">بزرگ</option>
-                <option value="xlarge">خیلی بزرگ</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15" selected>15 (پیش‌فرض)</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="20">20</option>
+                <option value="22">22</option>
               </select>
             </div>
             <div class="setting-row">
@@ -274,10 +311,9 @@
             <div class="setting-row">
               <label class="setting-label" for="settingBuffer" data-i18n="bufferProfile">پروفایل بافر</label>
               <select id="settingBuffer" class="setting-input">
-                <option value="low">کم‌تاخیر</option>
-                <option value="balanced" selected>متعادل</option>
-                <option value="stable">پایدار</option>
-                <option value="weak">اینترنت ضعیف</option>
+                <option value="low">کم (اینترنت ضعیف/سریع‌تر)</option>
+                <option value="medium" selected>متعادل (پیش‌فرض)</option>
+                <option value="high">زیاد (پخش نرم‌تر)</option>
               </select>
             </div>
             <div class="setting-row">
@@ -347,7 +383,7 @@
             <div class="settings-card-title" data-i18n="updateSection">آپدیت برنامه</div>
             <div class="update-box">
               <div class="update-meta">
-                <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.2.0</strong></div>
+                <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.3.0</strong></div>
                 <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                 <div class="update-latest" id="updateLatest"></div>
               </div>
