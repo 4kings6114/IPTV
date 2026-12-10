@@ -11,7 +11,7 @@ on:
       version:
         description: "Version (e.g. 1.0.0)"
         required: false
-        default: "1.4.0"
+        default: "1.5.0"
       publish_release:
         description: "Upload installers to GitHub Release (desktop-v<version>)"
         type: boolean
@@ -75,7 +75,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${{ inputs.version || '1.4.0' }}"
+          VERSION="${{ inputs.version || '1.5.0' }}"
           TAG="desktop-v${VERSION}"
           tail -120 build-desktop.log > build-desktop-tail.txt || echo "no log" > build-desktop-tail.txt
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -88,7 +88,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path out | Out-Null
           Get-ChildItem desktop/dist/*.exe | Copy-Item -Destination out/
           Get-ChildItem desktop/dist/*.zip -ErrorAction SilentlyContinue | Copy-Item -Destination out/
-          Compress-Archive -Path "desktop/dist/win-unpacked/*" -DestinationPath "out/4KingsTV-Desktop-${{ inputs.version || '1.4.0' }}-win-x64-unpacked.zip" -Force
+          Compress-Archive -Path "desktop/dist/win-unpacked/*" -DestinationPath "out/4KingsTV-Desktop-${{ inputs.version || '1.5.0' }}-win-x64-unpacked.zip" -Force
           $hashes = Get-ChildItem out/* | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" }
           $hashes | Set-Content -Path out/SHA256SUMS.txt -Encoding utf8
           Get-Content out/SHA256SUMS.txt
@@ -107,11 +107,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="${{ inputs.version || '1.4.0' }}"
+          VERSION="${{ inputs.version || '1.5.0' }}"
           TAG="desktop-v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV Desktop v${VERSION} (Windows)" --latest=false --notes "4Kings TV Desktop v${VERSION} for Windows (native Electron app). Installable NSIS setup. Glass Aurora UI + Settings (update check, theme/accent/font, buffer profile, auto-refresh, import/export). Playback: quality/audio track selection, audio-only, mirror health check, smarter failover, open in VLC. UX: tray, mini player, always-on-top, fullscreen/PiP, keyboard shortcuts, drag-drop M3U, resume last channel, playlist sync metadata."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV Desktop v${VERSION} (Windows)" --latest=false --notes "4Kings TV Desktop v${VERSION} for Windows (native Electron app). Installable NSIS setup. Fixes: fast auto-failover on broken first link (startup watchdog + tighter HLS timeouts), English-mode category name mapping for Persian group titles, player controls always visible (video height/layout clamp), EPG fetch/match improvements (XMLTV channel/display-name mapping + playlist url-tvg support + refresh), voice search mic-permission/error handling improvements (English en-US), plus info-panel/inspector i18n fixes."
           fi
           gh release upload "$TAG" out/* --clobber

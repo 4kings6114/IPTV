@@ -302,6 +302,34 @@
       exported: 'خروجی گرفته شد',
       imported: 'داده‌ها وارد شد',
       importFailed: 'ورود فایل ناموفق بود',
+      diagnostics: 'عیب‌یابی',
+      settingsTitle: 'تنظیمات',
+      settingsSub: 'تغییرات را بررسی کنید و سپس روی «اعمال تنظیمات» بزنید.',
+      settingsGroupGeneral: 'عمومی',
+      settingsGroupData: 'داده',
+      settingsGroupSystem: 'سیستم',
+      appearanceDesc: 'تم، فونت، زبان',
+      playbackDesc: 'بافر، Failover، پخش',
+      syncDesc: 'رفرش، کش، متادیتا',
+      sourcesBackup: 'منابع و بکاپ',
+      sourcesDesc: 'M3U، JSON، کانال‌های پنهان',
+      updateDesc: 'نسخه و دانلود',
+      diagnosticsDesc: 'لاگ و گزارش',
+      aboutDesc: 'اطلاعات برنامه',
+      appearancePanelSub: 'ظاهر برنامه را شخصی‌سازی کنید.',
+      playbackPanelSub: 'تنظیمات پخش، بافر و رفتار خطا.',
+      syncPanelSub: 'رفرش خودکار، کش و وضعیت همگام‌سازی.',
+      sourcesPanelSub: 'منابع M3U سفارشی، بکاپ JSON و کانال‌های پنهان.',
+      updatePanelSub: 'نسخهٔ فعلی را بررسی کنید و نسخهٔ جدید را دانلود کنید.',
+      applySettings: 'اعمال تنظیمات',
+      preview: 'پیش‌نمایش',
+      previewHint: 'تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.',
+      refreshEpg: 'بروزرسانی EPG',
+      epgNow: 'EPG / الان',
+      closeMultiView: 'بستن چندتصویری',
+      clearFavorites: 'پاک کردن علاقه‌مندی‌ها',
+      clearRecent: 'پاک کردن اخیر',
+      unhideAll: 'نمایش همهٔ کانال‌های پنهان',
       cacheCleared: 'کش پاک شد',
       resumed: 'ادامهٔ آخرین پخش',
     },
@@ -421,6 +449,34 @@
       exported: 'Exported',
       imported: 'Data imported',
       importFailed: 'Import failed',
+      diagnostics: 'Diagnostics',
+      settingsTitle: 'Settings',
+      settingsSub: 'Review changes, then click Apply settings.',
+      settingsGroupGeneral: 'GENERAL',
+      settingsGroupData: 'DATA',
+      settingsGroupSystem: 'SYSTEM',
+      appearanceDesc: 'Theme, font, language',
+      playbackDesc: 'Buffer, failover, playback',
+      syncDesc: 'Refresh, cache, metadata',
+      sourcesBackup: 'Sources & backup',
+      sourcesDesc: 'M3U, JSON, hidden channels',
+      updateDesc: 'Version & download',
+      diagnosticsDesc: 'Logs & report',
+      aboutDesc: 'App info',
+      appearancePanelSub: 'Customize the app appearance.',
+      playbackPanelSub: 'Playback, buffer, and error-handling settings.',
+      syncPanelSub: 'Auto-refresh, cache, and sync status.',
+      sourcesPanelSub: 'Custom M3U sources, JSON backup, and hidden channels.',
+      updatePanelSub: 'Check the current version and download updates.',
+      applySettings: 'Apply settings',
+      preview: 'Preview',
+      previewHint: 'Apply theme/font/accent changes to affect the whole app.',
+      refreshEpg: 'Refresh EPG',
+      epgNow: 'EPG / Now',
+      closeMultiView: 'Close multi-view',
+      clearFavorites: 'Clear favorites',
+      clearRecent: 'Clear recent',
+      unhideAll: 'Unhide all channels',
       cacheCleared: 'Cache cleared',
       resumed: 'Resumed last playback',
     },
@@ -458,7 +514,7 @@
       accent: 'violet',
       fontSize: 'normal',
       compact: false,
-      buffer: 'balanced',
+      buffer: 'medium',
       autoFailover: true,
       resume: true,
       lowData: false,
@@ -953,19 +1009,24 @@
 
   function getHlsConfig() {
     const buf = (state.settings && state.settings.buffer) || 'medium';
+    // Fast failover: keep initial connect/load timeouts tight so a dead mirror
+    // is abandoned quickly and the next mirror is tried.
     const presets = {
-      low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
-      medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
-      high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 2, manifestLoadingMaxRetry: 2, manifestLoadingTimeOut: 12000, levelLoadingTimeOut: 12000, fragLoadingTimeOut: 15000 },
+      low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
+      medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
+      high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
     };
     const p = { ...(presets[buf] || presets.medium) };
     if (state.settings && state.settings.lowData) {
       p.maxBufferLength = Math.min(p.maxBufferLength, 12);
       p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 24);
       p.backBufferLength = Math.min(p.backBufferLength, 20);
-      p.manifestLoadingTimeOut = Math.min(p.manifestLoadingTimeOut, 7000);
-      p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 7000);
-      p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 9000);
+      p.manifestLoadingTimeOut = Math.min(p.manifestLoadingTimeOut, 5000);
+      p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 5000);
+      p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 6000);
+      p.manifestLoadingMaxRetry = 0;
+      p.levelLoadingMaxRetry = 0;
+      p.fragLoadingMaxRetry = 0;
     }
     return {
       enableWorker: true,
@@ -976,10 +1037,13 @@
       liveSyncDurationCount: p.liveSyncDurationCount,
       manifestLoadingTimeOut: p.manifestLoadingTimeOut,
       manifestLoadingMaxRetry: p.manifestLoadingMaxRetry,
+      manifestLoadingRetryDelay: 500,
       levelLoadingTimeOut: p.levelLoadingTimeOut,
-      levelLoadingMaxRetry: 1,
+      levelLoadingMaxRetry: p.levelLoadingMaxRetry,
+      levelLoadingRetryDelay: 500,
       fragLoadingTimeOut: p.fragLoadingTimeOut,
       fragLoadingMaxRetry: p.fragLoadingMaxRetry,
+      fragLoadingRetryDelay: 500,
     };
   }
 
@@ -1085,7 +1149,19 @@
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
-      if (!line || line.toUpperCase().startsWith('#EXTM3U')) continue;
+      if (!line) continue;
+      if (line.toUpperCase().startsWith('#EXTM3U')) {
+        // Capture playlist-level EPG hints (url-tvg / x-tvg-url)
+        try {
+          const attrs = parseAttributes(line.slice(7));
+          const epgUrl = (attrs['url-tvg'] || attrs['x-tvg-url'] || attrs['tvg-url'] || '').trim();
+          if (epgUrl && /^https?:\/\//i.test(epgUrl)) {
+            state._pendingEpgUrl = epgUrl;
+            if (state.epg) state.epg.playlistUrl = epgUrl;
+          }
+        } catch (_) {}
+        continue;
+      }
 
       if (line.toUpperCase().startsWith('#EXTINF:')) {
         pendingExtinf = line.slice(8);
@@ -1532,13 +1608,157 @@
     el.favCount.textContent = String(favN);
   }
 
+  function displayGroupName(name) {
+    if (!name) return name;
+    if (state.lang !== 'en') return name;
+    const raw = String(name || '').trim();
+    // Common Persian category names used across 4KingsTV playlists / profiles.
+    const map = {
+      'همه': 'All',
+      'ایران': 'Iran',
+      'ایران تی‌وی': 'Iran TV',
+      'ایران تی وی': 'Iran TV',
+      'ایران زنده': 'Live Iran',
+      'شبکه‌های استانی / IRIB': 'Regional / IRIB',
+      'شبکه های استانی / IRIB': 'Regional / IRIB',
+      'شبکه‌های استانی/IRIB': 'Regional / IRIB',
+      'منوتو': 'Manoto',
+      'موزیک': 'Music',
+      'موسیقی': 'Music',
+      'اخبار': 'News',
+      'خبری': 'News',
+      'علمی': 'Science',
+      'ورزشی': 'Sports',
+      'ورزش': 'Sports',
+      'کودک': 'Kids',
+      'کودکان': 'Kids',
+      'مذهبی': 'Religious',
+      'ترکی': 'Turkish',
+      'کردی': 'Kurdish',
+      'افغان': 'Afghan',
+      'آذری': 'Azeri',
+      'بین‌المللی': 'International',
+      'بین المللی': 'International',
+      'فیلم': 'Movies',
+      'سریال': 'Series',
+      'فیلم و سریال': 'Movies & Series',
+      'عمومی': 'General',
+      'سرگرمی': 'Entertainment',
+      'مستند': 'Documentary',
+      'آموزشی': 'Education',
+      'سیاسی': 'Political',
+      'اقتصادی': 'Business',
+      'فرهنگی': 'Culture',
+      'سلامت': 'Health',
+      'آشپزی': 'Cooking',
+      'گیم': 'Gaming',
+      'پوکر': 'Poker',
+      'سایر': 'Other',
+      'متفرقه': 'Other',
+      'جدید': 'New',
+      'پیشنهادی': 'Recommended',
+      'فارسی': 'Persian',
+      'تلویزیون': 'TV',
+      'رادیو': 'Radio',
+      // Exact playlist group-title values used in this repo
+      'سرگرمی انگلیسی و سایر': 'English & Other Entertainment',
+      'موزیک انگلیسی و سایر': 'English & Other Music',
+      'اخبار انگلیسی و سایر زبان‌ها': 'English & Other News',
+      'اخبار انگلیسی و سایر زبان ها': 'English & Other News',
+      'فیلم انگلیسی و سایر': 'English & Other Movies',
+      'کارتون انگلیسی و سایر': 'English & Other Cartoons',
+      'سریال و کمدی': 'Series & Comedy',
+      'مستند وعلمی انگلیسی-سایر زبان ها': 'English & Other Documentary/Science',
+      'مستند وعلمی انگلیسی-سایر زبان‌ها': 'English & Other Documentary/Science',
+      'موزیک راک و کلاسیک': 'Rock & Classic Music',
+      'فارسی - تلویزیون': 'Persian - TV',
+      'سبک زندگی، آشپزی و سفر': 'Lifestyle, Food & Travel',
+      'کلاسیک (فیلم و سریال قدیمی)': 'Classic (Old Movies & Series)',
+      'فارسی - فیلم و سریال': 'Persian - Movies & Series',
+      'اخبار - فارسی': 'Persian - News',
+      'گیمینگ، ورزش‌های الکترونیک و پوکر': 'Gaming, Esports & Poker',
+      'گیمینگ، ورزش های الکترونیک و پوکر': 'Gaming, Esports & Poker',
+      'فارسی - موزیک': 'Persian - Music',
+      'حیوانات و طبیعت': 'Animals & Nature',
+      'فیلم اکشن': 'Action Movies',
+      'فیلم ترسناک': 'Horror Movies',
+    };
+    if (map[raw]) return map[raw];
+    // normalize minor punctuation/space differences
+    const norm = raw.replace(/\s+/g, ' ').replace(/ي/g,'ی').replace(/ك/g,'ک').trim();
+    if (map[norm]) return map[norm];
+    // composite fallback: replace known tokens (longest first)
+    let out = raw;
+    const replacements = [
+      ['فارسی - فیلم و سریال', 'Persian - Movies & Series'],
+      ['فارسی - تلویزیون', 'Persian - TV'],
+      ['فارسی - موزیک', 'Persian - Music'],
+      ['اخبار - فارسی', 'Persian - News'],
+      ['شبکه‌های استانی / IRIB', 'Regional / IRIB'],
+      ['شبکه های استانی / IRIB', 'Regional / IRIB'],
+      ['شبکه‌های استانی/IRIB', 'Regional / IRIB'],
+      ['ایران تی‌وی', 'Iran TV'],
+      ['ایران تی وی', 'Iran TV'],
+      ['ایران زنده', 'Live Iran'],
+      ['سرگرمی انگلیسی و سایر', 'English & Other Entertainment'],
+      ['موزیک انگلیسی و سایر', 'English & Other Music'],
+      ['اخبار انگلیسی و سایر زبان‌ها', 'English & Other News'],
+      ['اخبار انگلیسی و سایر زبان ها', 'English & Other News'],
+      ['فیلم انگلیسی و سایر', 'English & Other Movies'],
+      ['کارتون انگلیسی و سایر', 'English & Other Cartoons'],
+      ['سریال و کمدی', 'Series & Comedy'],
+      ['موزیک راک و کلاسیک', 'Rock & Classic Music'],
+      ['سبک زندگی، آشپزی و سفر', 'Lifestyle, Food & Travel'],
+      ['کلاسیک (فیلم و سریال قدیمی)', 'Classic (Old Movies & Series)'],
+      ['گیمینگ، ورزش‌های الکترونیک و پوکر', 'Gaming, Esports & Poker'],
+      ['گیمینگ، ورزش های الکترونیک و پوکر', 'Gaming, Esports & Poker'],
+      ['حیوانات و طبیعت', 'Animals & Nature'],
+      ['فیلم اکشن', 'Action Movies'],
+      ['فیلم ترسناک', 'Horror Movies'],
+      ['مستند وعلمی انگلیسی-سایر زبان ها', 'English & Other Documentary/Science'],
+      ['مستند وعلمی انگلیسی-سایر زبان‌ها', 'English & Other Documentary/Science'],
+      ['ورزش‌های الکترونیک', 'Esports'],
+      ['فیلم و سریال', 'Movies & Series'],
+      ['بین‌المللی', 'International'],
+      ['بین المللی', 'International'],
+      ['ایران', 'Iran'],
+      ['ورزشی', 'Sports'],
+      ['فیلم', 'Movies'],
+      ['سریال', 'Series'],
+      ['موزیک', 'Music'],
+      ['موسیقی', 'Music'],
+      ['اخبار', 'News'],
+      ['کودک', 'Kids'],
+      ['مذهبی', 'Religious'],
+      ['علمی', 'Science'],
+      ['ترکی', 'Turkish'],
+      ['کردی', 'Kurdish'],
+      ['افغان', 'Afghan'],
+      ['آذری', 'Azeri'],
+      ['منوتو', 'Manoto'],
+      ['سرگرمی', 'Entertainment'],
+      ['مستند', 'Documentary'],
+      ['عمومی', 'General'],
+      ['سایر', 'Other'],
+    ];
+    for (const [fa,en] of replacements) {
+      if (out.includes(fa)) out = out.split(fa).join(en);
+    }
+    if (/[؀-ۿ]/.test(out)) {
+      // Last resort: keep original rather than mixing scripts badly.
+      return raw;
+    }
+    return out;
+  }
+
   function renderGroups() {
     const groups = state.groups;
     const allLabel = t('all');
     let html = `<button class="pill${state.activeGroup === '__all__' ? ' active' : ''}" data-group="__all__">${escapeHtml(allLabel)}</button>`;
     for (const g of groups) {
       const active = state.activeGroup === g ? ' active' : '';
-      html += `<button class="pill${active}" data-group="${escapeHtml(g)}" title="${escapeHtml(g)}">${escapeHtml(g)}</button>`;
+      const label = displayGroupName(g);
+      html += `<button class="pill${active}" data-group="${escapeHtml(g)}" title="${escapeHtml(g)}">${escapeHtml(label)}</button>`;
     }
     el.groupPills.innerHTML = html;
     el.groupPills.querySelectorAll('[data-group]').forEach(btn => {
@@ -1660,7 +1880,8 @@
       : `<span class="channel-logo-fallback">${escapeHtml(channelInitial(ch.name))}</span>`;
     const q = ch.quality ? `<span class="channel-quality ${qualityClass(ch.quality)}">${escapeHtml(ch.quality)}</span>` : '';
     const num = Number.isFinite(ch.number) ? String(ch.number) : String(index + 1);
-    const metaGroup = escapeHtml(ch.group || '');
+    const groupLabel = displayGroupName(ch.group || '');
+    const metaGroup = escapeHtml(groupLabel);
     const favClass = isFav ? 'fav-on' : 'fav-off';
     const favIcon = isFav ? '★' : '☆';
 
@@ -1766,7 +1987,31 @@
   // ---------------------------------------------------------------------------
   let hlsInstance = null;
 
+  let startupWatchdog = null;
+  let startupWatchdogToken = 0;
+  function clearStartupWatchdog() {
+    startupWatchdogToken++;
+    if (startupWatchdog) { clearTimeout(startupWatchdog); startupWatchdog = null; }
+  }
+  function armStartupWatchdog(channel, sourceIndex, ms) {
+    clearStartupWatchdog();
+    const token = startupWatchdogToken;
+    startupWatchdog = setTimeout(() => {
+      if (token !== startupWatchdogToken) return;
+      startupWatchdog = null;
+      const cur = getChannelByKey(state.playing.channelKey);
+      if (!cur || cur.key !== (channel && channel.key)) return;
+      if (state.playing.sourceIndex !== sourceIndex) return;
+      // If already playing, don't failover
+      if (!el.video.paused && el.video.currentTime > 0.2) return;
+      logEvent('warn', `Startup timeout (${ms}ms) on mirror ${sourceIndex + 1}/${(cur.sources||[]).length} for ${cur.name || ''}`);
+      try { if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; } } catch(_){}
+      failoverToNextMirror(cur, 'timeout');
+    }, ms);
+  }
+
   function destroyHls() {
+    clearStartupWatchdog();
     if (hlsInstance) {
       try { hlsInstance.destroy(); } catch (_) { /* noop */ }
       hlsInstance = null;
@@ -1835,7 +2080,7 @@
     }
 
     el.nowName.textContent = channel.name || 'Channel';
-    const group = channel.group || '';
+    const group = displayGroupName(channel.group || '');
     const srcLabel = source ? getSourceLabel(source, sourceIndex, channel.sources.length) : '';
     el.nowSub.textContent = [group, srcLabel].filter(Boolean).join(' · ');
     el.sourceInfo.textContent = source ? `${t('source')}: ${source.url}` : '—';
@@ -2000,7 +2245,12 @@
         logEvent('good', 'Manifest parsed: ' + (channel.name || ''));
         const p = el.video.play();
         if (p && typeof p.catch === 'function') {
-          p.catch((e) => { logEvent('warn', 'Autoplay blocked: ' + (e && e.message ? e.message : e)); });
+          p.catch((e) => {
+            logEvent('warn', 'Autoplay blocked: ' + (e && e.message ? e.message : e));
+            // Don't auto-failover when the stream is ready but browser blocked autoplay.
+            clearStartupWatchdog();
+            showToast(state.lang==='fa' ? 'برای پخش دکمه Play را بزنید' : 'Press Play to start playback', 'warn');
+          });
         }
       });
       hls.on(window.Hls.Events.LEVEL_SWITCHED, () => { syncQualityLabel(hls); updatePlayStatsFromHls(hls); });
@@ -2012,20 +2262,23 @@
           switch (data.type) {
             case window.Hls.ErrorTypes.NETWORK_ERROR:
               console.warn('[HLS] fatal network error', data);
+              clearStartupWatchdog();
               hls.destroy();
               if (hlsInstance === hls) hlsInstance = null;
               failoverToNextMirror(channel, 'network');
               break;
             case window.Hls.ErrorTypes.MEDIA_ERROR:
               mediaErrorRecoveryAttempts++;
-              if (mediaErrorRecoveryAttempts <= 2) {
+              if (mediaErrorRecoveryAttempts <= 1) {
                 console.warn('[HLS] media error, trying recover', data);
                 try { hls.recoverMediaError(); } catch (_) {
+                  clearStartupWatchdog();
                   hls.destroy();
                   if (hlsInstance === hls) hlsInstance = null;
                   failoverToNextMirror(channel, 'media');
                 }
               } else {
+                clearStartupWatchdog();
                 hls.destroy();
                 if (hlsInstance === hls) hlsInstance = null;
                 failoverToNextMirror(channel, 'media');
@@ -2033,27 +2286,40 @@
               break;
             default:
               console.warn('[HLS] fatal error', data);
+              clearStartupWatchdog();
               hls.destroy();
               if (hlsInstance === hls) hlsInstance = null;
               failoverToNextMirror(channel, 'other');
               break;
           }
+        } else {
+          // Non-fatal: if manifest/level loading keeps failing, the fatal path will follow.
+          // We rely on the startup watchdog to cap total wait time.
         }
       });
 
       hls.attachMedia(el.video);
+      // Fast startup watchdog: if playback hasn't started quickly, try next mirror.
+      armStartupWatchdog(channel, idx, ((state.settings&&state.settings.buffer)==='high'?12000:((state.settings&&state.settings.buffer)==='low'?6000:8000)));
       return;
     }
 
     // Native / direct playback (mp4, etc., or Safari-like native HLS if any)
     el.video.src = url;
     el.video.load();
+    armStartupWatchdog(channel, idx, ((state.settings&&state.settings.buffer)==='high'?12000:((state.settings&&state.settings.buffer)==='low'?6000:8000)));
     try {
       await el.video.play();
     } catch (e) {
       // Some browsers return promise rejection for autoplay; user can click play.
       // But if it's a real error, the 'error' event will also fire.
+      const name = e && e.name ? e.name : '';
+      const msg = e && e.message ? String(e.message) : '';
       console.warn('play() rejected:', e);
+      if (name === 'NotAllowedError' || /not allowed|user gesture|autoplay/i.test(msg)) {
+        clearStartupWatchdog();
+        showToast(state.lang==='fa' ? 'برای پخش دکمه Play را بزنید' : 'Press Play to start playback', 'warn');
+      }
     }
   }
 
@@ -2136,6 +2402,7 @@
   }
 
   function stopPlayback() {
+    clearStartupWatchdog();
     destroyHls();
     try { el.video.pause(); } catch (_) {}
     el.video.removeAttribute('src');
@@ -2506,6 +2773,7 @@
     const st = document.querySelector('[data-i18n="settingsTitle"]'); if (st) st.textContent = fa ? 'تنظیمات' : 'Settings';
     const ss = document.querySelector('[data-i18n="settingsSub"]'); if (ss) ss.textContent = fa ? 'تغییرات را بررسی کنید و با دکمهٔ اعمال ذخیره/اعمال کنید.' : 'Review changes and click Apply to save them.';
     setText('btnSyncNow', 'همگام‌سازی اکنون', 'Sync now');
+    setText('btnRefreshEpg', 'بروزرسانی EPG', 'Refresh EPG');
     setText('btnClearCache', 'پاک کردن کش', 'Clear cache');
     setText('btnExportData', 'خروجی تنظیمات/داده', 'Export settings/data');
     setText('btnImportData', 'ورود فایل پشتیبان', 'Import backup');
@@ -2990,7 +3258,7 @@
       if (el.mirrorsList) el.mirrorsList.innerHTML = '';
       return;
     }
-    el.infoGroup.textContent = channel.group || '—';
+    el.infoGroup.textContent = displayGroupName(channel.group) || '—';
     el.infoQuality.textContent = channel.quality || '—';
     el.infoMirrors.textContent = String((channel.sources||[]).length);
     const url = (channel.sources && channel.sources[0] && channel.sources[0].url) || '';
@@ -3216,8 +3484,17 @@
   const mvHls = [null, null, null, null];
 
   // ---------------- EPG (lightweight) ----------------
-  state.epg = { loaded:false, loading:false, lastFetch:0, map:{} }; // map: normalized id/name -> [{s,e,t}]
+  state.epg = { loaded:false, loading:false, lastFetch:0, map:{}, playlistUrl: state._pendingEpgUrl || '' }; // map: normalized id/name -> [{s,e,t}]
   function epgNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'').trim(); }
+  function epgSimplifyId(s){
+    let v = String(s||'').trim();
+    if (!v) return '';
+    // drop XMLTV quality suffix like @SD / @HD
+    v = v.replace(/@[A-Za-z0-9]+$/, '');
+    // drop trailing country code like .ir .us .tr (common in tvg-id)
+    v = v.replace(/\.[a-z]{2,3}$/i, '');
+    return v;
+  }
   function parseEpgDate(s){
     // XMLTV: 20261210120000 +0000
     if (!s) return null;
@@ -3231,14 +3508,32 @@
     if (state.epg.loading) return;
     if (state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return;
     state.epg.loading = true;
+    // update visible status
+    try { const elEpg = document.getElementById('infoEpg'); if (elEpg && !state.epg.loaded) elEpg.textContent = (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...'); } catch(_){}
     logEvent('info', 'EPG fetch started');
-    const urls = [
+    const baseUrls = [
       'https://4kings6114.github.io/IPTV/epg/guide.xml.gz',
-      'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml.gz',
       'https://4kings6114.github.io/IPTV/epg/guide.xml',
+      'https://4kings6114.github.io/IPTV/epg.xml.gz',
+      'https://4kings6114.github.io/IPTV/epg.xml',
+      'https://4kings6114.github.io/IPTV/xmltv.xml.gz',
+      'https://4kings6114.github.io/IPTV/xmltv.xml',
+      'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml.gz',
       'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml',
+      'https://raw.githubusercontent.com/4kings6114/IPTV/gh-pages/epg/guide.xml.gz',
+      'https://raw.githubusercontent.com/4kings6114/IPTV/gh-pages/epg/guide.xml',
+      'https://4kings6114.github.io/IPTV/indian/guide.xml.gz',
     ];
+    const playlistEpg = (state.epg && state.epg.playlistUrl) ? String(state.epg.playlistUrl).trim() : '';
+    const urls = [];
+    if (playlistEpg) {
+      urls.push(playlistEpg);
+      if (playlistEpg.endsWith('.gz')) urls.push(playlistEpg.slice(0, -3));
+      else urls.push(playlistEpg + '.gz');
+    }
+    for (const u of baseUrls) { if (!urls.includes(u)) urls.push(u); }
     let xmlText = '';
+    let sourceUrl = '';
     for (const url of urls) {
       try {
         const res = await fetch(url, { cache: 'no-store' });
@@ -3249,13 +3544,13 @@
             const decompressed = res.body.pipeThrough(ds);
             xmlText = await new Response(decompressed).text();
           } else {
-            // no decompression support
+            // no built-in decompression support
             continue;
           }
         } else {
           xmlText = await res.text();
         }
-        if (xmlText && xmlText.includes('<tv')) { logEvent('good', 'EPG loaded: ' + url); break; }
+        if (xmlText && xmlText.includes('<tv')) { sourceUrl = url; logEvent('good', 'EPG loaded: ' + url); break; }
         xmlText = '';
       } catch (e) {
         // try next
@@ -3264,6 +3559,8 @@
     if (!xmlText) {
       state.epg.loading = false;
       logEvent('warn', 'EPG not available (no fetch/decompress source)');
+      const elEpg = document.getElementById('infoEpg');
+      if (elEpg) elEpg.textContent = state.lang==='fa' ? 'EPG در دسترس نیست' : 'EPG not available';
       return;
     }
     try {
@@ -3274,27 +3571,64 @@
         if (!k) return;
         (map[k] = map[k] || []).push(item);
       };
+      const addAll = (keys, item) => {
+        const seen = new Set();
+        for (const key of keys) {
+          const k = epgNorm(key);
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          (map[k] = map[k] || []).push(item);
+        }
+      };
+
+      // Map channel id -> display names (so programmes can be indexed by name too).
+      const channelNames = new Map(); // rawId -> [names]
+      const channelNodes = Array.from(doc.getElementsByTagName('channel'));
+      for (const c of channelNodes) {
+        const id = c.getAttribute('id') || '';
+        if (!id) continue;
+        const names = [];
+        const dn = Array.from(c.getElementsByTagName('display-name'));
+        for (const n of dn) {
+          const t = (n.textContent || '').trim();
+          if (t) names.push(t);
+        }
+        // also include icon src hints? no
+        if (names.length) channelNames.set(id, names);
+        // index the channel id itself as a key with no programme yet (harmless) by adding a sentinel? no.
+      }
+
       const progs = Array.from(doc.getElementsByTagName('programme'));
       for (const p of progs) {
         const ch = p.getAttribute('channel') || '';
         const start = parseEpgDate(p.getAttribute('start'));
         const stop = parseEpgDate(p.getAttribute('stop'));
         const titleNode = p.getElementsByTagName('title')[0];
+        const descNode = p.getElementsByTagName('desc')[0];
         const title = titleNode ? titleNode.textContent.trim() : '';
+        const desc = descNode ? descNode.textContent.trim() : '';
         if (!ch || !title || !start || !stop) continue;
-        add(ch, { s:start.getTime(), e:stop.getTime(), t:title });
+        const item = { s:start.getTime(), e:stop.getTime(), t:title, d:desc };
+        const keys = [ch, epgSimplifyId(ch)];
+        const names = channelNames.get(ch);
+        if (names) {
+          for (const nm of names) keys.push(nm);
+        }
+        addAll(keys, item);
       }
       // sort each
       Object.keys(map).forEach(k => map[k].sort((a,b)=>a.s-b.s));
       state.epg.map = map;
       state.epg.loaded = true;
       state.epg.lastFetch = Date.now();
-      logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' channels');
+      logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' keys, ' + progs.length + ' programmes (' + sourceUrl + ')');
       // refresh current channel info
       const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
       if (cur) updateChannelInfoPanel(cur);
     } catch (e) {
       logEvent('error', 'EPG parse failed: ' + (e && e.message ? e.message : e));
+      const elEpg = document.getElementById('infoEpg');
+      if (elEpg) elEpg.textContent = state.lang==='fa' ? 'خطا در خواندن EPG' : 'EPG parse error';
     } finally {
       state.epg.loading = false;
     }
@@ -3302,11 +3636,17 @@
 
   function getNowNextForChannel(channel) {
     if (!state.epg.loaded || !channel) return null;
-    const keys = [];
-    if (channel.tvgId) keys.push(channel.tvgId);
-    if (channel.name) keys.push(channel.name);
+    const candidates = [];
+    const push = (v) => { if (v) candidates.push(String(v)); };
+    push(channel.tvgId);
+    push(channel.originalTvgId);
+    push(channel.name);
+    // also simplified ids
+    push(epgSimplifyId(channel.tvgId));
+    push(epgSimplifyId(channel.originalTvgId));
+    // try without spaces/punctuation variants already handled by epgNorm
     let list = null;
-    for (const k of keys) {
+    for (const k of candidates) {
       const norm = epgNorm(k);
       if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; }
     }
@@ -3329,7 +3669,7 @@
       return;
     }
     const nn = getNowNextForChannel(channel);
-    if (!nn || (!nn.now && !nn.next)) { elEpg.textContent = state.lang==='fa' ? 'برنامه‌ای یافت نشد' : 'No EPG data'; return; }
+    if (!nn || (!nn.now && !nn.next)) { elEpg.textContent = state.lang==='fa' ? 'برنامه‌ای برای این کانال یافت نشد' : 'No EPG data for this channel'; return; }
     const fmt = (ms) => { const d=new Date(ms); return d.toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'}); };
     const parts = [];
     if (nn.now) parts.push((state.lang==='fa'?'اکنون: ':'Now: ') + nn.now.t + ' (' + fmt(nn.now.s) + '-' + fmt(nn.now.e) + ')');
@@ -3363,6 +3703,7 @@
 
   function setMultiViewEnabled(enabled, count) {
     const mv = state.multiView;
+    const wasEnabled = !!mv.enabled;
     mv.enabled = !!enabled;
     if (count === 2 || count === 4) mv.count = count;
     if (mv.activeSlot >= mv.count) mv.activeSlot = 0;
@@ -3379,7 +3720,14 @@
     }
     if (!mv.enabled) {
       destroyAllMv();
+      // Return to single-player view; keep main video paused to avoid surprise audio.
+      try { if (el.video) el.video.muted = el.video.muted; } catch(_){}
     } else {
+      // Avoid dual-audio/resource conflict: pause main player while multi-view is active.
+      try { clearStartupWatchdog(); } catch(_){}
+      try { if (el.video) { el.video.pause(); } } catch(_){}
+      try { destroyHls(); } catch(_){}
+      // Keep the UI state but stop actual main playback.
       renderMultiViewLabels();
     }
   }
@@ -3476,29 +3824,64 @@
   }
 
   let _voiceRec = null;
-  function startVoiceSearch() {
+  async function startVoiceSearch() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { showToast(state.lang==='fa' ? 'جستجوی صوتی در این محیط پشتیبانی نمی‌شود' : 'Voice search not supported', 'error'); return; }
+    if (!SR) {
+      showToast(state.lang==='fa' ? 'جستجوی صوتی در این محیط پشتیبانی نمی‌شود' : 'Voice search is not supported in this app/environment', 'error');
+      logEvent('warn', 'Voice search unavailable: SpeechRecognition API missing');
+      return;
+    }
     if (_voiceRec) { try { _voiceRec.stop(); } catch(_) {} _voiceRec = null; if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening'); return; }
+
+    // Best-effort microphone permission prime (do not block if this fails; SpeechRecognition may still work).
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} });
+      }
+    } catch (e) {
+      logEvent('warn', 'Mic preflight failed (continuing): ' + (e && (e.name || e.message) ? ((e.name||'') + ' ' + (e.message||'')) : e));
+      // continue to try SpeechRecognition anyway
+    }
+
     const rec = new SR();
     _voiceRec = rec;
     rec.lang = 'en-US'; // English only, per request
     rec.interimResults = true;
+    rec.continuous = false;
     rec.maxAlternatives = 1;
     if (el.btnVoiceSearch) el.btnVoiceSearch.classList.add('listening');
+    showToast(state.lang==='fa' ? 'در حال گوش دادن (انگلیسی)...' : 'Listening (English)...', 'good');
+
     rec.onresult = (e) => {
       let text = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        text += e.results[i][0].transcript;
+        const res = e.results[i];
+        if (res && res[0] && res[0].transcript) text += res[0].transcript;
       }
       if (text) {
-        el.searchInput.value = text.trim();
-        state.search = text.trim();
+        const cleaned = text.trim();
+        if (el.searchInput) el.searchInput.value = cleaned;
+        state.search = cleaned;
         applyFilter(); renderGroups(); renderChannelList();
       }
     };
     rec.onerror = (e) => {
-      logEvent('warn', 'Voice search error: ' + (e && e.error ? e.error : 'unknown'));
+      const err = e && e.error ? e.error : 'unknown';
+      logEvent('warn', 'Voice search error: ' + err);
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        showToast(state.lang==='fa' ? 'دسترسی میکروفون/سرویس گفتار مجاز نیست. لطفاً دسترسی میکروفون را بررسی کنید.' : 'Microphone/speech service not allowed. Please check microphone permission.', 'error');
+      } else if (err === 'no-speech') {
+        showToast(state.lang==='fa' ? 'صدایی شنیده نشد' : 'No speech detected', 'error');
+      } else if (err === 'network') {
+        showToast(state.lang==='fa' ? 'خطای شبکه در تشخیص گفتار (این قابلیت به اینترنت نیاز دارد)' : 'Speech recognition network error (internet required)', 'error');
+      } else if (err === 'audio-capture') {
+        showToast(state.lang==='fa' ? 'میکروفون پیدا نشد' : 'No microphone was found', 'error');
+      } else if (err === 'aborted') {
+        // ignore
+      } else {
+        showToast(state.lang==='fa' ? 'خطای جستجوی صوتی: ' + err : 'Voice search error: ' + err, 'error');
+      }
       if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
       _voiceRec = null;
     };
@@ -3506,7 +3889,12 @@
       if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
       _voiceRec = null;
     };
-    try { rec.start(); } catch(e) { if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening'); _voiceRec = null; }
+    try { rec.start(); } catch(e) {
+      if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
+      _voiceRec = null;
+      logEvent('warn', 'Voice search start failed: ' + (e && e.message ? e.message : e));
+      showToast(state.lang==='fa' ? 'شروع جستجوی صوتی ناموفق بود' : 'Could not start voice search', 'error');
+    }
   }
 
   function bindSettingsInspector() {
@@ -3650,6 +4038,12 @@
       renderSettings();
       showToast(t('ready'), 'good');
     });
+    const btnRefreshEpg = document.getElementById('btnRefreshEpg');
+    if (btnRefreshEpg) btnRefreshEpg.addEventListener('click', () => {
+      state.epg.loaded = false; state.epg.loading = false; state.epg.lastFetch = 0; state.epg.map = {};
+      fetchEpg();
+      showToast(state.lang==='fa'?'در حال دریافت EPG...':'Fetching EPG...', 'good');
+    });
     if (el.btnClearCache) el.btnClearCache.addEventListener('click', () => {
       state.packCache.clear();
       clearPackTextCache();
@@ -3791,6 +4185,7 @@
 
     // Video events
     el.video.addEventListener('play', () => { el.btnPlayPause.textContent = '⏸'; });
+    el.video.addEventListener('playing', () => { clearStartupWatchdog(); });
     el.video.addEventListener('pause', () => { el.btnPlayPause.textContent = '▶'; });
     el.video.addEventListener('volumechange', syncMuteButton);
     el.video.addEventListener('error', () => {
@@ -3949,6 +4344,10 @@
     // Periodic sync (like Android background refresh, but foreground-safe).
     // Refresh build metadata every 15 min.
     setInterval(() => { refreshBuildMeta(); }, 15 * 60 * 1000);
+
+    // EPG fetch (best effort)
+    fetchEpg().catch(()=>{});
+    setInterval(() => { fetchEpg().catch(()=>{}); }, 6 * 60 * 60 * 1000);
 
     // Playback stats updater
     setInterval(() => {
