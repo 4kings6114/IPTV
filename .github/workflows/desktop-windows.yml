@@ -45,15 +45,42 @@ jobs:
         working-directory: desktop
         run: npm install
 
-      - name: Build Windows installer + portable
+      - name: Build Windows installer
         shell: pwsh
         working-directory: desktop
-        run: npx electron-builder --win nsis portable --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npx electron-builder --win nsis --x64 --publish never 2>&1 | Tee-Object -FilePath ../build-desktop.log
+          exit $LASTEXITCODE
 
       - name: List build outputs
+        if: always()
         shell: pwsh
         working-directory: desktop
-        run: Get-ChildItem -Recurse dist | Select-Object FullName,Length
+        run: |
+          if (Test-Path dist) { Get-ChildItem -Recurse dist | Select-Object FullName,Length } else { Write-Host "no dist" }
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-build-log
+          path: build-desktop.log
+          if-no-files-found: ignore
+
+      - name: Publish build log to release on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ inputs.version || '1.0.0' }}"
+          TAG="desktop-v${VERSION}"
+          tail -120 build-desktop.log > build-desktop-tail.txt || echo "no log" > build-desktop-tail.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file build-desktop-tail.txt || true
+          fi
 
       - name: Collect release assets
         shell: pwsh
