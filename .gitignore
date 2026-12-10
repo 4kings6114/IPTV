@@ -38,3 +38,8 @@ owner-state.json
 *.pfx
 private-verify-*/
 key-proof-*/
+
+# Desktop (Windows player) build outputs
+desktop/dist/
+desktop/dist-standalone/
+desktop/*.exe

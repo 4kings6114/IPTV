@@ -1,0 +1,16 @@
+{
+  "name": "4kings-tv-desktop",
+  "productName": "4Kings TV",
+  "version": "1.0.0",
+  "description": "4Kings TV Desktop - IPTV player for Windows (companion to the 4Kings Android app)",
+  "author": "4Kings6114",
+  "license": "GPL-3.0-only",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true"
+  },
+  "devDependencies": {
+    "electron-packager": "17.1.2"
+  }
+}

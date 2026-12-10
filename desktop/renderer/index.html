@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https: http: 'unsafe-inline' 'unsafe-eval'; media-src * blob: data:; img-src * data: blob:; connect-src * data: blob:;" />
+  <title>4Kings TV</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="../assets/icon.png" alt="4Kings TV" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+          <div class="brand-icon-fallback" style="display:none">4K</div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">4Kings TV</div>
+          <div class="brand-sub" id="brandSub">پلیر دسکتاپ</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title" data-i18n="library">کتابخانه</div>
+        <button class="nav-item active" data-nav="home" id="navHome">
+          <span class="nav-icon">⌂</span>
+          <span class="nav-label" data-i18n="home">خانه</span>
+        </button>
+        <button class="nav-item" data-nav="favorites" id="navFavorites">
+          <span class="nav-icon">★</span>
+          <span class="nav-label" data-i18n="favorites">علاقه‌مندی‌ها</span>
+          <span class="nav-count" id="favCount">0</span>
+        </button>
+        <button class="nav-item" data-nav="recent" id="navRecent">
+          <span class="nav-icon">⟲</span>
+          <span class="nav-label" data-i18n="recent">آخرین‌ها</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section sidebar-packs">
+        <div class="sidebar-section-title" data-i18n="playlists">پلی‌لیست‌ها</div>
+        <div id="packList" class="pack-list">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="ghost-btn" id="btnOpenFile" title="Open local M3U">
+          <span class="nav-icon">📂</span>
+          <span data-i18n="openFile">باز کردن فایل M3U</span>
+        </button>
+        <button class="ghost-btn" id="btnAddUrl" title="Add M3U URL">
+          <span class="nav-icon">＋</span>
+          <span data-i18n="addUrl">افزودن لینک M3U</span>
+        </button>
+        <div class="sidebar-meta">
+          <span id="appVersion">v1.0.0</span>
+          <span class="dot">·</span>
+          <span id="sidebarStatus" data-i18n="ready">آماده</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="page-title-wrap">
+            <div class="page-title" id="pageTitle">همه شبکه‌ها</div>
+            <div class="page-subtitle" id="pageSubtitle">پلی‌لیست اصلی 4Kings TV</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="searchInput" class="search-input" type="search" placeholder="جستجوی شبکه..." autocomplete="off" spellcheck="false" />
+            <kbd class="search-kbd" id="searchKbd">/</kbd>
+          </div>
+          <button class="chip-btn" id="btnReload" title="Reload playlist">
+            <span class="chip-icon">↻</span>
+            <span class="chip-label" data-i18n="reload">بروزرسانی</span>
+          </button>
+          <button class="chip-btn" id="btnLang" title="Switch language">
+            <span class="chip-icon">文</span>
+            <span class="chip-label" id="langLabel">EN</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="content">
+        <!-- Channel browser -->
+        <section class="browser">
+          <div class="browser-toolbar">
+            <div class="group-pills" id="groupPills">
+              <button class="pill active" data-group="__all__" id="pillAll">همه</button>
+            </div>
+            <div class="browser-meta">
+              <span id="channelCount">0 کانال</span>
+            </div>
+          </div>
+
+          <div class="channel-list" id="channelList">
+            <!-- Filled by JS -->
+          </div>
+
+          <div class="empty-state" id="emptyState" style="display:none;">
+            <div class="empty-icon">📺</div>
+            <div class="empty-title" id="emptyTitle">کانالی پیدا نشد</div>
+            <div class="empty-sub" id="emptySub">یک پلی‌لیست را انتخاب کنید یا جستجو را تغییر دهید.</div>
+          </div>
+
+          <div class="loading-state" id="loadingState" style="display:none;">
+            <div class="spinner"></div>
+            <div class="loading-title" id="loadingTitle">در حال دریافت پلی‌لیست...</div>
+            <div class="loading-sub" id="loadingSub">لطفاً صبر کنید</div>
+          </div>
+        </section>
+
+        <!-- Player panel -->
+        <section class="player-panel">
+          <div class="player-shell">
+            <div class="player-video-wrap" id="playerVideoWrap">
+              <video id="video" playsinline></video>
+              <div class="player-overlay" id="playerOverlay">
+                <div class="player-overlay-inner">
+                  <div class="player-overlay-icon">▶</div>
+                  <div class="player-overlay-title" id="overlayTitle">یک شبکه را انتخاب کنید</div>
+                  <div class="player-overlay-sub" id="overlaySub">برای پخش، روی یکی از شبکه‌ها در فهرست کلیک کنید</div>
+                </div>
+              </div>
+              <div class="player-badges">
+                <span class="badge-live" id="badgeLive" style="display:none;"><span class="live-dot"></span><span data-i18n="live">زنده</span></span>
+                <span class="badge-quality" id="badgeQuality" style="display:none;"></span>
+                <span class="badge-source" id="badgeSource" style="display:none;"></span>
+              </div>
+            </div>
+
+            <div class="player-controls">
+              <div class="now-playing">
+                <div class="now-playing-logo" id="nowLogo">
+                  <span id="nowLogoFallback">4K</span>
+                  <img id="nowLogoImg" alt="" style="display:none;" />
+                </div>
+                <div class="now-playing-meta">
+                  <div class="now-playing-name" id="nowName">هنوز شبکه‌ای پخش نشده</div>
+                  <div class="now-playing-sub" id="nowSub">—</div>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <button class="ctl-btn" id="btnPrev" title="Previous channel">⏮</button>
+                <button class="ctl-btn ctl-btn-primary" id="btnPlayPause" title="Play/Pause">▶</button>
+                <button class="ctl-btn" id="btnNext" title="Next channel">⏭</button>
+                <button class="ctl-btn" id="btnStop" title="Stop">■</button>
+                <div class="ctl-sep"></div>
+                <button class="ctl-btn" id="btnMute" title="Mute">🔊</button>
+                <input type="range" id="volumeRange" class="volume-range" min="0" max="100" value="100" />
+                <div class="ctl-spacer"></div>
+                <button class="ctl-btn" id="btnFavorite" title="Favorite">☆</button>
+                <button class="ctl-btn" id="btnRetry" title="Retry / next mirror">↻</button>
+                <button class="ctl-btn" id="btnPiP" title="Picture in Picture">⧉</button>
+                <button class="ctl-btn" id="btnFullscreen" title="Fullscreen">⛶</button>
+              </div>
+
+              <div class="control-row control-row-secondary">
+                <div class="source-info" id="sourceInfo">—</div>
+                <div class="ctl-spacer"></div>
+                <button class="text-btn" id="btnCopyLink" title="Copy stream link">کپی لینک</button>
+                <button class="text-btn" id="btnOpenExternal" title="Open in browser">باز کردن در مرورگر</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-details">
+            <div class="detail-card">
+              <div class="detail-title" data-i18n="aboutApp">درباره این برنامه</div>
+              <p class="detail-text" id="aboutText">
+                4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید.
+              </p>
+              <div class="detail-links">
+                <button class="text-btn" id="btnOpenRepo">GitHub</button>
+                <button class="text-btn" id="btnOpenReleases">Releases</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add URL modal -->
+  <div class="modal" id="urlModal" aria-hidden="true">
+    <div class="modal-backdrop" id="urlModalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-title" id="urlModalTitle">افزودن لینک M3U</div>
+      <div class="modal-sub" id="urlModalSub">یک لینک مستقیم به فایل .m3u یا .m3u8 وارد کنید.</div>
+      <label class="field">
+        <span class="field-label" id="urlModalNameLabel">نام (اختیاری)</span>
+        <input type="text" id="urlModalName" class="field-input" placeholder="My Playlist" />
+      </label>
+      <label class="field">
+        <span class="field-label" id="urlModalUrlLabel">لینک پلی‌لیست</span>
+        <input type="url" id="urlModalUrl" class="field-input" placeholder="https://example.com/playlist.m3u8" />
+      </label>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="urlModalCancel">انصراف</button>
+        <button class="btn-primary" id="urlModalOk">افزودن</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./hls.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
