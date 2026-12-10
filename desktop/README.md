@@ -1,76 +1,49 @@
 # 4Kings TV Desktop (Windows)
 
-نسخهٔ دسکتاپ پلیر پروژهٔ **4Kings IPTV** (همراه اپلیکیشن اندروید).  
-Desktop companion player for the 4Kings IPTV Android app.
+نسخهٔ دسکتاپ پلیر پروژهٔ **4Kings IPTV** (همراه اپ اندروید).  
+Desktop companion player for the 4Kings IPTV project.
 
 > این برنامه فقط **پلیر** است و هیچ محتوای استریمی را میزبانی نمی‌کند.  
 > This app is a **player only** and does not host any stream content.
 
-## خروجی آماده (Ready-to-run)
+## دانلود نسخهٔ آماده (Windows)
 
-یک فایل اجرایی آماده در این مسیر ساخته شده است:
+- صفحهٔ انتشار: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.1.0
+- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.1.0/4KingsTV-Desktop-1.1.0-Setup.exe
 
-- `desktop/dist-standalone/4KingsTV.exe` *(single-file portable)*
-- `desktop/dist-standalone/4KingsTV-Windows.zip` *(package with README + fallback)*
+فایل نصب‌شده یک اپ دسکتاپ واقعی (Electron + NSIS) است؛ مرورگر باز نمی‌کند.
 
-### نحوه اجرا
-1. فایل `4KingsTV.exe` را اجرا کنید.
-2. برنامه پلیر را در مرورگر پیش‌فرض ویندوز باز می‌کند و می‌توانید پلی‌لیست‌ها را انتخاب و پخش کنید.
+## قابلیت‌های نسخهٔ فعلی
 
-> نکته: برای دریافت پلی‌لیست‌ها و پخش استریم‌ها اینترنت لازم است.  
-> Note: Internet is required to load playlists and play streams.
+- رابط Glass Aurora (دوسویه فارسی/English)
+- خواندن پلی‌لیست‌های مخزن 4Kings (GitHub Pages/Raw) با لینک جایگزین/Failover
+- افزودن منبع M3U از URL یا فایل محلی + Drag & Drop
+- علاقه‌مندی‌ها، اخیر، ادامهٔ آخرین کانال، مرتب‌سازی/فیلتر، مخفی‌کردن کانال
+- انتخاب کیفیت/Audio track (در صورت پشتیبانی HLS)، حالت فقط‌صدا، پروفایل بافر، تست سلامت لینک، باز کردن در VLC
+- Tray، Always-on-top، Mini player، PiP/Fullscreen، میانبرهای صفحه‌کلید
+- تنظیمات + بررسی آپدیت داخل برنامه + نمایش metadata همگام‌سازی پلی‌لیست
 
-### روش جایگزین (بدون exe)
-فایل `4KingsTV.html` را مستقیماً با Chrome / Edge / Firefox باز کنید.
+## ساخت از سورس (Development / Build)
 
----
+پیش‌نیاز: Node.js 20+ و npm.
 
-## نسخهٔ کامل Electron (Native desktop window)
-
-سورس نسخهٔ Electron داخل همین پوشه (`desktop/`) آماده است. این نسخه پلیر را داخل یک پنجرهٔ دسکتاپ واقعی اجرا می‌کند و هدرهای `User-Agent/Referer/Origin` را برای برخی استریم‌ها بهتر مدیریت می‌کند.
-
-### پیش‌نیاز
-- Node.js 20+ (LTS)
-- npm
-- اینترنت برای دانلود وابستگی‌ها و باینری Electron
-
-### ساخت EXE ویندوز (روی ویندوز یا لینوکس)
 ```bash
 cd desktop
 npm install
-npx electron-packager . "4Kings TV" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true
+npm run start
 ```
 
-خروجی:
-```
-desktop/dist/4Kings TV-win32-x64/4Kings TV.exe
-```
+ساخت بستهٔ ویندوز (NSIS):
 
-برای ساخت نسخهٔ 32bit:
-```bash
-npx electron-packager . "4Kings TV" --platform=win32 --arch=ia32 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true
-```
-
-### اجرای حالت توسعه
 ```bash
 cd desktop
 npm install
-npx electron .
+npm run dist:win
 ```
 
-## قابلیت‌ها (v1)
-- بارگذاری پلی‌لیست‌های رسمی پروژه 4Kings (همان کاتالوگ اپ اندروید)
-- گروه‌بندی/جستجو/انتخاب شبکه
-- پخش HLS با `hls.js`
-- تلاش خودکار لینک جایگزین (failover) هنگام خطا
-- علاقه‌مندی‌ها و آخرین شبکه‌های دیده‌شده (ذخیره محلی)
-- افزودن لینک M3U دلخواه
-- باز کردن فایل محلی `.m3u/.m3u8`
-- رابط کاربری تیره (OLED) + دو زبانه فارسی/English
+خروجی در `desktop/dist/` ساخته می‌شود (توسط electron-builder).
 
-## ساختار
-- `main.js` - Electron main process (window, headers, file dialog)
-- `preload.js` - secure bridge
-- `renderer/` - UI (HTML/CSS/JS)
-- `assets/` - icon
-- `dist-standalone/` - ready-to-run portable output
+## انتشار خودکار
+
+Workflow مربوط به ساخت/انتشار ویندوز: `.github/workflows/desktop-windows.yml`  
+(روی push مربوط به `desktop/**` یا اجرای دستی، نصب‌کننده ساخته و روی Release با تگ `desktop-vX.Y.Z` منتشر می‌شود.)
