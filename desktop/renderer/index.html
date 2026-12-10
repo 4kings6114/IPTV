@@ -41,6 +41,10 @@
           <span class="nav-icon">↺</span>
           <span class="nav-label" data-i18n="recent">آخرین‌ها</span>
         </button>
+        <button class="nav-item" data-nav="settings" id="navSettings">
+          <span class="nav-icon">⚙</span>
+          <span class="nav-label" data-i18n="settings">تنظیمات</span>
+        </button>
       </div>
 
       <div class="sidebar-section sidebar-packs">
@@ -60,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.0.0</span>
+          <span id="appVersion">v1.1.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -83,6 +87,12 @@
             <input id="searchInput" class="search-input" type="search" placeholder="جستجوی شبکه..." autocomplete="off" spellcheck="false" />
             <kbd class="search-kbd" id="searchKbd">/</kbd>
           </div>
+          <select id="sortSelect" class="chip-select" title="Sort">
+            <option value="default">مرتب‌سازی: پیش‌فرض</option>
+            <option value="name">نام</option>
+            <option value="group">گروه</option>
+            <option value="quality">کیفیت</option>
+          </select>
           <button class="chip-btn" id="btnReload" title="Reload playlist">
             <span class="chip-icon">↻</span>
             <span class="chip-label" data-i18n="reload">بروزرسانی</span>
@@ -94,7 +104,7 @@
         </div>
       </header>
 
-      <div class="content">
+      <div class="content" id="mainContent">
         <section class="browser glass">
           <div class="browser-toolbar">
             <div class="browser-toolbar-left">
@@ -108,7 +118,7 @@
             </div>
           </div>
 
-          <div class="channel-list" id="channelList">
+          <div class="channel-list" id="channelList" tabindex="0">
             <!-- Filled by JS -->
           </div>
 
@@ -176,23 +186,177 @@
                 <div class="ctl-spacer"></div>
                 <button class="text-btn" id="btnCopyLink" title="Copy stream link">کپی لینک</button>
                 <button class="text-btn" id="btnOpenExternal" title="Open in browser">باز کردن در مرورگر</button>
+                <button class="text-btn" id="btnOpenVlc" title="Open in VLC">VLC</button>
+              </div>
+
+              <div class="control-row control-row-tertiary">
+                <label class="inline-control">
+                  <span data-i18n="quality">کیفیت</span>
+                  <select id="qualitySelect" class="mini-select">
+                    <option value="auto">Auto</option>
+                  </select>
+                </label>
+                <label class="inline-control">
+                  <span data-i18n="audioTrack">صدا</span>
+                  <select id="audioTrackSelect" class="mini-select">
+                    <option value="-1">Default</option>
+                  </select>
+                </label>
+                <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Audio only mode">🎧 <span data-i18n="audioOnly">فقط صدا</span></button>
+                <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
+                <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
               </div>
             </div>
           </div>
 
           <div class="player-details glass">
-            <div class="detail-card">
-              <div class="detail-title" data-i18n="aboutApp">درباره این برنامه</div>
-              <p class="detail-text" id="aboutText">
-                4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید.
-              </p>
-              <div class="detail-links">
-                <button class="text-btn" id="btnOpenRepo">GitHub</button>
-                <button class="text-btn" id="btnOpenReleases">Releases</button>
+            <div class="detail-card detail-card-compact">
+              <div class="detail-header-row">
+                <div class="detail-title" data-i18n="channelInfo">اطلاعات کانال</div>
+                <button class="text-btn" id="btnHealthCheck" data-i18n="healthCheck">تست لینک‌ها</button>
               </div>
+              <div class="channel-info-grid" id="channelInfoGrid">
+                <div class="info-item"><span class="info-k" data-i18n="group">گروه</span><span class="info-v" id="infoGroup">—</span></div>
+                <div class="info-item"><span class="info-k" data-i18n="qualityLabel">کیفیت</span><span class="info-v" id="infoQuality">—</span></div>
+                <div class="info-item"><span class="info-k" data-i18n="mirrors">آینه‌ها</span><span class="info-v" id="infoMirrors">—</span></div>
+                <div class="info-item"><span class="info-k" data-i18n="format">فرمت</span><span class="info-v" id="infoFormat">—</span></div>
+              </div>
+              <div class="mirrors-list" id="mirrorsList"></div>
+              <div class="health-log" id="healthLog"></div>
             </div>
           </div>
         </section>
+      </div>
+
+      <!-- Settings view -->
+      <div class="settings-view" id="settingsView" style="display:none;">
+        <div class="settings-grid">
+          <section class="settings-card glass">
+            <div class="settings-card-title" data-i18n="appearance">ظاهر</div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingTheme" data-i18n="theme">تم</label>
+              <select id="settingTheme" class="setting-input">
+                <option value="aurora">Glass Aurora</option>
+                <option value="oled">OLED Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingAccent" data-i18n="accent">رنگ تأکیدی</label>
+              <select id="settingAccent" class="setting-input">
+                <option value="violet">Violet / Aqua</option>
+                <option value="blue">Blue</option>
+                <option value="green">Green</option>
+                <option value="amber">Amber</option>
+                <option value="rose">Rose</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingFontSize" data-i18n="fontSize">اندازه فونت</label>
+              <select id="settingFontSize" class="setting-input">
+                <option value="small">کوچک</option>
+                <option value="normal" selected>معمولی</option>
+                <option value="large">بزرگ</option>
+                <option value="xlarge">خیلی بزرگ</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingCompact" data-i18n="compactMode">حالت فشرده</label>
+              <label class="switch"><input type="checkbox" id="settingCompact"><span class="switch-ui"></span></label>
+            </div>
+          </section>
+
+          <section class="settings-card glass">
+            <div class="settings-card-title" data-i18n="playbackSettings">پخش</div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingBuffer" data-i18n="bufferProfile">پروفایل بافر</label>
+              <select id="settingBuffer" class="setting-input">
+                <option value="low">کم‌تاخیر</option>
+                <option value="balanced" selected>متعادل</option>
+                <option value="stable">پایدار</option>
+                <option value="weak">اینترنت ضعیف</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingAutoNextMirror" data-i18n="autoFailover">Failover خودکار</label>
+              <label class="switch"><input type="checkbox" id="settingAutoNextMirror" checked><span class="switch-ui"></span></label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingResume" data-i18n="resumeLast">ادامهٔ آخرین کانال</label>
+              <label class="switch"><input type="checkbox" id="settingResume" checked><span class="switch-ui"></span></label>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingLowData" data-i18n="lowDataMode">حالت کم‌مصرف</label>
+              <label class="switch"><input type="checkbox" id="settingLowData"><span class="switch-ui"></span></label>
+            </div>
+          </section>
+
+          <section class="settings-card glass">
+            <div class="settings-card-title" data-i18n="syncSettings">پلی‌لیست و همگام‌سازی</div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingAutoRefresh" data-i18n="autoRefresh">رفرش خودکار</label>
+              <select id="settingAutoRefresh" class="setting-input">
+                <option value="0">خاموش</option>
+                <option value="6">هر ۶ ساعت</option>
+                <option value="12">هر ۱۲ ساعت</option>
+                <option value="24" selected>هر ۲۴ ساعت</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" data-i18n="lastSync">آخرین همگام‌سازی</label>
+              <div class="setting-value" id="settingLastSync">—</div>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label" data-i18n="repoSource">منبع پروژه</label>
+              <div class="setting-value setting-value-wrap">github.com/4kings6114/IPTV</div>
+            </div>
+            <div class="setting-actions">
+              <button class="btn-secondary" id="btnSyncNow" data-i18n="syncNow">همگام‌سازی الان</button>
+              <button class="btn-secondary" id="btnClearCache" data-i18n="clearCache">پاک کردن کش</button>
+            </div>
+          </section>
+
+          <section class="settings-card glass">
+            <div class="settings-card-title" data-i18n="dataSettings">داده و بکاپ</div>
+            <p class="setting-note" data-i18n="dataNote">خروجی/ورودی علاقه‌مندی‌ها، تنظیمات و منابع سفارشی (JSON).</p>
+            <div class="setting-actions">
+              <button class="btn-secondary" id="btnExportData" data-i18n="exportData">خروجی JSON</button>
+              <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON</button>
+            </div>
+            <input type="file" id="importDataFile" accept=".json,application/json" style="display:none" />
+            <div class="setting-row" style="margin-top:14px;">
+              <label class="setting-label" data-i18n="customSourcesCount">منابع سفارشی</label>
+              <div class="setting-value" id="customSourcesCount">0</div>
+            </div>
+            <div class="custom-sources-list" id="customSourcesList"></div>
+          </section>
+
+          <section class="settings-card glass settings-card-wide">
+            <div class="settings-card-title" data-i18n="updateSection">آپدیت برنامه</div>
+            <div class="update-box">
+              <div class="update-meta">
+                <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.1.0</strong></div>
+                <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
+                <div class="update-latest" id="updateLatest"></div>
+              </div>
+              <div class="setting-actions">
+                <button class="btn-primary" id="btnCheckUpdate" data-i18n="checkUpdate">بررسی آپدیت</button>
+                <button class="btn-secondary" id="btnOpenUpdate" style="display:none;" data-i18n="downloadUpdate">دانلود آپدیت</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card glass settings-card-wide">
+            <div class="settings-card-title" data-i18n="aboutApp">درباره این برنامه</div>
+            <p class="setting-note" id="aboutText">
+              4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید.
+            </p>
+            <div class="detail-links">
+              <button class="text-btn" id="btnOpenRepo">GitHub</button>
+              <button class="text-btn" id="btnOpenReleases">Releases</button>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
   </div>

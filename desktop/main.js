@@ -1,12 +1,13 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, Tray, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { spawn } = require('child_process');
 
 let mainWindow = null;
+let tray = null;
+let isQuitting = false;
 let activeStreamHeaders = {
-  // keyed by request host (lowercase) -> { ua, referer, origin }
   byHost: {},
-  // fallback applied when a request looks like media/playlist
   defaultUa: '',
   defaultReferer: '',
   defaultOrigin: '',
@@ -35,20 +36,13 @@ function applyHeaderRules(details) {
   const referer = (rule && rule.referer) || activeStreamHeaders.defaultReferer;
   const origin = (rule && rule.origin) || activeStreamHeaders.defaultOrigin;
 
-  // Only override when we have an explicit value. This keeps normal requests working.
-  if (ua) {
-    requestHeaders['User-Agent'] = ua;
-    // Also set sec-ch-ua hints off? Not necessary.
-  }
+  if (ua) requestHeaders['User-Agent'] = ua;
   if (referer) {
     requestHeaders['Referer'] = referer;
     requestHeaders['Referrer'] = referer;
   }
-  if (origin) {
-    requestHeaders['Origin'] = origin;
-  }
+  if (origin) requestHeaders['Origin'] = origin;
 
-  // Some streams reject requests with weird Accept from Electron; be permissive for media.
   if (isMediaRequest(details)) {
     if (!requestHeaders['Accept'] || requestHeaders['Accept'] === '*/*') {
       requestHeaders['Accept'] = '*/*';
@@ -61,8 +55,6 @@ function applyHeaderRules(details) {
 function installHeaderInterceptor() {
   const ses = session.defaultSession;
   if (!ses) return;
-
-  // Remove previous listener if any (hot reload / safety)
   try { ses.webRequest.onBeforeSendHeaders(null); } catch (_) { /* noop */ }
 
   const filter = { urls: ['*://*/*'] };
@@ -73,17 +65,39 @@ function installHeaderInterceptor() {
       callback({ requestHeaders: details.requestHeaders });
     }
   });
+}
 
-  // Also strip X-Frame-Options / frame-ancestors? Not needed for this app.
+function createTray() {
+  if (tray) return tray;
+  const iconPath = path.join(__dirname, 'assets', 'icon.png');
+  let img = nativeImage.createFromPath(iconPath);
+  if (img.isEmpty()) img = nativeImage.createEmpty();
+  tray = new Tray(img.resize({ width: 16, height: 16 }));
+  tray.setToolTip('4Kings TV');
+  const contextMenu = Menu.buildFromTemplate([
+    { label: 'Show 4Kings TV', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } } },
+    { label: 'Play/Pause', click: () => { if (mainWindow) mainWindow.webContents.send('tray-command', 'toggle-play'); } },
+    { label: 'Next channel', click: () => { if (mainWindow) mainWindow.webContents.send('tray-command', 'next'); } },
+    { label: 'Previous channel', click: () => { if (mainWindow) mainWindow.webContents.send('tray-command', 'prev'); } },
+    { type: 'separator' },
+    { label: 'Quit', click: () => { isQuitting = true; app.quit(); } },
+  ]);
+  tray.setContextMenu(contextMenu);
+  tray.on('double-click', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isVisible()) mainWindow.focus();
+    else mainWindow.show();
+  });
+  return tray;
 }
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    width: 1500,
+    height: 940,
     minWidth: 1100,
     minHeight: 700,
-    backgroundColor: '#000000',
+    backgroundColor: '#0a0a1a',
     title: '4Kings TV',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     autoHideMenuBar: true,
@@ -92,7 +106,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
-      webSecurity: false, // needed for cross-origin M3U/HLS fetches in desktop IPTV player
+      webSecurity: false,
       backgroundThrottling: false,
     },
     show: false,
@@ -106,22 +120,34 @@ function createWindow() {
     return { action: 'deny' };
   });
 
+  mainWindow.on('close', (e) => {
+    if (!isQuitting && process.platform !== 'darwin') {
+      // Keep running in tray if tray exists
+      if (tray) {
+        e.preventDefault();
+        mainWindow.hide();
+        return;
+      }
+    }
+  });
+
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
 app.whenReady().then(() => {
-  // A friendly UA helps with some IPTV endpoints that block empty/default UAs.
   try {
     session.defaultSession.setUserAgent(
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/1.0'
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/1.1'
     );
   } catch (_) { /* noop */ }
 
   installHeaderInterceptor();
   createWindow();
+  try { createTray(); } catch (_) { /* tray may fail in some envs */ }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    else if (mainWindow) mainWindow.show();
   });
 });
 
@@ -129,8 +155,9 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
+app.on('before-quit', () => { isQuitting = true; });
+
 ipcMain.handle('set-stream-headers', (_event, payload) => {
-  // payload: { rules: [{host, ua, referer, origin}], defaultUa, defaultReferer, defaultOrigin }
   const next = { byHost: {}, defaultUa: '', defaultReferer: '', defaultOrigin: '' };
   if (payload && Array.isArray(payload.rules)) {
     for (const r of payload.rules) {
@@ -171,8 +198,8 @@ ipcMain.handle('save-text-file', async (_event, { defaultName, content, filters 
   const owner = mainWindow || undefined;
   const res = await dialog.showSaveDialog(owner, {
     title: 'Save file',
-    defaultPath: defaultName || 'export.m3u',
-    filters: filters || [{ name: 'M3U Playlist', extensions: ['m3u'] }],
+    defaultPath: defaultName || 'export.json',
+    filters: filters || [{ name: 'JSON', extensions: ['json'] }, { name: 'M3U Playlist', extensions: ['m3u'] }],
   });
   if (res.canceled || !res.filePath) return { canceled: true };
   fs.writeFileSync(res.filePath, content || '', 'utf-8');
@@ -194,4 +221,72 @@ ipcMain.handle('toggle-fullscreen', () => {
   const next = !mainWindow.isFullScreen();
   mainWindow.setFullScreen(next);
   return next;
+});
+
+ipcMain.handle('toggle-always-on-top', () => {
+  if (!mainWindow) return false;
+  const next = !mainWindow.isAlwaysOnTop();
+  mainWindow.setAlwaysOnTop(next, 'floating');
+  return next;
+});
+
+ipcMain.handle('get-always-on-top', () => {
+  if (!mainWindow) return false;
+  return mainWindow.isAlwaysOnTop();
+});
+
+ipcMain.handle('minimize-window', () => {
+  if (!mainWindow) return false;
+  mainWindow.minimize();
+  return true;
+});
+
+ipcMain.handle('hide-window', () => {
+  if (!mainWindow) return false;
+  mainWindow.hide();
+  return true;
+});
+
+ipcMain.handle('show-window', () => {
+  if (!mainWindow) return false;
+  mainWindow.show();
+  mainWindow.focus();
+  return true;
+});
+
+ipcMain.handle('quit-app', () => {
+  isQuitting = true;
+  app.quit();
+  return true;
+});
+
+ipcMain.handle('open-in-vlc', async (_event, url) => {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
+  // Best-effort: try common VLC paths, else fall back to shell.openExternal
+  const candidates = process.platform === 'win32'
+    ? [
+        'C:\\Program Files\\VideoLAN\\VLC\\vlc.exe',
+        'C:\\Program Files (x86)\\VideoLAN\\VLC\\vlc.exe',
+      ]
+    : process.platform === 'darwin'
+      ? ['/Applications/VLC.app/Contents/MacOS/VLC']
+      : ['vlc', '/usr/bin/vlc', '/usr/bin/vlc-wrapper'];
+
+  for (const cmd of candidates) {
+    try {
+      if (cmd.includes('\\') || cmd.includes('/Applications')) {
+        if (!fs.existsSync(cmd)) continue;
+      }
+      const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
+      child.unref();
+      return { ok: true, cmd };
+    } catch (_) { /* try next */ }
+  }
+  // Fallback
+  try {
+    await shell.openExternal(url);
+    return { ok: true, fallback: true };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
 });
