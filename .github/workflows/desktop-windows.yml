@@ -1,6 +1,11 @@
 name: Build Desktop Windows
 
 on:
+  push:
+    branches: ["arena/59866359-iptv"]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-windows.yml"
   workflow_dispatch:
     inputs:
       version:
@@ -69,7 +74,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: ${{ inputs.publish_release }}
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
