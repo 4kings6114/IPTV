@@ -470,6 +470,9 @@
     alwaysOnTop: false,
     lastPlayed: null,      // {packId, channelKey}
     updateInfo: null,
+    logs: [],
+    lastError: '',
+    playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
   };
 
   // ---------------------------------------------------------------------------
@@ -516,6 +519,7 @@
     btnCopyLink: $('btnCopyLink'),
     btnOpenExternal: $('btnOpenExternal'),
     btnHideChannel: $('btnHideChannel'),
+    btnPinChannel: $('btnPinChannel'),
     settingShowHidden: $('settingShowHidden'),
     btnUnhideAll: $('btnUnhideAll'),
     btnClearRecent: $('btnClearRecent'),
@@ -574,6 +578,13 @@
     updateLatest: $('updateLatest'),
     settingsAppVersion: $('settingsAppVersion'),
     nowPill: $('nowPill'),
+    diagLog: $('diagLog'),
+    diagLastError: $('diagLastError'),
+    diagPlayState: $('diagPlayState'),
+    btnCopyDiag: $('btnCopyDiag'),
+    btnClearDiag: $('btnClearDiag'),
+    hiddenChannelsList: $('hiddenChannelsList'),
+    playStats: $('playStats'),
     urlModal: $('urlModal'),
     urlModalBackdrop: $('urlModalBackdrop'),
     urlModalTitle: $('urlModalTitle'),
@@ -640,6 +651,147 @@
 
   function setStatus(text) {
     el.sidebarStatus.textContent = text;
+  }
+
+  function logEvent(level, msg, meta) {
+    const entry = {
+      ts: new Date().toISOString(),
+      level: level || 'info',
+      msg: String(msg || ''),
+      meta: meta && typeof meta === 'object' ? meta : undefined,
+    };
+    state.logs.push(entry);
+    if (state.logs.length > 300) state.logs = state.logs.slice(-300);
+    if (level === 'error') state.lastError = entry.msg;
+    if (el.diagLastError && level === 'error') el.diagLastError.textContent = entry.msg.slice(0, 160);
+    // lightweight render only when settings is open
+    if (state.nav === 'settings') renderDiagLog();
+  }
+
+  function renderDiagLog() {
+    if (el.diagLastError) el.diagLastError.textContent = state.lastError || '—';
+    if (el.diagPlayState) {
+      const ch = getChannelByKey(state.playing.channelKey);
+      const s = state.playStats || {};
+      const parts = [];
+      if (ch) parts.push(ch.name);
+      if (s.resolution) parts.push(s.resolution);
+      if (s.bitrate) parts.push(s.bitrate);
+      if (s.buffer) parts.push('buf ' + s.buffer);
+      if (s.dropped) parts.push('drop ' + s.dropped);
+      el.diagPlayState.textContent = parts.join(' · ') || '—';
+    }
+    if (!el.diagLog) return;
+    const items = state.logs.slice(-80).reverse();
+    if (!items.length) {
+      el.diagLog.innerHTML = '<div class="muted-note">هنوز رویدادی ثبت نشده.</div>';
+      return;
+    }
+    el.diagLog.innerHTML = items.map(e => {
+      const t = e.ts ? e.ts.replace('T',' ').replace('Z','').slice(11, 19) : '';
+      const cls = e.level === 'error' ? 'error' : (e.level === 'warn' ? 'warn' : (e.level === 'good' ? 'good' : ''));
+      return `<div class="diag-line ${cls}"><span class="diag-time">${escapeHtml(t)}</span>${escapeHtml(e.msg)}</div>`;
+    }).join('');
+  }
+
+  function renderPlayStats() {
+    if (!el.playStats) return;
+    const s = state.playStats || {};
+    const parts = [];
+    if (s.resolution) parts.push(`<span>📐 ${escapeHtml(s.resolution)}</span>`);
+    if (s.bitrate) parts.push(`<span>📶 ${escapeHtml(s.bitrate)}</span>`);
+    if (s.buffer) parts.push(`<span>⏳ buffer ${escapeHtml(s.buffer)}</span>`);
+    if (s.codec) parts.push(`<span>🎞 ${escapeHtml(s.codec)}</span>`);
+    if (s.dropped) parts.push(`<span>⚠ dropped ${escapeHtml(String(s.dropped))}</span>`);
+    el.playStats.innerHTML = parts.join('');
+  }
+
+  function updatePlayStatsFromHls(hls) {
+    if (!hls) return;
+    try {
+      const lvl = hls.levels && hls.levels[hls.currentLevel];
+      if (lvl) {
+        const h = lvl.height ? `${lvl.height}p` : '';
+        const bw = lvl.bitrate ? `${(lvl.bitrate/1000000).toFixed(2)} Mbps` : '';
+        state.playStats.resolution = h || state.playStats.resolution;
+        state.playStats.bitrate = bw || state.playStats.bitrate;
+        if (lvl.videoCodec || lvl.audioCodec) state.playStats.codec = [lvl.videoCodec, lvl.audioCodec].filter(Boolean).join('/');
+      }
+      // buffer
+      const v = el.video;
+      if (v && v.buffered && v.buffered.length) {
+        const end = v.buffered.end(v.buffered.length - 1);
+        const buf = Math.max(0, end - (v.currentTime || 0));
+        state.playStats.buffer = buf.toFixed(1) + 's';
+      }
+      if (v && v.getVideoPlaybackQuality) {
+        const q = v.getVideoPlaybackQuality();
+        if (q && typeof q.droppedVideoFrames === 'number') state.playStats.dropped = q.droppedVideoFrames;
+      } else if (v && typeof v.webkitDroppedFrameCount === 'number') {
+        state.playStats.dropped = v.webkitDroppedFrameCount;
+      }
+    } catch (_) {}
+    renderPlayStats();
+  }
+
+  async function copyDiagnostics() {
+    const lines = [];
+    lines.push('4Kings TV Desktop diagnostics');
+    lines.push('version=' + (window._appVersion || 'unknown'));
+    lines.push('time=' + new Date().toISOString());
+    lines.push('lang=' + state.lang);
+    lines.push('activePack=' + state.activePackId);
+    lines.push('settings=' + JSON.stringify(state.settings));
+    const ch = getChannelByKey(state.playing.channelKey);
+    if (ch) {
+      lines.push('channel=' + (ch.name || ''));
+      const src = (ch.sources||[])[state.playing.sourceIndex] || null;
+      if (src) lines.push('source=' + (src.url || ''));
+    }
+    lines.push('lastError=' + (state.lastError || ''));
+    lines.push('--- logs ---');
+    state.logs.slice(-120).forEach(e => lines.push(`[${e.ts}] [${e.level}] ${e.msg}`));
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(state.lang === 'fa' ? 'گزارش کپی شد' : 'Diagnostics copied', 'good');
+    } catch (_) {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(state.lang === 'fa' ? 'گزارش کپی شد' : 'Diagnostics copied', 'good'); } catch(e) { showToast('Copy failed', 'error'); }
+      ta.remove();
+    }
+  }
+
+  // Feature 5: persistent last-good playlist cache (capped)
+  function packCacheKey(packId) { return 'iptv-pack-cache:' + String(packId || ''); }
+  function saveCachedPackText(packId, text) {
+    try {
+      if (!packId || !text) return;
+      const s = String(text);
+      if (s.length > 1500000) return; // too big for localStorage
+      localStorage.setItem(packCacheKey(packId), JSON.stringify({ ts: Date.now(), text: s }));
+    } catch (_) { /* quota/other */ }
+  }
+  function loadCachedPackText(packId) {
+    try {
+      const raw = localStorage.getItem(packCacheKey(packId));
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (p && typeof p.text === 'string' && p.text.length > 0) return { ts: p.ts || 0, text: p.text };
+      return null;
+    } catch (_) { return null; }
+  }
+  function clearPackTextCache() {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('iptv-pack-cache:')) keys.push(k);
+      }
+      keys.forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
   }
 
   function persist() {
@@ -1267,18 +1419,21 @@
 
     const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
     state.packCache.set(pack.id, { channels, ts: now });
+    saveCachedPackText(pack.id, primaryRes.value.text);
     return channels;
   }
 
   async function loadCustomPack(pack) {
     if (pack._localContent) {
       const entries = parseM3u(pack._localContent);
+      saveCachedPackText(pack.id, pack._localContent);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     if (pack._url) {
       const text = await fetchText(pack._url, 25000);
       const entries = parseM3u(text);
       if (entries.length === 0) throw new Error('Empty playlist');
+      saveCachedPackText(pack.id, text);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     return [];
@@ -1742,6 +1897,8 @@
     state.playing.channelKey = key;
     state.playing.failedSources = new Set();
     state.playing.sourceIndex = 0;
+    state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
+    renderPlayStats();
 
     // Add to recent
     pushRecent(channel);
@@ -1749,6 +1906,7 @@
 
     // Update URL bar state / header
     updateNowPlayingUI(channel, channel.sources[0], 0);
+    logEvent('info', `Play request: ${channel.name || ''}`);
 
     await playCurrentSource(channel, { forceRestart: !!opts.forceRestart });
   }
@@ -1810,12 +1968,15 @@
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
         populateQualityLevels(hls);
         populateAudioTracks(hls);
+        updatePlayStatsFromHls(hls);
+        logEvent('good', 'Manifest parsed: ' + (channel.name || ''));
         const p = el.video.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(() => { /* autoplay blocked or other */ });
+          p.catch((e) => { logEvent('warn', 'Autoplay blocked: ' + (e && e.message ? e.message : e)); });
         }
       });
-      hls.on(window.Hls.Events.LEVEL_SWITCHED, () => { syncQualityLabel(hls); });
+      hls.on(window.Hls.Events.LEVEL_SWITCHED, () => { syncQualityLabel(hls); updatePlayStatsFromHls(hls); });
+      hls.on(window.Hls.Events.FRAG_BUFFERED, () => { updatePlayStatsFromHls(hls); });
 
       hls.on(window.Hls.Events.ERROR, (_event, data) => {
         if (!data) return;
@@ -1870,19 +2031,25 @@
 
   function failoverToNextMirror(channel, reason) {
     if (!channel || !channel.sources || channel.sources.length === 0) return;
-    if (!state.settings.autoFailover) {
-      setStatus(t('error') + (reason ? ' [' + reason + ']' : ''), 'error');
-      showToast(t('error') + (reason ? ' (' + reason + ')' : ''), 'error');
+    const reasonText = reason ? String(reason) : 'unknown';
+    const total = channel.sources.length;
+    const current = state.playing.sourceIndex;
+
+    if (!state.settings.autoFailover && reasonText !== 'manual') {
+      setStatus(t('error') + ' [' + reasonText + ']');
+      showToast(t('error') + ' (' + reasonText + ')', 'error');
+      logEvent('error', `Playback failed (${reasonText}) on mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
       return;
     }
-    const current = state.playing.sourceIndex;
-    state.playing.failedSources.add(current);
 
-    const total = channel.sources.length;
+    state.playing.failedSources.add(current);
     const failedCount = state.playing.failedSources.size;
+    logEvent('warn', `Failover (${reasonText}) mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
+
     if (failedCount >= total) {
       showToast(t('allMirrorsFailed'), 'error');
       setStatus(t('error') + ': ' + t('allMirrorsFailed'));
+      logEvent('error', `All mirrors failed for ${channel.name || channel.key}`);
       return;
     }
 
@@ -1947,6 +2114,8 @@
     el.video.load();
     setStatus(t('stopped'));
     el.btnPlayPause.textContent = '▶';
+    state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
+    renderPlayStats();
     // keep selected channel but mark not playing
     // don't clear playing.channelKey so UI still shows what was selected
   }
@@ -1992,6 +2161,13 @@
     if (!ch) return;
     // If not currently playing, just play.
     if (!state.playing.channelKey) { playChannelByKey(ch.key); return; }
+    // If all mirrors failed, reset and retry from current
+    if (state.playing.failedSources && state.playing.failedSources.size >= (ch.sources || []).length) {
+      state.playing.failedSources = new Set();
+      logEvent('info', 'Manual retry: reset failed mirrors for ' + (ch.name || ''));
+      playCurrentSource(ch);
+      return;
+    }
     // Try next mirror
     failoverToNextMirror(ch, 'manual');
   }
@@ -2118,7 +2294,37 @@
       state.groups = [];
       renderGroups();
       renderChannelList();
-      setStatus(t('error'));
+      setStatus(t('error') + ': ' + (state.loadingError || ''));
+      logEvent('error', 'Playlist load failed: ' + (state.loadingError || err));
+      // Fallback to last-good cached text for this pack (feature 5)
+      const fallback = loadCachedPackText(pack.id);
+      if (fallback) {
+        try {
+          const entries = parseM3u(fallback.text);
+          if (entries.length > 0) {
+            state.channels = buildChannelsWithMirrors(pack.id, entries, [], []);
+            state.groups = computeGroups(state.channels);
+            state.activeGroup = '__all__';
+            applyFilter();
+            state.loading = false;
+            state.loadingError = null;
+            renderGroups();
+            renderChannelList();
+            setStatus(t('ready') + (state.lang==='fa' ? ' (کش محلی)' : ' (local cache)'));
+            logEvent('warn', 'Loaded playlist from local cache fallback: ' + pack.id);
+            // Auto-select/resume (same as success path)
+            if (state.filteredChannels.length > 0) {
+              let target = null;
+              if (state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
+                target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
+              }
+              if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
+              if (!target) target = state.filteredChannels[0];
+              selectChannel(target.key, false);
+            }
+          }
+        } catch (e2) { /* ignore */ }
+      }
     }
   }
 
@@ -2134,7 +2340,7 @@
     el.pageSubtitle.textContent = t('officialRepo');
 
     const items = Object.values(state.favorites)
-      .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))
+      .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.savedAt || 0) - (a.savedAt || 0)))
       .map(f => ({
         key: f.key,
         packId: f.packId || '',
@@ -2207,29 +2413,12 @@
       if (opt) opt.textContent = fa ? faText : enText;
     };
 
-    // settings section titles by order (simple approach)
-    const titles = document.querySelectorAll('.settings-card-title');
-    const subs = document.querySelectorAll('.settings-card-sub');
-    const titlePairs = [
-      ['ظاهر و زبان', 'Appearance & Language'],
-      ['پخش و شبکه', 'Playback & Network'],
-      ['پلی‌لیست و همگام‌سازی', 'Playlist & Sync'],
-      ['منبع‌های دلخواه (M3U)', 'Custom Sources (M3U)'],
-      ['داده و پشتیبان‌گیری', 'Data & Backup'],
-      ['به‌روزرسانی دسکتاپ', 'Desktop Update'],
-      ['درباره', 'About'],
-    ];
-    titles.forEach((n, i) => { if (titlePairs[i]) n.textContent = fa ? titlePairs[i][0] : titlePairs[i][1]; });
-    const subPairs = [
-      ['تم، رنگ تأکیدی، اندازه فونت و حالت فشرده.', 'Theme, accent color, font size, and compact mode.'],
-      ['بافر، failover، ادامه پخش و حالت کم‌مصرف.', 'Buffer, failover, resume playback, and low-data mode.'],
-      ['همگام با مخزن 4Kings و تنظیم بازه بازخوانی خودکار.', 'Sync with the 4Kings repo and configure auto-refresh.'],
-      ['مدیریت لینک/فایل‌های اضافه‌شده توسط شما.', 'Manage links/files you added.'],
-      ['خروجی/ورودی تنظیمات، علاقه‌مندی‌ها و منابع.', 'Export/import settings, favorites, and sources.'],
-      ['بررسی نسخه جدید اپ دسکتاپ و باز کردن صفحه دانلود.', 'Check for a new desktop version and open the download page.'],
-      ['4Kings TV Desktop', '4Kings TV Desktop'],
-    ];
-    subs.forEach((n, i) => { if (subPairs[i]) n.textContent = fa ? subPairs[i][0] : subPairs[i][1]; });
+    // settings card titles that lack data-i18n
+    document.querySelectorAll('.settings-card-title').forEach(n => {
+      const t0 = (n.textContent || '').trim();
+      if (t0.includes('عیب‌یابی') || t0.toLowerCase().includes('diagnostic')) n.textContent = fa ? 'عیب‌یابی و گزارش (Diagnostics)' : 'Diagnostics & Logs';
+      if (t0 === 'کانال‌های پنهان' || t0.toLowerCase() === 'hidden channels') n.textContent = fa ? 'کانال‌های پنهان' : 'Hidden Channels';
+    });
 
     // setting labels/descs (by known IDs order)
     const labelMap = [
@@ -2254,7 +2443,9 @@
       const desc = row.querySelector('.setting-desc');
       if (!label) return;
       const txt = label.textContent.trim();
-      const match = labelMap.find(m => m[1] === txt || m[2] === txt);
+      const control = row.querySelector('input,select');
+      const controlId = control ? control.id : '';
+      const match = labelMap.find(m => m[1] === txt || m[2] === txt || (controlId && m[0] === controlId));
       if (match) { label.textContent = fa ? match[1] : match[2]; if (desc) desc.textContent = fa ? match[3] : match[4]; }
     });
 
@@ -2265,10 +2456,13 @@
     setText('btnImportData', 'ورود فایل پشتیبان', 'Import backup');
     setText('btnCheckUpdate', 'بررسی آپدیت', 'Check for update');
     setText('btnOpenUpdate', 'باز کردن صفحه دانلود/آپدیت', 'Open download/update page');
-    setText('btnHideChannel', 'پنهان کردن کانال', 'Hide channel');
+    setText('btnHideChannel', '🙈 مخفی کردن', '🙈 Hide');
+    setText('btnPinChannel', '📌 پین', '📌 Pin');
     setText('btnUnhideAll', 'نمایش همه کانال‌های پنهان‌شده', 'Unhide all channels');
     setText('btnClearRecent', 'پاک کردن اخیر', 'Clear recent');
     setText('btnClearFavorites', 'پاک کردن علاقه‌مندی‌ها', 'Clear favorites');
+    setText('btnCopyDiag', 'کپی گزارش عیب‌یابی', 'Copy diagnostics');
+    setText('btnClearDiag', 'پاک کردن لاگ', 'Clear log');
     setText('btnHealthCheck', 'تست سلامت لینک‌ها', 'Health check links');
     setText('btnOpenVlc', 'باز کردن در VLC', 'Open in VLC');
 
@@ -2565,13 +2759,52 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.1.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.2.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
     }
     renderCustomSourcesList();
+    renderHiddenChannelsList();
+    renderDiagLog();
     updateUpdateUI();
+  }
+
+  function renderHiddenChannelsList() {
+    if (!el.hiddenChannelsList) return;
+    const keys = Object.keys(state.hiddenChannels || {}).filter(k => state.hiddenChannels[k]);
+    if (!keys.length) {
+      el.hiddenChannelsList.innerHTML = `<div class="muted-note">${escapeHtml(state.lang === 'fa' ? 'کانال پنهانی وجود ندارد.' : 'No hidden channels.')}</div>`;
+      return;
+    }
+    // We may not have names for all hidden keys; try to resolve from current channels/favorites/recent
+    const nameFor = (key) => {
+      const c = (state.channels || []).find(x => x.key === key);
+      if (c) return c.name;
+      const f = state.favorites[key];
+      if (f) return f.name;
+      const r = (state.recent || []).find(x => x.key === key);
+      if (r) return r.name;
+      return key;
+    };
+    el.hiddenChannelsList.innerHTML = keys.slice(0, 200).map(key => `
+      <div class="hidden-item-row">
+        <div class="hidden-item-name" title="${escapeHtml(key)}">${escapeHtml(nameFor(key))}</div>
+        <div class="hidden-item-actions">
+          <button class="btn-secondary btn-small" data-unhide-key="${escapeHtml(key)}">${escapeHtml(state.lang==='fa'?'نمایش':'Unhide')}</button>
+        </div>
+      </div>
+    `).join('');
+    el.hiddenChannelsList.querySelectorAll('[data-unhide-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-unhide-key');
+        delete state.hiddenChannels[key];
+        persist();
+        renderHiddenChannelsList();
+        applyFilter();
+        renderChannelList();
+      });
+    });
   }
 
   function renderCustomSourcesList() {
@@ -2582,15 +2815,21 @@
       el.customSourcesList.innerHTML = `<div class="muted-note">${escapeHtml(t('noCustomSources'))}</div>`;
       return;
     }
-    el.customSourcesList.innerHTML = items.map(src => `
+    el.customSourcesList.innerHTML = items.map((src, idx) => `
       <div class="custom-source-row">
         <div class="custom-source-main">
           <div class="custom-source-name">${escapeHtml(src.name || t('customSource'))}</div>
           <div class="custom-source-url">${escapeHtml(src._local ? (t('fileLoaded')) : (src.url || ''))}</div>
         </div>
-        <button class="btn-secondary btn-small" data-delete-source="${escapeHtml(src.id)}">${escapeHtml(t('deleteSource'))}</button>
+        <div class="hidden-item-actions">
+          <button class="btn-secondary btn-small" data-rename-source="${escapeHtml(src.id)}">${escapeHtml(state.lang==='fa'?'نام':'Rename')}</button>
+          <button class="btn-secondary btn-small" data-up-source="${idx}" ${idx===0?'disabled':''}>↑</button>
+          <button class="btn-secondary btn-small" data-down-source="${idx}" ${idx===items.length-1?'disabled':''}>↓</button>
+          <button class="btn-secondary btn-small" data-delete-source="${escapeHtml(src.id)}">${escapeHtml(t('deleteSource'))}</button>
+        </div>
       </div>
     `).join('');
+
     el.customSourcesList.querySelectorAll('[data-delete-source]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-delete-source');
@@ -2599,6 +2838,36 @@
         persist();
         renderPacks();
         renderCustomSourcesList();
+        logEvent('info', 'Custom source deleted: ' + id);
+      });
+    });
+    el.customSourcesList.querySelectorAll('[data-rename-source]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rename-source');
+        const src = (state.customSources || []).find(s => s.id === id);
+        if (!src) return;
+        const next = prompt(state.lang === 'fa' ? 'نام جدید منبع:' : 'New source name:', src.name || '');
+        if (next === null) return;
+        src.name = String(next).trim() || src.name || 'Custom';
+        persist(); renderPacks(); renderCustomSourcesList();
+      });
+    });
+    el.customSourcesList.querySelectorAll('[data-up-source]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-up-source'));
+        if (i > 0 && state.customSources[i-1] && state.customSources[i]) {
+          const t = state.customSources[i-1]; state.customSources[i-1] = state.customSources[i]; state.customSources[i] = t;
+          persist(); renderPacks(); renderCustomSourcesList();
+        }
+      });
+    });
+    el.customSourcesList.querySelectorAll('[data-down-source]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-down-source'));
+        if (i >= 0 && state.customSources[i+1] && state.customSources[i]) {
+          const t = state.customSources[i+1]; state.customSources[i+1] = state.customSources[i]; state.customSources[i] = t;
+          persist(); renderPacks(); renderCustomSourcesList();
+        }
       });
     });
   }
@@ -2721,7 +2990,6 @@
   async function checkForUpdate() {
     if (!el.updateStatus) return;
     el.updateStatus.textContent = t('checkingUpdate');
-    if (el.btnOpenUpdate) el.btnOpenUpdate.style.display = 'none';
     if (el.updateLatest) el.updateLatest.textContent = '';
     try {
       const res = await fetch('https://api.github.com/repos/4kings6114/IPTV/releases?per_page=10', {
@@ -2744,7 +3012,7 @@
       const downloadUrl = setup ? setup.browser_download_url : url;
       state.updateInfo = { tag, url, name, downloadUrl };
 
-      const current = String(window._appVersion || '1.1.0');
+      const current = String(window._appVersion || '1.2.0');
       const cmp = compareVersions(tag, current);
       if (cmp > 0) {
         el.updateStatus.textContent = t('updateAvailable') + ': ' + tag;
@@ -2752,24 +3020,19 @@
         el.updateStatus.textContent = t('updateUpToDate') + ' (' + (current.startsWith('v') ? current : 'v' + current) + ')';
       }
       if (el.updateLatest) el.updateLatest.textContent = name || tag;
-      if (el.btnOpenUpdate) {
-        el.btnOpenUpdate.style.display = 'inline-flex';
-        el.btnOpenUpdate.onclick = () => openExternal(downloadUrl || url);
-      }
+      if (el.btnOpenUpdate) el.btnOpenUpdate.style.display = 'inline-flex';
     } catch (e) {
       console.warn('update check failed', e);
+      logEvent('error', 'Update check failed: ' + (e && e.message ? e.message : e));
       el.updateStatus.textContent = t('updateFailed');
-      if (el.btnOpenUpdate) {
-        el.btnOpenUpdate.style.display = 'inline-flex';
-        el.btnOpenUpdate.onclick = () => openExternal('https://github.com/4kings6114/IPTV/releases');
-      }
+      if (el.btnOpenUpdate) el.btnOpenUpdate.style.display = 'inline-flex';
     }
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.1.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.2.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.1.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.2.0');
     }
   }
 
@@ -2940,7 +3203,29 @@
       persist();
       applyFilter();
       renderChannelList();
+      renderHiddenChannelsList();
+      logEvent('info', (state.hiddenChannels[key] ? 'Hidden channel: ' : 'Unhidden channel: ') + key);
       showToast(state.hiddenChannels[key] ? (state.lang==='fa'?'کانال پنهان شد':'Channel hidden') : (state.lang==='fa'?'کانال نمایش داده شد':'Channel unhidden'), 'good');
+    });
+
+    if (el.btnPinChannel) el.btnPinChannel.addEventListener('click', () => {
+      const key = state.selectedChannelKey || state.playing.channelKey;
+      const ch = getChannelByKey(key);
+      if (!ch) return;
+      if (!state.favorites[key]) {
+        state.favorites[key] = {
+          key: ch.key, name: ch.name, logoUrl: ch.logoUrl || '', group: ch.group || '',
+          quality: ch.quality || '', packId: ch.packId || state.activePackId,
+          sources: (ch.sources || []).slice(0, 8), savedAt: Date.now(), pinned: true,
+        };
+      } else {
+        state.favorites[key].pinned = !state.favorites[key].pinned;
+      }
+      persist();
+      renderChannelList();
+      if (state.nav === 'favorites') showFavorites();
+      const pinned = !!(state.favorites[key] && state.favorites[key].pinned);
+      showToast(pinned ? (state.lang==='fa'?'پین شد':'Pinned') : (state.lang==='fa'?'پین برداشته شد':'Unpinned'), 'good');
     });
     if (el.btnUnhideAll) el.btnUnhideAll.addEventListener('click', () => {
       state.hiddenChannels = {};
@@ -2963,6 +3248,14 @@
       showToast(state.lang==='fa'?'علاقه‌مندی‌ها پاک شد':'Favorites cleared', 'good');
     });
 
+    if (el.btnCopyDiag) el.btnCopyDiag.addEventListener('click', copyDiagnostics);
+    if (el.btnClearDiag) el.btnClearDiag.addEventListener('click', () => {
+      state.logs = [];
+      state.lastError = '';
+      renderDiagLog();
+      showToast(state.lang==='fa' ? 'لاگ پاک شد' : 'Log cleared', 'good');
+    });
+
     if (el.btnSyncNow) el.btnSyncNow.addEventListener('click', async () => {
       await refreshBuildMeta();
       if (state.nav === 'home') await loadAndShowActivePack(true);
@@ -2971,6 +3264,8 @@
     });
     if (el.btnClearCache) el.btnClearCache.addEventListener('click', () => {
       state.packCache.clear();
+      clearPackTextCache();
+      logEvent('info', 'Cache cleared');
       showToast(t('cacheCleared'), 'good');
     });
     if (el.btnExportData) el.btnExportData.addEventListener('click', exportData);
@@ -2983,7 +3278,7 @@
       });
     }
     if (el.btnCheckUpdate) el.btnCheckUpdate.addEventListener('click', checkForUpdate);
-    if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => openExternal((state.updateInfo && (state.updateInfo.downloadUrl || state.updateInfo.url)) || 'https://github.com/4kings6114/IPTV/releases'));
+    if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => openExternal((state.updateInfo && (state.updateInfo.downloadUrl || state.updateInfo.url)) || 'https://github.com/4kings6114/IPTV/releases/latest'));
 
     // Drag & drop M3U
     document.addEventListener('dragover', (e) => { e.preventDefault(); });
@@ -3213,7 +3508,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.1.0';
+    if (!window._appVersion) window._appVersion = '1.2.0';
 
     // Always-on-top initial state
     try {
@@ -3245,6 +3540,24 @@
     // Periodic sync (like Android background refresh, but foreground-safe).
     // Refresh build metadata every 15 min.
     setInterval(() => { refreshBuildMeta(); }, 15 * 60 * 1000);
+
+    // Playback stats updater
+    setInterval(() => {
+      if (hlsInstance) updatePlayStatsFromHls(hlsInstance);
+      else if (el.video && !el.video.paused) {
+        // native playback: update buffer only
+        try {
+          const v = el.video;
+          if (v.buffered && v.buffered.length) {
+            const end = v.buffered.end(v.buffered.length - 1);
+            const buf = Math.max(0, end - (v.currentTime || 0));
+            state.playStats.buffer = buf.toFixed(1) + 's';
+          }
+          if (v.videoWidth) state.playStats.resolution = v.videoWidth + 'x' + v.videoHeight;
+        } catch(_){}
+        renderPlayStats();
+      }
+    }, 2000);
 
     // Auto-refresh active playlist based on setting (checked every minute).
     const autoRefreshState = { last: Date.now() };

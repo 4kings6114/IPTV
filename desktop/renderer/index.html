@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.1.0</span>
+          <span id="appVersion">v1.2.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -187,7 +187,10 @@
                 <button class="text-btn" id="btnCopyLink" title="Copy stream link">کپی لینک</button>
                 <button class="text-btn" id="btnOpenExternal" title="Open in browser">باز کردن در مرورگر</button>
                 <button class="text-btn" id="btnOpenVlc" title="Open in VLC">VLC</button>
+                <button class="text-btn" id="btnPinChannel" title="Pin favorite">📌 Pin</button>
+                <button class="text-btn" id="btnHideChannel" title="Hide channel">🙈 Hide</button>
               </div>
+              <div class="stats-line" id="playStats"></div>
 
               <div class="control-row control-row-tertiary">
                 <label class="inline-control">
@@ -289,6 +292,10 @@
               <label class="setting-label" for="settingLowData" data-i18n="lowDataMode">حالت کم‌مصرف</label>
               <label class="switch"><input type="checkbox" id="settingLowData"><span class="switch-ui"></span></label>
             </div>
+            <div class="setting-row">
+              <label class="setting-label" for="settingShowHidden" data-i18n="showHidden">نمایش کانال‌های پنهان</label>
+              <label class="switch"><input type="checkbox" id="settingShowHidden"><span class="switch-ui"></span></label>
+            </div>
           </section>
 
           <section class="settings-card glass">
@@ -323,6 +330,11 @@
               <button class="btn-secondary" id="btnExportData" data-i18n="exportData">خروجی JSON</button>
               <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON</button>
             </div>
+            <div class="setting-actions" style="margin-top:10px;">
+              <button class="btn-secondary" id="btnClearRecent" data-i18n="clearRecent">پاک کردن اخیر</button>
+              <button class="btn-secondary" id="btnClearFavorites" data-i18n="clearFavorites">پاک کردن علاقه‌مندی‌ها</button>
+              <button class="btn-secondary" id="btnUnhideAll" data-i18n="unhideAll">نمایش همهٔ کانال‌ها</button>
+            </div>
             <input type="file" id="importDataFile" accept=".json,application/json" style="display:none" />
             <div class="setting-row" style="margin-top:14px;">
               <label class="setting-label" data-i18n="customSourcesCount">منابع سفارشی</label>
@@ -335,13 +347,13 @@
             <div class="settings-card-title" data-i18n="updateSection">آپدیت برنامه</div>
             <div class="update-box">
               <div class="update-meta">
-                <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.1.0</strong></div>
+                <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.2.0</strong></div>
                 <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                 <div class="update-latest" id="updateLatest"></div>
               </div>
               <div class="setting-actions">
                 <button class="btn-primary" id="btnCheckUpdate" data-i18n="checkUpdate">بررسی آپدیت</button>
-                <button class="btn-secondary" id="btnOpenUpdate" style="display:none;" data-i18n="downloadUpdate">دانلود آپدیت</button>
+                <button class="btn-secondary" id="btnOpenUpdate" data-i18n="downloadUpdate">دانلود آپدیت</button>
               </div>
             </div>
           </section>
@@ -354,6 +366,30 @@
             <div class="detail-links">
               <button class="text-btn" id="btnOpenRepo">GitHub</button>
               <button class="text-btn" id="btnOpenReleases">Releases</button>
+            </div>
+          </section>
+
+          <section class="settings-card glass settings-card-wide">
+            <div class="settings-card-title">عیب‌یابی و گزارش (Diagnostics)</div>
+            <p class="setting-note">آخرین خطاها و رویدادهای پخش برای بررسی مشکل.</p>
+            <div class="kv-list" style="margin-bottom:10px;">
+              <div class="kv-row"><span class="kv-k">آخرین خطا</span><span class="kv-v" id="diagLastError">—</span></div>
+              <div class="kv-row"><span class="kv-k">وضعیت پخش</span><span class="kv-v" id="diagPlayState">—</span></div>
+            </div>
+            <div class="diag-log" id="diagLog">
+              <div class="muted-note">هنوز رویدادی ثبت نشده.</div>
+            </div>
+            <div class="setting-actions">
+              <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
+              <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
+            </div>
+          </section>
+
+          <section class="settings-card glass settings-card-wide">
+            <div class="settings-card-title">کانال‌های پنهان</div>
+            <p class="setting-note">کانال‌هایی که مخفی کرده‌اید اینجا نمایش داده می‌شوند.</p>
+            <div class="custom-sources-list" id="hiddenChannelsList">
+              <div class="muted-note">کانال پنهانی وجود ندارد.</div>
             </div>
           </section>
         </div>

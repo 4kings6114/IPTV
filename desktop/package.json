@@ -1,7 +1,7 @@
 {
   "name": "4kings-tv-desktop",
   "productName": "4Kings TV",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "4Kings TV Desktop - IPTV player for Windows (companion to the 4Kings Android app)",
   "author": "4Kings6114",
   "license": "GPL-3.0-only",
@@ -35,7 +35,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "assets/icon.png",
