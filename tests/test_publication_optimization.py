@@ -23,7 +23,11 @@ class PublicationOptimizationTests(unittest.TestCase):
                 shutil.copy(path, root / path.name)
             shutil.copy(source / "build_summary.json", root / "build_summary.json")
             shutil.copy(source / "build_stats.txt", root / "build_stats.txt")
-            stamp = json.loads((root / "build_summary.json").read_text())["generated_at"]
+            initial_summary = json.loads((root / "build_summary.json").read_text())
+            stamp = initial_summary["generated_at"]
+            as_of_channel_count = initial_summary.get("epg", {}).get(
+                "as_of_channels", initial_summary["channels"]
+            )
             refresh(root)
             refreshed = (root / "playlist.m3u").read_text()
             summary = json.loads((root / "build_summary.json").read_text())
@@ -32,7 +36,7 @@ class PublicationOptimizationTests(unittest.TestCase):
             self.assertEqual(len(summary["channel_catalog"]), len(parse(refreshed)))
             self.assertEqual(sum(summary["groups"].values()), len(parse(refreshed)))
             self.assertTrue(summary["epg"]["stale"])
-            self.assertEqual(summary["epg"]["as_of_channels"], 4949)
+            self.assertEqual(summary["epg"]["as_of_channels"], as_of_channel_count)
             stats = (root / "build_stats.txt").read_text()
             self.assertIn(f"OK: {len(parse(refreshed))} channels", stats)
             self.assertIn("Last full-build EPG:", stats)

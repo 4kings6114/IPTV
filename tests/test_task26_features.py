@@ -193,6 +193,8 @@ class GamingPokerAndEnglishGroupsTests(unittest.TestCase):
             ("Retake E-sport Live", "se", "sv", "sports"),
             ("Pluto TV E-Sports", "mx", "es", "sports"),
             ("Esports Edge (1080p)", "us", "en", ""),
+            ("Game Streaming Live", "us", "en", "sports"),
+            ("Gaming Stream TV", "us", "en", "sports"),
             ("Video Game Heroes (1080p)", "uk", "en", ""),
             ("IGN Video Games", "us", "en", ""),
             ("ESTV Esports TV", "us", "en", ""),
@@ -212,6 +214,7 @@ class GamingPokerAndEnglishGroupsTests(unittest.TestCase):
         self.assertNotEqual(classify("ES TV (720p)", "tr", "tr", ""), g.GAMING)
         self.assertNotEqual(classify("ESTV (420p)", "hu", "hu", "general"), g.GAMING)
         self.assertNotEqual(classify("ES.TV", "us", "en", "entertainment"), g.GAMING)
+        self.assertNotEqual(classify("Game Show Network", "us", "en", "sports"), g.GAMING)
 
     def test_catalog_split_icon_chno_and_english_group_completeness(self):
         self.assertIn(g.GAMING, g.ORDER)
