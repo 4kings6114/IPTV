@@ -17,6 +17,8 @@ from iptv_builder.personalization import (
     load_personalization,
     personalized_outputs,
 )
+from iptv_builder.privacy import public_channel
+from iptv_builder.publication import verify_files
 from tests.helpers import HLS, Response, channel, settings
 
 MASTER = b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5000000,AVERAGE-BANDWIDTH=4000000,RESOLUTION=1920x1080\nhigh.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360\nlow.m3u8\n"
@@ -138,6 +140,50 @@ class BitrateTests(unittest.TestCase):
         output, report = personalized_outputs(*args)
         self.assertEqual(len(parse(output["profile-slow.m3u"])), 1)
         self.assertEqual(report["profiles"]["slow"]["unknown_bitrate_included"], 1)
+
+    def test_profile_output_sanitizes_signed_logo_from_candidate_catalog(self):
+        candidate = channel(name="Fixture (1080p)", tvg_id="Fixture.us").with_attribute(
+            "tvg-logo", "https://icons.test/logo.png?token=private-value"
+        )
+        safe_main = public_channel(candidate)
+        self.assertIsNotNone(safe_main)
+        private_stream = channel(
+            name="Private (1080p)",
+            tvg_id="Private.us",
+            url="https://streams.test/live.m3u8?token=private-value",
+        )
+        profile = {
+            "4k-fhd": {
+                "languages": [],
+                "countries": [],
+                "max_resolution": 2160,
+                "min_resolution": 1080,
+                "max_bitrate": 0,
+                "include_unknown_resolution": False,
+            }
+        }
+        output, _report = personalized_outputs(
+            settings(),
+            [candidate, private_stream],
+            [safe_main],
+            {
+                candidate.probe_key: ProbeResult("healthy", "hls", 1080, protocol="hls"),
+                private_stream.probe_key: ProbeResult("healthy", "hls", 1080, protocol="hls"),
+            },
+            {},
+            [],
+            set(),
+            profile,
+            (),
+            select_channels,
+        )
+
+        text = output["profile-4k-fhd.m3u"]
+        exported = parse(text)
+        self.assertEqual([item.channel_id for item in exported], ["Fixture.us"])
+        self.assertNotIn("tvg-logo", exported[0].attrs)
+        self.assertNotIn("private-value", text)
+        verify_files({"profile-4k-fhd.m3u": text})
 
     @patch("iptv_builder.health.urlopen")
     def test_untrusted_manifest_numeric_fields_cannot_crash_integer_conversion(self, opened):

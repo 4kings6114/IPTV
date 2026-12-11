@@ -12,7 +12,7 @@ from .classification import infer_language, language_code
 from .config import Settings, country_code
 from .health import KNOWN_PROTOCOLS, ProbeResult, child_request_headers
 from .m3u import Channel, base_name, render_m3u, res_of, stable_id, validate_output
-from .privacy import exportable_channel, sensitive_query_parameter, sensitive_url
+from .privacy import exportable_channel, public_channel, sensitive_query_parameter, sensitive_url
 from .reliability import reliability
 
 
@@ -180,7 +180,27 @@ def personalized_outputs(
     playback_fps: dict[str, float] | None = None,
     compatibility_header: bool = False,
 ) -> tuple[dict[str, str], dict]:
+    # Profiles select from the full candidate pool, not only the already-clean
+    # primary playlist. Sanitize at this export boundary so signed logo metadata
+    # cannot re-enter a profile from a non-primary candidate.
+    candidates = [
+        safe
+        for channel in candidates
+        if (safe := public_channel(channel)) is not None
+    ]
+    final = [
+        safe
+        for channel in final
+        if (safe := public_channel(channel)) is not None
+    ]
     candidates, results, history = expand_variants(candidates, results, history)
+    # HLS variant URLs come from remote manifests; apply the publication gate
+    # again after expansion, before rendering any personal profile.
+    candidates = [
+        safe
+        for channel in candidates
+        if (safe := public_channel(channel)) is not None
+    ]
     chosen_favorites = [channel for channel in final if channel.identity in favorites]
     chno_by_id = {
         ch.identity: ch.attrs["tvg-chno"] for ch in final if ch.attrs.get("tvg-chno")
