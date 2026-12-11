@@ -1,4 +1,5 @@
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -16,6 +17,7 @@ from iptv_builder.builder import (
 from iptv_builder.config import Source
 from iptv_builder.health import ProbeResult
 from iptv_builder.m3u import parse, render_m3u
+from iptv_builder.publication import verify_files
 from iptv_builder.sources import SourceResult
 from iptv_builder.storage import atomic_write, read_json
 from tests.helpers import channel, settings
@@ -224,6 +226,37 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(ids, {"Safe.us", "Logo.us"})
                 logo = next(item for item in channels if item.channel_id == "Logo.us")
                 self.assertNotIn("token", logo.attrs.get("tvg-logo", ""))
+
+    def test_build_profile_sanitizes_signed_logo_from_candidate_pool(self):
+        candidate = channel(
+            name="Fixture (1080p)",
+            tvg_id="Fixture.us",
+            url="https://streams.test/fixture.m3u8",
+        ).with_attribute("tvg-logo", "https://icons.test/logo.png?token=private-value")
+        (self.root / "profiles.json").write_text(
+            json.dumps(
+                {
+                    "profiles": {
+                        "4k-fhd": {
+                            "min_resolution": 1080,
+                            "https_only": True,
+                            "exclude_drm": True,
+                            "live_only": True,
+                        }
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        self.build(channels=[candidate])
+
+        text = (self.root / "profile-4k-fhd.m3u").read_text(encoding="utf-8")
+        exported = parse(text)
+        self.assertEqual([item.channel_id for item in exported], ["Fixture.us"])
+        self.assertNotIn("tvg-logo", exported[0].attrs)
+        self.assertNotIn("private-value", text)
+        verify_files({"profile-4k-fhd.m3u": text})
 
     def test_large_drop_does_not_touch_playlist_backup_or_health_history(self):
         old = [
