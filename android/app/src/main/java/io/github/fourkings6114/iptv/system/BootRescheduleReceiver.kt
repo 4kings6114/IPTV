@@ -30,7 +30,7 @@ class BootRescheduleReceiver : BroadcastReceiver() {
                 // Reschedule pending DVR recordings (prune expired ones)
                 val scheduled = app.repository.getScheduledRecordings()
                 for (sr in scheduled) {
-                    if (sr.stopMs <= now + 30_000L) {
+                    if (sr.stopMs <= now) {
                         app.repository.deleteScheduledRecording(sr.id)
                     } else {
                         RecordingScheduler.schedule(app, sr)
@@ -44,7 +44,11 @@ class BootRescheduleReceiver : BroadcastReceiver() {
                     }
                 }
                 // Restore periodic background sync + widget + Android TV Home row
-                SyncWorker.schedule(app, app.prefs.current.autoRefreshHours)
+                SyncWorker.schedule(
+                    app,
+                    app.prefs.current.autoRefreshHours,
+                    unmeteredOnly = app.prefs.current.mobileDataSaver,
+                )
                 PinnedChannelsWidgetProvider.requestUpdate(app)
                 runCatching { TvHomeChannelPublisher.publishAsync(app) }
             } finally {
@@ -59,6 +63,7 @@ class BootRescheduleReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
         )
     }
 }

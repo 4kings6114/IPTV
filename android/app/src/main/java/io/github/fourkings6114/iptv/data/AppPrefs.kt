@@ -119,6 +119,7 @@ class AppPrefs(context: Context) {
         batterySaver = prefs.getBoolean(KEY_BATTERY_SAVER, false),
         smartWeakNetworkMode = prefs.getBoolean(KEY_SMART_WEAK_NET, true),
         autoAudioOnlyOnUltraWeak = prefs.getBoolean(KEY_AUTO_AUDIO_ONLY_WEAK, false),
+        mobileDataSaver = prefs.getBoolean(KEY_MOBILE_DATA_SAVER, false),
     )
 
     /** Updates regular settings while preserving the existing Unit-returning API. */
@@ -239,6 +240,7 @@ class AppPrefs(context: Context) {
             putBoolean(KEY_BATTERY_SAVER, next.batterySaver)
             putBoolean(KEY_SMART_WEAK_NET, next.smartWeakNetworkMode)
             putBoolean(KEY_AUTO_AUDIO_ONLY_WEAK, next.autoAudioOnlyOnUltraWeak)
+            putBoolean(KEY_MOBILE_DATA_SAVER, next.mobileDataSaver)
             remove(KEY_NOTIF_PERM_ASKED)
         }
         return true
@@ -306,6 +308,7 @@ class AppPrefs(context: Context) {
         private const val KEY_BATTERY_SAVER = "battery_saver"
         private const val KEY_SMART_WEAK_NET = "smart_weak_network_mode"
         private const val KEY_AUTO_AUDIO_ONLY_WEAK = "auto_audio_only_ultra_weak"
+        private const val KEY_MOBILE_DATA_SAVER = "mobile_data_saver"
         private const val KEY_NOTIF_PERM_ASKED = "notif_permission_asked" // removed legacy launch-prompt gate
         private val LEGACY_SECRET_KEYS = setOf(
             KEY_PARENTAL_HASH,

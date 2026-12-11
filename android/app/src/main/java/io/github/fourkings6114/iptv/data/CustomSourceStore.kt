@@ -254,6 +254,39 @@ object CustomSourceStore {
         return target
     }
 
+    /** Limits bytes consumed while preserving streaming semantics; detects oversize bodies without buffering them. */
+    fun limitedInputStream(input: InputStream, maxBytes: Long): InputStream {
+        require(maxBytes > 0L)
+        return object : java.io.FilterInputStream(input) {
+            private var consumed = 0L
+
+            override fun read(): Int {
+                if (consumed >= maxBytes) {
+                    val extra = super.read()
+                    if (extra < 0) return -1
+                    throw IOException("Input exceeds $maxBytes byte safety limit")
+                }
+                val value = super.read()
+                if (value >= 0) consumed++
+                return value
+            }
+
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (length == 0) return 0
+                val remaining = maxBytes - consumed
+                if (remaining <= 0L) {
+                    val extra = super.read()
+                    if (extra < 0) return -1
+                    throw IOException("Input exceeds $maxBytes byte safety limit")
+                }
+                val allowed = minOf(length.toLong(), remaining).toInt()
+                val count = super.read(buffer, offset, allowed)
+                if (count > 0) consumed += count
+                return count
+            }
+        }
+    }
+
     @Throws(IOException::class)
     fun readBoundedUtf8(input: InputStream, maxBytes: Int = MAX_M3U_BYTES): String {
         val out = ByteArrayOutputStream()

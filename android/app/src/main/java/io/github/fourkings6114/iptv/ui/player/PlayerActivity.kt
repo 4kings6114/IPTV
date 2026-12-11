@@ -403,7 +403,7 @@ class PlayerActivity : ComponentActivity() {
                         ) {
                             ExoPlayerFactory.applyWeakNetCap(
                                 player = this@apply,
-                                userCap = app.prefs.current.maxStreamQuality,
+                                userCap = ExoPlayerFactory.effectivePlaybackQualityCap(this@PlayerActivity, app),
                                 level = weakNetLevelState.value,
                                 forceAudioOnly = audioOnlyState.value,
                                 thermalCap = thermalQualityCap,
@@ -693,6 +693,7 @@ class PlayerActivity : ComponentActivity() {
             weakNetAdvisor.reset()
             syncWeakNetworkLevel(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
         }
+        reapplyCurrentPlaybackCaps()
         hideSystemBars()
     }
 
@@ -836,7 +837,7 @@ class PlayerActivity : ComponentActivity() {
         thermalQualityCap = nextCap
         ExoPlayerFactory.applyWeakNetCap(
             player = exoPlayer,
-            userCap = app.prefs.current.maxStreamQuality,
+            userCap = ExoPlayerFactory.effectivePlaybackQualityCap(this@PlayerActivity, app),
             level = weakNetLevelState.value,
             forceAudioOnly = audioOnlyState.value,
             thermalCap = nextCap,
@@ -851,6 +852,17 @@ class PlayerActivity : ComponentActivity() {
                 "Thermal protection limits video to ${nextCap.labelEn}",
             )
         }
+    }
+
+    private fun reapplyCurrentPlaybackCaps() {
+        if (isFinishing || isDestroyed) return
+        ExoPlayerFactory.applyWeakNetCap(
+            player = exoPlayer,
+            userCap = ExoPlayerFactory.effectivePlaybackQualityCap(this, app),
+            level = weakNetLevelState.value,
+            forceAudioOnly = audioOnlyState.value,
+            thermalCap = thermalQualityCap,
+        )
     }
 
     private fun seedWeakNetworkAdvisor() {
@@ -883,7 +895,7 @@ class PlayerActivity : ComponentActivity() {
         if (levelChanged || audioModeChanged) {
             ExoPlayerFactory.applyWeakNetCap(
                 player = exoPlayer,
-                userCap = app.prefs.current.maxStreamQuality,
+                userCap = ExoPlayerFactory.effectivePlaybackQualityCap(this@PlayerActivity, app),
                 level = level,
                 forceAudioOnly = audioOnlyState.value,
                 thermalCap = thermalQualityCap,
@@ -1002,7 +1014,7 @@ class PlayerActivity : ComponentActivity() {
             seedWeakNetworkAdvisor()
             ExoPlayerFactory.applyWeakNetCap(
                 player = exoPlayer,
-                userCap = app.prefs.current.maxStreamQuality,
+                userCap = ExoPlayerFactory.effectivePlaybackQualityCap(this@PlayerActivity, app),
                 level = weakNetLevelState.value,
                 forceAudioOnly = audioOnlyState.value,
                 thermalCap = thermalQualityCap,
@@ -1018,6 +1030,7 @@ class PlayerActivity : ComponentActivity() {
                 runOnUiThread {
                     if (canAutoRecover()) {
                         cm.getNetworkCapabilities(network)?.let { caps -> seedWeakNetworkAdvisor(caps) }
+                        reapplyCurrentPlaybackCaps()
                     }
                     // Recheck on the main thread: a queued callback must not resurrect a closed player.
                     if (waitingForReconnect && app.prefs.current.smartWeakNetworkMode && canAutoRecover()) {
@@ -1037,7 +1050,10 @@ class PlayerActivity : ComponentActivity() {
 
             override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
                 runOnUiThread {
-                    if (canAutoRecover()) seedWeakNetworkAdvisor(networkCapabilities)
+                    if (canAutoRecover()) {
+                        seedWeakNetworkAdvisor(networkCapabilities)
+                        reapplyCurrentPlaybackCaps()
+                    }
                 }
             }
         }

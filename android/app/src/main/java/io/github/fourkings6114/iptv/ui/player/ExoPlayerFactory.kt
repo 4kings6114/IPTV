@@ -2,6 +2,7 @@ package io.github.fourkings6114.iptv.ui.player
 
 import android.app.ActivityManager
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.core.net.toUri
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
@@ -28,7 +29,9 @@ import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.FfmpegMode
 import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
+import io.github.fourkings6114.iptv.data.MeteredDataPolicy
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
+import io.github.fourkings6114.iptv.data.UserSettings
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.data.WeakNetLevel
 import io.github.fourkings6114.iptv.data.WeakNetworkAdvisor
@@ -75,6 +78,53 @@ object ExoPlayerFactory {
                 }
             }
         }
+    }
+
+    fun isActiveNetworkMetered(context: Context): Boolean {
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        if (manager.activeNetwork == null) return false
+        return runCatching { manager.isActiveNetworkMetered }.getOrDefault(false)
+    }
+
+    fun effectiveQualityCap(context: Context, settings: UserSettings): MaxStreamQuality =
+        MeteredDataPolicy.effectiveQualityCap(
+            requested = settings.maxStreamQuality,
+            enabled = settings.mobileDataSaver,
+            isMetered = isActiveNetworkMetered(context),
+        )
+
+    /** Current cap including device, multi-tile and battery-saver ceilings; safe to reapply after changes. */
+    fun effectivePlaybackQualityCap(
+        context: Context,
+        app: FourKingsApp,
+        capForMultiTile: Boolean = false,
+    ): MaxStreamQuality {
+        val settings = app.prefs.current
+        val requested = effectiveQualityCap(context, settings)
+        val appHeapMiB = (Runtime.getRuntime().maxMemory() / (1024L * 1024L))
+            .coerceIn(64L, Int.MAX_VALUE.toLong())
+            .toInt()
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val lowRam = activityManager?.isLowRamDevice == true ||
+            (activityManager?.memoryClass ?: appHeapMiB) < 256 || appHeapMiB < 192
+        return deviceQualityCap(
+            baseCap = requested,
+            capForMultiTile = capForMultiTile,
+            multiTileCap = PlaybackResourcePolicy.multiTileQualityCeiling(appHeapMiB, lowRam),
+            batterySaver = app.isEffectiveBatterySaver(),
+        )
+    }
+
+    private fun deviceQualityCap(
+        baseCap: MaxStreamQuality,
+        capForMultiTile: Boolean,
+        multiTileCap: MaxStreamQuality,
+        batterySaver: Boolean,
+    ): MaxStreamQuality = when {
+        capForMultiTile && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > multiTileCap.maxHeight) -> multiTileCap
+        batterySaver && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > MaxStreamQuality.P720.maxHeight) ->
+            MaxStreamQuality.P720
+        else -> baseCap
     }
 
     /** Dynamically adjusts ABR max height/bitrate on a live player without restarting playback. */
@@ -196,14 +246,14 @@ object ExoPlayerFactory {
             },
         )
         val trackSelector = DefaultTrackSelector(context, abrFactory).apply {
-            val baseCap = s.maxStreamQuality
+            val baseCap = effectiveQualityCap(context, s)
             val multiTileCap = PlaybackResourcePolicy.multiTileQualityCeiling(appHeapMiB, isLowRam)
-            val cap = when {
-                capForMultiTile && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > multiTileCap.maxHeight) -> multiTileCap
-                powerSave && (baseCap == MaxStreamQuality.AUTO || baseCap.maxHeight > MaxStreamQuality.P720.maxHeight) ->
-                    MaxStreamQuality.P720
-                else -> baseCap
-            }
+            val cap = deviceQualityCap(
+                baseCap = baseCap,
+                capForMultiTile = capForMultiTile,
+                multiTileCap = multiTileCap,
+                batterySaver = powerSave,
+            )
             val pb = buildUponParameters()
                 .setAllowVideoMixedMimeTypeAdaptiveness(true)
                 .setAllowAudioMixedMimeTypeAdaptiveness(true)

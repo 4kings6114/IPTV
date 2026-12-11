@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Strict allowlist Data Extraction rules (API 31+): ordinary settings may be restored;
-  the mixed legacy file and Keystore-backed secrets are excluded from cloud backup and
-  device-to-device transfer. Secrets must be re-entered on a new device.
+  Strict allowlist Data Extraction rules (API 31+): only ordinary settings may be restored.
+  Each include-list excludes unlisted files, including mixed legacy preferences and
+  Keystore-backed secrets, from cloud backup and device-to-device transfer.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="fourkings_settings.xml" />
-        <exclude domain="sharedpref" path="fourkings_prefs.xml" />
-        <exclude domain="sharedpref" path="fourkings_secrets.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="fourkings_settings.xml" />
-        <exclude domain="sharedpref" path="fourkings_prefs.xml" />
-        <exclude domain="sharedpref" path="fourkings_secrets.xml" />
     </device-transfer>
 </data-extraction-rules>

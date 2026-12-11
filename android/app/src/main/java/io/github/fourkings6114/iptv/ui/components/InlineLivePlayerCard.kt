@@ -1,8 +1,13 @@
 package io.github.fourkings6114.iptv.ui.components
 
 import io.github.fourkings6114.iptv.ui.i18n.groupTitle
+import android.content.Context
 import androidx.annotation.OptIn
 import androidx.compose.foundation.ExperimentalFoundationApi
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -98,6 +104,7 @@ fun InlineLivePlayerCard(
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as FourKingsApp
+    val settings by app.prefs.settings.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var isStarted by remember {
@@ -164,6 +171,42 @@ fun InlineLivePlayerCard(
         }
     }
 
+    LaunchedEffect(player, settings.maxStreamQuality, settings.mobileDataSaver, settings.batterySaver) {
+        val exo = player ?: return@LaunchedEffect
+        ExoPlayerFactory.applyWeakNetCap(
+            player = exo,
+            userCap = ExoPlayerFactory.effectivePlaybackQualityCap(context, app, capForMultiTile = true),
+            level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
+        )
+    }
+
+    DisposableEffect(player) {
+        val exo = player ?: return@DisposableEffect onDispose {}
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val handler = Handler(Looper.getMainLooper())
+        fun reapplyCaps() {
+            handler.post {
+                if (player !== exo) return@post
+                ExoPlayerFactory.applyWeakNetCap(
+                    player = exo,
+                    userCap = ExoPlayerFactory.effectivePlaybackQualityCap(context, app, capForMultiTile = true),
+                    level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
+                )
+            }
+        }
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = reapplyCaps()
+            override fun onCapabilitiesChanged(network: Network, networkCapabilities: android.net.NetworkCapabilities) = reapplyCaps()
+            override fun onLost(network: Network) = reapplyCaps()
+        }
+        if (cm != null) runCatching { cm.registerDefaultNetworkCallback(callback) }
+        reapplyCaps()
+        onDispose {
+            if (cm != null) runCatching { cm.unregisterNetworkCallback(callback) }
+            handler.removeCallbacksAndMessages(null)
+        }
+    }
+
     // Bind player listener for automatic backup mirror failover.
     DisposableEffect(player, attemptPlan) {
         val exo = player ?: return@DisposableEffect onDispose {}
@@ -189,7 +232,7 @@ fun InlineLivePlayerCard(
                     // Gently downshift inline preview quality & retry transient drops automatically.
                     ExoPlayerFactory.applyWeakNetCap(
                         player = exo,
-                        userCap = app.prefs.current.maxStreamQuality,
+                        userCap = ExoPlayerFactory.effectivePlaybackQualityCap(context, app, capForMultiTile = true),
                         level = io.github.fourkings6114.iptv.data.WeakNetLevel.SURVIVAL,
                     )
                     retryNonce++

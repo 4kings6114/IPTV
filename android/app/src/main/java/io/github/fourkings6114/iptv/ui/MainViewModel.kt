@@ -75,6 +75,7 @@ data class GroupCount(val name: String, val count: Int)
 data class MainUiState(
     val settings: UserSettings = UserSettings(),
     val activePack: PlaylistPack = RepoCatalog.packs.first(),
+    val dataLoaded: Boolean = false,
     val allChannels: List<Channel> = emptyList(),
     val filteredChannels: List<Channel> = emptyList(),
     val groups: List<GroupCount> = emptyList(),
@@ -97,6 +98,7 @@ data class MainUiState(
     val channelOverrides: Map<String, ChannelOverride> = emptyMap(),
     val recordings: List<RecordingEntry> = emptyList(),
     val scheduledRecordings: List<ScheduledRecording> = emptyList(),
+    val exactAlarmAccessGranted: Boolean = false,
     val recordingUi: RecordingUiState = RecordingUiState(),
     val parentalUnlocked: Boolean = false,
     val history: List<HistoryEntry> = emptyList(),
@@ -170,6 +172,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         MainUiState(
             settings = prefs.current,
             activePack = RepoCatalog.byId(prefs.current.activePackId),
+            exactAlarmAccessGranted = RecordingScheduler.canScheduleExactAlarms(app),
         )
     )
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -295,6 +298,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val overrides = repo.getChannelOverridesMap()
         val recordings = repo.getRecordings()
         val scheduled = repo.getScheduledRecordings()
+        val exactAlarmsAllowed = RecordingScheduler.canScheduleExactAlarms(app)
+        val nowForAlarms = System.currentTimeMillis()
+        scheduled.filter { it.stopMs > nowForAlarms }.forEach { RecordingScheduler.schedule(app, it) }
         val hist = repo.getHistory()
         val rems = repo.getReminders()
         val isFa = prefs.current.language == AppLanguage.FA
@@ -314,6 +320,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update {
             it.copy(
                 activePack = pack,
+                dataLoaded = true,
                 allChannels = cached,
                 favorites = favs,
                 folders = folders,
@@ -324,6 +331,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 channelOverrides = overrides,
                 recordings = recordings,
                 scheduledRecordings = scheduled,
+                exactAlarmAccessGranted = exactAlarmsAllowed,
                 history = hist,
                 reminders = rems,
                 keywordAlerts = kwAlerts,
@@ -431,6 +439,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val overrides = repo.getChannelOverridesMap()
             val recordings = repo.getRecordings()
             val scheduled = repo.getScheduledRecordings()
+            val exactAlarmsAllowed = RecordingScheduler.canScheduleExactAlarms(app)
+            if (exactAlarmsAllowed != _state.value.exactAlarmAccessGranted) {
+                val now = System.currentTimeMillis()
+                scheduled.filter { it.stopMs > now }.forEach { RecordingScheduler.schedule(app, it) }
+            }
             val hist = repo.getHistory()
             val rems = repo.getReminders()
             val qos = repo.getTopHostQos()
@@ -447,6 +460,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     channelOverrides = overrides,
                     recordings = recordings,
                     scheduledRecordings = scheduled,
+                    exactAlarmAccessGranted = exactAlarmsAllowed,
                     history = hist,
                     reminders = rems,
                     hostQos = qos,
@@ -681,11 +695,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     stopMs = programme.stopMs,
                 )
                 repo.saveScheduledRecording(sr)
-                RecordingScheduler.schedule(app, sr)
+                val precision = RecordingScheduler.schedule(app, sr)
+                if (precision == io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.FAILED) {
+                    repo.deleteScheduledRecording(sr.id)
+                }
+                val message = when (precision) {
+                    io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.EXACT ->
+                        if (isFa) "ضبط با آلارم دقیق زمان‌بندی شد" else "Recording scheduled with an exact alarm"
+                    io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.BEST_EFFORT ->
+                        if (isFa) "زمان‌بندی ثبت شد؛ اندروید ممکن است شروع را عقب بیندازد. برای دقت بیشتر دسترسی آلارم دقیق را فعال کنید."
+                        else "Scheduled best-effort; Android may delay the start. Grant exact-alarm access for better timing."
+                    io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.FAILED ->
+                        if (isFa) "ثبت آلارم ضبط ناموفق بود؛ تنظیمات آلارم را بررسی و دوباره تلاش کنید."
+                        else "Could not register the recording alarm. Check alarm access and try again."
+                }
                 _state.update {
                     it.copy(
                         scheduledRecordings = repo.getScheduledRecordings(),
-                        bannerMessage = if (isFa) "ضبط خودکار برنامه ثبت شد" else "Auto-recording scheduled",
+                        bannerMessage = message,
                     )
                 }
             }
@@ -1076,6 +1103,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---- v0.4.1: Streaming & Network Optimizations ----
     fun setDscpVideoPriority(enabled: Boolean) = prefs.update { it.copy(dscpVideoPriority = enabled) }
     fun setSmartWeakNetworkMode(enabled: Boolean) = prefs.update { it.copy(smartWeakNetworkMode = enabled) }
+    fun setMobileDataSaver(enabled: Boolean) {
+        prefs.update { it.copy(mobileDataSaver = enabled) }
+        SyncWorker.schedule(
+            app,
+            prefs.current.autoRefreshHours,
+            unmeteredOnly = enabled,
+        )
+    }
     fun setAutoAudioOnlyOnUltraWeak(enabled: Boolean) = prefs.update { it.copy(autoAudioOnlyOnUltraWeak = enabled) }
     fun setWifiPerfLock(enabled: Boolean) {
         prefs.update { it.copy(wifiPerfLock = enabled) }
@@ -1495,7 +1530,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setAutoRefreshHours(hours: Int) {
         prefs.update { it.copy(autoRefreshHours = hours) }
-        SyncWorker.schedule(app, hours)
+        SyncWorker.schedule(app, hours, unmeteredOnly = prefs.current.mobileDataSaver)
     }
 
     fun setEpgOffsetMinutes(minutes: Int) {

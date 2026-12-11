@@ -94,6 +94,7 @@ fun SavedScreen(
     onShareRecording: (RecordingEntry) -> Unit,
     onDeleteRecording: (RecordingEntry) -> Unit,
     onCancelScheduledRecording: (String) -> Unit,
+    onRequestExactAlarmAccess: () -> Unit = {},
     onAddKeywordAlert: (String) -> Unit = {},
     onToggleKeywordAlert: (String) -> Unit = {},
     onDeleteKeywordAlert: (String) -> Unit = {},
@@ -562,6 +563,34 @@ fun SavedScreen(
                                     color = palette.gold,
                                     modifier = Modifier.padding(top = 4.dp),
                                 )
+                            }
+                            item {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(palette.gold.copy(alpha = 0.10f))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (state.exactAlarmAccessGranted) {
+                                                tr("آلارم دقیق در دسترس است؛ زمان شروع همچنان به شبکه و سرویس پخش وابسته است.", "Exact alarms are available; stream startup still depends on the provider and network.")
+                                            } else {
+                                                tr("بدون دسترسی آلارم دقیق، Android ممکن است شروع ضبط را در Doze عقب بیندازد.", "Without exact-alarm access, Android may delay recording while the device is idle.")
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = palette.textSecondary,
+                                        )
+                                    }
+                                    if (!state.exactAlarmAccessGranted) {
+                                        TextButton(onClick = onRequestExactAlarmAccess) {
+                                            Text(tr("تنظیم دقت", "Improve timing"), color = palette.accent)
+                                        }
+                                    }
+                                }
                             }
                             items(state.scheduledRecordings, key = { it.id }) { sr ->
                                 val shape = RoundedCornerShape(16.dp)

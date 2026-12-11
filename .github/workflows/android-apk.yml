@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.5.7 or tag)"
+        description: "Override versionName (default: 0.6.0 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.5.7)"
+        description: "Release tag when publish_release=true (e.g. v0.6.0)"
         required: false
-        default: "v0.5.7"
+        default: "v0.6.0"
 
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.5.7"
+          version_name="0.6.0"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -235,12 +235,12 @@ jobs:
             exit 1
           fi
 
-      - name: Run Android Lint (security gate + SARIF/HTML report)
+      - name: Run Android Lint (both flavors; errors and security findings fail)
         working-directory: android
         run: |
           set -euo pipefail
           LOG="${RUNNER_TEMP}/gradle-lint.log"
-          if ! gradle :app:lintStandardDebug --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+          if ! gradle :app:lintStandardDebug :app:lintFossDebug --console=plain --stacktrace 2>&1 | tee "$LOG"; then
             grep -E '^(FAILURE:|> |Caused by:|ERROR:|e: )' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
@@ -252,28 +252,31 @@ jobs:
           from collections import Counter
           from pathlib import Path
 
-          sarif_path = Path("app/build/reports/lint-results-standardDebug.sarif")
-          if not sarif_path.is_file():
-              sarif_path = Path("app/build/reports/lint-results-debug.sarif")
-          if not sarif_path.is_file():
-              print("::warning::Android Lint SARIF report not generated.")
-              raise SystemExit(0)
-          sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+          sarif_paths = [
+              Path("app/build/reports/lint-results-standardDebug.sarif"),
+              Path("app/build/reports/lint-results-fossDebug.sarif"),
+          ]
+          missing = [str(path) for path in sarif_paths if not path.is_file()]
+          if missing:
+              print(f"::error::Android Lint SARIF report(s) missing: {', '.join(missing)}")
+              raise SystemExit(1)
           results = []
           default_levels = {}
-          for run in sarif.get("runs", []):
+          for sarif_path in sarif_paths:
+            sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+            for run in sarif.get("runs", []):
               tool = run.get("tool", {})
               for rule in tool.get("driver", {}).get("rules", []) or []:
-                  rid = rule.get("id")
-                  lvl = (rule.get("defaultConfiguration") or {}).get("level")
-                  if rid and lvl:
-                      default_levels[rid] = lvl
+                rid = rule.get("id")
+                lvl = (rule.get("defaultConfiguration") or {}).get("level")
+                if rid and lvl:
+                    default_levels[rid] = lvl
               for ext in tool.get("extensions", []) or []:
-                  for rule in ext.get("rules", []) or []:
-                      rid = rule.get("id")
-                      lvl = (rule.get("defaultConfiguration") or {}).get("level")
-                      if rid and lvl:
-                          default_levels[rid] = lvl
+                for rule in ext.get("rules", []) or []:
+                    rid = rule.get("id")
+                    lvl = (rule.get("defaultConfiguration") or {}).get("level")
+                    if rid and lvl:
+                        default_levels[rid] = lvl
               results.extend(run.get("results", []))
           def effective_level(r):
               return r.get("level") or default_levels.get(r.get("ruleId", ""), "warning")
@@ -323,7 +326,7 @@ jobs:
           if summary:
               with open(summary, "a", encoding="utf-8") as fh:
                   fh.write(
-                      f"### Android Lint (`lintStandardDebug`)\n\n"
+                      f"### Android Lint (standard + foss debug)\n\n"
                       f"- Errors: **{levels.get('error', 0)}**, Warnings: **{levels.get('warning', 0)}**, "
                       f"Notes: **{levels.get('note', 0)}**, Critical security hits: **{len(blocked)}**\n\n"
                   )
@@ -340,6 +343,9 @@ jobs:
               msg = item.get("message", {}).get("text", "").replace("\n", " ")
               print(f"::error::Android Lint security finding [{item.get('ruleId')}]: {msg}")
           if blocked:
+              raise SystemExit(1)
+          if error_items:
+              print("::error::Android Lint reported errors; see the findings above.")
               raise SystemExit(1)
           PY
 
