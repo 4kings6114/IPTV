@@ -1,41 +1,38 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
-#EXTINF:-1 tvg-logo="https://provider-static.plex.tv/epg/cms/production/628a1ec4-3547-46b1-ac1b-5efe28d38088/DungeonsAndDragonsAdventures_Logo_1500x1000_-_RSD.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1124",Dungeons & Dragons Adventures (1080p)
+#EXTINF:-1 tvg-logo="https://provider-static.plex.tv/epg/cms/production/628a1ec4-3547-46b1-ac1b-5efe28d38088/DungeonsAndDragonsAdventures_Logo_1500x1000_-_RSD.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1122",Dungeons & Dragons Adventures (1080p)
 https://amg00461-eone-amg00461c3-firetv-us-5211.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1125",Esports Edge (1080p)
+#EXTINF:-1 tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1123",Esports Edge (1080p)
 https://linear-1005.frequency.stream/mt/vizio/1005/hls/master/playlist.m3u8
-#EXTINF:-1 tvg-id="Gametoon.HD.pl" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/b/b6/Gametoon_HD_logo.png" tvg-country="nl" tvg-language="pl" group-title="esport -poker" x-original-tvg-id="Gametoon.nl@Polska" tvg-chno="1126",Gametoon
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-https://vuvuu-geil-m3u8.yaskar661.workers.dev/?url=https%3A%2F%2Fvavoo.to%2Fvavoo-iptv%2Fplay%2F3115121417365d361fa7f9
-#EXTINF:-1 tvg-id="Gametoon.nl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/b/b6/Gametoon_HD_logo.png" tvg-country="nl" tvg-language="en" group-title="esport -poker" tvg-chno="1127",Gametoon (720p)
+#EXTINF:-1 tvg-id="Gametoon.nl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/b/b6/Gametoon_HD_logo.png" tvg-country="nl" tvg-language="en" group-title="esport -poker" tvg-chno="1124",Gametoon (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
 https://webtvstream.bhtelecom.ba/gametoon.m3u8
-#EXTINF:-1 tvg-id="5ff3934600d4c7000733ff49" tvg-logo="https://images.pluto.tv/channels/5ff3934600d4c7000733ff49/colorLogoPNG.png" tvg-language="es" tvg-country="mx" group-title="esport -poker" tvg-chno="1128",Pluto TV E-Sports
+#EXTINF:-1 tvg-id="5ff3934600d4c7000733ff49" tvg-logo="https://images.pluto.tv/channels/5ff3934600d4c7000733ff49/colorLogoPNG.png" tvg-language="es" tvg-country="mx" group-title="esport -poker" tvg-chno="1125",Pluto TV E-Sports
 https://jmp2.uk/plu-5ff3934600d4c7000733ff49.m3u8
-#EXTINF:-1 tvg-id="USAJ3504531A" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USAJ3504531A_20260609T035058SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1129",Pluto TV Pixel World
+#EXTINF:-1 tvg-id="USAJ3504531A" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USAJ3504531A_20260609T035058SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1126",Pluto TV Pixel World
 https://jmp2.uk/stvp-USAJ3504531A
-#EXTINF:-1 tvg-id="USBD12000153A" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD12000153A_20260414T005645SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1130",pocket.watch Game-On
+#EXTINF:-1 tvg-id="USBD12000153A" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD12000153A_20260414T005645SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1127",pocket.watch Game-On
 https://jmp2.uk/stvp-USBD12000153A
-#EXTINF:-1 tvg-id="5fc54366b04b2300072e31af" tvg-logo="https://images.pluto.tv/channels/5fc54366b04b2300072e31af/colorLogoPNG.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1131",PokerGO
+#EXTINF:-1 tvg-id="5fc54366b04b2300072e31af" tvg-logo="https://images.pluto.tv/channels/5fc54366b04b2300072e31af/colorLogoPNG.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1128",PokerGO
 https://jmp2.uk/plu-5fc54366b04b2300072e31af.m3u8
-#EXTINF:-1 tvg-id="69a164f76c0414a7ec68de54" tvg-logo="https://images.pluto.tv/channels/69a164f76c0414a7ec68de54/colorLogoPNG_1772184910096.png" tvg-language="sv" tvg-country="se" group-title="esport -poker" tvg-chno="1132",Retake E-sport Live
+#EXTINF:-1 tvg-id="69a164f76c0414a7ec68de54" tvg-logo="https://images.pluto.tv/channels/69a164f76c0414a7ec68de54/colorLogoPNG_1772184910096.png" tvg-language="sv" tvg-country="se" group-title="esport -poker" tvg-chno="1129",Retake E-sport Live
 https://jmp2.uk/plu-69a164f76c0414a7ec68de54.m3u8
-#EXTINF:-1 tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1133",Sensical Gaming (1080p)
+#EXTINF:-1 tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1130",Sensical Gaming (1080p)
 https://amg00722-commonsensenetw-sensical8up-vizious-x7zp2.amagi.tv/playlist/amg00722-commonsensenetw-sensical8up-vizious/playlist.m3u8
-#EXTINF:-1 tvg-name="Super! Gaming – Pluto TV" tvg-logo="https://i.imgur.com/UB7xHRQ.png" group-title="esport -poker" tvg-id="626192c51c279b00072c4553" tvg-chno="1134",Super! Gaming – Pluto TV
+#EXTINF:-1 tvg-name="Super! Gaming – Pluto TV" tvg-logo="https://i.imgur.com/UB7xHRQ.png" group-title="esport -poker" tvg-id="626192c51c279b00072c4553" tvg-chno="1131",Super! Gaming – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/626192c51c279b00072c4553/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="US240000434" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US240000434_20250812T003525SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1135",Team Liquid (1080p)
-https://d2sdw56z4m2ed9.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-45lh9huzmhzvb/99267d74-5f1e-4c38-9e69-75734f8682c5/0.m3u8
-#EXTINF:-1 tvg-id="US18000206C" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US18000206C_20260804T045907SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1136",Triton Poker (1080p)
+#EXTINF:-1 tvg-id="US240000434" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US240000434_20250812T003525SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1132",Team Liquid (1080p)
+https://d3qzt5cx2j8lfl.cloudfront.net/playlist.m3u8
+#EXTINF:-1 tvg-id="US18000206C" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US18000206C_20260804T045907SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1133",Triton Poker (1080p)
 https://aka-live1050.delivery.roku.com/f189114b-5579-4f79-a68a-ae16c22ac873/t2-origin/out/v1/live_1080.m3u8
-#EXTINF:-1 tvg-language="en" tvg-country="uk" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1137",Video Game Heroes (1080p)
+#EXTINF:-1 tvg-language="en" tvg-country="uk" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1134",Video Game Heroes (1080p)
 https://amg01076-amg01076c16-samsung-gb-4793.playouts.now.amagi.tv/playlist/amg01076-lightning-kcvideogameseng-samsunggb/playlist.m3u8
-#EXTINF:-1 tvg-id="GBBD2900001VD" tvg-name="World Poker Tour (UK)" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/98kLMjj.png" group-title="esport -poker" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="WorldPokerTour.us@UK" tvg-chno="1138",World Poker Tour
+#EXTINF:-1 tvg-id="GBBD2900001VD" tvg-name="World Poker Tour (UK)" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/98kLMjj.png" group-title="esport -poker" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="WorldPokerTour.us@UK" tvg-chno="1135",World Poker Tour
 https://amg00477-samsungelectron-worldpokertour-samsunguk-81igb.amagi.tv/playlist/amg00477-samsungelectron-worldpokertour-samsunguk/playlist.m3u8
-#EXTINF:-1 tvg-id="DEBD29000013S" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD29000013S_20250107T024440SQUARE.png" tvg-language="de" tvg-country="us" group-title="esport -poker" x-original-tvg-id="WorldPokerTour.us@Germany" tvg-chno="1139",World Poker Tour
+#EXTINF:-1 tvg-id="DEBD29000013S" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD29000013S_20250107T024440SQUARE.png" tvg-language="de" tvg-country="us" group-title="esport -poker" x-original-tvg-id="WorldPokerTour.us@Germany" tvg-chno="1136",World Poker Tour
 https://jmp2.uk/plu-5ad9b7aae738977e2c312132.m3u8
-#EXTINF:-1 tvg-id="USBD1700009P5" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1140",World Poker Tour (1080p)
+#EXTINF:-1 tvg-id="USBD1700009P5" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1137",World Poker Tour (1080p)
 https://amg00218-wptenterprisesi-worldpokertour-vizious-higoh.amagi.tv/playlist/amg00218-wptenterprisesi-worldpokertour-vizious/playlist.m3u8
-#EXTINF:-1 tvg-name="World Poker Tour Poland (1080p)" tvg-logo="https://i.imgur.com/98kLMjj.png" tvg-id="USBD1700009P5" tvg-chno="1141" tvg-country="us" group-title="esport -poker" tvg-language="en" x-original-tvg-id="WorldPokerTour.us",World Poker Tour (1080p)
+#EXTINF:-1 tvg-name="World Poker Tour Poland (1080p)" tvg-logo="https://i.imgur.com/98kLMjj.png" tvg-id="USBD1700009P5" tvg-chno="1138" tvg-country="us" group-title="esport -poker" tvg-language="en" x-original-tvg-id="WorldPokerTour.us",World Poker Tour (1080p)
 https://d39g1vxj2ef6in.cloudfront.net/v1/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/8278ed13-2be6-435f-9338-17a10788748b/1.m3u8
-#EXTINF:-1 tvg-name="World poker tour – Pluto TV" tvg-logo="https://i.imgur.com/AF1ON8u.png" group-title="esport -poker" tvg-id="608016e446d73500075ea7e0" tvg-chno="1142",World poker tour – Pluto TV
+#EXTINF:-1 tvg-name="World poker tour – Pluto TV" tvg-logo="https://i.imgur.com/AF1ON8u.png" group-title="esport -poker" tvg-id="608016e446d73500075ea7e0" tvg-chno="1139",World poker tour – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/608016e446d73500075ea7e0/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
