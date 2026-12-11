@@ -29,7 +29,7 @@ class CustomSourceDownloaderTest {
                 response(request, 200, body = "#EXTM3U")
             }
         }.build()
-        val downloader = CustomSourceDownloader(client) { publicAddress }
+        val downloader = CustomSourceDownloader(client) { listOf(publicAddress) }
 
         val content = downloader.execute("https://playlist.example/list.m3u") { it.body!!.string() }
 
@@ -45,7 +45,7 @@ class CustomSourceDownloaderTest {
             response(chain.request(), 302, location = "http://127.0.0.1/admin")
         }.build()
         val downloader = CustomSourceDownloader(client) { host ->
-            if (host == "127.0.0.1") InetAddress.getByName(host) else publicAddress
+            if (host == "127.0.0.1") listOf(InetAddress.getByName(host)) else listOf(publicAddress)
         }
 
         assertThrows(IOException::class.java) {
@@ -61,7 +61,7 @@ class CustomSourceDownloaderTest {
             requestCount++
             response(chain.request(), 302, location = "http://cdn.example/list.m3u")
         }.build()
-        val downloader = CustomSourceDownloader(client) { publicAddress }
+        val downloader = CustomSourceDownloader(client) { listOf(publicAddress) }
 
         assertThrows(IOException::class.java) {
             downloader.execute("https://playlist.example/list.m3u") { it.body!!.string() }
