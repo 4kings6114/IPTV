@@ -214,7 +214,7 @@ def _topic(value: str, metadata: bool = False) -> str:
         ),
         (
             "gaming",
-            r"\b(?:pokergo|poker|world\s+poker\s+tour|triton\s+poker|wsop|wpt|e-?sports?|dota\s*2|counter[\s-]?strike|cs2|cs:?go|valorant|gametoon|ginx|team\s+liquid|video\s+game\w*|pixel\s+world|sensical\s+gaming|super!\s*gaming|ign\s+video\s+games|estv\s+esports|pocket\.watch\s+game-?on|dungeons\s*&\s*dragons\s+adventures|gaming)\b|گیمینگ|ورزش‌های الکترونیک|پوکر",
+            r"\b(?:pokergo|poker|world\s+poker\s+tour|triton\s+poker|wsop|wpt|e-?sports?|dota\s*2|counter[\s-]?strike|cs2|cs:?go|valorant|gametoon|ginx|team\s+liquid|video\s+game\w*|game[\s-]+stream\w*|gaming[\s-]+stream\w*|streaming[\s-]+games?|gameplay|pixel\s+world|sensical\s+gaming|super!\s*gaming|ign\s+video\s+games|estv\s+esports|pocket\.watch\s+game-?on|dungeons\s*&\s*dragons\s+adventures|gaming)\b|گیمینگ|ورزش‌های الکترونیک|پوکر",
         ),
         (
             "sport",
