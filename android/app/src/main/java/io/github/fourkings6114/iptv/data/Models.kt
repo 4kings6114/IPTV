@@ -594,6 +594,8 @@ data class UserSettings(
     val smartWeakNetworkMode: Boolean = true,
     // Optional emergency mode: disable video decoding when the anti-stall ladder reaches 240p.
     val autoAudioOnlyOnUltraWeak: Boolean = false,
+    // On metered networks, cap video at 480p and defer periodic sync until unmetered.
+    val mobileDataSaver: Boolean = false,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

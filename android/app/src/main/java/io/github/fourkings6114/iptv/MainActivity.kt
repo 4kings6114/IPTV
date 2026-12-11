@@ -3,6 +3,8 @@ package io.github.fourkings6114.iptv
 import androidx.activity.compose.BackHandler
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.net.toUri
@@ -67,6 +69,7 @@ import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.RecordingEntry
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.SafeDiagnosticsFormatter
 import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.MainViewModel
@@ -128,6 +131,36 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val state by vm.state.collectAsState()
+            LaunchedEffect(
+                state.dataLoaded,
+                state.activePack.id,
+                state.history,
+                state.allChannels,
+                state.settings.hiddenGroups,
+                state.settings.kidsMode,
+                state.settings.parentalEnabled,
+                state.settings.hasParentalPin,
+                state.channelOverrides,
+                state.parentalUnlocked,
+                state.folders,
+                state.folderChannelMap,
+            ) {
+                if (state.dataLoaded) {
+                    val shortcutChannels = state.allChannels.filter { channel ->
+                        state.channelOverrides[channel.key]?.hidden != true &&
+                            channel.group !in state.settings.hiddenGroups &&
+                            (!state.settings.kidsMode || state.parentalUnlocked ||
+                                io.github.fourkings6114.iptv.data.ParentalLock.isChannelKidsFriendly(channel)) &&
+                            !state.isChannelLocked(channel)
+                    }
+                    io.github.fourkings6114.iptv.ui.QuickChannelShortcuts.update(
+                        context = this@MainActivity,
+                        packId = state.activePack.id,
+                        history = state.history,
+                        channels = shortcutChannels,
+                    )
+                }
+            }
             val session by PlaybackSession.state.collectAsState()
             val pendingChKey by pendingDeepLinkChannelKey.collectAsState()
             val openUpdateTab by pendingOpenSettingsUpdate.collectAsState()
@@ -809,6 +842,21 @@ class MainActivity : ComponentActivity() {
                                     onShareRecording = { rec -> openRecordingExternal(rec, share = true) },
                                     onDeleteRecording = vm::deleteRecording,
                                     onCancelScheduledRecording = vm::cancelScheduledRecording,
+                                    onRequestExactAlarmAccess = {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                            val settingsIntent = Intent(
+                                                android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                                "package:$packageName".toUri(),
+                                            )
+                                            runCatching { startActivity(settingsIntent) }.onFailure {
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    trLang(state.settings.language, "تنظیم دسترسی آلارم دقیق در این دستگاه در دسترس نیست", "Exact-alarm settings are unavailable on this device"),
+                                                    Toast.LENGTH_LONG,
+                                                ).show()
+                                            }
+                                        }
+                                    },
                                     onAddKeywordAlert = { kw -> vm.addKeywordAlert(kw) },
                                     onToggleKeywordAlert = vm::toggleKeywordAlert,
                                     onDeleteKeywordAlert = vm::deleteKeywordAlert,
@@ -951,6 +999,7 @@ class MainActivity : ComponentActivity() {
                                     onSetInlinePlayerEnabled = vm::setInlinePlayerEnabled,
                                     onSetBatterySaver = vm::setBatterySaver,
                                     onSetSmartWeakNetworkMode = vm::setSmartWeakNetworkMode,
+                                    onSetMobileDataSaver = vm::setMobileDataSaver,
                                     onSetAutoAudioOnlyOnUltraWeak = vm::setAutoAudioOnlyOnUltraWeak,
                                     openChangelogInitially = openChangelogInSettings,
                                     openUpdateInitially = openUpdateSection,
@@ -1148,6 +1197,23 @@ class MainActivity : ComponentActivity() {
                             isRunning = state.diagnosticsRunning,
                             hostQos = state.hostQos,
                             onRunProbe = vm::runNetworkDiagnostics,
+                            onCopySafeReport = {
+                                val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                if (clipboard != null) {
+                                    val safeReport = SafeDiagnosticsFormatter.format(
+                                        state.diagnosticReport,
+                                        state.hostQos,
+                                    )
+                                    clipboard.setPrimaryClip(
+                                        ClipData.newPlainText("Sanitized network diagnostics", safeReport),
+                                    )
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        trLang(state.settings.language, "گزارش امن در کلیپ‌بورد کپی شد", "Sanitized report copied"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
                             onClearQos = vm::clearHostQos,
                             onDismiss = { showDiagnosticsSheet = false },
                         )

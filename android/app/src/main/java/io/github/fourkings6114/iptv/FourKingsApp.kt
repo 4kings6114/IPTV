@@ -151,7 +151,7 @@ class FourKingsApp : Application(), ImageLoaderFactory {
         ReminderScheduler.ensureNotificationChannel(this)
         StreamRecorderService.ensureNotificationChannel(this)
         SyncWorker.ensureUpdateNotificationChannel(this)
-        SyncWorker.schedule(this, prefs.current.autoRefreshHours)
+        SyncWorker.schedule(this, prefs.current.autoRefreshHours, unmeteredOnly = prefs.current.mobileDataSaver)
 
         // Load cached self-hosted logo mirror manifest & defer disk cleanup off the main thread.
         Thread({

@@ -14,6 +14,7 @@ object BackupSettingsCodec {
         put("sort", s.sort.id)
         put("smart_weak_network", s.smartWeakNetworkMode)
         put("battery_saver", s.batterySaver)
+        put("mobile_data_saver", s.mobileDataSaver)
         put("auto_failover", s.autoFailover)
         put("auto_audio_only_weak", s.autoAudioOnlyOnUltraWeak)
     }
@@ -30,6 +31,7 @@ object BackupSettingsCodec {
             sort = ChannelSort.entries.firstOrNull { it.id == obj.optString("sort") } ?: current.sort,
             smartWeakNetworkMode = obj.opt("smart_weak_network") as? Boolean ?: current.smartWeakNetworkMode,
             batterySaver = obj.opt("battery_saver") as? Boolean ?: current.batterySaver,
+            mobileDataSaver = obj.opt("mobile_data_saver") as? Boolean ?: current.mobileDataSaver,
             autoFailover = obj.opt("auto_failover") as? Boolean ?: current.autoFailover,
             autoAudioOnlyOnUltraWeak = obj.opt("auto_audio_only_weak") as? Boolean ?: current.autoAudioOnlyOnUltraWeak,
         )

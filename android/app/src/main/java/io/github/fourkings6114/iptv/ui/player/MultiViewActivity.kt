@@ -9,6 +9,11 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.app.Activity
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -97,7 +102,9 @@ import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.i18n.trLang
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ensureActive
@@ -120,6 +127,9 @@ class MultiViewActivity : ComponentActivity() {
     private val attemptIdx = IntArray(4) { 0 }
     private val resumeSlots = BooleanArray(4)
     private var activityStarted = false
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var networkCallbackHandler: Handler? = null
+    private var playbackCapSettingsJob: Job? = null
 
     private val allChannelsState = MutableStateFlow<List<Channel>>(emptyList())
     private val slotsState = MutableStateFlow(List(4) { SlotUiState() })
@@ -288,6 +298,9 @@ class MultiViewActivity : ComponentActivity() {
 
     override fun onStop() {
         activityStarted = false
+        playbackCapSettingsJob?.cancel()
+        playbackCapSettingsJob = null
+        unregisterNetworkCapCallback()
         super.onStop()
         if (!isChangingConfigurations) {
             for (i in players.indices) {
@@ -310,6 +323,12 @@ class MultiViewActivity : ComponentActivity() {
         if (streamGuardHandle == null) {
             streamGuardHandle = app.acquireStreamGuard()
         }
+        registerNetworkCapCallback()
+        playbackCapSettingsJob?.cancel()
+        playbackCapSettingsJob = lifecycleScope.launch {
+            app.prefs.settings.collect { reapplyCurrentPlaybackCaps() }
+        }
+        reapplyCurrentPlaybackCaps()
         val limit = layoutCountState.value
         for (i in 0 until limit) {
             if (resumeSlots[i] && slotsState.value[i].channel != null) {
@@ -319,6 +338,52 @@ class MultiViewActivity : ComponentActivity() {
         }
     }
 
+    private fun reapplyCurrentPlaybackCaps() {
+        if (!::app.isInitialized || isFinishing || isDestroyed) return
+        val cap = ExoPlayerFactory.effectivePlaybackQualityCap(this, app, capForMultiTile = true)
+        players.forEach { player ->
+            if (player != null) {
+                ExoPlayerFactory.applyWeakNetCap(
+                    player = player,
+                    userCap = cap,
+                    level = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
+                )
+            }
+        }
+    }
+
+    private fun registerNetworkCapCallback() {
+        if (networkCallback != null) return
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val handler = Handler(Looper.getMainLooper())
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            private fun scheduleReapply() {
+                handler.post {
+                    if (activityStarted && !isFinishing && !isDestroyed) reapplyCurrentPlaybackCaps()
+                }
+            }
+            override fun onAvailable(network: Network) = scheduleReapply()
+            override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) = scheduleReapply()
+            override fun onLost(network: Network) = scheduleReapply()
+        }
+        networkCallback = cb
+        networkCallbackHandler = handler
+        runCatching { cm.registerDefaultNetworkCallback(cb) }.onFailure {
+            networkCallback = null
+            networkCallbackHandler?.removeCallbacksAndMessages(null)
+            networkCallbackHandler = null
+        }
+    }
+
+    private fun unregisterNetworkCapCallback() {
+        val cb = networkCallback ?: return
+        networkCallback = null
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        if (cm != null) runCatching { cm.unregisterNetworkCallback(cb) }
+        networkCallbackHandler?.removeCallbacksAndMessages(null)
+        networkCallbackHandler = null
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putStringArrayList("multiview_session_keys",
             ArrayList(slotsState.value.map { it.channel?.key.orEmpty() }))
@@ -326,6 +391,9 @@ class MultiViewActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        playbackCapSettingsJob?.cancel()
+        playbackCapSettingsJob = null
+        unregisterNetworkCapCallback()
         streamGuardHandle?.release()
         streamGuardHandle = null
         for (i in players.indices) releaseSlotPlayer(i)

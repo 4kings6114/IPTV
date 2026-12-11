@@ -35,6 +35,7 @@ class IptvRepository(
     private val metadataMutex = Mutex()
     private val activeSyncs = java.util.concurrent.atomic.AtomicInteger(0)
     // Metadata must not hold the user behind several independent 45s read timeouts.
+    private val customSourceDownloader = CustomSourceDownloader(httpClient)
     private val metadataClient = httpClient.newBuilder()
         .connectTimeout(7, java.util.concurrent.TimeUnit.SECONDS)
         .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
@@ -576,33 +577,29 @@ class IptvRepository(
         if (!CustomSourceStore.isSafeRemoteSourceUrl(src.m3uUrl)) {
             throw IOException("Blocked unsafe custom M3U URL")
         }
-        val req = Request.Builder()
-            .url(src.m3uUrl)
-            .header("User-Agent", APP_USER_AGENT)
-            .build()
-        httpClient.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+        return customSourceDownloader.execute(src.m3uUrl) { resp ->
             val body = resp.body ?: throw IOException("Empty body")
             val text = body.byteStream().use { ins ->
                 CustomSourceStore.readBoundedUtf8(ins, CustomSourceStore.MAX_M3U_BYTES)
             }
-            return StringReader(text).buffered().use { M3uParser.parseRaw(it) }
+            StringReader(text).buffered().use { M3uParser.parseRaw(it) }
         }
     }
 
     private fun syncCustomXmltv(src: CustomSource, nowMs: Long, checkpoint: () -> Unit) {
         if (src.xmltvUrl.isBlank() || !CustomSourceStore.isSafeRemoteSourceUrl(src.xmltvUrl)) return
         val scope = src.epgScope
-        val req = Request.Builder()
-            .url(src.xmltvUrl)
-            .header("User-Agent", APP_USER_AGENT)
-            .header("Accept", "application/gzip, application/xml, */*")
-            .build()
-        httpClient.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("Custom XMLTV HTTP ${resp.code}")
+        customSourceDownloader.execute(
+            rawUrl = src.xmltvUrl,
+            accept = "application/gzip, application/xml, */*",
+        ) { resp ->
             val body = resp.body ?: throw IOException("Empty XMLTV body")
             body.byteStream().use { input ->
-                EpgImportStage.prepare(input, appFilesDir, nowMs, checkpoint) { batches ->
+                val boundedInput = CustomSourceStore.limitedInputStream(
+                    input,
+                    CustomSourceStore.MAX_XMLTV_BYTES.toLong(),
+                )
+                EpgImportStage.prepare(boundedInput, appFilesDir, nowMs, checkpoint) { batches ->
                     db.replaceProgrammesStreaming(scope, batches)
                 }
             }

@@ -15,85 +15,131 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/**
- * Triggered by [RecordingScheduler] when a scheduled EPG show begins.
- * Resolves the cached channel from SQLite and starts [StreamRecorderService], gracefully falling
- * back to a tap-to-open notification if Android 12–16 blocks background FGS starts.
- */
+/** Resolves a scheduled channel and starts the foreground DVR, reporting every terminal failure. */
 class RecordingReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? FourKingsApp ?: return
-        val schedId = intent.getStringExtra(RecordingScheduler.EXTRA_SCHEDULE_ID).orEmpty()
-        val chKey = intent.getStringExtra(RecordingScheduler.EXTRA_CHANNEL_KEY).orEmpty()
+        val scheduleId = intent.getStringExtra(RecordingScheduler.EXTRA_SCHEDULE_ID).orEmpty()
+        val channelKey = intent.getStringExtra(RecordingScheduler.EXTRA_CHANNEL_KEY).orEmpty()
         val packId = intent.getStringExtra(RecordingScheduler.EXTRA_PACK_ID).orEmpty()
             .ifBlank { app.prefs.current.activePackId }
         val title = intent.getStringExtra(RecordingScheduler.EXTRA_TITLE).orEmpty()
         val durationMin = intent.getIntExtra(RecordingScheduler.EXTRA_DURATION_MIN, 60)
-        if (chKey.isBlank()) return
-
         val pending = goAsync()
+
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val channels = app.repository.loadCachedChannels(packId)
-                val channel = channels.firstOrNull { it.key == chKey }
-                    ?: app.repository.loadCachedChannels("full").firstOrNull { it.key == chKey }
-                if (channel != null) {
-                    val showTitle = title.ifBlank { channel.cleanName }
-                    val started = runCatching {
-                        StreamRecorderService.start(
-                            context = app,
-                            channel = channel,
-                            source = channel.primarySource,
-                            title = showTitle,
-                            maxMinutes = durationMin,
-                        )
-                    }.isSuccess
-                    if (!started) {
-                        postFallbackNotification(app, channel.key, packId, channel.cleanName, showTitle)
-                    }
+                if (channelKey.isBlank()) {
+                    postFailureNotification(
+                        app = app,
+                        scheduleId = scheduleId,
+                        title = title,
+                        channelKey = null,
+                        packId = packId,
+                        reasonFa = "شناسهٔ شبکهٔ ضبط زمان‌بندی‌شده معتبر نیست.",
+                        reasonEn = "The scheduled recording has an invalid channel reference.",
+                    )
+                    return@launch
                 }
-                if (schedId.isNotBlank()) {
-                    app.repository.deleteScheduledRecording(schedId)
+
+                try {
+                    val channels = app.repository.loadCachedChannels(packId)
+                    val channel = channels.firstOrNull { it.key == channelKey }
+                        ?: app.repository.loadCachedChannels("full").firstOrNull { it.key == channelKey }
+
+                    if (channel == null) {
+                        postFailureNotification(
+                            app = app,
+                            scheduleId = scheduleId,
+                            title = title,
+                            channelKey = channelKey,
+                            packId = packId,
+                            reasonFa = "شبکه در فهرست ذخیره‌شده پیدا نشد؛ فهرست را همگام‌سازی و ضبط را دوباره زمان‌بندی کنید.",
+                            reasonEn = "The channel is missing from the cached playlist. Sync the playlist and schedule again.",
+                        )
+                    } else {
+                        val showTitle = title.ifBlank { channel.cleanName }
+                        val startResult = runCatching {
+                            StreamRecorderService.start(
+                                context = app,
+                                channel = channel,
+                                source = channel.primarySource,
+                                title = showTitle,
+                                maxMinutes = durationMin,
+                            )
+                        }
+                        if (startResult.isFailure) {
+                            postFailureNotification(
+                                app = app,
+                                scheduleId = scheduleId,
+                                title = showTitle,
+                                channelKey = channel.key,
+                                packId = packId,
+                                reasonFa = "شروع ضبط در پس‌زمینه ممکن نشد؛ برای بازکردن شبکه بزنید.",
+                                reasonEn = "Android could not start background recording. Tap to open the channel.",
+                            )
+                        }
+                    }
+                } catch (_: Exception) {
+                    postFailureNotification(
+                        app = app,
+                        scheduleId = scheduleId,
+                        title = title,
+                        channelKey = channelKey,
+                        packId = packId,
+                        reasonFa = "آغاز ضبط ناموفق بود؛ اتصال اینترنت و فهرست شبکه را بررسی کنید.",
+                        reasonEn = "Recording could not start. Check the network and cached playlist.",
+                    )
                 }
             } finally {
+                if (scheduleId.isNotBlank()) {
+                    runCatching { app.repository.deleteScheduledRecording(scheduleId) }
+                }
                 pending.finish()
             }
         }
     }
 
-    private fun postFallbackNotification(
+    private fun postFailureNotification(
         app: FourKingsApp,
-        channelKey: String,
+        scheduleId: String,
+        title: String,
+        channelKey: String?,
         packId: String,
-        channelName: String,
-        showTitle: String,
+        reasonFa: String,
+        reasonEn: String,
     ) {
         runCatching {
             ReminderScheduler.ensureNotificationChannel(app)
             val isFa = app.prefs.current.language == AppLanguage.FA
             val openIntent = Intent(app, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(ReminderScheduler.EXTRA_CHANNEL_KEY, channelKey)
-                putExtra(ReminderScheduler.EXTRA_PACK_ID, packId)
+                if (!channelKey.isNullOrBlank()) {
+                    putExtra(ReminderScheduler.EXTRA_CHANNEL_KEY, channelKey)
+                    putExtra(ReminderScheduler.EXTRA_PACK_ID, packId)
+                }
             }
+            val notificationKey = scheduleId.ifBlank { channelKey.orEmpty() }
             val pi = PendingIntent.getActivity(
                 app,
-                ("dvr_fb_" + channelKey).hashCode(),
+                ("dvr_fb_" + notificationKey).hashCode(),
                 openIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            val notif = NotificationCompat.Builder(app, ReminderScheduler.CHANNEL_ID)
+            val message = if (isFa) reasonFa else reasonEn
+            val notification = NotificationCompat.Builder(app, ReminderScheduler.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(if (isFa) "زمان ضبط: $showTitle" else "Scheduled DVR: $showTitle")
-                .setContentText(
-                    if (isFa) "اندروید شروع ضبط در پس‌زمینه را محدود کرد — برای بازکردن $channelName بزنید."
-                    else "Android blocked background FGS start — tap to open $channelName.",
+                .setContentTitle(
+                    if (isFa) "ضبط انجام نشد: ${title.ifBlank { "برنامهٔ زمان‌بندی‌شده" }}"
+                    else "Recording did not start: ${title.ifBlank { "scheduled programme" }}",
                 )
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .build()
-            val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(("dvr_fb_" + channelKey).hashCode(), notif)
+            val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(("dvr_fb_" + notificationKey).hashCode(), notification)
         }
     }
 }

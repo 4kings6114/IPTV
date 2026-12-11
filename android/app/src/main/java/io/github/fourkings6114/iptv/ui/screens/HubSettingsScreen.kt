@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -139,6 +141,7 @@ fun HubSettingsScreen(
     onSetInlinePlayerEnabled: (Boolean) -> Unit = {},
     onSetBatterySaver: (Boolean) -> Unit = {},
     onSetSmartWeakNetworkMode: (Boolean) -> Unit = {},
+    onSetMobileDataSaver: (Boolean) -> Unit = {},
     onSetAutoAudioOnlyOnUltraWeak: (Boolean) -> Unit = {},
     openChangelogInitially: Boolean = false,
     openUpdateInitially: Boolean = false,
@@ -363,6 +366,16 @@ fun HubSettingsScreen(
                     ),
                     checked = s.smartWeakNetworkMode,
                     onCheckedChange = onSetSmartWeakNetworkMode,
+                )
+                Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("صرفه‌جویی در دیتای موبایل", "Mobile Data Saver"),
+                    subtitle = tr(
+                        "در شبکهٔ metered کیفیت را حداکثر به 480p محدود می‌کند و همگام‌سازی زمان‌بندی‌شده را تا Wi‑Fi/شبکهٔ غیر metered عقب می‌اندازد؛ همگام‌سازی دستی همچنان فعال است.",
+                        "On metered networks, caps video at 480p and defers periodic playlist/EPG sync until unmetered; manual sync remains available.",
+                    ),
+                    checked = s.mobileDataSaver,
+                    onCheckedChange = onSetMobileDataSaver,
                 )
                 Spacer(Modifier.height(10.dp))
                 ToggleRow(
@@ -1645,7 +1658,7 @@ private fun ToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) },
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -1655,6 +1668,6 @@ private fun ToggleRow(
             }
         }
         Spacer(Modifier.width(10.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
