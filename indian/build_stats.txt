@@ -1,11 +1,12 @@
-OK: 108 channels
-Added: 0 | Removed: 0 | Unavailable links: 10
+OK: 101 channels
+Added: 0 | Removed: 0 | Unavailable links: 14
 URL changes: 0 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 105 | Cached successes: 72 | Dead backoff: 6
-Retained unverified: 1
-Channels with manual alternative: 43
-EPG: 53/108 covered (49.1%) | Missing: 55 | Rewritten IDs: 49
+Checked now: 3 | Cached successes: 169 | Dead backoff: 11
+Retained unverified: 0
+Channels with manual alternative: 42
+Last full-build EPG: 70/104 covered (67.3%) | Missing: 34 | Rewritten IDs: 45
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
-  فیلم هندی و بالیوود: 53
-  موزیک هندی: 55
-Published: 2026-12-11T07:06:14.020996+00:00
+Quick refresh updated the published playlist offline; health, EPG, availability, and change figures are from the last full build (not rechecked).
+  فیلم هندی و بالیوود: 51
+  موزیک هندی: 50
+Published: 2026-12-08T17:49:22.331006+00:00

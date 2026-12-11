@@ -467,6 +467,7 @@ class LocalPackageTests(unittest.TestCase):
         blocked_urls = [
             "http://127.0.0.1:8080/live.ts",
             "http://localhost/live.m3u8",
+            "http://public.example:0/live.ts",
             "http://router.local/stream.m3u8",
             "http://app.internal/stream.m3u8",
             "http://intranet/stream.m3u8",

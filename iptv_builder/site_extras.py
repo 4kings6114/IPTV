@@ -17,7 +17,13 @@ def stage_indian(root: Path, destination: Path) -> list[dict]:
     if directory.is_symlink() or not directory.is_dir():
         return []
     items = []
-    for name in ("playlist.m3u", "playlist-alternatives.m3u"):
+    for name in (
+        "playlist.m3u",
+        "playlist-alternatives.m3u",
+        "movies.m3u",
+        "music.m3u",
+        "favorites.m3u",
+    ):
         path = directory / name
         if path.is_symlink() or not path.is_file():
             continue

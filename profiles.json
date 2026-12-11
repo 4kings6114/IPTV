@@ -15,6 +15,19 @@
       "exclude_drm": true,
       "live_only": true
     },
+    "mobile": {
+      "max_resolution": 720,
+      "include_unknown_resolution": false,
+      "max_bitrate": 2000000,
+      "include_unknown_bitrate": false,
+      "https_only": true,
+      "protocols": ["hls"],
+      "exclude_drm": true,
+      "live_only": true,
+      "exclude_raw_ip": true,
+      "exclude_not_24_7": true,
+      "dedupe_names": true
+    },
     "persian-clean": {
       "languages": [
         "fa"
@@ -57,11 +70,9 @@
     "cinema-hd": {
       "groups": [
         "فارسی - فیلم و سریال",
-        "فیلم انگلیسی و سایر",
+        "فیلم وسریال انگلیسی-سایر",
         "فیلم اکشن",
-        "فیلم ترسناک",
-        "کلاسیک (فیلم و سریال قدیمی)",
-        "سریال و کمدی"
+        "فیلم ترسناک"
       ],
       "min_resolution": 720,
       "include_unknown_resolution": false,
@@ -103,7 +114,7 @@
     },
     "gaming-poker": {
       "groups": [
-        "گیمینگ، ورزش‌های الکترونیک و پوکر"
+        "esport -poker"
       ],
       "exclude_drm": true,
       "live_only": true

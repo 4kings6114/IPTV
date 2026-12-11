@@ -7,6 +7,7 @@ from .config import Settings
 from .health import ProbeResult
 from .m3u import Channel
 from .personalization import source_rank
+from .privacy import public_channel
 
 ALTERNATIVES_FILE = "playlist-alternatives.m3u"
 
@@ -32,11 +33,21 @@ def manual_alternatives(
     second endpoint. Primary endpoints are reserved before selecting alternates
     so one network cannot steal another's only entry.
     """
+    primary = [
+        safe
+        for item in primary
+        if (safe := public_channel(item)) is not None
+    ]
     primary_urls = {item.request_url for item in primary}
     candidates = defaultdict(list)
     for item in channels:
-        if item.request_url not in primary_urls and results[item.probe_key].healthy:
-            candidates[item.identity].append(item)
+        safe = public_channel(item)
+        if (
+            safe is not None
+            and safe.request_url not in primary_urls
+            and results[safe.probe_key].healthy
+        ):
+            candidates[safe.identity].append(safe)
     entries, used = [], set(primary_urls)
     count = 0
     distinct_host_count = 0

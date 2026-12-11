@@ -109,6 +109,20 @@ class M3UTests(unittest.TestCase):
         validate_output(render_m3u([]), 0)
         self.assertFalse(valid_source("#EXTM3U\n"))
 
+    def test_compatibility_header_advertises_one_aggregate_guide_twice(self):
+        guide = "https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
+        header = render_m3u([channel()], (guide,), compatibility_header=True).splitlines()[0]
+        self.assertEqual(header, f'#EXTM3U url-tvg="{guide}" x-tvg-url="{guide}"')
+        validate_output(render_m3u([channel()], (guide,), compatibility_header=True), 1)
+        with self.assertRaisesRegex(ValueError, "one aggregate"):
+            render_m3u([], (guide, "https://other.test/guide.xml"), compatibility_header=True)
+        with self.assertRaisesRegex(ValueError, "non-sensitive"):
+            render_m3u(
+                [],
+                ("https://example.test/guide.xml?access_token=secret",),
+                compatibility_header=True,
+            )
+
     def test_duplicate_or_malformed_output_is_rejected(self):
         with self.assertRaises(ValueError):
             validate_output(render_m3u([channel(), channel()]), 2)

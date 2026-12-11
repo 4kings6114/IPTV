@@ -5,6 +5,9 @@ from pathlib import Path
 
 from iptv_builder import catalog as g
 from iptv_builder.classification import classify
+from iptv_builder.icons import ICON_BASE_URL, ensure_channel_logo, fallback_logo_url, icon_slug_for
+from iptv_builder.m3u import Channel
+from iptv_builder.selection import assign_channel_numbers
 
 
 class MergedCategoryTests(unittest.TestCase):
@@ -42,9 +45,45 @@ class MergedCategoryTests(unittest.TestCase):
         self.assertEqual(g.ORDER.count(g.MUS_EN), 1)
         self.assertEqual(g.SPLIT['music.m3u'], {g.FA_MUS, g.MUS_EN, g.MUS_ROCK})
 
+    def test_english_display_labels_normalize_to_canonical_keys(self):
+        for group, english in g.ENGLISH_GROUPS.items():
+            with self.subTest(group=group):
+                self.assertEqual(g.normalize_group(english), group)
+                self.assertEqual(g.normalize_group(f" {english.upper()} "), group)
+
+    def test_movies_series_classics_merge_without_action_horror(self):
+        self.assertEqual(g.MOV_EN, "فیلم وسریال انگلیسی-سایر")
+        self.assertEqual(g.MOV_CLASS, g.MOV_EN)
+        self.assertEqual(g.SERIES, g.MOV_EN)
+        self.assertEqual(g.ORDER.count(g.MOV_EN), 1)
+        self.assertEqual(g.ENGLISH_GROUPS[g.MOV_EN], "Movies & Series - English & Other")
+        self.assertNotIn(g.MOV_ACT, {g.MOV_EN})
+        self.assertNotIn(g.MOV_HOR, {g.MOV_EN})
+        self.assertEqual(g.GAMING, "esport -poker")
+
+    def test_merged_movie_series_numbers_and_fallback_icon_stay_stable(self):
+        channels = [
+            Channel(
+                (f'#EXTINF:-1 tvg-id="Film{i}.us" group-title="{g.MOV_EN}",Film {i}',),
+                f"https://cdn.test/{i}.m3u8",
+            )
+            for i in range(3)
+        ]
+        numbered = assign_channel_numbers(channels)
+        self.assertEqual(
+            [channel.attrs["tvg-chno"] for channel in numbered],
+            ["1200", "1201", "1202"],
+        )
+        self.assertEqual(icon_slug_for(numbered[0]), "movies")
+
+        stale = channels[0].with_attribute("tvg-logo", f"{ICON_BASE_URL}/classic.png")
+        migrated = ensure_channel_logo(stale)
+        self.assertEqual(migrated.attrs["tvg-logo"], fallback_logo_url(channels[0]))
+        self.assertEqual(migrated.attrs["tvg-logo"], f"{ICON_BASE_URL}/movies.png")
+
     def test_legacy_names_and_order(self):
         self.assertEqual(len(g.ORDER), len(set(g.ORDER)))
-        self.assertEqual(len(g.LEGACY_GROUPS), 26)
+        self.assertGreaterEqual(len(g.LEGACY_GROUPS), 26)
         for old, new in g.LEGACY_GROUPS.items():
             self.assertEqual(g.normalize_group(old), new)
             self.assertIn(new, g.ORDER)

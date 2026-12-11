@@ -29,6 +29,14 @@ class TelegramTests(unittest.TestCase):
         self.assertIn("https://raw.githubusercontent.com/owner/repo/main/playlist.m3u", text)
         self.assertIn("منابع بازیابی‌شده از کش: 1", text)
 
+    def test_quick_notification_does_not_report_missing_checks_as_zero_failures(self):
+        text = message_text(
+            {"mode": "quick", "channels": 100}, "owner/repo", "123", changed=True
+        )
+        self.assertIn("حالت سریع", text)
+        self.assertNotIn("لینک‌های ناموفق:", text)
+        self.assertNotIn("نتیجهٔ سلامت از کش", text)
+
     def test_blocked_build_reports_preserved_output_and_run_link(self):
         text = message_text(
             {"status": "blocked", "error": "source unavailable"}, "owner/repo", "123", failed=True
@@ -84,7 +92,7 @@ class TelegramTests(unittest.TestCase):
         ):
             self.assertEqual(main(), 0)
 
-    @patch("iptv_builder.telegram.urlopen")
+    @patch("iptv_builder.telegram.open_public_url")
     def test_send_uses_json_and_checks_ok_field(self, opened):
         opened.return_value = Response(b'{"ok": true}', "application/json")
         send_message("test-token", "test-chat", "line one\nline two")

@@ -1,18 +1,22 @@
 """Real CLI + local HTTP tests; all files live in TemporaryDirectory."""
 
 import hashlib
+import io
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from unittest.mock import patch
 
+from build_playlist import main as playlist_main
 from iptv_builder import catalog as g
+from iptv_builder.config import load_settings
 from iptv_builder.m3u import parse
 from tests.helpers import HLS, ROOT, TS
 
@@ -125,22 +129,24 @@ class IntegrationTests(unittest.TestCase):
         )
 
     def cli(self, *args):
-        return subprocess.run(
-            [
-                sys.executable,
-                "-B",
-                str(ROOT / "build_playlist.py"),
-                "--config",
-                str(self.config_path),
-                "--output-dir",
-                str(self.output),
-                *args,
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=20,
+        argv = [
+            "--config",
+            str(self.config_path),
+            "--output-dir",
+            str(self.output),
+            *args,
+        ]
+        fixture_settings = replace(
+            load_settings(self.config_path), _test_allow_private_network=True
         )
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with (
+            patch("build_playlist.load_settings", return_value=fixture_settings),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
+            returncode = playlist_main(argv)
+        return subprocess.CompletedProcess(argv, returncode, stdout.getvalue(), stderr.getvalue())
 
     def runtime(self):
         return json.loads((self.output / ".cache/iptv/last_run.json").read_text())

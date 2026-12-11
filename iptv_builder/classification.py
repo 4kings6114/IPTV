@@ -446,6 +446,7 @@ def prepare_channels(
     excludes: tuple[set[str], set[str]],
     manual: bool = False,
     reference=None,
+    allowed_identities: set[str] | None = None,
 ) -> list[Channel]:
     names, urls = excludes
     result = []
@@ -552,5 +553,9 @@ def prepare_channels(
             if source.language
             else 0
         )
-        result.append(replace(channel.with_group(g.normalize_group(group)), metadata_priority=priority))
+        prepared = replace(
+            channel.with_group(g.normalize_group(group)), metadata_priority=priority
+        )
+        if allowed_identities is None or prepared.identity in allowed_identities:
+            result.append(prepared)
     return result

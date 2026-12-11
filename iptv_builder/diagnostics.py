@@ -11,7 +11,7 @@ from pathlib import Path
 from .builder import BuildError, run_build
 from .classification import load_excludes, load_overrides, prepare_channels
 from .config import MetadataOptions, load_settings
-from .epg import load_aliases
+from .epg import load_aliases, load_source_aliases
 from .m3u import render_m3u, stable_id
 from .metadata import load_metadata
 from .sources import fetch_sources
@@ -128,10 +128,21 @@ def validate(
                         reference=reference,
                     )
                 )
-        aliases = (
-            load_aliases(input_root / settings.epg.aliases_file) if settings.epg.enabled else {}
-        )
-        selected = _sample(candidates, limit, sorted(aliases))
+        if settings.epg.enabled:
+            alias_path = input_root / settings.epg.aliases_file
+            aliases = load_aliases(alias_path)
+            source_aliases = load_source_aliases(alias_path)
+            if set(source_aliases) - set(settings.epg_urls):
+                raise ValueError("Source-scoped EPG aliases reference an unconfigured guide URL")
+            preferred_ids = set(aliases)
+            preferred_ids.update(
+                stable_id(channel_id)
+                for mappings in source_aliases.values()
+                for channel_id in mappings.values()
+            )
+        else:
+            preferred_ids = set()
+        selected = _sample(candidates, limit, sorted(preferred_ids))
         if not selected:
             raise BuildError("No eligible public-source diagnostic candidates")
         summary["eligible_source_identities"] = len({channel.identity for channel in candidates})

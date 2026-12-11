@@ -9,6 +9,7 @@ from functools import cached_property
 from urllib.parse import parse_qsl
 
 from .config import country_code, http_url
+from .privacy import sensitive_url
 
 _ATTRIBUTE = re.compile(r"([\w-]+)\s*=\s*([\"'])(.*?)\2")
 _DISPLAY_SEPARATOR = re.compile(r'"[^"]*"|\'[^\']*\'|["\'].*$|(,)', re.S)
@@ -386,8 +387,27 @@ def valid_source(text: str) -> bool:
     return bool(re.match(r"#EXTM3U(?:\s|$)", header, re.I)) and bool(parse(text))
 
 
-def render_m3u(channels: list[Channel], epg_urls: tuple[str, ...] = ()) -> str:
-    header = '#EXTM3U url-tvg="' + ",".join(epg_urls) + '"' if epg_urls else "#EXTM3U"
+def render_m3u(
+    channels: list[Channel],
+    epg_urls: tuple[str, ...] = (),
+    *,
+    compatibility_header: bool = False,
+) -> str:
+    if compatibility_header:
+        if len(epg_urls) > 1:
+            raise ValueError("Compatibility M3U headers accept one aggregate EPG URL")
+        header = "#EXTM3U"
+        if epg_urls:
+            guide = epg_urls[0]
+            if (
+                not http_url(guide)
+                or sensitive_url(guide)
+                or any(char in guide for char in '\",')
+            ):
+                raise ValueError("Compatibility M3U header requires a public, non-sensitive HTTP(S) URL")
+            header += f' url-tvg="{guide}" x-tvg-url="{guide}"'
+    else:
+        header = '#EXTM3U url-tvg="' + ",".join(epg_urls) + '"' if epg_urls else "#EXTM3U"
     lines = [header]
     for channel in channels:
         lines.extend((*channel.ext, channel.url))

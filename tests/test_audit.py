@@ -3,16 +3,23 @@ import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
 from iptv_builder.audit import full_audit, main
+from iptv_builder.config import load_settings
 from iptv_builder.m3u import render_m3u
 from tests.helpers import ROOT, channel
 from tests.test_integration import fixture_server
 
 
 class FullAuditTests(unittest.TestCase):
+    def audit_local_fixture(self, config, directory):
+        settings = replace(load_settings(config), _test_allow_private_network=True)
+        with patch("iptv_builder.audit.load_settings", return_value=settings):
+            return full_audit(config, directory)
+
     def test_complete_local_http_audit_keeps_production_files_and_history_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp, fixture_server() as (base, _):
             root = Path(tmp)
@@ -31,7 +38,7 @@ class FullAuditTests(unittest.TestCase):
             )
             before = path.read_bytes()
             with redirect_stdout(io.StringIO()):
-                result = full_audit(path, root / "audit")
+                result = self.audit_local_fixture(path, root / "audit")
             self.assertTrue(result["analysis_completed"])
             self.assertTrue(result["guard_checks_passed"])
             self.assertFalse(result["production_modified"])
@@ -62,7 +69,7 @@ class FullAuditTests(unittest.TestCase):
             )
             (root / "playlist.m3u").write_text(previous)
             with redirect_stdout(io.StringIO()):
-                result = full_audit(path, root / "audit")
+                result = self.audit_local_fixture(path, root / "audit")
             self.assertTrue(result["analysis_completed"])
             self.assertEqual(result["status"], "blocked")
             self.assertFalse(result["guard_checks_passed"])

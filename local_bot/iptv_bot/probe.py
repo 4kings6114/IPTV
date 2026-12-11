@@ -6,14 +6,18 @@ never written to disk caches or surfaced in error messages.
 
 import ipaddress
 import json
+import os
 import re
+import select
 import shutil
 import socket
 import subprocess
 import tempfile
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from threading import Thread
+from urllib.parse import urlsplit, urlunsplit
 
 from .views import clean, normalized
 
@@ -28,6 +32,7 @@ _UNIVERSAL_VIDEO = frozenset({"h264", "mpeg2video", "mpeg4"})
 _UNIVERSAL_AUDIO = frozenset({"aac", "mp3", "mp2"})
 _INTERLACED_ORDERS = frozenset({"tt", "bb", "tb", "bt"})
 _TEN_BIT_HINTS = ("10le", "10be", "p010", "12le", "12be", "p012")
+# TCP/TLS are needed below HTTP(S); all HTTP(S) targets are forced through the pinned proxy.
 _PROTOCOL_WHITELIST = "http,https,tcp,tls,crypto,httpproxy"
 _STDERR_MAX_BYTES = 131072
 _MAX_PHOTO_BYTES = 2 * 1024 * 1024
@@ -80,9 +85,9 @@ def _has_safe_hostname_syntax(host: str) -> bool:
     clean = (host or "").strip().rstrip(".").lower()
     if not clean or len(clean) > 253:
         return False
-    if clean == "localhost" or clean.endswith(_BLOCKED_HOST_SUFFIXES):
+    if clean == "localhost" or clean.endswith(_BLOCKED_HOST_SUFFIXES) or "%" in clean:
         return False
-    bare = clean.split("%", 1)[0]
+    bare = clean
     try:
         ipaddress.ip_address(bare)
         return _is_global_ip(bare)
@@ -99,22 +104,40 @@ def _has_safe_hostname_syntax(host: str) -> bool:
     return True
 
 
-def _is_public_host(host: str) -> bool:
+def _resolve_public_ip(host: str, port: int | None) -> str | None:
+    """Resolve once, reject mixed/non-public answers, and return an IP to pin."""
     if not _has_safe_hostname_syntax(host):
-        return False
-    clean = host.strip().rstrip(".").lower().split("%", 1)[0]
+        return None
+    clean = host.strip().rstrip(".").lower()
     try:
-        ipaddress.ip_address(clean)
-        return _is_global_ip(clean)
+        literal = ipaddress.ip_address(clean)
     except ValueError:
-        pass
+        literal = None
+    if literal is not None:
+        if not _is_global_ip(clean):
+            return None
+        if isinstance(literal, ipaddress.IPv6Address) and literal.ipv4_mapped is not None:
+            return literal.ipv4_mapped.compressed
+        return literal.compressed
     try:
-        infos = socket.getaddrinfo(clean, None, type=socket.SOCK_STREAM)
-    except OSError:
-        return False
-    if not infos:
-        return False
-    return all(_is_global_ip(info[4][0]) for info in infos)
+        ascii_host = clean.encode("idna").decode("ascii")
+        infos = socket.getaddrinfo(ascii_host, port, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError):
+        return None
+    addresses = []
+    for info in infos:
+        raw_ip = info[4][0]
+        if not _is_global_ip(raw_ip):
+            return None
+        address = ipaddress.ip_address(raw_ip.split("%", 1)[0])
+        if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+            address = address.ipv4_mapped
+        addresses.append(address.compressed)
+    return addresses[0] if addresses else None
+
+
+def _is_public_host(host: str) -> bool:
+    return _resolve_public_ip(host, None) is not None
 
 
 def _safe_http_url(url: str) -> bool:
@@ -122,7 +145,8 @@ def _safe_http_url(url: str) -> bool:
         return False
     try:
         parsed = urlsplit(url)
-        _ = parsed.port
+        if parsed.port == 0:
+            return False
     except ValueError:
         return False
     if parsed.scheme.lower() not in {"http", "https"}:
@@ -230,15 +254,263 @@ def find_channel_in_m3u(m3u_text: str, query: str) -> tuple[dict | None, int]:
     return matches[0], len(matches)
 
 
+class _PinnedProxyServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def handle_error(self, *_args):
+        # Never let server tracebacks expose request targets or signed query strings.
+        pass
+
+
+class _PinnedProxyHandler(BaseHTTPRequestHandler):
+    """Loopback-only HTTP proxy that pins every HTTP target to a public IP."""
+
+    protocol_version = "HTTP/1.1"
+    server_version = "IPTVLocalSafeProxy/1"
+    sys_version = ""
+
+    _DROP_HEADERS = frozenset(
+        {
+            "authorization",
+            "cookie",
+            "cookie2",
+            "connection",
+            "keep-alive",
+            "proxy-authorization",
+            "proxy-connection",
+            "te",
+            "trailer",
+            "transfer-encoding",
+            "upgrade",
+            "host",
+            "content-length",
+        }
+    )
+
+    def log_message(self, *_args):
+        # Proxy destinations can contain signed URL query strings; never log them.
+        pass
+
+    def _deny(self, status: int = 403) -> None:
+        body = b"Stream target blocked by local network policy.\n"
+        self.close_connection = True
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+        except OSError:
+            pass
+
+    def do_CONNECT(self):
+        try:
+            if len(self.path) > 512:
+                return self._deny(400)
+            parsed = urlsplit("//" + self.path)
+            host, port = parsed.hostname, parsed.port
+            if (
+                not host
+                or port is None
+                or port == 0
+                or parsed.username
+                or parsed.password
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+            ):
+                return self._deny(400)
+            pinned_ip = _resolve_public_ip(host, port)
+            if not pinned_ip:
+                return self._deny(403)
+            upstream = socket.create_connection((pinned_ip, port), timeout=8)
+        except (OSError, ValueError):
+            return self._deny(403)
+        try:
+            self.send_response(200, "Connection Established")
+            self.end_headers()
+            self.connection.setblocking(False)
+            upstream.setblocking(False)
+            to_upstream = bytearray()
+            to_client = bytearray()
+            buffer_limit = 1024 * 1024
+            client_eof = False
+            upstream_eof = False
+            upstream_write_closed = False
+            while True:
+                readable = []
+                if not client_eof and len(to_upstream) < buffer_limit:
+                    readable.append(self.connection)
+                if not upstream_eof and len(to_client) < buffer_limit:
+                    readable.append(upstream)
+                writable = []
+                if to_upstream:
+                    writable.append(upstream)
+                if to_client:
+                    writable.append(self.connection)
+                if not readable and not writable:
+                    break
+                try:
+                    ready_read, ready_write, _ = select.select(readable, writable, (), 0.5)
+                except (OSError, ValueError):
+                    break
+                try:
+                    for source in ready_read:
+                        chunk = source.recv(65536)
+                        if not chunk:
+                            if source is self.connection:
+                                client_eof = True
+                            else:
+                                upstream_eof = True
+                            continue
+                        target = to_upstream if source is self.connection else to_client
+                        target.extend(chunk)
+                    for destination in ready_write:
+                        buffer = to_upstream if destination is upstream else to_client
+                        sent = destination.send(buffer)
+                        if sent <= 0:
+                            return
+                        del buffer[:sent]
+                except OSError:
+                    return
+                if client_eof and not to_upstream and not upstream_write_closed:
+                    try:
+                        upstream.shutdown(socket.SHUT_WR)
+                    except OSError:
+                        return
+                    upstream_write_closed = True
+                if upstream_eof and not to_client:
+                    return
+        finally:
+            upstream.close()
+            self.close_connection = True
+
+    def do_GET(self):
+        self._forward_http()
+
+    def do_HEAD(self):
+        self._forward_http()
+
+    def _forward_http(self) -> None:
+        if self.command not in {"GET", "HEAD"} or len(self.path) > 8192:
+            return self._deny(405 if self.command not in {"GET", "HEAD"} else 400)
+        try:
+            parsed = urlsplit(self.path)
+            if (
+                parsed.scheme.casefold() != "http"
+                or not parsed.hostname
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.fragment
+            ):
+                return self._deny(400)
+            explicit_port = parsed.port
+            if explicit_port == 0:
+                return self._deny(400)
+            port = 80 if explicit_port is None else explicit_port
+        except ValueError:
+            return self._deny(400)
+        if self.headers.get("Transfer-Encoding") or self.headers.get("Content-Length", "0") not in {
+            "",
+            "0",
+        }:
+            return self._deny(400)
+        pinned_ip = _resolve_public_ip(parsed.hostname, port)
+        if not pinned_ip:
+            return self._deny(403)
+        upstream = None
+        try:
+            upstream = socket.create_connection((pinned_ip, port), timeout=8)
+            upstream.settimeout(30)
+            path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
+            authority = parsed.netloc
+            request = [f"{self.command} {path} HTTP/1.1\r\n", f"Host: {authority}\r\n"]
+            for name, value in self.headers.raw_items():
+                if name.casefold() in self._DROP_HEADERS:
+                    continue
+                if any(ord(char) < 32 and char != "\t" for char in name + value):
+                    upstream.close()
+                    return self._deny(400)
+                request.append(f"{name}: {value}\r\n")
+            request.append("Connection: close\r\n\r\n")
+            upstream.sendall("".join(request).encode("latin-1", "strict"))
+            self.connection.settimeout(30)
+            while True:
+                chunk = upstream.recv(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (OSError, UnicodeError, ValueError):
+            return self._deny(502)
+        finally:
+            if upstream is not None:
+                try:
+                    upstream.close()
+                except OSError:
+                    pass
+            self.close_connection = True
+
+
+class _PinnedHTTPProxy:
+    """Short-lived loopback proxy used only for one ffmpeg/ffprobe invocation."""
+
+    def __enter__(self) -> str:
+        self.server = _PinnedProxyServer(("127.0.0.1", 0), _PinnedProxyHandler)
+        self.thread = Thread(
+            target=self.server.serve_forever,
+            kwargs={"poll_interval": 0.1},
+            daemon=True,
+        )
+        self.thread.start()
+        host, port = self.server.server_address
+        return f"http://{host}:{port}"
+
+    def __exit__(self, *_exc) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+
 def _run_tool(command: list[str], timeout: float) -> tuple[int, bytes, bytes]:
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+    with (
+        _PinnedHTTPProxy() as proxy,
+        tempfile.TemporaryFile() as out,
+        tempfile.TemporaryFile() as err,
+    ):
+        env = os.environ.copy()
+        for key in (
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "ALL_PROXY",
+            "NO_PROXY",
+            "http_proxy",
+            "https_proxy",
+            "all_proxy",
+            "no_proxy",
+        ):
+            env.pop(key, None)
+        env.update(
+            {
+                "http_proxy": proxy,
+                "https_proxy": proxy,
+                "HTTP_PROXY": proxy,
+                "HTTPS_PROXY": proxy,
+                "NO_PROXY": "",
+                "no_proxy": "",
+            }
+        )
+        proxied_command = [command[0], "-http_proxy", proxy, *command[1:]]
         proc = subprocess.run(
-            command,
+            proxied_command,
             stdin=subprocess.DEVNULL,
             stdout=out,
             stderr=err,
             timeout=max(0.5, timeout),
             check=False,
+            env=env,
         )
         out.seek(0)
         err.seek(0, 2)

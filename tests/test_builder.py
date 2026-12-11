@@ -205,6 +205,26 @@ class BuildTests(unittest.TestCase):
             {path.name: path.stat().st_mtime_ns for path in self.root.iterdir() if path.is_file()},
         )
 
+    def test_public_outputs_drop_sensitive_streams_and_signed_metadata(self):
+        safe = channel(name="Safe", tvg_id="Safe.us", url="https://streams.test/safe.m3u8")
+        private_stream = channel(
+            name="Private", tvg_id="Private.us", url="https://streams.test/live?token=private-value"
+        )
+        signed_logo = channel(
+            name="Logo", tvg_id="Logo.us", url="https://streams.test/logo.m3u8"
+        ).with_attribute("tvg-logo", "https://icons.test/logo.png?token=private-value")
+        self.build(channels=[safe, private_stream, signed_logo])
+        for filename in ("playlist.m3u", "playlist-alternatives.m3u", "kids.m3u"):
+            text = (self.root / filename).read_text(encoding="utf-8")
+            channels = parse(text)
+            ids = {item.channel_id for item in channels}
+            self.assertNotIn("Private.us", ids)
+            self.assertNotIn("private-value", text)
+            if filename != "kids.m3u":
+                self.assertEqual(ids, {"Safe.us", "Logo.us"})
+                logo = next(item for item in channels if item.channel_id == "Logo.us")
+                self.assertNotIn("token", logo.attrs.get("tvg-logo", ""))
+
     def test_large_drop_does_not_touch_playlist_backup_or_health_history(self):
         old = [
             channel(

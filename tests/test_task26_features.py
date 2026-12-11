@@ -239,7 +239,7 @@ class GamingPokerAndEnglishGroupsTests(unittest.TestCase):
         rendered, count = to_english_groups_m3u(raw)
         self.assertEqual(count, 2)
         self.assertIn('group-title="Persian - TV"', rendered)
-        self.assertIn('group-title="Gaming, Esports & Poker"', rendered)
+        self.assertIn('group-title="esport -poker"', rendered)
         self.assertNotIn("secret123", rendered)
         self.assertIn('tvg-chno="1120"', rendered)
 

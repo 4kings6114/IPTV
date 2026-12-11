@@ -7,11 +7,12 @@ from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from .catalog import normalize_group
 from .classification import infer_language, language_code
 from .config import Settings, country_code
 from .health import KNOWN_PROTOCOLS, ProbeResult, child_request_headers
 from .m3u import Channel, base_name, render_m3u, res_of, stable_id, validate_output
-from .privacy import exportable_channel, sensitive_url
+from .privacy import exportable_channel, sensitive_query_parameter, sensitive_url
 from .reliability import reliability
 
 
@@ -177,6 +178,7 @@ def personalized_outputs(
     epg_urls: tuple[str, ...],
     select,
     playback_fps: dict[str, float] | None = None,
+    compatibility_header: bool = False,
 ) -> tuple[dict[str, str], dict]:
     candidates, results, history = expand_variants(candidates, results, history)
     chosen_favorites = [channel for channel in final if channel.identity in favorites]
@@ -192,7 +194,11 @@ def personalized_outputs(
         (int(v) for v in chno_by_id.values() if str(v).isdigit()),
         default=0,
     )
-    outputs = {"favorites.m3u": render_m3u(chosen_favorites, epg_urls)}
+    outputs = {
+        "favorites.m3u": render_m3u(
+            chosen_favorites, epg_urls, compatibility_header=compatibility_header
+        )
+    }
     report = {
         "favorites": len(chosen_favorites),
         "missing_favorites": sorted(favorites - {channel.identity for channel in chosen_favorites}),
@@ -209,7 +215,7 @@ def personalized_outputs(
         exclude_not_24_7 = bool(options.get("exclude_not_24_7", False))
         dedupe_names = bool(options.get("dedupe_names", False))
         allowed_protocols = {p.lower() for p in options.get("protocols", [])}
-        allowed_groups = {g.casefold() for g in options.get("groups", [])}
+        allowed_groups = {normalize_group(group).casefold() for group in options.get("groups", [])}
         filtered, unknown, too_high, too_low = [], set(), set(), set()
         unknown_bitrate, high_bitrate = set(), set()
         drm_omitted, vod_omitted, http_omitted, protocol_omitted = set(), set(), set(), set()
@@ -266,7 +272,7 @@ def personalized_outputs(
                 or country_code(channel.attrs.get("tvg-country", "")) in options["countries"]
             )
             and (not options["languages"] or channel_language(channel) in options["languages"])
-            and (not allowed_groups or channel.group.casefold() in allowed_groups)
+            and (not allowed_groups or normalize_group(channel.group).casefold() in allowed_groups)
         ]
         if dedupe_names:
             seen_names: set[str] = set()
@@ -309,7 +315,9 @@ def personalized_outputs(
                 numbered.append(ch)
         subset = numbered
         filename = f"profile-{name}.m3u"
-        outputs[filename] = render_m3u(subset, epg_urls)
+        outputs[filename] = render_m3u(
+            subset, epg_urls, compatibility_header=compatibility_header
+        )
         validate_output(outputs[filename], len(subset))
         included = {channel.identity for channel in subset}
         report["profiles"][name] = {
@@ -340,7 +348,6 @@ _EPHEMERAL_VARIANT_QUERY_KEYS = frozenset(
         "jwt",
         "token",
         "access_token",
-        "sid",
         "session",
         "sessionid",
         "session_id",
@@ -368,9 +375,20 @@ def _has_new_ephemeral_token(parent_url: str, variant_url: str) -> bool:
     from ``jmp2.uk/plu-*``) into static ``profile-*.m3u`` files causes HTTP 401/403/410
     playback errors once the build runner's session expires or is opened from another IP.
     """
-    parent_keys = {k.casefold() for k, _ in parse_qsl(urlsplit(parent_url).query, keep_blank_values=True)}
-    variant_keys = {k.casefold() for k, _ in parse_qsl(urlsplit(variant_url).query, keep_blank_values=True)}
-    return bool((variant_keys - parent_keys) & _EPHEMERAL_VARIANT_QUERY_KEYS)
+    parent_keys = {
+        key.casefold()
+        for key, _ in parse_qsl(urlsplit(parent_url).query, keep_blank_values=True)
+    }
+    variant_pairs = parse_qsl(urlsplit(variant_url).query, keep_blank_values=True)
+    variant_keys = {key.casefold() for key, _ in variant_pairs}
+    added_keys = variant_keys - parent_keys
+    return bool(
+        added_keys & _EPHEMERAL_VARIANT_QUERY_KEYS
+        or any(
+            key.casefold() in added_keys and sensitive_query_parameter(key, value)
+            for key, value in variant_pairs
+        )
+    )
 
 
 def expand_variants(candidates: list[Channel], results: dict, history: dict):

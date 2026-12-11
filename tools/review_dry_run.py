@@ -12,11 +12,12 @@ import shutil
 from dataclasses import replace
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from iptv_builder.builder import BuildError, run_build
 from iptv_builder.config import load_settings
 from iptv_builder.m3u import base_name, parse, render_m3u
+from iptv_builder.network_safety import open_public_url
 from iptv_builder.privacy import exportable_channel
 from iptv_builder.storage import json_text
 
@@ -35,7 +36,7 @@ def github_blob(repo, sha):
     headers = {'User-Agent': 'IPTV-candidate-review/1.0', 'Accept': 'application/vnd.github+json'}
     if token := os.environ.get('GITHUB_TOKEN'):
         headers['Authorization'] = 'Bearer ' + token
-    with urlopen(Request(url, headers=headers), timeout=30) as response:
+    with open_public_url(Request(url, headers=headers), timeout=30) as response:
         data = response.read(4 * 1024 * 1024 + 1)
     if len(data) > 4 * 1024 * 1024:
         raise ValueError('Source snapshot exceeds limit')

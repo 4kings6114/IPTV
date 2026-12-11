@@ -42,6 +42,7 @@ jobs:
     outputs:
       published_sha: ${{ steps.commit.outputs.sha }}
       playlist_sha: ${{ steps.stage.outputs.playlist_sha }}
+      indian_playlist_sha: ${{ steps.stage.outputs.indian_playlist_sha }}
 
     steps:
       - name: Checkout
@@ -68,8 +69,8 @@ jobs:
           restore-keys: |
             iptv-state-${{ github.ref_name }}-
 
-      - name: Build playlist
-        id: build
+      - name: Validate mode and prepare bounded playback checks
+        id: playback
         env:
           FORCE_CHECK: ${{ inputs.force_check }}
           PLAYBACK_CHECKS: ${{ inputs.playback_checks }}
@@ -77,36 +78,56 @@ jobs:
           BUILD_MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          args=(--mode "${BUILD_MODE:-normal}")
-          if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
+          mode=${BUILD_MODE:-normal}
+          if [[ "$mode" == 'quick' ]] && [[ "$FORCE_CHECK" == 'true' || "$PLAYBACK_CHECKS" == 'true' ]]; then
+            echo "::error::Quick mode cannot be combined with forced or playback checks."
+            exit 1
+          fi
           weekly_playback=false
           if [[ "$EVENT_NAME" == 'schedule' ]] && [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
             weekly_playback=true
           fi
+          playback_enabled=false
           if [[ "$PLAYBACK_CHECKS" == 'true' || "$weekly_playback" == 'true' ]]; then
             if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
               sudo apt-get update -qq && sudo apt-get install --yes --no-install-recommends ffmpeg || true
             fi
-            if command -v ffmpeg >/dev/null 2>&1; then
-              args+=(--playback-checks)
-              echo "Bounded ffmpeg playback smoke checks enabled (weekly=$weekly_playback)."
+            if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then
+              playback_enabled=true
+              echo "Bounded ffmpeg/ffprobe playback smoke checks enabled (weekly=$weekly_playback)."
             else
-              echo "::warning::ffmpeg not installed on runner; skipping playback smoke checks."
+              echo "::warning::ffmpeg and ffprobe are both required; skipping playback smoke checks."
             fi
           fi
+          echo "enabled=$playback_enabled" >> "$GITHUB_OUTPUT"
+
+      - name: Build playlist
+        id: build
+        env:
+          FORCE_CHECK: ${{ inputs.force_check }}
+          PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
+          BUILD_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          args=(--mode "${BUILD_MODE:-normal}")
+          if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
+          if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
           timeout --signal=TERM --kill-after=30s 105m python build_playlist.py "${args[@]}" 2>&1 | tee build.log
 
-      - name: Build separate Indian playlist
-        if: inputs.mode != 'quick'
+      - name: Build and verify separate Indian playlist
         id: indian
         continue-on-error: true
         env:
           FORCE_CHECK: ${{ inputs.force_check }}
+          PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
+          BUILD_MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          args=()
+          args=(--mode "${BUILD_MODE:-normal}")
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
+          if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
           timeout --signal=TERM --kill-after=30s 10m python build_indian.py "${args[@]}" 2>&1 | tee indian-build.log
+          python -c 'from pathlib import Path; from iptv_builder.publication import verify_manifest; verify_manifest(Path("indian"))'
 
       - name: Restore independent guide and logo maintenance
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -127,15 +148,21 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          path = Path(".cache/iptv/last_run.json")
-          data = json.loads(path.read_text()) if path.exists() else {}
+          runs = {
+              "Main playlist": Path(".cache/iptv/last_run.json"),
+              "Indian playlist": Path("indian/.cache/iptv/last_run.json"),
+          }
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              out.write("## Playlist build diagnostics\n")
-              out.write("Status: " + str(data.get("status", "unknown")) + "\n\n")
-              for name, seconds in data.get("stage_seconds", {}).items():
-                  out.write(f"- {name}: {seconds}s\n")
-              if data.get("health_rechecked") is False:
-                  out.write("\nQuick mode: previous health timestamps retained; no network checks.\n")
+              for label, path in runs.items():
+                  data = json.loads(path.read_text()) if path.exists() else {}
+                  out.write(f"## {label} build diagnostics\n")
+                  out.write("Status: " + str(data.get("status", "unknown"))
+                            + " | mode: " + str(data.get("mode", "unknown")) + "\n\n")
+                  for name, seconds in data.get("stage_seconds", {}).items():
+                      out.write(f"- {name}: {seconds}s\n")
+                  if data.get("health_rechecked") is False:
+                      out.write("\nQuick mode: previous health timestamps retained; no network checks.\n")
+                  out.write("\n")
           PY
 
       - name: Commit and push generated files only
@@ -166,7 +193,8 @@ jobs:
           if os.environ.get("INDIAN_BUILD_OUTCOME") == "success":
               names.extend("indian/" + name for name in (
                   "playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u",
-                  "build_stats.txt", "dead_links.txt",
+                  "movies.m3u", "music.m3u", "favorites.m3u",
+                  "build_summary.json", "build_stats.txt", "dead_links.txt", "publication.json",
               ))
           subprocess.run(["git", "add", "--", *[name for name in names if Path(name).is_file()]], check=True)
           PY
@@ -203,6 +231,8 @@ jobs:
         run: |
           python -m iptv_builder.site --root . --runtime .cache/iptv/last_run.json --output .cache/pages-site
           echo "playlist_sha=$(sha256sum .cache/pages-site/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          test -f .cache/pages-site/indian/playlist.m3u
+          echo "indian_playlist_sha=$(sha256sum .cache/pages-site/indian/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Include last valid project guide in Pages
         run: |
@@ -253,6 +283,12 @@ jobs:
             indian/.cache/iptv/last_run.json
             build_report.json
             indian/build_report.json
+            build_summary.json
+            indian/build_summary.json
+            publication.json
+            indian/publication.json
+            build_stats.txt
+            indian/build_stats.txt
             index.html
           include-hidden-files: true
           if-no-files-found: ignore
@@ -325,19 +361,25 @@ jobs:
         if: steps.pages.outputs.ready == 'true'
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
-          EXPECTED_SHA: ${{ needs.update.outputs.playlist_sha }}
+          EXPECTED_MAIN_SHA: ${{ needs.update.outputs.playlist_sha }}
+          EXPECTED_INDIAN_SHA: ${{ needs.update.outputs.indian_playlist_sha }}
         run: |
           set -euo pipefail
-          test -n "$PAGES_URL" && test -n "$EXPECTED_SHA"
-          for attempt in 1 2 3 4 5 6; do
-            if curl --fail --silent --show-error --location --max-time 30 "${PAGES_URL%/}/playlist.m3u?revision=${EXPECTED_SHA}" -o /tmp/live-playlist.m3u; then
-              actual=$(sha256sum /tmp/live-playlist.m3u | cut -d' ' -f1)
-              if [ "$actual" = "$EXPECTED_SHA" ]; then
-                echo "Live playlist checksum verified" >> "$GITHUB_STEP_SUMMARY"
-                exit 0
+          test -n "$PAGES_URL" && test -n "$EXPECTED_MAIN_SHA" && test -n "$EXPECTED_INDIAN_SHA"
+          verify_live_playlist() {
+            local relative_path="$1" expected_sha="$2" output_file="$3"
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --location --max-time 30 "${PAGES_URL%/}/${relative_path}?revision=${expected_sha}" -o "$output_file"; then
+                actual=$(sha256sum "$output_file" | cut -d' ' -f1)
+                if [ "$actual" = "$expected_sha" ]; then
+                  echo "Live ${relative_path} checksum verified" >> "$GITHUB_STEP_SUMMARY"
+                  return 0
+                fi
               fi
-            fi
-            sleep 10
-          done
-          echo "::error::Live playlist is missing or stale; build success alone is not publication success"
-          exit 1
+              sleep 10
+            done
+            echo "::error::Live ${relative_path} is missing or stale; build success alone is not publication success"
+            return 1
+          }
+          verify_live_playlist "playlist.m3u" "$EXPECTED_MAIN_SHA" /tmp/live-main-playlist.m3u
+          verify_live_playlist "indian/playlist.m3u" "$EXPECTED_INDIAN_SHA" /tmp/live-indian-playlist.m3u

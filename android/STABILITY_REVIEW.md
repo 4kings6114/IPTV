@@ -115,9 +115,10 @@ Do not promise all formats, DRM bypass, or hardware-independent 4K/HDR support.
   UTF-8 byte cap. Library restore is transactional in SQLite; preferences are applied
   afterwards, not a cross-store atomic transaction. Future schema versions are rejected.
 - Added connected SQLite tests for supported schema upgrades, preservation of
-  favorites/meta, nested-transaction rollback and backup roundtrip. They are
-  compiled in CI; execution still requires a device/emulator. Migration fixtures
-  use versioned DDL builders, not independently archived historical DB files.
+  favorites/meta, nested-transaction rollback and backup roundtrip. The Android
+  workflow executes them on its API 35 emulator; this workspace has no local
+  device/emulator, and the fixtures use versioned DDL builders rather than
+  independently archived historical DB files.
 
 ## Search/sync performance work — device validation pending
 
