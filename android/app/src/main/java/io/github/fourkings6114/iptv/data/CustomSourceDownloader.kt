@@ -37,11 +37,13 @@ internal class CustomSourceDownloader(
         for (redirects in 0..MAX_REDIRECTS) {
             val addresses = resolveAndValidate(current, policy)
             val pinnedHost = current.host
-            val pinnedDns = Dns { host ->
-                if (!host.equals(pinnedHost, ignoreCase = true)) {
-                    throw UnknownHostException("Unexpected DNS lookup for custom source host")
+            val pinnedDns = object : Dns {
+                override fun lookup(hostname: String): List<InetAddress> {
+                    if (!hostname.equals(pinnedHost, ignoreCase = true)) {
+                        throw UnknownHostException("Unexpected DNS lookup for custom source host")
+                    }
+                    return addresses
                 }
-                addresses
             }
             val client = baseClient.newBuilder()
                 .followRedirects(false)
