@@ -5,9 +5,9 @@ https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8
 https://cdn.pishow.tv/ott/live/1257/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="7XMusic.in" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/7X_Music.png" tvg-country="in" tvg-language="hi" tvg-chno="202",7X Music (1080p)
 https://7xshreeshyam.akamaized.net/7XPunjabi/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="9XJalwa.in" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" tvg-chno="203",9X Jalwa (1080p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="9X.Jalwa.in" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XJalwa.in" tvg-chno="203",9X Jalwa (1080p)
 https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="9XJalwa.in" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" tvg-name="9X Jalwa (576p) [جایگزین]" tvg-chno="203",9X Jalwa (576p) [جایگزین]
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="9X.Jalwa.in" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XJalwa.in" tvg-name="9X Jalwa (576p) [جایگزین]" tvg-chno="203",9X Jalwa (576p) [جایگزین]
 https://fta.ektv.in/live/161/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="9X.JHAKAAS.in" tvg-logo="https://dtil.tmsimg.com/assets/s90012_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mar" x-original-tvg-id="9XJhakaas.in" tvg-chno="204",9X Jhakaas (1080p)
 https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8
