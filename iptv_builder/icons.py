@@ -67,8 +67,6 @@ _GROUP_TO_SLUG: dict[str, str] = {
     g.MOV_EN: "movies",
     g.MOV_ACT: "action",
     g.MOV_HOR: "horror",
-    g.MOV_CLASS: "classic",
-    g.SERIES: "series",
     g.ENT_EN: "entertainment",
     g.KIDS_EN: "kids",
     g.DOC: "documentary",
@@ -124,10 +122,20 @@ def is_fallback_logo(url: str) -> bool:
     return isinstance(url, str) and url.startswith(f"{ICON_BASE_URL}/")
 
 
+def migrate_fallback_logo(channel: Channel) -> Channel:
+    """Keep project-owned fallback artwork aligned with the channel's current group."""
+    existing = channel.attrs.get("tvg-logo", "")
+    if is_fallback_logo(existing):
+        expected = fallback_logo_url(channel)
+        if existing != expected:
+            return channel.with_attribute("tvg-logo", expected)
+    return channel
+
+
 def ensure_channel_logo(channel: Channel) -> Channel:
     existing = channel.attrs.get("tvg-logo", "")
     if isinstance(existing, str) and http_url(existing) and '"' not in existing:
-        return channel
+        return migrate_fallback_logo(channel)
     return channel.with_attribute("tvg-logo", fallback_logo_url(channel))
 
 

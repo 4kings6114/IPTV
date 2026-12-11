@@ -20,7 +20,7 @@ class ConfigTests(unittest.TestCase):
     def test_repository_config_is_valid(self):
         config = load_settings(ROOT / "config.json")
         self.assertEqual(len(config.allowed_countries), 35)
-        self.assertEqual(len(config.sources()), 43)
+        self.assertEqual(len(config.sources()), 44)
         urls = [source.url for source in config.sources()]
         self.assertEqual(len(urls), len(set(urls)))
         for expected in (
@@ -30,6 +30,7 @@ class ConfigTests(unittest.TestCase):
             "nexonic-technologies/nexonic-iptv/main/playlists/verified.m3u",
             "dearbulut.github.io/iptv/playlists/country/ir.m3u",
             "dearbulut.github.io/iptv/playlists/language/fas.m3u",
+            "Momo1530/iptv-iran/main/playlists/momo-verified.m3u",
         ):
             self.assertEqual(sum(expected in url for url in urls), 1)
         self.assertEqual(config.failure_threshold, 2)
@@ -37,6 +38,20 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.manifest_bytes, 2097152)
         self.assertTrue(config.verify_selected_segments)
         self.assertEqual(config.segment_probe_bytes, 4096)
+        self.assertEqual(
+            config.epg.header_url,
+            "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
+        )
+        for added_epg in (
+            "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
+            "https://epg.lat/files/ae.xml.gz",
+            "https://epg.lat/files/tr.xml.gz",
+            "https://epg.lat/files/ua.xml.gz",
+            "https://epg.lat/files/au.xml.gz",
+            "https://epg.lat/files/br.xml.gz",
+            "https://epg.lat/files/pl.xml.gz",
+        ):
+            self.assertIn(added_epg, config.epg_urls)
         for removed_epg in (
             "https://epg.pw/xmltv/epg_TR.xml",
             "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz",
@@ -61,6 +76,25 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.allowed_countries, ("uk",))
         self.assertEqual(sum(item.url == "https://source.test/uk" for item in config.sources()), 1)
 
+    def test_alternative_sources_are_separate_from_canonical_sources(self):
+        config = self.load(
+            {
+                "stream_template": "",
+                "extra_sources": ["https://source.test/main"],
+                "alternative_sources": [
+                    {
+                        "url": "https://source.test/large-list",
+                        "country": "GB",
+                        "allow_unknown_country": True,
+                    }
+                ],
+            }
+        )
+        self.assertEqual([source.url for source in config.sources()], ["https://source.test/main"])
+        self.assertEqual(len(config.alternative_sources), 1)
+        self.assertEqual(config.alternative_sources[0].country, "uk")
+        self.assertTrue(config.alternative_sources[0].allow_unknown_country)
+
     def test_invalid_config_values_fail_fast(self):
         cases = [
             {"unknown": 1},
@@ -81,6 +115,8 @@ class ConfigTests(unittest.TestCase):
             {"extra_sources": [{"url": "https://s.test:bad/a"}]},
             {"extra_sources": [{"url": "https://s.test/invalid path"}]},
             {"epg_urls": ["https://epg.test/invalid\tpath"]},
+            {"epg": {"header_url": "https://epg.test/guide.xml?token=secret"}},
+            {"_test_allow_private_network": True},
             {"stream_template": "https://s.test/{country}/{unknown}"},
             {"stream_template": "https://s.test/{country}/{country.missing}"},
             {"manifest_bytes": True},

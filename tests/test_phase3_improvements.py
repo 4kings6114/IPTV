@@ -40,6 +40,13 @@ class Phase3ConfigAndInputsTests(unittest.TestCase):
         self.assertEqual(cfg.health_cache.dead_max_hours, 168)
         self.assertEqual(cfg.health_cache.dead_after_failures, 5)
 
+        verified_persian = [
+            source for source in cfg.extra_sources if "Momo1530/iptv-iran" in source.url
+        ]
+        self.assertEqual(len(verified_persian), 1)
+        self.assertTrue(verified_persian[0].allow_unknown_country)
+        self.assertFalse(verified_persian[0].country)
+
         indian = load_settings(ROOT / "indian/config.json")
         self.assertEqual(indian.health_cache.dead_hours, 72)
         self.assertEqual(indian.health_cache.dead_max_hours, 168)
@@ -403,6 +410,18 @@ class PerformanceOptimizationTests(unittest.TestCase):
             "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
             "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
             "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
+            "https://epg.lat/files/ae.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
+            "https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz",
+            "https://epg.lat/files/tr.xml.gz",
+            "https://epg.lat/files/ua.xml.gz",
+            "https://epg.lat/files/au.xml.gz",
+            "https://epg.lat/files/br.xml.gz",
+            "https://epg.lat/files/pl.xml.gz",
         ):
             self.assertIn(expected, PROJECT_EPG_SOURCES)
         for stale in (

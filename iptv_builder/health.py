@@ -17,7 +17,7 @@ from http.client import HTTPException
 from threading import BoundedSemaphore, Lock
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
 
 from . import budget
 from .config import Settings, http_url
@@ -64,6 +64,12 @@ from .hls_probe import (
 from .m3u import Channel
 from .manifest_inspect import inspect_dash as _inspect_dash_impl
 from .manifest_inspect import inspect_smooth as _inspect_smooth_impl
+from .network_safety import (
+    NetworkPolicyError,
+    network_test_mode,
+    open_public_url,
+    resolve_public_target,
+)
 
 _NON_RETRYABLE_GAI_ERRNOS = frozenset(
     code
@@ -186,14 +192,15 @@ def retry_after(value: str, maximum: float) -> float:
     return min(maximum, max(0, seconds))
 
 
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def urlopen(request, timeout):
-    # Follow redirects ourselves so their destination shares the host limiter.
-    return build_opener(_NoRedirect()).open(request, timeout=timeout)
+    # Follow redirects ourselves so destinations share host limits and are
+    # individually checked/pinned rather than delegated to urllib.
+    return open_public_url(request, timeout, follow_redirects=False)
+
+
+def _open_url(request, timeout, settings):
+    with network_test_mode(settings._test_allow_private_network):
+        return urlopen(request, timeout)
 
 
 def _header(headers, name: str) -> str:
@@ -248,7 +255,7 @@ def _open_read(
         try:
             request = Request(url, headers=headers, method="GET")
             with limiter.request(url):
-                with urlopen(request, timeout=budget.timeout(settings.timeout)) as response:
+                with _open_url(request, budget.timeout(settings.timeout), settings) as response:
                     raw = budget.read_response(response, limit + 1)
                     resp_headers = response.headers
                     content_type = _header(resp_headers, "Content-Type")
@@ -358,6 +365,36 @@ def _fetch(
     raise ProbeFailure("http_error", "HTTP 416")
 
 
+def _require_public_target(url: str, settings: Settings, context: str) -> None:
+    try:
+        resolve_public_target(
+            url, allow_private_for_tests=settings._test_allow_private_network
+        )
+    except NetworkPolicyError as error:
+        raise ProbeFailure("invalid", f"Non-public network target in {context}") from error
+
+
+def _validate_manifest_targets(data: bytes, base_url: str, settings: Settings, label: str) -> None:
+    """Reject private network destinations declared by DASH/Smooth XML manifests."""
+    root = _parse_safe_xml(data, label)
+    url_attributes = {
+        "href", "src", "media", "initialization", "sourceurl", "index", "url", "base"
+    }
+    for element in root.iter():
+        tag = element.tag.rsplit("}", 1)[-1].casefold()
+        candidates = []
+        if tag in {"baseurl", "location"} and element.text and element.text.strip():
+            candidates.append(element.text.strip())
+        candidates.extend(
+            value.strip()
+            for key, value in element.attrib.items()
+            if key.rsplit("}", 1)[-1].casefold() in url_attributes and value.strip()
+        )
+        for candidate in candidates:
+            resolved = urljoin(base_url, candidate)
+            _require_public_target(resolved, settings, label)
+
+
 def _manifest_limit(settings: Settings) -> int:
     return max(settings.probe_bytes, settings.manifest_bytes) if settings.manifest_bytes else settings.probe_bytes
 
@@ -422,6 +459,7 @@ def _inspect(
 ) -> ProbeResult:
     if url in seen or len(seen) >= 4:
         raise ProbeFailure("invalid", "Cyclic or excessively nested HLS playlist")
+    _require_public_target(url, settings, "stream URL")
     fetched = _fetch(url, headers, settings, limiter)
     limit_name = "probe_bytes"
     if not segment and fetched.truncated:
@@ -457,7 +495,32 @@ def _inspect(
         height, bandwidth, bandwidth_source = 0, 0, ""
         awaiting_variant = False
         master_drm = False
+        validated_hls_origins = set()
+
+        def require_hls_target(target: str, context: str) -> None:
+            if not http_url(target):
+                raise ProbeFailure("invalid", f"Non-HTTP target in {context}")
+            parsed_target = urlsplit(target)
+            try:
+                port = parsed_target.port or (443 if parsed_target.scheme.casefold() == "https" else 80)
+            except ValueError as error:
+                raise ProbeFailure("invalid", f"Invalid target in {context}") from error
+            origin = (
+                parsed_target.scheme.casefold(),
+                (parsed_target.hostname or "").casefold().rstrip("."),
+                port,
+            )
+            if origin not in validated_hls_origins:
+                _require_public_target(target, settings, context)
+                validated_hls_origins.add(origin)
+
         for line in lines:
+            if line.startswith("#EXT-X-") and ":" in line:
+                for key, uri in _hls_attrs(line.split(":", 1)[1]).items():
+                    if key.casefold() == "uri" and uri:
+                        target = urljoin(final_url, uri)
+                        if http_url(target):
+                            require_hls_target(target, "HLS URI")
             if line.startswith("#EXT-X-SESSION-KEY:"):
                 master_drm = master_drm or _hls_key_is_drm(line, final_url)
             elif line.startswith("#EXT-X-STREAM-INF:"):
@@ -474,9 +537,9 @@ def _inspect(
                 bandwidth = bandwidth if 0 < bandwidth <= 1000000000 else 0
                 bandwidth_source = ("hls_peak" if peak else "hls_average") if bandwidth else ""
             elif not line.startswith("#") and awaiting_variant:
-                variants.append(
-                    MediaVariant(urljoin(final_url, line), height, bandwidth, bandwidth_source)
-                )
+                variant_url = urljoin(final_url, line)
+                require_hls_target(variant_url, "HLS variant")
+                variants.append(MediaVariant(variant_url, height, bandwidth, bandwidth_source))
                 awaiting_variant = False
         if variants:
             last_error, verified, child_results = None, [], []
@@ -542,8 +605,8 @@ def _inspect(
         playable_segments = segments if has_extinf and segments else part_segments
         if not playable_segments:
             raise ProbeFailure("invalid", "HLS playlist has no playable variants or segments")
-        if any(not http_url(child) for child in (*segments, *part_segments)):
-            raise ProbeFailure("invalid", "Non-HTTP HLS segment URL")
+        for child in (*segments, *part_segments):
+            require_hls_target(child, "HLS segment")
         if settings.check_segments:
             _inspect(
                 playable_segments[0],
@@ -573,12 +636,14 @@ def _inspect(
         # DASH validation remains structural; no DRM/decoder claim.
         if truncated:
             raise ProbeFailure("invalid", f"DASH manifest exceeds {limit_name}")
+        _validate_manifest_targets(data, final_url, settings, "DASH")
         return _inspect_dash(data)
     if not segment and (
         b"<SmoothStreamingMedia" in stripped[:500] or "vnd.ms-sstr+xml" in content_type.lower()
     ):
         if truncated:
             raise ProbeFailure("invalid", f"Smooth Streaming manifest exceeds {limit_name}")
+        _validate_manifest_targets(data, final_url, settings, "Smooth Streaming")
         return _inspect_smooth(data)
     if not segment and fetched.compressed and truncated and _looks_like_manifest(fetched, url):
         raise ProbeFailure("invalid", f"Manifest exceeds {limit_name}")

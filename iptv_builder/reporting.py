@@ -120,6 +120,8 @@ def summary_report(report: dict) -> dict:
             "missing_id": missing_id_count,
             "persian_covered": persian_covered,
             "persian_total": persian_total,
+            "important_coverage": raw_epg.get("important_coverage", {}),
+            "important_persian_coverage": raw_epg.get("important_persian_coverage", {}),
             "missing_by_country": top_missing_suffixes,
             "missing_by_group": top_missing_groups,
             "rewritten_ids": raw_epg.get("rewritten_ids", 0),

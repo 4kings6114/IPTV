@@ -8,7 +8,13 @@ from urllib.error import HTTPError, URLError
 
 from iptv_builder.config import Source
 from iptv_builder.m3u import render_m3u
-from iptv_builder.sources import cache_path, fetch_source
+from iptv_builder.sources import (
+    SourceResult,
+    cache_path,
+    fetch_alternative_sources,
+    fetch_source,
+    fetch_sources,
+)
 from iptv_builder.storage import (
     archive_playlist,
     atomic_write,
@@ -36,6 +42,33 @@ class SourceTests(unittest.TestCase):
         result = fetch_source(self.source, settings(), self.cache)
         self.assertEqual(result.status, "cached")
         self.assertEqual(result.text, self.playlist)
+
+    def test_alternative_sources_fetch_separately_and_deduplicate_urls(self):
+        alternative = Source("https://source.test/large-list")
+        config = settings(
+            extra_sources=(self.source,),
+            alternative_sources=(
+                self.source,
+                alternative,
+                Source(alternative.url, language="en"),
+            ),
+        )
+        requested = []
+
+        def fetch(source, *_):
+            requested.append(source.url)
+            return SourceResult(source, self.playlist, "fresh")
+
+        with patch("iptv_builder.sources.fetch_source", side_effect=fetch):
+            alternatives = fetch_alternative_sources(config, self.cache)
+        self.assertEqual(requested, [alternative.url])
+        self.assertEqual([result.source.url for result in alternatives], [alternative.url])
+
+        requested.clear()
+        with patch("iptv_builder.sources.fetch_source", side_effect=fetch):
+            canonical = fetch_sources(config, self.cache)
+        self.assertEqual(requested, [self.source.url])
+        self.assertEqual([result.source.url for result in canonical], [self.source.url])
 
     @patch("iptv_builder.sources.urlopen")
     def test_html_does_not_overwrite_good_source_cache(self, opened):

@@ -6,12 +6,13 @@ import re
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from iptv_builder.classification import load_excludes, load_overrides, prepare_channels
 from iptv_builder.config import Source, load_settings
 from iptv_builder.health import check_candidates
 from iptv_builder.m3u import base_name, parse, valid_source
+from iptv_builder.network_safety import open_public_url
 from iptv_builder.privacy import exportable_channel, public_data
 
 SOURCES = {
@@ -23,7 +24,9 @@ MAX_SOURCE = 2 * 1024 * 1024
 
 
 def download(url):
-    with urlopen(Request(url, headers={"User-Agent": "IPTV-source-review/1.0"}), timeout=30) as response:
+    with open_public_url(
+        Request(url, headers={"User-Agent": "IPTV-source-review/1.0"}), timeout=30
+    ) as response:
         content = response.read(MAX_SOURCE + 1)
     if len(content) > MAX_SOURCE:
         raise ValueError("Candidate playlist exceeds size limit")

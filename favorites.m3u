@@ -5,20 +5,20 @@ https://live-aburayhan1104.telewebion.ir/ek/tv1/live/1080p/index.m3u8
 https://live-aburayhan1101.telewebion.ir/ek/tv2/live/1080p/index.m3u8
 #EXTINF:-1 tvg-id="IRIB3.ir" tvg-name="IRIB TV3" tvg-logo="https://i.imgur.com/6cIaH0c.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="3",IRIB 3
 https://live-aburayhan1113.telewebion.ir/ek/tv3/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="IRIB4.ir" tvg-name="IRIB TV4" tvg-logo="https://i.imgur.com/fsdz81l.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="SD" tvg-country="ir" tvg-chno="4",IRIB 4
-https://live-aburayhan1105.telewebion.ir/ek/tv4/live/576p/index.m3u8
-#EXTINF:-1 tvg-id="IRIBMostanad.ir" tvg-name="IRIB Mostanad" tvg-logo="https://i.imgur.com/lRDgugZ.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="5",IRIB Mostanad
+#EXTINF:-1 tvg-id="IRIBMostanad.ir" tvg-name="IRIB Mostanad" tvg-logo="https://i.imgur.com/lRDgugZ.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="4",IRIB Mostanad
 https://live-aburayhan1107.telewebion.ir/ek/mostanad/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="SalamatTV.ir" tvg-logo="https://i.imgur.com/K0YUhne.png" tvg-language="fa" tvg-country="ir" group-title="فارسی - تلویزیون" tvg-chno="6",IRIB Salamat (576p)
+#EXTINF:-1 tvg-id="SalamatTV.ir" tvg-logo="https://i.imgur.com/K0YUhne.png" tvg-language="fa" tvg-country="ir" group-title="فارسی - تلویزیون" tvg-chno="5",IRIB Salamat (576p)
 https://live-aburayhan1104.telewebion.ir/ek/salamat/live/576p/index.m3u8
+#EXTINF:-1 tvg-id="IRIB4.ir" tvg-logo="https://i.imgur.com/fsdz81l.png" tvg-language="fa" tvg-country="ir" group-title="فارسی - تلویزیون" tvg-chno="6",IRIB TV4 (576p)
+https://live-aburayhan1112.telewebion.ir/ek/tv4/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="IRIBUHD.ir" tvg-name="IRIB UHD" tvg-logo="https://i.imgur.com/qZ98jaa.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="4K" tvg-country="ir" tvg-chno="7",IRIB UHD
 https://live-aburayhan1112.telewebion.ir/ek/faratar/live/1440p/index.m3u8
 #EXTINF:-1 tvg-id="Nasim.ir" tvg-name="IRIB Nasim" tvg-logo="https://i.imgur.com/EqjQN83.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="8",Nasim
 https://live-aburayhan1104.telewebion.ir/ek/nasim/live/1080p/index.m3u8
 #EXTINF:-1 tvg-id="OfoghTV.ir" tvg-name="IRIB Ofogh" tvg-logo="https://i.imgur.com/fhqeYGb.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="9",Ofogh TV
 https://live-aburayhan1102.telewebion.ir/ek/ofogh/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="PooyaTV.ir" tvg-name="IRIB Pooya & Nahal" tvg-logo="https://i.imgur.com/hjeQUtg.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="10",Pooya TV
-https://live-aburayhan1104.telewebion.ir/ek/pooya/live/1080p/index.m3u8
+#EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="PooyaTV.ir" tvg-logo="https://i.imgur.com/hjeQUtg.png" tvg-country="ir" tvg-language="fa" x-original-tvg-id="PooyaTV.ir@SD" tvg-chno="10",Pooya TV
+https://tgn.bozztv.com/eshgtv-dvrfl05/gin-iribpooya/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="TehranTV.ir" tvg-name="IRIB TV5 (Tehran)" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TehranTV.ir.png" group-title="فارسی - تلویزیون" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="11",Tehran TV
 https://live-aburayhan1111.telewebion.ir/ek/tehran/live/1080p/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" tvg-chno="12",VOA Persian (1080p)
@@ -43,7 +43,7 @@ https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIO
 http://185.9.2.18/chid_926/index.m3u8
 #EXTINF:-1 tvg-id="RadioFardaTV.us" tvg-name="Radio Farda TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RadioFardaTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="SD" tvg-country="us" tvg-chno="22",Radio Farda TV
 https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
-#EXTINF:-1 tvg-name="BBC News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-news-uk.png" tvg-id="BBC.NEWS.HD.uk" tvg-chno="23" tvg-country="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" x-original-tvg-id="BBCNews.uk",BBC News [UK]
+#EXTINF:-1 tvg-name="BBC News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-news-uk.png" tvg-id="BBCNews.uk" tvg-chno="23" tvg-country="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en",BBC News [UK]
 https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8
 #EXTINF:-1 tvg-id="VarzeshTV.ir" tvg-name="IRIB Varzesh" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/VarzeshTV.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="24",Varzesh TV
-https://live-aburayhan1102.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
+https://live-aburayhan1110.telewebion.ir/ek/varzesh/live/1080p/index.m3u8

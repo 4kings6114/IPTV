@@ -46,6 +46,17 @@ class ManualAlternativeTests(unittest.TestCase):
         self.assertEqual(report["entries"], 3)
         validate_output(render_m3u(items), 3)
 
+    def test_sensitive_candidate_urls_are_not_published_as_alternates(self):
+        primary = channel(url="https://primary.test/live.m3u8")
+        private = channel(url="https://private.test/live.m3u8?token=do-not-publish")
+        entries, report = self.choose(
+            [primary, private],
+            {primary.probe_key: OK, private.probe_key: OK},
+            primary=[primary],
+        )
+        self.assertEqual([item.url for item in entries], [primary.url])
+        self.assertEqual(report["channels_with_alternative"], 0)
+
     def test_failed_unchecked_and_grace_links_never_become_alternates(self):
         first = channel(url="https://s.test/a")
         second = channel(url="https://s.test/b")
@@ -164,6 +175,125 @@ class ManualAlternativeTests(unittest.TestCase):
 
 
 class AlternativeBuildTests(unittest.TestCase):
+    def test_candidate_only_source_supplies_only_healthy_alternates_for_selected_channels(self):
+        primary = channel(
+            name="Example (720p)",
+            tvg_id="Example.us",
+            url="https://primary.test/live.m3u8",
+        )
+        alternate = channel(
+            name="Example (1080p)",
+            tvg_id="Example.us",
+            url="https://backup.test/live.m3u8",
+        )
+        unrelated = channel(
+            name="Unrelated",
+            tvg_id="Unrelated.us",
+            url="https://unrelated.test/live.m3u8",
+        )
+        source = Source("https://source.test/main", country="us")
+        candidate_source = Source(
+            "https://candidate.test/large-list", allow_unknown_country=True
+        )
+        config = settings(
+            extra_sources=(source,),
+            alternative_sources=(candidate_source,),
+        )
+        batches = []
+
+        def check(items, *_):
+            items = list(items)
+            batches.append(items)
+            return {
+                item.probe_key: ProbeResult(
+                    "healthy",
+                    "fixture",
+                    1080 if "1080p" in item.name else 720,
+                )
+                for item in items
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (
+                patch(
+                    "iptv_builder.builder.fetch_sources",
+                    return_value=[SourceResult(source, render_m3u([primary]), "fresh")],
+                ),
+                patch(
+                    "iptv_builder.builder.fetch_alternative_sources",
+                    return_value=[
+                        SourceResult(
+                            candidate_source,
+                            render_m3u([alternate, unrelated]),
+                            "fresh",
+                        )
+                    ],
+                ),
+                patch("iptv_builder.builder.check_candidates", side_effect=check),
+                redirect_stdout(io.StringIO()),
+            ):
+                result = run_build(config, root)
+
+            main_entries = parse((root / "playlist.m3u").read_text(encoding="utf-8"))
+            alternative_entries = parse(
+                (root / ALTERNATIVES_FILE).read_text(encoding="utf-8")
+            )
+            self.assertEqual(result["channels"], 1)
+            self.assertEqual(result["checked_links"], 1)
+            self.assertEqual([item.url for item in main_entries], [primary.url])
+            self.assertEqual(
+                [item.url for item in alternative_entries], [primary.url, alternate.url]
+            )
+            self.assertEqual(result["alternatives"]["candidate_sources_fetched"], 1)
+            self.assertEqual(result["alternatives"]["candidate_channels"], 1)
+            self.assertEqual(result["alternatives"]["candidate_links_checked"], 1)
+            self.assertEqual(result["alternatives"]["candidate_links_healthy"], 1)
+            self.assertEqual(len(batches), 2)
+            checked = {item.probe_key for batch in batches for item in batch}
+            self.assertIn(primary.probe_key, checked)
+            self.assertIn(alternate.probe_key, checked)
+            self.assertNotIn(unrelated.probe_key, checked)
+
+    def test_unavailable_candidate_source_does_not_block_main_build(self):
+        primary = channel(
+            name="Example",
+            tvg_id="Example.us",
+            url="https://primary.test/live.m3u8",
+        )
+        source = Source("https://source.test/main", country="us")
+        candidate_source = Source("https://candidate.test/large-list")
+        config = settings(
+            extra_sources=(source,),
+            alternative_sources=(candidate_source,),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (
+                patch(
+                    "iptv_builder.builder.fetch_sources",
+                    return_value=[SourceResult(source, render_m3u([primary]), "fresh")],
+                ),
+                patch(
+                    "iptv_builder.builder.fetch_alternative_sources",
+                    return_value=[SourceResult(candidate_source, "", "failed", "offline")],
+                ),
+                patch(
+                    "iptv_builder.builder.check_candidates",
+                    return_value={primary.probe_key: OK},
+                ),
+                redirect_stdout(io.StringIO()),
+            ):
+                result = run_build(config, root)
+
+            self.assertEqual(result["channels"], 1)
+            self.assertEqual(result["alternative_sources"][0]["status"], "failed")
+            self.assertEqual(result["alternatives"]["candidate_channels"], 0)
+            self.assertEqual(
+                [item.url for item in parse((root / "playlist.m3u").read_text())],
+                [primary.url],
+            )
+
     def test_publish_pages_no_churn_dry_run_and_guard_with_real_build(self):
         first = channel(name="Example (1080p)", url="https://s.test/a")
         second = channel(name="Example (720p)", url="https://s.test/b")

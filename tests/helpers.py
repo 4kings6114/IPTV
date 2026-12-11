@@ -27,6 +27,9 @@ def channel(
 
 
 def settings(**kwargs):
+    # Builder tests intentionally use local HTTP fixtures and reserved .test hosts.
+    # Production load_settings() rejects the equivalent override.
+    kwargs.setdefault("_test_allow_private_network", True)
     return Settings(stream_template="", retry_delay=0, **kwargs)
 
 

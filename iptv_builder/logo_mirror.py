@@ -18,17 +18,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
-import ipaddress
 import re
 import shutil
-import socket
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urljoin, urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.parse import urlparse
+from urllib.request import Request
 
+from .network_safety import NetworkPolicyError, open_public_url, resolve_public_target
 from .storage import atomic_write, atomic_write_bytes, compact_json_text, read_json
 
 try:
@@ -83,7 +82,6 @@ ACCEPT_IMAGE = "image/webp,image/png,image/jpeg,image/gif;q=0.8,*/*;q=0.5"
 MAX_INPUT_BYTES = 1_572_864  # 1.5 MiB per raw image
 MAX_OUTPUT_BYTES = 163_840   # 160 KiB per mirrored asset
 MAX_DIM_PX = 160
-MAX_REDIRECTS = 5
 ALLOWED_RASTER_EXTS = (".webp", ".png", ".jpg", ".gif")
 FAIL_TTL_SECONDS = 72 * 3600
 OK_TTL_SECONDS = 21 * 86400
@@ -143,28 +141,16 @@ def user_agent_for_host(host: str) -> str:
 
 
 def is_public_host(host: str) -> bool:
-    """Reject loopback, link-local, private, and reserved IP targets (SSRF guard)."""
-    if not host or host in ("localhost", "localhost.localdomain"):
+    """Reject non-global targets using the same policy as playlist requests."""
+    value = (host or "").strip().strip("[]")
+    if not value:
         return False
+    authority = f"[{value}]" if ":" in value else value
     try:
-        ip = ipaddress.ip_address(host)
-        return ip.is_global
-    except ValueError:
-        pass
-    try:
-        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
-    except OSError:
+        resolve_public_target(f"https://{authority}/")
+        return True
+    except NetworkPolicyError:
         return False
-    if not infos:
-        return False
-    for info in infos:
-        addr = info[4][0]
-        try:
-            if not ipaddress.ip_address(addr).is_global:
-                return False
-        except ValueError:
-            return False
-    return True
 
 
 def detect_image_format(data: bytes) -> str | None:
@@ -245,37 +231,6 @@ def collect_priority_urls(root: Path, max_logos: int = DEFAULT_MAX_LOGOS) -> lis
     return ordered
 
 
-class _SafeRedirectHandler(HTTPRedirectHandler):
-    """Validates scheme, public host, and hop count BEFORE following every HTTP redirect."""
-
-    max_redirections = MAX_REDIRECTS
-    max_repeats = 2
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        resolved = urljoin(req.full_url, newurl)
-        parsed = urlparse(resolved)
-        if parsed.scheme.lower() not in ("http", "https"):
-            raise URLError(f"Blocked redirect scheme: {parsed.scheme}")
-        target_host = (parsed.hostname or "").lower()
-        if not is_public_host(target_host):
-            raise URLError(f"Blocked redirect to non-public host: {target_host}")
-        hops = getattr(req, "_fk_redirect_hops", 0) + 1
-        if hops > MAX_REDIRECTS:
-            raise URLError("Too many redirects")
-        next_req = super().redirect_request(req, fp, code, msg, headers, resolved)
-        if next_req is None:
-            return None
-        next_req.remove_header("Authorization")
-        next_req.remove_header("Cookie")
-        next_req.add_header("User-Agent", user_agent_for_host(target_host))
-        next_req.add_header("Accept", ACCEPT_IMAGE)
-        next_req._fk_redirect_hops = hops
-        return next_req
-
-
-_SAFE_OPENER = build_opener(_SafeRedirectHandler())
-
-
 def _download_bytes(url: str, timeout: float = 8.0) -> bytes | None:
     parsed = urlparse(url)
     if parsed.scheme.lower() not in ("http", "https"):
@@ -291,7 +246,7 @@ def _download_bytes(url: str, timeout: float = 8.0) -> bytes | None:
         },
     )
     try:
-        with _SAFE_OPENER.open(req, timeout=timeout) as resp:
+        with open_public_url(req, timeout=timeout, follow_redirects=True) as resp:
             if getattr(resp, "status", 200) >= 400:
                 return None
             final_parsed = urlparse(resp.geturl())

@@ -21,12 +21,13 @@ from .icons import ensure_logos, is_fallback_logo
 from .m3u import Channel, parse, render_m3u, valid_source, validate_output
 from .metadata import load_metadata
 from .personalization import (
+    channel_language,
     editor_manifest,
     load_personalization,
     personalized_outputs,
 )
 from .playback import sample_channels
-from .privacy import public_data, public_url
+from .privacy import exportable_channel, public_channel, public_data, public_url
 from .publication import archive_release, category_changes, verify_files
 from .reliability import daily_observation
 from .reporting import (
@@ -62,7 +63,7 @@ from .selection import (
     select_channels,
 )
 from .source_scoring import score_sources, update_trend_history
-from .sources import fetch_sources
+from .sources import fetch_alternative_sources, fetch_sources
 from .storage import (
     archive_playlist,
     atomic_write,
@@ -180,6 +181,7 @@ def _build(
     cache_dir: Path,
     dry_run: bool,
     runtime: dict,
+    split_map: dict[str, set[str]] | None,
 ) -> dict:
     stage_started = time.monotonic()
     timings = runtime.setdefault("stage_seconds", {})
@@ -194,7 +196,8 @@ def _build(
     overrides = load_overrides(input_dir / settings.overrides_file)
     excludes = load_excludes(input_dir / settings.exclude_file)
     favorites, profiles = load_personalization(settings, input_dir)
-    watched = favorites | load_watch_ids(input_dir / settings.personalization.important_file)
+    important = load_watch_ids(input_dir / settings.personalization.important_file)
+    watched = favorites | important
     old_text = _read_text(output_dir / "playlist.m3u")
     old_channels = parse(old_text)
     old_report = read_json(output_dir / "build_report.json")
@@ -277,6 +280,31 @@ def _build(
         settings, channels, cache_dir, input_dir
     )
     runtime["epg"] = epg_report
+    if epg_report.get("enabled"):
+        persian_important = {
+            channel.identity
+            for channel in channels
+            if channel.identity in important
+            and (channel_language(channel) == "fa" or channel.group.startswith("فارسی"))
+        }
+
+        def important_epg_coverage(identities):
+            present = identities & set(epg_status)
+            covered = sum(epg_status.get(identity) == "covered" for identity in present)
+            return {
+                "configured": len(identities),
+                "present": len(present),
+                "covered": covered,
+                "missing": len(present) - covered,
+                "absent": len(identities) - len(present),
+            }
+
+        epg_report["important_coverage"] = important_epg_coverage(important)
+        epg_report["important_persian_coverage"] = important_epg_coverage(persian_important)
+    guide_header_url = settings.epg.header_url or (
+        settings.epg_urls[0] if settings.epg_urls else (epg_urls[0] if epg_urls else "")
+    )
+    output_epg_urls = (guide_header_url,) if guide_header_url else ()
     checkpoint("epg")
     results = budget.stage_call("health", 3600, check_candidates, channels, settings, previous_history)
     seg_enabled = bool(
@@ -309,9 +337,72 @@ def _build(
             if initial_primary.get(channel.identity)
             and initial_primary[channel.identity] != channel.probe_key
         )
-    final = selection.channels
+    final = [
+        safe
+        for channel in selection.channels
+        if (safe := public_channel(channel)) is not None
+    ]
+    alternative_channels = []
+    alternative_source_results = []
+    alternative_pool = channels
+    if settings.alternative_sources and final:
+        alternative_source_results = budget.stage_call(
+            "alternative_sources", 600, fetch_alternative_sources, settings, cache_dir
+        )
+        runtime["alternative_sources"] = [
+            dict(
+                url=public_url(item.source.url),
+                status=item.status,
+                error=public_data(item.error),
+            )
+            for item in alternative_source_results
+        ]
+        target_identities = {channel.identity for channel in final}
+        for item in alternative_source_results:
+            print(
+                f"Alternative source [{item.status}]: {public_url(item.source.url)}"
+                + (f" ({public_data(item.error)})" if item.error else "")
+            )
+            if item.text:
+                alternative_channels.extend(
+                    prepare_channels(
+                        item.text,
+                        item.source,
+                        settings,
+                        overrides,
+                        excludes,
+                        reference=reference,
+                        allowed_identities=target_identities,
+                    )
+                )
+        primary_urls = {channel.request_url for channel in final}
+        unique_alternatives = {}
+        for channel in alternative_channels:
+            if (
+                channel.request_url not in primary_urls
+                and exportable_channel(channel)
+            ):
+                unique_alternatives.setdefault(channel.probe_key, channel)
+        alternative_channels = list(unique_alternatives.values())
+        pending_alternatives = [
+            channel
+            for channel in alternative_channels
+            if channel.probe_key not in results
+        ]
+        if pending_alternatives:
+            alternative_results = budget.stage_call(
+                "alternative_health",
+                1800,
+                check_candidates,
+                pending_alternatives,
+                settings,
+                previous_history,
+            )
+            results.update(alternative_results)
+            history = update_history(results, previous_history, runtime["generated_at"])
+        alternative_pool = [*channels, *alternative_channels]
     alternative_entries, alternative_report = manual_alternatives(
-        channels, final, results, history, settings, select_channels
+        alternative_pool, final, results, history, settings, select_channels
     )
     if seg_enabled:
         primary_keys = {channel.probe_key for channel in final}
@@ -330,11 +421,30 @@ def _build(
             results.update(updates)
             history = update_history(results, previous_history, runtime["generated_at"])
             alternative_entries, alternative_report = manual_alternatives(
-                channels, final, results, history, settings, select_channels
+                alternative_pool, final, results, history, settings, select_channels
             )
             if passed == len(updates):
                 break
-    final = ensure_logos(final)
+    if settings.alternative_sources:
+        alternative_report.update(
+            {
+                "candidate_sources_fetched": len(alternative_source_results),
+                "candidate_channels": len(alternative_channels),
+                "candidate_links_checked": sum(
+                    results[channel.probe_key].status != "unchecked"
+                    and not results[channel.probe_key].cached
+                    for channel in alternative_channels
+                ),
+                "candidate_links_healthy": sum(
+                    results[channel.probe_key].healthy for channel in alternative_channels
+                ),
+            }
+        )
+    final = [
+        safe
+        for channel in ensure_logos(final)
+        if (safe := public_channel(channel)) is not None
+    ]
     final = disambiguate_names(final)
     final = assign_channel_numbers(final, set(favorites))
     chno_by_identity = {
@@ -435,7 +545,9 @@ def _build(
             persian_total += 1
             if row.get("epg") == "covered":
                 persian_covered += 1
-    health_counts = dict(sorted(Counter(result.status for result in results.values()).items()))
+    canonical_result_keys = {channel.probe_key for channel in channels}
+    canonical_results = [results[key] for key in canonical_result_keys]
+    health_counts = dict(sorted(Counter(result.status for result in canonical_results).items()))
     prev_trend = read_json(cache_dir / "trend-history.json")
     trend_history = update_trend_history(
         prev_trend,
@@ -475,11 +587,11 @@ def _build(
         ),
         "groups": dict(Counter(channel.group for channel in final)),
         "checked_links": sum(
-            result.status != "unchecked" and not result.cached for result in results.values()
+            result.status != "unchecked" and not result.cached for result in canonical_results
         ),
-        "cached_links": sum(result.cached and result.healthy for result in results.values()),
+        "cached_links": sum(result.cached and result.healthy for result in canonical_results),
         "cached_dead_links": sum(
-            result.cached and not result.healthy for result in results.values()
+            result.cached and not result.healthy for result in canonical_results
         ),
         "health": health_counts,
         "retained_unverified": selection.retained_unverified,
@@ -499,6 +611,8 @@ def _build(
         "epg": epg_report,
         "channel_catalog": catalog_rows,
     }
+    if settings.alternative_sources:
+        report["alternative_sources"] = runtime.get("alternative_sources", [])
     report = public_data(report)
     runtime.update(report)
     guard_output(settings, len(old_channels), len(final))
@@ -573,9 +687,10 @@ def _build(
         previous,
         favorites,
         profiles,
-        epg_urls,
+        output_epg_urls,
         select_channels,
         playback_fps=playback_fps or None,
+        compatibility_header=True,
     )
     old_personalization = old_report.get("personalization", {})
     old_managed = (
@@ -603,7 +718,9 @@ def _build(
     managed.update(name for name in personal_outputs if name.startswith("profile-"))
     personal_report["managed_files"] = sorted(managed)
     for name in managed:
-        personal_outputs.setdefault(name, render_m3u([], epg_urls))
+        personal_outputs.setdefault(
+            name, render_m3u([], output_epg_urls, compatibility_header=True)
+        )
     report["personalization"] = personal_report
     report["editor"] = editor_manifest(
         channels_with_logos, profile_results, history, epg_urls, favorites, profiles
@@ -611,16 +728,18 @@ def _build(
     report = public_data(report)
     runtime.update(report)
     outputs = {
-        "playlist.m3u": render_m3u(final, epg_urls),
-        ALTERNATIVES_FILE: render_m3u(alternative_entries, epg_urls),
+        "playlist.m3u": render_m3u(final, output_epg_urls, compatibility_header=True),
+        ALTERNATIVES_FILE: render_m3u(
+            alternative_entries, output_epg_urls, compatibility_header=True
+        ),
         **personal_outputs,
     }
     checkpoint("profiles")
     validate_output(outputs[ALTERNATIVES_FILE], len(alternative_entries))
     validate_output(outputs["playlist.m3u"], len(final))
-    for filename, groups in SPLIT.items():
+    for filename, groups in (SPLIT if split_map is None else split_map).items():
         subset = [channel for channel in final if channel.group in groups]
-        outputs[filename] = render_m3u(subset, epg_urls)
+        outputs[filename] = render_m3u(subset, output_epg_urls, compatibility_header=True)
         validate_output(outputs[filename], len(subset))
     outputs["dead_links.txt"] = _dead_text(report["unavailable_links"])
     content_changed = any(_read_text(output_dir / name) != text for name, text in outputs.items())
@@ -715,15 +834,25 @@ def _build(
 
 
 def run_build(
-    settings: Settings, output_dir: Path, input_dir: Path | None = None, dry_run: bool = False
+    settings: Settings,
+    output_dir: Path,
+    input_dir: Path | None = None,
+    dry_run: bool = False,
+    *,
+    mode: str = "normal",
+    split_map: dict[str, set[str]] | None = None,
 ) -> dict:
     output_dir = output_dir.resolve()
     input_dir = (input_dir or output_dir).resolve()
     cache_dir = output_dir / settings.cache_dir
-    runtime = {"generated_at": datetime.now(timezone.utc).isoformat(), "status": "running"}
+    runtime = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "status": "running",
+        "mode": mode,
+    }
     with build_lock(output_dir), budget.build_budget(settings.budget) as meter:
         try:
-            return _build(settings, output_dir, input_dir, cache_dir, dry_run, runtime)
+            return _build(settings, output_dir, input_dir, cache_dir, dry_run, runtime, split_map)
         except Exception as error:
             runtime.update(
                 status="blocked"

@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .catalog import ALLOWED_COUNTRIES, BLOCK_KEYWORDS, BLOCKED_COUNTRIES
+from .privacy import sensitive_url
 
 
 def country_code(value: str) -> str:
@@ -58,6 +59,7 @@ class EPGOptions:
     max_expanded_bytes: int = 536870912
     aliases_file: str = "epg_aliases.json"
     keep_unverified: bool = True
+    header_url: str = ""
 
 
 @dataclass(frozen=True)
@@ -139,6 +141,7 @@ def _load_options(name: str, data: dict):
             if not value.strip() and (name, item.name) not in {
                 ("metadata", "file"),
                 ("playback", "ffprobe"),
+                ("epg", "header_url"),
             }:
                 raise ValueError(f"{label} must not be empty")
         else:
@@ -194,6 +197,8 @@ class Settings:
         "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/{country}.m3u"
     )
     extra_sources: tuple[Source, ...] = ()
+    # Optional feeds used only to find healthy alternates for selected channels.
+    alternative_sources: tuple[Source, ...] = ()
     epg_urls: tuple[str, ...] = ()
     check_links: bool = True
     drop_dead: bool = True
@@ -229,6 +234,9 @@ class Settings:
     preferred_sources: tuple[str, ...] = ()
     dashboard: bool = True
     budget: BudgetOptions = field(default_factory=BudgetOptions)
+    # Test fixtures only. load_settings() rejects this key so public build config
+    # can never disable the outbound public-IP policy.
+    _test_allow_private_network: bool = field(default=False, repr=False, compare=False)
 
     def sources(self) -> tuple[Source, ...]:
         countries = ()
@@ -247,6 +255,8 @@ def load_settings(path: Path) -> Settings:
         data = json.load(handle)
     if not isinstance(data, dict):
         raise ValueError("Configuration must be a JSON object")
+    if "_test_allow_private_network" in data:
+        raise ValueError("_test_allow_private_network is an internal test-only setting")
     unknown = set(data) - {field.name for field in fields(Settings)}
     if unknown:
         raise ValueError(f"Unknown configuration keys: {', '.join(sorted(unknown))}")
@@ -275,15 +285,17 @@ def load_settings(path: Path) -> Settings:
         if any(not re.fullmatch(r"[a-z]{2,3}", code) for code in data["blocked_languages"]):
             raise ValueError("blocked_languages must contain 2- or 3-letter language codes")
 
-    if "extra_sources" in data:
-        if not isinstance(data["extra_sources"], list):
-            raise ValueError("extra_sources must be a list")
+    for source_key in ("extra_sources", "alternative_sources"):
+        if source_key not in data:
+            continue
+        if not isinstance(data[source_key], list):
+            raise ValueError(f"{source_key} must be a list")
         sources = []
-        for item in data["extra_sources"]:
+        for item in data[source_key]:
             if isinstance(item, str):
                 item = {"url": item}
             if not isinstance(item, dict) or set(item) - {field.name for field in fields(Source)}:
-                raise ValueError("Invalid extra_sources entry")
+                raise ValueError(f"Invalid {source_key} entry")
             if not isinstance(item.get("url"), str) or not http_url(item["url"]):
                 raise ValueError("Source URLs must use HTTP or HTTPS")
             for key in ("country", "language"):
@@ -296,7 +308,7 @@ def load_settings(path: Path) -> Settings:
             if "allow_unknown_country" in item and type(item["allow_unknown_country"]) is not bool:
                 raise ValueError("allow_unknown_country must be a boolean")
             sources.append(Source(**item))
-        data["extra_sources"] = tuple(sources)
+        data[source_key] = tuple(sources)
 
     for name in _OPTION_TYPES:
         if name in data:
@@ -381,4 +393,10 @@ def load_settings(path: Path) -> Settings:
             raise ValueError("stream_template must use HTTP or HTTPS")
     if any(not http_url(url) or any(char in url for char in '",') for url in settings.epg_urls):
         raise ValueError("EPG URLs must be HTTP(S) URLs without quotes, commas or whitespace")
+    if settings.epg.header_url and (
+        not http_url(settings.epg.header_url)
+        or sensitive_url(settings.epg.header_url)
+        or any(char in settings.epg.header_url for char in '\",')
+    ):
+        raise ValueError("epg.header_url must be an HTTP(S) URL without quotes or commas")
     return settings

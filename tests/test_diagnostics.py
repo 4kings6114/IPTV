@@ -3,9 +3,11 @@ import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
+from iptv_builder.config import load_settings
 from iptv_builder.diagnostics import main, validate
 from tests.helpers import ROOT
 from tests.test_integration import fixture_server
@@ -29,7 +31,13 @@ class DiagnosticTests(unittest.TestCase):
                     }
                 )
             )
-            with redirect_stdout(io.StringIO()):
+            fixture_settings = replace(
+                load_settings(config), _test_allow_private_network=True
+            )
+            with (
+                patch("iptv_builder.diagnostics.load_settings", return_value=fixture_settings),
+                redirect_stdout(io.StringIO()),
+            ):
                 result = validate(config, root / "scratch", limit=3, playback_samples=0)
             self.assertEqual(result["status"], "passed")
             self.assertFalse(result["production_modified"])

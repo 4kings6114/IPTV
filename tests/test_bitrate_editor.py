@@ -288,4 +288,19 @@ class BitrateTests(unittest.TestCase):
         self.assertIn("https://jmp2.uk/plu-61d4b38226b8a50007fe03a6.m3u8", urls)
         self.assertFalse(any("jwt=" in u or "token=" in u or "hdnts=" in u for u in urls))
         self.assertIn("https://cdn.example/live/video=4800000.m3u8", urls)
+        from iptv_builder.personalization import _has_new_ephemeral_token
 
+        parent = "https://cdn.example/live/master.m3u8"
+        self.assertFalse(
+            _has_new_ephemeral_token(parent, "https://cdn.example/live/variant.m3u8?sid=channel-42")
+        )
+        self.assertTrue(
+            _has_new_ephemeral_token(
+                parent, "https://cdn.example/live/variant.m3u8?sid=" + "x" * 40
+            )
+        )
+        self.assertTrue(
+            _has_new_ephemeral_token(
+                parent, "https://cdn.example/live/variant.m3u8?nimblesessionid=opaque"
+            )
+        )

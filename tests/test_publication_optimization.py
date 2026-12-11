@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from iptv_builder.icons import ICON_BASE_URL
+from iptv_builder.m3u import parse
 from iptv_builder.publication import archive_release, restore_release, verify_manifest
 from iptv_builder.quick_refresh import refresh
 from iptv_builder.site import stage_site
@@ -20,15 +22,154 @@ class PublicationOptimizationTests(unittest.TestCase):
             for path in source.glob("*.m3u"):
                 shutil.copy(path, root / path.name)
             shutil.copy(source / "build_summary.json", root / "build_summary.json")
+            shutil.copy(source / "build_stats.txt", root / "build_stats.txt")
             stamp = json.loads((root / "build_summary.json").read_text())["generated_at"]
-            before = (root / "playlist.m3u").read_text()
             refresh(root)
-            self.assertEqual(
-                json.loads((root / "build_summary.json").read_text())["generated_at"], stamp
-            )
+            refreshed = (root / "playlist.m3u").read_text()
+            summary = json.loads((root / "build_summary.json").read_text())
+            self.assertEqual(summary["generated_at"], stamp)
+            self.assertEqual(summary["channels"], len(parse(refreshed)))
+            self.assertEqual(len(summary["channel_catalog"]), len(parse(refreshed)))
+            self.assertEqual(sum(summary["groups"].values()), len(parse(refreshed)))
+            self.assertTrue(summary["epg"]["stale"])
+            self.assertEqual(summary["epg"]["as_of_channels"], 4949)
+            stats = (root / "build_stats.txt").read_text()
+            self.assertIn(f"OK: {len(parse(refreshed))} channels", stats)
+            self.assertIn("Last full-build EPG:", stats)
+            self.assertIn("not rechecked", stats)
             verify_manifest(root)
             stage_site(root, root / ".cache/iptv/last_run.json", Path(temp) / "site")
-            self.assertEqual((root / "playlist.m3u").read_text(), before)
+            self.assertEqual((root / "playlist.m3u").read_text(), refreshed)
+            html = (Path(temp) / "site" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("پوشش EPG آخرین اجرای کامل", html)
+            self.assertIn("بررسی تازه نشده", html)
+            merged = [
+                channel
+                for channel in parse(refreshed)
+                if channel.group == "فیلم وسریال انگلیسی-سایر"
+                and channel.attrs.get("tvg-logo", "").startswith(ICON_BASE_URL + "/")
+            ]
+            self.assertTrue(
+                all(
+                    channel.attrs["tvg-logo"] == ICON_BASE_URL + "/movies.png"
+                    for channel in merged
+                )
+            )
+
+    def test_quick_refresh_preserves_full_report_and_updates_editor_m3u_category(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            url = "https://stream.example/live.m3u8"
+            group = "Movies - Classic"
+            stale_logo = f"{ICON_BASE_URL}/classic.png"
+            playlist = (
+                "#EXTM3U\n"
+                f'#EXTINF:-1 tvg-id="Fixture.us" tvg-logo="{stale_logo}" group-title="{group}",Fixture\n'
+                f"{url}\n"
+            )
+            (root / "playlist.m3u").write_text(playlist, encoding="utf-8")
+            report = {
+                "schema_version": 2,
+                "generated_at": "2026-01-01T00:00:00Z",
+                "channels": 1,
+                "channel_catalog": [
+                    {"identity": "id:fixture.us", "name": "Fixture", "group": group, "url": url},
+                    {
+                        "identity": "id:private.us",
+                        "name": "Private",
+                        "group": group,
+                        "url": "https://stream.example/private?token=private-value",
+                    },
+                ],
+                "unavailable_links": [
+                    {"name": "Unavailable", "url": "https://stream.example/old?token=private-value"}
+                ],
+                "editor": {
+                    "channels": [
+                        {
+                            "identity": "id:fixture.us",
+                            "group": group,
+                            "m3u": (
+                                f'#EXTINF:-1 tvg-id="Fixture.us" tvg-logo="{stale_logo}" '
+                                f'group-title="{group}",Fixture\n{url}\n'
+                            ),
+                        },
+                        {
+                            "identity": "id:private.us",
+                            "group": group,
+                            "m3u": (
+                                '#EXTINF:-1 tvg-id="Private.us",Private\n'
+                                "https://stream.example/private?token=private-value\n"
+                            ),
+                        },
+                    ]
+                },
+                "personalization": {"managed_files": []},
+            }
+            summary = {
+                "generated_at": report["generated_at"],
+                "channels": 1,
+                "groups": {group: 1},
+                "personalization": {"managed_files": []},
+            }
+            (root / "build_report.json").write_text(json.dumps(report), encoding="utf-8")
+            (root / "build_summary.json").write_text(json.dumps(summary), encoding="utf-8")
+
+            refresh(root)
+
+            saved = json.loads((root / "build_report.json").read_text(encoding="utf-8"))
+            saved_summary = json.loads((root / "build_summary.json").read_text(encoding="utf-8"))
+            saved_text = (root / "build_report.json").read_text(encoding="utf-8")
+            self.assertNotIn("private-value", saved_text)
+            self.assertEqual(saved["schema_version"], 2)
+            self.assertEqual(len(saved["channel_catalog"]), 1)
+            self.assertEqual(len(saved["editor"]["channels"]), 1)
+            self.assertEqual(saved["channel_catalog"][0]["url"], url)
+            self.assertEqual(saved_summary["generated_at"], report["generated_at"])
+            editor_row = saved["editor"]["channels"][0]
+            main_channel = parse((root / "playlist.m3u").read_text(encoding="utf-8"))[0]
+            published_group = main_channel.group
+            self.assertEqual(saved_summary["groups"], {published_group: 1})
+            self.assertEqual(editor_row["group"], published_group)
+            self.assertEqual(main_channel.attrs["tvg-logo"], ICON_BASE_URL + "/movies.png")
+            editor_channel = parse(editor_row["m3u"])[0]
+            self.assertEqual(editor_channel.group, editor_row["group"])
+            self.assertEqual(editor_channel.attrs["tvg-logo"], ICON_BASE_URL + "/movies.png")
+            staged = Path(temp) / "pages-site"
+            stage_site(root, root / ".cache/iptv/last_run.json", staged)
+            html = (staged / "index.html").read_text(encoding="utf-8")
+            self.assertIn("id:fixture.us", html)
+            self.assertIn(published_group, html)
+
+    def test_quick_refresh_seeds_an_independent_report_from_playlist_and_stats(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            playlist = (
+                "#EXTM3U\n"
+                '#EXTINF:-1 tvg-id="One.in" group-title="فیلم هندی",One\n'
+                "https://stream.example/one.m3u8\n"
+                '#EXTINF:-1 tvg-id="Two.in" group-title="موزیک هندی",Two\n'
+                "https://stream.example/two.m3u8\n"
+            )
+            (root / "playlist.m3u").write_text(playlist, encoding="utf-8")
+            (root / "build_stats.txt").write_text(
+                "OK: 2 channels\nEPG: 1/2 covered (50.0%) | Missing: 1 | Rewritten IDs: 0\n"
+                "Published: 2026-12-01T00:00:00Z\n",
+                encoding="utf-8",
+            )
+
+            result = refresh(
+                root, split_map={"movies.m3u": {"فیلم هندی"}, "music.m3u": {"موزیک هندی"}}
+            )
+
+            summary = json.loads((root / "build_summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["channels"], 2)
+            self.assertEqual(summary["channels"], 2)
+            self.assertEqual(len(summary["channel_catalog"]), 2)
+            self.assertEqual(summary["epg"]["as_of_channels"], 2)
+            self.assertTrue(summary["epg"]["stale"])
+            self.assertIn("Last full-build EPG:", (root / "build_stats.txt").read_text())
+            verify_manifest(root)
 
     def test_snapshot_tamper_and_explicit_restore(self):
         with tempfile.TemporaryDirectory() as temp:

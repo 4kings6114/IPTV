@@ -212,7 +212,7 @@ class ActionsTelegramFullChangesTests(unittest.TestCase):
         self.assertEqual("\n".join(chunks), text)
         self.assertTrue(all(len(c.encode("utf-16-le")) // 2 <= 3900 for c in chunks))
 
-        with patch("iptv_builder.telegram.urlopen") as opened:
+        with patch("iptv_builder.telegram.open_public_url") as opened:
             opened.side_effect = [Response(b'{"ok": true}', "application/json") for _ in chunks]
             send_message("test-token", "test-chat", text)
         self.assertEqual(opened.call_count, len(chunks))

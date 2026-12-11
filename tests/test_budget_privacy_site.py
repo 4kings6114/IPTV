@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import tempfile
@@ -10,8 +11,16 @@ from unittest.mock import patch
 from iptv_builder import budget
 from iptv_builder.builder import BuildError, run_build
 from iptv_builder.config import BudgetOptions, Source, load_settings
-from iptv_builder.m3u import render_m3u
-from iptv_builder.privacy import exportable_channel, public_data, public_url
+from iptv_builder.m3u import parse, render_m3u
+from iptv_builder.privacy import (
+    exportable_channel,
+    public_channel,
+    public_data,
+    public_url,
+    sanitize_playlist,
+    sensitive_url,
+)
+from iptv_builder.publication import verify_files
 from iptv_builder.site import stage_site
 from iptv_builder.sources import fetch_source
 from iptv_builder.storage import json_text, read_json
@@ -102,20 +111,96 @@ class PrivacyTests(unittest.TestCase):
         nested = public_data({"changes": [{"before": raw}], "error": "Failure at " + raw})
         self.assertNotIn("secret", json.dumps(nested))
         self.assertNotIn("user:pass", json.dumps(nested))
+        uppercase = public_data(
+            {"error": "Failure at HTTPS://stream.test/live.m3u8?token=upper-secret"}
+        )
+        self.assertNotIn("upper-secret", json.dumps(uppercase))
 
     def test_secrets_in_paths_and_headers_are_not_eligible_for_public_personal_exports(self):
         for item in (
             channel(url="https://stream.test/token/secret/live.m3u8"),
+            channel(url="https://cdn.test/live.m3u8?hdnts=signed-value"),
+            channel(url="https://cdn.test/live.m3u8?sec=" + "a" * 40),
+            channel(url="https://cdn.test/live.m3u8?sid=" + "a" * 40),
             channel(url="https://stream.test/live|Cookie=secret"),
             channel(directives=("#EXTVLCOPT:http-password=secret",)),
+            channel(
+                directives=(
+                    "#EXTVLCOPT:http-referrer=HTTPS://referrer.test/?token=secret",
+                )
+            ),
         ):
             self.assertFalse(exportable_channel(item))
+        self.assertTrue(
+            exportable_channel(channel(url="https://stream.test/live.m3u8?sid=channel-42&quality=720p"))
+        )
+        self.assertTrue(
+            exportable_channel(channel(url="https://stream.test/live.m3u8?sec=30"))
+        )
         self.assertTrue(
             exportable_channel(channel(directives=("#EXTVLCOPT:http-user-agent=Agent",)))
         )
         self.assertEqual(
             public_url("https://example.test:443/a?b=c"), "https://example.test:443/a?[redacted]"
         )
+
+    def test_public_channel_drops_signed_metadata_and_manifest_gate_rejects_it(self):
+        signed_logo = channel().with_attribute(
+            "tvg-logo", "https://icons.test/logo.png?token=private-value"
+        )
+        sanitized = public_channel(signed_logo)
+        self.assertIsNotNone(sanitized)
+        self.assertNotIn("tvg-logo", sanitized.attrs)
+        self.assertEqual(sanitized.request_url, signed_logo.request_url)
+        self.assertNotIn("private-value", render_m3u([sanitized]))
+        with self.assertRaisesRegex(ValueError, "sensitive channel metadata"):
+            verify_files({"unsafe.m3u": render_m3u([signed_logo])})
+        verify_files({"safe.m3u": render_m3u([sanitized])})
+
+    def test_manifest_gate_rejects_sensitive_guide_header_without_echoing_value(self):
+        private_guide = "https://guide.test/guide.xml?token=private-value"
+        text = f'#EXTM3U url-tvg="{private_guide}"\n'
+        text += render_m3u([channel()]).split("\n", 1)[1]
+        with self.assertRaisesRegex(ValueError, "sensitive guide URL"):
+            verify_files({"unsafe.m3u": text})
+
+    def test_unquoted_signed_metadata_and_guides_are_removed_or_rejected(self):
+        text = (
+            "#EXTM3U url-tvg=https://guide.test/guide.xml?token=private-value\n"
+            '#EXTINF:-1 tvg-id="Fixture.us" '
+            "tvg-logo=https://icons.test/logo.png?token=private-value "
+            'group-title="News",Fixture\n'
+            "https://streams.test/live.m3u8\n"
+        )
+        sanitized = sanitize_playlist(text)
+        self.assertNotIn("private-value", sanitized)
+        self.assertNotIn("tvg-logo", sanitized)
+        self.assertTrue(sensitive_url("https://streams.test/live.m3u8#token=private-value"))
+        verify_files({"safe.m3u": sanitized})
+        with self.assertRaisesRegex(ValueError, "sensitive guide URL"):
+            verify_files({"unsafe.m3u": text})
+
+    def test_playlist_sanitizer_keeps_safe_entries_and_guides_only(self):
+        safe = channel(name="Safe", tvg_id="Safe.us")
+        private_stream = channel(
+            name="Private", tvg_id="Private.us", url="https://streams.test/live?token=private-value"
+        )
+        signed_logo = channel(
+            name="Logo", tvg_id="Logo.us", url="https://streams.test/logo.m3u8"
+        ).with_attribute("tvg-logo", "https://icons.test/logo.png?token=private-value")
+        body = render_m3u([safe, private_stream, signed_logo]).split("\n", 1)[1]
+        text = (
+            '#EXTM3U url-tvg="https://guide.test/public.xml,'
+            'https://guide.test/private.xml?token=private-value"\n'
+            + body
+        )
+        sanitized = sanitize_playlist(text)
+        self.assertIn('url-tvg="https://guide.test/public.xml"', sanitized.splitlines()[0])
+        self.assertNotIn("private-value", sanitized)
+        channels = parse(sanitized)
+        self.assertEqual({item.channel_id for item in channels}, {"Safe.us", "Logo.us"})
+        self.assertNotIn("tvg-logo", next(item for item in channels if item.channel_id == "Logo.us").attrs)
+        verify_files({"safe.m3u": sanitized})
 
 
 class SiteTests(unittest.TestCase):
@@ -248,6 +333,72 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("Main", india_simple)
         self.assertNotIn("EXTVLCOPT", main_simple)
         self.assertEqual((self.source / "playlist.m3u").read_bytes(), before)
+
+    def test_indian_category_playlists_and_build_stats_are_staged_separately(self):
+        indian = self.source / "indian"
+        indian.mkdir()
+        movie = channel(
+            name="Indian Movie",
+            tvg_id="Movie.in",
+            url="https://streams.test/movie.m3u8",
+            group="فیلم هندی و بالیوود",
+        )
+        music = channel(
+            name="Indian Music",
+            tvg_id="Music.in",
+            url="https://streams.test/music.m3u8",
+            group="موزیک هندی",
+        )
+        (indian / "playlist.m3u").write_text(render_m3u([movie, music]))
+        (indian / "movies.m3u").write_text(render_m3u([movie]))
+        (indian / "music.m3u").write_text(render_m3u([music]))
+        (indian / "favorites.m3u").write_text(render_m3u([movie]))
+        (indian / "build_stats.txt").write_text("Indian build stats\n")
+        self.stage()
+        report = read_json(self.output / "build_report.json")
+        self.assertEqual(
+            report["site"]["indian_category_playlists"],
+            ["indian/movies.m3u", "indian/music.m3u", "indian/favorites.m3u"],
+        )
+        self.assertEqual(len(parse((self.output / "indian/movies.m3u").read_text())), 1)
+        self.assertEqual(len(parse((self.output / "indian/music.m3u").read_text())), 1)
+        self.assertEqual((self.output / "indian/build_stats.txt").read_text(), "Indian build stats\n")
+        dashboard = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn("indian/movies.m3u", dashboard)
+        self.assertIn("indian/music.m3u", dashboard)
+
+    def test_indian_epg_gaps_use_the_independent_coverage_section(self):
+        indian = self.source / "indian"
+        indian.mkdir()
+        indian_channel = channel(
+            name="India TV",
+            tvg_id="India.in",
+            url="https://streams.test/india.m3u8",
+            group="فیلم هندی و بالیوود",
+        )
+        (indian / "playlist.m3u").write_text(render_m3u([indian_channel]))
+        epg_dir = self.source / ".cache/iptv/project-epg"
+        epg_dir.mkdir(parents=True)
+        guide = epg_dir / "guide.xml.gz"
+        indian_guide = epg_dir / "indian-guide.xml.gz"
+        guide.write_bytes(b"main-guide")
+        indian_guide.write_bytes(b"indian-guide")
+        coverage = {
+            "sha256": hashlib.sha256(guide.read_bytes()).hexdigest(),
+            "indian_sha256": hashlib.sha256(indian_guide.read_bytes()).hexdigest(),
+            "playlists": {
+                "main": {"missing_ids": [self.item.channel_id]},
+                "indian": {"missing_ids": ["India.in"]},
+            },
+        }
+        (epg_dir / "coverage.json").write_text(json.dumps(coverage), encoding="utf-8")
+        self.stage()
+        report = read_json(self.output / "build_report.json")
+        self.assertEqual(report["site"]["indian_epg_gaps_file"], "indian/epg/gaps.json")
+        gaps = read_json(self.output / "indian/epg/gaps.json")
+        self.assertEqual(gaps["playlist"], "indian")
+        self.assertEqual(gaps["missing"], 1)
+        self.assertEqual(gaps["channels"][0]["id"], "India.in")
 
     def test_unsafe_profile_names_symlinks_and_repository_root_are_rejected(self):
         with self.assertRaises(ValueError):

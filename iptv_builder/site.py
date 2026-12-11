@@ -128,6 +128,11 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
         atomic_write(destination / name, rendered)
     # Dashboard enrichment is read-only and separate from the primary playlist.
     indian = stage_indian(root, destination)
+    report["site"]["indian_category_playlists"] = [
+        f"indian/{name}"
+        for name in ("movies.m3u", "music.m3u", "favorites.m3u")
+        if (destination / "indian" / name).is_file()
+    ]
     # The one-guide variant only changes the header of already privacy-filtered
     # Pages exports. It never touches published source playlists or directives.
     compatible = []
@@ -210,6 +215,18 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 gap_data = epg_gaps_report(destination / "playlist.m3u", coverage_file, "main")
                 atomic_write(destination / "epg/gaps.json", json_text(public_data(gap_data)))
                 report["site"]["epg_gaps_file"] = "epg/gaps.json"
+                if (destination / "indian/playlist.m3u").is_file():
+                    try:
+                        indian_gaps = epg_gaps_report(
+                            destination / "indian/playlist.m3u", coverage_file, "indian"
+                        )
+                        atomic_write(
+                            destination / "indian/epg/gaps.json",
+                            json_text(public_data(indian_gaps)),
+                        )
+                        report["site"]["indian_epg_gaps_file"] = "indian/epg/gaps.json"
+                    except (OSError, UnicodeError, ValueError, TypeError):
+                        pass
             indian_guide = epg_dir / "indian-guide.xml.gz"
             if (
                 not indian_guide.is_symlink()
@@ -245,6 +262,10 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     stats = root / "build_stats.txt"
     if stats.is_file() and not stats.is_symlink():
         atomic_write(destination / stats.name, stats.read_text(encoding="utf-8"))
+    indian_stats = root / "indian/build_stats.txt"
+    if indian_stats.is_file() and not indian_stats.is_symlink():
+        (destination / "indian").mkdir(parents=True, exist_ok=True)
+        atomic_write(destination / "indian/build_stats.txt", indian_stats.read_text(encoding="utf-8"))
     report["site"]["icons"] = write_icons(destination / "icons")
     from .logo_mirror import copy_logo_mirror
 

@@ -4,6 +4,7 @@
   "blocked_keywords": [],
   "stream_template": "",
   "extra_sources": [],
+  "alternative_sources": [],
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/indian/guide.xml.gz",
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
@@ -13,6 +14,7 @@
   ],
   "epg": {
     "enabled": true,
+    "header_url": "https://4kings6114.github.io/IPTV/indian/guide.xml.gz",
     "cache_hours": 24,
     "refresh_hours": 12,
     "freshness_hours": 48,
@@ -40,6 +42,14 @@
   "backup_keep": 7,
   "cache_dir": ".cache/iptv",
   "dashboard": false,
+  "playback": {
+    "enabled": false,
+    "max_channels": 36,
+    "seconds": 3,
+    "timeout": 35,
+    "workers": 4,
+    "detect_anomalies": true
+  },
   "metadata": {
     "urls": [
       "https://iptv-org.github.io/api/channels.json",

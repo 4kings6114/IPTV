@@ -15,10 +15,11 @@ import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from .epg import _XMLReader, xmltv_time
 from .m3u import canonical_xmltv_ids, parse, stable_id
+from .network_safety import open_public_url
 from .storage import atomic_write, json_text, read_json
 
 SOURCES = (
@@ -132,6 +133,20 @@ SOURCES = (
     "https://epgshare01.online/epgshare01/epg_ripper_TR3.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
+    # User-provided, lower-priority gap-fill candidates. Existing exact matches win;
+    # every feed remains subject to the same size, XMLTV, freshness and ID checks.
+    "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
+    "https://epg.lat/files/ae.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz",
+    "https://epg.lat/files/tr.xml.gz",
+    "https://epg.lat/files/ua.xml.gz",
+    "https://epg.lat/files/au.xml.gz",
+    "https://epg.lat/files/br.xml.gz",
+    "https://epg.lat/files/pl.xml.gz",
 )
 
 # Exact, verified 1-to-1 source-scoped XMLTV channel slug aliases (never name guessing,
@@ -250,6 +265,11 @@ def targets(paths):
                 for canon_key, _ in canonical_xmltv_ids(channel.channel_id):
                     item["canon"].add(canon_key)
     return found, groups, counts
+
+
+def urlopen(request, timeout):
+    """Patchable test seam; production EPG downloads are public-IP pinned."""
+    return open_public_url(request, timeout, follow_redirects=True)
 
 
 def download(url, path):

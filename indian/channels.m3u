@@ -162,8 +162,6 @@ https://fta.ektv.in/live/639/master.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="StudioOnePlus.in",Studio One + (720p)
 https://cdn.pishow.tv/ott/live/276/master.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="StudioOnePlus.in",Studio One + (576p)
-https://d2gvyg6lvauoko.cloudfront.net/230226/studiooneplus/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="StudioOnePlus.in",Studio One + (576p)
 https://mumt04.tangotv.in/m18aqlK4STUDIOONEPLUS/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="B4UBhojpuri.in",B4U Bhojpuri (1080p)
 https://p-tr1.planetcast.in/B4U_Bhojpuri/master.m3u8
@@ -303,16 +301,12 @@ https://hls.autopo.st/hls/britasiatv/index.m3u8
 https://samitaorigin.tangotv.in/HINDIHITS/SAMITAORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="HindiHits.in",Hindi Hits (1080p)
 http://146.59.253.52:8080/hindihitshd/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="WahPunjabi.in",Wah Punjabi (720p)
-https://yuppnimrestreammum.akamaized.net/181224/smil:wahpunjabi.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="MHOneDilSe.in",MH One Dil Se (576p)
 https://streams.tangotv.in/MHONEDILSE/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="MHOneDilSe.in",MH One Dil Se (576p)
 https://mumt01.tangotv.in/O5aw8Zn3MHONEDILSE/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="MHOneDilSe.in",MH One Dil Se (576p)
 https://fta.ektv.in/live/351/master.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="SongdewTV.in",Songdew TV (396p)
-https://yuppnimrestreammum.akamaized.net/181224/smil:songdewtv.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="KappaTV.in",Kappa TV (576p)
 https://d1msejlow1t3l4.cloudfront.net/fta/kappatv/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="KappaTV.in",Kappa TV (576p)
@@ -333,10 +327,6 @@ https://samitaorigin.tangotv.in/PANKH/SAMITAORIGIN/index.m3u8
 https://cdn2.in/SteelbirdMusicTVhls/live.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="VisionBeats.in",Vision Beats (720p)
 http://a-edge.bliscdn.com/Visionbeats/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="BoogleBollywood.in",Boogle Bollywood (720p)
-https://yuppnimrestreammum.akamaized.net/181224/smil:bogglebollywood.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="9XJalwa.in",9X Jalwa (576p)
-https://yupplivegcp2.yuppcdn.net/28072023/smil:9xjalwa.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="9XJalwa.in",9X Jalwa (576p)
 https://fta.ektv.in/live/161/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="9XJhakaas.in",9X Jhakaas (576p)

@@ -1,6 +1,7 @@
 import gzip
 import io
 import unittest
+from dataclasses import replace
 from datetime import datetime, timezone
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -367,6 +368,44 @@ class HealthTests(unittest.TestCase):
         dtd = b'<!DOCTYPE MPD [<!ENTITY x "boom">]><MPD><Period><Representation id="1"/></Period></MPD>'
         opened.return_value = Response(dtd, "application/dash+xml")
         self.assertEqual(probe(channel(url="https://streams.test/live.mpd"), settings()).status, "invalid")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_hls_and_dash_manifest_children_reject_private_targets(self, opened):
+        from urllib.parse import urlsplit
+
+        from iptv_builder.health import ProbeFailure, _inspect, _validate_manifest_targets
+        from iptv_builder.network_safety import NetworkPolicyError
+
+        def resolve(url, *, allow_private_for_tests=False):
+            if urlsplit(url).hostname == "127.0.0.1":
+                raise NetworkPolicyError("Non-public network target")
+            return "93.184.216.34"
+
+        cfg = replace(settings(), _test_allow_private_network=False)
+        opened.return_value = Response(
+            b'#EXTM3U\n'
+            b'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="audio",URI="http://127.0.0.1/private.m3u8"\n'
+            b'#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=1280x720\n'
+            b'child.m3u8\n',
+            "application/vnd.apple.mpegurl",
+        )
+        with patch("iptv_builder.health.resolve_public_target", side_effect=resolve):
+            with self.assertRaises(ProbeFailure):
+                _inspect("https://streams.test/master.m3u8", {}, cfg)
+            opened.return_value = Response(
+                b"#EXTM3U\n#EXTINF:6,\nhttp://127.0.0.1/private.ts\n",
+                "application/vnd.apple.mpegurl",
+            )
+            with self.assertRaises(ProbeFailure):
+                _inspect("https://streams.test/media.m3u8", {}, cfg)
+            with self.assertRaises(ProbeFailure):
+                _validate_manifest_targets(
+                    b'<MPD><Period><BaseURL>http://127.0.0.1/private/</BaseURL>'
+                    b'<AdaptationSet><Representation id="1"/></AdaptationSet></Period></MPD>',
+                    "https://streams.test/manifest.mpd",
+                    cfg,
+                    "DASH",
+                )
 
     @patch("iptv_builder.health.urlopen")
     def test_smooth_streaming_manifest_and_dtd_rejection(self, opened):

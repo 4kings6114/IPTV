@@ -13,6 +13,7 @@ from . import budget
 from .classification import override_id
 from .config import Settings, http_url
 from .m3u import Channel, canonical_xmltv_ids, stable_id
+from .privacy import sensitive_url
 from .resources import ResourceValidationError, fetch_resource
 
 
@@ -175,16 +176,22 @@ def parse_xmltv_stream(stream, max_expanded_bytes: int) -> dict:
     }
 
 
-def load_aliases(path: Path) -> dict[str, str]:
+def _read_alias_document(path: Path) -> dict:
     if not path.exists():
-        return {}
+        return {"channels": {}}
     data = json.loads(path.read_text(encoding="utf-8"))
     if (
         not isinstance(data, dict)
-        or set(data) != {"channels"}
-        or not isinstance(data["channels"], dict)
+        or set(data) - {"channels", "sources"}
+        or not isinstance(data.get("channels"), dict)
+        or ("sources" in data and not isinstance(data["sources"], dict))
     ):
-        raise ValueError("EPG aliases must contain a channels object")
+        raise ValueError("EPG aliases must contain channels and optional source-scoped objects")
+    return data
+
+
+def load_aliases(path: Path) -> dict[str, str]:
+    data = _read_alias_document(path)
     result = {}
     for key, value in data["channels"].items():
         if (
@@ -199,6 +206,41 @@ def load_aliases(path: Path) -> dict[str, str]:
         if normalized in result:
             raise ValueError("Duplicate normalized EPG alias")
         result[normalized] = value.strip()
+    return result
+
+
+def load_source_aliases(path: Path) -> dict[str, dict[str, str]]:
+    """Load exact source-URL-scoped XMLTV ID rewrites, preventing global slug guesses."""
+    data = _read_alias_document(path)
+    result: dict[str, dict[str, str]] = {}
+    for source_url, mappings in data.get("sources", {}).items():
+        if (
+            not isinstance(source_url, str)
+            or not http_url(source_url)
+            or sensitive_url(source_url)
+            or not isinstance(mappings, dict)
+            or len(mappings) > 10000
+        ):
+            raise ValueError("Invalid source-scoped EPG alias mapping")
+        normalized_source = source_url.strip()
+        if normalized_source in result:
+            raise ValueError("Duplicate source-scoped EPG alias URL")
+        source_result: dict[str, str] = {}
+        for source_id, channel_id in mappings.items():
+            if (
+                not isinstance(source_id, str)
+                or not source_id.strip()
+                or len(source_id) > 256
+                or not isinstance(channel_id, str)
+                or not channel_id.strip()
+                or len(channel_id) > 256
+                or any(char in source_id + channel_id for char in '\r\n\x00"')
+            ):
+                raise ValueError("Source-scoped aliases must map XMLTV IDs to channel IDs")
+            if source_id in source_result:
+                raise ValueError("Duplicate XMLTV ID in source-scoped aliases")
+            source_result[source_id.strip()] = channel_id.strip()
+        result[normalized_source] = source_result
     return result
 
 
@@ -238,7 +280,12 @@ def validate_epg(
             {channel.identity: "unchecked" for channel in channels},
         )
     now = now or datetime.now(timezone.utc)
-    aliases = load_aliases(input_dir / options.aliases_file)
+    alias_path = input_dir / options.aliases_file
+    aliases = load_aliases(alias_path)
+    source_aliases = load_source_aliases(alias_path)
+    unconfigured_sources = set(source_aliases) - set(settings.epg_urls)
+    if unconfigured_sources:
+        raise ValueError("Source-scoped EPG aliases reference an unconfigured guide URL")
 
     def fetch(url):
         return fetch_resource(
@@ -283,20 +330,25 @@ def validate_epg(
         )
         if "covered" in coverage.values():
             usable_urls.append(resource.url)
+        source_mapping = source_aliases.get(resource.url, {})
         for key, status in coverage.items():
-            if key not in mapping or status == "covered":
-                mapping[key] = status
             item = records.get(key)
+            mapped_ids = [key]
+            if key in source_mapping:
+                mapped_ids.append(source_mapping[key])
+            for mapped_id in mapped_ids:
+                if mapped_id not in mapping or status == "covered":
+                    mapping[mapped_id] = status
             if isinstance(item, dict):
                 icon = item.get("icon", "")
                 if (
-                    key not in icons_map
-                    and isinstance(icon, str)
+                    isinstance(icon, str)
                     and icon.lower().startswith("https://")
                     and http_url(icon)
                     and '"' not in icon
                 ):
-                    icons_map[key] = icon
+                    for mapped_id in mapped_ids:
+                        icons_map.setdefault(mapped_id, icon)
     folded_mapping: dict[str, str] = {}
     canonical_mapping: dict[str, tuple[int, str]] = {}
     for key, status in mapping.items():
