@@ -56,7 +56,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.17.0 - channel cards with logos + UI polish" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.18.0 - Now Watching polish (logos + cleaner badges)" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -69,12 +69,15 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border x:Name="ChannelLogoBorder" Width="64" Height="64" CornerRadius="16" Background="#111827" Margin="0,0,12,0" Visibility="Collapsed">
-                                        <Image x:Name="ChannelLogoImage" Stretch="Uniform" Margin="6"/>
+                                    <Border x:Name="ChannelLogoBorder" Width="64" Height="64" CornerRadius="16" Background="#111827" Margin="0,0,12,0" Visibility="Visible" BorderBrush="#14FFFFFF" BorderThickness="1">
+                                        <Grid>
+                                            <TextBlock Text="TV" Foreground="#6B7280" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image x:Name="ChannelLogoImage" Stretch="Uniform" Margin="6"/>
+                                        </Grid>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='No channel selected', FallbackValue='No channel selected'}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Select a channel from the list', FallbackValue='Select a channel from the list'}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Text="{Binding NowPlayingText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,12,0,0"/>
@@ -152,7 +155,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.17" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.18" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -209,10 +212,33 @@
                             <Border Background="#243244" CornerRadius="999" Padding="10,4" HorizontalAlignment="Left">
                                 <TextBlock Text="NOW WATCHING" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
                             </Border>
-                            <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                            <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='Select a channel', FallbackValue='Select a channel'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Pick a channel from the list to start watching', FallbackValue='Pick a channel from the list to start watching'}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             <WrapPanel Margin="0,12,0,0">
+                                <WrapPanel.Style>
+                                    <Style TargetType="WrapPanel">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedChannel}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </WrapPanel.Style>
                                 <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="11" Foreground="#BFDBFE"/>
                                 </Border>
                                 <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
@@ -223,8 +249,11 @@
                             <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" TextWrapping="Wrap" Margin="0,10,0,0"/>
                             <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
-                        <Border Grid.Column="1" x:Name="HeroLogoBorder" Width="112" Height="112" CornerRadius="20" Background="#111827" VerticalAlignment="Center" Visibility="Collapsed">
-                            <Image x:Name="HeroLogoImage" Stretch="Uniform" Margin="12"/>
+                        <Border Grid.Column="1" x:Name="HeroLogoBorder" Width="112" Height="112" CornerRadius="20" Background="#111827" VerticalAlignment="Center" Visibility="Visible" BorderBrush="#18FFFFFF" BorderThickness="1">
+                            <Grid>
+                                <TextBlock Text="TV" Foreground="#6B7280" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image x:Name="HeroLogoImage" Stretch="Uniform" Margin="12"/>
+                            </Grid>
                         </Border>
                     </Grid>
                 </Border>
@@ -342,19 +371,39 @@
 
                 <Grid Grid.Row="0" Margin="2,2,0,14">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
+                    <Border x:Name="PlayerLogoBorder" Width="72" Height="72" CornerRadius="18" Background="#111827" Margin="0,0,14,0" VerticalAlignment="Center" Visibility="Visible" BorderBrush="#18FFFFFF" BorderThickness="1">
+                        <Grid>
+                            <TextBlock Text="TV" Foreground="#6B7280" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image x:Name="PlayerLogoImage" Stretch="Uniform" Margin="8"/>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="PLAYER" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
-                        <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='No channel selected', FallbackValue='No channel selected'}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Choose a channel to view details', FallbackValue='Choose a channel to view details'}" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
                         <Border Background="#243244" CornerRadius="999" Padding="10,5" Margin="0,0,8,0">
                             <TextBlock Text="LIVE" FontSize="10" FontWeight="SemiBold" Foreground="#86EFAC"/>
                         </Border>
                         <Border Background="#243244" CornerRadius="999" Padding="10,5">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
                         </Border>
                     </StackPanel>

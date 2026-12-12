@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.17" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.18" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -319,39 +319,51 @@ public partial class MainWindow : Window
 
     private void UpdateChannelLogo()
     {
+        var hasChannel = _vm.SelectedChannel != null;
+        System.Windows.Media.Imaging.BitmapImage? sideBmp = null;
+        System.Windows.Media.Imaging.BitmapImage? heroBmp = null;
+        System.Windows.Media.Imaging.BitmapImage? playerBmp = null;
+
         try
         {
             var url = _vm.SelectedChannel?.LogoUrl;
-            if (!string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+            if (hasChannel && !string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
             {
-                var bmp = new System.Windows.Media.Imaging.BitmapImage();
-                bmp.BeginInit();
-                bmp.UriSource = uri;
-                bmp.DecodePixelWidth = 128;
-                bmp.EndInit();
-                ChannelLogoImage.Source = bmp;
-                ChannelLogoBorder.Visibility = Visibility.Visible;
+                sideBmp = new System.Windows.Media.Imaging.BitmapImage();
+                sideBmp.BeginInit();
+                sideBmp.UriSource = uri;
+                sideBmp.DecodePixelWidth = 128;
+                sideBmp.EndInit();
 
-                var bmp2 = new System.Windows.Media.Imaging.BitmapImage();
-                bmp2.BeginInit();
-                bmp2.UriSource = uri;
-                bmp2.DecodePixelWidth = 256;
-                bmp2.EndInit();
-                HeroLogoImage.Source = bmp2;
-                HeroLogoBorder.Visibility = Visibility.Visible;
-                return;
+                heroBmp = new System.Windows.Media.Imaging.BitmapImage();
+                heroBmp.BeginInit();
+                heroBmp.UriSource = uri;
+                heroBmp.DecodePixelWidth = 256;
+                heroBmp.EndInit();
+
+                playerBmp = new System.Windows.Media.Imaging.BitmapImage();
+                playerBmp.BeginInit();
+                playerBmp.UriSource = uri;
+                playerBmp.DecodePixelWidth = 96;
+                playerBmp.EndInit();
             }
         }
         catch
         {
-            // ignore logo errors
+            sideBmp = null;
+            heroBmp = null;
+            playerBmp = null;
         }
 
-        ChannelLogoImage.Source = null;
-        ChannelLogoBorder.Visibility = Visibility.Collapsed;
-        HeroLogoImage.Source = null;
-        HeroLogoBorder.Visibility = Visibility.Collapsed;
+        ChannelLogoImage.Source = sideBmp;
+        ChannelLogoBorder.Visibility = Visibility.Visible;
+
+        HeroLogoImage.Source = heroBmp;
+        HeroLogoBorder.Visibility = Visibility.Visible;
+
+        PlayerLogoImage.Source = playerBmp;
+        PlayerLogoBorder.Visibility = Visibility.Visible;
     }
 
     private void SetLastError(string? message)
@@ -543,7 +555,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.17" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.18" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -590,7 +602,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.17" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.18" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -606,7 +618,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.17" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.18" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1053,7 +1065,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.17.0",
+                $"Version: 0.18.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
