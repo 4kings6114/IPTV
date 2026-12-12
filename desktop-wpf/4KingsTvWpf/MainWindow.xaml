@@ -52,7 +52,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.12.0 - EPG guide + better matching" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.13.0 - reconnect + stream info + live UI refresh" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -136,7 +136,7 @@
                                 <TextBox x:Name="LoadTimeoutBox" Width="140" HorizontalAlignment="Left" Text="25" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.12" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.13" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -331,6 +331,7 @@
                     <Button Content="Pause" Click="Pause_Click"/>
                     <Button Content="Stop" Click="Stop_Click"/>
                     <Button Content="Retry" Click="Retry_Click"/>
+                    <Button Content="Reconnect" Click="Reconnect_Click"/>
                     <Button Content="Next mirror" Click="NextMirror_Click"/>
                     <Button Content="Compact" Click="Compact_Click"/>
                     <Button Content="Fullscreen" Click="Fullscreen_Click"/>
@@ -350,6 +351,7 @@
                     <StackPanel>
                         <TextBlock Text="PLAYBACK INFO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
                         <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="StreamInfoText" Text="Stream: —" FontSize="11" Foreground="#AAB4C3" Margin="0,6,0,0" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,0" TextWrapping="Wrap"/>

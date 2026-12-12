@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly PlaylistService _playlistService = new();
     private readonly StateService _stateService = new();
     private readonly EpgService _epgService = new();
+    private readonly System.Windows.Threading.DispatcherTimer _uiTimer = new();
     private AppState _state = new();
 
     private LibVLC? _libVlc;
@@ -75,13 +76,17 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.12" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.13" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
             _isCompact = _state.CompactMode;
 
             _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
+
+            _uiTimer.Interval = TimeSpan.FromSeconds(15);
+            _uiTimer.Tick += (_, _) => RefreshLiveUi();
+            _uiTimer.Start();
 
             Core.Initialize();
             _libVlc = new LibVLC();
@@ -139,6 +144,7 @@ public partial class MainWindow : Window
                 _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
                 _vm.MarkRecent(_vm.SelectedChannel);
                 UpdatePlaybackSummary("State: Playing");
+                UpdateStreamInfo();
                 PersistState();
             }
         });
@@ -367,15 +373,59 @@ public partial class MainWindow : Window
         var mode = _isFullscreen ? "Fullscreen" : (_isCompact ? "Compact" : "Normal");
         var mute = _mediaPlayer?.Mute == true ? "Muted" : "Sound on";
         var vol = _mediaPlayer?.Volume ?? (int)VolumeSlider.Value;
+        var state = _mediaPlayer?.State.ToString() ?? "Idle";
         var parts = new List<string>
         {
             $"Mode: {mode}",
             $"Mirror: {(total == 0 ? "- / -" : $"{idx} / {total}")}",
             $"Volume: {vol}% ({mute})",
+            $"State: {state}",
             $"Source: {_currentSourceMode}"
         };
         if (!string.IsNullOrWhiteSpace(extra)) parts.Add(extra);
         PlaybackSummaryText.Text = string.Join("  |  ", parts);
+    }
+
+    private void RefreshLiveUi()
+    {
+        try
+        {
+            UpdatePlaybackSummary();
+            UpdateStreamInfo();
+            // Refresh EPG now/next progress for current channel.
+            if (_epgService.IsLoaded && _vm.SelectedChannel != null)
+                UpdateEpgForSelectedChannel(refreshGuide: true);
+        }
+        catch { }
+    }
+
+    private void UpdateStreamInfo()
+    {
+        if (_mediaPlayer == null)
+        {
+            StreamInfoText.Text = "Stream: —";
+            return;
+        }
+
+        try
+        {
+            uint w = 0, h = 0;
+            try { _mediaPlayer.Size(0, ref w, ref h); } catch { }
+            var fps = 0f;
+            try { fps = _mediaPlayer.Fps; } catch { }
+            var hasVideo = w > 0 && h > 0;
+
+            string size = hasVideo ? $"{w}x{h}" : "—";
+            string fpsText = fps > 0 ? $"{fps:0.#} fps" : "";
+            var parts = new List<string> { $"Video: {size}" };
+            if (!string.IsNullOrWhiteSpace(fpsText)) parts.Add(fpsText);
+            parts.Add($"Player: {_mediaPlayer.State}");
+            StreamInfoText.Text = "Stream: " + string.Join("  |  ", parts);
+        }
+        catch
+        {
+            StreamInfoText.Text = "Stream: —";
+        }
     }
 
     private void Play_Click(object sender, RoutedEventArgs e) => PlayCurrentMirror(userInitiated: true);
@@ -481,7 +531,7 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.12" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.13" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -497,7 +547,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.12" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.13" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -574,6 +624,14 @@ public partial class MainWindow : Window
     {
         if (_vm.SelectedChannel == null) return;
         _failoverAttemptsForCurrentPlay = 0;
+        PlayCurrentMirror(userInitiated: true);
+    }
+
+    private void Reconnect_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.SelectedChannel == null) return;
+        _failoverAttemptsForCurrentPlay = 0;
+        _vm.PlayerStatusText = "Reconnecting...";
         PlayCurrentMirror(userInitiated: true);
     }
 
@@ -795,7 +853,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.12.0",
+                $"Version: 0.13.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -865,14 +923,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateEpgForSelectedChannel()
+    private void UpdateEpgForSelectedChannel(bool refreshGuide = true)
     {
-        _vm.EpgGuideItems.Clear();
-
         if (_vm.SelectedChannel == null)
         {
             _vm.EpgNowText = "Now: —";
             _vm.EpgNextText = "Next: —";
+            if (refreshGuide) _vm.EpgGuideItems.Clear();
             return;
         }
 
@@ -880,6 +937,7 @@ public partial class MainWindow : Window
         {
             _vm.EpgNowText = "Now: —";
             _vm.EpgNextText = "Next: —";
+            if (refreshGuide) _vm.EpgGuideItems.Clear();
             return;
         }
 
@@ -895,9 +953,13 @@ public partial class MainWindow : Window
             _vm.EpgNextText = FormatEpgLine("Next", nn.NextTitle, nn.NextStart, nn.NextEnd, null);
         }
 
-        var schedule = _epgService.GetSchedule(_vm.SelectedChannel, maxItems: 18);
-        foreach (var item in schedule)
-            _vm.EpgGuideItems.Add(item);
+        if (refreshGuide)
+        {
+            _vm.EpgGuideItems.Clear();
+            var schedule = _epgService.GetSchedule(_vm.SelectedChannel, maxItems: 18);
+            foreach (var item in schedule)
+                _vm.EpgGuideItems.Add(item);
+        }
     }
 
     private static string FormatEpgLine(string label, string? title, DateTimeOffset? start, DateTimeOffset? end, double? progress01)
@@ -1094,6 +1156,7 @@ public partial class MainWindow : Window
     {
         try
         {
+            _uiTimer.Stop();
             PersistState();
             _mediaPlayer?.Stop();
             _currentMedia?.Dispose();

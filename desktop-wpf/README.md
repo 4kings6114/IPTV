@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.12.0)
+## Current features (v0.13.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, cleaner cards/spacing/controls/settings sections
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
@@ -18,7 +18,8 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
   - **EPG guide list** for selected channel (now/upcoming programs)
   - improved best-effort channel matching (tvg-id + normalized name variants)
 - Video playback via LibVLCSharp (HLS/stream playback)
-- Player controls: Play, Pause, Stop, Retry, Next mirror, Compact, Fullscreen, Copy URL, Copy diagnostics, Mute, Volume
+- Player controls: Play, Pause, Stop, Retry, Reconnect, Next mirror, Compact, Fullscreen, Copy URL, Copy diagnostics, Mute, Volume
+- Live stream info (resolution/fps/state) and periodic UI refresh for playback/EPG progress
 - Double-click channel to play; double-click video area to toggle fullscreen
 - **Compact mode** and **Fullscreen** mode (ESC exits fullscreen/compact)
 - **Always on top** option
