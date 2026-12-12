@@ -107,6 +107,6 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Soft Minimal UI + improved EPG: multi-source XMLTV EPG with local cache and Now/Next progress/time display, redesigned layout, playlist loader with cache/custom playlists, search/group/sort, LibVLC playback, fullscreen/compact/always-on-top, failover, diagnostics, and saved settings. Built as self-contained Windows x64 EXE."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Soft Minimal UI + EPG guide: multi-source XMLTV EPG with local cache, Now/Next progress, selected-channel EPG schedule list, better EPG name matching, redesigned layout, playlist loader with cache/custom playlists, search/group/sort, LibVLC playback, fullscreen/compact/always-on-top, failover, diagnostics, and saved settings. Built as self-contained Windows x64 EXE."
           fi
           gh release upload "$TAG" out-release/* --clobber

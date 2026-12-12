@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.10.0)
+## Current features (v0.11.0)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, cleaner cards/spacing/controls/settings sections
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
 - **Custom playlist source**: load M3U from URL or local file
@@ -14,6 +14,8 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
   - multiple EPG URLs (one per line)
   - local EPG cache (reused when fresh; refresh forces download)
   - Now/Next display for selected channel with local time and progress %
+  - **EPG guide list** for selected channel (now/upcoming programs)
+  - improved best-effort channel matching (tvg-id + normalized name variants)
 - Video playback via LibVLCSharp (HLS/stream playback)
 - Player controls: Play, Pause, Stop, Retry, Next mirror, Compact, Fullscreen, Copy URL, Copy diagnostics, Mute, Volume
 - Double-click channel to play; double-click video area to toggle fullscreen
@@ -54,4 +56,4 @@ Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
 - EPG matching is best-effort (tvg-id / name normalization). Multiple sources are merged; failed sources are skipped with warnings.
-- This is an MVP. Next planned steps: richer EPG guide view, reconnect diagnostics, more UI polish, installer packaging, and more player controls.
+- This is an MVP. Next planned steps: full EPG guide (day/grid view), reconnect diagnostics, more UI polish, installer packaging, and more player controls.

@@ -24,6 +24,16 @@ public class EpgNowNext
     public bool HasAny => !string.IsNullOrWhiteSpace(NowTitle) || !string.IsNullOrWhiteSpace(NextTitle);
 }
 
+public class EpgProgramItem
+{
+    public DateTimeOffset Start { get; set; }
+    public DateTimeOffset End { get; set; }
+    public string Title { get; set; } = "";
+    public bool IsNow { get; set; }
+    public string TimeRange => $"{Start.ToLocalTime():HH:mm}-{End.ToLocalTime():HH:mm}";
+    public string Display => IsNow ? $"▶ {TimeRange}  {Title}" : $"{TimeRange}  {Title}";
+}
+
 public class EpgLoadResult
 {
     public int SourcesLoaded { get; set; }
@@ -44,7 +54,7 @@ public class EpgService
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
         if (!_http.DefaultRequestHeaders.UserAgent.Any())
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.10");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.11");
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache", "epg");
         try { IODirectory.CreateDirectory(_cacheDir); } catch { }
     }
@@ -151,6 +161,44 @@ public class EpgService
         };
     }
 
+    public IReadOnlyList<EpgProgramItem> GetSchedule(Channel channel, DateTimeOffset? now = null, int maxItems = 20)
+    {
+        if (channel == null || _programsByChannel.Count == 0) return Array.Empty<EpgProgramItem>();
+        var t = now ?? DateTimeOffset.UtcNow;
+        var channelId = ResolveChannelId(channel);
+        if (string.IsNullOrWhiteSpace(channelId)) return Array.Empty<EpgProgramItem>();
+        if (!_programsByChannel.TryGetValue(channelId, out var list) || list.Count == 0) return Array.Empty<EpgProgramItem>();
+
+        var result = new List<EpgProgramItem>(maxItems);
+        // Include currently airing (if any) and then upcoming programs.
+        for (int i = 0; i < list.Count && result.Count < maxItems; i++)
+        {
+            var p = list[i];
+            var isNow = p.Start <= t && t < p.End;
+            var isUpcoming = p.Start >= t;
+            if (!isNow && !isUpcoming) continue;
+            result.Add(new EpgProgramItem
+            {
+                Start = p.Start,
+                End = p.End,
+                Title = p.Title,
+                IsNow = isNow
+            });
+        }
+
+        // If nothing upcoming, show last few recent programs (helpful for stale/offset EPG).
+        if (result.Count == 0)
+        {
+            for (int i = Math.Max(0, list.Count - Math.Min(maxItems, 10)); i < list.Count; i++)
+            {
+                var p = list[i];
+                result.Add(new EpgProgramItem { Start = p.Start, End = p.End, Title = p.Title, IsNow = false });
+            }
+        }
+
+        return result;
+    }
+
     private async Task<XDocument> LoadXmltvDocAsync(string url, bool forceRefresh, CancellationToken ct)
     {
         var cachePath = GetCachePath(url);
@@ -164,7 +212,6 @@ public class EpgService
             }
         }
 
-        // Download to cache (or memory if cache write fails)
         try
         {
             using var resp = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -182,7 +229,6 @@ public class EpgService
         }
         catch
         {
-            // fallback to stale cache if available
             if (IOFile.Exists(cachePath))
             {
                 await using var fs = IOFile.OpenRead(cachePath);
@@ -220,12 +266,16 @@ public class EpgService
         {
             var id = (string?)ch.Attribute("id") ?? "";
             if (string.IsNullOrWhiteSpace(id)) continue;
-            mergedIds.TryAdd(Norm(id), id);
+
+            foreach (var key in IdKeys(id))
+                mergedIds.TryAdd(key, id);
+
             foreach (var dn in ch.Elements("display-name"))
             {
                 var name = (dn.Value ?? "").Trim();
-                if (!string.IsNullOrWhiteSpace(name))
-                    mergedIds.TryAdd(Norm(name), id);
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                foreach (var key in NameKeys(name))
+                    mergedIds.TryAdd(key, id);
             }
         }
 
@@ -251,14 +301,21 @@ public class EpgService
     private string? ResolveChannelId(Channel channel)
     {
         var tvg = (channel.TvgId ?? "").Trim();
-        if (!string.IsNullOrWhiteSpace(tvg) && _channelIdByKey.TryGetValue(Norm(tvg), out var id1))
-            return id1;
-        if (!string.IsNullOrWhiteSpace(tvg) && _programsByChannel.ContainsKey(tvg))
-            return tvg;
+        if (!string.IsNullOrWhiteSpace(tvg))
+        {
+            foreach (var key in IdKeys(tvg))
+            {
+                if (_channelIdByKey.TryGetValue(key, out var id1)) return id1;
+            }
+            if (_programsByChannel.ContainsKey(tvg)) return tvg;
+        }
 
-        var name = Norm(channel.Name ?? "");
-        if (!string.IsNullOrWhiteSpace(name) && _channelIdByKey.TryGetValue(name, out var id2))
-            return id2;
+        var name = (channel.Name ?? "").Trim();
+        foreach (var key in NameKeys(name))
+        {
+            if (_channelIdByKey.TryGetValue(key, out var id2)) return id2;
+        }
+
         return null;
     }
 
@@ -266,6 +323,30 @@ public class EpgService
     {
         var ext = url.EndsWith(".gz", StringComparison.OrdinalIgnoreCase) ? ".xml.gz" : ".xml";
         return IOPath.Combine(_cacheDir, "epg_" + StableHash(url) + ext);
+    }
+
+    private static IEnumerable<string> IdKeys(string id)
+    {
+        var raw = (id ?? "").Trim().ToLowerInvariant();
+        if (!string.IsNullOrWhiteSpace(raw)) yield return "id:" + raw;
+        var norm = Norm(id);
+        if (!string.IsNullOrWhiteSpace(norm)) yield return "idn:" + norm;
+    }
+
+    private static IEnumerable<string> NameKeys(string name)
+    {
+        var n = Norm(name);
+        if (!string.IsNullOrWhiteSpace(n)) yield return "name:" + n;
+
+        var c = CleanName(name);
+        if (!string.IsNullOrWhiteSpace(c)) yield return "namec:" + c;
+
+        // also a loose variant without spaces
+        if (!string.IsNullOrWhiteSpace(c))
+        {
+            var compact = c.Replace(" ", "");
+            if (compact.Length >= 3) yield return "namex:" + compact;
+        }
     }
 
     private static string StableHash(string input)
@@ -299,13 +380,22 @@ public class EpgService
         return s;
     }
 
+    private static string CleanName(string s)
+    {
+        s = (s ?? "").Trim().ToLowerInvariant();
+        s = Regex.Replace(s, @"\[[^\]]*\]|\([^\)]*\)", " "); // remove bracket tags
+        s = Regex.Replace(s, @"\b(uhd|fhd|hd|sd|4k|8k|hevc|h264|h265)\b", " ");
+        s = Regex.Replace(s, @"[^a-z0-9\u0600-\u06FF]+", " "); // keep latin/digits/persian letters
+        s = Regex.Replace(s, @"\s+", " ").Trim();
+        return s;
+    }
+
     private static bool TryParseXmltvTime(string? value, out DateTimeOffset dto)
     {
         dto = default;
         if (string.IsNullOrWhiteSpace(value)) return false;
         value = value.Trim();
 
-        // Common XMLTV: 20261212180000 +0000 (no colon in tz)
         var m = Regex.Match(value, @"^(\d{14})\s*([+-])(\d{2})(\d{2})$");
         if (m.Success)
         {

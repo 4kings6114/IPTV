@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using FourKingsTvWpf.Models;
+using FourKingsTvWpf.Services;
 
 namespace FourKingsTvWpf.ViewModels;
 
@@ -28,6 +29,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<Channel> FilteredChannels { get; } = new();
     public ObservableCollection<string> Groups { get; } = new();
     public ObservableCollection<SavedPlaylistSource> CustomPlaylists { get; } = new();
+    public ObservableCollection<EpgProgramItem> EpgGuideItems { get; } = new();
     public HashSet<string> FavoriteKeys { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> RecentKeys { get; } = new(); // newest first
 
