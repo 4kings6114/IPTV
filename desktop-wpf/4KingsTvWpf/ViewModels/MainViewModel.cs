@@ -234,11 +234,37 @@ public class MainViewModel : INotifyPropertyChanged
             };
         }
 
-        FilteredChannels.Clear();
-        foreach (var c in src.Take(5000)) // MVP safety cap for UI responsiveness
-            FilteredChannels.Add(c);
+        var newList = src.Take(5000).ToList();
 
-        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels";
+        // Incremental update to preserve ListBox selection/scroll position.
+        var targetSet = new HashSet<Channel>(newList);
+        for (int i = FilteredChannels.Count - 1; i >= 0; i--)
+        {
+            if (!targetSet.Contains(FilteredChannels[i]))
+                FilteredChannels.RemoveAt(i);
+        }
+        for (int i = 0; i < newList.Count; i++)
+        {
+            if (i >= FilteredChannels.Count)
+            {
+                FilteredChannels.Add(newList[i]);
+            }
+            else if (!ReferenceEquals(FilteredChannels[i], newList[i]))
+            {
+                int existing = -1;
+                for (int j = i + 1; j < FilteredChannels.Count; j++)
+                {
+                    if (ReferenceEquals(FilteredChannels[j], newList[i])) { existing = j; break; }
+                }
+                if (existing >= 0)
+                    FilteredChannels.Move(existing, i);
+                else
+                    FilteredChannels.Insert(i, newList[i]);
+            }
+        }
+
+        var groupCount = Math.Max(0, Groups.Count - 1);
+        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups";
         OnPropertyChanged(nameof(ShowEmptyChannelState));
         OnPropertyChanged(nameof(EmptyChannelStateText));
         OnPropertyChanged(nameof(ActiveFilterSummaryText));
