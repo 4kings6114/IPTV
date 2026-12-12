@@ -3478,6 +3478,7 @@
     if (dn) dn.textContent = isFa
       ? 'نکته دسکتاپ: اولویت Wi-Fi/DSCP در ویندوز به سطح سیستم/درایور بستگی دارد؛ این برنامه معادل‌های قابل اجرا (محدودسازی دانلود پس‌زمینه، جلوگیری از تعلیق هنگام پخش، DNS IPv4، انتخاب سریع‌ترین میرور و بافر تایم‌شیفت) را اعمال می‌کند.'
       : 'Desktop note: Wi-Fi/DSCP priority depends on OS/driver support. The app applies desktop-feasible equivalents (pause background downloads during playback, prevent app suspension while playing, prefer IPv4 DNS, fastest-mirror QoS, and Timeshift buffer).';
+    try { syncAudioOnlyOverlay(); } catch(_) {}
 
     // Update dynamic bits
     renderPacks();
@@ -3697,7 +3698,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.1');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.2');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4037,9 +4038,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.1');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.2');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.6.1');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.6.2');
     }
   }
 
@@ -4103,10 +4104,33 @@
     }
   }
 
+  function syncAudioOnlyOverlay() {
+    const tEl = document.getElementById('audioOnlyTitle');
+    const sEl = document.getElementById('audioOnlySub');
+    const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
+    if (tEl) tEl.textContent = state.lang === 'fa' ? 'رادیو / فقط صدا' : 'Radio / Audio only';
+    if (sEl) {
+      if (state.multiView && state.multiView.enabled) {
+        const active = getChannelByKey((state.multiView.slots||[])[state.multiView.activeSlot]);
+        const name = active ? channelDisplayName(active) : '';
+        sEl.textContent = state.lang === 'fa'
+          ? (name ? `ویدیو پنهان شد — در حال پخش صدا: ${name}` : 'ویدیو پنهان شد — صدای اسلات فعال پخش می‌شود')
+          : (name ? `Video hidden — audio playing: ${name}` : 'Video hidden — active slot audio continues');
+      } else {
+        const name = ch ? channelDisplayName(ch) : '';
+        sEl.textContent = state.lang === 'fa'
+          ? (name ? `ویدیو پنهان شد — صدا در حال پخش: ${name}` : 'ویدیو پنهان شد — صدا ادامه دارد')
+          : (name ? `Video hidden — audio playing: ${name}` : 'Video hidden — audio continues');
+      }
+    }
+  }
+
   function toggleAudioOnly() {
     state.audioOnly = !state.audioOnly;
     document.body.classList.toggle('audio-only', state.audioOnly);
     if (el.btnAudioOnly) el.btnAudioOnly.classList.toggle('active', state.audioOnly);
+    syncAudioOnlyOverlay();
+    if (state.multiView && state.multiView.enabled) renderMultiViewLabels();
     persist();
   }
 
@@ -4486,10 +4510,17 @@
       if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
     }
     const hint = document.getElementById('multiViewHint');
-    if (hint) hint.textContent = state.lang === 'fa'
-      ? `حالت چندتصویری ${mv.count} تایی — روی یک کادر کلیک کنید تا صدا/انتخاب فعال شود، سپس کانال را انتخاب کنید.`
-      : `Multi-view ${mv.count} — click a slot to focus audio/select it, then pick a channel.`;
+    if (hint) {
+      const base = state.lang === 'fa'
+        ? `حالت چندتصویری ${mv.count} تایی — روی یک کادر کلیک کنید تا صدا/انتخاب فعال شود، سپس کانال را انتخاب کنید.`
+        : `Multi-view ${mv.count} — click a slot to focus audio/select it, then pick a channel.`;
+      const ao = (state.audioOnly && mv.enabled)
+        ? (state.lang === 'fa' ? ' (حالت رادیو/فقط صدا: تصویر پنهان، صدا فعال)' : ' (Radio/Audio-only: video hidden, audio active)')
+        : '';
+      hint.textContent = base + ao;
+    }
     applyMultiViewAudio();
+    try { syncAudioOnlyOverlay(); } catch(_) {}
   }
 
   const _mvStartupTimers = [null,null,null,null];
@@ -5346,7 +5377,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.6.1';
+    if (!window._appVersion) window._appVersion = '1.6.2';
 
     // Always-on-top initial state
     try {

@@ -591,7 +591,8 @@ html[dir="rtl"] .page-kicker { letter-spacing: .04em; }
 }
 .player-shell {
   border-radius: 26px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(10,12,30,0.22));
   display: flex;
   flex-direction: column;
@@ -1191,7 +1192,27 @@ body.mini-player .channel-info-panel { display: none !important; }
 body.mini-player .player-video-wrap { max-height: calc(100vh - 140px); aspect-ratio: auto; height: calc(100vh - 160px); }
 
 /* Audio-only visual */
-body.audio-only .player-video-wrap video { opacity: 0.08; }
+body.audio-only .player-video-wrap video { visibility: hidden !important; }
+body.audio-only #audioOnlyOverlay { display: flex !important; }
+body.audio-only .multiview-grid .mv-cell video { visibility: hidden !important; }
+body.audio-only .multiview-grid .mv-cell { background: linear-gradient(135deg, rgba(20,184,166,0.22), rgba(59,130,246,0.16)); }
+body.audio-only .multiview-grid .mv-cell.active-slot { border-color: rgba(45,212,191,0.9); box-shadow: 0 0 0 1px rgba(45,212,191,0.6); }
+.audio-only-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(45,212,191,0.18), transparent 40%),
+    linear-gradient(135deg, rgba(17,24,39,0.92), rgba(20,83,92,0.55), rgba(30,41,59,0.92));
+  z-index: 4;
+  pointer-events: none;
+}
+.audio-only-inner { text-align: center; padding: 24px; }
+.audio-only-icon { font-size: 52px; margin-bottom: 14px; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.35)); }
+.audio-only-title { font-size: 22px; font-weight: 800; color: #f3f4ff; margin-bottom: 8px; }
+.audio-only-sub { font-size: 13px; color: #d7f7f2; opacity: .9; }
 
 /* Light theme adjustments */
 :root[data-theme="light"] .sidebar,
@@ -1287,7 +1308,7 @@ body.audio-only .player-video-wrap video { opacity: 0.08; }
 .health-log:empty { display: none; }
 
 /* Multi-view */
-.multiview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; background:#050810; }
+.multiview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; background:#050810; max-height:min(56vh, calc(100vh - 300px)); overflow:auto; align-content:start; }
 .multiview-grid.mv4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .mv-cell { position:relative; aspect-ratio:16/9; background:#111827; border:2px solid #2a3550; border-radius:12px; overflow:hidden; cursor:pointer; min-height:0; }
 .mv-cell.active-slot { border-color: var(--accent, #a78bfa); box-shadow: 0 0 0 1px var(--accent, #a78bfa); }

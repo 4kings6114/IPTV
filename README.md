@@ -37,8 +37,8 @@
 
 نسخهٔ دسکتاپ در مسیر `desktop/` یک پلیر بومی ویندوز (Electron) است و برای اجرای پلی‌لیست‌های همین مخزن یا منابع دلخواه کاربر ساخته شده است. این اپ محتوا میزبانی نمی‌کند و فقط پلیر است.
 
-- **دانلود نصب‌کنندهٔ ویندوز (Setup EXE):** [4KingsTV-Desktop-1.6.1-Setup.exe](https://github.com/4kings6114/IPTV/releases/download/desktop-v1.6.1/4KingsTV-Desktop-1.6.1-Setup.exe)
-- **صفحهٔ Release دسکتاپ:** [desktop-v1.6.1](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.6.1)
+- **دانلود نصب‌کنندهٔ ویندوز (Setup EXE):** [4KingsTV-Desktop-1.6.2-Setup.exe](https://github.com/4kings6114/IPTV/releases/download/desktop-v1.6.2/4KingsTV-Desktop-1.6.2-Setup.exe)
+- **صفحهٔ Release دسکتاپ:** [desktop-v1.6.2](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.6.2)
 - **راهنمای دسکتاپ:** [desktop/README.md](desktop/README.md)
 
 نکته‌های عملی:
