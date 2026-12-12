@@ -17,6 +17,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _channelsCountText = "0 channels";
     private string _filterMode = "All"; // All | Favorites | Recent
     private string _selectedGroup = "All groups";
+    private string _customSourceInput = "";
 
     public ObservableCollection<PlaylistPack> Packs { get; } = new();
     public ObservableCollection<Channel> AllChannels { get; } = new();
@@ -103,6 +104,12 @@ public class MainViewModel : INotifyPropertyChanged
             OnPropertyChanged();
             ApplyFilter();
         }
+    }
+
+    public string CustomSourceInput
+    {
+        get => _customSourceInput;
+        set { _customSourceInput = value; OnPropertyChanged(); }
     }
 
     public bool IsAllMode => FilterMode == "All";

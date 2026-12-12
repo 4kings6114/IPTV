@@ -2,17 +2,20 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.3.0)
+## Current features (v0.4.0)
 - Soft Minimal dark UI (sidebar + channel list + player)
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
+- **Custom playlist source**: load M3U from URL or local file
 - Loads M3U playlists from the repo's GitHub raw URLs
 - **Local playlist cache fallback** (uses last cached playlist when network fetch fails)
 - Channel search + **group filter** + filter modes (**All / Favorites / Recent**)
 - Video playback via LibVLCSharp (HLS/stream playback)
-- Player controls: Play, Pause, Stop, Mute, Volume, Next mirror
+- Player controls: Play, Pause, Stop, Retry, Next mirror, Mute, Volume
+- Double-click channel to play
 - **Automatic mirror failover** when a stream errors/ends (can be disabled in settings)
 - **Favorites** and **Recent channels** (saved locally)
-- **Settings persistence** (last playlist/channel/group, volume, mute, filter mode, auto-play, auto-failover, network caching)
+- **Settings persistence** (last source/channel/group, volume, mute, filter mode, auto-play, auto-failover, network caching)
+- Channel logo preview (when available)
 - Buttons to open settings folder and clear playlist cache
 
 ## Build locally (Windows)
@@ -40,4 +43,4 @@ Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
-- This is an MVP. Next planned steps: stronger reconnect/buffering UX, EPG, UI polish, installer packaging, and more player/network options.
+- This is an MVP. Next planned steps: better reconnect/buffering UX, EPG, UI polish, installer packaging, and more player/network options.

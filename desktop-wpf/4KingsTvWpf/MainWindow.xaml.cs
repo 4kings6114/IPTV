@@ -28,6 +28,8 @@ public partial class MainWindow : Window
     private long _playSequence;
     private string? _pendingSelectChannelKey;
     private bool _pendingAutoPlayOnStartup;
+    private string _currentSourceMode = "pack"; // pack | custom
+    private string _currentCustomSource = "";
 
     public MainWindow()
     {
@@ -68,11 +70,22 @@ public partial class MainWindow : Window
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
 
-            _vm.SelectedPack = _vm.Packs.FirstOrDefault(p => p.Id == _state.LastPackId) ?? _vm.Packs.FirstOrDefault();
+            _vm.CustomSourceInput = _state.LastCustomPlaylistSource ?? "";
+            _currentCustomSource = _state.LastCustomPlaylistSource ?? "";
             _pendingSelectChannelKey = _state.LastChannelKey;
 
-            if (_vm.SelectedPack != null)
-                await LoadSelectedPackAsync();
+            if (string.Equals(_state.LastPackId, "custom", StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrWhiteSpace(_state.LastCustomPlaylistSource))
+            {
+                _currentSourceMode = "custom";
+                await LoadCustomSourceAsync(_state.LastCustomPlaylistSource!, selectLastChannel: true);
+            }
+            else
+            {
+                _vm.SelectedPack = _vm.Packs.FirstOrDefault(p => p.Id == _state.LastPackId) ?? _vm.Packs.FirstOrDefault();
+                if (_vm.SelectedPack != null)
+                    await LoadSelectedPackAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -120,6 +133,7 @@ public partial class MainWindow : Window
     private async Task LoadSelectedPackAsync()
     {
         if (_vm.SelectedPack == null) return;
+        _currentSourceMode = "pack";
         try
         {
             _vm.StatusText = $"Loading {_vm.SelectedPack.Title}...";
@@ -169,6 +183,68 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task LoadCustomSourceAsync(string source, bool selectLastChannel)
+    {
+        source = (source ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            _vm.StatusText = "Custom source is empty.";
+            return;
+        }
+
+        try
+        {
+            _vm.StatusText = "Loading custom playlist...";
+            PlaylistLoadResult result;
+            if (File.Exists(source))
+                result = await _playlistService.LoadFromFileAsync(source);
+            else
+                result = await _playlistService.LoadFromUrlAsync(source);
+
+            _currentSourceMode = "custom";
+            _currentCustomSource = source;
+            _vm.CustomSourceInput = source;
+
+            _vm.LoadChannels(result.Channels);
+            if (!string.IsNullOrWhiteSpace(_state.LastGroupFilter))
+                _vm.SelectedGroup = _state.LastGroupFilter!;
+
+            var sourceLabel = result.Source;
+            _vm.StatusText = $"Loaded custom playlist ({result.Channels.Count} channels, {sourceLabel}).";
+            if (!string.IsNullOrWhiteSpace(result.Warning))
+                _vm.StatusText += $" Warning: {result.Warning}";
+
+            Channel? toSelect = null;
+            if (selectLastChannel && !string.IsNullOrWhiteSpace(_pendingSelectChannelKey))
+            {
+                toSelect = _vm.AllChannels.FirstOrDefault(c => string.Equals(c.Key, _pendingSelectChannelKey, StringComparison.OrdinalIgnoreCase));
+            }
+            toSelect ??= _vm.FilteredChannels.FirstOrDefault() ?? _vm.AllChannels.FirstOrDefault();
+            _vm.SelectedChannel = toSelect;
+
+            if (selectLastChannel && _pendingAutoPlayOnStartup && toSelect != null && !string.IsNullOrWhiteSpace(_pendingSelectChannelKey)
+                && string.Equals(toSelect.Key, _pendingSelectChannelKey, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingAutoPlayOnStartup = false;
+                _pendingSelectChannelKey = null;
+                _currentMirrorIndex = 0;
+                _failoverAttemptsForCurrentPlay = 0;
+                PlayCurrentMirror(userInitiated: false);
+            }
+            else
+            {
+                _pendingSelectChannelKey = null;
+                _pendingAutoPlayOnStartup = false;
+            }
+
+            PersistState();
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Failed to load custom playlist: " + ex.Message;
+        }
+    }
+
     private async void PacksList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -179,6 +255,7 @@ public partial class MainWindow : Window
 
     private void ChannelsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
+        UpdateChannelLogo();
         if (_vm.SelectedChannel == null) return;
         if (_isInitializing)
         {
@@ -189,6 +266,33 @@ public partial class MainWindow : Window
         _failoverAttemptsForCurrentPlay = 0;
         PlayCurrentMirror(userInitiated: true);
         PersistState();
+    }
+
+    private void UpdateChannelLogo()
+    {
+        try
+        {
+            var url = _vm.SelectedChannel?.LogoUrl;
+            if (!string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = uri;
+                bmp.DecodePixelWidth = 128;
+                bmp.EndInit();
+                ChannelLogoImage.Source = bmp;
+                ChannelLogoBorder.Visibility = Visibility.Visible;
+                return;
+            }
+        }
+        catch
+        {
+            // ignore logo errors
+        }
+
+        ChannelLogoImage.Source = null;
+        ChannelLogoBorder.Visibility = Visibility.Collapsed;
     }
 
     private void Play_Click(object sender, RoutedEventArgs e) => PlayCurrentMirror(userInitiated: true);
@@ -244,7 +348,10 @@ public partial class MainWindow : Window
 
     private async void Reload_Click(object sender, RoutedEventArgs e)
     {
-        await LoadSelectedPackAsync();
+        if (_currentSourceMode == "custom" && !string.IsNullOrWhiteSpace(_currentCustomSource))
+            await LoadCustomSourceAsync(_currentCustomSource, selectLastChannel: false);
+        else
+            await LoadSelectedPackAsync();
     }
 
     private void SettingChanged(object sender, RoutedEventArgs e)
@@ -303,6 +410,58 @@ public partial class MainWindow : Window
         {
             _vm.StatusText = "Could not clear cache: " + ex.Message;
         }
+    }
+
+    private async void LoadCustomSource_Click(object sender, RoutedEventArgs e)
+    {
+        var source = (CustomSourceBox.Text ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            _vm.StatusText = "Enter a playlist URL or local file path first.";
+            return;
+        }
+        _pendingSelectChannelKey = null;
+        _pendingAutoPlayOnStartup = false;
+        await LoadCustomSourceAsync(source, selectLastChannel: false);
+    }
+
+    private async void OpenM3uFile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Open M3U playlist",
+                Filter = "M3U playlists (*.m3u;*.m3u8)|*.m3u;*.m3u8|All files (*.*)|*.*",
+                CheckFileExists = true
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            CustomSourceBox.Text = dlg.FileName;
+            _vm.CustomSourceInput = dlg.FileName;
+            _pendingSelectChannelKey = null;
+            _pendingAutoPlayOnStartup = false;
+            await LoadCustomSourceAsync(dlg.FileName, selectLastChannel: false);
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not open file: " + ex.Message;
+        }
+    }
+
+    private void Retry_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.SelectedChannel == null) return;
+        _failoverAttemptsForCurrentPlay = 0;
+        PlayCurrentMirror(userInitiated: true);
+    }
+
+    private void ChannelsList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.SelectedChannel == null) return;
+        _currentMirrorIndex = 0;
+        _failoverAttemptsForCurrentPlay = 0;
+        PlayCurrentMirror(userInitiated: true);
     }
 
     private void PlayCurrentMirror(bool userInitiated)
@@ -401,8 +560,11 @@ public partial class MainWindow : Window
         try
         {
             ApplySettingsFromUi();
-            _state.LastPackId = _vm.SelectedPack?.Id;
+            _state.LastPackId = _currentSourceMode == "custom" ? "custom" : _vm.SelectedPack?.Id;
             _state.LastChannelKey = _vm.SelectedChannel?.Key;
+            _state.LastCustomPlaylistSource = !string.IsNullOrWhiteSpace(_currentCustomSource)
+                ? _currentCustomSource
+                : (CustomSourceBox.Text ?? "").Trim();
             _state.Volume = _mediaPlayer != null ? _mediaPlayer.Volume : (int)VolumeSlider.Value;
             _state.Muted = _mediaPlayer?.Mute ?? false;
             _state.FilterMode = _vm.FilterMode;

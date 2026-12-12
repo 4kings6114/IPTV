@@ -1,9 +1,9 @@
 using System.IO;
+using System.Net.Http;
+using FourKingsTvWpf.Models;
 using IOPath = System.IO.Path;
 using IOFile = System.IO.File;
 using IODirectory = System.IO.Directory;
-using System.Net.Http;
-using FourKingsTvWpf.Models;
 
 namespace FourKingsTvWpf.Services;
 
@@ -23,7 +23,7 @@ public class PlaylistService
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
         if (!_http.DefaultRequestHeaders.UserAgent.Any())
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.2");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.3");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -41,10 +41,42 @@ public class PlaylistService
 
     public async Task<PlaylistLoadResult> LoadPackAsync(PlaylistPack pack, CancellationToken ct = default)
     {
-        var cachePath = IOPath.Combine(_cacheDir, SanitizeFileName(pack.Id) + ".m3u");
+        return await LoadFromUrlInternalAsync(pack.Url, cacheKey: "pack_" + pack.Id, ct);
+    }
+
+    public async Task<PlaylistLoadResult> LoadFromUrlAsync(string url, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(url)) throw new ArgumentException("URL is empty.");
+        url = url.Trim();
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            throw new ArgumentException("Only http/https URLs are supported.");
+
+        return await LoadFromUrlInternalAsync(url, cacheKey: "url_" + StableHash(url), ct);
+    }
+
+    public Task<PlaylistLoadResult> LoadFromFileAsync(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("File path is empty.");
+        path = path.Trim();
+        if (!IOFile.Exists(path)) throw new FileNotFoundException("Playlist file not found.", path);
+
+        var text = IOFile.ReadAllText(path);
+        return Task.FromResult(new PlaylistLoadResult
+        {
+            Channels = M3uParser.Parse(text),
+            Source = "file"
+        });
+    }
+
+    public string GetCacheDirectory() => _cacheDir;
+
+    private async Task<PlaylistLoadResult> LoadFromUrlInternalAsync(string url, string cacheKey, CancellationToken ct)
+    {
+        var cachePath = IOPath.Combine(_cacheDir, SanitizeFileName(cacheKey) + ".m3u");
         try
         {
-            var text = await _http.GetStringAsync(pack.Url, ct);
+            var text = await _http.GetStringAsync(url, ct);
             if (!string.IsNullOrWhiteSpace(text))
             {
                 TryWriteCache(cachePath, text);
@@ -57,7 +89,6 @@ public class PlaylistService
         }
         catch (Exception ex)
         {
-            // Fall back to cache.
             var cached = TryReadCache(cachePath);
             if (!string.IsNullOrWhiteSpace(cached))
             {
@@ -71,7 +102,6 @@ public class PlaylistService
             throw;
         }
 
-        // Empty response - try cache.
         var cachedEmpty = TryReadCache(cachePath);
         if (!string.IsNullOrWhiteSpace(cachedEmpty))
         {
@@ -86,7 +116,19 @@ public class PlaylistService
         return new PlaylistLoadResult { Channels = new List<Channel>(), Source = "online", Warning = "Empty playlist response." };
     }
 
-    public string GetCacheDirectory() => _cacheDir;
+    private static string StableHash(string input)
+    {
+        unchecked
+        {
+            uint hash = 2166136261;
+            foreach (var ch in input)
+            {
+                hash ^= ch;
+                hash *= 16777619;
+            }
+            return hash.ToString("x8");
+        }
+    }
 
     private static string SanitizeFileName(string name)
     {

@@ -8,6 +8,7 @@ public class AppState
     public bool Muted { get; set; } = false;
     public string FilterMode { get; set; } = "All"; // All | Favorites | Recent
     public string? LastGroupFilter { get; set; } = "All groups";
+    public string? LastCustomPlaylistSource { get; set; } = "";
     public List<string> FavoriteKeys { get; set; } = new();
     public List<string> RecentKeys { get; set; } = new();
 
