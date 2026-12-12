@@ -303,6 +303,42 @@
       imported: 'داده‌ها وارد شد',
       importFailed: 'ورود فایل ناموفق بود',
       diagnostics: 'عیب‌یابی',
+      viewMode: 'حالت نمایش',
+      showChannelNumbers: 'نمایش شماره کانال',
+      onlyWithEpg: 'فقط کانال‌های دارای EPG',
+      onlyEpg: 'فقط EPG',
+      onlyBackup: 'فقط بکاپ',
+      hideGeoBlocked: 'پنهان کردن کانال‌های Geo-block',
+      hideGeo: 'حذف Geo',
+      epgOffset: 'افست EPG (دقیقه)',
+      maxQuality: 'حداکثر کیفیت',
+      weakNetworkMode: 'حالت اینترنت ضعیف',
+      batterySaverMode: 'صرفه‌جویی باتری/منابع',
+      preferredAudioLang: 'زبان پیش‌فرض صدا',
+      preferredSubtitleLang: 'زبان پیش‌فرض زیرنویس',
+      parentalProfile: 'قفل والدین / پروفایل',
+      parentalDesc: 'PIN، حالت کودک، پروفایل، یادآورها',
+      parentalControls: 'کنترل والدین',
+      kidsMode: 'حالت کودک',
+      parentalEnabled: 'فعال‌سازی قفل والدین',
+      parentalPin: 'PIN چهاررقمی',
+      setPin: 'ثبت/تغییر PIN',
+      unlockParental: 'باز کردن قفل',
+      clearPin: 'حذف PIN',
+      profilesTitle: 'پروفایل‌ها',
+      activeProfile: 'پروفایل فعال',
+      addProfile: 'افزودن پروفایل',
+      renameProfile: 'تغییر نام',
+      deleteProfile: 'حذف پروفایل',
+      keywordAlerts: 'هشدار کلیدواژه',
+      keywordAlertsInput: 'کلیدواژه‌ها (با کاما)',
+      saveKeywords: 'ذخیره کلیدواژه‌ها',
+      remindersTitle: 'یادآورها',
+      clearReminders: 'پاک کردن یادآورها',
+      epgGuide: 'راهنمای EPG',
+      epgGuideTitle: 'راهنمای برنامه (EPG)',
+      numberJump: 'شماره کانال',
+      close: 'بستن',
       settingsTitle: 'تنظیمات',
       settingsSub: 'تغییرات را بررسی کنید و سپس روی «اعمال تنظیمات» بزنید.',
       settingsGroupGeneral: 'عمومی',
@@ -450,6 +486,42 @@
       imported: 'Data imported',
       importFailed: 'Import failed',
       diagnostics: 'Diagnostics',
+      viewMode: 'View mode',
+      showChannelNumbers: 'Show channel numbers',
+      onlyWithEpg: 'Only channels with EPG',
+      onlyEpg: 'EPG only',
+      onlyBackup: 'Backup only',
+      hideGeoBlocked: 'Hide geo-blocked channels',
+      hideGeo: 'Hide Geo',
+      epgOffset: 'EPG offset (minutes)',
+      maxQuality: 'Max quality',
+      weakNetworkMode: 'Weak network mode',
+      batterySaverMode: 'Battery/resource saver',
+      preferredAudioLang: 'Preferred audio language',
+      preferredSubtitleLang: 'Preferred subtitle language',
+      parentalProfile: 'Parental / Profile',
+      parentalDesc: 'PIN, kids mode, profiles, reminders',
+      parentalControls: 'Parental controls',
+      kidsMode: 'Kids mode',
+      parentalEnabled: 'Enable parental lock',
+      parentalPin: '4-digit PIN',
+      setPin: 'Set/change PIN',
+      unlockParental: 'Unlock',
+      clearPin: 'Clear PIN',
+      profilesTitle: 'Profiles',
+      activeProfile: 'Active profile',
+      addProfile: 'Add profile',
+      renameProfile: 'Rename',
+      deleteProfile: 'Delete profile',
+      keywordAlerts: 'Keyword alerts',
+      keywordAlertsInput: 'Keywords (comma separated)',
+      saveKeywords: 'Save keywords',
+      remindersTitle: 'Reminders',
+      clearReminders: 'Clear reminders',
+      epgGuide: 'EPG Guide',
+      epgGuideTitle: 'Program Guide (EPG)',
+      numberJump: 'CH#',
+      close: 'Close',
       settingsTitle: 'Settings',
       settingsSub: 'Review changes, then click Apply settings.',
       settingsGroupGeneral: 'GENERAL',
@@ -520,6 +592,22 @@
       lowData: false,
       autoRefreshHours: 24,
       showHidden: false,
+      // Android-parity settings
+      viewMode: 'list',          // list | grid | compact
+      showChannelNumbers: true,
+      onlyWithEpg: false,
+      onlyWithBackup: false,
+      hideGeoBlocked: false,
+      epgOffsetMinutes: 0,
+      maxQuality: 'auto',        // auto | 1080 | 720 | 480 | 360
+      weakNetworkMode: false,
+      batterySaver: false,
+      preferredAudioLang: '',
+      preferredSubtitleLang: 'off',
+      subtitleSize: 'normal',    // small | normal | large
+      subtitleDelayMs: 0,
+      kidsMode: false,
+      parentalEnabled: false,
     },
     sortBy: 'default',
     audioOnly: false,
@@ -530,6 +618,24 @@
     lastError: '',
     playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
     multiView: { enabled: false, count: 2, activeSlot: 0, slots: [null, null, null, null] },
+    // Android-parity state
+    channelRenames: {},      // key -> custom name
+    pinnedChannels: {},      // key -> true
+    lockedGroups: {},        // group -> true
+    lockedChannels: {},      // key -> true
+    parentalPinHash: '',
+    parentalPinSalt: '',
+    parentalUnlocked: false,
+    reminders: [],           // [{id,channelKey,channelName,title,startMs,stopMs,packId}]
+    keywordAlerts: [],       // [string]
+    profiles: [{ id: 'default', name: 'Default' }],
+    activeProfileId: 'default',
+    countryFilter: '__all__',
+    qualityFilter: '__all__',
+    channelHealth: {},       // key -> { status, latencyMs, checkedAt, code }
+    epgOffsetMinutes: 0,
+    numberJumpBuffer: '',
+    numberJumpTimer: null,
   };
 
   // ---------------------------------------------------------------------------
@@ -543,6 +649,17 @@
     groupPills: $('groupPills'),
     searchInput: $('searchInput'),
     btnVoiceSearch: $('btnVoiceSearch'),
+    viewModeSelect: $('viewModeSelect'),
+    countryFilterSelect: $('countryFilterSelect'),
+    qualityFilterSelect: $('qualityFilterSelect'),
+    filterOnlyEpg: $('filterOnlyEpg'),
+    filterOnlyBackup: $('filterOnlyBackup'),
+    filterHideGeo: $('filterHideGeo'),
+    btnEpgGuide: $('btnEpgGuide'),
+    btnCloseEpgGuide: $('btnCloseEpgGuide'),
+    epgGuidePanel: $('epgGuidePanel'),
+    epgGuideList: $('epgGuideList'),
+    btnNumberJump: $('btnNumberJump'),
     pageTitle: $('pageTitle'),
     pageSubtitle: $('pageSubtitle'),
     channelCount: $('channelCount'),
@@ -856,17 +973,31 @@
   function persist() {
     try {
       const payload = {
+        v: 2,
         lang: state.lang,
         activePackId: state.activePackId,
         customSources: state.customSources,
         favorites: state.favorites,
-        recent: state.recent.slice(0, 60),
+        recent: state.recent.slice(0, 80),
         volume: Number(el.volumeRange.value),
         settings: state.settings,
         sortBy: state.sortBy,
         lastPlayed: state.lastPlayed,
         audioOnly: state.audioOnly,
         hiddenChannels: state.hiddenChannels,
+        channelRenames: state.channelRenames || {},
+        pinnedChannels: state.pinnedChannels || {},
+        lockedGroups: state.lockedGroups || {},
+        lockedChannels: state.lockedChannels || {},
+        parentalPinHash: state.parentalPinHash || '',
+        parentalPinSalt: state.parentalPinSalt || '',
+        reminders: (state.reminders || []).slice(0, 200),
+        keywordAlerts: (state.keywordAlerts || []).slice(0, 50),
+        profiles: (state.profiles || [{id:'default',name:'Default'}]).slice(0, 10),
+        activeProfileId: state.activeProfileId || 'default',
+        countryFilter: state.countryFilter || '__all__',
+        qualityFilter: state.qualityFilter || '__all__',
+        channelHealth: state.channelHealth || {},
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) { /* ignore */ }
@@ -889,6 +1020,19 @@
         if (p.lastPlayed && typeof p.lastPlayed === 'object') state.lastPlayed = p.lastPlayed;
         if (typeof p.audioOnly === 'boolean') state.audioOnly = p.audioOnly;
         if (p.hiddenChannels && typeof p.hiddenChannels === 'object') state.hiddenChannels = p.hiddenChannels;
+        if (p.channelRenames && typeof p.channelRenames === 'object') state.channelRenames = p.channelRenames;
+        if (p.pinnedChannels && typeof p.pinnedChannels === 'object') state.pinnedChannels = p.pinnedChannels;
+        if (p.lockedGroups && typeof p.lockedGroups === 'object') state.lockedGroups = p.lockedGroups;
+        if (p.lockedChannels && typeof p.lockedChannels === 'object') state.lockedChannels = p.lockedChannels;
+        if (typeof p.parentalPinHash === 'string') state.parentalPinHash = p.parentalPinHash;
+        if (typeof p.parentalPinSalt === 'string') state.parentalPinSalt = p.parentalPinSalt;
+        if (Array.isArray(p.reminders)) state.reminders = p.reminders.filter(Boolean).slice(0, 200);
+        if (Array.isArray(p.keywordAlerts)) state.keywordAlerts = p.keywordAlerts.filter(x => typeof x === 'string').slice(0, 50);
+        if (Array.isArray(p.profiles) && p.profiles.length) state.profiles = p.profiles.slice(0, 10);
+        if (typeof p.activeProfileId === 'string') state.activeProfileId = p.activeProfileId;
+        if (typeof p.countryFilter === 'string') state.countryFilter = p.countryFilter;
+        if (typeof p.qualityFilter === 'string') state.qualityFilter = p.qualityFilter;
+        if (p.channelHealth && typeof p.channelHealth === 'object') state.channelHealth = p.channelHealth;
       }
     } catch (_) { /* ignore */ }
   }
@@ -899,7 +1043,7 @@
     const themeMap = { aurora: 'dark', oled: 'amoled', midnight: 'midnight', dark: 'dark', light: 'light', ocean: 'ocean', emerald: 'emerald', amoled: 'amoled' };
     const accentMap = { violet: 'violet', cyan: 'cyan', amber: 'amber', rose: 'rose', green: 'green', blue: 'blue', red: 'red' };
     const fontMap = { small: '13', normal: '15', large: '17', xlarge: '20' };
-    const allowedFont = ['12','13','14','15','16','17','18','20','22'];
+    const allowedFont = ['12','13','14','15','16','17','18','20','22','24'];
     const bufMap = { low: 'low', balanced: 'medium', medium: 'medium', stable: 'high', high: 'high', weak: 'low' };
     s.theme = themeMap[s.theme] || 'dark';
     s.accent = accentMap[s.accent] || 'violet';
@@ -912,7 +1056,36 @@
     s.lowData = !!s.lowData;
     s.autoRefreshHours = Number.isFinite(Number(s.autoRefreshHours)) ? Number(s.autoRefreshHours) : 6;
     s.showHidden = !!s.showHidden;
+    // Android-parity
+    s.viewMode = ['list','grid','compact'].includes(s.viewMode) ? s.viewMode : 'list';
+    s.showChannelNumbers = s.showChannelNumbers !== false;
+    s.onlyWithEpg = !!s.onlyWithEpg;
+    s.onlyWithBackup = !!s.onlyWithBackup;
+    s.hideGeoBlocked = !!s.hideGeoBlocked;
+    s.epgOffsetMinutes = Number.isFinite(Number(s.epgOffsetMinutes)) ? Math.max(-720, Math.min(720, Math.round(Number(s.epgOffsetMinutes)))) : 0;
+    s.maxQuality = ['auto','1080','720','480','360'].includes(String(s.maxQuality)) ? String(s.maxQuality) : 'auto';
+    s.weakNetworkMode = !!s.weakNetworkMode;
+    s.batterySaver = !!s.batterySaver;
+    s.preferredAudioLang = String(s.preferredAudioLang || '').trim().toLowerCase().slice(0, 12);
+    s.preferredSubtitleLang = String(s.preferredSubtitleLang || 'off').trim().toLowerCase().slice(0, 12) || 'off';
+    s.subtitleSize = ['small','normal','large'].includes(s.subtitleSize) ? s.subtitleSize : 'normal';
+    s.subtitleDelayMs = Number.isFinite(Number(s.subtitleDelayMs)) ? Math.max(0, Math.min(5000, Math.round(Number(s.subtitleDelayMs)))) : 0;
+    s.kidsMode = !!s.kidsMode;
+    s.parentalEnabled = !!s.parentalEnabled;
     state.settings = s;
+
+    // normalize state maps
+    state.channelRenames = state.channelRenames && typeof state.channelRenames === 'object' ? state.channelRenames : {};
+    state.pinnedChannels = state.pinnedChannels && typeof state.pinnedChannels === 'object' ? state.pinnedChannels : {};
+    state.lockedGroups = state.lockedGroups && typeof state.lockedGroups === 'object' ? state.lockedGroups : {};
+    state.lockedChannels = state.lockedChannels && typeof state.lockedChannels === 'object' ? state.lockedChannels : {};
+    state.reminders = Array.isArray(state.reminders) ? state.reminders.slice(0, 200) : [];
+    state.keywordAlerts = Array.isArray(state.keywordAlerts) ? state.keywordAlerts.slice(0, 50) : [];
+    state.profiles = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : [{id:'default',name:'Default'}];
+    state.activeProfileId = state.activeProfileId || 'default';
+    state.countryFilter = state.countryFilter || '__all__';
+    state.qualityFilter = state.qualityFilter || '__all__';
+    state.channelHealth = state.channelHealth && typeof state.channelHealth === 'object' ? state.channelHealth : {};
   }
 
   function applySettingsToUI() {
@@ -1002,22 +1175,61 @@
     if (el.settingLowData) el.settingLowData.checked = !!s.lowData;
     if (el.settingAutoRefresh) el.settingAutoRefresh.value = String(s.autoRefreshHours);
     if (el.settingShowHidden) el.settingShowHidden.checked = !!s.showHidden;
+    const byId = (id)=>document.getElementById(id);
+    const sv = (id,val)=>{ const n=byId(id); if(n) n.value=String(val); };
+    const sc = (id,val)=>{ const n=byId(id); if(n) n.checked=!!val; };
+    sv('settingViewMode', s.viewMode || 'list');
+    sc('settingShowChNo', s.showChannelNumbers !== false);
+    sc('settingOnlyEpg', !!s.onlyWithEpg);
+    sc('settingHideGeo', !!s.hideGeoBlocked);
+    sv('settingEpgOffset', s.epgOffsetMinutes || 0);
+    sv('settingMaxQuality', s.maxQuality || 'auto');
+    sc('settingWeakNetwork', !!s.weakNetworkMode);
+    sc('settingBatterySaver', !!s.batterySaver);
+    sv('settingPrefAudio', s.preferredAudioLang || '');
+    sv('settingPrefSub', s.preferredSubtitleLang || 'off');
+    sc('settingKidsMode', !!s.kidsMode);
+    sc('settingParentalEnabled', !!s.parentalEnabled);
     if (el.sortSelect) el.sortSelect.value = state.sortBy || 'default';
+    if (el.viewModeSelect) el.viewModeSelect.value = s.viewMode || 'list';
+    if (el.filterOnlyEpg) el.filterOnlyEpg.checked = !!s.onlyWithEpg;
+    if (el.filterOnlyBackup) el.filterOnlyBackup.checked = !!s.onlyWithBackup;
+    if (el.filterHideGeo) el.filterHideGeo.checked = !!s.hideGeoBlocked;
+    if (el.countryFilterSelect) el.countryFilterSelect.value = state.countryFilter || '__all__';
+    if (el.qualityFilterSelect) el.qualityFilterSelect.value = state.qualityFilter || '__all__';
     if (el.btnAudioOnly) el.btnAudioOnly.classList.toggle('active', !!state.audioOnly);
     document.body.classList.toggle('audio-only', !!state.audioOnly);
+    document.body.classList.toggle('battery-saver', !!s.batterySaver);
+    document.body.classList.toggle('weak-network', !!s.weakNetworkMode);
+    // view mode class on list
+    if (el.channelList) {
+      el.channelList.classList.toggle('grid-view', s.viewMode === 'grid');
+      el.channelList.classList.toggle('compact-view', s.viewMode === 'compact');
+    }
+  }
+
+  function getMaxQualityHeight() {
+    const v = String((state.settings && state.settings.maxQuality) || 'auto');
+    if (v === '1080') return 1080;
+    if (v === '720') return 720;
+    if (v === '480') return 480;
+    if (v === '360') return 360;
+    return 0;
   }
 
   function getHlsConfig() {
-    const buf = (state.settings && state.settings.buffer) || 'medium';
-    // Fast failover: keep initial connect/load timeouts tight so a dead mirror
-    // is abandoned quickly and the next mirror is tried.
+    let buf = (state.settings && state.settings.buffer) || 'medium';
+    // Weak network / battery saver / low-data bias toward faster startup + lower resource use.
+    const weak = !!(state.settings && (state.settings.weakNetworkMode || state.settings.lowData));
+    const saver = !!(state.settings && state.settings.batterySaver);
+    if (weak) buf = 'low';
     const presets = {
       low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
       medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
       high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
     };
     const p = { ...(presets[buf] || presets.medium) };
-    if (state.settings && state.settings.lowData) {
+    if (weak) {
       p.maxBufferLength = Math.min(p.maxBufferLength, 12);
       p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 24);
       p.backBufferLength = Math.min(p.backBufferLength, 20);
@@ -1028,9 +1240,10 @@
       p.levelLoadingMaxRetry = 0;
       p.fragLoadingMaxRetry = 0;
     }
+    const capHeight = getMaxQualityHeight();
     return {
-      enableWorker: true,
-      lowLatencyMode: buf === 'low' || !!(state.settings && state.settings.lowData),
+      enableWorker: !saver,
+      lowLatencyMode: buf === 'low' || weak,
       backBufferLength: p.backBufferLength,
       maxBufferLength: p.maxBufferLength,
       maxMaxBufferLength: p.maxMaxBufferLength,
@@ -1044,6 +1257,8 @@
       fragLoadingTimeOut: p.fragLoadingTimeOut,
       fragLoadingMaxRetry: p.fragLoadingMaxRetry,
       fragLoadingRetryDelay: 500,
+      capLevelToPlayerSize: true,
+      ...(capHeight ? { capLevelToPlayerSize: false } : {}),
     };
   }
 
@@ -1876,30 +2091,89 @@
     const active = ch.key === state.selectedChannelKey ? ' active' : '';
     const playing = ch.key === state.playing.channelKey ? ' playing' : '';
     const isFav = !!state.favorites[ch.key];
-    const logo = ch.logoUrl ? `<img src="${escapeHtml(ch.logoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="channel-logo-fallback" style="display:none;">${escapeHtml(channelInitial(ch.name))}</span>`
-      : `<span class="channel-logo-fallback">${escapeHtml(channelInitial(ch.name))}</span>`;
+    const isPinned = !!(state.pinnedChannels && state.pinnedChannels[ch.key]);
+    const locked = isChannelLocked(ch);
+    const geo = isGeoBlocked(ch);
+    const hasBackup = Array.isArray(ch.sources) && ch.sources.length > 1;
+    const name = channelDisplayName(ch);
+    const logo = ch.logoUrl ? `<img src="${escapeHtml(ch.logoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="channel-logo-fallback" style="display:none;">${escapeHtml(channelInitial(name))}</span>`
+      : `<span class="channel-logo-fallback">${escapeHtml(channelInitial(name))}</span>`;
     const q = ch.quality ? `<span class="channel-quality ${qualityClass(ch.quality)}">${escapeHtml(ch.quality)}</span>` : '';
     const num = Number.isFinite(ch.number) ? String(ch.number) : String(index + 1);
+    const showNum = state.settings.showChannelNumbers !== false;
     const groupLabel = displayGroupName(ch.group || '');
     const metaGroup = escapeHtml(groupLabel);
     const favClass = isFav ? 'fav-on' : 'fav-off';
     const favIcon = isFav ? '★' : '☆';
+    const badges = [
+      hasBackup ? `<span class="badge-pin" title="Backup">${escapeHtml(state.lang==='fa'?'بکاپ':'Backup')}</span>` : '',
+      isPinned ? `<span class="badge-pin" title="Pinned">📌</span>` : '',
+      locked ? `<span class="badge-lock" title="Locked">🔒</span>` : '',
+      geo ? `<span class="badge-geo" title="Geo/Blocked">GEO</span>` : '',
+    ].filter(Boolean).join(' ');
 
     return `
       <div class="channel-item${active}${playing}" data-ch-key="${escapeHtml(ch.key)}" data-index="${index}">
-        <div class="channel-num">${escapeHtml(num)}</div>
+        <div class="channel-num">${showNum ? escapeHtml(num) : ''}</div>
         <div class="channel-logo">${logo}</div>
         <div class="channel-body">
-          <div class="channel-name" title="${escapeHtml(ch.name)}">${escapeHtml(ch.name)}</div>
+          <div class="channel-name" title="${escapeHtml(name)}">${showNum ? `<span class="channel-number-badge">${escapeHtml(num)}</span>` : ''}${escapeHtml(name)}</div>
           <div class="channel-meta">
             <span class="channel-group" title="${escapeHtml(ch.group || '')}">${metaGroup}</span>
             ${q}
+            ${badges}
           </div>
         </div>
         <div class="channel-actions">
           <button class="icon-btn ${favClass}" data-fav-key="${escapeHtml(ch.key)}" title="Favorite">${favIcon}</button>
+          <button class="icon-btn" data-more-key="${escapeHtml(ch.key)}" title="More">⋯</button>
         </div>
       </div>`;
+  }
+
+  function promptChannelActions(ch) {
+    if (!ch) return;
+    const isPinned = !!(state.pinnedChannels && state.pinnedChannels[ch.key]);
+    const isLocked = !!(state.lockedChannels && state.lockedChannels[ch.key]);
+    const isHidden = !!(state.hiddenChannels && state.hiddenChannels[ch.key]);
+    const msg = state.lang === 'fa'
+      ? `عملیات برای: ${channelDisplayName(ch)}\n1 = تغییر نام\n2 = ${isPinned?'برداشتن پین':'پین'}\n3 = ${isHidden?'نمایش':'پنهان کردن'}\n4 = ${isLocked?'باز کردن قفل کانال':'قفل کردن کانال'}\n5 = کپی لینک\n6 = افزودن یادآور (EPG بعدی)`
+      : `Action for: ${channelDisplayName(ch)}\n1 = Rename\n2 = ${isPinned?'Unpin':'Pin'}\n3 = ${isHidden?'Unhide':'Hide'}\n4 = ${isLocked?'Unlock channel':'Lock channel'}\n5 = Copy URL\n6 = Add reminder (next EPG)`;
+    const ans = window.prompt(msg, '1');
+    if (!ans) return;
+    const a = ans.trim();
+    if (a === '1') {
+      const next = window.prompt(state.lang==='fa'?'نام جدید:':'New name:', channelDisplayName(ch));
+      if (next === null) return;
+      const v = String(next).trim();
+      if (!v) delete state.channelRenames[ch.key]; else state.channelRenames[ch.key] = v;
+      persist(); renderChannelList(); updateNowPlayingUI(getChannelByKey(state.playing.channelKey), (getChannelByKey(state.playing.channelKey)||{}).sources?.[state.playing.sourceIndex], state.playing.sourceIndex);
+    } else if (a === '2') {
+      if (isPinned) delete state.pinnedChannels[ch.key]; else state.pinnedChannels[ch.key] = true;
+      persist(); renderChannelList();
+    } else if (a === '3') {
+      if (isHidden) delete state.hiddenChannels[ch.key]; else state.hiddenChannels[ch.key] = true;
+      persist(); applyFilter(); renderChannelList();
+    } else if (a === '4') {
+      if (isLocked) delete state.lockedChannels[ch.key]; else state.lockedChannels[ch.key] = true;
+      persist(); renderChannelList();
+    } else if (a === '5') {
+      const url = ch.sources && ch.sources[0] && ch.sources[0].url;
+      if (url) navigator.clipboard?.writeText(url).then(()=>showToast(t('linkCopied'), 'good')).catch(()=>{});
+    } else if (a === '6') {
+      addReminderForChannel(ch);
+    }
+  }
+
+  function addReminderForChannel(ch) {
+    const nn = getNowNextForChannel(ch);
+    const target = nn && (nn.next || nn.now);
+    if (!target) { showToast(state.lang==='fa'?'EPG برای این کانال موجود نیست':'No EPG available for this channel', 'error'); return; }
+    const id = ch.key + '|' + target.s;
+    if ((state.reminders||[]).some(r => r.id === id)) { showToast(state.lang==='fa'?'یادآور قبلاً ثبت شده':'Reminder already exists', 'warn'); return; }
+    state.reminders.push({ id, channelKey: ch.key, channelName: channelDisplayName(ch), title: target.t, startMs: target.s, stopMs: target.e, packId: state.activePackId });
+    persist(); renderRemindersList();
+    showToast(state.lang==='fa'?'یادآور ثبت شد':'Reminder saved', 'good');
   }
 
   function bindChannelItemEvents(container, fromIndex = 0) {
@@ -1908,6 +2182,15 @@
       if (item._bound) return;
       item._bound = true;
       item.addEventListener('click', (e) => {
+        const moreBtn = e.target.closest('[data-more-key]');
+        if (moreBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const key = moreBtn.getAttribute('data-more-key');
+          const ch = getChannelByKey(key);
+          promptChannelActions(ch);
+          return;
+        }
         const favBtn = e.target.closest('[data-fav-key]');
         if (favBtn) {
           e.preventDefault();
@@ -1921,9 +2204,16 @@
       });
       item.addEventListener('dblclick', (e) => {
         const favBtn = e.target.closest('[data-fav-key]');
-        if (favBtn) return;
+        const moreBtn = e.target.closest('[data-more-key]');
+        if (favBtn || moreBtn) return;
         const key = item.getAttribute('data-ch-key');
         if (key) playChannelByKey(key, { forceRestart: true });
+      });
+      item.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const key = item.getAttribute('data-ch-key');
+        const ch = getChannelByKey(key);
+        promptChannelActions(ch);
       });
     });
   }
@@ -2079,7 +2369,7 @@
       return;
     }
 
-    el.nowName.textContent = channel.name || 'Channel';
+    el.nowName.textContent = channelDisplayName(channel) || 'Channel';
     const group = displayGroupName(channel.group || '');
     const srcLabel = source ? getSourceLabel(source, sourceIndex, channel.sources.length) : '';
     el.nowSub.textContent = [group, srcLabel].filter(Boolean).join(' · ');
@@ -2152,6 +2442,13 @@
   async function playChannelByKey(key, opts = {}) {
     const channel = getChannelByKey(key);
     if (!channel) return;
+
+    // Parental lock (Android parity)
+    if (isParentalLocked(channel)) {
+      showToast(state.lang==='fa' ? 'این کانال قفل است. ابتدا PIN را وارد کنید.' : 'Channel is locked. Unlock with PIN in Settings.', 'error');
+      selectChannel(key, false);
+      return;
+    }
 
     // Multi-view routing
     if (state.multiView && state.multiView.enabled) {
@@ -2241,6 +2538,8 @@
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
         populateQualityLevels(hls);
         populateAudioTracks(hls);
+        applyMaxQualityCap(hls);
+        applyPreferredTrackLanguages(hls);
         updatePlayStatsFromHls(hls);
         logEvent('good', 'Manifest parsed: ' + (channel.name || ''));
         const p = el.video.play();
@@ -2357,6 +2656,51 @@
     state.playing.sourceIndex = next;
     showToast(t('tryingMirror') + ` (${next + 1}/${total})`);
     playCurrentSource(channel);
+  }
+
+  function applyMaxQualityCap(hls) {
+    try {
+      const cap = getMaxQualityHeight();
+      if (!hls || !cap || !Array.isArray(hls.levels) || !hls.levels.length) return;
+      // find highest level <= cap
+      let maxIdx = -1;
+      for (let i = 0; i < hls.levels.length; i++) {
+        const h = Number(hls.levels[i].height || 0);
+        if (h > 0 && h <= cap) maxIdx = i;
+      }
+      if (maxIdx >= 0) {
+        hls.autoLevelCapping = maxIdx;
+        // if currently above cap, nudge down
+        if (hls.currentLevel > maxIdx) hls.currentLevel = maxIdx;
+      }
+    } catch (_) {}
+  }
+
+  function applyPreferredTrackLanguages(hls) {
+    try {
+      const prefAudio = String((state.settings && state.settings.preferredAudioLang) || '').trim().toLowerCase();
+      const prefSub = String((state.settings && state.settings.preferredSubtitleLang) || 'off').trim().toLowerCase();
+      if (hls && prefAudio && Array.isArray(hls.audioTracks) && hls.audioTracks.length) {
+        const idx = hls.audioTracks.findIndex(t => String(t.lang || '').toLowerCase() === prefAudio || String(t.name || '').toLowerCase().includes(prefAudio));
+        if (idx >= 0) hls.audioTrack = idx;
+      }
+      // subtitles best-effort
+      if (el.video && el.video.textTracks) {
+        const tracks = el.video.textTracks;
+        let matched = false;
+        for (let i = 0; i < tracks.length; i++) {
+          const t = tracks[i];
+          const lang = String(t.language || '').toLowerCase();
+          const label = String(t.label || '').toLowerCase();
+          const want = prefSub && prefSub !== 'off' && (lang === prefSub || label.includes(prefSub));
+          t.mode = want ? 'showing' : (prefSub === 'off' ? 'disabled' : 'hidden');
+          if (want) matched = true;
+        }
+        if (!matched && prefSub === 'off') {
+          for (let i=0;i<tracks.length;i++) tracks[i].mode='disabled';
+        }
+      }
+    } catch (_) {}
   }
 
   function populateQualityLevels(hls) {
@@ -3101,7 +3445,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.4.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -3110,6 +3454,7 @@
     renderHiddenChannelsList();
     renderDiagLog();
     updateUpdateUI();
+    try { renderProfilesUi(); renderKeywordAlertsUi(); renderParentalStatus(); renderRemindersList(); } catch(_) {}
   }
 
   function renderHiddenChannelsList() {
@@ -3225,27 +3570,85 @@
     return arr;
   }
 
+  function channelDisplayName(ch) {
+    if (!ch) return '';
+    const rn = state.channelRenames && state.channelRenames[ch.key];
+    return (rn && String(rn).trim()) ? String(rn).trim() : (ch.name || '');
+  }
+  function isGeoBlocked(ch) {
+    const h = state.channelHealth && state.channelHealth[ch && ch.key];
+    return !!(h && h.status === 'geo');
+  }
+  function isChannelLocked(ch) {
+    if (!ch) return false;
+    if (state.lockedChannels && state.lockedChannels[ch.key]) return true;
+    if (state.lockedGroups && state.lockedGroups[ch.group || '']) return true;
+    return false;
+  }
+  function isParentalLocked(ch) {
+    if (!state.settings || !state.settings.parentalEnabled) return false;
+    if (state.parentalUnlocked) return false;
+    return isChannelLocked(ch);
+  }
+  function channelHasEpg(ch) {
+    if (!ch) return false;
+    if (!state.epg || !state.epg.loaded) return false;
+    return !!getNowNextForChannel(ch);
+  }
+
   function applyFilter() {
     const q = normalizeText(state.search);
     const group = state.activeGroup;
+    const country = state.countryFilter || '__all__';
+    const quality = state.qualityFilter || '__all__';
     let list = state.channels;
 
     if (!state.settings.showHidden) {
       list = list.filter(ch => !state.hiddenChannels[ch.key]);
     }
 
+    if (state.settings.kidsMode) {
+      // Simple kids mode: hide channels/groups explicitly locked as adult; if no explicit locks, keep "kids/child/cartoon" groups and channels tagged as such.
+      const kidsRe = /(kid|child|children|cartoon|animation|junior|baby|کودک|کارتون|انیمیشن)/i;
+      const hasExplicitLocks = Object.keys(state.lockedGroups||{}).length > 0 || Object.keys(state.lockedChannels||{}).length > 0;
+      if (hasExplicitLocks) {
+        list = list.filter(ch => !isChannelLocked(ch));
+      } else {
+        list = list.filter(ch => kidsRe.test(String(ch.group||'')) || kidsRe.test(String(ch.name||'')));
+      }
+    } else if (state.settings.parentalEnabled && !state.parentalUnlocked) {
+      // Keep locked items visible in list but mark as locked; optionally hide? Android hides/locks. We'll hide locked from playback but keep visible with badge.
+    }
+
     if (group && group !== '__all__') {
       list = list.filter(ch => (ch.group || 'Other') === group);
+    }
+    if (country && country !== '__all__') {
+      list = list.filter(ch => String(ch.country || '').toLowerCase() === String(country).toLowerCase());
+    }
+    if (quality && quality !== '__all__') {
+      list = list.filter(ch => String(ch.quality || '').toLowerCase() === String(quality).toLowerCase());
+    }
+    if (state.settings.onlyWithBackup) {
+      list = list.filter(ch => Array.isArray(ch.sources) && ch.sources.length > 1);
+    }
+    if (state.settings.onlyWithEpg) {
+      // if EPG not loaded, don't hide everything; keep list but mark unavailable
+      if (state.epg && state.epg.loaded) list = list.filter(ch => channelHasEpg(ch));
+    }
+    if (state.settings.hideGeoBlocked) {
+      list = list.filter(ch => !isGeoBlocked(ch));
     }
 
     if (q) {
       list = list.filter(ch => {
-        const hay = normalizeText((ch.name || '') + ' ' + (ch.group || '') + ' ' + (ch.tvgId || ''));
+        const hay = normalizeText((channelDisplayName(ch) || '') + ' ' + (ch.name || '') + ' ' + (ch.group || '') + ' ' + (ch.tvgId || '') + ' ' + (ch.country || ''));
         return hay.includes(q);
       });
     }
 
     state.filteredChannels = applySort(list);
+    try { refreshFilterOptions(); } catch (_) {}
   }
 
   function updateChannelInfoPanel(channel) {
@@ -3651,7 +4054,7 @@
       if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; }
     }
     if (!list) return null;
-    const now = Date.now();
+    const now = Date.now() + ((Number(state.settings && state.settings.epgOffsetMinutes) || 0) * 60000);
     let nowItem = null, nextItem = null;
     for (let i=0;i<list.length;i++) {
       const it = list[i];
@@ -3659,6 +4062,52 @@
       if (it.s > now) { nextItem = it; break; }
     }
     return { now: nowItem, next: nextItem };
+  }
+
+  function renderEpgGuide() {
+    const box = el.epgGuideList || document.getElementById('epgGuideList');
+    if (!box) return;
+    if (!state.epg || !state.epg.loaded) {
+      box.innerHTML = `<div class="muted-note">${escapeHtml(state.epg && state.epg.loading ? (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...') : (state.lang==='fa'?'EPG بارگذاری نشده. از تنظیمات/همگام‌سازی Refresh EPG را بزنید.':'EPG not loaded. Use Refresh EPG.'))}</div>`;
+      if (state.epg && !state.epg.loaded && !state.epg.loading) fetchEpg().catch(()=>{});
+      return;
+    }
+    const ch = getChannelByKey(state.selectedChannelKey || state.playing.channelKey) || (state.filteredChannels||[])[0];
+    if (!ch) { box.innerHTML = `<div class="muted-note">${escapeHtml(state.lang==='fa'?'کانالی انتخاب نشده.':'No channel selected.')}</div>`; return; }
+    // show now/next and upcoming from the same list
+    const keys = [];
+    const push = (v)=>{ if(v) keys.push(String(v)); };
+    push(ch.tvgId); push(ch.originalTvgId); push(ch.name); push(epgSimplifyId(ch.tvgId)); push(epgSimplifyId(ch.originalTvgId));
+    let list = null;
+    for (const k of keys) { const norm = epgNorm(k); if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; } }
+    if (!list || !list.length) { box.innerHTML = `<div class="muted-note">${escapeHtml(channelDisplayName(ch))}: ${escapeHtml(state.lang==='fa'?'برنامه‌ای پیدا نشد.':'No EPG programs found for this channel.')}</div>`; return; }
+    const now = Date.now() + ((Number(state.settings.epgOffsetMinutes)||0) * 60000);
+    const upcoming = list.filter(it => it.e >= now - 30*60000).slice(0, 30);
+    const fmt = (ms) => new Date(ms).toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'});
+    const fmtD = (ms) => new Date(ms).toLocaleDateString(state.lang==='fa'?'fa-IR':'en-US',{month:'short',day:'numeric'});
+    box.innerHTML = `<div class="muted-note" style="margin-bottom:8px;">${escapeHtml(channelDisplayName(ch))}</div>` + upcoming.map(it => {
+      const live = it.s <= now && now < it.e;
+      const rid = ch.key + '|' + it.s;
+      const hasRem = (state.reminders||[]).some(r=>r.id===rid);
+      return `<div class="epg-guide-item ${live?'epg-guide-now':''}">
+        <div class="epg-guide-time">${escapeHtml(fmtD(it.s))} ${escapeHtml(fmt(it.s))}-${escapeHtml(fmt(it.e))}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="epg-guide-title">${escapeHtml(it.t || '')}</div>
+          ${it.d ? `<div class="epg-guide-sub">${escapeHtml(it.d.slice(0,140))}</div>` : ''}
+        </div>
+        <button class="btn-secondary btn-small" data-epg-rem="${escapeHtml(rid)}" data-rem-ch="${escapeHtml(ch.key)}" data-rem-s="${it.s}" data-rem-e="${it.e}" data-rem-title="${escapeHtml(it.t||'')}">${escapeHtml(hasRem ? (state.lang==='fa'?'✓':'✓') : (state.lang==='fa'?'یادآور':'Remind'))}</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-epg-rem]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-epg-rem');
+      const chKey = btn.getAttribute('data-rem-ch');
+      const targetCh = getChannelByKey(chKey);
+      if (!targetCh) return;
+      if ((state.reminders||[]).some(r=>r.id===id)) { showToast(state.lang==='fa'?'یادآور وجود دارد':'Reminder exists', 'warn'); return; }
+      state.reminders.push({ id, channelKey: targetCh.key, channelName: channelDisplayName(targetCh), title: btn.getAttribute('data-rem-title')||'', startMs: Number(btn.getAttribute('data-rem-s')||0), stopMs: Number(btn.getAttribute('data-rem-e')||0), packId: state.activePackId });
+      persist(); renderRemindersList(); renderEpgGuide();
+      showToast(state.lang==='fa'?'یادآور ثبت شد':'Reminder saved', 'good');
+    }));
   }
 
   function renderEpgForChannel(channel) {
@@ -3910,10 +4359,271 @@
     });
   }
 
+  function renderRemindersList() {
+    const box = document.getElementById('remindersList');
+    if (!box) return;
+    const items = (state.reminders || []).slice().sort((a,b)=>(a.startMs||0)-(b.startMs||0));
+    if (!items.length) { box.innerHTML = `<div class="muted-note">${escapeHtml(state.lang==='fa'?'یادآوری ثبت نشده است.':'No reminders.')}</div>`; return; }
+    box.innerHTML = items.map(r => {
+      const when = new Date(r.startMs || 0).toLocaleString(state.lang==='fa'?'fa-IR':'en-US');
+      return `<div class="custom-source-row"><div class="custom-source-main"><div class="custom-source-name">${escapeHtml(r.title || '')} — ${escapeHtml(r.channelName || '')}</div><div class="custom-source-url">${escapeHtml(when)}</div></div><div class="hidden-item-actions"><button class="btn-secondary btn-small" data-reminder-del="${escapeHtml(r.id)}">${escapeHtml(state.lang==='fa'?'حذف':'Delete')}</button></div></div>`;
+    }).join('');
+    box.querySelectorAll('[data-reminder-del]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-reminder-del');
+      state.reminders = (state.reminders||[]).filter(x => x.id !== id);
+      persist(); renderRemindersList();
+    }));
+  }
+
+  function notifyDesktop(title, body) {
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') { new Notification(title, { body }); return; }
+      if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(p => { if (p === 'granted') new Notification(title, { body }); }).catch(()=>{});
+      }
+    } catch (_) {}
+  }
+
+  function checkRemindersDue() {
+    const now = Date.now();
+    let changed = false;
+    for (const r of (state.reminders||[])) {
+      if (r._fired) continue;
+      const start = Number(r.startMs || 0);
+      if (!start) continue;
+      if (now >= start - 30000 && now <= start + 60000) {
+        r._fired = true; changed = true;
+        notifyDesktop('4Kings TV', `${r.channelName || ''}: ${r.title || ''}`);
+        showToast((state.lang==='fa'?'یادآور: ':'Reminder: ') + (r.title||r.channelName||''), 'good');
+        logEvent('info', 'Reminder fired: ' + (r.title||'') + ' / ' + (r.channelName||''));
+      }
+    }
+    // drop old reminders
+    const before = (state.reminders||[]).length;
+    state.reminders = (state.reminders||[]).filter(r => (Number(r.stopMs||r.startMs||0) > now - 6*3600*1000));
+    if (changed || state.reminders.length !== before) { persist(); renderRemindersList(); }
+  }
+
+  function scanKeywordAlerts() {
+    const kws = (state.keywordAlerts||[]).map(x=>String(x||'').trim().toLowerCase()).filter(Boolean);
+    if (!kws.length || !state.epg || !state.epg.loaded) return;
+    // lightweight: scan now/next of currently filtered channels (not full EPG) to avoid heavy work
+    const sample = (state.filteredChannels || state.channels || []).slice(0, 250);
+    for (const ch of sample) {
+      const nn = getNowNextForChannel(ch);
+      const candidates = [nn && nn.now, nn && nn.next].filter(Boolean);
+      for (const p of candidates) {
+        const hay = String(p.t || '').toLowerCase();
+        for (const kw of kws) {
+          if (hay.includes(kw)) {
+            const id = 'kw|' + kw + '|' + ch.key + '|' + p.s;
+            if ((state.reminders||[]).some(r => r.id === id)) continue;
+            state.reminders.push({ id, channelKey: ch.key, channelName: channelDisplayName(ch), title: `[${kw}] ${p.t}`, startMs: p.s, stopMs: p.e, packId: state.activePackId });
+          }
+        }
+      }
+    }
+    state.reminders = (state.reminders||[]).slice(-200);
+    persist(); renderRemindersList();
+  }
+
+  function renderProfilesUi() {
+    const sel = document.getElementById('profileSelect');
+    const count = document.getElementById('profilesCount');
+    if (count) count.textContent = String((state.profiles||[]).length);
+    if (!sel) return;
+    sel.innerHTML = (state.profiles||[]).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name||p.id)}</option>`).join('');
+    sel.value = state.activeProfileId || 'default';
+  }
+
+  function renderKeywordAlertsUi() {
+    const inp = document.getElementById('keywordAlertInput');
+    const st = document.getElementById('keywordAlertsStatus');
+    if (inp) inp.value = (state.keywordAlerts||[]).join(', ');
+    if (st) st.textContent = (state.keywordAlerts && state.keywordAlerts.length)
+      ? ((state.lang==='fa'?'کلیدواژه‌های فعال: ':'Active keywords: ') + state.keywordAlerts.join(', '))
+      : (state.lang==='fa'?'کلیدواژه‌ای ثبت نشده.':'No keywords.');
+  }
+
+  function renderParentalStatus() {
+    const elS = document.getElementById('parentalStatus');
+    if (!elS) return;
+    const hasPin = !!(state.parentalPinHash && state.parentalPinSalt);
+    const locked = !!(state.settings.parentalEnabled && hasPin && !state.parentalUnlocked);
+    const parts = [];
+    parts.push(state.settings.parentalEnabled ? (state.lang==='fa'?'قفل والدین فعال':'Parental enabled') : (state.lang==='fa'?'قفل والدین غیرفعال':'Parental disabled'));
+    parts.push(hasPin ? (state.lang==='fa'?'PIN ثبت شده':'PIN set') : (state.lang==='fa'?'PIN ثبت نشده':'No PIN'));
+    parts.push(locked ? (state.lang==='fa'?'وضعیت: قفل':'Status: locked') : (state.lang==='fa'?'وضعیت: باز':'Status: unlocked'));
+    parts.push((state.lang==='fa'?'گروه‌های قفل‌شده: ':'Locked groups: ') + Object.keys(state.lockedGroups||{}).length);
+    parts.push((state.lang==='fa'?'کانال‌های قفل‌شده: ':'Locked channels: ') + Object.keys(state.lockedChannels||{}).length);
+    elS.textContent = parts.join(' | ');
+  }
+
+  async function sha256Hex(str) {
+    const buf = new TextEncoder().encode(String(str));
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  function makeSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+  function refreshFilterOptions() {
+    const countries = Array.from(new Set((state.channels||[]).map(c=>String(c.country||'').toLowerCase()).filter(Boolean))).sort();
+    const qualities = Array.from(new Set((state.channels||[]).map(c=>String(c.quality||'').toUpperCase()).filter(Boolean)));
+    const qOrder = ['4K','FHD','HD','SD'];
+    qualities.sort((a,b)=>{ const ia=qOrder.indexOf(a), ib=qOrder.indexOf(b); return (ia===-1?99:ia)-(ib===-1?99:ib) || a.localeCompare(b); });
+    if (el.countryFilterSelect) {
+      const cur = state.countryFilter || '__all__';
+      el.countryFilterSelect.innerHTML = `<option value="__all__">${state.lang==='fa'?'همه کشورها':'All countries'}</option>` + countries.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c.toUpperCase())}</option>`).join('');
+      el.countryFilterSelect.value = countries.includes(cur) ? cur : '__all__';
+    }
+    if (el.qualityFilterSelect) {
+      const cur = state.qualityFilter || '__all__';
+      el.qualityFilterSelect.innerHTML = `<option value="__all__">${state.lang==='fa'?'همه کیفیت‌ها':'All quality'}</option>` + qualities.map(q=>`<option value="${escapeHtml(q)}">${escapeHtml(q)}</option>`).join('');
+      el.qualityFilterSelect.value = qualities.includes(cur) ? cur : '__all__';
+    }
+  }
+
+  function showNumberJumpOsd(text) {
+    let osd = document.getElementById('numberJumpOsd');
+    if (!osd) {
+      osd = document.createElement('div'); osd.id='numberJumpOsd'; osd.className='number-jump-osd';
+      const wrap = document.getElementById('playerVideoWrap');
+      (wrap || document.body).appendChild(osd);
+    }
+    osd.textContent = text;
+    osd.style.display = 'block';
+    clearTimeout(osd._timer);
+    osd._timer = setTimeout(()=>{ osd.style.display='none'; }, 1600);
+  }
+
+  function commitNumberJump() {
+    const buf = String(state.numberJumpBuffer || '').trim();
+    state.numberJumpBuffer = '';
+    if (!buf) return;
+    const n = parseInt(buf, 10);
+    if (!Number.isFinite(n)) return;
+    const ch = state.channels.find(c => Number(c.number) === n) || state.filteredChannels.find(c => Number(c.number) === n);
+    if (ch) {
+      showToast((state.lang==='fa'?'رفتن به کانال ':'Go to CH ') + n, 'good');
+      playChannelByKey(ch.key);
+    } else {
+      showToast((state.lang==='fa'?'کانال پیدا نشد: ':'Channel not found: ') + n, 'error');
+    }
+  }
+
+  function bindAndroidParityFeatures() {
+    if (el.viewModeSelect) el.viewModeSelect.addEventListener('change', () => {
+      state.settings.viewMode = el.viewModeSelect.value || 'list';
+      persist(); applySettingsToUI(); renderChannelList();
+    });
+    if (el.countryFilterSelect) el.countryFilterSelect.addEventListener('change', () => { state.countryFilter = el.countryFilterSelect.value || '__all__'; persist(); applyFilter(); renderChannelList(); });
+    if (el.qualityFilterSelect) el.qualityFilterSelect.addEventListener('change', () => { state.qualityFilter = el.qualityFilterSelect.value || '__all__'; persist(); applyFilter(); renderChannelList(); });
+    const syncFilterChecks = () => {
+      if (el.filterOnlyEpg) state.settings.onlyWithEpg = !!el.filterOnlyEpg.checked;
+      if (el.filterOnlyBackup) state.settings.onlyWithBackup = !!el.filterOnlyBackup.checked;
+      if (el.filterHideGeo) state.settings.hideGeoBlocked = !!el.filterHideGeo.checked;
+      normalizeSettings(); applySettingsToUI(); persist(); applyFilter(); renderChannelList();
+    };
+    if (el.filterOnlyEpg) el.filterOnlyEpg.addEventListener('change', syncFilterChecks);
+    if (el.filterOnlyBackup) el.filterOnlyBackup.addEventListener('change', syncFilterChecks);
+    if (el.filterHideGeo) el.filterHideGeo.addEventListener('change', syncFilterChecks);
+
+    if (el.btnEpgGuide) el.btnEpgGuide.addEventListener('click', () => { renderEpgGuide(); if (el.epgGuidePanel) el.epgGuidePanel.style.display = 'block'; });
+    if (el.btnCloseEpgGuide) el.btnCloseEpgGuide.addEventListener('click', () => { if (el.epgGuidePanel) el.epgGuidePanel.style.display = 'none'; });
+    if (el.btnNumberJump) el.btnNumberJump.addEventListener('click', () => {
+      const v = window.prompt(state.lang==='fa'?'شماره کانال:':'Channel number:', state.numberJumpBuffer || '');
+      if (v === null) return; state.numberJumpBuffer = String(v).trim(); commitNumberJump();
+    });
+
+    // Parental / profile / alerts
+    const setPinBtn = document.getElementById('btnSetPin');
+    const unlockBtn = document.getElementById('btnUnlockParental');
+    const clearPinBtn = document.getElementById('btnClearPin');
+    if (setPinBtn) setPinBtn.addEventListener('click', async () => {
+      const inp = document.getElementById('parentalPinInput');
+      const pin = String(inp && inp.value || '').trim();
+      if (!/^\d{4}$/.test(pin)) { showToast(state.lang==='fa'?'PIN باید ۴ رقم باشد':'PIN must be 4 digits', 'error'); return; }
+      state.parentalPinSalt = makeSalt();
+      state.parentalPinHash = await sha256Hex(state.parentalPinSalt + ':' + pin);
+      state.settings.parentalEnabled = true;
+      state.parentalUnlocked = true;
+      const pe = document.getElementById('settingParentalEnabled'); if (pe) pe.checked = true;
+      persist(); renderParentalStatus();
+      showToast(state.lang==='fa'?'PIN ذخیره شد':'PIN saved', 'good');
+    });
+    if (unlockBtn) unlockBtn.addEventListener('click', async () => {
+      if (!state.parentalPinHash) { state.parentalUnlocked = true; renderParentalStatus(); return; }
+      const inp = document.getElementById('parentalPinInput');
+      const pin = String(inp && inp.value || '').trim();
+      if (!/^\d{4}$/.test(pin)) { showToast(state.lang==='fa'?'PIN را وارد کنید':'Enter PIN', 'error'); return; }
+      const h = await sha256Hex((state.parentalPinSalt||'') + ':' + pin);
+      if (h === state.parentalPinHash) { state.parentalUnlocked = true; renderParentalStatus(); showToast(state.lang==='fa'?'باز شد':'Unlocked', 'good'); }
+      else showToast(state.lang==='fa'?'PIN اشتباه است':'Wrong PIN', 'error');
+    });
+    if (clearPinBtn) clearPinBtn.addEventListener('click', () => {
+      state.parentalPinHash = ''; state.parentalPinSalt = ''; state.parentalUnlocked = false; state.settings.parentalEnabled = false;
+      const pe = document.getElementById('settingParentalEnabled'); if (pe) pe.checked = false;
+      persist(); renderParentalStatus(); showToast(state.lang==='fa'?'PIN حذف شد':'PIN cleared', 'good');
+    });
+
+    const btnAddProfile = document.getElementById('btnAddProfile');
+    const btnRenameProfile = document.getElementById('btnRenameProfile');
+    const btnDeleteProfile = document.getElementById('btnDeleteProfile');
+    const profileSelect = document.getElementById('profileSelect');
+    if (profileSelect) profileSelect.addEventListener('change', () => { state.activeProfileId = profileSelect.value; persist(); renderProfilesUi(); showToast(state.lang==='fa'?'پروفایل فعال شد':'Profile activated', 'good'); });
+    if (btnAddProfile) btnAddProfile.addEventListener('click', () => {
+      const name = window.prompt(state.lang==='fa'?'نام پروفایل:':'Profile name:', 'Profile ' + ((state.profiles||[]).length+1));
+      if (!name) return;
+      const id = 'p_' + Date.now().toString(36);
+      state.profiles.push({id, name: name.trim()}); state.activeProfileId = id; persist(); renderProfilesUi();
+    });
+    if (btnRenameProfile) btnRenameProfile.addEventListener('click', () => {
+      const p = (state.profiles||[]).find(x=>x.id===state.activeProfileId); if(!p) return;
+      const name = window.prompt(state.lang==='fa'?'نام جدید:':'New name:', p.name); if(name===null) return; p.name = String(name).trim()||p.name; persist(); renderProfilesUi();
+    });
+    if (btnDeleteProfile) btnDeleteProfile.addEventListener('click', () => {
+      if ((state.profiles||[]).length <= 1) return;
+      state.profiles = (state.profiles||[]).filter(x=>x.id!==state.activeProfileId);
+      state.activeProfileId = (state.profiles[0]||{id:'default'}).id; persist(); renderProfilesUi();
+    });
+
+    const btnSaveKeywords = document.getElementById('btnSaveKeywords');
+    if (btnSaveKeywords) btnSaveKeywords.addEventListener('click', () => {
+      const inp = document.getElementById('keywordAlertInput');
+      const raw = String(inp && inp.value || '');
+      state.keywordAlerts = raw.split(',').map(x=>x.trim()).filter(Boolean).slice(0,50);
+      persist(); renderKeywordAlertsUi(); scanKeywordAlerts();
+      showToast(state.lang==='fa'?'کلیدواژه‌ها ذخیره شد':'Keywords saved', 'good');
+    });
+    const btnClearReminders = document.getElementById('btnClearReminders');
+    if (btnClearReminders) btnClearReminders.addEventListener('click', () => { state.reminders = []; persist(); renderRemindersList(); });
+
+    // periodic reminder/alert checks
+    setInterval(checkRemindersDue, 30000);
+    setInterval(scanKeywordAlerts, 10*60*1000);
+    // initial render
+    renderProfilesUi(); renderKeywordAlertsUi(); renderParentalStatus(); renderRemindersList();
+
+    // numeric channel jump
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) {
+        state.numberJumpBuffer = String(state.numberJumpBuffer||'') + e.key;
+        showNumberJumpOsd('CH ' + state.numberJumpBuffer);
+        clearTimeout(state.numberJumpTimer);
+        state.numberJumpTimer = setTimeout(commitNumberJump, 1500);
+      }
+    });
+  }
+
   function bindExtraFeatures() {
     if (el.btnVoiceSearch) el.btnVoiceSearch.addEventListener('click', startVoiceSearch);
     bindMultiView();
     bindSettingsInspector();
+    bindAndroidParityFeatures();
     if (el.navSettings) el.navSettings.addEventListener('click', showSettings);
 
     if (el.sortSelect) {
@@ -4073,11 +4783,26 @@
       if (el.settingResume) state.settings.resume = !!el.settingResume.checked;
       if (el.settingLowData) state.settings.lowData = !!el.settingLowData.checked;
       if (el.settingShowHidden) state.settings.showHidden = !!el.settingShowHidden.checked;
+      const sv = id => { const n=document.getElementById(id); return n ? n.value : undefined; };
+      const sc = id => { const n=document.getElementById(id); return n ? !!n.checked : undefined; };
+      if (sv('settingViewMode') !== undefined) state.settings.viewMode = sv('settingViewMode');
+      if (sc('settingShowChNo') !== undefined) state.settings.showChannelNumbers = sc('settingShowChNo');
+      if (sc('settingOnlyEpg') !== undefined) state.settings.onlyWithEpg = sc('settingOnlyEpg');
+      if (sc('settingHideGeo') !== undefined) state.settings.hideGeoBlocked = sc('settingHideGeo');
+      if (sv('settingEpgOffset') !== undefined) state.settings.epgOffsetMinutes = Number(sv('settingEpgOffset')||0);
+      if (sv('settingMaxQuality') !== undefined) state.settings.maxQuality = sv('settingMaxQuality');
+      if (sc('settingWeakNetwork') !== undefined) state.settings.weakNetworkMode = sc('settingWeakNetwork');
+      if (sc('settingBatterySaver') !== undefined) state.settings.batterySaver = sc('settingBatterySaver');
+      if (sv('settingPrefAudio') !== undefined) state.settings.preferredAudioLang = String(sv('settingPrefAudio')||'').trim();
+      if (sv('settingPrefSub') !== undefined) state.settings.preferredSubtitleLang = String(sv('settingPrefSub')||'off').trim();
+      if (sc('settingKidsMode') !== undefined) state.settings.kidsMode = sc('settingKidsMode');
+      if (sc('settingParentalEnabled') !== undefined) state.settings.parentalEnabled = sc('settingParentalEnabled');
       normalizeSettings();
       applySettingsToUI();
       persist();
       applyLanguage();
       renderPacks();
+      applyFilter(); renderGroups(); renderChannelList();
       if (state.nav === 'settings') renderSettings();
       logEvent('info', 'Settings applied');
       showToast(state.lang === 'fa' ? 'تنظیمات اعمال شد' : 'Settings applied', 'good');

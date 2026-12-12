@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.5.0</span>
+          <span id="appVersion">v1.6.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -117,6 +117,31 @@
             <div class="group-pills" id="groupPills">
               <button class="pill active" data-group="__all__" id="pillAll">همه</button>
             </div>
+          </div>
+          <div class="browser-filters" id="browserFilters">
+            <select id="viewModeSelect" class="mini-select" title="View mode">
+              <option value="list">List</option>
+              <option value="grid">Grid</option>
+              <option value="compact">Compact</option>
+            </select>
+            <select id="countryFilterSelect" class="mini-select" title="Country">
+              <option value="__all__">All countries</option>
+            </select>
+            <select id="qualityFilterSelect" class="mini-select" title="Quality">
+              <option value="__all__">All quality</option>
+            </select>
+            <label class="mini-toggle"><input type="checkbox" id="filterOnlyEpg"><span data-i18n="onlyEpg">EPG</span></label>
+            <label class="mini-toggle"><input type="checkbox" id="filterOnlyBackup"><span data-i18n="onlyBackup">Backup</span></label>
+            <label class="mini-toggle"><input type="checkbox" id="filterHideGeo"><span data-i18n="hideGeo">Hide Geo</span></label>
+            <button class="btn-secondary btn-small" id="btnEpgGuide" data-i18n="epgGuide">EPG Guide</button>
+            <button class="btn-secondary btn-small" id="btnNumberJump" data-i18n="numberJump">CH#</button>
+          </div>
+          <div class="epg-guide-panel" id="epgGuidePanel" style="display:none;">
+            <div class="epg-guide-head">
+              <div class="settings-subcard-title" data-i18n="epgGuideTitle">EPG Guide</div>
+              <button class="btn-secondary btn-small" id="btnCloseEpgGuide" data-i18n="close">Close</button>
+            </div>
+            <div class="epg-guide-list" id="epgGuideList"></div>
           </div>
 
           <div class="channel-list" id="channelList" tabindex="0">
@@ -281,6 +306,10 @@
               <span class="settings-nav-icon">📁</span>
               <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="sourcesBackup">منابع و بکاپ</span><span class="settings-nav-desc" data-i18n="sourcesDesc">M3U، JSON، پنهان‌ها</span></span>
             </button>
+            <button class="settings-nav-item" data-settings-panel="parental">
+              <span class="settings-nav-icon">🔒</span>
+              <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="parentalProfile">قفل والدین / پروفایل</span><span class="settings-nav-desc" data-i18n="parentalDesc">PIN، حالت کودک، پروفایل</span></span>
+            </button>
             <div class="settings-nav-group" data-i18n="settingsGroupSystem">سیستم</div>
             <button class="settings-nav-item" data-settings-panel="update">
               <span class="settings-nav-icon">⬆️</span>
@@ -338,6 +367,7 @@
                   <option value="18">18</option>
                   <option value="20">20</option>
                   <option value="22">22</option>
+                  <option value="24">24</option>
                 </select>
               </div>
               <div class="setting-row">
@@ -379,6 +409,56 @@
               <div class="setting-row">
                 <label class="setting-label" for="settingShowHidden" data-i18n="showHidden">نمایش کانال‌های پنهان</label>
                 <label class="switch"><input type="checkbox" id="settingShowHidden"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingViewMode" data-i18n="viewMode">حالت نمایش</label>
+                <select id="settingViewMode" class="setting-input">
+                  <option value="list">List</option>
+                  <option value="grid">Grid</option>
+                  <option value="compact">Compact</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingShowChNo" data-i18n="showChannelNumbers">نمایش شماره کانال</label>
+                <label class="switch"><input type="checkbox" id="settingShowChNo" checked><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingOnlyEpg" data-i18n="onlyWithEpg">فقط کانال‌های دارای EPG</label>
+                <label class="switch"><input type="checkbox" id="settingOnlyEpg"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingHideGeo" data-i18n="hideGeoBlocked">پنهان کردن کانال‌های Geo-block</label>
+                <label class="switch"><input type="checkbox" id="settingHideGeo"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingEpgOffset" data-i18n="epgOffset">افست EPG (دقیقه)</label>
+                <input id="settingEpgOffset" class="setting-input" type="number" min="-720" max="720" step="5" value="0">
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingMaxQuality" data-i18n="maxQuality">حداکثر کیفیت</label>
+                <select id="settingMaxQuality" class="setting-input">
+                  <option value="auto">Auto</option>
+                  <option value="1080">Max 1080p</option>
+                  <option value="720">Max 720p</option>
+                  <option value="480">Max 480p</option>
+                  <option value="360">Max 360p</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingWeakNetwork" data-i18n="weakNetworkMode">حالت اینترنت ضعیف</label>
+                <label class="switch"><input type="checkbox" id="settingWeakNetwork"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingBatterySaver" data-i18n="batterySaverMode">صرفه‌جویی باتری/منابع</label>
+                <label class="switch"><input type="checkbox" id="settingBatterySaver"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingPrefAudio" data-i18n="preferredAudioLang">زبان پیش‌فرض صدا</label>
+                <input id="settingPrefAudio" class="setting-input" type="text" placeholder="fa / en / ar">
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingPrefSub" data-i18n="preferredSubtitleLang">زبان پیش‌فرض زیرنویس</label>
+                <input id="settingPrefSub" class="setting-input" type="text" placeholder="off / fa / en">
               </div>
             </section>
 
@@ -454,6 +534,78 @@
               </div>
             </section>
 
+            <!-- Parental / Profiles / Alerts (Android parity) -->
+            <section class="settings-panel" data-settings-panel="parental">
+              <div class="settings-panel-head">
+                <h2 class="settings-panel-title" data-i18n="parentalProfile">قفل والدین / پروفایل</h2>
+                <p class="settings-panel-sub" data-i18n="parentalDesc">PIN، حالت کودک، پروفایل‌ها، یادآورها و هشدار کلیدواژه.</p>
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="parentalControls">کنترل والدین</div>
+                </div>
+                <div class="setting-row">
+                  <label class="setting-label" for="settingKidsMode" data-i18n="kidsMode">حالت کودک</label>
+                  <label class="switch"><input type="checkbox" id="settingKidsMode"><span class="switch-ui"></span></label>
+                </div>
+                <div class="setting-row">
+                  <label class="setting-label" for="settingParentalEnabled" data-i18n="parentalEnabled">فعال‌سازی قفل والدین</label>
+                  <label class="switch"><input type="checkbox" id="settingParentalEnabled"><span class="switch-ui"></span></label>
+                </div>
+                <div class="setting-row">
+                  <label class="setting-label" for="parentalPinInput" data-i18n="parentalPin">PIN چهاررقمی</label>
+                  <input id="parentalPinInput" class="setting-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+                </div>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="btnSetPin" data-i18n="setPin">ثبت/تغییر PIN</button>
+                  <button class="btn-secondary" id="btnUnlockParental" data-i18n="unlockParental">باز کردن قفل</button>
+                  <button class="btn-secondary" id="btnClearPin" data-i18n="clearPin">حذف PIN</button>
+                </div>
+                <div class="muted-note" id="parentalStatus">—</div>
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="profilesTitle">پروفایل‌ها</div>
+                  <div class="settings-subcard-meta"><span id="profilesCount">1</span></div>
+                </div>
+                <div class="setting-row">
+                  <label class="setting-label" for="profileSelect" data-i18n="activeProfile">پروفایل فعال</label>
+                  <select id="profileSelect" class="setting-input"></select>
+                </div>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="btnAddProfile" data-i18n="addProfile">افزودن پروفایل</button>
+                  <button class="btn-secondary" id="btnRenameProfile" data-i18n="renameProfile">تغییر نام</button>
+                  <button class="btn-secondary" id="btnDeleteProfile" data-i18n="deleteProfile">حذف</button>
+                </div>
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="keywordAlerts">هشدار کلیدواژه</div>
+                </div>
+                <div class="setting-row">
+                  <label class="setting-label" for="keywordAlertInput" data-i18n="keywordAlertsInput">کلیدواژه‌ها (با کاما)</label>
+                  <input id="keywordAlertInput" class="setting-input" type="text" placeholder="news, football, سریال">
+                </div>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="btnSaveKeywords" data-i18n="saveKeywords">ذخیره کلیدواژه‌ها</button>
+                </div>
+                <div class="muted-note" id="keywordAlertsStatus">—</div>
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="remindersTitle">یادآورها</div>
+                </div>
+                <div class="custom-sources-list" id="remindersList"><div class="muted-note">—</div></div>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="btnClearReminders" data-i18n="clearReminders">پاک کردن یادآورها</button>
+                </div>
+              </div>
+            </section>
+
             <!-- Update -->
             <section class="settings-panel" data-settings-panel="update">
               <div class="settings-panel-head">
@@ -462,7 +614,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.5.0</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.6.0</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <div class="update-latest" id="updateLatest"></div>
                 </div>
