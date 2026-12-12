@@ -19,6 +19,9 @@ public class MainViewModel : INotifyPropertyChanged
     private string _selectedGroup = "All groups";
     private string _customSourceInput = "";
     private string _sortMode = "Default"; // Default | Name | GroupName
+    private string _epgNowText = "Now: —";
+    private string _epgNextText = "Next: —";
+    private string _epgStatusText = "EPG: not loaded";
 
     public ObservableCollection<PlaylistPack> Packs { get; } = new();
     public ObservableCollection<Channel> AllChannels { get; } = new();
@@ -126,6 +129,24 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public IReadOnlyList<string> SortModes { get; } = new[] { "Default", "Name", "GroupName" };
+
+    public string EpgNowText
+    {
+        get => _epgNowText;
+        set { _epgNowText = value; OnPropertyChanged(); }
+    }
+
+    public string EpgNextText
+    {
+        get => _epgNextText;
+        set { _epgNextText = value; OnPropertyChanged(); }
+    }
+
+    public string EpgStatusText
+    {
+        get => _epgStatusText;
+        set { _epgStatusText = value; OnPropertyChanged(); }
+    }
 
     public bool IsAllMode => FilterMode == "All";
     public bool IsFavoritesMode => FilterMode == "Favorites";

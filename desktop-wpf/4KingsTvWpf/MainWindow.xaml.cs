@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _vm = new();
     private readonly PlaylistService _playlistService = new();
     private readonly StateService _stateService = new();
+    private readonly EpgService _epgService = new();
     private AppState _state = new();
 
     private LibVLC? _libVlc;
@@ -74,7 +75,8 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.8" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.9" : _state.UserAgent;
+            EpgUrlBox.Text = string.IsNullOrWhiteSpace(_state.EpgUrl) ? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz" : _state.EpgUrl;
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
             _isCompact = _state.CompactMode;
@@ -112,6 +114,8 @@ public partial class MainWindow : Window
             }
 
             ApplyLayoutMode();
+            UpdatePlaybackSummary();
+            _ = RefreshEpgAsync(silent: true);
         }
         catch (Exception ex)
         {
@@ -290,6 +294,7 @@ public partial class MainWindow : Window
     {
         UpdateChannelLogo();
         UpdatePlaybackSummary();
+        UpdateEpgForSelectedChannel();
         if (_vm.SelectedChannel == null) return;
         if (_isInitializing)
         {
@@ -476,7 +481,10 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.8" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.9" : ua;
+
+        var epgUrl = (EpgUrlBox.Text ?? "").Trim();
+        _state.EpgUrl = string.IsNullOrWhiteSpace(epgUrl) ? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz" : epgUrl;
 
         _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
     }
@@ -486,7 +494,8 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.8" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.9" : _state.UserAgent;
+        EpgUrlBox.Text = string.IsNullOrWhiteSpace(_state.EpgUrl) ? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz" : _state.EpgUrl;
     }
 
     private void OpenSettingsFolder_Click(object sender, RoutedEventArgs e)
@@ -783,7 +792,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.8.0",
+                $"Version: 0.9.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -800,7 +809,11 @@ public partial class MainWindow : Window
                 $"Failover delay ms: {_state.FailoverDelayMs}",
                 $"Network caching ms: {_state.NetworkCachingMs}",
                 $"Load timeout sec: {_state.LoadTimeoutSeconds}",
-                $"User-Agent: {_state.UserAgent}"
+                $"User-Agent: {_state.UserAgent}",
+                $"EPG URL: {_state.EpgUrl}",
+                $"EPG status: {_vm.EpgStatusText}",
+                $"EPG now: {_vm.EpgNowText}",
+                $"EPG next: {_vm.EpgNextText}"
             };
             Clipboard.SetText(string.Join(Environment.NewLine, lines));
             _vm.StatusText = "Diagnostics copied to clipboard.";
@@ -809,6 +822,65 @@ public partial class MainWindow : Window
         {
             _vm.StatusText = "Could not copy diagnostics: " + ex.Message;
         }
+    }
+
+    private async void RefreshEpg_Click(object sender, RoutedEventArgs e)
+    {
+        await RefreshEpgAsync(silent: false);
+    }
+
+    private async Task RefreshEpgAsync(bool silent)
+    {
+        var url = (EpgUrlBox?.Text ?? _state.EpgUrl ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            _vm.EpgStatusText = "EPG: no URL configured";
+            return;
+        }
+
+        try
+        {
+            _vm.EpgStatusText = "EPG: loading...";
+            await _epgService.LoadAsync(url);
+            _vm.EpgStatusText = $"EPG: loaded ({_epgService.ChannelCount} channels) at {DateTime.Now:HH:mm}";
+            UpdateEpgForSelectedChannel();
+            if (!silent) _vm.StatusText = "EPG refreshed.";
+            PersistState();
+        }
+        catch (Exception ex)
+        {
+            _vm.EpgStatusText = "EPG: load failed";
+            if (!silent) _vm.StatusText = "EPG refresh failed: " + ex.Message;
+            UpdateEpgForSelectedChannel();
+        }
+    }
+
+    private void UpdateEpgForSelectedChannel()
+    {
+        if (_vm.SelectedChannel == null)
+        {
+            _vm.EpgNowText = "Now: —";
+            _vm.EpgNextText = "Next: —";
+            return;
+        }
+
+        if (!_epgService.IsLoaded)
+        {
+            _vm.EpgNowText = "Now: —";
+            _vm.EpgNextText = "Next: —";
+            return;
+        }
+
+        var nn = _epgService.GetNowNext(_vm.SelectedChannel);
+        if (nn == null || !nn.HasAny)
+        {
+            _vm.EpgNowText = "Now: no EPG data";
+            _vm.EpgNextText = "Next: —";
+            return;
+        }
+
+        _vm.EpgNowText = string.IsNullOrWhiteSpace(nn.NowTitle) ? "Now: —" : $"Now: {nn.NowTitle}";
+        _vm.EpgNextText = string.IsNullOrWhiteSpace(nn.NextTitle) ? "Next: —" : $"Next: {nn.NextTitle}";
     }
 
     private void PlayCurrentMirror(bool userInitiated)

@@ -52,7 +52,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.8.0 - Soft Minimal UI redesign pass" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.9.0 - Soft Minimal UI + basic EPG" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -136,7 +136,13 @@
                                 <TextBox x:Name="LoadTimeoutBox" Width="140" HorizontalAlignment="Left" Text="25" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.8" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.9" LostFocus="SettingBox_LostFocus"/>
+
+                                <TextBlock Text="EPG URL (XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
+                                <TextBox x:Name="EpgUrlBox" Text="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" LostFocus="SettingBox_LostFocus"/>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button Content="Refresh EPG" Click="RefreshEpg_Click" Margin="0,0,8,8"/>
+                                </WrapPanel>
 
                                 <WrapPanel Margin="0,12,0,0">
                                     <Button Content="Open settings folder" Click="OpenSettingsFolder_Click"/>
@@ -189,6 +195,8 @@
                                 </Border>
                             </WrapPanel>
                             <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                         <Border Grid.Column="1" x:Name="HeroLogoBorder" Width="112" Height="112" CornerRadius="20" Background="#111827" VerticalAlignment="Center" Visibility="Collapsed">
                             <Image x:Name="HeroLogoImage" Stretch="Uniform" Margin="12"/>
@@ -335,6 +343,9 @@
                     <StackPanel>
                         <TextBlock Text="PLAYBACK INFO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
                         <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,0" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding CurrentUrl}" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
