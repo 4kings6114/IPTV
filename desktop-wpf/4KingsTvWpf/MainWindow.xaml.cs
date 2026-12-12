@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.19" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.20" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -142,6 +142,7 @@ public partial class MainWindow : Window
             _reconnectAttempts = 0;
             SetLastError(null);
             _vm.PlayerStatusText = "Playing.";
+            SetPlaybackState("PLAYING");
             if (_vm.SelectedChannel != null)
             {
                 _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
@@ -154,14 +155,26 @@ public partial class MainWindow : Window
 
         player.Buffering += (_, args) => Dispatcher.Invoke(() =>
         {
-            _vm.PlayerStatusText = args.Cache < 100 ? $"Buffering... {args.Cache:0}%" : "Buffering complete.";
-            UpdatePlaybackSummary($"State: Buffering {args.Cache:0}%");
+            if (_userInitiatedStop) return;
+            if (args.Cache < 100)
+            {
+                _vm.PlayerStatusText = $"Buffering... {args.Cache:0}%";
+                SetPlaybackState("BUFFERING");
+                UpdatePlaybackSummary($"State: Buffering {args.Cache:0}%");
+            }
+            else
+            {
+                _vm.PlayerStatusText = "Buffering complete.";
+                SetPlaybackState("PLAYING");
+                UpdatePlaybackSummary("State: Playing");
+            }
         });
 
         player.EncounteredError += (_, _) => Dispatcher.Invoke(() =>
         {
             _vm.PlayerStatusText = "Playback error. Trying next mirror...";
             SetLastError("Playback error reported by VLC.");
+            SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Error");
             TryAutoFailover("error");
         });
@@ -171,6 +184,7 @@ public partial class MainWindow : Window
             if (_userInitiatedStop) return;
             _vm.PlayerStatusText = "Stream ended. Trying next mirror...";
             SetLastError("Stream ended unexpectedly.");
+            SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Ended");
             TryAutoFailover("ended");
         });
@@ -381,6 +395,46 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SetPlaybackState(string state)
+    {
+        var s = (state ?? "").Trim().ToUpperInvariant();
+        string text;
+        string colorHex;
+        switch (s)
+        {
+            case "PLAYING":
+                text = "PLAYING"; colorHex = "#86EFAC"; break;
+            case "CONNECTING":
+            case "STARTING":
+            case "OPENING":
+                text = "CONNECTING"; colorHex = "#93C5FD"; break;
+            case "BUFFERING":
+                text = "BUFFERING"; colorHex = "#FCD34D"; break;
+            case "RECONNECTING":
+                text = "RECONNECTING"; colorHex = "#FBBF24"; break;
+            case "ERROR":
+            case "FAILED":
+            case "ENDED":
+                text = "ERROR"; colorHex = "#FCA5A5"; break;
+            case "STOPPED":
+                text = "STOPPED"; colorHex = "#94A3B8"; break;
+            case "PAUSED":
+                text = "PAUSED"; colorHex = "#FDE68A"; break;
+            default:
+                text = "IDLE"; colorHex = "#93C5FD"; break;
+        }
+
+        try
+        {
+            var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(colorHex)!;
+            PlaybackStateBadgeText.Text = text;
+            PlaybackStateBadgeText.Foreground = brush;
+            OverlayStateText.Text = text;
+            OverlayStateDot.Fill = brush;
+        }
+        catch { }
+    }
+
     private void UpdatePlaybackSummary(string? extra = null)
     {
         var ch = _vm.SelectedChannel;
@@ -450,7 +504,24 @@ public partial class MainWindow : Window
         _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
     }
-    private void Pause_Click(object sender, RoutedEventArgs e) => _mediaPlayer?.Pause();
+    private void Pause_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mediaPlayer == null) return;
+        var wasPlaying = _mediaPlayer.IsPlaying;
+        _mediaPlayer.Pause();
+        if (wasPlaying)
+        {
+            SetPlaybackState("PAUSED");
+            _vm.PlayerStatusText = "Paused.";
+            UpdatePlaybackSummary("State: Paused");
+        }
+        else
+        {
+            SetPlaybackState("PLAYING");
+            _vm.PlayerStatusText = "Playing.";
+            UpdatePlaybackSummary("State: Playing");
+        }
+    }
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
         _userInitiatedStop = true;
@@ -458,6 +529,7 @@ public partial class MainWindow : Window
         _vm.ClearPlayingChannel();
         _vm.PlayerStatusText = "Stopped.";
         _vm.NowPlayingText = "No channel playing.";
+        SetPlaybackState("STOPPED");
         UpdatePlaybackSummary("State: Stopped");
     }
 
@@ -556,7 +628,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.19" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.20" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -603,7 +675,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.19" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.20" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -619,7 +691,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.19" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.20" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -951,8 +1023,17 @@ public partial class MainWindow : Window
                 if (buttonFocused) return; // let button activate
                 if (_mediaPlayer != null)
                 {
-                    if (_mediaPlayer.IsPlaying) _mediaPlayer.Pause();
-                    else PlayCurrentMirror(userInitiated: true);
+                    if (_mediaPlayer.IsPlaying)
+                    {
+                        _mediaPlayer.Pause();
+                        SetPlaybackState("PAUSED");
+                        _vm.PlayerStatusText = "Paused.";
+                        UpdatePlaybackSummary("State: Paused");
+                    }
+                    else
+                    {
+                        PlayCurrentMirror(userInitiated: true);
+                    }
                     e.Handled = true;
                 }
                 break;
@@ -1066,7 +1147,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.19.0",
+                $"Version: 0.20.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1241,6 +1322,7 @@ public partial class MainWindow : Window
         {
             _vm.PlayerStatusText = "No stream URL for this channel.";
             SetLastError("Selected channel has no stream URL.");
+            SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: No URL");
             return;
         }
@@ -1252,6 +1334,7 @@ public partial class MainWindow : Window
         _vm.NowPlayingText = $"Starting: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
         _vm.PlayerStatusText = "Starting...";
         SetLastError(null);
+        SetPlaybackState("CONNECTING");
         UpdatePlaybackSummary("State: Starting");
 
         try
@@ -1279,6 +1362,7 @@ public partial class MainWindow : Window
         {
             _vm.PlayerStatusText = "Play failed: " + ex.Message;
             SetLastError(ex.Message);
+            SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Play failed");
             TryAutoFailover("exception");
         }
@@ -1300,6 +1384,7 @@ public partial class MainWindow : Window
         {
             _vm.PlayerStatusText = $"Playback failed ({reason}). Auto-failover is disabled.";
             SetLastError($"Playback failed ({reason}). Auto-failover is disabled.");
+            SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Failed");
             _vm.ClearPlayingChannel();
             return;
@@ -1315,6 +1400,7 @@ public partial class MainWindow : Window
             _failoverAttemptsForCurrentPlay++;
             _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
             _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
+            SetPlaybackState("RECONNECTING");
             UpdatePlaybackSummary("State: Failover");
             SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000));
             return;
@@ -1329,6 +1415,7 @@ public partial class MainWindow : Window
                 : $"Playback failed ({reason}). Reconnect attempts exhausted ({maxReconnect}).";
             _vm.PlayerStatusText = msg;
             SetLastError(msg);
+            SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Failed");
             _vm.ClearPlayingChannel();
             return;
@@ -1339,6 +1426,7 @@ public partial class MainWindow : Window
         _vm.PlayerStatusText = urls.Count > 1
             ? $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})..."
             : $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})...";
+        SetPlaybackState("RECONNECTING");
         UpdatePlaybackSummary($"State: Reconnecting {_reconnectAttempts}/{maxReconnect}");
         SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, delayMs);
     }
