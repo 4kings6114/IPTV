@@ -17,8 +17,10 @@ public class AppState
     // Settings
     public bool AutoPlayLastChannelOnStartup { get; set; } = false;
     public bool AutoFailoverEnabled { get; set; } = true;
+    public bool AlwaysOnTop { get; set; } = false;
+    public bool CompactMode { get; set; } = false;
     public int NetworkCachingMs { get; set; } = 1500;
     public int LoadTimeoutSeconds { get; set; } = 25;
     public int FailoverDelayMs { get; set; } = 800;
-    public string UserAgent { get; set; } = "4KingsTV-WPF/0.5";
+    public string UserAgent { get; set; } = "4KingsTV-WPF/0.6";
 }

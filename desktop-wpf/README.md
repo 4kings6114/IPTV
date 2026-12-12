@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.6.0)
+## Current features (v0.7.0)
 - Soft Minimal dark UI (sidebar + channel list + player)
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
 - **Custom playlist source**: load M3U from URL or local file
@@ -11,13 +11,16 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **Local playlist cache fallback** (uses last cached playlist when network fetch fails)
 - Channel search + **group filter** + **sort** (Default / Name / GroupName) + modes (**All / Favorites / Recent**)
 - Video playback via LibVLCSharp (HLS/stream playback)
-- Player controls: Play, Pause, Stop, Retry, Next mirror, Fullscreen, Copy URL, Copy diagnostics, Mute, Volume
-- Double-click channel to play; double-click video area to toggle fullscreen (ESC exits fullscreen)
+- Player controls: Play, Pause, Stop, Retry, Next mirror, Compact, Fullscreen, Copy URL, Copy diagnostics, Mute, Volume
+- Double-click channel to play; double-click video area to toggle fullscreen
+- **Compact mode** and **Fullscreen** mode (ESC exits fullscreen/compact)
+- **Always on top** option
 - **Automatic mirror failover** when a stream errors/ends (configurable)
 - **Favorites** and **Recent channels** (saved locally)
-- **Advanced settings**: auto-play last channel, auto-failover, network caching, failover delay, playlist load timeout, User-Agent
-- **Settings persistence** (last source/channel/group/sort, custom playlists, volume, mute, filters, playback/network settings)
+- **Advanced settings**: auto-play last channel, auto-failover, always-on-top, network caching, failover delay, playlist load timeout, User-Agent
+- **Settings persistence** (last source/channel/group/sort, custom playlists, volume, mute, filters, layout/playback/network settings)
 - Channel logo preview (when available)
+- Playback status summary (mode/mirror/volume/source) and last error display
 - Buttons to open settings folder and clear playlist cache
 
 ## Build locally (Windows)
@@ -45,4 +48,4 @@ Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
-- This is an MVP. Next planned steps: EPG, better reconnect diagnostics, UI polish, installer packaging, and more player controls.
+- This is an MVP. Next planned steps: EPG, reconnect diagnostics, UI polish, installer packaging, and more player controls.

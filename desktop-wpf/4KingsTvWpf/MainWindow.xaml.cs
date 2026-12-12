@@ -31,6 +31,8 @@ public partial class MainWindow : Window
     private string _currentSourceMode = "pack"; // pack | custom
     private string _currentCustomSource = "";
     private bool _isFullscreen;
+    private bool _isCompact;
+    private string _lastError = "";
     private WindowState _restoreWindowState = WindowState.Normal;
     private WindowStyle _restoreWindowStyle = WindowStyle.SingleBorderWindow;
     private ResizeMode _restoreResizeMode = ResizeMode.CanResize;
@@ -68,11 +70,14 @@ public partial class MainWindow : Window
 
             AutoPlayLastCheck.IsChecked = _state.AutoPlayLastChannelOnStartup;
             AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
+            AlwaysOnTopCheck.IsChecked = _state.AlwaysOnTop;
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.5" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.7" : _state.UserAgent;
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
+            Topmost = _state.AlwaysOnTop;
+            _isCompact = _state.CompactMode;
 
             _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
 
@@ -105,6 +110,8 @@ public partial class MainWindow : Window
                 if (_vm.SelectedPack != null)
                     await LoadSelectedPackAsync();
             }
+
+            ApplyLayoutMode();
         }
         catch (Exception ex)
         {
@@ -121,11 +128,13 @@ public partial class MainWindow : Window
         player.Playing += (_, _) => Dispatcher.Invoke(() =>
         {
             _failoverAttemptsForCurrentPlay = 0;
+            SetLastError(null);
             _vm.PlayerStatusText = "Playing.";
             if (_vm.SelectedChannel != null)
             {
                 _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
                 _vm.MarkRecent(_vm.SelectedChannel);
+                UpdatePlaybackSummary("State: Playing");
                 PersistState();
             }
         });
@@ -133,11 +142,14 @@ public partial class MainWindow : Window
         player.Buffering += (_, args) => Dispatcher.Invoke(() =>
         {
             _vm.PlayerStatusText = args.Cache < 100 ? $"Buffering... {args.Cache:0}%" : "Buffering complete.";
+            UpdatePlaybackSummary($"State: Buffering {args.Cache:0}%");
         });
 
         player.EncounteredError += (_, _) => Dispatcher.Invoke(() =>
         {
             _vm.PlayerStatusText = "Playback error. Trying next mirror...";
+            SetLastError("Playback error reported by VLC.");
+            UpdatePlaybackSummary("State: Error");
             TryAutoFailover("error");
         });
 
@@ -145,6 +157,8 @@ public partial class MainWindow : Window
         {
             if (_userInitiatedStop) return;
             _vm.PlayerStatusText = "Stream ended. Trying next mirror...";
+            SetLastError("Stream ended unexpectedly.");
+            UpdatePlaybackSummary("State: Ended");
             TryAutoFailover("ended");
         });
     }
@@ -275,6 +289,7 @@ public partial class MainWindow : Window
     private void ChannelsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         UpdateChannelLogo();
+        UpdatePlaybackSummary();
         if (_vm.SelectedChannel == null) return;
         if (_isInitializing)
         {
@@ -314,6 +329,40 @@ public partial class MainWindow : Window
         ChannelLogoBorder.Visibility = Visibility.Collapsed;
     }
 
+    private void SetLastError(string? message)
+    {
+        _lastError = message?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(_lastError))
+        {
+            LastErrorText.Text = "";
+            LastErrorText.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            LastErrorText.Text = "Last error: " + _lastError;
+            LastErrorText.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void UpdatePlaybackSummary(string? extra = null)
+    {
+        var ch = _vm.SelectedChannel;
+        var total = ch?.Urls.Count ?? 0;
+        var idx = total > 0 ? Math.Clamp(_currentMirrorIndex + 1, 1, total) : 0;
+        var mode = _isFullscreen ? "Fullscreen" : (_isCompact ? "Compact" : "Normal");
+        var mute = _mediaPlayer?.Mute == true ? "Muted" : "Sound on";
+        var vol = _mediaPlayer?.Volume ?? (int)VolumeSlider.Value;
+        var parts = new List<string>
+        {
+            $"Mode: {mode}",
+            $"Mirror: {(total == 0 ? "- / -" : $"{idx} / {total}")}",
+            $"Volume: {vol}% ({mute})",
+            $"Source: {_currentSourceMode}"
+        };
+        if (!string.IsNullOrWhiteSpace(extra)) parts.Add(extra);
+        PlaybackSummaryText.Text = string.Join("  |  ", parts);
+    }
+
     private void Play_Click(object sender, RoutedEventArgs e) => PlayCurrentMirror(userInitiated: true);
     private void Pause_Click(object sender, RoutedEventArgs e) => _mediaPlayer?.Pause();
     private void Stop_Click(object sender, RoutedEventArgs e)
@@ -322,6 +371,7 @@ public partial class MainWindow : Window
         _mediaPlayer?.Stop();
         _vm.PlayerStatusText = "Stopped.";
         _vm.NowPlayingText = "No channel playing.";
+        UpdatePlaybackSummary("State: Stopped");
     }
 
     private void NextMirror_Click(object sender, RoutedEventArgs e)
@@ -355,6 +405,7 @@ public partial class MainWindow : Window
         if (_mediaPlayer == null) return;
         _mediaPlayer.Mute = !_mediaPlayer.Mute;
         _vm.PlayerStatusText = _mediaPlayer.Mute ? "Muted." : "Unmuted.";
+        UpdatePlaybackSummary();
         PersistState();
     }
 
@@ -362,7 +413,11 @@ public partial class MainWindow : Window
     {
         if (_mediaPlayer == null) return;
         _mediaPlayer.Volume = (int)e.NewValue;
-        if (!_isInitializing) PersistState();
+        if (!_isInitializing)
+        {
+            UpdatePlaybackSummary();
+            PersistState();
+        }
     }
 
     private async void Reload_Click(object sender, RoutedEventArgs e)
@@ -392,6 +447,8 @@ public partial class MainWindow : Window
     {
         _state.AutoPlayLastChannelOnStartup = AutoPlayLastCheck.IsChecked == true;
         _state.AutoFailoverEnabled = AutoFailoverCheck.IsChecked == true;
+        _state.AlwaysOnTop = AlwaysOnTopCheck.IsChecked == true;
+        _state.CompactMode = _isCompact;
 
         if (int.TryParse((NetworkCachingBox.Text ?? "").Trim(), out var ms))
             _state.NetworkCachingMs = Math.Clamp(ms, 250, 10000);
@@ -409,7 +466,7 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.5" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.7" : ua;
 
         _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
     }
@@ -419,7 +476,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.5" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.7" : _state.UserAgent;
     }
 
     private void OpenSettingsFolder_Click(object sender, RoutedEventArgs e)
@@ -614,6 +671,14 @@ public partial class MainWindow : Window
     }
 
     private void Fullscreen_Click(object sender, RoutedEventArgs e) => ToggleFullscreen();
+    private void Compact_Click(object sender, RoutedEventArgs e) => ToggleCompactMode();
+
+    private void AlwaysOnTopChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        Topmost = AlwaysOnTopCheck.IsChecked == true;
+        PersistState();
+    }
 
     private void VideoArea_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
@@ -626,10 +691,18 @@ public partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
-        if (e.Key == System.Windows.Input.Key.Escape && _isFullscreen)
+        if (e.Key == System.Windows.Input.Key.Escape)
         {
-            ToggleFullscreen();
-            e.Handled = true;
+            if (_isFullscreen)
+            {
+                ToggleFullscreen();
+                e.Handled = true;
+            }
+            else if (_isCompact)
+            {
+                ToggleCompactMode();
+                e.Handled = true;
+            }
         }
     }
 
@@ -637,6 +710,7 @@ public partial class MainWindow : Window
     {
         if (!_isFullscreen)
         {
+            // Capture restore state only when entering fullscreen from normal/compact.
             _restoreWindowState = WindowState;
             _restoreWindowStyle = WindowStyle;
             _restoreResizeMode = ResizeMode;
@@ -644,33 +718,50 @@ public partial class MainWindow : Window
             _restoreChannelsWidth = ChannelsColumn.Width;
             _restoreMainMargin = MainGrid.Margin;
 
-            SidebarBorder.Visibility = Visibility.Collapsed;
-            ChannelsBorder.Visibility = Visibility.Collapsed;
-            SidebarColumn.Width = new GridLength(0);
-            ChannelsColumn.Width = new GridLength(0);
-            MainGrid.Margin = new Thickness(0);
-
+            _isFullscreen = true;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             WindowState = WindowState.Maximized;
-            _isFullscreen = true;
+            ApplyLayoutMode();
             _vm.StatusText = "Fullscreen mode (ESC to exit).";
         }
         else
         {
+            _isFullscreen = false;
             WindowStyle = _restoreWindowStyle;
             ResizeMode = _restoreResizeMode;
-            WindowState = _restoreWindowState;
-
-            SidebarColumn.Width = _restoreSidebarWidth;
-            ChannelsColumn.Width = _restoreChannelsWidth;
-            MainGrid.Margin = _restoreMainMargin;
-            SidebarBorder.Visibility = Visibility.Visible;
-            ChannelsBorder.Visibility = Visibility.Visible;
-
-            _isFullscreen = false;
+            WindowState = _restoreWindowState == WindowState.Minimized ? WindowState.Normal : _restoreWindowState;
+            ApplyLayoutMode();
+            UpdatePlaybackSummary();
             _vm.StatusText = "Exited fullscreen.";
         }
+    }
+
+    private void ToggleCompactMode()
+    {
+        if (_isFullscreen)
+        {
+            // Leave fullscreen first, then stay in compact.
+            _isFullscreen = false;
+            WindowStyle = _restoreWindowStyle;
+            ResizeMode = _restoreResizeMode;
+            WindowState = _restoreWindowState == WindowState.Minimized ? WindowState.Normal : _restoreWindowState;
+        }
+        _isCompact = !_isCompact;
+        ApplyLayoutMode();
+        PersistState();
+        UpdatePlaybackSummary();
+        _vm.StatusText = _isCompact ? "Compact mode enabled (ESC to exit)." : "Compact mode disabled.";
+    }
+
+    private void ApplyLayoutMode()
+    {
+        var hideSidePanels = _isFullscreen || _isCompact;
+        SidebarBorder.Visibility = hideSidePanels ? Visibility.Collapsed : Visibility.Visible;
+        ChannelsBorder.Visibility = hideSidePanels ? Visibility.Collapsed : Visibility.Visible;
+        SidebarColumn.Width = hideSidePanels ? new GridLength(0) : new GridLength(340);
+        ChannelsColumn.Width = hideSidePanels ? new GridLength(0) : new GridLength(460);
+        MainGrid.Margin = _isFullscreen ? new Thickness(0) : new Thickness(16);
     }
 
     private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
@@ -682,7 +773,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.6.0",
+                $"Version: 0.7.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -694,6 +785,7 @@ public partial class MainWindow : Window
                 $"Player status: {_vm.PlayerStatusText}",
                 $"App status: {_vm.StatusText}",
                 $"Filter: {_vm.FilterMode} / Group: {_vm.SelectedGroup} / Sort: {_vm.SortMode}",
+                $"Layout: {(_isFullscreen ? "Fullscreen" : (_isCompact ? "Compact" : "Normal"))} / AlwaysOnTop: {_state.AlwaysOnTop}",
                 $"Auto-failover: {_state.AutoFailoverEnabled}",
                 $"Failover delay ms: {_state.FailoverDelayMs}",
                 $"Network caching ms: {_state.NetworkCachingMs}",
@@ -716,6 +808,8 @@ public partial class MainWindow : Window
         if (urls.Count == 0)
         {
             _vm.PlayerStatusText = "No stream URL for this channel.";
+            SetLastError("Selected channel has no stream URL.");
+            UpdatePlaybackSummary("State: No URL");
             return;
         }
 
@@ -724,6 +818,8 @@ public partial class MainWindow : Window
         _vm.CurrentUrl = url;
         _vm.NowPlayingText = $"Starting: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
         _vm.PlayerStatusText = "Starting...";
+        SetLastError(null);
+        UpdatePlaybackSummary("State: Starting");
 
         try
         {
@@ -749,6 +845,8 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             _vm.PlayerStatusText = "Play failed: " + ex.Message;
+            SetLastError(ex.Message);
+            UpdatePlaybackSummary("State: Play failed");
             TryAutoFailover("exception");
         }
         finally
@@ -781,12 +879,15 @@ public partial class MainWindow : Window
         if (_failoverAttemptsForCurrentPlay >= urls.Count - 1)
         {
             _vm.PlayerStatusText = $"Playback failed ({reason}). All mirrors tried.";
+            SetLastError($"Playback failed ({reason}). All mirrors tried.");
+            UpdatePlaybackSummary("State: Failed");
             return;
         }
 
         _failoverAttemptsForCurrentPlay++;
         _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
         _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
+        UpdatePlaybackSummary("State: Failover");
         var channelKey = _vm.SelectedChannel.Key;
         var seq = _playSequence;
         var delayMs = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000);
