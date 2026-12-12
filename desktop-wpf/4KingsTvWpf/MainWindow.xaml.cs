@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using FourKingsTvWpf.Models;
 using FourKingsTvWpf.Services;
@@ -76,7 +77,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.13" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.14" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -508,6 +509,50 @@ public partial class MainWindow : Window
         PersistState();
     }
 
+    private void ApplyStateToUi()
+    {
+        var prevInit = _isInitializing;
+        _isInitializing = true;
+        try
+        {
+            _vm.FavoriteKeys.Clear();
+            _vm.FavoriteKeys.UnionWith(_state.FavoriteKeys ?? new List<string>());
+            _vm.RecentKeys.Clear();
+            _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
+            _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
+            _vm.SortMode = _state.SortMode is "Name" or "GroupName" ? _state.SortMode : "Default";
+            _vm.CustomPlaylists.Clear();
+            foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
+            {
+                if (!string.IsNullOrWhiteSpace(item.Source))
+                    _vm.CustomPlaylists.Add(new SavedPlaylistSource { Name = item.Name?.Trim() ?? "", Source = item.Source.Trim() });
+            }
+
+            AutoPlayLastCheck.IsChecked = _state.AutoPlayLastChannelOnStartup;
+            AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
+            AlwaysOnTopCheck.IsChecked = _state.AlwaysOnTop;
+            NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
+            FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
+            LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.14" : _state.UserAgent;
+            EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
+
+            Topmost = _state.AlwaysOnTop;
+            _isCompact = _state.CompactMode;
+            ApplyLayoutMode();
+            _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
+
+            _vm.CustomSourceInput = _state.LastCustomPlaylistSource ?? "";
+            _currentCustomSource = _state.LastCustomPlaylistSource ?? "";
+            CustomSourceBox.Text = _vm.CustomSourceInput;
+            CustomNameBox.Text = "";
+        }
+        finally
+        {
+            _isInitializing = prevInit;
+        }
+    }
+
     private void ApplySettingsFromUi()
     {
         _state.AutoPlayLastChannelOnStartup = AutoPlayLastCheck.IsChecked == true;
@@ -531,7 +576,7 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.13" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.14" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -547,7 +592,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.13" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.14" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -580,6 +625,86 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             _vm.StatusText = "Could not clear cache: " + ex.Message;
+        }
+    }
+
+    private void ExportSettings_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            ApplySettingsFromUi();
+            PersistState();
+
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export 4Kings TV settings",
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                FileName = "4kings-tv-wpf-settings.json",
+                OverwritePrompt = true
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            var json = JsonSerializer.Serialize(_state, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(dlg.FileName, json);
+            _vm.StatusText = "Settings exported.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not export settings: " + ex.Message;
+        }
+    }
+
+    private async void ImportSettings_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Import 4Kings TV settings",
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                CheckFileExists = true
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            var json = File.ReadAllText(dlg.FileName);
+            var imported = JsonSerializer.Deserialize<AppState>(json);
+            if (imported == null)
+            {
+                _vm.StatusText = "Import failed: invalid settings file.";
+                return;
+            }
+
+            _state = imported;
+            ApplyStateToUi();
+            PersistState();
+            _vm.StatusText = "Settings imported. Reloading playlist...";
+
+            // Reload source according to imported state.
+            if (string.Equals(_state.LastPackId, "custom", StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrWhiteSpace(_state.LastCustomPlaylistSource))
+            {
+                _currentSourceMode = "custom";
+                _currentCustomSource = _state.LastCustomPlaylistSource!;
+                _pendingSelectChannelKey = _state.LastChannelKey;
+                _pendingAutoPlayOnStartup = false;
+                await LoadCustomSourceAsync(_currentCustomSource, selectLastChannel: true);
+            }
+            else
+            {
+                _currentSourceMode = "pack";
+                _vm.SelectedPack = _vm.Packs.FirstOrDefault(p => p.Id == _state.LastPackId) ?? _vm.Packs.FirstOrDefault();
+                _pendingSelectChannelKey = _state.LastChannelKey;
+                _pendingAutoPlayOnStartup = false;
+                if (_vm.SelectedPack != null)
+                    await LoadSelectedPackAsync();
+            }
+
+            _ = RefreshEpgAsync(silent: true);
+            _vm.StatusText = "Settings imported.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not import settings: " + ex.Message;
         }
     }
 
@@ -853,7 +978,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.13.0",
+                $"Version: 0.14.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
