@@ -1,7 +1,12 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
 namespace FourKingsTvWpf.Models;
 
-public class Channel
+public class Channel : INotifyPropertyChanged
 {
+    private bool _isFavorite;
+
     public string Name { get; set; } = "";
     public string Group { get; set; } = "Other";
     public string LogoUrl { get; set; } = "";
@@ -11,4 +16,27 @@ public class Channel
 
     public string PrimaryUrl => Urls.FirstOrDefault() ?? "";
     public string Display => string.IsNullOrWhiteSpace(Quality) ? Name : $"{Name} ({Quality})";
+
+    public bool IsFavorite
+    {
+        get => _isFavorite;
+        set { _isFavorite = value; OnPropertyChanged(); OnPropertyChanged(nameof(FavoriteGlyph)); }
+    }
+
+    public string FavoriteGlyph => IsFavorite ? "★" : "";
+
+    public string Key
+    {
+        get
+        {
+            var id = (TvgId ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(id))
+                return "tvg:" + id.ToLowerInvariant();
+            return $"name:{(Name ?? "").Trim().ToLowerInvariant()}|group:{(Group ?? "").Trim().ToLowerInvariant()}";
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

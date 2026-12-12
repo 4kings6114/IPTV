@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (e.g. 0.1.0)"
+        description: "Version (e.g. 0.2.0). Leave empty to use desktop-wpf/4KingsTvWpf/4KingsTvWpf.csproj version."
         required: false
-        default: "0.1.0"
+        default: ""
       publish_release:
         description: "Upload EXE to GitHub Release (wpf-v<version>)"
         type: boolean
@@ -32,6 +32,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ inputs.version }}".Trim()
+          if (-not $v) {
+            [xml]$csproj = Get-Content "desktop-wpf/4KingsTvWpf/4KingsTvWpf.csproj"
+            $v = $csproj.Project.PropertyGroup.Version
+            if ($v -is [System.Array]) { $v = $v | Where-Object { $_ } | Select-Object -First 1 }
+          }
+          if (-not $v) { $v = "0.0.0" }
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Resolved version: $v"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -56,6 +70,7 @@ jobs:
             /p:PublishSingleFile=true `
             /p:IncludeNativeLibrariesForSelfExtract=true `
             /p:EnableCompressionInSingleFile=true `
+            /p:Version=$env:VERSION `
             -o ../../out-wpf
 
       - name: List outputs
@@ -69,7 +84,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path out-release | Out-Null
           Get-ChildItem out-wpf/*.exe | Copy-Item -Destination out-release/
-          Compress-Archive -Path "out-wpf/*" -DestinationPath "out-release/4KingsTV-WPF-${{ inputs.version || '0.1.0' }}-win-x64.zip" -Force
+          Compress-Archive -Path "out-wpf/*" -DestinationPath "out-release/4KingsTV-WPF-$env:VERSION-win-x64.zip" -Force
           $hashes = Get-ChildItem out-release/* | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" }
           $hashes | Set-Content -Path out-release/SHA256SUMS.txt -Encoding utf8
           Get-Content out-release/SHA256SUMS.txt
@@ -88,11 +103,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="${{ inputs.version || '0.1.0' }}"
           TAG="wpf-v${VERSION}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF MVP scaffold (C# / .NET 8 / WPF / LibVLCSharp). Includes playlist loader, channel list/search, basic playback, and mirror switch. Built as self-contained Windows x64 EXE."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). This build includes playlist loader, channel search, LibVLC playback, automatic mirror failover, favorites, recent channels, and saved local settings (last channel/volume/filter). Built as self-contained Windows x64 EXE."
           fi
           gh release upload "$TAG" out-release/* --clobber

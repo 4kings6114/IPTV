@@ -1,19 +1,18 @@
-# 4Kings TV - Windows WPF (MVP scaffold)
+# 4Kings TV - Windows WPF (MVP)
 
-This folder contains the **WPF (.NET 8) Windows desktop** version roadmap implementation (Phase 0/1 starter).
+This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Stack
-- C# / .NET 8
-- WPF
-- LibVLCSharp (`LibVLCSharp.WPF` + `VideoLAN.LibVLC.Windows`)
-
-## Current MVP scaffold
-- Soft Minimal dark UI shell
-- Playlist pack selector (main/persian/movies/sports/news/music)
-- M3U loader (from GitHub raw URLs)
-- Channel search/filter
-- Video playback via LibVLCSharp
-- Basic controls (Play/Pause/Stop/Mute/Volume/Next mirror)
+## Current features (v0.2.0)
+- Soft Minimal dark UI (sidebar + channel list + player)
+- Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
+- Loads M3U playlists from the repo's GitHub raw URLs
+- Channel search and filter modes: **All / Favorites / Recent**
+- Video playback via LibVLCSharp (HLS/stream playback)
+- Player controls: Play, Pause, Stop, Mute, Volume, Next mirror
+- **Automatic mirror failover** when a stream errors/ends
+- **Favorites** (saved locally)
+- **Recent channels** (saved locally)
+- **Settings persistence** (last playlist, last channel, volume, mute, filter mode)
 
 ## Build locally (Windows)
 ```powershell
@@ -26,11 +25,19 @@ dotnet run -c Release
 ## Publish EXE (Windows)
 ```powershell
 cd desktop-wpf/4KingsTvWpf
-dotnet publish -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish -c Release -r win-x64 --self-contained true `
+  /p:PublishSingleFile=true `
+  /p:IncludeNativeLibrariesForSelfExtract=true `
+  /p:EnableCompressionInSingleFile=true
 ```
 
 Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 
+## Local settings file
+Saved at:
+
+`%AppData%\4KingsTV-WPF\state.json`
+
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
-- This is a Phase 0/1 MVP scaffold; next steps are favorites/recent, better failover, EPG, settings persistence, and release packaging.
+- This is an MVP. Next planned steps: better EPG, stronger error handling/reconnect, playlist caching, installer polish, and UI redesign parity with the selected Soft Minimal sample.

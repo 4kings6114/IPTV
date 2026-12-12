@@ -36,7 +36,7 @@
 
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
-                    <TextBlock Text="v0.1.0 MVP scaffold" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
+                    <TextBlock Text="v0.2.0 - failover + favorites/recent + settings" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
                 </StackPanel>
 
                 <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14">
@@ -56,16 +56,17 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,12">
                     <TextBlock Text="Channels" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
-                    <TextBlock Text="Soft Minimal WPF scaffold (sample 05 direction)" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                    <TextBlock Text="Soft Minimal WPF (live TV MVP)" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <Grid Grid.Row="1" Margin="0,0,0,12">
+                <Grid Grid.Row="1" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -78,8 +79,14 @@
                     <Button Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0"/>
                 </Grid>
 
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button Content="All" Click="FilterAll_Click" Margin="0,0,8,0"/>
+                    <Button Content="Favorites" Click="FilterFavorites_Click" Margin="0,0,8,0"/>
+                    <Button Content="Recent" Click="FilterRecent_Click" Margin="0"/>
+                </StackPanel>
+
                 <ListBox x:Name="ChannelsList"
-                         Grid.Row="2"
+                         Grid.Row="3"
                          ItemsSource="{Binding FilteredChannels}"
                          SelectedItem="{Binding SelectedChannel}"
                          SelectionChanged="ChannelsList_SelectionChanged">
@@ -92,7 +99,10 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding FavoriteGlyph}" Foreground="#FCD34D" FontSize="12" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
                                         <TextBlock Text="{Binding Group}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                     <Border Grid.Column="1" Background="#243244" CornerRadius="8" Padding="8,4" VerticalAlignment="Top" Margin="10,0,0,0">
@@ -104,7 +114,7 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <TextBlock Grid.Row="3" Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
+                <TextBlock Grid.Row="4" Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
             </Grid>
         </Border>
 
@@ -127,14 +137,18 @@
                     <vlc:VideoView x:Name="VideoView"/>
                 </Border>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,14,0,0">
+                <WrapPanel Grid.Row="2" Margin="0,14,0,0">
                     <Button Content="Play" Click="Play_Click"/>
                     <Button Content="Pause" Click="Pause_Click"/>
                     <Button Content="Stop" Click="Stop_Click"/>
                     <Button Content="Next mirror" Click="NextMirror_Click"/>
+                    <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
                     <Button Content="Mute" Click="Mute_Click" Margin="0"/>
-                    <Slider x:Name="VolumeSlider" Width="180" Minimum="0" Maximum="100" Value="80" Margin="16,4,0,0" ValueChanged="VolumeSlider_ValueChanged"/>
-                </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="16,4,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Vol" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Slider x:Name="VolumeSlider" Width="180" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                    </StackPanel>
+                </WrapPanel>
 
                 <Border Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="14" Padding="12" Margin="0,14,0,0">
                     <StackPanel>

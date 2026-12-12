@@ -3,6 +3,7 @@ using FourKingsTvWpf.Models;
 using FourKingsTvWpf.Services;
 using FourKingsTvWpf.ViewModels;
 using LibVLCSharp.Shared;
+using MediaPlayer = LibVLCSharp.Shared.MediaPlayer;
 
 namespace FourKingsTvWpf;
 
@@ -10,10 +11,19 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm = new();
     private readonly PlaylistService _playlistService = new();
+    private readonly StateService _stateService = new();
+    private AppState _state = new();
+
     private LibVLC? _libVlc;
     private MediaPlayer? _mediaPlayer;
-    private int _currentMirrorIndex = 0;
+    private Media? _currentMedia;
+    private int _currentMirrorIndex;
+    private int _failoverAttemptsForCurrentPlay;
     private bool _isInitializing;
+    private bool _userInitiatedStop;
+    private bool _isSwitchingMirror;
+    private long _playSequence;
+    private string? _pendingSelectChannelKey;
 
     public MainWindow()
     {
@@ -29,20 +39,29 @@ public partial class MainWindow : Window
         try
         {
             _isInitializing = true;
+
+            _state = _stateService.Load();
+            _vm.FavoriteKeys.UnionWith(_state.FavoriteKeys ?? new List<string>());
+            _vm.RecentKeys.Clear();
+            _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
+            _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
+
             Core.Initialize();
             _libVlc = new LibVLC();
             _mediaPlayer = new MediaPlayer(_libVlc);
             VideoView.MediaPlayer = _mediaPlayer;
+            HookPlayerEvents(_mediaPlayer);
 
-            _mediaPlayer.Playing += (_, _) => Dispatcher.Invoke(() => _vm.PlayerStatusText = "Playing.");
-            _mediaPlayer.Buffering += (_, args) => Dispatcher.Invoke(() => _vm.PlayerStatusText = $"Buffering... {args.Cache:0}%");
-            _mediaPlayer.EncounteredError += (_, _) => Dispatcher.Invoke(() => _vm.PlayerStatusText = "Playback error. Try next mirror.");
-            _mediaPlayer.EndReached += (_, _) => Dispatcher.Invoke(() => _vm.PlayerStatusText = "Stream ended.");
+            VolumeSlider.Value = Math.Clamp(_state.Volume <= 0 ? 80 : _state.Volume, 0, 100);
+            _mediaPlayer.Volume = (int)VolumeSlider.Value;
+            _mediaPlayer.Mute = _state.Muted;
 
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
 
-            _vm.SelectedPack = _vm.Packs.FirstOrDefault();
+            _vm.SelectedPack = _vm.Packs.FirstOrDefault(p => p.Id == _state.LastPackId) ?? _vm.Packs.FirstOrDefault();
+            _pendingSelectChannelKey = _state.LastChannelKey;
+
             if (_vm.SelectedPack != null)
                 await LoadSelectedPackAsync();
         }
@@ -56,6 +75,40 @@ public partial class MainWindow : Window
         }
     }
 
+    private void HookPlayerEvents(MediaPlayer player)
+    {
+        player.Playing += (_, _) => Dispatcher.Invoke(() =>
+        {
+            _failoverAttemptsForCurrentPlay = 0;
+            _vm.PlayerStatusText = "Playing.";
+            if (_vm.SelectedChannel != null)
+            {
+                _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
+                _vm.MarkRecent(_vm.SelectedChannel);
+                PersistState();
+            }
+        });
+
+        player.Buffering += (_, args) => Dispatcher.Invoke(() =>
+        {
+            // LibVLC can emit 100% repeatedly; keep message informative.
+            _vm.PlayerStatusText = args.Cache < 100 ? $"Buffering... {args.Cache:0}%" : "Buffering complete.";
+        });
+
+        player.EncounteredError += (_, _) => Dispatcher.Invoke(() =>
+        {
+            _vm.PlayerStatusText = "Playback error. Trying next mirror...";
+            TryAutoFailover("error");
+        });
+
+        player.EndReached += (_, _) => Dispatcher.Invoke(() =>
+        {
+            if (_userInitiatedStop) return;
+            _vm.PlayerStatusText = "Stream ended. Trying next mirror...";
+            TryAutoFailover("ended");
+        });
+    }
+
     private async Task LoadSelectedPackAsync()
     {
         if (_vm.SelectedPack == null) return;
@@ -65,7 +118,17 @@ public partial class MainWindow : Window
             var channels = await _playlistService.LoadPackAsync(_vm.SelectedPack);
             _vm.LoadChannels(channels);
             _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} ({channels.Count} channels).";
-            _vm.SelectedChannel = _vm.FilteredChannels.FirstOrDefault();
+
+            Channel? toSelect = null;
+            if (!string.IsNullOrWhiteSpace(_pendingSelectChannelKey))
+            {
+                toSelect = _vm.AllChannels.FirstOrDefault(c => string.Equals(c.Key, _pendingSelectChannelKey, StringComparison.OrdinalIgnoreCase));
+                _pendingSelectChannelKey = null;
+            }
+            toSelect ??= _vm.FilteredChannels.FirstOrDefault();
+            _vm.SelectedChannel = toSelect;
+
+            PersistState();
         }
         catch (Exception ex)
         {
@@ -76,23 +139,30 @@ public partial class MainWindow : Window
     private async void PacksList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
+        _pendingSelectChannelKey = null;
         await LoadSelectedPackAsync();
     }
 
     private void ChannelsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        // Auto-play on selection (MVP behavior)
-        if (_vm.SelectedChannel != null)
+        if (_vm.SelectedChannel == null) return;
+        if (_isInitializing)
         {
-            _currentMirrorIndex = 0;
-            PlayCurrentMirror();
+            // Restore selection on startup without auto-playing.
+            _vm.StatusText = $"Restored last channel: {_vm.SelectedChannel.Name}. Press Play to start.";
+            return;
         }
+        _currentMirrorIndex = 0;
+        _failoverAttemptsForCurrentPlay = 0;
+        PlayCurrentMirror(userInitiated: true);
+        PersistState();
     }
 
-    private void Play_Click(object sender, RoutedEventArgs e) => PlayCurrentMirror();
+    private void Play_Click(object sender, RoutedEventArgs e) => PlayCurrentMirror(userInitiated: true);
     private void Pause_Click(object sender, RoutedEventArgs e) => _mediaPlayer?.Pause();
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
+        _userInitiatedStop = true;
         _mediaPlayer?.Stop();
         _vm.PlayerStatusText = "Stopped.";
         _vm.NowPlayingText = "No channel playing.";
@@ -102,20 +172,35 @@ public partial class MainWindow : Window
     {
         if (_vm.SelectedChannel == null || _vm.SelectedChannel.Urls.Count == 0) return;
         _currentMirrorIndex = (_currentMirrorIndex + 1) % _vm.SelectedChannel.Urls.Count;
-        PlayCurrentMirror();
+        _failoverAttemptsForCurrentPlay = 0;
+        PlayCurrentMirror(userInitiated: true);
     }
+
+    private void Favorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.SelectedChannel == null) return;
+        var fav = _vm.ToggleFavorite(_vm.SelectedChannel);
+        _vm.StatusText = fav ? "Added to favorites." : "Removed from favorites.";
+        PersistState();
+    }
+
+    private void FilterAll_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "All"; PersistState(); }
+    private void FilterFavorites_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "Favorites"; PersistState(); }
+    private void FilterRecent_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "Recent"; PersistState(); }
 
     private void Mute_Click(object sender, RoutedEventArgs e)
     {
         if (_mediaPlayer == null) return;
         _mediaPlayer.Mute = !_mediaPlayer.Mute;
         _vm.PlayerStatusText = _mediaPlayer.Mute ? "Muted." : "Unmuted.";
+        PersistState();
     }
 
     private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_mediaPlayer == null) return;
         _mediaPlayer.Volume = (int)e.NewValue;
+        if (!_isInitializing) PersistState();
     }
 
     private async void Reload_Click(object sender, RoutedEventArgs e)
@@ -123,7 +208,7 @@ public partial class MainWindow : Window
         await LoadSelectedPackAsync();
     }
 
-    private void PlayCurrentMirror()
+    private void PlayCurrentMirror(bool userInitiated)
     {
         if (_libVlc == null || _mediaPlayer == null || _vm.SelectedChannel == null) return;
         var urls = _vm.SelectedChannel.Urls;
@@ -136,17 +221,95 @@ public partial class MainWindow : Window
         if (_currentMirrorIndex < 0 || _currentMirrorIndex >= urls.Count) _currentMirrorIndex = 0;
         var url = urls[_currentMirrorIndex];
         _vm.CurrentUrl = url;
-        _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
+        _vm.NowPlayingText = $"Starting: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
         _vm.PlayerStatusText = "Starting...";
 
         try
         {
+            _userInitiatedStop = false;
+            _isSwitchingMirror = true;
+            _playSequence++;
+            var seq = _playSequence;
+
+            var old = _currentMedia;
+            _currentMedia = null;
+            old?.Dispose();
+
             var media = new Media(_libVlc, url, FromType.FromLocation);
+            // Light network options for HLS/streams (safe defaults).
+            media.AddOption(":network-caching=1500");
+            media.AddOption(":live-caching=1500");
+            _currentMedia = media;
             _mediaPlayer.Play(media);
+
+            // keep seq as current (no-op, but documents intent)
+            _ = seq;
         }
         catch (Exception ex)
         {
             _vm.PlayerStatusText = "Play failed: " + ex.Message;
+            TryAutoFailover("exception");
+        }
+        finally
+        {
+            _isSwitchingMirror = false;
+        }
+
+        if (userInitiated)
+        {
+            _vm.MarkRecent(_vm.SelectedChannel);
+            PersistState();
+        }
+    }
+
+    private void TryAutoFailover(string reason)
+    {
+        if (_userInitiatedStop || _isSwitchingMirror) return;
+        if (_vm.SelectedChannel == null) return;
+        var urls = _vm.SelectedChannel.Urls;
+        if (urls.Count <= 1) return;
+        if (_failoverAttemptsForCurrentPlay >= urls.Count - 1)
+        {
+            _vm.PlayerStatusText = $"Playback failed ({reason}). All mirrors tried.";
+            return;
+        }
+
+        _failoverAttemptsForCurrentPlay++;
+        _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
+        _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
+        // Small delay to avoid tight loop.
+        var channelKey = _vm.SelectedChannel.Key;
+        var seq = _playSequence;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(800);
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (_userInitiatedStop) return;
+                if (_vm.SelectedChannel == null || !string.Equals(_vm.SelectedChannel.Key, channelKey, StringComparison.OrdinalIgnoreCase)) return;
+                // if a newer play already started, skip
+                if (_playSequence != seq) return;
+                PlayCurrentMirror(userInitiated: false);
+            });
+        });
+    }
+
+    private void PersistState()
+    {
+        try
+        {
+            _state.LastPackId = _vm.SelectedPack?.Id;
+            _state.LastChannelKey = _vm.SelectedChannel?.Key;
+            _state.Volume = _mediaPlayer != null ? _mediaPlayer.Volume : (int)VolumeSlider.Value;
+            _state.Muted = _mediaPlayer?.Mute ?? false;
+            _state.FilterMode = _vm.FilterMode;
+            _state.FavoriteKeys = _vm.FavoriteKeys.ToList();
+            _state.RecentKeys = _vm.RecentKeys.Take(40).ToList();
+            _stateService.Save(_state);
+        }
+        catch
+        {
+            // ignore
         }
     }
 
@@ -154,7 +317,10 @@ public partial class MainWindow : Window
     {
         try
         {
+            PersistState();
             _mediaPlayer?.Stop();
+            _currentMedia?.Dispose();
+            _currentMedia = null;
             _mediaPlayer?.Dispose();
             _libVlc?.Dispose();
         }
