@@ -7,6 +7,12 @@ public class AppState
     public int Volume { get; set; } = 80;
     public bool Muted { get; set; } = false;
     public string FilterMode { get; set; } = "All"; // All | Favorites | Recent
+    public string? LastGroupFilter { get; set; } = "All groups";
     public List<string> FavoriteKeys { get; set; } = new();
     public List<string> RecentKeys { get; set; } = new();
+
+    // Settings
+    public bool AutoPlayLastChannelOnStartup { get; set; } = false;
+    public bool AutoFailoverEnabled { get; set; } = true;
+    public int NetworkCachingMs { get; set; } = 1500;
 }

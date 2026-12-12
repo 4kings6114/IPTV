@@ -16,10 +16,12 @@ public class MainViewModel : INotifyPropertyChanged
     private string _currentUrl = "";
     private string _channelsCountText = "0 channels";
     private string _filterMode = "All"; // All | Favorites | Recent
+    private string _selectedGroup = "All groups";
 
     public ObservableCollection<PlaylistPack> Packs { get; } = new();
     public ObservableCollection<Channel> AllChannels { get; } = new();
     public ObservableCollection<Channel> FilteredChannels { get; } = new();
+    public ObservableCollection<string> Groups { get; } = new();
     public HashSet<string> FavoriteKeys { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> RecentKeys { get; } = new(); // newest first
 
@@ -92,6 +94,17 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public string SelectedGroup
+    {
+        get => _selectedGroup;
+        set
+        {
+            _selectedGroup = string.IsNullOrWhiteSpace(value) ? "All groups" : value;
+            OnPropertyChanged();
+            ApplyFilter();
+        }
+    }
+
     public bool IsAllMode => FilterMode == "All";
     public bool IsFavoritesMode => FilterMode == "Favorites";
     public bool IsRecentMode => FilterMode == "Recent";
@@ -108,7 +121,28 @@ public class MainViewModel : INotifyPropertyChanged
             c.IsFavorite = FavoriteKeys.Contains(c.Key);
             AllChannels.Add(c);
         }
+        RebuildGroups();
         ApplyFilter();
+    }
+
+    public void RebuildGroups()
+    {
+        var selected = SelectedGroup;
+        var groups = AllChannels
+            .Select(c => (c.Group ?? "").Trim())
+            .Where(g => !string.IsNullOrWhiteSpace(g))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(g => g, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        Groups.Clear();
+        Groups.Add("All groups");
+        foreach (var g in groups) Groups.Add(g);
+
+        if (!Groups.Any(g => string.Equals(g, selected, StringComparison.OrdinalIgnoreCase)))
+            selected = "All groups";
+        _selectedGroup = selected;
+        OnPropertyChanged(nameof(SelectedGroup));
     }
 
     public void ApplyFilter()
@@ -126,6 +160,11 @@ public class MainViewModel : INotifyPropertyChanged
             for (int i = 0; i < RecentKeys.Count; i++) order[RecentKeys[i]] = i;
             src = src.Where(c => order.ContainsKey(c.Key))
                      .OrderBy(c => order[c.Key]);
+        }
+
+        if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
+        {
+            src = src.Where(c => string.Equals(c.Group, SelectedGroup, StringComparison.OrdinalIgnoreCase));
         }
 
         if (!string.IsNullOrWhiteSpace(q))

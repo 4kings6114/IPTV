@@ -5,14 +5,14 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
         mc:Ignorable="d"
-        Title="4Kings TV (WPF)" Height="860" Width="1500"
-        MinHeight="720" MinWidth="1200"
+        Title="4Kings TV (WPF)" Height="900" Width="1540"
+        MinHeight="740" MinWidth="1220"
         Background="{StaticResource BgBrush}"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="16">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="280"/>
-            <ColumnDefinition Width="430"/>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="450"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -30,23 +30,49 @@
                              ItemsSource="{Binding Packs}"
                              SelectedItem="{Binding SelectedPack}"
                              DisplayMemberPath="Title"
-                             Height="220"
+                             Height="180"
                              SelectionChanged="PacksList_SelectionChanged"/>
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Bottom">
-                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
-                    <TextBlock Text="v0.2.0 - failover + favorites/recent + settings" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,0"/>
+                    <TextBlock Text="v0.3.0 - cache + group filter + settings" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
                 </StackPanel>
 
-                <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Selected channel" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                        <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <TextBlock Text="{Binding NowPlayingText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Selected channel" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding NowPlayingText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="Settings" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="AutoPlayLastCheck" Content="Auto-play last channel on startup"
+                                          Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
+                                          Checked="SettingChanged" Unchecked="SettingChanged"/>
+                                <CheckBox x:Name="AutoFailoverCheck" Content="Auto failover to next mirror"
+                                          Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"
+                                          Checked="SettingChanged" Unchecked="SettingChanged"/>
+
+                                <TextBlock Text="Network caching (ms)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="NetworkCachingBox" Width="120" HorizontalAlignment="Left" Text="1500" LostFocus="NetworkCachingBox_LostFocus"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Content="Open settings folder" Click="OpenSettingsFolder_Click" Margin="0,0,8,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Clear playlist cache" Click="ClearCache_Click" Margin="0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
@@ -63,7 +89,7 @@
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,12">
                     <TextBlock Text="Channels" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
-                    <TextBlock Text="Soft Minimal WPF (live TV MVP)" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                    <TextBlock Text="Browse, filter, and play live TV" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <Grid Grid.Row="1" Margin="0,0,0,10">
@@ -79,11 +105,23 @@
                     <Button Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0"/>
                 </Grid>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
-                    <Button Content="All" Click="FilterAll_Click" Margin="0,0,8,0"/>
-                    <Button Content="Favorites" Click="FilterFavorites_Click" Margin="0,0,8,0"/>
-                    <Button Content="Recent" Click="FilterRecent_Click" Margin="0"/>
-                </StackPanel>
+                <Grid Grid.Row="2" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="GroupCombo"
+                              Grid.Column="0"
+                              Margin="0,0,8,0"
+                              ItemsSource="{Binding Groups}"
+                              SelectedItem="{Binding SelectedGroup}"
+                              SelectionChanged="GroupCombo_SelectionChanged"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="All" Click="FilterAll_Click" Margin="0,0,8,0"/>
+                        <Button Content="Favorites" Click="FilterFavorites_Click" Margin="0,0,8,0"/>
+                        <Button Content="Recent" Click="FilterRecent_Click" Margin="0"/>
+                    </StackPanel>
+                </Grid>
 
                 <ListBox x:Name="ChannelsList"
                          Grid.Row="3"

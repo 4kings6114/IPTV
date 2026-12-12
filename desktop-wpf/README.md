@@ -2,17 +2,18 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.2.0)
+## Current features (v0.3.0)
 - Soft Minimal dark UI (sidebar + channel list + player)
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
 - Loads M3U playlists from the repo's GitHub raw URLs
-- Channel search and filter modes: **All / Favorites / Recent**
+- **Local playlist cache fallback** (uses last cached playlist when network fetch fails)
+- Channel search + **group filter** + filter modes (**All / Favorites / Recent**)
 - Video playback via LibVLCSharp (HLS/stream playback)
 - Player controls: Play, Pause, Stop, Mute, Volume, Next mirror
-- **Automatic mirror failover** when a stream errors/ends
-- **Favorites** (saved locally)
-- **Recent channels** (saved locally)
-- **Settings persistence** (last playlist, last channel, volume, mute, filter mode)
+- **Automatic mirror failover** when a stream errors/ends (can be disabled in settings)
+- **Favorites** and **Recent channels** (saved locally)
+- **Settings persistence** (last playlist/channel/group, volume, mute, filter mode, auto-play, auto-failover, network caching)
+- Buttons to open settings folder and clear playlist cache
 
 ## Build locally (Windows)
 ```powershell
@@ -33,11 +34,10 @@ dotnet publish -c Release -r win-x64 --self-contained true `
 
 Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 
-## Local settings file
-Saved at:
-
-`%AppData%\4KingsTV-WPF\state.json`
+## Local files
+- Settings/state: `%AppData%\4KingsTV-WPF\state.json`
+- Playlist cache: `%AppData%\4KingsTV-WPF\cache\*.m3u`
 
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
-- This is an MVP. Next planned steps: better EPG, stronger error handling/reconnect, playlist caching, installer polish, and UI redesign parity with the selected Soft Minimal sample.
+- This is an MVP. Next planned steps: stronger reconnect/buffering UX, EPG, UI polish, installer packaging, and more player/network options.
