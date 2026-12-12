@@ -77,7 +77,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.14" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.15" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -534,7 +534,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.14" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.15" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -576,7 +576,7 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.14" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.15" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -592,7 +592,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.14" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.15" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -902,13 +902,71 @@ public partial class MainWindow : Window
             {
                 ToggleFullscreen();
                 e.Handled = true;
+                return;
             }
-            else if (_isCompact)
+            if (_isCompact)
             {
                 ToggleCompactMode();
                 e.Handled = true;
+                return;
             }
         }
+
+        if (IsTextInputFocused()) return;
+        var buttonFocused = IsButtonFocused();
+
+        switch (e.Key)
+        {
+            case System.Windows.Input.Key.Space:
+                if (buttonFocused) return; // let button activate
+                if (_mediaPlayer != null)
+                {
+                    if (_mediaPlayer.IsPlaying) _mediaPlayer.Pause();
+                    else PlayCurrentMirror(userInitiated: true);
+                    e.Handled = true;
+                }
+                break;
+            case System.Windows.Input.Key.F:
+                if (buttonFocused) return;
+                ToggleFullscreen();
+                e.Handled = true;
+                break;
+            case System.Windows.Input.Key.M:
+                if (buttonFocused) return;
+                if (_mediaPlayer != null)
+                {
+                    _mediaPlayer.Mute = !_mediaPlayer.Mute;
+                    _vm.PlayerStatusText = _mediaPlayer.Mute ? "Muted." : "Unmuted.";
+                    UpdatePlaybackSummary();
+                    PersistState();
+                }
+                e.Handled = true;
+                break;
+            case System.Windows.Input.Key.N:
+                if (buttonFocused) return;
+                NextMirror_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+                break;
+            case System.Windows.Input.Key.R:
+                if (buttonFocused) return;
+                Reconnect_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private static bool IsTextInputFocused()
+    {
+        var focused = System.Windows.Input.Keyboard.FocusedElement;
+        return focused is System.Windows.Controls.TextBox
+            || focused is System.Windows.Controls.PasswordBox
+            || focused is System.Windows.Controls.ComboBox
+            || focused is System.Windows.Controls.ComboBoxItem;
+    }
+
+    private static bool IsButtonFocused()
+    {
+        return System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.Primitives.ButtonBase;
     }
 
     private void ToggleFullscreen()
@@ -978,7 +1036,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.14.0",
+                $"Version: 0.15.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
