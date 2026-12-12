@@ -56,7 +56,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.22.0 - playlist load/filter fix + parser BOM fix" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.23.0 - active filters + keyboard navigation polish" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -155,7 +155,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.22" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.23" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -271,31 +271,34 @@
                     <Button Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0,0,0,8"/>
                 </Grid>
 
-                <Grid Grid.Row="3" Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="150"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <ComboBox x:Name="GroupCombo"
-                              Grid.Column="0"
-                              Margin="0,0,8,0"
-                              ItemsSource="{Binding Groups}"
-                              SelectedItem="{Binding SelectedGroup}"
-                              SelectionChanged="GroupCombo_SelectionChanged"/>
-                    <ComboBox x:Name="SortCombo"
-                              Grid.Column="1"
-                              Margin="0,0,8,0"
-                              ItemsSource="{Binding SortModes}"
-                              SelectedItem="{Binding SortMode}"
-                              SelectionChanged="SortCombo_SelectionChanged"
-                              ToolTip="Sort channels"/>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                        <Button Content="All" Click="FilterAll_Click"/>
-                        <Button Content="Favorites" Click="FilterFavorites_Click"/>
-                        <Button Content="Recent" Click="FilterRecent_Click" Margin="0,0,0,8"/>
-                    </StackPanel>
-                </Grid>
+                <StackPanel Grid.Row="3" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="GroupCombo"
+                                  Grid.Column="0"
+                                  Margin="0,0,8,0"
+                                  ItemsSource="{Binding Groups}"
+                                  SelectedItem="{Binding SelectedGroup}"
+                                  SelectionChanged="GroupCombo_SelectionChanged"/>
+                        <ComboBox x:Name="SortCombo"
+                                  Grid.Column="1"
+                                  Margin="0,0,8,0"
+                                  ItemsSource="{Binding SortModes}"
+                                  SelectedItem="{Binding SortMode}"
+                                  SelectionChanged="SortCombo_SelectionChanged"
+                                  ToolTip="Sort channels"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button x:Name="FilterAllButton" Content="All" Click="FilterAll_Click"/>
+                            <Button x:Name="FilterFavoritesButton" Content="Favorites" Click="FilterFavorites_Click"/>
+                            <Button x:Name="FilterRecentButton" Content="Recent" Click="FilterRecent_Click" Margin="0,0,0,8"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding ActiveFilterSummaryText}" FontSize="11" Foreground="#8FA3B8" Margin="2,2,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
 
                 <ListBox x:Name="ChannelsList"
                          Grid.Row="4"
@@ -527,7 +530,7 @@
                         <TextBlock Text="{Binding CurrentUrl}" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
-                        <TextBlock Text="Shortcuts: Space Play/Pause • F Fullscreen • M Mute • N Next mirror • R Reconnect • Esc Exit mode" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="Shortcuts: Space Play/Pause • Enter Play selected • F Fullscreen • M Mute • N Next mirror • R Reconnect • Ctrl+F Search • Esc Exit mode" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
 
                         <TextBlock Text="EPG GUIDE (SELECTED CHANNEL)" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,6"/>
                         <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">

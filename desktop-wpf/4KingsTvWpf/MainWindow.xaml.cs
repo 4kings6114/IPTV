@@ -48,6 +48,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _vm;
+        _vm.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.FilterMode))
+                UpdateFilterButtonsUi();
+        };
 
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
@@ -78,7 +83,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.22" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.23" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -123,6 +128,7 @@ public partial class MainWindow : Window
 
             ApplyLayoutMode();
             UpdatePlaybackSummary();
+            UpdateFilterButtonsUi();
             _ = RefreshEpgAsync(silent: true);
         }
         catch (Exception ex)
@@ -217,8 +223,7 @@ public partial class MainWindow : Window
             else
             {
                 // Manual pack switch/reload: reset filters to avoid stale/empty results.
-                _vm.FilterMode = "All";
-                _vm.SelectedGroup = "All groups";
+                _vm.ResetFiltersToAll();
             }
 
             var sourceLabel = result.Source == "cache" ? "cache" : "online";
@@ -299,8 +304,7 @@ public partial class MainWindow : Window
             else
             {
                 // Manual load: reset filters to avoid stale/empty results from previous playlist.
-                _vm.FilterMode = "All";
-                _vm.SelectedGroup = "All groups";
+                _vm.ResetFiltersToAll();
             }
 
             var sourceLabel = result.Source;
@@ -479,6 +483,26 @@ public partial class MainWindow : Window
             MuteButton.Content = muted ? "Unmute" : "Mute";
         if (MuteStateText != null)
             MuteStateText.Text = muted ? "MUTED" : "";
+    }
+
+    private void UpdateFilterButtonsUi()
+    {
+        static void SetState(System.Windows.Controls.Button? btn, bool active)
+        {
+            if (btn == null) return;
+            var bg = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(active ? "#2B6CB0" : "#1D2632")!;
+            var border = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(active ? "#60A5FA" : "#2A3444")!;
+            var fg = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(active ? "#FFFFFF" : "#D1D5DB")!;
+            btn.SetCurrentValue(System.Windows.Controls.Control.BackgroundProperty, bg);
+            btn.SetCurrentValue(System.Windows.Controls.Control.BorderBrushProperty, border);
+            btn.SetCurrentValue(System.Windows.Controls.Control.ForegroundProperty, fg);
+            btn.SetCurrentValue(System.Windows.Controls.Control.FontWeightProperty, active ? FontWeights.SemiBold : FontWeights.Normal);
+        }
+
+        var mode = _vm.FilterMode ?? "All";
+        SetState(FilterAllButton, string.Equals(mode, "All", StringComparison.OrdinalIgnoreCase));
+        SetState(FilterFavoritesButton, string.Equals(mode, "Favorites", StringComparison.OrdinalIgnoreCase));
+        SetState(FilterRecentButton, string.Equals(mode, "Recent", StringComparison.OrdinalIgnoreCase));
     }
 
     private void UpdatePlaybackSummary(string? extra = null)
@@ -675,7 +699,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.22" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.23" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -722,7 +746,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.22" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.23" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -738,7 +762,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.22" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.23" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1045,6 +1069,16 @@ public partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
+        // Ctrl+F focuses search (works even when a text input is focused).
+        if (e.Key == System.Windows.Input.Key.F &&
+            (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) == System.Windows.Input.ModifierKeys.Control)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == System.Windows.Input.Key.Escape)
         {
             if (_isFullscreen)
@@ -1059,6 +1093,14 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
+
+            // If search is focused, return focus to channel list for quick navigation.
+            if (SearchBox.IsKeyboardFocusWithin)
+            {
+                ChannelsList.Focus();
+                e.Handled = true;
+                return;
+            }
         }
 
         if (IsTextInputFocused()) return;
@@ -1066,6 +1108,17 @@ public partial class MainWindow : Window
 
         switch (e.Key)
         {
+            case System.Windows.Input.Key.Enter:
+                if (buttonFocused) return; // let button activate
+                if (ChannelsList.IsKeyboardFocusWithin && _vm.SelectedChannel != null)
+                {
+                    _currentMirrorIndex = 0;
+                    _failoverAttemptsForCurrentPlay = 0;
+                    _reconnectAttempts = 0;
+                    PlayCurrentMirror(userInitiated: true);
+                    e.Handled = true;
+                }
+                break;
             case System.Windows.Input.Key.Space:
                 if (buttonFocused) return; // let button activate
                 if (_mediaPlayer != null)
@@ -1194,7 +1247,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.22.0",
+                $"Version: 0.23.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",

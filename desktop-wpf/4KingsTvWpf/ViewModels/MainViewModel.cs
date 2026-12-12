@@ -241,6 +241,7 @@ public class MainViewModel : INotifyPropertyChanged
         ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels";
         OnPropertyChanged(nameof(ShowEmptyChannelState));
         OnPropertyChanged(nameof(EmptyChannelStateText));
+        OnPropertyChanged(nameof(ActiveFilterSummaryText));
     }
 
     public bool ShowEmptyChannelState => AllChannels.Count > 0 && FilteredChannels.Count == 0;
@@ -254,6 +255,29 @@ public class MainViewModel : INotifyPropertyChanged
             if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
                 return $"No channels in \"{SelectedGroup}\".";
             return "No channels found.";
+        }
+    }
+
+    public string ActiveFilterSummaryText
+    {
+        get
+        {
+            var parts = new List<string>();
+            parts.Add(FilterMode switch
+            {
+                "Favorites" => "Favorites",
+                "Recent" => "Recent",
+                _ => "All channels"
+            });
+
+            if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
+                parts.Add($"Group: {SelectedGroup}");
+
+            var q = (SearchText ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(q))
+                parts.Add($"Search: \"{q}\"");
+
+            return "Showing: " + string.Join(" • ", parts);
         }
     }
 
@@ -294,6 +318,18 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public void ClearPlayingChannel() => SetPlayingChannel(null);
+
+    public void ResetFiltersToAll()
+    {
+        _filterMode = "All";
+        _selectedGroup = "All groups";
+        OnPropertyChanged(nameof(FilterMode));
+        OnPropertyChanged(nameof(IsAllMode));
+        OnPropertyChanged(nameof(IsFavoritesMode));
+        OnPropertyChanged(nameof(IsRecentMode));
+        OnPropertyChanged(nameof(SelectedGroup));
+        ApplyFilter();
+    }
 
     public void NotifyFavoriteStateChanged()
     {
