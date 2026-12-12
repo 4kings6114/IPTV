@@ -75,8 +75,8 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.9" : _state.UserAgent;
-            EpgUrlBox.Text = string.IsNullOrWhiteSpace(_state.EpgUrl) ? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz" : _state.EpgUrl;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.10" : _state.UserAgent;
+            EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
             _isCompact = _state.CompactMode;
@@ -481,10 +481,13 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.9" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.10" : ua;
 
-        var epgUrl = (EpgUrlBox.Text ?? "").Trim();
-        _state.EpgUrl = string.IsNullOrWhiteSpace(epgUrl) ? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz" : epgUrl;
+        var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
+        if (epgUrls.Count == 0)
+            epgUrls = GetDefaultEpgUrls();
+        _state.EpgUrls = epgUrls;
+        _state.EpgUrl = epgUrls.FirstOrDefault() ?? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz";
 
         _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
     }
@@ -494,8 +497,8 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.9" : _state.UserAgent;
-        EpgUrlBox.Text = string.IsNullOrWhiteSpace(_state.EpgUrl) ? "https://4kings6114.github.io/IPTV/epg/guide.xml.gz" : _state.EpgUrl;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.10" : _state.UserAgent;
+        EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
     private void OpenSettingsFolder_Click(object sender, RoutedEventArgs e)
@@ -792,7 +795,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.9.0",
+                $"Version: 0.10.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -826,13 +829,14 @@ public partial class MainWindow : Window
 
     private async void RefreshEpg_Click(object sender, RoutedEventArgs e)
     {
-        await RefreshEpgAsync(silent: false);
+        await RefreshEpgAsync(silent: false, forceRefresh: true);
     }
 
-    private async Task RefreshEpgAsync(bool silent)
+    private async Task RefreshEpgAsync(bool silent, bool forceRefresh = false)
     {
-        var url = (EpgUrlBox?.Text ?? _state.EpgUrl ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(url))
+        var urls = ParseEpgUrls(EpgUrlsBox?.Text);
+        if (urls.Count == 0) urls = GetEffectiveEpgUrls(_state);
+        if (urls.Count == 0)
         {
             _vm.EpgStatusText = "EPG: no URL configured";
             return;
@@ -840,11 +844,17 @@ public partial class MainWindow : Window
 
         try
         {
-            _vm.EpgStatusText = "EPG: loading...";
-            await _epgService.LoadAsync(url);
-            _vm.EpgStatusText = $"EPG: loaded ({_epgService.ChannelCount} channels) at {DateTime.Now:HH:mm}";
+            _vm.EpgStatusText = forceRefresh ? "EPG: refreshing..." : "EPG: loading...";
+            var result = await _epgService.LoadAsync(urls, forceRefresh: forceRefresh);
+            var warn = result.SourcesFailed > 0 ? $", {result.SourcesFailed} failed" : "";
+            _vm.EpgStatusText = $"EPG: loaded {result.SourcesLoaded}/{urls.Count} source(s), {result.Channels} channels{warn} ({DateTime.Now:HH:mm})";
             UpdateEpgForSelectedChannel();
-            if (!silent) _vm.StatusText = "EPG refreshed.";
+            if (!silent)
+            {
+                _vm.StatusText = result.SourcesFailed > 0
+                    ? $"EPG refreshed with warnings ({result.SourcesFailed} source(s) failed)."
+                    : "EPG refreshed.";
+            }
             PersistState();
         }
         catch (Exception ex)
@@ -879,8 +889,66 @@ public partial class MainWindow : Window
             return;
         }
 
-        _vm.EpgNowText = string.IsNullOrWhiteSpace(nn.NowTitle) ? "Now: —" : $"Now: {nn.NowTitle}";
-        _vm.EpgNextText = string.IsNullOrWhiteSpace(nn.NextTitle) ? "Next: —" : $"Next: {nn.NextTitle}";
+        _vm.EpgNowText = FormatEpgLine("Now", nn.NowTitle, nn.NowStart, nn.NowEnd, nn.NowProgress01);
+        _vm.EpgNextText = FormatEpgLine("Next", nn.NextTitle, nn.NextStart, nn.NextEnd, null);
+    }
+
+    private static string FormatEpgLine(string label, string? title, DateTimeOffset? start, DateTimeOffset? end, double? progress01)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return $"{label}: —";
+
+        var localStart = start?.ToLocalTime();
+        var localEnd = end?.ToLocalTime();
+        var time = (localStart.HasValue && localEnd.HasValue)
+            ? $"{localStart:HH:mm}-{localEnd:HH:mm} "
+            : (localStart.HasValue ? $"{localStart:HH:mm} " : "");
+
+        var pct = "";
+        if (progress01.HasValue)
+        {
+            var p = (int)Math.Round(Math.Clamp(progress01.Value, 0, 1) * 100);
+            pct = $" ({p}%)";
+        }
+
+        return $"{label}: {time}{title}{pct}";
+    }
+
+    private static List<string> ParseEpgUrls(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return new List<string>();
+        return text
+            .Split(new[] { '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => (x ?? "").Trim())
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private static List<string> GetDefaultEpgUrls()
+    {
+        return new List<string>
+        {
+            "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
+            "https://epg.pw/xmltv/epg_US.xml",
+            "https://epg.pw/xmltv/epg_GB.xml"
+        };
+    }
+
+    private static List<string> GetEffectiveEpgUrls(AppState state)
+    {
+        var urls = (state.EpgUrls ?? new List<string>())
+            .Where(u => !string.IsNullOrWhiteSpace(u))
+            .Select(u => u.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (urls.Count == 0 && !string.IsNullOrWhiteSpace(state.EpgUrl))
+            urls.Add(state.EpgUrl.Trim());
+
+        if (urls.Count == 0)
+            urls = GetDefaultEpgUrls();
+
+        return urls;
     }
 
     private void PlayCurrentMirror(bool userInitiated)
