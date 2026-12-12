@@ -9,6 +9,7 @@ public class AppState
     public string FilterMode { get; set; } = "All"; // All | Favorites | Recent
     public string? LastGroupFilter { get; set; } = "All groups";
     public string? LastCustomPlaylistSource { get; set; } = "";
+    public List<SavedPlaylistSource> CustomPlaylists { get; set; } = new();
     public List<string> FavoriteKeys { get; set; } = new();
     public List<string> RecentKeys { get; set; } = new();
 
@@ -16,4 +17,7 @@ public class AppState
     public bool AutoPlayLastChannelOnStartup { get; set; } = false;
     public bool AutoFailoverEnabled { get; set; } = true;
     public int NetworkCachingMs { get; set; } = 1500;
+    public int LoadTimeoutSeconds { get; set; } = 25;
+    public int FailoverDelayMs { get; set; } = 800;
+    public string UserAgent { get; set; } = "4KingsTV-WPF/0.5";
 }

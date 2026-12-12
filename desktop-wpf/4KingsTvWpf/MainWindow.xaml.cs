@@ -51,11 +51,22 @@ public partial class MainWindow : Window
             _vm.RecentKeys.Clear();
             _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
             _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
+            _vm.CustomPlaylists.Clear();
+            foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
+            {
+                if (!string.IsNullOrWhiteSpace(item.Source))
+                    _vm.CustomPlaylists.Add(new SavedPlaylistSource { Name = item.Name?.Trim() ?? "", Source = item.Source.Trim() });
+            }
 
             AutoPlayLastCheck.IsChecked = _state.AutoPlayLastChannelOnStartup;
             AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
+            FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
+            LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.5" : _state.UserAgent;
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
+
+            _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
 
             Core.Initialize();
             _libVlc = new LibVLC();
@@ -361,12 +372,11 @@ public partial class MainWindow : Window
         PersistState();
     }
 
-    private void NetworkCachingBox_LostFocus(object sender, RoutedEventArgs e)
+    private void SettingBox_LostFocus(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
         ApplySettingsFromUi();
-        // Normalize UI value.
-        NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
+        NormalizeSettingsUi();
         PersistState();
     }
 
@@ -374,10 +384,34 @@ public partial class MainWindow : Window
     {
         _state.AutoPlayLastChannelOnStartup = AutoPlayLastCheck.IsChecked == true;
         _state.AutoFailoverEnabled = AutoFailoverCheck.IsChecked == true;
+
         if (int.TryParse((NetworkCachingBox.Text ?? "").Trim(), out var ms))
             _state.NetworkCachingMs = Math.Clamp(ms, 250, 10000);
         else
             _state.NetworkCachingMs = 1500;
+
+        if (int.TryParse((FailoverDelayBox.Text ?? "").Trim(), out var fd))
+            _state.FailoverDelayMs = Math.Clamp(fd, 100, 10000);
+        else
+            _state.FailoverDelayMs = 800;
+
+        if (int.TryParse((LoadTimeoutBox.Text ?? "").Trim(), out var lt))
+            _state.LoadTimeoutSeconds = Math.Clamp(lt, 5, 120);
+        else
+            _state.LoadTimeoutSeconds = 25;
+
+        var ua = (UserAgentBox.Text ?? "").Trim();
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.5" : ua;
+
+        _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
+    }
+
+    private void NormalizeSettingsUi()
+    {
+        NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
+        FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
+        LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.5" : _state.UserAgent;
     }
 
     private void OpenSettingsFolder_Click(object sender, RoutedEventArgs e)
@@ -464,6 +498,107 @@ public partial class MainWindow : Window
         PlayCurrentMirror(userInitiated: true);
     }
 
+    private void SaveCustomPlaylist_Click(object sender, RoutedEventArgs e)
+    {
+        var source = (CustomSourceBox.Text ?? "").Trim();
+        var name = (CustomNameBox.Text ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            _vm.StatusText = "Enter a custom playlist source first.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            // Default name from URL/file
+            try
+            {
+                if (Uri.TryCreate(source, UriKind.Absolute, out var uri) && !string.IsNullOrWhiteSpace(uri.Host))
+                    name = uri.Host;
+                else
+                    name = System.IO.Path.GetFileNameWithoutExtension(source);
+            }
+            catch { }
+            if (string.IsNullOrWhiteSpace(name)) name = "Custom playlist";
+            CustomNameBox.Text = name;
+        }
+
+        var existing = _vm.CustomPlaylists.FirstOrDefault(x =>
+            string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(x.Source, source, StringComparison.OrdinalIgnoreCase));
+
+        if (existing != null)
+        {
+            existing.Name = name;
+            existing.Source = source;
+            _vm.StatusText = $"Updated saved playlist: {name}";
+        }
+        else
+        {
+            var item = new SavedPlaylistSource { Name = name, Source = source };
+            _vm.CustomPlaylists.Add(item);
+            _vm.StatusText = $"Saved playlist: {name}";
+        }
+
+        _currentCustomSource = source;
+        PersistState();
+    }
+
+    private void DeleteCustomPlaylist_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = CustomPlaylistsList.SelectedItem as SavedPlaylistSource;
+        if (selected == null)
+        {
+            // try by name box
+            var name = (CustomNameBox.Text ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(name))
+                selected = _vm.CustomPlaylists.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+        if (selected == null)
+        {
+            _vm.StatusText = "Select a saved custom playlist to delete.";
+            return;
+        }
+
+        _vm.CustomPlaylists.Remove(selected);
+        _vm.StatusText = $"Deleted saved playlist: {selected.Name}";
+        PersistState();
+    }
+
+    private async void CustomPlaylistsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        if (CustomPlaylistsList.SelectedItem is not SavedPlaylistSource item) return;
+        if (string.IsNullOrWhiteSpace(item.Source)) return;
+
+        CustomSourceBox.Text = item.Source;
+        CustomNameBox.Text = item.Name ?? "";
+        _vm.CustomSourceInput = item.Source;
+
+        _pendingSelectChannelKey = null;
+        _pendingAutoPlayOnStartup = false;
+        await LoadCustomSourceAsync(item.Source, selectLastChannel: false);
+    }
+
+    private void CopyUrl_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var url = _vm.CurrentUrl;
+            if (string.IsNullOrWhiteSpace(url)) url = _vm.SelectedChannel?.PrimaryUrl ?? "";
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                _vm.StatusText = "No stream URL to copy.";
+                return;
+            }
+            Clipboard.SetText(url);
+            _vm.StatusText = "Stream URL copied to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy URL: " + ex.Message;
+        }
+    }
+
     private void PlayCurrentMirror(bool userInitiated)
     {
         if (_libVlc == null || _mediaPlayer == null || _vm.SelectedChannel == null) return;
@@ -495,6 +630,8 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.5" : _state.UserAgent.Trim();
+            media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
             _ = seq;
@@ -542,9 +679,10 @@ public partial class MainWindow : Window
         _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
         var channelKey = _vm.SelectedChannel.Key;
         var seq = _playSequence;
+        var delayMs = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000);
         _ = Task.Run(async () =>
         {
-            await Task.Delay(800);
+            await Task.Delay(delayMs);
             await Dispatcher.InvokeAsync(() =>
             {
                 if (_userInitiatedStop) return;
@@ -571,6 +709,10 @@ public partial class MainWindow : Window
             _state.LastGroupFilter = _vm.SelectedGroup;
             _state.FavoriteKeys = _vm.FavoriteKeys.ToList();
             _state.RecentKeys = _vm.RecentKeys.Take(40).ToList();
+            _state.CustomPlaylists = _vm.CustomPlaylists
+                .Where(x => !string.IsNullOrWhiteSpace(x.Source))
+                .Select(x => new SavedPlaylistSource { Name = (x.Name ?? "").Trim(), Source = x.Source.Trim() })
+                .ToList();
             _stateService.Save(_state);
         }
         catch

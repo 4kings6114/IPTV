@@ -23,6 +23,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<Channel> AllChannels { get; } = new();
     public ObservableCollection<Channel> FilteredChannels { get; } = new();
     public ObservableCollection<string> Groups { get; } = new();
+    public ObservableCollection<SavedPlaylistSource> CustomPlaylists { get; } = new();
     public HashSet<string> FavoriteKeys { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> RecentKeys { get; } = new(); // newest first
 
