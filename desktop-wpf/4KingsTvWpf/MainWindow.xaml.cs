@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.18" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.19" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -455,6 +455,7 @@ public partial class MainWindow : Window
     {
         _userInitiatedStop = true;
         _mediaPlayer?.Stop();
+        _vm.ClearPlayingChannel();
         _vm.PlayerStatusText = "Stopped.";
         _vm.NowPlayingText = "No channel playing.";
         UpdatePlaybackSummary("State: Stopped");
@@ -555,7 +556,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.18" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.19" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -602,7 +603,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.18" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.19" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -618,7 +619,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.18" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.19" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1065,7 +1066,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.18.0",
+                $"Version: 0.19.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1247,6 +1248,7 @@ public partial class MainWindow : Window
         if (_currentMirrorIndex < 0 || _currentMirrorIndex >= urls.Count) _currentMirrorIndex = 0;
         var url = urls[_currentMirrorIndex];
         _vm.CurrentUrl = url;
+        _vm.SetPlayingChannel(_vm.SelectedChannel.Key);
         _vm.NowPlayingText = $"Starting: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
         _vm.PlayerStatusText = "Starting...";
         SetLastError(null);
@@ -1299,6 +1301,7 @@ public partial class MainWindow : Window
             _vm.PlayerStatusText = $"Playback failed ({reason}). Auto-failover is disabled.";
             SetLastError($"Playback failed ({reason}). Auto-failover is disabled.");
             UpdatePlaybackSummary("State: Failed");
+            _vm.ClearPlayingChannel();
             return;
         }
         if (_userInitiatedStop || _isSwitchingMirror) return;
@@ -1327,6 +1330,7 @@ public partial class MainWindow : Window
             _vm.PlayerStatusText = msg;
             SetLastError(msg);
             UpdatePlaybackSummary("State: Failed");
+            _vm.ClearPlayingChannel();
             return;
         }
 

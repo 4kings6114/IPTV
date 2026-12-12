@@ -6,6 +6,7 @@ namespace FourKingsTvWpf.Models;
 public class Channel : INotifyPropertyChanged
 {
     private bool _isFavorite;
+    private bool _isPlaying;
 
     public string Name { get; set; } = "";
     public string Group { get; set; } = "Other";
@@ -23,7 +24,14 @@ public class Channel : INotifyPropertyChanged
         set { _isFavorite = value; OnPropertyChanged(); OnPropertyChanged(nameof(FavoriteGlyph)); }
     }
 
+    public bool IsPlaying
+    {
+        get => _isPlaying;
+        set { _isPlaying = value; OnPropertyChanged(); OnPropertyChanged(nameof(PlayingGlyph)); }
+    }
+
     public string FavoriteGlyph => IsFavorite ? "★" : "";
+    public string PlayingGlyph => IsPlaying ? "▶" : "";
 
     public string Key
     {

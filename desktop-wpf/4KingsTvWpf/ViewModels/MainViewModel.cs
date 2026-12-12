@@ -158,12 +158,16 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsFavoriteSelected => SelectedChannel != null && FavoriteKeys.Contains(SelectedChannel.Key);
     public string FavoriteButtonText => IsFavoriteSelected ? "★ Unfavorite" : "☆ Favorite";
 
+    public string? CurrentPlayingKey { get; private set; }
+
     public void LoadChannels(IEnumerable<Channel> channels)
     {
         AllChannels.Clear();
         foreach (var c in channels)
         {
             c.IsFavorite = FavoriteKeys.Contains(c.Key);
+            c.IsPlaying = !string.IsNullOrWhiteSpace(CurrentPlayingKey) &&
+                          string.Equals(c.Key, CurrentPlayingKey, StringComparison.OrdinalIgnoreCase);
             AllChannels.Add(c);
         }
         RebuildGroups();
@@ -261,6 +265,19 @@ public class MainViewModel : INotifyPropertyChanged
         if (RecentKeys.Count > max) RecentKeys.RemoveRange(max, RecentKeys.Count - max);
         if (FilterMode == "Recent") ApplyFilter();
     }
+
+    public void SetPlayingChannel(string? channelKey)
+    {
+        CurrentPlayingKey = channelKey;
+        foreach (var ch in AllChannels)
+        {
+            var shouldPlay = !string.IsNullOrWhiteSpace(channelKey) &&
+                             string.Equals(ch.Key, channelKey, StringComparison.OrdinalIgnoreCase);
+            if (ch.IsPlaying != shouldPlay) ch.IsPlaying = shouldPlay;
+        }
+    }
+
+    public void ClearPlayingChannel() => SetPlayingChannel(null);
 
     public void NotifyFavoriteStateChanged()
     {
