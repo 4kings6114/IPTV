@@ -79,6 +79,59 @@ jobs:
         run: |
           if (Test-Path out-wpf) { Get-ChildItem -Recurse out-wpf | Select-Object FullName,Length } else { Write-Host "no out-wpf" }
 
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            Write-Host "Inno Setup not found, installing via choco..."
+            choco install innosetup --yes --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+
+          $iss = @(
+            '#define MyAppName "4Kings TV (WPF)"'
+            "#define MyAppVersion `"$env:VERSION`""
+            '#define MyAppPublisher "4Kings"'
+            '#define MyAppExeName "4KingsTV-WPF.exe"'
+            ''
+            '[Setup]'
+            'AppId={{A9E0A8D8-8E24-4B61-9E9A-4B1A6A000001}'
+            'AppName={#MyAppName}'
+            'AppVersion={#MyAppVersion}'
+            'AppPublisher={#MyAppPublisher}'
+            'DefaultDirName={autopf}\4Kings TV WPF'
+            'DefaultGroupName=4Kings TV'
+            'DisableProgramGroupPage=yes'
+            'OutputDir=out-release'
+            "OutputBaseFilename=4KingsTV-WPF-Setup-$env:VERSION"
+            'Compression=lzma'
+            'SolidCompression=yes'
+            'WizardStyle=modern'
+            'ArchitecturesInstallIn64BitMode=x64compatible'
+            'UninstallDisplayName={#MyAppName}'
+            ''
+            '[Languages]'
+            'Name: "english"; MessagesFile: "compiler:Default.isl"'
+            ''
+            '[Tasks]'
+            'Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked'
+            ''
+            '[Files]'
+            'Source: "out-wpf\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs'
+            ''
+            '[Icons]'
+            'Name: "{group}\4Kings TV (WPF)"; Filename: "{app}\{#MyAppExeName}"'
+            'Name: "{autodesktop}\4Kings TV (WPF)"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon'
+            ''
+            '[Run]'
+            'Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, ''&'', ''&&'')}}"; Flags: nowait postinstall skipifsilent'
+          ) -join "`r`n"
+
+          Set-Content -Path "installer.iss" -Value $iss -Encoding UTF8
+          & $iscc "installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup build failed with exit code $LASTEXITCODE" }
+
       - name: Package release assets
         shell: pwsh
         run: |
@@ -107,6 +160,6 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Soft Minimal UI + EPG guide: multi-source XMLTV EPG with local cache, Now/Next progress, selected-channel EPG schedule list, better EPG name matching, redesigned layout, playlist loader with cache/custom playlists, search/group/sort, LibVLC playback, fullscreen/compact/always-on-top, failover, diagnostics, and saved settings. Built as self-contained Windows x64 EXE."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Includes Windows installer (Setup EXE) + portable EXE/ZIP. Soft Minimal UI + EPG guide: multi-source XMLTV EPG with local cache, Now/Next progress, selected-channel EPG schedule list, better EPG name matching, redesigned layout, playlist loader with cache/custom playlists, search/group/sort, LibVLC playback, fullscreen/compact/always-on-top, failover, diagnostics, and saved settings."
           fi
           gh release upload "$TAG" out-release/* --clobber

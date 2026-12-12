@@ -54,7 +54,7 @@ public class EpgService
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
         if (!_http.DefaultRequestHeaders.UserAgent.Any())
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.11");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.12");
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache", "epg");
         try { IODirectory.CreateDirectory(_cacheDir); } catch { }
     }

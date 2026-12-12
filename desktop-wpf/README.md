@@ -2,7 +2,8 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.11.0)
+## Current features (v0.12.0)
+- **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, cleaner cards/spacing/controls/settings sections
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
 - **Custom playlist source**: load M3U from URL or local file
@@ -53,7 +54,13 @@ Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 - Playlist cache: `%AppData%\4KingsTV-WPF\cache\*.m3u`
 - EPG cache: `%AppData%\4KingsTV-WPF\cache\epg\*`
 
+## Release assets (GitHub Actions)
+- `4KingsTV-WPF-Setup-<version>.exe` (Windows installer, Inno Setup)
+- `4KingsTV-WPF.exe` (portable/self-contained)
+- `4KingsTV-WPF-<version>-win-x64.zip`
+- `SHA256SUMS.txt`
+
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
 - EPG matching is best-effort (tvg-id / name normalization). Multiple sources are merged; failed sources are skipped with warnings.
-- This is an MVP. Next planned steps: full EPG guide (day/grid view), reconnect diagnostics, more UI polish, installer packaging, and more player controls.
+- This is an MVP. Next planned steps: full EPG guide (day/grid view), reconnect diagnostics, more UI polish, and more player controls.
