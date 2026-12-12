@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.15.0)
+## Current features (v0.16.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, cleaner cards/spacing/controls/settings sections
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
@@ -24,8 +24,9 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **Compact mode** and **Fullscreen** mode (ESC exits fullscreen/compact)
 - **Always on top** option
 - **Automatic mirror failover** when a stream errors/ends (configurable)
+- **Auto-reconnect with backoff** when mirrors are exhausted/single-mirror streams fail (configurable max attempts)
 - **Favorites** and **Recent channels** (saved locally)
-- **Advanced settings**: auto-play last channel, auto-failover, always-on-top, network caching, failover delay, playlist load timeout, User-Agent, EPG URLs
+- **Advanced settings**: auto-play last channel, auto-failover, always-on-top, network caching, failover delay, max reconnect attempts, playlist load timeout, User-Agent, EPG URLs
 - **Settings persistence** (last source/channel/group/sort, custom playlists, volume, mute, filters, layout/playback/network settings, EPG URLs)
 - Channel logo preview (sidebar + hero)
 - Playback status summary (mode/mirror/volume/source) and last error display

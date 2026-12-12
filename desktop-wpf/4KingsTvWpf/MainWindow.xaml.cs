@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private Media? _currentMedia;
     private int _currentMirrorIndex;
     private int _failoverAttemptsForCurrentPlay;
+    private int _reconnectAttempts;
     private bool _isInitializing;
     private bool _userInitiatedStop;
     private bool _isSwitchingMirror;
@@ -77,7 +78,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.15" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.16" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -138,6 +139,7 @@ public partial class MainWindow : Window
         player.Playing += (_, _) => Dispatcher.Invoke(() =>
         {
             _failoverAttemptsForCurrentPlay = 0;
+            _reconnectAttempts = 0;
             SetLastError(null);
             _vm.PlayerStatusText = "Playing.";
             if (_vm.SelectedChannel != null)
@@ -310,6 +312,7 @@ public partial class MainWindow : Window
         }
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
         PersistState();
     }
@@ -429,7 +432,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Play_Click(object sender, RoutedEventArgs e) => PlayCurrentMirror(userInitiated: true);
+    private void Play_Click(object sender, RoutedEventArgs e)
+    {
+        _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
+        PlayCurrentMirror(userInitiated: true);
+    }
     private void Pause_Click(object sender, RoutedEventArgs e) => _mediaPlayer?.Pause();
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
@@ -445,6 +453,7 @@ public partial class MainWindow : Window
         if (_vm.SelectedChannel == null || _vm.SelectedChannel.Urls.Count == 0) return;
         _currentMirrorIndex = (_currentMirrorIndex + 1) % _vm.SelectedChannel.Urls.Count;
         _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
     }
 
@@ -534,7 +543,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.15" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.16" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -575,8 +584,13 @@ public partial class MainWindow : Window
         else
             _state.LoadTimeoutSeconds = 25;
 
+        if (int.TryParse((MaxReconnectAttemptsBox.Text ?? "").Trim(), out var mr))
+            _state.MaxReconnectAttempts = Math.Clamp(mr, 0, 10);
+        else
+            _state.MaxReconnectAttempts = 3;
+
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.15" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.16" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -592,7 +606,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.15" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.16" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -749,6 +763,7 @@ public partial class MainWindow : Window
     {
         if (_vm.SelectedChannel == null) return;
         _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
     }
 
@@ -756,6 +771,7 @@ public partial class MainWindow : Window
     {
         if (_vm.SelectedChannel == null) return;
         _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
         _vm.PlayerStatusText = "Reconnecting...";
         PlayCurrentMirror(userInitiated: true);
     }
@@ -765,6 +781,7 @@ public partial class MainWindow : Window
         if (_vm.SelectedChannel == null) return;
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
     }
 
@@ -1036,7 +1053,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.15.0",
+                $"Version: 0.16.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1268,31 +1285,51 @@ public partial class MainWindow : Window
         if (!_state.AutoFailoverEnabled)
         {
             _vm.PlayerStatusText = $"Playback failed ({reason}). Auto-failover is disabled.";
+            SetLastError($"Playback failed ({reason}). Auto-failover is disabled.");
+            UpdatePlaybackSummary("State: Failed");
             return;
         }
         if (_userInitiatedStop || _isSwitchingMirror) return;
         if (_vm.SelectedChannel == null) return;
         var urls = _vm.SelectedChannel.Urls;
-        if (urls.Count <= 1)
+        if (urls.Count == 0) return;
+
+        // 1) Try next mirror first (if available).
+        if (urls.Count > 1 && _failoverAttemptsForCurrentPlay < urls.Count - 1)
         {
-            _vm.PlayerStatusText = $"Playback failed ({reason}). No other mirror available.";
+            _failoverAttemptsForCurrentPlay++;
+            _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
+            _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
+            UpdatePlaybackSummary("State: Failover");
+            SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000));
             return;
         }
-        if (_failoverAttemptsForCurrentPlay >= urls.Count - 1)
+
+        // 2) No more mirrors (or single mirror): reconnect same mirror with backoff.
+        var maxReconnect = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10);
+        if (_reconnectAttempts >= maxReconnect)
         {
-            _vm.PlayerStatusText = $"Playback failed ({reason}). All mirrors tried.";
-            SetLastError($"Playback failed ({reason}). All mirrors tried.");
+            var msg = urls.Count > 1
+                ? $"Playback failed ({reason}). All mirrors tried and reconnect attempts exhausted."
+                : $"Playback failed ({reason}). Reconnect attempts exhausted ({maxReconnect}).";
+            _vm.PlayerStatusText = msg;
+            SetLastError(msg);
             UpdatePlaybackSummary("State: Failed");
             return;
         }
 
-        _failoverAttemptsForCurrentPlay++;
-        _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
-        _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
-        UpdatePlaybackSummary("State: Failover");
-        var channelKey = _vm.SelectedChannel.Key;
+        _reconnectAttempts++;
+        var delayMs = Math.Clamp(1500 * _reconnectAttempts, 1000, 10000);
+        _vm.PlayerStatusText = urls.Count > 1
+            ? $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})..."
+            : $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})...";
+        UpdatePlaybackSummary($"State: Reconnecting {_reconnectAttempts}/{maxReconnect}");
+        SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, delayMs);
+    }
+
+    private void SchedulePlayCurrentMirror(string channelKey, int delayMs)
+    {
         var seq = _playSequence;
-        var delayMs = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000);
         _ = Task.Run(async () =>
         {
             await Task.Delay(delayMs);
