@@ -1,0 +1,98 @@
+name: Build WPF Windows
+
+on:
+  push:
+    branches: ["arena/59866359-iptv"]
+    paths:
+      - "desktop-wpf/**"
+      - ".github/workflows/desktop-wpf-windows.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (e.g. 0.1.0)"
+        required: false
+        default: "0.1.0"
+      publish_release:
+        description: "Upload EXE to GitHub Release (wpf-v<version>)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-wpf-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build WPF EXE
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        shell: pwsh
+        working-directory: desktop-wpf/4KingsTvWpf
+        run: dotnet restore
+
+      - name: Build
+        shell: pwsh
+        working-directory: desktop-wpf/4KingsTvWpf
+        run: dotnet build -c Release --no-restore
+
+      - name: Publish (win-x64 self-contained single-file)
+        shell: pwsh
+        working-directory: desktop-wpf/4KingsTvWpf
+        run: |
+          dotnet publish -c Release -r win-x64 --self-contained true `
+            /p:PublishSingleFile=true `
+            /p:IncludeNativeLibrariesForSelfExtract=true `
+            /p:EnableCompressionInSingleFile=true `
+            -o ../../out-wpf
+
+      - name: List outputs
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path out-wpf) { Get-ChildItem -Recurse out-wpf | Select-Object FullName,Length } else { Write-Host "no out-wpf" }
+
+      - name: Package release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out-release | Out-Null
+          Get-ChildItem out-wpf/*.exe | Copy-Item -Destination out-release/
+          Compress-Archive -Path "out-wpf/*" -DestinationPath "out-release/4KingsTV-WPF-${{ inputs.version || '0.1.0' }}-win-x64.zip" -Force
+          $hashes = Get-ChildItem out-release/* | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" }
+          $hashes | Set-Content -Path out-release/SHA256SUMS.txt -Encoding utf8
+          Get-Content out-release/SHA256SUMS.txt
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4KingsTV-WPF-Windows
+          path: out-release/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version || '0.1.0' }}"
+          TAG="wpf-v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, uploading assets..."
+          else
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF MVP scaffold (C# / .NET 8 / WPF / LibVLCSharp). Includes playlist loader, channel list/search, basic playback, and mirror switch. Built as self-contained Windows x64 EXE."
+          fi
+          gh release upload "$TAG" out-release/* --clobber
