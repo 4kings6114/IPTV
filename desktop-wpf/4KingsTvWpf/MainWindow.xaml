@@ -56,7 +56,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.20.0 - live playback state badges + clearer status UI" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.21.0 - volume/mute UX + empty-state channel list" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -155,7 +155,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.20" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.21" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -406,6 +406,23 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
+                <Border Grid.Row="4" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="20" MaxWidth="320">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowEmptyChannelState}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="No channels found" FontSize="18" FontWeight="SemiBold" Foreground="#D1D5DB" HorizontalAlignment="Center" TextAlignment="Center"/>
+                        <TextBlock Text="{Binding EmptyChannelStateText}" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
                 <Border Grid.Row="5" Background="#121922" CornerRadius="12" Padding="10" Margin="0,10,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
                     <TextBlock Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}"/>
                 </Border>
@@ -488,11 +505,13 @@
                     <Button Content="Copy URL" Click="CopyUrl_Click"/>
                     <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
                     <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
-                    <Button Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
+                    <Button x:Name="MuteButton" Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
                     <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Volume" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <Slider x:Name="VolumeSlider" Width="180" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                            <TextBlock x:Name="VolumeValueText" Text="80%" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" Width="42"/>
+                            <TextBlock x:Name="MuteStateText" Text="" Foreground="#FCA5A5" VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Border>
                 </WrapPanel>

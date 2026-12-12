@@ -239,6 +239,22 @@ public class MainViewModel : INotifyPropertyChanged
             FilteredChannels.Add(c);
 
         ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels";
+        OnPropertyChanged(nameof(ShowEmptyChannelState));
+        OnPropertyChanged(nameof(EmptyChannelStateText));
+    }
+
+    public bool ShowEmptyChannelState => AllChannels.Count > 0 && FilteredChannels.Count == 0;
+    public string EmptyChannelStateText
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(SearchText)) return $"No channels match \"{SearchText.Trim()}\".";
+            if (FilterMode == "Favorites") return "No favorite channels yet.";
+            if (FilterMode == "Recent") return "No recently played channels yet.";
+            if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
+                return $"No channels in \"{SelectedGroup}\".";
+            return "No channels found.";
+        }
     }
 
     public bool ToggleFavorite(Channel channel)
