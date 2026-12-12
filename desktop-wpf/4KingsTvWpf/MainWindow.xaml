@@ -8,16 +8,17 @@
         Title="4Kings TV (WPF)" Height="940" Width="1600"
         MinHeight="780" MinWidth="1280"
         Background="{StaticResource BgBrush}"
-        WindowStartupLocation="CenterScreen">
-    <Grid Margin="16">
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_KeyDown">
+    <Grid x:Name="MainGrid" Margin="16">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="340"/>
-            <ColumnDefinition Width="460"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="340"/>
+            <ColumnDefinition x:Name="ChannelsColumn" Width="460"/>
+            <ColumnDefinition x:Name="PlayerColumn" Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18" Margin="0,0,14,0">
+        <Border x:Name="SidebarBorder" Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18" Margin="0,0,14,0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
                     <TextBlock Text="4Kings TV" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
@@ -36,7 +37,7 @@
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                     <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,0"/>
-                    <TextBlock Text="v0.5.0 - custom playlists + advanced settings" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
+                    <TextBlock Text="v0.6.0 - fullscreen + diagnostics + sort" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -117,7 +118,7 @@
         </Border>
 
         <!-- Channels -->
-        <Border Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18" Margin="0,0,14,0">
+        <Border x:Name="ChannelsBorder" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18" Margin="0,0,14,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -148,6 +149,7 @@
                 <Grid Grid.Row="2" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="150"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="GroupCombo"
@@ -156,7 +158,14 @@
                               ItemsSource="{Binding Groups}"
                               SelectedItem="{Binding SelectedGroup}"
                               SelectionChanged="GroupCombo_SelectionChanged"/>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox x:Name="SortCombo"
+                              Grid.Column="1"
+                              Margin="0,0,8,0"
+                              ItemsSource="{Binding SortModes}"
+                              SelectedItem="{Binding SortMode}"
+                              SelectionChanged="SortCombo_SelectionChanged"
+                              ToolTip="Sort channels"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="All" Click="FilterAll_Click" Margin="0,0,8,0"/>
                         <Button Content="Favorites" Click="FilterFavorites_Click" Margin="0,0,8,0"/>
                         <Button Content="Recent" Click="FilterRecent_Click" Margin="0"/>
@@ -212,7 +221,7 @@
                     <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <Border Grid.Row="1" Background="#000000" CornerRadius="18" ClipToBounds="True">
+                <Border Grid.Row="1" Background="#000000" CornerRadius="18" ClipToBounds="True" PreviewMouseLeftButtonDown="VideoArea_MouseLeftButtonDown">
                     <vlc:VideoView x:Name="VideoView"/>
                 </Border>
 
@@ -222,7 +231,9 @@
                     <Button Content="Stop" Click="Stop_Click"/>
                     <Button Content="Retry" Click="Retry_Click"/>
                     <Button Content="Next mirror" Click="NextMirror_Click"/>
+                    <Button Content="Fullscreen" Click="Fullscreen_Click"/>
                     <Button Content="Copy URL" Click="CopyUrl_Click"/>
+                    <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
                     <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
                     <Button Content="Mute" Click="Mute_Click" Margin="0"/>
                     <StackPanel Orientation="Horizontal" Margin="16,4,0,0" VerticalAlignment="Center">

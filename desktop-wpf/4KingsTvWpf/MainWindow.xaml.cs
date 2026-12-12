@@ -30,6 +30,13 @@ public partial class MainWindow : Window
     private bool _pendingAutoPlayOnStartup;
     private string _currentSourceMode = "pack"; // pack | custom
     private string _currentCustomSource = "";
+    private bool _isFullscreen;
+    private WindowState _restoreWindowState = WindowState.Normal;
+    private WindowStyle _restoreWindowStyle = WindowStyle.SingleBorderWindow;
+    private ResizeMode _restoreResizeMode = ResizeMode.CanResize;
+    private GridLength _restoreSidebarWidth;
+    private GridLength _restoreChannelsWidth;
+    private Thickness _restoreMainMargin;
 
     public MainWindow()
     {
@@ -51,6 +58,7 @@ public partial class MainWindow : Window
             _vm.RecentKeys.Clear();
             _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
             _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
+            _vm.SortMode = _state.SortMode is "Name" or "GroupName" ? _state.SortMode : "Default";
             _vm.CustomPlaylists.Clear();
             foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
             {
@@ -599,6 +607,108 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SortCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        PersistState();
+    }
+
+    private void Fullscreen_Click(object sender, RoutedEventArgs e) => ToggleFullscreen();
+
+    private void VideoArea_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ClickCount >= 2)
+        {
+            ToggleFullscreen();
+            e.Handled = true;
+        }
+    }
+
+    private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Escape && _isFullscreen)
+        {
+            ToggleFullscreen();
+            e.Handled = true;
+        }
+    }
+
+    private void ToggleFullscreen()
+    {
+        if (!_isFullscreen)
+        {
+            _restoreWindowState = WindowState;
+            _restoreWindowStyle = WindowStyle;
+            _restoreResizeMode = ResizeMode;
+            _restoreSidebarWidth = SidebarColumn.Width;
+            _restoreChannelsWidth = ChannelsColumn.Width;
+            _restoreMainMargin = MainGrid.Margin;
+
+            SidebarBorder.Visibility = Visibility.Collapsed;
+            ChannelsBorder.Visibility = Visibility.Collapsed;
+            SidebarColumn.Width = new GridLength(0);
+            ChannelsColumn.Width = new GridLength(0);
+            MainGrid.Margin = new Thickness(0);
+
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+            _isFullscreen = true;
+            _vm.StatusText = "Fullscreen mode (ESC to exit).";
+        }
+        else
+        {
+            WindowStyle = _restoreWindowStyle;
+            ResizeMode = _restoreResizeMode;
+            WindowState = _restoreWindowState;
+
+            SidebarColumn.Width = _restoreSidebarWidth;
+            ChannelsColumn.Width = _restoreChannelsWidth;
+            MainGrid.Margin = _restoreMainMargin;
+            SidebarBorder.Visibility = Visibility.Visible;
+            ChannelsBorder.Visibility = Visibility.Visible;
+
+            _isFullscreen = false;
+            _vm.StatusText = "Exited fullscreen.";
+        }
+    }
+
+    private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var ch = _vm.SelectedChannel;
+            var lines = new List<string>
+            {
+                "4Kings TV WPF Diagnostics",
+                $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
+                $"Version: 0.6.0",
+                $"Source mode: {_currentSourceMode}",
+                $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
+                $"Custom source: {_currentCustomSource}",
+                $"Selected channel: {ch?.Name ?? "(none)"}",
+                $"Channel group: {ch?.Group ?? ""}",
+                $"Channel key: {ch?.Key ?? ""}",
+                $"Current URL: {_vm.CurrentUrl}",
+                $"Mirror: {(_vm.SelectedChannel == null ? 0 : _currentMirrorIndex + 1)}/{_vm.SelectedChannel?.Urls.Count ?? 0}",
+                $"Player status: {_vm.PlayerStatusText}",
+                $"App status: {_vm.StatusText}",
+                $"Filter: {_vm.FilterMode} / Group: {_vm.SelectedGroup} / Sort: {_vm.SortMode}",
+                $"Auto-failover: {_state.AutoFailoverEnabled}",
+                $"Failover delay ms: {_state.FailoverDelayMs}",
+                $"Network caching ms: {_state.NetworkCachingMs}",
+                $"Load timeout sec: {_state.LoadTimeoutSeconds}",
+                $"User-Agent: {_state.UserAgent}"
+            };
+            Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            _vm.StatusText = "Diagnostics copied to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy diagnostics: " + ex.Message;
+        }
+    }
+
     private void PlayCurrentMirror(bool userInitiated)
     {
         if (_libVlc == null || _mediaPlayer == null || _vm.SelectedChannel == null) return;
@@ -707,6 +817,7 @@ public partial class MainWindow : Window
             _state.Muted = _mediaPlayer?.Mute ?? false;
             _state.FilterMode = _vm.FilterMode;
             _state.LastGroupFilter = _vm.SelectedGroup;
+            _state.SortMode = _vm.SortMode;
             _state.FavoriteKeys = _vm.FavoriteKeys.ToList();
             _state.RecentKeys = _vm.RecentKeys.Take(40).ToList();
             _state.CustomPlaylists = _vm.CustomPlaylists

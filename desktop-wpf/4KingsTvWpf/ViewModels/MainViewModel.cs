@@ -18,6 +18,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _filterMode = "All"; // All | Favorites | Recent
     private string _selectedGroup = "All groups";
     private string _customSourceInput = "";
+    private string _sortMode = "Default"; // Default | Name | GroupName
 
     public ObservableCollection<PlaylistPack> Packs { get; } = new();
     public ObservableCollection<Channel> AllChannels { get; } = new();
@@ -113,6 +114,19 @@ public class MainViewModel : INotifyPropertyChanged
         set { _customSourceInput = value; OnPropertyChanged(); }
     }
 
+    public string SortMode
+    {
+        get => _sortMode;
+        set
+        {
+            _sortMode = string.IsNullOrWhiteSpace(value) ? "Default" : value;
+            OnPropertyChanged();
+            ApplyFilter();
+        }
+    }
+
+    public IReadOnlyList<string> SortModes { get; } = new[] { "Default", "Name", "GroupName" };
+
     public bool IsAllMode => FilterMode == "All";
     public bool IsFavoritesMode => FilterMode == "Favorites";
     public bool IsRecentMode => FilterMode == "Recent";
@@ -181,6 +195,16 @@ public class MainViewModel : INotifyPropertyChanged
                 (c.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (c.Group?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 (c.TvgId?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        if (FilterMode != "Recent") // recent keeps recency order
+        {
+            src = SortMode switch
+            {
+                "Name" => src.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Group, StringComparer.OrdinalIgnoreCase),
+                "GroupName" => src.OrderBy(c => c.Group, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase),
+                _ => src
+            };
         }
 
         FilteredChannels.Clear();
