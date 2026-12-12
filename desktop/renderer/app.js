@@ -3750,7 +3750,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.1');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4090,9 +4090,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.1');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.7.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.7.1');
     }
   }
 
@@ -5430,7 +5430,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.7.0';
+    if (!window._appVersion) window._appVersion = '1.7.1';
 
     // Always-on-top initial state
     try {
