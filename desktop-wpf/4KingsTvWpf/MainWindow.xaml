@@ -5,71 +5,93 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
         mc:Ignorable="d"
-        Title="4Kings TV (WPF)" Height="940" Width="1600"
+        Title="4Kings TV (WPF)" Height="940" Width="1620"
         MinHeight="780" MinWidth="1280"
         Background="{StaticResource BgBrush}"
         WindowStartupLocation="CenterScreen"
         PreviewKeyDown="Window_KeyDown">
     <Grid x:Name="MainGrid" Margin="16">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="340"/>
-            <ColumnDefinition x:Name="ChannelsColumn" Width="460"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="332"/>
+            <ColumnDefinition x:Name="ChannelsColumn" Width="500"/>
             <ColumnDefinition x:Name="PlayerColumn" Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
-        <Border x:Name="SidebarBorder" Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18" Margin="0,0,14,0">
+        <Border x:Name="SidebarBorder" Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" Margin="0,0,14,0" BorderBrush="#14FFFFFF" BorderThickness="1">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-                    <TextBlock Text="4Kings TV" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
-                    <TextBlock Text="WPF Desktop (MVP)" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                <StackPanel DockPanel.Dock="Top" Margin="2,2,2,18">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Border Width="38" Height="38" CornerRadius="12" Background="#243244" Margin="0,0,10,0">
+                            <TextBlock Text="4K" Foreground="#93C5FD" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="4Kings TV" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
+                            <TextBlock Text="Desktop Player" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="SOFT MINIMAL WPF" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-                    <TextBlock Text="Playlists" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
-                    <ListBox x:Name="PacksList"
-                             ItemsSource="{Binding Packs}"
-                             SelectedItem="{Binding SelectedPack}"
-                             DisplayMemberPath="Title"
-                             Height="150"
-                             SelectionChanged="PacksList_SelectionChanged"/>
+                    <TextBlock Text="PLAYLISTS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,8"/>
+                    <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                        <ListBox x:Name="PacksList"
+                                 ItemsSource="{Binding Packs}"
+                                 SelectedItem="{Binding SelectedPack}"
+                                 DisplayMemberPath="Title"
+                                 Height="150"
+                                 SelectionChanged="PacksList_SelectionChanged"/>
+                    </Border>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,0"/>
-                    <TextBlock Text="v0.7.0 - compact/always-on-top + better status" Foreground="#7F93A8" FontSize="11" Margin="0,10,0,0"/>
+                    <Border Background="#121922" CornerRadius="14" Padding="12" BorderBrush="#10FFFFFF" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="STATUS" FontSize="10" Foreground="{StaticResource MutedBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="v0.8.0 - Soft Minimal UI redesign pass" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12">
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="Selected channel" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                                <Border x:Name="ChannelLogoBorder" Width="64" Height="64" CornerRadius="14" Background="#111827" Margin="0,10,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
-                                    <Image x:Name="ChannelLogoImage" Stretch="Uniform" Margin="6"/>
-                                </Border>
-                                <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding NowPlayingText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <TextBlock Text="NOW SELECTED" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="ChannelLogoBorder" Width="64" Height="64" CornerRadius="16" Background="#111827" Margin="0,0,12,0" Visibility="Collapsed">
+                                        <Image x:Name="ChannelLogoImage" Stretch="Uniform" Margin="6"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding NowPlayingText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,12,0,0"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12">
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="Custom playlists" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"/>
-
+                                <TextBlock Text="CUSTOM PLAYLISTS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
                                 <TextBlock Text="Source (URL or local file path)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
                                 <TextBox x:Name="CustomSourceBox"
                                          Text="{Binding CustomSourceInput, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="Paste M3U URL or local file path"/>
 
-                                <TextBlock Text="Playlist name (for saving)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
+                                <TextBlock Text="Playlist name" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
                                 <TextBox x:Name="CustomNameBox" ToolTip="Name for saved custom playlist"/>
 
                                 <WrapPanel Margin="0,10,0,0">
-                                    <Button Content="Load URL/path" Click="LoadCustomSource_Click" Margin="0,0,8,8"/>
-                                    <Button Content="Open file..." Click="OpenM3uFile_Click" Margin="0,0,8,8"/>
-                                    <Button Content="Save" Click="SaveCustomPlaylist_Click" Margin="0,0,8,8"/>
+                                    <Button Content="Load URL/path" Click="LoadCustomSource_Click"/>
+                                    <Button Content="Open file..." Click="OpenM3uFile_Click"/>
+                                    <Button Content="Save" Click="SaveCustomPlaylist_Click"/>
                                     <Button Content="Delete" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
                                 </WrapPanel>
 
@@ -82,9 +104,9 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14">
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="Settings" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"/>
+                                <TextBlock Text="SETTINGS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
                                 <CheckBox x:Name="AutoPlayLastCheck" Content="Auto-play last channel on startup"
                                           Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
                                           Checked="SettingChanged" Unchecked="SettingChanged"/>
@@ -95,24 +117,31 @@
                                           Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"
                                           Checked="AlwaysOnTopChanged" Unchecked="AlwaysOnTopChanged"/>
 
-                                <TextBlock Text="Network caching (ms)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
-                                <TextBox x:Name="NetworkCachingBox" Width="140" HorizontalAlignment="Left" Text="1500" LostFocus="SettingBox_LostFocus"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="Network caching (ms)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="NetworkCachingBox" Text="1500" LostFocus="SettingBox_LostFocus"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Failover delay (ms)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="FailoverDelayBox" Text="800" LostFocus="SettingBox_LostFocus"/>
+                                    </StackPanel>
+                                </Grid>
 
-                                <TextBlock Text="Failover delay (ms)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="FailoverDelayBox" Width="140" HorizontalAlignment="Left" Text="800" LostFocus="SettingBox_LostFocus"/>
-
-                                <TextBlock Text="Playlist load timeout (sec)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
+                                <TextBlock Text="Playlist load timeout (sec)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="LoadTimeoutBox" Width="140" HorizontalAlignment="Left" Text="25" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.5" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.8" LostFocus="SettingBox_LostFocus"/>
 
-                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                    <Button Content="Open settings folder" Click="OpenSettingsFolder_Click" Margin="0,0,8,0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <Button Content="Clear playlist cache" Click="ClearCache_Click" Margin="0"/>
-                                </StackPanel>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="Open settings folder" Click="OpenSettingsFolder_Click"/>
+                                    <Button Content="Clear playlist cache" Click="ClearCache_Click" Margin="0,0,0,8"/>
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -121,9 +150,10 @@
         </Border>
 
         <!-- Channels -->
-        <Border x:Name="ChannelsBorder" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18" Margin="0,0,14,0">
+        <Border x:Name="ChannelsBorder" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" Margin="0,0,14,0" BorderBrush="#14FFFFFF" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -131,12 +161,42 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                    <TextBlock Text="Channels" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
-                    <TextBlock Text="Browse, filter, and play live TV" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                <StackPanel Grid.Row="0" Margin="2,2,0,14">
+                    <TextBlock Text="CHANNEL BROWSER" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                    <TextBlock Text="Channels" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0"/>
+                    <TextBlock Text="Find a channel, switch groups, and start watching." FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <Grid Grid.Row="1" Margin="0,0,0,10">
+                <!-- Hero / Now Watching -->
+                <Border Grid.Row="1" Background="#1A2330" CornerRadius="20" Padding="16" Margin="0,0,0,14" BorderBrush="#18FFFFFF" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,14,0">
+                            <Border Background="#243244" CornerRadius="999" Padding="10,4" HorizontalAlignment="Left">
+                                <TextBlock Text="NOW WATCHING" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
+                            </Border>
+                            <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                                    <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="11" Foreground="#BFDBFE"/>
+                                </Border>
+                                <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                                    <TextBlock Text="LIVE TV" FontSize="11" Foreground="#D1FAE5"/>
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" x:Name="HeroLogoBorder" Width="112" Height="112" CornerRadius="20" Background="#111827" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Image x:Name="HeroLogoImage" Stretch="Uniform" Margin="12"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -146,10 +206,10 @@
                              Margin="0,0,8,0"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Search channels"/>
-                    <Button Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0"/>
+                    <Button Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0,0,0,8"/>
                 </Grid>
 
-                <Grid Grid.Row="2" Margin="0,0,0,10">
+                <Grid Grid.Row="3" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="150"/>
@@ -169,21 +229,21 @@
                               SelectionChanged="SortCombo_SelectionChanged"
                               ToolTip="Sort channels"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
-                        <Button Content="All" Click="FilterAll_Click" Margin="0,0,8,0"/>
-                        <Button Content="Favorites" Click="FilterFavorites_Click" Margin="0,0,8,0"/>
-                        <Button Content="Recent" Click="FilterRecent_Click" Margin="0"/>
+                        <Button Content="All" Click="FilterAll_Click"/>
+                        <Button Content="Favorites" Click="FilterFavorites_Click"/>
+                        <Button Content="Recent" Click="FilterRecent_Click" Margin="0,0,0,8"/>
                     </StackPanel>
                 </Grid>
 
                 <ListBox x:Name="ChannelsList"
-                         Grid.Row="3"
+                         Grid.Row="4"
                          ItemsSource="{Binding FilteredChannels}"
                          SelectedItem="{Binding SelectedChannel}"
                          SelectionChanged="ChannelsList_SelectionChanged"
                          MouseDoubleClick="ChannelsList_MouseDoubleClick">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#1D2632" CornerRadius="14" Padding="12" Margin="0,0,0,8">
+                            <Border Background="#1D2632" CornerRadius="16" Padding="12" Margin="0,0,0,8" BorderBrush="#10FFFFFF" BorderThickness="1">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -192,11 +252,11 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{Binding FavoriteGlyph}" Foreground="#FCD34D" FontSize="12" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Group}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Group}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" Background="#243244" CornerRadius="8" Padding="8,4" VerticalAlignment="Top" Margin="10,0,0,0">
+                                    <Border Grid.Column="1" Background="#243244" CornerRadius="10" Padding="10,5" VerticalAlignment="Top" Margin="10,0,0,0">
                                         <TextBlock Text="{Binding Quality}" FontSize="10" Foreground="#BFDBFE"/>
                                     </Border>
                                 </Grid>
@@ -205,12 +265,14 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <TextBlock Grid.Row="4" Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
+                <Border Grid.Row="5" Background="#121922" CornerRadius="12" Padding="10" Margin="0,10,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                    <TextBlock Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}"/>
+                </Border>
             </Grid>
         </Border>
 
         <!-- Player -->
-        <Border Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="22" Padding="18">
+        <Border Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" BorderBrush="#14FFFFFF" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -219,16 +281,37 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                    <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
-                </StackPanel>
+                <Grid Grid.Row="0" Margin="2,2,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="PLAYER" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SelectedChannel.Name}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding SelectedChannel.Group}" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Border Background="#243244" CornerRadius="999" Padding="10,5" Margin="0,0,8,0">
+                            <TextBlock Text="LIVE" FontSize="10" FontWeight="SemiBold" Foreground="#86EFAC"/>
+                        </Border>
+                        <Border Background="#243244" CornerRadius="999" Padding="10,5">
+                            <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
 
-                <Border Grid.Row="1" Background="#000000" CornerRadius="18" ClipToBounds="True" PreviewMouseLeftButtonDown="VideoArea_MouseLeftButtonDown">
-                    <vlc:VideoView x:Name="VideoView"/>
+                <Border Grid.Row="1" Background="#000000" CornerRadius="20" ClipToBounds="True" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                        PreviewMouseLeftButtonDown="VideoArea_MouseLeftButtonDown">
+                    <Grid>
+                        <vlc:VideoView x:Name="VideoView"/>
+                        <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="14" Background="#66000000" CornerRadius="10" Padding="10,6">
+                            <TextBlock Text="{Binding NowPlayingText}" Foreground="White" FontSize="11"/>
+                        </Border>
+                    </Grid>
                 </Border>
 
-                <WrapPanel Grid.Row="2" Margin="0,14,0,0">
+                <WrapPanel Grid.Row="2" Margin="0,16,0,0">
                     <Button Content="Play" Click="Play_Click"/>
                     <Button Content="Pause" Click="Pause_Click"/>
                     <Button Content="Stop" Click="Stop_Click"/>
@@ -239,17 +322,19 @@
                     <Button Content="Copy URL" Click="CopyUrl_Click"/>
                     <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
                     <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
-                    <Button Content="Mute" Click="Mute_Click" Margin="0"/>
-                    <StackPanel Orientation="Horizontal" Margin="16,4,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Vol" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <Slider x:Name="VolumeSlider" Width="180" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
-                    </StackPanel>
+                    <Button Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
+                    <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Volume" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Slider x:Name="VolumeSlider" Width="180" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                        </StackPanel>
+                    </Border>
                 </WrapPanel>
 
-                <Border Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="14" Padding="12" Margin="0,14,0,0">
+                <Border Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,6,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="Playback info" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="PLAYBACK INFO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding CurrentUrl}" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>

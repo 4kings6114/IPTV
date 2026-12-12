@@ -2,8 +2,8 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.7.0)
-- Soft Minimal dark UI (sidebar + channel list + player)
+## Current features (v0.8.0)
+- **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, cleaner cards/spacing/controls/settings sections
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
 - **Custom playlist source**: load M3U from URL or local file
 - **Saved custom playlists**: save/name/delete/reload custom sources
@@ -19,7 +19,7 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **Favorites** and **Recent channels** (saved locally)
 - **Advanced settings**: auto-play last channel, auto-failover, always-on-top, network caching, failover delay, playlist load timeout, User-Agent
 - **Settings persistence** (last source/channel/group/sort, custom playlists, volume, mute, filters, layout/playback/network settings)
-- Channel logo preview (when available)
+- Channel logo preview (sidebar + hero)
 - Playback status summary (mode/mirror/volume/source) and last error display
 - Buttons to open settings folder and clear playlist cache
 
@@ -48,4 +48,4 @@ Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 
 ## Notes
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
-- This is an MVP. Next planned steps: EPG, reconnect diagnostics, UI polish, installer packaging, and more player controls.
+- This is an MVP. Next planned steps: EPG, reconnect diagnostics, more UI polish, installer packaging, and more player controls.

@@ -74,7 +74,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.7" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.8" : _state.UserAgent;
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
             _isCompact = _state.CompactMode;
@@ -317,6 +317,14 @@ public partial class MainWindow : Window
                 bmp.EndInit();
                 ChannelLogoImage.Source = bmp;
                 ChannelLogoBorder.Visibility = Visibility.Visible;
+
+                var bmp2 = new System.Windows.Media.Imaging.BitmapImage();
+                bmp2.BeginInit();
+                bmp2.UriSource = uri;
+                bmp2.DecodePixelWidth = 256;
+                bmp2.EndInit();
+                HeroLogoImage.Source = bmp2;
+                HeroLogoBorder.Visibility = Visibility.Visible;
                 return;
             }
         }
@@ -327,6 +335,8 @@ public partial class MainWindow : Window
 
         ChannelLogoImage.Source = null;
         ChannelLogoBorder.Visibility = Visibility.Collapsed;
+        HeroLogoImage.Source = null;
+        HeroLogoBorder.Visibility = Visibility.Collapsed;
     }
 
     private void SetLastError(string? message)
@@ -466,7 +476,7 @@ public partial class MainWindow : Window
             _state.LoadTimeoutSeconds = 25;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.7" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.8" : ua;
 
         _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
     }
@@ -476,7 +486,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.7" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.8" : _state.UserAgent;
     }
 
     private void OpenSettingsFolder_Click(object sender, RoutedEventArgs e)
@@ -773,7 +783,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.7.0",
+                $"Version: 0.8.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",

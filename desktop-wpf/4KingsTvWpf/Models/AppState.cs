@@ -22,5 +22,5 @@ public class AppState
     public int NetworkCachingMs { get; set; } = 1500;
     public int LoadTimeoutSeconds { get; set; } = 25;
     public int FailoverDelayMs { get; set; } = 800;
-    public string UserAgent { get; set; } = "4KingsTV-WPF/0.6";
+    public string UserAgent { get; set; } = "4KingsTV-WPF/0.8";
 }
