@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   showWindow: () => ipcRenderer.invoke('show-window'),
   quitApp: () => ipcRenderer.invoke('quit-app'),
   openInVlc: (url) => ipcRenderer.invoke('open-in-vlc', url),
+  setNetworkPreferences: (prefs) => ipcRenderer.invoke('set-network-preferences', prefs),
+  setPlaybackActive: (active) => ipcRenderer.invoke('set-playback-active', active),
   onTrayCommand: (cb) => {
     if (typeof cb !== 'function') return () => {};
     const listener = (_event, cmd) => cb(cmd);

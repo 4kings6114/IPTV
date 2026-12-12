@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.6.0</span>
+          <span id="appVersion">v1.6.1</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -85,7 +85,6 @@
           <div class="search-wrap">
             <span class="search-icon">⌕</span>
             <input id="searchInput" class="search-input" type="search" placeholder="جستجوی شبکه..." autocomplete="off" spellcheck="false" />
-            <button class="voice-btn" id="btnVoiceSearch" title="Voice search (English)">🎤</button>
             <kbd class="search-kbd" id="searchKbd">/</kbd>
           </div>
           <select id="sortSelect" class="chip-select" title="Sort">
@@ -246,7 +245,7 @@
                     <option value="-1">Default</option>
                   </select>
                 </label>
-                <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Audio only mode">🎧 <span data-i18n="audioOnly">فقط صدا</span></button>
+                <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Radio / Audio only mode">📻 <span data-i18n="radioMode">رادیو / فقط صدا</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnMultiView" title="Multi-view">▦ <span data-i18n="multiView">چندتصویری</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
@@ -453,6 +452,39 @@
                 <label class="switch"><input type="checkbox" id="settingBatterySaver"><span class="switch-ui"></span></label>
               </div>
               <div class="setting-row">
+                <label class="setting-label" for="settingAntiLag" data-i18n="antiLagMode">حالت هوشمند ضد لگ</label>
+                <label class="switch"><input type="checkbox" id="settingAntiLag"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingDscpWmm" data-i18n="dscpWmm">اولویت ویدیو در Wi-Fi (DSCP/WMM)</label>
+                <label class="switch"><input type="checkbox" id="settingDscpWmm" checked><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingWifiPerfLock" data-i18n="wifiPerfLock">قفل کارایی Wi-Fi حین پخش</label>
+                <label class="switch"><input type="checkbox" id="settingWifiPerfLock"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingPauseBg" data-i18n="pauseBgDuringPlayback">محدودسازی دانلودهای داخلی حین پخش</label>
+                <label class="switch"><input type="checkbox" id="settingPauseBg" checked><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingSmartMirrorQos" data-i18n="smartMirrorQos">انتخاب خودکار سریع‌ترین میرور (QoS)</label>
+                <label class="switch"><input type="checkbox" id="settingSmartMirrorQos" checked><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingPreferIpv4" data-i18n="preferIpv4">ترجیح IPv4 در DNS</label>
+                <label class="switch"><input type="checkbox" id="settingPreferIpv4"><span class="switch-ui"></span></label>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingTimeshift" data-i18n="timeshiftMode">Timeshift</label>
+                <select id="settingTimeshift" class="setting-input">
+                  <option value="ram">RAM buffer (fast)</option>
+                  <option value="disk15">Extended buffer (~15 min)</option>
+                  <option value="disk30">Extended buffer (~30 min)</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+              <div class="setting-row">
                 <label class="setting-label" for="settingPrefAudio" data-i18n="preferredAudioLang">زبان پیش‌فرض صدا</label>
                 <input id="settingPrefAudio" class="setting-input" type="text" placeholder="fa / en / ar">
               </div>
@@ -460,6 +492,7 @@
                 <label class="setting-label" for="settingPrefSub" data-i18n="preferredSubtitleLang">زبان پیش‌فرض زیرنویس</label>
                 <input id="settingPrefSub" class="setting-input" type="text" placeholder="off / fa / en">
               </div>
+              <div class="muted-note" id="desktopNetworkNote" style="margin-top:10px;font-size:12px;opacity:.8;"></div>
             </section>
 
             <!-- Sync -->
@@ -487,8 +520,16 @@
               </div>
               <div class="setting-actions">
                 <button class="btn-secondary" id="btnSyncNow" data-i18n="syncNow">همگام‌سازی الان</button>
+                <button class="btn-secondary" id="btnRefreshChannels" data-i18n="refreshChannels">بروزرسانی شبکه‌ها از مخزن</button>
                 <button class="btn-secondary" id="btnRefreshEpg" data-i18n="refreshEpg">بروزرسانی EPG</button>
+                <button class="btn-secondary" id="btnShowBuildChanges" data-i18n="showBuildChanges">نمایش تغییرات آخرین بیلد</button>
                 <button class="btn-secondary" id="btnClearCache" data-i18n="clearCache">پاک کردن کش</button>
+              </div>
+              <div class="settings-subcard" id="buildChangesCard" style="margin-top:12px;">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="buildChangesTitle">تغییرات آخرین بیلد</div>
+                </div>
+                <div class="health-log" id="buildChangesLog">—</div>
               </div>
             </section>
 
@@ -614,7 +655,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.6.0</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.6.1</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <div class="update-latest" id="updateLatest"></div>
                 </div>

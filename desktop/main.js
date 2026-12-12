@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, Tray, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, Tray, nativeImage, powerSaveBlocker } = require('electron');
+const dns = require('dns');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
@@ -134,7 +135,7 @@ function createWindow() {
 app.whenReady().then(() => {
   try {
     session.defaultSession.setUserAgent(
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/1.6'
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/1.6.1'
     );
   } catch (_) { /* noop */ }
 
@@ -269,6 +270,47 @@ ipcMain.handle('quit-app', () => {
   return true;
 });
 
+
+let _powerSaveBlockerId = null;
+let _networkPrefs = { preferIpv4: false, wifiPerfLock: false, dscpWmm: true };
+
+function applyNetworkPreferences(prefs = {}) {
+  _networkPrefs = { ..._networkPrefs, ...(prefs || {}) };
+  try {
+    if (dns && typeof dns.setDefaultResultOrder === 'function') {
+      dns.setDefaultResultOrder(_networkPrefs.preferIpv4 ? 'ipv4first' : 'verbatim');
+    }
+  } catch (_) {}
+}
+
+function setPlaybackPowerLock(active) {
+  try {
+    const shouldBlock = !!active && !!_networkPrefs.wifiPerfLock;
+    if (shouldBlock) {
+      if (_powerSaveBlockerId === null || !powerSaveBlocker.isStarted(_powerSaveBlockerId)) {
+        _powerSaveBlockerId = powerSaveBlocker.start('prevent-app-suspension');
+      }
+    } else {
+      if (_powerSaveBlockerId !== null && powerSaveBlocker.isStarted(_powerSaveBlockerId)) {
+        powerSaveBlocker.stop(_powerSaveBlockerId);
+      }
+      _powerSaveBlockerId = null;
+    }
+  } catch (_) {}
+}
+
+ipcMain.handle('set-network-preferences', (_event, prefs) => {
+  applyNetworkPreferences(prefs || {});
+  if (prefs && Object.prototype.hasOwnProperty.call(prefs, 'playbackActive')) {
+    setPlaybackPowerLock(!!prefs.playbackActive);
+  }
+  return { ok: true, prefs: _networkPrefs };
+});
+
+ipcMain.handle('set-playback-active', (_event, active) => {
+  setPlaybackPowerLock(!!active);
+  return { ok: true, active: !!active, blocked: _powerSaveBlockerId !== null };
+});
 ipcMain.handle('open-in-vlc', async (_event, url) => {
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
   // Best-effort: try common VLC paths, else fall back to shell.openExternal

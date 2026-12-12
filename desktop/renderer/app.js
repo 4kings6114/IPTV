@@ -304,6 +304,18 @@
       importFailed: 'ورود فایل ناموفق بود',
       diagnostics: 'عیب‌یابی',
       viewMode: 'حالت نمایش',
+      antiLagMode: 'حالت هوشمند ضد لگ',
+      dscpWmm: 'اولویت ویدیو در Wi-Fi (DSCP/WMM)',
+      wifiPerfLock: 'قفل کارایی Wi-Fi حین پخش',
+      pauseBgDuringPlayback: 'محدودسازی دانلودهای داخلی حین پخش',
+      smartMirrorQos: 'انتخاب خودکار سریع‌ترین میرور (QoS)',
+      preferIpv4: 'ترجیح IPv4 در DNS',
+      timeshiftMode: 'حالت Timeshift (بافر RAM/Disk)',
+      refreshChannels: 'بروزرسانی شبکه‌ها از مخزن',
+      showBuildChanges: 'نمایش تغییرات آخرین بیلد',
+      buildChangesTitle: 'تغییرات آخرین بیلد',
+      radioMode: 'رادیو / فقط صدا',
+
       showChannelNumbers: 'نمایش شماره کانال',
       onlyWithEpg: 'فقط کانال‌های دارای EPG',
       onlyEpg: 'فقط EPG',
@@ -487,6 +499,18 @@
       importFailed: 'Import failed',
       diagnostics: 'Diagnostics',
       viewMode: 'View mode',
+      antiLagMode: 'Smart anti-lag mode',
+      dscpWmm: 'Video priority on Wi-Fi (DSCP/WMM)',
+      wifiPerfLock: 'Wi-Fi performance lock during playback',
+      pauseBgDuringPlayback: 'Limit background downloads during playback',
+      smartMirrorQos: 'Auto-pick fastest mirror (QoS)',
+      preferIpv4: 'Prefer IPv4 in DNS',
+      timeshiftMode: 'Timeshift (RAM/Disk buffer)',
+      refreshChannels: 'Refresh channels from repo',
+      showBuildChanges: 'Show latest build changes',
+      buildChangesTitle: 'Latest build changes',
+      radioMode: 'Radio / Audio only',
+
       showChannelNumbers: 'Show channel numbers',
       onlyWithEpg: 'Only channels with EPG',
       onlyEpg: 'EPG only',
@@ -608,6 +632,14 @@
       subtitleDelayMs: 0,
       kidsMode: false,
       parentalEnabled: false,
+      // v1.6.1+ network/stream optimization (Android parity)
+      antiLagMode: false,
+      dscpWmm: true,
+      wifiPerfLock: false,
+      pauseBgDuringPlayback: true,
+      smartMirrorQos: true,
+      preferIpv4: false,
+      timeshiftMode: 'ram', // off | disk15 | disk30 | ram
     },
     sortBy: 'default',
     audioOnly: false,
@@ -648,7 +680,6 @@
     channelList: $('channelList'),
     groupPills: $('groupPills'),
     searchInput: $('searchInput'),
-    btnVoiceSearch: $('btnVoiceSearch'),
     viewModeSelect: $('viewModeSelect'),
     countryFilterSelect: $('countryFilterSelect'),
     qualityFilterSelect: $('qualityFilterSelect'),
@@ -1072,6 +1103,14 @@
     s.subtitleDelayMs = Number.isFinite(Number(s.subtitleDelayMs)) ? Math.max(0, Math.min(5000, Math.round(Number(s.subtitleDelayMs)))) : 0;
     s.kidsMode = !!s.kidsMode;
     s.parentalEnabled = !!s.parentalEnabled;
+    s.antiLagMode = !!s.antiLagMode;
+    s.dscpWmm = s.dscpWmm !== false;
+    s.wifiPerfLock = !!s.wifiPerfLock;
+    s.pauseBgDuringPlayback = s.pauseBgDuringPlayback !== false;
+    s.smartMirrorQos = s.smartMirrorQos !== false;
+    s.preferIpv4 = !!s.preferIpv4;
+    s.timeshiftMode = ['off','disk15','disk30','ram'].includes(String(s.timeshiftMode)) ? String(s.timeshiftMode) : 'ram';
+    if (s.antiLagMode) { s.weakNetworkMode = true; s.pauseBgDuringPlayback = true; s.smartMirrorQos = true; if (s.buffer === 'high') s.buffer = 'low'; }
     state.settings = s;
 
     // normalize state maps
@@ -1086,6 +1125,113 @@
     state.countryFilter = state.countryFilter || '__all__';
     state.qualityFilter = state.qualityFilter || '__all__';
     state.channelHealth = state.channelHealth && typeof state.channelHealth === 'object' ? state.channelHealth : {};
+  }
+
+  function isPlaybackActive() {
+    try {
+      if (state.multiView && state.multiView.enabled) {
+        for (let i=0;i<4;i++) { const v=document.getElementById('mvVideo'+i); if (v && !v.paused && !v.ended) return true; }
+      }
+      const v = el && el.video;
+      return !!(v && !v.paused && !v.ended);
+    } catch(_) { return false; }
+  }
+  function shouldPauseBackgroundWork() {
+    return !!(state.settings && (state.settings.pauseBgDuringPlayback || state.settings.antiLagMode) && isPlaybackActive());
+  }
+  function notifyPlaybackActive(active) {
+    try {
+      if (window.desktopAPI && window.desktopAPI.setPlaybackActive) {
+        window.desktopAPI.setPlaybackActive(!!active).catch(()=>{});
+      }
+    } catch(_) {}
+  }
+  function applyNetworkPreferencesToDesktop() {
+    try {
+      if (window.desktopAPI && window.desktopAPI.setNetworkPreferences) {
+        window.desktopAPI.setNetworkPreferences({
+          preferIpv4: !!state.settings.preferIpv4,
+          wifiPerfLock: !!state.settings.wifiPerfLock,
+          dscpWmm: !!state.settings.dscpWmm,
+          playbackActive: isPlaybackActive(),
+        }).catch(()=>{});
+      }
+    } catch(_) {}
+  }
+
+  const _mirrorQoSCache = new Map(); // key: url -> { ok, ms, ts }
+  async function probeMirrorLatency(url, timeoutMs) {
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch(_) {} }, Math.max(500, timeoutMs || 1500));
+    try {
+      // Use GET (not HEAD) because many IPTV endpoints reject HEAD; abort quickly after response starts.
+      // no-cors gives an opaque response but still resolves on server response (latency measurable).
+      const res = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined, redirect: 'follow' });
+      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
+      try { ctl && ctl.abort(); } catch(_) {} // don't download the stream body
+      clearTimeout(timer);
+      // Opaque/no-cors responses have status 0 but mean the server responded.
+      const responded = !!res && (res.type === 'opaque' || res.ok || (res.status >= 200 && res.status < 600));
+      return { ok: responded, ms, status: res ? res.status : 0, type: res ? res.type : '' };
+    } catch (e) {
+      clearTimeout(timer);
+      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
+      // AbortError means our own timeout fired before headers arrived.
+      const aborted = String(e && e.name || '') === 'AbortError';
+      return { ok: false, ms, error: String(e && e.name || e), aborted };
+    }
+  }
+  async function pickBestMirrorIndex(channel, candidates) {
+    const sources = (candidates && candidates.length ? candidates : (channel && channel.sources)) || [];
+    if (sources.length <= 1) return 0;
+    if (!state.settings || !state.settings.smartMirrorQos) return 0;
+    const now = Date.now();
+    const results = [];
+    const probes = sources.map((s, i) => (async () => {
+      const url = s && s.url ? String(s.url) : '';
+      const cached = _mirrorQoSCache.get(url);
+      if (cached && (now - cached.ts) < 120000) {
+        const r = { i, ms: cached.ms, ok: cached.ok, cached: true };
+        results.push(r);
+        return r;
+      }
+      const r0 = await probeMirrorLatency(url, 1200);
+      const r = { i, ms: r0.ms, ok: r0.ok, cached: false };
+      _mirrorQoSCache.set(url, { ok: r.ok, ms: r.ms, ts: Date.now() });
+      results.push(r);
+      return r;
+    })());
+    // Collect for up to 1200ms total; use whatever finished.
+    await Promise.race([
+      Promise.all(probes.map(p => p.catch(() => null))),
+      new Promise(resolve => setTimeout(resolve, 1200)),
+    ]);
+    if (!results.length) return 0;
+    const ok = results.filter(x => x && x.ok).sort((a,b)=>a.ms-b.ms);
+    const any = results.filter(Boolean).sort((a,b)=>a.ms-b.ms);
+    const best = ok[0] || any[0];
+    if (best && best.ok) {
+      logEvent('info', `QoS picked mirror ${best.i+1}/${sources.length} (${Math.round(best.ms)}ms) for ${channel && channel.name || ''}`);
+      return best.i;
+    }
+    return 0;
+  }
+
+  function applyAntiLagRuntime() {
+    // Desktop-feasible anti-lag/network runtime actions:
+    // - prefer-IPv4 is applied in main process via DNS default order.
+    // - wifi perf lock uses powerSaveBlocker while playback is active.
+    // - pause-bg-during-playback is enforced by shouldPauseBackgroundWork().
+    // - DSCP/WMM is best-effort on desktop: no direct socket DSCP API in Electron renderer;
+    //   we apply the desktop equivalents (background throttling + low-latency HLS config).
+    // - smart mirror QoS is used when selecting/failing over sources.
+    applyNetworkPreferencesToDesktop();
+    notifyPlaybackActive(isPlaybackActive());
+    // If anti-lag got toggled on, nudge active HLS config on next play; for current playback just log.
+    if (state.settings.antiLagMode) {
+      logEvent('info', 'Anti-lag mode active (low buffer, bg pause, fast failover/QoS).');
+    }
   }
 
   function applySettingsToUI() {
@@ -1186,6 +1332,13 @@
     sv('settingMaxQuality', s.maxQuality || 'auto');
     sc('settingWeakNetwork', !!s.weakNetworkMode);
     sc('settingBatterySaver', !!s.batterySaver);
+    sc('settingAntiLag', !!s.antiLagMode);
+    sc('settingDscpWmm', !!s.dscpWmm);
+    sc('settingWifiPerfLock', !!s.wifiPerfLock);
+    sc('settingPauseBg', !!s.pauseBgDuringPlayback);
+    sc('settingSmartMirrorQos', !!s.smartMirrorQos);
+    sc('settingPreferIpv4', !!s.preferIpv4);
+    sv('settingTimeshift', s.timeshiftMode || 'ram');
     sv('settingPrefAudio', s.preferredAudioLang || '');
     sv('settingPrefSub', s.preferredSubtitleLang || 'off');
     sc('settingKidsMode', !!s.kidsMode);
@@ -1220,9 +1373,11 @@
   function getHlsConfig() {
     let buf = (state.settings && state.settings.buffer) || 'medium';
     // Weak network / battery saver / low-data bias toward faster startup + lower resource use.
-    const weak = !!(state.settings && (state.settings.weakNetworkMode || state.settings.lowData));
+    const antiLag = !!(state.settings && state.settings.antiLagMode);
+    const weak = !!(state.settings && (state.settings.weakNetworkMode || state.settings.lowData || antiLag));
     const saver = !!(state.settings && state.settings.batterySaver);
     if (weak) buf = 'low';
+    if (antiLag) buf = 'low';
     const presets = {
       low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
       medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
@@ -1240,10 +1395,27 @@
       p.levelLoadingMaxRetry = 0;
       p.fragLoadingMaxRetry = 0;
     }
+    if (antiLag) {
+      p.maxBufferLength = Math.min(p.maxBufferLength, 8);
+      p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 16);
+      p.backBufferLength = Math.min(p.backBufferLength, 10);
+      p.liveSyncDurationCount = 2;
+      p.manifestLoadingTimeOut = Math.min(p.manifestLoadingTimeOut, 4000);
+      p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 4000);
+      p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 5000);
+    }
+    // Timeshift (desktop-feasible): keep a larger back buffer for live seek-back.
+    const ts = String((state.settings && state.settings.timeshiftMode) || 'ram');
+    if (ts === 'ram') { p.backBufferLength = Math.max(p.backBufferLength, antiLag ? 30 : 90); }
+    else if (ts === 'disk15') { p.backBufferLength = Math.max(p.backBufferLength, 15 * 60); p.maxBufferLength = Math.max(p.maxBufferLength, 30); }
+    else if (ts === 'disk30') { p.backBufferLength = Math.max(p.backBufferLength, 30 * 60); p.maxBufferLength = Math.max(p.maxBufferLength, 45); }
+    // 'off' leaves defaults
     const capHeight = getMaxQualityHeight();
+    const capByAntiLag = (antiLag && !capHeight) ? 1080 : 0;
+    const effectiveCap = capHeight || capByAntiLag;
     return {
       enableWorker: !saver,
-      lowLatencyMode: buf === 'low' || weak,
+      lowLatencyMode: buf === 'low' || weak || antiLag,
       backBufferLength: p.backBufferLength,
       maxBufferLength: p.maxBufferLength,
       maxMaxBufferLength: p.maxMaxBufferLength,
@@ -1257,8 +1429,10 @@
       fragLoadingTimeOut: p.fragLoadingTimeOut,
       fragLoadingMaxRetry: p.fragLoadingMaxRetry,
       fragLoadingRetryDelay: 500,
-      capLevelToPlayerSize: true,
-      ...(capHeight ? { capLevelToPlayerSize: false } : {}),
+      startLevel: antiLag ? 0 : -1,
+      abrEwmaDefaultEstimate: antiLag ? 800000 : (weak ? 1000000 : undefined),
+      capLevelToPlayerSize: !effectiveCap,
+      ...(effectiveCap ? { capLevelToPlayerSize: false } : {}),
     };
   }
 
@@ -1677,6 +1851,62 @@
     return parts.join(' · ');
   }
 
+  async function showLatestBuildChanges() {
+    const box = document.getElementById('buildChangesLog');
+    if (box) box.textContent = state.lang==='fa' ? 'در حال دریافت...' : 'Loading...';
+    const urls = [
+      'https://4kings6114.github.io/IPTV/publication/build_summary.json',
+      'https://raw.githubusercontent.com/4kings6114/IPTV/main/build_summary.json',
+      'https://4kings6114.github.io/IPTV/build_summary.json'
+    ];
+    let data = null;
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        data = await res.json();
+        if (data) break;
+      } catch (_) {}
+    }
+    if (!data) {
+      if (box) box.textContent = state.lang==='fa' ? 'دریافت تغییرات ناموفق بود.' : 'Failed to load build changes.';
+      return;
+    }
+    const changes = (data && data.changes && typeof data.changes === 'object') ? data.changes : {};
+    const pickList = (...keys) => {
+      for (const k of keys) {
+        const v = k.split('.').reduce((o,kk)=> (o && o[kk] !== undefined ? o[kk] : undefined), data);
+        if (Array.isArray(v)) return v;
+      }
+      return [];
+    };
+    const lines = [];
+    const fmtItem = (x) => {
+      if (typeof x === 'string') return x;
+      if (!x || typeof x !== 'object') return String(x);
+      return x.name || x.title || x.channel || x.id || JSON.stringify(x);
+    };
+    const pushList = (label, arr) => {
+      if (!Array.isArray(arr) || arr.length === 0) return;
+      lines.push(`${label} (${arr.length}):`);
+      arr.slice(0, 100).forEach(x => lines.push(' - ' + fmtItem(x)));
+      if (arr.length > 100) lines.push(` ... +${arr.length-100} more`);
+    };
+    lines.push(`Generated: ${data.generatedAt || data.generated_at || '—'}`);
+    lines.push(`Channels: ${data.channels || data.total_channels || '—'}`);
+    const recovered = pickList('changes.recovered_channels', 'recovered_channels', 'recoveredChannels');
+    const added = pickList('changes.added_channels', 'added_channels', 'addedChannels');
+    const removed = pickList('changes.removed_channels', 'removed_channels', 'removedChannels');
+    const upgraded = pickList('changes.quality_changes', 'upgraded', 'url_changes');
+    pushList(state.lang==='fa' ? 'بازیابی شده' : 'Recovered', recovered);
+    pushList(state.lang==='fa' ? 'اضافه شده' : 'Added', added);
+    pushList(state.lang==='fa' ? 'حذف شده' : 'Removed', removed);
+    pushList(state.lang==='fa' ? 'تغییر کیفیت/لینک' : 'Quality/URL changes', upgraded);
+    if (lines.length <= 2) lines.push(state.lang==='fa' ? 'تغییر قابل نمایشی پیدا نشد.' : 'No detailed change list found.');
+    if (box) box.textContent = lines.join('\n');
+    logEvent('info', 'Build summary loaded');
+  }
+
   async function refreshBuildMeta() {
     try {
       const meta = await fetchBuildMeta();
@@ -1969,7 +2199,9 @@
   function renderGroups() {
     const groups = state.groups;
     const allLabel = t('all');
+    const radioLabel = state.lang === 'fa' ? '📻 رادیو' : '📻 Radio';
     let html = `<button class="pill${state.activeGroup === '__all__' ? ' active' : ''}" data-group="__all__">${escapeHtml(allLabel)}</button>`;
+    html += `<button class="pill${state.activeGroup === '__radio__' ? ' active' : ''}" data-group="__radio__">${escapeHtml(radioLabel)}</button>`;
     for (const g of groups) {
       const active = state.activeGroup === g ? ' active' : '';
       const label = displayGroupName(g);
@@ -2470,12 +2702,25 @@
     state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
     renderPlayStats();
 
+    // Smart mirror QoS: pick fastest mirror (desktop-feasible best-effort) before first attempt.
+    if (state.settings && state.settings.smartMirrorQos && (channel.sources||[]).length > 1 && !opts.forceSourceIndex) {
+      try {
+        const bestIdx = await pickBestMirrorIndex(channel, channel.sources);
+        if (Number.isFinite(bestIdx) && bestIdx >= 0 && bestIdx < (channel.sources||[]).length) {
+          state.playing.sourceIndex = bestIdx;
+        }
+      } catch (_) {}
+    } else if (Number.isFinite(opts.forceSourceIndex)) {
+      state.playing.sourceIndex = Math.max(0, Math.min((channel.sources||[]).length - 1, Number(opts.forceSourceIndex)));
+    }
+
     // Add to recent
     pushRecent(channel);
     persist();
 
     // Update URL bar state / header
-    updateNowPlayingUI(channel, channel.sources[0], 0);
+    const initialSource = (channel.sources||[])[state.playing.sourceIndex] || channel.sources[0];
+    updateNowPlayingUI(channel, initialSource, state.playing.sourceIndex || 0);
     logEvent('info', `Play request: ${channel.name || ''}`);
 
     await playCurrentSource(channel, { forceRestart: !!opts.forceRestart });
@@ -2755,6 +3000,7 @@
     el.btnPlayPause.textContent = '▶';
     state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
     renderPlayStats();
+    notifyPlaybackActive(isPlaybackActive());
     // keep selected channel but mark not playing
     // don't clear playing.channelKey so UI still shows what was selected
   }
@@ -3227,6 +3473,12 @@
     el.overlayTitle.textContent = t('selectChannel');
     el.overlaySub.textContent = t('selectChannelSub');
 
+    // Desktop-feasible network note
+    const dn = document.getElementById('desktopNetworkNote');
+    if (dn) dn.textContent = isFa
+      ? 'نکته دسکتاپ: اولویت Wi-Fi/DSCP در ویندوز به سطح سیستم/درایور بستگی دارد؛ این برنامه معادل‌های قابل اجرا (محدودسازی دانلود پس‌زمینه، جلوگیری از تعلیق هنگام پخش، DNS IPv4، انتخاب سریع‌ترین میرور و بافر تایم‌شیفت) را اعمال می‌کند.'
+      : 'Desktop note: Wi-Fi/DSCP priority depends on OS/driver support. The app applies desktop-feasible equivalents (pause background downloads during playback, prevent app suspension while playing, prefer IPv4 DNS, fastest-mirror QoS, and Timeshift buffer).';
+
     // Update dynamic bits
     renderPacks();
     renderNav();
@@ -3445,7 +3697,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.1');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -3596,6 +3848,12 @@
     return !!getNowNextForChannel(ch);
   }
 
+  function isRadioChannel(ch) {
+    if (!ch) return false;
+    const hay = ((ch.group||'') + ' ' + (ch.name||'') + ' ' + (ch.tvgId||'') + ' ' + (ch.logoUrl||'')).toLowerCase();
+    return /(\bradio\b|رادیو|راديو|\baudio\b|music|موسیقی|موزیک|آهنگ|اهنگ|پادکست|podcast)/i.test(hay);
+  }
+
   function applyFilter() {
     const q = normalizeText(state.search);
     const group = state.activeGroup;
@@ -3620,7 +3878,9 @@
       // Keep locked items visible in list but mark as locked; optionally hide? Android hides/locks. We'll hide locked from playback but keep visible with badge.
     }
 
-    if (group && group !== '__all__') {
+    if (group && group === '__radio__') {
+      list = list.filter(ch => isRadioChannel(ch));
+    } else if (group && group !== '__all__') {
       list = list.filter(ch => (ch.group || 'Other') === group);
     }
     if (country && country !== '__all__') {
@@ -3777,9 +4037,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.4.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.1');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.4.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.6.1');
     }
   }
 
@@ -4037,6 +4297,15 @@
     }
   }
 
+  function epgOffsetMs() {
+    return ((Number(state.settings && state.settings.epgOffsetMinutes) || 0) * 60000);
+  }
+  function epgShiftedItem(it) {
+    if (!it) return null;
+    const sh = epgOffsetMs();
+    if (!sh) return it;
+    return { ...it, s: it.s + sh, e: it.e + sh, _rawS: it.s, _rawE: it.e };
+  }
   function getNowNextForChannel(channel) {
     if (!state.epg.loaded || !channel) return null;
     const candidates = [];
@@ -4054,14 +4323,16 @@
       if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; }
     }
     if (!list) return null;
-    const now = Date.now() + ((Number(state.settings && state.settings.epgOffsetMinutes) || 0) * 60000);
+    // Match Android convention: compare in raw EPG space (now - offset), then shift displayed times by +offset.
+    const shift = epgOffsetMs();
+    const nowRaw = Date.now() - shift;
     let nowItem = null, nextItem = null;
     for (let i=0;i<list.length;i++) {
       const it = list[i];
-      if (it.s <= now && now < it.e) { nowItem = it; nextItem = list[i+1] || null; break; }
-      if (it.s > now) { nextItem = it; break; }
+      if (it.s <= nowRaw && nowRaw < it.e) { nowItem = it; nextItem = list[i+1] || null; break; }
+      if (it.s > nowRaw) { nextItem = it; break; }
     }
-    return { now: nowItem, next: nextItem };
+    return { now: epgShiftedItem(nowItem), next: epgShiftedItem(nextItem) };
   }
 
   function renderEpgGuide() {
@@ -4081,21 +4352,25 @@
     let list = null;
     for (const k of keys) { const norm = epgNorm(k); if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; } }
     if (!list || !list.length) { box.innerHTML = `<div class="muted-note">${escapeHtml(channelDisplayName(ch))}: ${escapeHtml(state.lang==='fa'?'برنامه‌ای پیدا نشد.':'No EPG programs found for this channel.')}</div>`; return; }
-    const now = Date.now() + ((Number(state.settings.epgOffsetMinutes)||0) * 60000);
-    const upcoming = list.filter(it => it.e >= now - 30*60000).slice(0, 30);
+    // Match Android convention: compare in raw EPG space (now - offset), display shifted times (+offset).
+    const shift = epgOffsetMs();
+    const nowRaw = Date.now() - shift;
+    const upcoming = list.filter(it => it.e >= nowRaw - 30*60000).slice(0, 30);
     const fmt = (ms) => new Date(ms).toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'});
     const fmtD = (ms) => new Date(ms).toLocaleDateString(state.lang==='fa'?'fa-IR':'en-US',{month:'short',day:'numeric'});
     box.innerHTML = `<div class="muted-note" style="margin-bottom:8px;">${escapeHtml(channelDisplayName(ch))}</div>` + upcoming.map(it => {
-      const live = it.s <= now && now < it.e;
+      const live = it.s <= nowRaw && nowRaw < it.e;
+      const dispS = it.s + shift;
+      const dispE = it.e + shift;
       const rid = ch.key + '|' + it.s;
       const hasRem = (state.reminders||[]).some(r=>r.id===rid);
       return `<div class="epg-guide-item ${live?'epg-guide-now':''}">
-        <div class="epg-guide-time">${escapeHtml(fmtD(it.s))} ${escapeHtml(fmt(it.s))}-${escapeHtml(fmt(it.e))}</div>
+        <div class="epg-guide-time">${escapeHtml(fmtD(dispS))} ${escapeHtml(fmt(dispS))}-${escapeHtml(fmt(dispE))}</div>
         <div style="flex:1;min-width:0;">
           <div class="epg-guide-title">${escapeHtml(it.t || '')}</div>
           ${it.d ? `<div class="epg-guide-sub">${escapeHtml(it.d.slice(0,140))}</div>` : ''}
         </div>
-        <button class="btn-secondary btn-small" data-epg-rem="${escapeHtml(rid)}" data-rem-ch="${escapeHtml(ch.key)}" data-rem-s="${it.s}" data-rem-e="${it.e}" data-rem-title="${escapeHtml(it.t||'')}">${escapeHtml(hasRem ? (state.lang==='fa'?'✓':'✓') : (state.lang==='fa'?'یادآور':'Remind'))}</button>
+        <button class="btn-secondary btn-small" data-epg-rem="${escapeHtml(rid)}" data-rem-ch="${escapeHtml(ch.key)}" data-rem-s="${dispS}" data-rem-e="${dispE}" data-rem-title="${escapeHtml(it.t||'')}">${escapeHtml(hasRem ? (state.lang==='fa'?'✓':'✓') : (state.lang==='fa'?'یادآور':'Remind'))}</button>
       </div>`;
     }).join('');
     box.querySelectorAll('[data-epg-rem]').forEach(btn => btn.addEventListener('click', () => {
@@ -4140,6 +4415,7 @@
   }
 
   function destroyMvSlot(i) {
+    try { if (typeof _clearMvStartup === 'function') _clearMvStartup(i); } catch(_) {}
     try { if (mvHls[i]) { mvHls[i].destroy(); } } catch (_) {}
     mvHls[i] = null;
     const v = document.getElementById('mvVideo' + i);
@@ -4167,17 +4443,35 @@
       if (cell) cell.style.display = (mv.enabled && i < mv.count) ? '' : 'none';
       if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
     }
-    if (!mv.enabled) {
+        if (!mv.enabled) {
       destroyAllMv();
       // Return to single-player view; keep main video paused to avoid surprise audio.
-      try { if (el.video) el.video.muted = el.video.muted; } catch(_){}
+      try { if (el.video) el.video.muted = el.video.muted; } catch(_) {}
+      notifyPlaybackActive(isPlaybackActive());
     } else {
       // Avoid dual-audio/resource conflict: pause main player while multi-view is active.
-      try { clearStartupWatchdog(); } catch(_){}
-      try { if (el.video) { el.video.pause(); } } catch(_){}
-      try { destroyHls(); } catch(_){}
+      try { clearStartupWatchdog(); } catch(_) {}
+      try { if (el.video) { el.video.pause(); } } catch(_) {}
+      try { destroyHls(); } catch(_) {}
       // Keep the UI state but stop actual main playback.
       renderMultiViewLabels();
+      notifyPlaybackActive(isPlaybackActive());
+    }
+  }
+
+  function applyMultiViewAudio() {
+    const mv = state.multiView;
+    const vol = Math.max(0, Math.min(100, Number(el.volumeRange ? el.volumeRange.value : 100))) / 100;
+    const mainMuted = !!(el.video && (el.video.muted || vol === 0));
+    for (let i=0;i<4;i++) {
+      const v = document.getElementById('mvVideo' + i);
+      if (!v) continue;
+      const isActive = !!(mv.enabled && i === mv.activeSlot);
+      const shouldUnmute = isActive && !mainMuted;
+      try { v.muted = !shouldUnmute; } catch(_) {}
+      try { v.volume = shouldUnmute ? vol : 0; } catch(_) {}
+      // Keep non-active slots quiet to avoid mixed audio.
+      if (!isActive) { try { v.muted = true; v.volume = 0; } catch(_) {} }
     }
   }
 
@@ -4187,17 +4481,58 @@
       const label = document.getElementById('mvLabel' + i);
       const key = mv.slots[i];
       const ch = key ? getChannelByKey(key) : null;
-      if (label) label.textContent = ch ? ch.name : (state.lang==='fa' ? `اسلات ${i+1}` : `Slot ${i+1}`);
+      if (label) label.textContent = ch ? channelDisplayName(ch) : (state.lang==='fa' ? `اسلات ${i+1}` : `Slot ${i+1}`);
       const cell = document.querySelector(`.mv-cell[data-mv-slot="${i}"]`);
       if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
     }
     const hint = document.getElementById('multiViewHint');
     if (hint) hint.textContent = state.lang === 'fa'
-      ? `حالت چندتصویری ${mv.count} تایی — روی یک کادر کلیک کنید سپس کانال را انتخاب کنید.`
-      : `Multi-view ${mv.count} — click a slot, then pick a channel.`;
+      ? `حالت چندتصویری ${mv.count} تایی — روی یک کادر کلیک کنید تا صدا/انتخاب فعال شود، سپس کانال را انتخاب کنید.`
+      : `Multi-view ${mv.count} — click a slot to focus audio/select it, then pick a channel.`;
+    applyMultiViewAudio();
   }
 
-  async function playChannelInSlot(slotIndex, channel) {
+  const _mvStartupTimers = [null,null,null,null];
+  const _mvFailoverState = [null,null,null,null]; // { channelKey, sourceIndex, failed:Set }
+  function _clearMvStartup(slotIndex) {
+    if (_mvStartupTimers[slotIndex]) { clearTimeout(_mvStartupTimers[slotIndex]); _mvStartupTimers[slotIndex] = null; }
+  }
+  function _armMvStartup(slotIndex, channel, sourceIndex) {
+    _clearMvStartup(slotIndex);
+    const ms = ((state.settings&&state.settings.buffer)==='high'?12000:((state.settings&&state.settings.buffer)==='low'?6000:8000));
+    const token = (channel ? channel.key : '') + '|' + sourceIndex + '|' + Date.now();
+    _mvStartupTimers[slotIndex] = setTimeout(() => {
+      _mvStartupTimers[slotIndex] = null;
+      const v = document.getElementById('mvVideo' + slotIndex);
+      const cur = getChannelByKey((state.multiView && state.multiView.slots) ? state.multiView.slots[slotIndex] : '');
+      if (!cur || !channel || cur.key !== channel.key) return;
+      if (v && !v.paused && v.currentTime > 0.2) return;
+      logEvent('warn', `Multi-view slot ${slotIndex+1} startup timeout, trying next mirror`);
+      try { _failoverMvSlot(slotIndex, channel, sourceIndex, 'timeout'); } catch(_) {}
+    }, ms);
+  }
+  function _failoverMvSlot(slotIndex, channel, fromIndex, reason) {
+    if (!state.settings.autoFailover && reason !== 'manual') return;
+    const sources = (channel && channel.sources) || [];
+    if (!sources.length) return;
+    const st = _mvFailoverState[slotIndex] && _mvFailoverState[slotIndex].channelKey === channel.key
+      ? _mvFailoverState[slotIndex]
+      : { channelKey: channel.key, sourceIndex: fromIndex, failed: new Set() };
+    st.failed.add(fromIndex);
+    let next = (fromIndex + 1) % sources.length;
+    let guard = 0;
+    while (guard < sources.length && st.failed.has(next)) { next = (next + 1) % sources.length; guard++; }
+    _mvFailoverState[slotIndex] = st;
+    if (guard >= sources.length || st.failed.size >= sources.length) {
+      logEvent('error', `Multi-view slot ${slotIndex+1}: all mirrors failed`);
+      return;
+    }
+    st.sourceIndex = next;
+    logEvent('warn', `Multi-view slot ${slotIndex+1} failover (${reason}) -> mirror ${next+1}/${sources.length}`);
+    playChannelInSlot(slotIndex, channel, next, st.failed).catch(()=>{});
+  }
+
+  async function playChannelInSlot(slotIndex, channel, sourceIndex, failedSet) {
     if (!channel) return;
     const mv = state.multiView;
     if (slotIndex < 0 || slotIndex >= 4) return;
@@ -4205,9 +4540,18 @@
     renderMultiViewLabels();
 
     destroyMvSlot(slotIndex);
+    _clearMvStartup(slotIndex);
     const video = document.getElementById('mvVideo' + slotIndex);
     if (!video) return;
-    const source = (channel.sources || [])[0];
+    const sources = channel.sources || [];
+    if (!sources.length) return;
+    const failed = failedSet instanceof Set ? failedSet : new Set();
+    let idx = Number.isFinite(sourceIndex) ? sourceIndex : 0;
+    let guard = 0;
+    while (guard < sources.length && failed.has(idx)) { idx = (idx + 1) % sources.length; guard++; }
+    if (guard >= sources.length) return;
+    _mvFailoverState[slotIndex] = { channelKey: channel.key, sourceIndex: idx, failed };
+    const source = sources[idx];
     if (!source) return;
 
     // apply headers for this source
@@ -4221,35 +4565,37 @@
       mvHls[slotIndex] = hls;
       let recovered = 0;
       hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url));
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => { video.play().catch(()=>{}); });
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => { _clearMvStartup(slotIndex); applyMultiViewAudio(); const p=video.play(); if(p&&p.catch) p.catch(()=>{}); notifyPlaybackActive(true); });
       hls.on(window.Hls.Events.ERROR, (_e, data) => {
         if (!data || !data.fatal) return;
         if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-          // try next mirror
-          const next = (channel.sources || [])[1];
-          if (next && next.url && next.url !== url) {
-            logEvent('warn', 'Multi-view slot '+(slotIndex+1)+' failover to mirror 2');
-            try { hls.destroy(); } catch(_) {}
-            mvHls[slotIndex] = null;
-            const h2 = new window.Hls({ ...getHlsConfig(), xhrSetup: function(xhr){ xhr.withCredentials=false; } });
-            mvHls[slotIndex] = h2;
-            h2.on(window.Hls.Events.MEDIA_ATTACHED, () => h2.loadSource(next.url));
-            h2.on(window.Hls.Events.MANIFEST_PARSED, () => { video.play().catch(()=>{}); });
-            h2.attachMedia(video);
-            return;
-          }
+          _clearMvStartup(slotIndex);
+          try { hls.destroy(); } catch(_) {}
+          if (mvHls[slotIndex] === hls) mvHls[slotIndex] = null;
+          _failoverMvSlot(slotIndex, channel, idx, 'network');
+          return;
         }
         if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && recovered < 1) {
           recovered++; try { hls.recoverMediaError(); } catch(_) {}
           return;
         }
+        _clearMvStartup(slotIndex);
+        try { hls.destroy(); } catch(_) {}
+        if (mvHls[slotIndex] === hls) mvHls[slotIndex] = null;
         logEvent('error', 'Multi-view slot '+(slotIndex+1)+' error: '+(data.type||''));
+        _failoverMvSlot(slotIndex, channel, idx, 'media');
       });
       hls.attachMedia(video);
+      _armMvStartup(slotIndex, channel, idx);
     } else {
       video.src = url;
+      applyMultiViewAudio();
+      video.addEventListener('loadedmetadata', () => { _clearMvStartup(slotIndex); applyMultiViewAudio(); notifyPlaybackActive(true); }, { once: true });
+      video.addEventListener('error', () => { _clearMvStartup(slotIndex); _failoverMvSlot(slotIndex, channel, idx, 'video-error'); }, { once: true });
       video.load();
-      video.play().catch(()=>{});
+      _armMvStartup(slotIndex, channel, idx);
+      const p = video.play();
+      if (p && p.catch) p.catch(()=>{});
     }
   }
 
@@ -4268,82 +4614,11 @@
         if (!Number.isFinite(idx)) return;
         state.multiView.activeSlot = idx;
         renderMultiViewLabels();
+        applyMultiViewAudio();
+        const v = document.getElementById('mvVideo' + idx);
+        if (v) { try { const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } catch(_){} }
       });
     });
-  }
-
-  let _voiceRec = null;
-  async function startVoiceSearch() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      showToast(state.lang==='fa' ? 'جستجوی صوتی در این محیط پشتیبانی نمی‌شود' : 'Voice search is not supported in this app/environment', 'error');
-      logEvent('warn', 'Voice search unavailable: SpeechRecognition API missing');
-      return;
-    }
-    if (_voiceRec) { try { _voiceRec.stop(); } catch(_) {} _voiceRec = null; if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening'); return; }
-
-    // Best-effort microphone permission prime (do not block if this fails; SpeechRecognition may still work).
-    try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(t => { try { t.stop(); } catch(_){} });
-      }
-    } catch (e) {
-      logEvent('warn', 'Mic preflight failed (continuing): ' + (e && (e.name || e.message) ? ((e.name||'') + ' ' + (e.message||'')) : e));
-      // continue to try SpeechRecognition anyway
-    }
-
-    const rec = new SR();
-    _voiceRec = rec;
-    rec.lang = 'en-US'; // English only, per request
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 1;
-    if (el.btnVoiceSearch) el.btnVoiceSearch.classList.add('listening');
-    showToast(state.lang==='fa' ? 'در حال گوش دادن (انگلیسی)...' : 'Listening (English)...', 'good');
-
-    rec.onresult = (e) => {
-      let text = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i];
-        if (res && res[0] && res[0].transcript) text += res[0].transcript;
-      }
-      if (text) {
-        const cleaned = text.trim();
-        if (el.searchInput) el.searchInput.value = cleaned;
-        state.search = cleaned;
-        applyFilter(); renderGroups(); renderChannelList();
-      }
-    };
-    rec.onerror = (e) => {
-      const err = e && e.error ? e.error : 'unknown';
-      logEvent('warn', 'Voice search error: ' + err);
-      if (err === 'not-allowed' || err === 'service-not-allowed') {
-        showToast(state.lang==='fa' ? 'دسترسی میکروفون/سرویس گفتار مجاز نیست. لطفاً دسترسی میکروفون را بررسی کنید.' : 'Microphone/speech service not allowed. Please check microphone permission.', 'error');
-      } else if (err === 'no-speech') {
-        showToast(state.lang==='fa' ? 'صدایی شنیده نشد' : 'No speech detected', 'error');
-      } else if (err === 'network') {
-        showToast(state.lang==='fa' ? 'خطای شبکه در تشخیص گفتار (این قابلیت به اینترنت نیاز دارد)' : 'Speech recognition network error (internet required)', 'error');
-      } else if (err === 'audio-capture') {
-        showToast(state.lang==='fa' ? 'میکروفون پیدا نشد' : 'No microphone was found', 'error');
-      } else if (err === 'aborted') {
-        // ignore
-      } else {
-        showToast(state.lang==='fa' ? 'خطای جستجوی صوتی: ' + err : 'Voice search error: ' + err, 'error');
-      }
-      if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
-      _voiceRec = null;
-    };
-    rec.onend = () => {
-      if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
-      _voiceRec = null;
-    };
-    try { rec.start(); } catch(e) {
-      if (el.btnVoiceSearch) el.btnVoiceSearch.classList.remove('listening');
-      _voiceRec = null;
-      logEvent('warn', 'Voice search start failed: ' + (e && e.message ? e.message : e));
-      showToast(state.lang==='fa' ? 'شروع جستجوی صوتی ناموفق بود' : 'Could not start voice search', 'error');
-    }
   }
 
   function bindSettingsInspector() {
@@ -4620,7 +4895,6 @@
   }
 
   function bindExtraFeatures() {
-    if (el.btnVoiceSearch) el.btnVoiceSearch.addEventListener('click', startVoiceSearch);
     bindMultiView();
     bindSettingsInspector();
     bindAndroidParityFeatures();
@@ -4742,12 +5016,27 @@
       showToast(state.lang==='fa' ? 'لاگ پاک شد' : 'Log cleared', 'good');
     });
 
+    async function refreshChannelsFromRepo() {
+      showToast(state.lang==='fa' ? 'در حال دریافت آخرین نسخه کانال‌ها از مخزن...' : 'Refreshing channels from repo...', 'good');
+      try {
+        state.packCache.clear();
+        clearPackTextCache();
+        await refreshBuildMeta();
+        if (state.nav === 'home' || state.nav === 'favorites' || state.nav === 'recent') await loadAndShowActivePack(true);
+        renderSettings();
+        showToast(state.lang==='fa' ? 'کانال‌ها بروزرسانی شد' : 'Channels refreshed', 'good');
+      } catch (e) {
+        showToast(state.lang==='fa' ? 'بروزرسانی کانال‌ها ناموفق بود' : 'Channel refresh failed', 'error');
+      }
+    }
+
     if (el.btnSyncNow) el.btnSyncNow.addEventListener('click', async () => {
-      await refreshBuildMeta();
-      if (state.nav === 'home') await loadAndShowActivePack(true);
-      renderSettings();
-      showToast(t('ready'), 'good');
+      await refreshChannelsFromRepo();
     });
+    const btnRefreshChannels = document.getElementById('btnRefreshChannels');
+    if (btnRefreshChannels) btnRefreshChannels.addEventListener('click', refreshChannelsFromRepo);
+    const btnShowBuildChanges = document.getElementById('btnShowBuildChanges');
+    if (btnShowBuildChanges) btnShowBuildChanges.addEventListener('click', showLatestBuildChanges);
     const btnRefreshEpg = document.getElementById('btnRefreshEpg');
     if (btnRefreshEpg) btnRefreshEpg.addEventListener('click', () => {
       state.epg.loaded = false; state.epg.loading = false; state.epg.lastFetch = 0; state.epg.map = {};
@@ -4793,6 +5082,13 @@
       if (sv('settingMaxQuality') !== undefined) state.settings.maxQuality = sv('settingMaxQuality');
       if (sc('settingWeakNetwork') !== undefined) state.settings.weakNetworkMode = sc('settingWeakNetwork');
       if (sc('settingBatterySaver') !== undefined) state.settings.batterySaver = sc('settingBatterySaver');
+      if (sc('settingAntiLag') !== undefined) state.settings.antiLagMode = sc('settingAntiLag');
+      if (sc('settingDscpWmm') !== undefined) state.settings.dscpWmm = sc('settingDscpWmm');
+      if (sc('settingWifiPerfLock') !== undefined) state.settings.wifiPerfLock = sc('settingWifiPerfLock');
+      if (sc('settingPauseBg') !== undefined) state.settings.pauseBgDuringPlayback = sc('settingPauseBg');
+      if (sc('settingSmartMirrorQos') !== undefined) state.settings.smartMirrorQos = sc('settingSmartMirrorQos');
+      if (sc('settingPreferIpv4') !== undefined) state.settings.preferIpv4 = sc('settingPreferIpv4');
+      if (sv('settingTimeshift') !== undefined) state.settings.timeshiftMode = sv('settingTimeshift');
       if (sv('settingPrefAudio') !== undefined) state.settings.preferredAudioLang = String(sv('settingPrefAudio')||'').trim();
       if (sv('settingPrefSub') !== undefined) state.settings.preferredSubtitleLang = String(sv('settingPrefSub')||'off').trim();
       if (sc('settingKidsMode') !== undefined) state.settings.kidsMode = sc('settingKidsMode');
@@ -4803,6 +5099,12 @@
       applyLanguage();
       renderPacks();
       applyFilter(); renderGroups(); renderChannelList();
+      // refresh EPG views after offset/settings change
+      const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
+      if (cur) updateChannelInfoPanel(cur);
+      try { renderEpgGuide(); } catch(_) {}
+      applyNetworkPreferencesToDesktop();
+      applyAntiLagRuntime();
       if (state.nav === 'settings') renderSettings();
       logEvent('info', 'Settings applied');
       showToast(state.lang === 'fa' ? 'تنظیمات اعمال شد' : 'Settings applied', 'good');
@@ -4882,12 +5184,14 @@
     el.btnMute.addEventListener('click', () => {
       el.video.muted = !el.video.muted;
       syncMuteButton();
+      applyMultiViewAudio();
     });
     el.volumeRange.addEventListener('input', () => {
       const v = Math.max(0, Math.min(100, Number(el.volumeRange.value))) / 100;
       el.video.volume = v;
       if (v > 0 && el.video.muted) el.video.muted = false;
       syncMuteButton();
+      applyMultiViewAudio();
       persist();
     });
     el.btnPiP.addEventListener('click', togglePiP);
@@ -4909,9 +5213,11 @@
     el.btnOpenReleases.addEventListener('click', () => openExternal(RELEASES_URL));
 
     // Video events
-    el.video.addEventListener('play', () => { el.btnPlayPause.textContent = '⏸'; });
-    el.video.addEventListener('playing', () => { clearStartupWatchdog(); });
-    el.video.addEventListener('pause', () => { el.btnPlayPause.textContent = '▶'; });
+    el.video.addEventListener('play', () => { el.btnPlayPause.textContent = '⏸'; notifyPlaybackActive(true); });
+    el.video.addEventListener('playing', () => { clearStartupWatchdog(); notifyPlaybackActive(true); });
+    el.video.addEventListener('pause', () => { el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(isPlaybackActive()); });
+    el.video.addEventListener('ended', () => { notifyPlaybackActive(isPlaybackActive()); });
+    el.video.addEventListener('waiting', () => { if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)'); });
     el.video.addEventListener('volumechange', syncMuteButton);
     el.video.addEventListener('error', () => {
       // Native video error (non-hls or hls.js not active)
@@ -4962,6 +5268,7 @@
         el.video.volume = v / 100;
         if (el.video.muted && v > 0) el.video.muted = false;
         syncMuteButton();
+        applyMultiViewAudio();
         persist();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -4969,6 +5276,7 @@
         el.volumeRange.value = String(v);
         el.video.volume = v / 100;
         syncMuteButton();
+        applyMultiViewAudio();
         persist();
       } else if (e.key === 'ArrowLeft') {
         try { el.video.currentTime = Math.max(0, (el.video.currentTime || 0) - 10); } catch(_){}
@@ -4977,6 +5285,7 @@
       } else if (k === 'm') {
         el.video.muted = !el.video.muted;
         syncMuteButton();
+        applyMultiViewAudio();
       } else if (k === 'f') {
         toggleFullscreen();
       } else if (k === 'n') {
@@ -5037,7 +5346,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.4.0';
+    if (!window._appVersion) window._appVersion = '1.6.1';
 
     // Always-on-top initial state
     try {
@@ -5049,6 +5358,7 @@
 
     applyLanguage();
     applySettingsToUI();
+    applyNetworkPreferencesToDesktop();
     renderNav();
     renderPacks();
 
@@ -5068,11 +5378,11 @@
 
     // Periodic sync (like Android background refresh, but foreground-safe).
     // Refresh build metadata every 15 min.
-    setInterval(() => { refreshBuildMeta(); }, 15 * 60 * 1000);
+    setInterval(() => { if (shouldPauseBackgroundWork()) { logEvent('info','Background refresh skipped (playback active)'); return; } refreshBuildMeta(); }, 15 * 60 * 1000);
 
     // EPG fetch (best effort)
     fetchEpg().catch(()=>{});
-    setInterval(() => { fetchEpg().catch(()=>{}); }, 6 * 60 * 60 * 1000);
+    setInterval(() => { if (shouldPauseBackgroundWork()) return; fetchEpg().catch(()=>{}); }, 6 * 60 * 60 * 1000);
 
     // Playback stats updater
     setInterval(() => {
@@ -5099,6 +5409,7 @@
       if (!hrs) return;
       const now = Date.now();
       if (now - autoRefreshState.last < hrs * 60 * 60 * 1000) return;
+      if (shouldPauseBackgroundWork()) { logEvent('info', 'Auto-refresh deferred (playback active / anti-lag).'); return; }
       autoRefreshState.last = now;
       if (state.nav === 'home' && !state.loading) {
         loadAndShowActivePack(true).catch(() => {});
