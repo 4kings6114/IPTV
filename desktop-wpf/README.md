@@ -2,9 +2,9 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.16.0)
+## Current features (v0.17.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
-- **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, cleaner cards/spacing/controls/settings sections
+- **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, Now Watching hero block, channel cards with logos, cleaner cards/spacing/controls/settings sections
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
 - **Custom playlist source**: load M3U from URL or local file
 - **Saved custom playlists**: save/name/delete/reload custom sources
