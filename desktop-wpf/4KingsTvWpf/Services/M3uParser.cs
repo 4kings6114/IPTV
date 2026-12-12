@@ -12,12 +12,15 @@ public static class M3uParser
         var channels = new List<Channel>();
         if (string.IsNullOrWhiteSpace(content)) return channels;
 
+        // Strip UTF-8 BOM / zero-width chars that can break first-line parsing.
+        content = content.TrimStart('\uFEFF', '\u200B');
+
         var lines = content.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         Channel? current = null;
 
         foreach (var raw in lines)
         {
-            var line = raw.Trim();
+            var line = raw.Trim().TrimStart('\uFEFF', '\u200B');
             if (string.IsNullOrEmpty(line)) continue;
 
             if (line.StartsWith("#EXTINF", StringComparison.OrdinalIgnoreCase))

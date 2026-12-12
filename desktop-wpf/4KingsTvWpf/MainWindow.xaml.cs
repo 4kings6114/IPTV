@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.21" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.22" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -118,7 +118,7 @@ public partial class MainWindow : Window
             {
                 _vm.SelectedPack = _vm.Packs.FirstOrDefault(p => p.Id == _state.LastPackId) ?? _vm.Packs.FirstOrDefault();
                 if (_vm.SelectedPack != null)
-                    await LoadSelectedPackAsync();
+                    await LoadSelectedPackAsync(restoreState: true);
             }
 
             ApplyLayoutMode();
@@ -191,7 +191,7 @@ public partial class MainWindow : Window
         });
     }
 
-    private async Task LoadSelectedPackAsync()
+    private async Task LoadSelectedPackAsync(bool restoreState = false)
     {
         if (_vm.SelectedPack == null) return;
         _currentSourceMode = "pack";
@@ -201,9 +201,25 @@ public partial class MainWindow : Window
             var result = await _playlistService.LoadPackAsync(_vm.SelectedPack);
             _vm.LoadChannels(result.Channels);
 
-            // Restore group filter after groups are rebuilt.
-            if (!string.IsNullOrWhiteSpace(_state.LastGroupFilter))
-                _vm.SelectedGroup = _state.LastGroupFilter!;
+            if (restoreState)
+            {
+                // Restore group filter only if it exists in this playlist.
+                if (!string.IsNullOrWhiteSpace(_state.LastGroupFilter) &&
+                    _vm.Groups.Any(g => string.Equals(g, _state.LastGroupFilter, StringComparison.OrdinalIgnoreCase)))
+                {
+                    _vm.SelectedGroup = _state.LastGroupFilter!;
+                }
+                else
+                {
+                    _vm.SelectedGroup = "All groups";
+                }
+            }
+            else
+            {
+                // Manual pack switch/reload: reset filters to avoid stale/empty results.
+                _vm.FilterMode = "All";
+                _vm.SelectedGroup = "All groups";
+            }
 
             var sourceLabel = result.Source == "cache" ? "cache" : "online";
             _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} ({result.Channels.Count} channels, {sourceLabel}).";
@@ -267,8 +283,25 @@ public partial class MainWindow : Window
             _vm.CustomSourceInput = source;
 
             _vm.LoadChannels(result.Channels);
-            if (!string.IsNullOrWhiteSpace(_state.LastGroupFilter))
-                _vm.SelectedGroup = _state.LastGroupFilter!;
+            if (selectLastChannel)
+            {
+                // Restore group filter only if it exists in this playlist.
+                if (!string.IsNullOrWhiteSpace(_state.LastGroupFilter) &&
+                    _vm.Groups.Any(g => string.Equals(g, _state.LastGroupFilter, StringComparison.OrdinalIgnoreCase)))
+                {
+                    _vm.SelectedGroup = _state.LastGroupFilter!;
+                }
+                else
+                {
+                    _vm.SelectedGroup = "All groups";
+                }
+            }
+            else
+            {
+                // Manual load: reset filters to avoid stale/empty results from previous playlist.
+                _vm.FilterMode = "All";
+                _vm.SelectedGroup = "All groups";
+            }
 
             var sourceLabel = result.Source;
             _vm.StatusText = $"Loaded custom playlist ({result.Channels.Count} channels, {sourceLabel}).";
@@ -642,7 +675,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.21" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.22" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -689,7 +722,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.21" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.22" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -705,7 +738,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.21" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.22" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -809,7 +842,7 @@ public partial class MainWindow : Window
                 _pendingSelectChannelKey = _state.LastChannelKey;
                 _pendingAutoPlayOnStartup = false;
                 if (_vm.SelectedPack != null)
-                    await LoadSelectedPackAsync();
+                    await LoadSelectedPackAsync(restoreState: true);
             }
 
             _ = RefreshEpgAsync(silent: true);
@@ -1161,7 +1194,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.21.0",
+                $"Version: 0.22.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
