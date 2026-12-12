@@ -2581,7 +2581,58 @@
     } catch (_) { /* ignore */ }
   }
 
+  function updateFeaturedHero(channel) {
+    const nameEl = document.getElementById('featuredHeroName');
+    const subEl = document.getElementById('featuredHeroSub');
+    const groupEl = document.getElementById('featuredHeroGroup');
+    const qEl = document.getElementById('featuredHeroQuality');
+    const epgEl = document.getElementById('featuredHeroEpg');
+    const img = document.getElementById('featuredHeroImg');
+    const fb = document.getElementById('featuredHeroFallback');
+    const bg = document.getElementById('featuredHeroBg');
+    const badge = document.getElementById('featuredHeroBadge');
+    if (badge) badge.textContent = state.lang === 'fa' ? 'LIVE • پخش زنده' : 'LIVE • Now playing';
+    if (!nameEl) return;
+    if (!channel) {
+      nameEl.textContent = state.lang === 'fa' ? 'یک کانال انتخاب کنید' : 'Select a channel';
+      if (subEl) subEl.textContent = state.lang === 'fa' ? 'برای نمایش اطلاعات و پخش، یک کانال را از لیست انتخاب کنید' : 'Pick a channel from the list to start watching';
+      if (groupEl) groupEl.textContent = (state.lang==='fa'?'گروه: ':'Group: ') + '—';
+      if (qEl) qEl.textContent = (state.lang==='fa'?'کیفیت: ':'Quality: ') + '—';
+      if (epgEl) epgEl.textContent = 'EPG: —';
+      if (img) { img.style.display='none'; img.removeAttribute('src'); }
+      if (fb) { fb.style.display='flex'; fb.textContent='4K'; }
+      if (bg) bg.style.backgroundImage = '';
+      return;
+    }
+    nameEl.textContent = channelDisplayName(channel) || channel.name || '—';
+    const group = displayGroupName(channel.group || '') || '—';
+    const q = channel.quality || '—';
+    if (subEl) subEl.textContent = (state.lang==='fa' ? 'در حال نمایش در لیست / آماده پخش' : 'Ready to play / selected from list');
+    if (groupEl) groupEl.textContent = (state.lang==='fa'?'گروه: ':'Group: ') + group;
+    if (qEl) qEl.textContent = (state.lang==='fa'?'کیفیت: ':'Quality: ') + q;
+    try {
+      const nn = getNowNextForChannel(channel);
+      if (epgEl) {
+        if (nn && nn.now) epgEl.textContent = (state.lang==='fa'?'الان: ':'Now: ') + (nn.now.t || '—');
+        else if (nn && nn.next) epgEl.textContent = (state.lang==='fa'?'بعدی: ':'Next: ') + (nn.next.t || '—');
+        else epgEl.textContent = 'EPG: —';
+      }
+    } catch(_) { if (epgEl) epgEl.textContent = 'EPG: —'; }
+    if (img && fb) {
+      if (channel.logoUrl) {
+        img.onload = () => { img.style.display='block'; fb.style.display='none'; if (bg) bg.style.backgroundImage = `url('${channel.logoUrl.replace(/'/g, "\\'")}')`; };
+        img.onerror = () => { img.style.display='none'; fb.style.display='flex'; fb.textContent = channelInitial(channel.name); if (bg) bg.style.backgroundImage=''; };
+        img.src = channel.logoUrl;
+        fb.textContent = channelInitial(channel.name);
+      } else {
+        img.style.display='none'; img.removeAttribute('src'); fb.style.display='flex'; fb.textContent = channelInitial(channel.name);
+        if (bg) bg.style.backgroundImage='';
+      }
+    }
+  }
+
   function updateNowPlayingUI(channel, source, sourceIndex) {
+    updateFeaturedHero(channel);
     if (!channel) {
       el.nowName.textContent = t('notPlayedYet');
       el.nowSub.textContent = '—';
@@ -3479,6 +3530,7 @@
       ? 'نکته دسکتاپ: اولویت Wi-Fi/DSCP در ویندوز به سطح سیستم/درایور بستگی دارد؛ این برنامه معادل‌های قابل اجرا (محدودسازی دانلود پس‌زمینه، جلوگیری از تعلیق هنگام پخش، DNS IPv4، انتخاب سریع‌ترین میرور و بافر تایم‌شیفت) را اعمال می‌کند.'
       : 'Desktop note: Wi-Fi/DSCP priority depends on OS/driver support. The app applies desktop-feasible equivalents (pause background downloads during playback, prevent app suspension while playing, prefer IPv4 DNS, fastest-mirror QoS, and Timeshift buffer).';
     try { syncAudioOnlyOverlay(); } catch(_) {}
+    try { const _ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey); updateFeaturedHero(_ch); } catch(_) {}
 
     // Update dynamic bits
     renderPacks();
@@ -3698,7 +3750,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.2');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4038,9 +4090,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.6.2');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.6.2');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.7.0');
     }
   }
 
@@ -4521,6 +4573,7 @@
     }
     applyMultiViewAudio();
     try { syncAudioOnlyOverlay(); } catch(_) {}
+    try { const _ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey); updateFeaturedHero(_ch); } catch(_) {}
   }
 
   const _mvStartupTimers = [null,null,null,null];
@@ -5377,7 +5430,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.6.2';
+    if (!window._appVersion) window._appVersion = '1.7.0';
 
     // Always-on-top initial state
     try {

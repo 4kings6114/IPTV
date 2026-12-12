@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.6.2</span>
+          <span id="appVersion">v1.7.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -135,6 +135,27 @@
             <button class="btn-secondary btn-small" id="btnEpgGuide" data-i18n="epgGuide">EPG Guide</button>
             <button class="btn-secondary btn-small" id="btnNumberJump" data-i18n="numberJump">CH#</button>
           </div>
+          <div class="featured-hero" id="featuredHero">
+            <div class="featured-hero-bg" id="featuredHeroBg"></div>
+            <div class="featured-hero-overlay"></div>
+            <div class="featured-hero-content">
+              <div class="featured-hero-left">
+                <div class="featured-hero-badge"><span class="live-dot"></span><span id="featuredHeroBadge">LIVE • پخش زنده</span></div>
+                <div class="featured-hero-name" id="featuredHeroName">یک کانال انتخاب کنید</div>
+                <div class="featured-hero-sub" id="featuredHeroSub">برای نمایش اطلاعات و پخش، یک کانال را از لیست انتخاب کنید</div>
+                <div class="featured-hero-meta">
+                  <span id="featuredHeroGroup">گروه: —</span>
+                  <span id="featuredHeroQuality">کیفیت: —</span>
+                  <span id="featuredHeroEpg">EPG: —</span>
+                </div>
+              </div>
+              <div class="featured-hero-thumb" id="featuredHeroThumb">
+                <img id="featuredHeroImg" alt="" style="display:none;" />
+                <div class="featured-hero-thumb-fallback" id="featuredHeroFallback">4K</div>
+              </div>
+            </div>
+          </div>
+
           <div class="epg-guide-panel" id="epgGuidePanel" style="display:none;">
             <div class="epg-guide-head">
               <div class="settings-subcard-title" data-i18n="epgGuideTitle">EPG Guide</div>
@@ -662,7 +683,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.6.2</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.7.0</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <div class="update-latest" id="updateLatest"></div>
                 </div>
