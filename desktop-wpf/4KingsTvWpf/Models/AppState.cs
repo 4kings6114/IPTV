@@ -8,7 +8,8 @@ public class AppState
     public bool Muted { get; set; } = false;
     public string FilterMode { get; set; } = "All"; // All | Favorites | Recent
     public string? LastGroupFilter { get; set; } = "All groups";
-    public string SortMode { get; set; } = "Default"; // Default | Name | GroupName
+    public string SortMode { get; set; } = "Default"; // Default | Name | GroupName | HealthyFirst
+    public bool HideFailedChannels { get; set; } = false;
     public string? LastCustomPlaylistSource { get; set; } = "";
     public string EpgUrl { get; set; } = "https://4kings6114.github.io/IPTV/epg/guide.xml.gz";
     public List<string> EpgUrls { get; set; } = new()
@@ -28,5 +29,5 @@ public class AppState
     public int LoadTimeoutSeconds { get; set; } = 25;
     public int FailoverDelayMs { get; set; } = 800;
     public int MaxReconnectAttempts { get; set; } = 3;
-    public string UserAgent { get; set; } = "4KingsTV-WPF/0.30";
+    public string UserAgent { get; set; } = "4KingsTV-WPF/0.31";
 }

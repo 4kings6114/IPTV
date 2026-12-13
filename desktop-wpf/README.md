@@ -2,11 +2,12 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.30.0)
+## Current features (v0.31.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
-- **Playback resilience / error insights**: connect/buffer watchdog timeout (uses load/connect timeout), clearer classified load/EPG/playback errors (timeout/DNS/connection/HTTP/TLS), per-channel failed-state badge + last error details, `Errors` filter, `Hide failed` toggle, `Healthy first` sort, and clear-channel-errors action
+- **Playback resilience / error insights**: connect/buffer watchdog timeout (uses load/connect timeout), clearer classified load/EPG/playback errors (timeout/DNS/connection/HTTP/TLS), per-channel failed-state badge + last error details, `Errors` filter, `Hide failed` toggle (persisted), `Healthy first` sort, clear-channel-errors action, and quick retry from selected failed channel
+- **Channel actions**: right-click channel menu (Play / Toggle favorite / Copy stream URL / Clear channel error)
 - **Diagnostics/logging**: in-app recent log + `app.log`, VLC warning/error logs captured for playback troubleshooting, richer diagnostics copy
 - **EPG**: multi-source XMLTV EPG with local cache, Now/Next + guide, scheduled auto-refresh (stale > 6h), Now-program labels on channel cards, improved channel-name matching, EPG match debug in diagnostics
 - **Playlist management**: save/load/delete custom playlists, edit selected saved playlist, `Paste + load` from clipboard, drag-drop `.m3u/.m3u8` files (or dropped URL text), clearer invalid-source/no-channels error messages

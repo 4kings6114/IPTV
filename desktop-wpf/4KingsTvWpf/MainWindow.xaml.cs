@@ -61,6 +61,8 @@ public partial class MainWindow : Window
         {
             if (args.PropertyName == nameof(MainViewModel.FilterMode))
                 UpdateFilterButtonsUi();
+            if (args.PropertyName == nameof(MainViewModel.HideFailedChannels) && !_isInitializing)
+                PersistState();
         };
 
         Loaded += MainWindow_Loaded;
@@ -78,7 +80,8 @@ public partial class MainWindow : Window
             _vm.RecentKeys.Clear();
             _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
             _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
-            _vm.SortMode = _state.SortMode is "Name" or "GroupName" ? _state.SortMode : "Default";
+            _vm.SortMode = _state.SortMode is "Name" or "GroupName" or "HealthyFirst" ? _state.SortMode : "Default";
+            _vm.HideFailedChannels = _state.HideFailedChannels;
             _vm.CustomPlaylists.Clear();
             foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
             {
@@ -92,7 +95,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.30" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -927,7 +930,8 @@ public partial class MainWindow : Window
             _vm.RecentKeys.Clear();
             _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
             _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
-            _vm.SortMode = _state.SortMode is "Name" or "GroupName" ? _state.SortMode : "Default";
+            _vm.SortMode = _state.SortMode is "Name" or "GroupName" or "HealthyFirst" ? _state.SortMode : "Default";
+            _vm.HideFailedChannels = _state.HideFailedChannels;
             _vm.CustomPlaylists.Clear();
             foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
             {
@@ -941,7 +945,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.30" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -988,7 +992,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.30" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.31" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1004,7 +1008,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.30" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1181,6 +1185,67 @@ public partial class MainWindow : Window
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
+    }
+
+    private static Channel? ChannelFromMenuSender(object sender)
+    {
+        if (sender is System.Windows.Controls.MenuItem mi)
+        {
+            if (mi.DataContext is Channel ch) return ch;
+            if (mi.Parent is System.Windows.Controls.ContextMenu cm && cm.PlacementTarget is FrameworkElement fe && fe.DataContext is Channel ch2) return ch2;
+        }
+        if (sender is FrameworkElement fe2 && fe2.DataContext is Channel ch3) return ch3;
+        return null;
+    }
+
+    private void ChannelMenu_Play_Click(object sender, RoutedEventArgs e)
+    {
+        var ch = ChannelFromMenuSender(sender);
+        if (ch == null) return;
+        _vm.SelectedChannel = ch;
+        _currentMirrorIndex = 0;
+        _failoverAttemptsForCurrentPlay = 0;
+        _reconnectAttempts = 0;
+        PlayCurrentMirror(userInitiated: true);
+    }
+
+    private void ChannelMenu_ToggleFavorite_Click(object sender, RoutedEventArgs e)
+    {
+        var ch = ChannelFromMenuSender(sender);
+        if (ch == null) return;
+        _vm.ToggleFavorite(ch);
+        PersistState();
+        _vm.StatusText = ch.IsFavorite ? $"Added favorite: {ch.Name}" : $"Removed favorite: {ch.Name}";
+    }
+
+    private void ChannelMenu_CopyUrl_Click(object sender, RoutedEventArgs e)
+    {
+        var ch = ChannelFromMenuSender(sender);
+        if (ch == null) return;
+        var url = ch.PrimaryUrl ?? "";
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            _vm.StatusText = "No stream URL to copy for this channel.";
+            return;
+        }
+        try
+        {
+            Clipboard.SetText(url);
+            _vm.StatusText = "Channel URL copied to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy URL: " + ex.Message;
+        }
+    }
+
+    private void ChannelMenu_ClearError_Click(object sender, RoutedEventArgs e)
+    {
+        var ch = ChannelFromMenuSender(sender);
+        if (ch == null) return;
+        _vm.ClearChannelError(ch.Key);
+        _vm.StatusText = $"Cleared error for: {ch.Name}";
+        LogUi($"Channel error cleared by user: {ch.Name}");
     }
 
     private void SaveCustomPlaylist_Click(object sender, RoutedEventArgs e)
@@ -1744,7 +1809,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.30.0",
+                $"Version: 0.31.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1993,7 +2058,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.30" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
@@ -2121,6 +2186,7 @@ public partial class MainWindow : Window
             _state.FilterMode = _vm.FilterMode;
             _state.LastGroupFilter = _vm.SelectedGroup;
             _state.SortMode = _vm.SortMode;
+            _state.HideFailedChannels = _vm.HideFailedChannels;
             _state.FavoriteKeys = _vm.FavoriteKeys.ToList();
             _state.RecentKeys = _vm.RecentKeys.Take(40).ToList();
             _state.CustomPlaylists = _vm.CustomPlaylists
