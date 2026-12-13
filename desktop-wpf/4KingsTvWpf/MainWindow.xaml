@@ -61,7 +61,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.61.0 - Persian + faster switching + anti-lag" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.61.1 - Persian + faster switching + anti-lag" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -240,7 +240,7 @@
                                 <TextBlock Text="{Binding Ui[NowWatching]}" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
                             </Border>
                             <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='Select a channel', FallbackValue='Select a channel'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                            <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='{Binding Ui[PickChannel]}', FallbackValue='{Binding Ui[PickChannel]}'}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Pick a channel / یک کانال انتخاب کنید', FallbackValue='Pick a channel / یک کانال انتخاب کنید'}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             <WrapPanel Margin="0,12,0,0">
                                 <WrapPanel.Style>
                                     <Style TargetType="WrapPanel">
