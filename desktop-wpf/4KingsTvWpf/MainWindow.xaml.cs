@@ -111,7 +111,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.54" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -123,27 +123,14 @@ public partial class MainWindow : Window
             _uiTimer.Tick += (_, _) => RefreshLiveUi();
             _uiTimer.Start();
 
-            Core.Initialize();
-            _libVlc = new LibVLC();
-            _libVlc.Log += (_, e) =>
-            {
-                try
-                {
-                    if (e.Level != LogLevel.Error && e.Level != LogLevel.Warning) return;
-                    var msg = (e.Message ?? "").Trim();
-                    if (string.IsNullOrWhiteSpace(msg)) return;
-                    if (msg.Length > 400) msg = msg.Substring(0, 397) + "...";
-                    LogUi($"VLC[{e.Level}][{e.Module}] {msg}");
-                }
-                catch { }
-            };
-            _mediaPlayer = new MediaPlayer(_libVlc);
-            VideoView.MediaPlayer = _mediaPlayer;
-            HookPlayerEvents(_mediaPlayer);
+            var playerReady = EnsurePlayerInitialized();
 
             VolumeSlider.Value = Math.Clamp(_state.Volume <= 0 ? 80 : _state.Volume, 0, 100);
-            _mediaPlayer.Volume = (int)VolumeSlider.Value;
-            _mediaPlayer.Mute = _state.Muted;
+            if (_mediaPlayer != null)
+            {
+                _mediaPlayer.Volume = (int)VolumeSlider.Value;
+                _mediaPlayer.Mute = _state.Muted;
+            }
             UpdateVolumeUi();
             RestoreAspectRatioSelection(_state.VideoAspectRatio);
             ApplyAspectRatioSelection();
@@ -157,7 +144,9 @@ public partial class MainWindow : Window
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
 
-            _vm.CustomSourceInput = _state.LastCustomPlaylistSource ?? "";
+            _vm.CustomSourceInput = string.IsNullOrWhiteSpace(_state.LastCustomPlaylistSource)
+                ? "https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u"
+                : _state.LastCustomPlaylistSource;
             _currentCustomSource = _state.LastCustomPlaylistSource ?? "";
             _pendingSelectChannelKey = _state.LastChannelKey;
 
@@ -178,6 +167,10 @@ public partial class MainWindow : Window
             UpdatePlaybackSummary();
             UpdateFilterButtonsUi();
             _ = RefreshEpgAsync(silent: true);
+            if (!playerReady && _libVlc == null)
+            {
+                _vm.StatusText = (_vm.StatusText ?? "") + "  [Video engine unavailable — restart app; if it persists check LibVLC runtime files.]";
+            }
         }
         catch (Exception ex)
         {
@@ -186,6 +179,53 @@ public partial class MainWindow : Window
         finally
         {
             _isInitializing = false;
+        }
+    }
+
+    private bool EnsurePlayerInitialized()
+    {
+        if (_libVlc != null && _mediaPlayer != null) return true;
+        try
+        {
+            Core.Initialize();
+            if (_libVlc == null)
+            {
+                _libVlc = new LibVLC();
+                _libVlc.Log += (_, e) =>
+                {
+                    try
+                    {
+                        if (e.Level != LogLevel.Error && e.Level != LogLevel.Warning) return;
+                        var msg = (e.Message ?? "").Trim();
+                        if (string.IsNullOrWhiteSpace(msg)) return;
+                        if (msg.Length > 400) msg = msg.Substring(0, 397) + "...";
+                        LogUi($"VLC[{e.Level}][{e.Module}] {msg}");
+                    }
+                    catch { }
+                };
+            }
+            if (_mediaPlayer == null)
+            {
+                _mediaPlayer = new MediaPlayer(_libVlc);
+                VideoView.MediaPlayer = _mediaPlayer;
+                HookPlayerEvents(_mediaPlayer);
+                try
+                {
+                    _mediaPlayer.Volume = (int)Math.Clamp(VolumeSlider.Value, 0, 100);
+                    _mediaPlayer.Mute = _state?.Muted ?? false;
+                    ApplyPlaybackSpeedSelection();
+                    ApplyCurrentDelays();
+                }
+                catch { }
+            }
+            LogUi($"VLC init: libVlc={(_libVlc != null)}, mediaPlayer={(_mediaPlayer != null)}, videoView={VideoView != null}");
+            return _libVlc != null && _mediaPlayer != null;
+        }
+        catch (Exception ex)
+        {
+            LogUi("VLC init failed: " + ex.Message);
+            _vm.StatusText = "Video player init failed: " + ex.Message;
+            return false;
         }
     }
 
@@ -353,6 +393,8 @@ public partial class MainWindow : Window
             {
                 _pendingSelectChannelKey = null;
                 _pendingAutoPlayOnStartup = false;
+                if (toSelect != null && result.Channels.Count > 0)
+                    _vm.StatusText += "  Double-click a channel or press Play to start.";
             }
 
             ScrollSelectedChannelIntoView();
@@ -518,6 +560,8 @@ public partial class MainWindow : Window
             {
                 _pendingSelectChannelKey = null;
                 _pendingAutoPlayOnStartup = false;
+                if (toSelect != null && result.Channels.Count > 0)
+                    _vm.StatusText += "  Double-click a channel or press Play to start.";
             }
 
             ScrollSelectedChannelIntoView();
@@ -577,7 +621,8 @@ public partial class MainWindow : Window
         if (_vm.SelectedChannel == null) return;
         if (_isInitializing)
         {
-            _vm.StatusText = $"Restored last channel: {_vm.SelectedChannel.Name}. Press Play to start.";
+            // During startup load, don't auto-play or overwrite the load status.
+            // The load method will add a play hint if needed.
             return;
         }
         if (!_isAutoSkippingChannel)
@@ -1337,7 +1382,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.54" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1345,7 +1390,9 @@ public partial class MainWindow : Window
             ApplyLayoutMode();
             _playlistService.Configure(_state.LoadTimeoutSeconds, _state.UserAgent);
 
-            _vm.CustomSourceInput = _state.LastCustomPlaylistSource ?? "";
+            _vm.CustomSourceInput = string.IsNullOrWhiteSpace(_state.LastCustomPlaylistSource)
+                ? "https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u"
+                : _state.LastCustomPlaylistSource;
             _currentCustomSource = _state.LastCustomPlaylistSource ?? "";
             CustomSourceBox.Text = _vm.CustomSourceInput;
             CustomNameBox.Text = "";
@@ -1385,7 +1432,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.54" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.55" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1401,7 +1448,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.54" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1582,7 +1629,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.54" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -1669,7 +1716,44 @@ public partial class MainWindow : Window
 
     private void ChannelsList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (_vm.SelectedChannel == null) return;
+        var channel = GetChannelFromEventSource(e.OriginalSource) ?? _vm.SelectedChannel;
+        if (channel == null) return;
+        PlayChannelFromUi(channel);
+    }
+
+    private void ChannelsList_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            PlayChannelFromUi(_vm.SelectedChannel);
+            e.Handled = true;
+        }
+    }
+
+    private static Channel? GetChannelFromEventSource(object? source)
+    {
+        var dep = source as DependencyObject;
+        while (dep != null)
+        {
+            if (dep is FrameworkElement fe && fe.DataContext is Channel ch)
+                return ch;
+            dep = System.Windows.Media.VisualTreeHelper.GetParent(dep);
+        }
+        return null;
+    }
+
+    private void PlayChannelFromUi(Channel? channel)
+    {
+        if (channel == null) return;
+        var seqBefore = _playSequence;
+        bool wasSame = ReferenceEquals(_vm.SelectedChannel, channel);
+        if (!wasSame)
+            _vm.SelectedChannel = channel;
+
+        // If selection change already triggered playback for this channel, avoid double-start.
+        if (!wasSame && _playSequence != seqBefore && ReferenceEquals(_vm.SelectedChannel, channel))
+            return;
+
         _autoSkipChannelCount = 0;
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
@@ -2833,7 +2917,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.54.0",
+                $"Version: 0.55.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -3177,7 +3261,18 @@ public partial class MainWindow : Window
 
     private void PlayCurrentMirror(bool userInitiated)
     {
-        if (_libVlc == null || _mediaPlayer == null || _vm.SelectedChannel == null) return;
+        if (_vm.SelectedChannel == null) return;
+        if (_libVlc == null || _mediaPlayer == null)
+        {
+            EnsurePlayerInitialized();
+        }
+        if (_libVlc == null || _mediaPlayer == null)
+        {
+            _vm.PlayerStatusText = "Player engine is not ready.";
+            _vm.StatusText = "Video player is not initialized. Restart the app. If it keeps happening, check LibVLC/native runtime files (VideoLAN.LibVLC.Windows)."; 
+            LogUi("Play requested but LibVLC/media player is null.");
+            return;
+        }
         var urls = _vm.SelectedChannel.Urls;
         if (urls.Count == 0)
         {
@@ -3216,7 +3311,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.54" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
