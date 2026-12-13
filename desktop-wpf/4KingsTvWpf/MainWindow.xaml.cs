@@ -98,7 +98,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.36" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.37" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -136,7 +136,10 @@ public partial class MainWindow : Window
             ApplyAspectRatioSelection();
             RestorePlaybackSpeedSelection(_state.PlaybackSpeed);
             ApplyPlaybackSpeedSelection();
+            _audioDelayMs = Math.Clamp(_state.AudioDelayMs, -30000, 30000);
+            _subtitleDelayMs = Math.Clamp(_state.SubtitleDelayMs, -30000, 30000);
             UpdateDelayUi();
+            ApplyCurrentDelays();
 
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
@@ -816,7 +819,6 @@ public partial class MainWindow : Window
         SetPlaybackState("STOPPED");
         UpdatePlaybackSummary("State: Stopped");
         ClearTrackCombos();
-        ResetPlaybackDelays();
     }
 
     private void ClearTrackCombos()
@@ -864,6 +866,14 @@ public partial class MainWindow : Window
         _vm.ClearErrorsForFilteredChannels();
         _vm.StatusText = "Cleared errors for currently filtered channels.";
         LogUi("Filtered channel error markers cleared by user.");
+    }
+
+    private void ClearRecent_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.ClearRecent();
+        PersistState();
+        _vm.StatusText = "Recent history cleared.";
+        LogUi("Recent history cleared by user.");
     }
 
     private void GroupCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -990,7 +1000,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.36" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.37" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1037,7 +1047,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.36" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.37" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1053,7 +1063,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.36" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.37" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1970,6 +1980,7 @@ public partial class MainWindow : Window
             _vm.StatusText = "Could not set audio delay: " + ex.Message;
         }
         UpdateDelayUi();
+        if (!_isInitializing) PersistState();
     }
 
     private void SetSubtitleDelayMs(int delayMs)
@@ -1985,6 +1996,7 @@ public partial class MainWindow : Window
             _vm.StatusText = "Could not set subtitle delay: " + ex.Message;
         }
         UpdateDelayUi();
+        if (!_isInitializing) PersistState();
     }
 
     private void UpdateDelayUi()
@@ -2362,7 +2374,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.36.0",
+                $"Version: 0.37.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2611,7 +2623,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.36" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.37" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
@@ -2744,6 +2756,8 @@ public partial class MainWindow : Window
             _state.HideFailedChannels = _vm.HideFailedChannels;
             _state.VideoAspectRatio = (AspectRatioCombo?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "Default";
             _state.PlaybackSpeed = (PlaybackSpeedCombo?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "1x";
+            _state.AudioDelayMs = _audioDelayMs;
+            _state.SubtitleDelayMs = _subtitleDelayMs;
             _state.FavoriteKeys = _vm.FavoriteKeys.ToList();
             _state.RecentKeys = _vm.RecentKeys.Take(40).ToList();
             _state.CustomPlaylists = _vm.CustomPlaylists

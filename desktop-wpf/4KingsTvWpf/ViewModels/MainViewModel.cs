@@ -369,6 +369,15 @@ public class MainViewModel : INotifyPropertyChanged
         if (FilterMode == "Recent") ApplyFilter();
     }
 
+    public void ClearRecent()
+    {
+        RecentKeys.Clear();
+        if (FilterMode == "Recent") ApplyFilter();
+        OnPropertyChanged(nameof(EmptyChannelStateText));
+        OnPropertyChanged(nameof(ShowEmptyChannelState));
+        OnPropertyChanged(nameof(ActiveFilterSummaryText));
+    }
+
     public void SetPlayingChannel(string? channelKey)
     {
         CurrentPlayingKey = channelKey;
