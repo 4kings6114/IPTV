@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.43.0 - auto-fallback to playlist backup" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.44.0 - EPG guide details" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.43" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.44" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -752,25 +752,33 @@
                             <Button Grid.Column="1" Content="Now" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
                         </Grid>
                         <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
-                            <ListBox x:Name="EpgGuideListBox" ItemsSource="{Binding EpgGuideItems}" MaxHeight="180" ScrollViewer.VerticalScrollBarVisibility="Auto">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Display}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="2,2,2,2">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#D1D5DB"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsNow}" Value="True">
-                                                            <Setter Property="Foreground" Value="#86EFAC"/>
-                                                            <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="8" Background="#0DFFFFFF" CornerRadius="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="72">
+                                        <TextBlock Text="{Binding EpgGuideDetailText}" FontSize="11" Foreground="#C8D0D8" TextWrapping="Wrap"/>
+                                    </ScrollViewer>
+                                </Border>
+                                <ListBox x:Name="EpgGuideListBox" ItemsSource="{Binding EpgGuideItems}" MaxHeight="180" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         SelectionChanged="EpgGuideListBox_SelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Display}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="2,2,2,2">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#D1D5DB"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsNow}" Value="True">
+                                                                <Setter Property="Foreground" Value="#86EFAC"/>
+                                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
                         </Border>
                     </StackPanel>
                 </Border>

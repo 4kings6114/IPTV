@@ -23,6 +23,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _epgNowText = "Now: —";
     private string _epgNextText = "Next: —";
     private string _epgStatusText = "EPG: not loaded";
+    private string _epgGuideDetailText = "Select a program to see details.";
     private string _playlistStatusText = "Playlist: not loaded yet";
     private bool _hideFailedChannels;
 
@@ -151,6 +152,12 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _epgStatusText;
         set { _epgStatusText = value; OnPropertyChanged(); }
+    }
+
+    public string EpgGuideDetailText
+    {
+        get => _epgGuideDetailText;
+        set { _epgGuideDetailText = value; OnPropertyChanged(); }
     }
 
     public string PlaylistStatusText

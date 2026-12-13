@@ -29,6 +29,7 @@ public class EpgProgramItem
     public DateTimeOffset Start { get; set; }
     public DateTimeOffset End { get; set; }
     public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
     public bool IsNow { get; set; }
     public string TimeRange => $"{Start.ToLocalTime():HH:mm}-{End.ToLocalTime():HH:mm}";
     public string Display => IsNow ? $"▶ {TimeRange}  {Title}" : $"{TimeRange}  {Title}";
@@ -44,17 +45,19 @@ public class EpgLoadResult
 
 public class EpgService
 {
+    private sealed record EpgProgramEntry(DateTimeOffset Start, DateTimeOffset End, string Title, string Description);
+
     private readonly HttpClient _http;
     private readonly string _cacheDir;
     private readonly Dictionary<string, string> _channelIdByKey = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, List<(DateTimeOffset Start, DateTimeOffset End, string Title)>> _programsByChannel = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<EpgProgramEntry>> _programsByChannel = new(StringComparer.OrdinalIgnoreCase);
     private DateTimeOffset _loadedAt;
 
     public EpgService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
         if (!_http.DefaultRequestHeaders.UserAgent.Any())
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.43");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.44");
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache", "epg");
         try { IODirectory.CreateDirectory(_cacheDir); } catch { }
     }
@@ -73,7 +76,7 @@ public class EpgService
         if (list.Count == 0) throw new ArgumentException("No EPG URLs configured.", nameof(urls));
 
         var mergedIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var mergedPrograms = new Dictionary<string, List<(DateTimeOffset Start, DateTimeOffset End, string Title)>>(StringComparer.OrdinalIgnoreCase);
+        var mergedPrograms = new Dictionary<string, List<EpgProgramEntry>>(StringComparer.OrdinalIgnoreCase);
         var result = new EpgLoadResult();
 
         foreach (var url in list)
@@ -117,8 +120,8 @@ public class EpgService
         if (string.IsNullOrWhiteSpace(channelId)) return null;
         if (!_programsByChannel.TryGetValue(channelId, out var list) || list.Count == 0) return null;
 
-        (DateTimeOffset Start, DateTimeOffset End, string Title)? nowItem = null;
-        (DateTimeOffset Start, DateTimeOffset End, string Title)? nextItem = null;
+        EpgProgramEntry? nowItem = null;
+        EpgProgramEntry? nextItem = null;
 
         for (int i = 0; i < list.Count; i++)
         {
@@ -182,6 +185,7 @@ public class EpgService
                 Start = p.Start,
                 End = p.End,
                 Title = p.Title,
+                Description = p.Description,
                 IsNow = isNow
             });
         }
@@ -192,7 +196,7 @@ public class EpgService
             for (int i = Math.Max(0, list.Count - Math.Min(maxItems, 10)); i < list.Count; i++)
             {
                 var p = list[i];
-                result.Add(new EpgProgramItem { Start = p.Start, End = p.End, Title = p.Title, IsNow = false });
+                result.Add(new EpgProgramItem { Start = p.Start, End = p.End, Title = p.Title, Description = p.Description, IsNow = false });
             }
         }
 
@@ -260,7 +264,7 @@ public class EpgService
     private void MergeDoc(
         XDocument doc,
         Dictionary<string, string> mergedIds,
-        Dictionary<string, List<(DateTimeOffset Start, DateTimeOffset End, string Title)>> mergedPrograms)
+        Dictionary<string, List<EpgProgramEntry>> mergedPrograms)
     {
         foreach (var ch in doc.Descendants("channel"))
         {
@@ -289,12 +293,19 @@ public class EpgService
             if (!TryParseXmltvTime((string?)p.Attribute("stop"), out var end)) end = start.AddMinutes(30);
             if (end <= start) end = start.AddMinutes(30);
 
+            var desc = (p.Element("desc")?.Value ?? "").Trim();
+            var subTitle = (p.Element("sub-title")?.Value ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(desc)) desc = subTitle;
+            else if (!string.IsNullOrWhiteSpace(subTitle) && !desc.Contains(subTitle, StringComparison.OrdinalIgnoreCase))
+                desc = subTitle + " — " + desc;
+            if (desc.Length > 800) desc = desc.Substring(0, 800).TrimEnd() + "…";
+
             if (!mergedPrograms.TryGetValue(chId, out var list))
             {
-                list = new List<(DateTimeOffset, DateTimeOffset, string)>();
+                list = new List<EpgProgramEntry>();
                 mergedPrograms[chId] = list;
             }
-            list.Add((start, end, title));
+            list.Add(new EpgProgramEntry(start, end, title, desc));
         }
     }
 
