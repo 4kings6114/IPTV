@@ -42,13 +42,13 @@
 
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
                     <TextBlock Text="CATEGORIES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,8"/>
-                    <TextBlock Text="Repository playlists (Main, Persian, Movies, Sports, News, Music)" FontSize="10" Foreground="#7F93A8" Margin="2,0,0,8" TextWrapping="Wrap"/>
+                    <TextBlock Text="Repo playlists auto-discovered (Main, Persian, News, Sports, Music, Kids, profiles, etc.)" FontSize="10" Foreground="#7F93A8" Margin="2,0,0,8" TextWrapping="Wrap"/>
                     <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
                         <ListBox x:Name="PacksList"
                                  ItemsSource="{Binding Packs}"
                                  SelectedItem="{Binding SelectedPack}"
                                  DisplayMemberPath="Title"
-                                 Height="150"
+                                 Height="190"
                                  SelectionChanged="PacksList_SelectionChanged"/>
                     </Border>
                 </StackPanel>
@@ -60,7 +60,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.58.0 - performance + clean UI" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.59.0 - stability + radio + faster UI" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -165,7 +165,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.58" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.59" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -173,28 +173,25 @@
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
                                          VerticalScrollBarVisibility="Auto"
-                                         MinHeight="72"
-                                         MaxHeight="140"
+                                         MinHeight="44"
+                                         MaxHeight="84"
                                          LostFocus="SettingBox_LostFocus"/>
-                                <WrapPanel Margin="0,8,0,0">
-                                    <Button Content="Refresh EPG" Click="RefreshEpg_Click" Margin="0,0,8,8"/>
-                                    <Button Content="Copy EPG debug" Click="CopyEpgDebug_Click" Margin="0,0,8,8"/>
-                                </WrapPanel>
-
-                                <WrapPanel Margin="0,12,0,0">
-                                    <Button Content="Open settings folder" Click="OpenSettingsFolder_Click"/>
-                                    <Button Content="Export settings" Click="ExportSettings_Click"/>
-                                    <Button Content="Import settings" Click="ImportSettings_Click"/>
-                                    <Button Content="Clear recent" Click="ClearRecent_Click"/>
-                                    <Button Content="Clear favorites" Click="ClearFavorites_Click"/>
-                                    <Button Content="Load last backup" Click="LoadLastBackup_Click"/>
-                                    <Button Content="Copy failed channels" Click="CopyFailedChannels_Click"/>
-                                    <Button Content="Copy filtered channels" Click="CopyFilteredChannels_Click"/>
-                                    <Button Content="Export filtered M3U" Click="ExportFilteredM3u_Click"/>
-                                    <Button Content="Clear playlist cache" Click="ClearCache_Click"/>
-                                    <Button Content="Clear channel errors" Click="ClearChannelErrors_Click"/>
-                                    <Button Content="Clear filtered errors" Click="ClearFilteredErrors_Click" Margin="0,0,0,8"/>
-                                </WrapPanel>
+                                <Expander Header="Maintenance / backup" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <Button Content="Open settings folder" Click="OpenSettingsFolder_Click"/>
+                                        <Button Content="Export settings" Click="ExportSettings_Click"/>
+                                        <Button Content="Import settings" Click="ImportSettings_Click"/>
+                                        <Button Content="Clear recent" Click="ClearRecent_Click"/>
+                                        <Button Content="Clear favorites" Click="ClearFavorites_Click"/>
+                                        <Button Content="Load last backup" Click="LoadLastBackup_Click"/>
+                                        <Button Content="Copy failed channels" Click="CopyFailedChannels_Click"/>
+                                        <Button Content="Copy filtered channels" Click="CopyFilteredChannels_Click"/>
+                                        <Button Content="Export filtered M3U" Click="ExportFilteredM3u_Click"/>
+                                        <Button Content="Clear playlist cache" Click="ClearCache_Click"/>
+                                        <Button Content="Clear channel errors" Click="ClearChannelErrors_Click"/>
+                                        <Button Content="Clear filtered errors" Click="ClearFilteredErrors_Click" Margin="0,0,0,8"/>
+                                    </WrapPanel>
+                                </Expander>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -363,7 +360,11 @@
                          SelectedItem="{Binding SelectedChannel}"
                          SelectionChanged="ChannelsList_SelectionChanged"
                          PreviewMouseDoubleClick="ChannelsList_MouseDoubleClick"
-                         KeyDown="ChannelsList_KeyDown">
+                         KeyDown="ChannelsList_KeyDown"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel"
+                         ScrollViewer.CanContentScroll="True">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Padding" Value="0"/>
@@ -421,7 +422,7 @@
                                     <Border Width="52" Height="52" CornerRadius="14" Background="#111827" BorderBrush="#14FFFFFF" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
                                         <Grid>
                                             <TextBlock Text="TV" Foreground="#6B7280" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            <Image Source="{Binding LogoUrl, Converter={StaticResource LogoUrlToImageConverter}}" Stretch="Uniform" Margin="6"/>
+                                            <Image Source="{Binding LogoUrl, Converter={StaticResource LogoUrlToImageConverter}, IsAsync=True}" Stretch="Uniform" Margin="6" RenderOptions.BitmapScalingMode="LowQuality"/>
                                         </Grid>
                                     </Border>
 
@@ -632,8 +633,11 @@
                                 <TextBlock Text="{Binding NowPlayingText}" Foreground="#E5E7EB" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="700"/>
                             </StackPanel>
                         </Border>
-                        <Border x:Name="ModeHintOverlay" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="14" Background="#66000000" CornerRadius="10" Padding="10,6" Visibility="Collapsed">
-                            <TextBlock x:Name="ModeHintText" Text="Esc to exit" Foreground="#FDE68A" FontSize="11" FontWeight="SemiBold"/>
+                        <Border x:Name="ModeHintOverlay" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="14" Background="#AA111827" CornerRadius="10" Padding="10,8" Visibility="Collapsed" BorderBrush="#33FFFFFF" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="ModeHintText" Text="Esc to exit" Foreground="#FDE68A" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Button x:Name="ExitModeOverlayButton" Content="Exit" Click="ExitViewMode_Click" Padding="10,4" Margin="0" FontSize="11"/>
+                            </StackPanel>
                         </Border>
                     </Grid>
                 </Border>
@@ -647,7 +651,9 @@
                         <Button Content="Prev ch" Click="PrevChannel_Click"/>
                         <Button Content="Next ch" Click="NextChannel_Click"/>
                         <Button Content="Fullscreen" Click="Fullscreen_Click"/>
+                        <Button x:Name="ExitCompactButton" Content="Back to channels" Click="Compact_Click" Margin="0,0,8,8" Visibility="Collapsed"/>
                         <Button x:Name="MuteButton" Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="RadioModeButton" Content="Radio: Off" Click="RadioMode_Click" Margin="0,0,8,8" ToolTip="Audio-only mode (saves bandwidth on weak internet)"/>
                         <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="Volume" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -663,7 +669,7 @@
                             <Button Content="Reconnect" Click="Reconnect_Click"/>
                             <Button Content="Next mirror" Click="NextMirror_Click"/>
                             <Button Content="Next healthy" Click="NextHealthyChannel_Click"/>
-                            <Button Content="Compact" Click="Compact_Click"/>
+                            <Button x:Name="CompactToggleButton" Content="Compact" Click="Compact_Click"/>
                             <Button Content="Copy URL" Click="CopyUrl_Click"/>
                             <Button Content="Copy details" Click="CopyDetails_Click"/>
                             <Button Content="Open in VLC" Click="OpenInVlc_Click"/>
@@ -763,8 +769,12 @@
                             <Expander Header="EPG / Guide" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,0,0,0" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    <WrapPanel Margin="0,6,0,4">
+                                        <Button Content="Refresh EPG" Click="RefreshEpg_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                        <Button Content="Copy EPG debug" Click="CopyEpgDebug_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,0,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,6" TextWrapping="Wrap"/>
                                     <Grid Margin="0,0,0,6">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>

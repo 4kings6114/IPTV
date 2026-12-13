@@ -2,12 +2,17 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.58.0)
+## Current features (v0.59.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable ZIP release asset)
 - **LibVLC runtime fix**: publish is folder-based (not single-file) so the `libvlc/` native runtime is shipped next to the app (fixes “Player engine is not ready” / no-video playback on single-file builds); startup also probes common libvlc paths and logs detailed init diagnostics
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
-- **Cleaner player layout (v0.58.0)**: true fullscreen (video-only, hides header/controls/info panels), decluttered controls (primary row + collapsible More controls), scrollable playback info panel with collapsible Audio/Subtitles and EPG Guide sections to give video more space
-- **Performance/responsiveness (v0.58.0)**: debounced channel switching, non-blocking VLC event callbacks (prevents UI deadlock/Not Responding), background media dispose, lighter logo loading
+- **Cleaner player layout (v0.59.0+)**: true fullscreen (video-only, hides header/controls/info panels), visible Exit/Back overlay button in fullscreen/compact mode (fixes hidden back control), decluttered controls (primary row + collapsible More controls), scrollable playback info panel with collapsible Audio/Subtitles and EPG Guide sections to give video more space
+- **Performance/responsiveness (v0.59.0)**: debounced channel switching, non-blocking VLC event callbacks (prevents UI deadlock/Not Responding), background media dispose, lighter logo loading, async logo decode with in-memory cache (`IsAsync` binding + frozen bitmaps), ListBox virtualization/pixel scrolling for smoother channel browsing
+- **Stability (v0.59.0)**: global UI exception handler (logs to `app.log` and prevents hard crash), defensive settings handlers, safer async UI event handling
+- **Radio mode (v0.59.0)**: audio-only playback toggle for weak internet / radio-style listening (disables video decoding and restarts stream with `:no-video`)
+- **Resume behavior (v0.59.0)**: Play resumes paused playback instantly instead of reopening the stream
+- **Repo categories/discovery (v0.59.0)**: expanded built-in categories/profiles and automatic GitHub repo category discovery (picks up new `.m3u` categories such as Persian/English news when added to the repo)
+- **Repo read optimization (v0.59.0)**: playlist fetch uses HTTP conditional requests (ETag/If-Modified-Since + local cache metadata) so unchanged playlists/EPG sources are revalidated quickly
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
 - **Playback resilience / error insights**: connect/buffer watchdog timeout (uses load/connect timeout), clearer classified load/EPG/playback errors (timeout/DNS/connection/HTTP/TLS), per-channel failed-state badge + last error details, `Errors` filter, `Hide failed` toggle (persisted), `Healthy first` sort, clear all/filtered channel errors, copy failed channels, and quick retry from selected failed channel
 - **Channel actions**: right-click channel menu (Play / Toggle favorite / Copy stream URL / Copy channel details / Open in VLC / Clear channel error), quick Open in VLC / Copy details buttons
@@ -18,7 +23,7 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **Filter/navigation UX**: active `All/Favorites/Recent/Errors` filter highlighting with counts, active filter summary, `Enter` to play selected channel, `Ctrl+F` to focus search, `Prev ch`/`Next ch`/`Next healthy` buttons and `Ctrl+Left/Right` to switch channels
 - **Channel list polish**: clearer selected/playing card highlight, preserved selection during filter/search rebuild, auto-scroll to selected channel, channel/group counts
 - **Playlist loading fix**: manual playlist loads reset stale filters (group/favorites/recent) to avoid empty results; M3U parser strips UTF-8 BOM
-- Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
+- Playlist pack selector with expanded repo categories/profiles (Main, Persian, Movies, Sports, News, Music, Kids, Gaming, Indian, profiles, and auto-discovered repo `.m3u` categories)
 - **Custom playlist source**: load M3U from URL or local file
 - **Saved custom playlists**: save/name/delete/reload custom sources
 - Loads M3U playlists from the repo's GitHub raw URLs

@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private Channel? _pendingPlayChannel;
     private bool _pendingPlayUserInitiated;
     private string _lastLogoUrl = "";
+    private bool _radioMode;
     private AppState _state = new();
 
     private LibVLC? _libVlc;
@@ -101,6 +102,7 @@ public partial class MainWindow : Window
             _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
             _vm.SortMode = _state.SortMode is "Name" or "GroupName" or "HealthyFirst" ? _state.SortMode : "Default";
             _vm.HideFailedChannels = _state.HideFailedChannels;
+            _radioMode = _state.RadioMode;
             _vm.CustomPlaylists.Clear();
             foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
             {
@@ -115,7 +117,8 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
+            MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -139,6 +142,7 @@ public partial class MainWindow : Window
                 _mediaPlayer.Mute = _state.Muted;
             }
             UpdateVolumeUi();
+            UpdateRadioModeUi();
             RestoreAspectRatioSelection(_state.VideoAspectRatio);
             ApplyAspectRatioSelection();
             RestorePlaybackSpeedSelection(_state.PlaybackSpeed);
@@ -150,6 +154,7 @@ public partial class MainWindow : Window
 
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
+            _ = RefreshRepoCategoriesAsync();
 
             _vm.CustomSourceInput = string.IsNullOrWhiteSpace(_state.LastCustomPlaylistSource)
                 ? "https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u"
@@ -373,6 +378,7 @@ public partial class MainWindow : Window
                     RefreshTrackCombos();
                     ApplyCurrentDelays();
                     ApplyCurrentPlaybackRate();
+                    ApplyRadioModeToPlayer();
                     PersistState();
                     LogUi($"Playback playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})");
                     _ = Task.Run(async () =>
@@ -736,9 +742,17 @@ public partial class MainWindow : Window
     private async void PacksList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
-        _pendingSelectChannelKey = null;
-        _pendingAutoPlayOnStartup = false;
-        await LoadSelectedPackAsync();
+        try
+        {
+            _pendingSelectChannelKey = null;
+            _pendingAutoPlayOnStartup = false;
+            await LoadSelectedPackAsync();
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not load category: " + ex.Message;
+            LogUi($"PacksList_SelectionChanged error: {ex}");
+        }
     }
 
     private void ChannelsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -893,6 +907,67 @@ public partial class MainWindow : Window
             MuteButton.Content = muted ? "Unmute" : "Mute";
         if (MuteStateText != null)
             MuteStateText.Text = muted ? "MUTED" : "";
+    }
+
+    private void RadioMode_Click(object sender, RoutedEventArgs e)
+    {
+        _radioMode = !_radioMode;
+        UpdateRadioModeUi();
+        PersistState();
+
+        if (_mediaPlayer != null && _mediaPlayer.Media != null && _vm.SelectedChannel != null)
+        {
+            // Restart current channel so :no-video option is applied/removed cleanly.
+            _vm.StatusText = _radioMode ? "Radio mode ON (audio only). Restarting stream..." : "Radio mode OFF (video enabled). Restarting stream...";
+            _currentMirrorIndex = Math.Max(0, _currentMirrorIndex);
+            _failoverAttemptsForCurrentPlay = 0;
+            _reconnectAttempts = 0;
+            PlayCurrentMirror(userInitiated: true);
+            return;
+        }
+
+        _vm.StatusText = _radioMode ? "Radio mode ON (audio only, saves bandwidth)." : "Radio mode OFF (video enabled).";
+    }
+
+    private void UpdateRadioModeUi()
+    {
+        if (RadioModeButton != null)
+            RadioModeButton.Content = _radioMode ? "Radio: On" : "Radio: Off";
+    }
+
+    private void ApplyRadioModeToPlayer()
+    {
+        try
+        {
+            if (_mediaPlayer == null) return;
+            if (_radioMode)
+            {
+                _mediaPlayer.SetVideoTrack(-1);
+            }
+            else
+            {
+                // Re-enable video: pick the first real video track.
+                try
+                {
+                    var tracks = _mediaPlayer.VideoTrackDescription;
+                    if (tracks != null)
+                    {
+                        foreach (var t in tracks)
+                        {
+                            if (t.Id != -1)
+                            {
+                                _mediaPlayer.SetVideoTrack(t.Id);
+                                return;
+                            }
+                        }
+                    }
+                }
+                catch { }
+                // Fallback: let VLC choose default video track.
+                try { _mediaPlayer.SetVideoTrack(0); } catch { }
+            }
+        }
+        catch { }
     }
 
     private void UpdateFilterButtonsUi()
@@ -1050,6 +1125,22 @@ public partial class MainWindow : Window
 
     private void Play_Click(object sender, RoutedEventArgs e)
     {
+        // Resume quickly if paused (don't reopen stream).
+        if (_mediaPlayer != null && _mediaPlayer.Media != null &&
+            string.Equals(_currentPlaybackState, "PAUSED", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                _mediaPlayer.SetPause(false);
+                _userInitiatedStop = false;
+                SetPlaybackState("PLAYING");
+                _vm.PlayerStatusText = "Playing.";
+                UpdatePlaybackSummary("State: Playing");
+                return;
+            }
+            catch { /* fall back to full restart */ }
+        }
+
         _autoSkipChannelCount = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
@@ -1486,16 +1577,32 @@ public partial class MainWindow : Window
     private void SettingChanged(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        ApplySettingsFromUi();
-        PersistState();
+        try
+        {
+            ApplySettingsFromUi();
+            PersistState();
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Settings error: " + ex.Message;
+            LogUi($"SettingChanged error: {ex}");
+        }
     }
 
     private void SettingBox_LostFocus(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        ApplySettingsFromUi();
-        NormalizeSettingsUi();
-        PersistState();
+        try
+        {
+            ApplySettingsFromUi();
+            NormalizeSettingsUi();
+            PersistState();
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Settings error: " + ex.Message;
+            LogUi($"SettingBox_LostFocus error: {ex}");
+        }
     }
 
     private void ApplyStateToUi()
@@ -1511,6 +1618,7 @@ public partial class MainWindow : Window
             _vm.FilterMode = _state.FilterMode is "Favorites" or "Recent" ? _state.FilterMode : "All";
             _vm.SortMode = _state.SortMode is "Name" or "GroupName" or "HealthyFirst" ? _state.SortMode : "Default";
             _vm.HideFailedChannels = _state.HideFailedChannels;
+            _radioMode = _state.RadioMode;
             _vm.CustomPlaylists.Clear();
             foreach (var item in _state.CustomPlaylists ?? new List<SavedPlaylistSource>())
             {
@@ -1525,7 +1633,8 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
+            MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1575,7 +1684,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.58" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.59" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1591,7 +1700,8 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
+        MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1709,15 +1819,23 @@ public partial class MainWindow : Window
 
     private async void LoadCustomSource_Click(object sender, RoutedEventArgs e)
     {
-        var source = (CustomSourceBox.Text ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(source))
+        try
         {
-            _vm.StatusText = "Enter a playlist URL or local file path first.";
-            return;
+            var source = (CustomSourceBox.Text ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(source))
+            {
+                _vm.StatusText = "Enter a playlist URL or local file path first.";
+                return;
+            }
+            _pendingSelectChannelKey = null;
+            _pendingAutoPlayOnStartup = false;
+            await LoadCustomSourceAsync(source, selectLastChannel: false);
         }
-        _pendingSelectChannelKey = null;
-        _pendingAutoPlayOnStartup = false;
-        await LoadCustomSourceAsync(source, selectLastChannel: false);
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not load source: " + ex.Message;
+            LogUi($"LoadCustomSource_Click error: {ex}");
+        }
     }
 
     private async void TestSource_Click(object sender, RoutedEventArgs e)
@@ -1772,7 +1890,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -2103,16 +2221,24 @@ public partial class MainWindow : Window
     private async void CustomPlaylistsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
-        if (CustomPlaylistsList.SelectedItem is not SavedPlaylistSource item) return;
-        if (string.IsNullOrWhiteSpace(item.Source)) return;
+        try
+        {
+            if (CustomPlaylistsList.SelectedItem is not SavedPlaylistSource item) return;
+            if (string.IsNullOrWhiteSpace(item.Source)) return;
 
-        CustomSourceBox.Text = item.Source;
-        CustomNameBox.Text = item.Name ?? "";
-        _vm.CustomSourceInput = item.Source;
+            CustomSourceBox.Text = item.Source;
+            CustomNameBox.Text = item.Name ?? "";
+            _vm.CustomSourceInput = item.Source;
 
-        _pendingSelectChannelKey = null;
-        _pendingAutoPlayOnStartup = false;
-        await LoadCustomSourceAsync(item.Source, selectLastChannel: false);
+            _pendingSelectChannelKey = null;
+            _pendingAutoPlayOnStartup = false;
+            await LoadCustomSourceAsync(item.Source, selectLastChannel: false);
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not load custom playlist: " + ex.Message;
+            LogUi($"CustomPlaylistsList_SelectionChanged error: {ex}");
+        }
     }
 
     private void Window_DragOver(object sender, System.Windows.DragEventArgs e)
@@ -2709,6 +2835,11 @@ public partial class MainWindow : Window
 
     private void Fullscreen_Click(object sender, RoutedEventArgs e) => ToggleFullscreen();
     private void Compact_Click(object sender, RoutedEventArgs e) => ToggleCompactMode();
+    private void ExitViewMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isFullscreen) { ToggleFullscreen(); return; }
+        if (_isCompact) { ToggleCompactMode(); return; }
+    }
 
     private void AlwaysOnTopChanged(object sender, RoutedEventArgs e)
     {
@@ -2961,17 +3092,24 @@ public partial class MainWindow : Window
             {
                 ModeHintOverlay.Visibility = Visibility.Visible;
                 ModeHintText.Text = "Fullscreen • Esc or double-click to exit";
+                if (ExitModeOverlayButton != null) ExitModeOverlayButton.Content = "Exit fullscreen";
             }
             else if (_isCompact)
             {
                 ModeHintOverlay.Visibility = Visibility.Visible;
-                ModeHintText.Text = "Compact • Esc to exit";
+                ModeHintText.Text = "Compact mode";
+                if (ExitModeOverlayButton != null) ExitModeOverlayButton.Content = "Back to channels";
             }
             else
             {
                 ModeHintOverlay.Visibility = Visibility.Collapsed;
             }
         }
+
+        if (ExitCompactButton != null)
+            ExitCompactButton.Visibility = _isCompact && !_isFullscreen ? Visibility.Visible : Visibility.Collapsed;
+        if (CompactToggleButton != null)
+            CompactToggleButton.Content = _isCompact ? "Exit compact" : "Compact";
     }
 
     private static string TryGetHost(string? url)
@@ -3484,8 +3622,10 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
+            if (_radioMode)
+                media.AddOption(":no-video");
             _currentMedia = media;
             _mediaPlayer.Play(media);
             _ = seq;
@@ -3649,6 +3789,65 @@ public partial class MainWindow : Window
         });
     }
 
+    private async Task RefreshRepoCategoriesAsync()
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+            var packs = await _playlistService.DiscoverRepoPacksAsync(cts.Token);
+            if (packs == null || packs.Count == 0) return;
+
+            await Dispatcher.InvokeAsync(() =>
+            {
+                var selectedId = _vm.SelectedPack?.Id;
+                var selectedRel = _vm.SelectedPack?.RelativePath;
+                var selectedUrl = _vm.SelectedPack?.Url;
+
+                var existingKeys = new HashSet<string>(
+                    _vm.Packs.Select(x => (x.RelativePath ?? x.Url ?? x.Id ?? "").Trim()).Where(x => x.Length > 0),
+                    StringComparer.OrdinalIgnoreCase);
+
+                var added = 0;
+                foreach (var pack in packs)
+                {
+                    var key = (pack.RelativePath ?? pack.Url ?? pack.Id ?? "").Trim();
+                    if (string.IsNullOrWhiteSpace(key) || existingKeys.Contains(key)) continue;
+                    _vm.Packs.Add(pack);
+                    existingKeys.Add(key);
+                    added++;
+                }
+
+                // Update known packs (URL/title) in case repo naming changed.
+                foreach (var pack in packs)
+                {
+                    var match = _vm.Packs.FirstOrDefault(x =>
+                        !string.IsNullOrWhiteSpace(pack.RelativePath) &&
+                        string.Equals(x.RelativePath, pack.RelativePath, StringComparison.OrdinalIgnoreCase));
+                    if (match == null) continue;
+                    if (!string.IsNullOrWhiteSpace(pack.Url) && !string.Equals(match.Url, pack.Url, StringComparison.OrdinalIgnoreCase))
+                        match.Url = pack.Url;
+                    if (!string.IsNullOrWhiteSpace(pack.Title) && !string.Equals(match.Title, pack.Title, StringComparison.OrdinalIgnoreCase))
+                        match.Title = pack.Title;
+                }
+
+                if (_vm.SelectedPack == null)
+                {
+                    _vm.SelectedPack = _vm.Packs.FirstOrDefault(x => string.Equals(x.Id, selectedId, StringComparison.OrdinalIgnoreCase))
+                        ?? _vm.Packs.FirstOrDefault(x => string.Equals(x.RelativePath, selectedRel, StringComparison.OrdinalIgnoreCase))
+                        ?? _vm.Packs.FirstOrDefault(x => string.Equals(x.Url, selectedUrl, StringComparison.OrdinalIgnoreCase))
+                        ?? _vm.Packs.FirstOrDefault();
+                }
+
+                if (added > 0)
+                    LogUi($"Repo category discovery: +{added} (total {_vm.Packs.Count}).");
+            });
+        }
+        catch (Exception ex)
+        {
+            LogUi($"Repo category discovery failed: {ex.Message}");
+        }
+    }
+
     private void PersistState()
     {
         try
@@ -3665,6 +3864,7 @@ public partial class MainWindow : Window
             _state.LastGroupFilter = _vm.SelectedGroup;
             _state.SortMode = _vm.SortMode;
             _state.HideFailedChannels = _vm.HideFailedChannels;
+            _state.RadioMode = _radioMode;
             _state.VideoAspectRatio = (AspectRatioCombo?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "Default";
             _state.PlaybackSpeed = (PlaybackSpeedCombo?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "1x";
             _state.AudioDelayMs = _audioDelayMs;

@@ -10,6 +10,7 @@ public class AppState
     public string? LastGroupFilter { get; set; } = "All groups";
     public string SortMode { get; set; } = "Default"; // Default | Name | GroupName | HealthyFirst
     public bool HideFailedChannels { get; set; } = false;
+    public bool RadioMode { get; set; } = false;
     public string VideoAspectRatio { get; set; } = "Default";
     public string PlaybackSpeed { get; set; } = "1x";
     public int AudioDelayMs { get; set; } = 0;

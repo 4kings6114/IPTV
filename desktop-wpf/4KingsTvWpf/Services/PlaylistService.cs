@@ -1,5 +1,6 @@
 using System.IO;
 using System.Net.Http;
+using System.Text.Json;
 using FourKingsTvWpf.Models;
 using IOPath = System.IO.Path;
 using IOFile = System.IO.File;
@@ -23,7 +24,7 @@ public class PlaylistService
     public PlaylistService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-        Configure(25, "4KingsTV-WPF/0.58");
+        Configure(25, "4KingsTV-WPF/0.59");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -34,7 +35,7 @@ public class PlaylistService
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
         _http.Timeout = TimeSpan.FromSeconds(sec);
 
-        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.58" : userAgent.Trim();
+        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.59" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
         try
         {
@@ -42,19 +43,181 @@ public class PlaylistService
         }
         catch
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.58");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.59");
         }
     }
 
+    private static string RawRepo(string repoPath) =>
+        $"https://raw.githubusercontent.com/4kings6114/IPTV/main/{repoPath.TrimStart('/')}";
+
+    private static PlaylistPack P(string id, string title, string relativePath) =>
+        new() { Id = id, Title = title, RelativePath = relativePath, Url = RawRepo(relativePath) };
+
     public static IReadOnlyList<PlaylistPack> DefaultPacks { get; } = new List<PlaylistPack>
     {
-        new() { Id = "main", Title = "Main Playlist", RelativePath = "playlist.m3u", Url = "https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u" },
-        new() { Id = "persian", Title = "Persian", RelativePath = "persian.m3u", Url = "https://raw.githubusercontent.com/4kings6114/IPTV/main/persian.m3u" },
-        new() { Id = "movies", Title = "Movies", RelativePath = "movies.m3u", Url = "https://raw.githubusercontent.com/4kings6114/IPTV/main/movies.m3u" },
-        new() { Id = "sports", Title = "Sports", RelativePath = "sports.m3u", Url = "https://raw.githubusercontent.com/4kings6114/IPTV/main/sports.m3u" },
-        new() { Id = "news", Title = "News", RelativePath = "news.m3u", Url = "https://raw.githubusercontent.com/4kings6114/IPTV/main/news.m3u" },
-        new() { Id = "music", Title = "Music", RelativePath = "music.m3u", Url = "https://raw.githubusercontent.com/4kings6114/IPTV/main/music.m3u" },
+        P("main", "All Channels (Main)", "playlist.m3u"),
+        P("persian", "Persian / Iranian", "persian.m3u"),
+        P("movies", "Movies / Series", "movies.m3u"),
+        P("sports", "Sports", "sports.m3u"),
+        P("news", "News", "news.m3u"),
+        P("music", "Music", "music.m3u"),
+        P("kids", "Kids", "kids.m3u"),
+        P("gaming", "Gaming", "gaming.m3u"),
+        P("favorites", "Favorites (repo)", "favorites.m3u"),
+        P("indian", "Indian", "indian/playlist.m3u"),
+        P("profile-fa-en", "Profile: FA / EN", "profile-fa-en.m3u"),
+        P("profile-persian-clean", "Profile: Persian Clean", "profile-persian-clean.m3u"),
+        P("profile-persian-hd", "Profile: Persian HD", "profile-persian-hd.m3u"),
+        P("profile-sports-hd", "Profile: Sports HD", "profile-sports-hd.m3u"),
+        P("profile-music-pack", "Profile: Music Pack", "profile-music-pack.m3u"),
+        P("profile-low-bandwidth", "Profile: Low Bandwidth", "profile-low-bandwidth.m3u"),
+        P("profile-smart-tv", "Profile: Smart TV", "profile-smart-tv.m3u"),
+        P("profile-4k-fhd", "Profile: 4K / FHD", "profile-4k-fhd.m3u"),
+        P("profile-cinema-hd", "Profile: Cinema HD", "profile-cinema-hd.m3u"),
+        P("profile-gaming-poker", "Profile: Gaming / Poker", "profile-gaming-poker.m3u"),
+        P("profile-https-hls", "Profile: HTTPS / HLS", "profile-https-hls.m3u"),
     };
+
+    public async Task<List<PlaylistPack>> DiscoverRepoPacksAsync(CancellationToken ct = default)
+    {
+        // Discover .m3u playlists from the public GitHub repo so new categories
+        // (e.g. Persian news / English news) appear automatically.
+        var discovered = new List<PlaylistPack>();
+        try
+        {
+            await DiscoverM3uInRepoPathAsync("", discovered, ct).ConfigureAwait(false);
+            await DiscoverM3uInRepoPathAsync("indian", discovered, ct).ConfigureAwait(false);
+        }
+        catch
+        {
+            // best-effort; fallback to defaults
+        }
+
+        // De-dupe by relative path
+        var byPath = new Dictionary<string, PlaylistPack>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pack in discovered)
+        {
+            var key = (pack.RelativePath ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(key)) continue;
+            if (!byPath.ContainsKey(key)) byPath[key] = pack;
+        }
+
+        // Merge: keep preferred ordering for known packs, then append newly discovered ones.
+        var merged = new List<PlaylistPack>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void AddPack(PlaylistPack? p)
+        {
+            if (p == null) return;
+            var key = (p.RelativePath ?? p.Url ?? p.Id ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(key) || !seen.Add(key)) return;
+            merged.Add(p);
+        }
+
+        foreach (var p in DefaultPacks) AddPack(p);
+        foreach (var p in byPath.Values.OrderBy(p => RankDiscoveredPack(p.RelativePath)).ThenBy(p => p.Title, StringComparer.OrdinalIgnoreCase))
+            AddPack(p);
+
+        return merged;
+    }
+
+    private async Task DiscoverM3uInRepoPathAsync(string repoPath, List<PlaylistPack> output, CancellationToken ct)
+    {
+        var api = string.IsNullOrWhiteSpace(repoPath)
+            ? "https://api.github.com/repos/4kings6114/IPTV/contents"
+            : $"https://api.github.com/repos/4kings6114/IPTV/contents/{repoPath.Trim('/')}";
+        using var req = new HttpRequestMessage(HttpMethod.Get, api);
+        req.Headers.UserAgent.ParseAdd("4KingsTV-WPF/0.59");
+        req.Headers.Accept.ParseAdd("application/vnd.github+json");
+        using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+        if (!resp.IsSuccessStatusCode) return;
+
+        await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
+        if (doc.RootElement.ValueKind != JsonValueKind.Array) return;
+
+        foreach (var el in doc.RootElement.EnumerateArray())
+        {
+            var type = el.TryGetProperty("type", out var t) ? t.GetString() : null;
+            var name = el.TryGetProperty("name", out var n) ? n.GetString() : null;
+            var path = el.TryGetProperty("path", out var p) ? p.GetString() : null;
+            if (!string.Equals(type, "file", StringComparison.OrdinalIgnoreCase)) continue;
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(path)) continue;
+            if (!name.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)) continue;
+            if (ShouldSkipDiscoveredM3u(path)) continue;
+
+            output.Add(new PlaylistPack
+            {
+                Id = "repo_" + path.Replace('/', '_').Replace('\\', '_').Replace('.', '_').ToLowerInvariant(),
+                Title = MakePackTitle(name, path),
+                RelativePath = path,
+                Url = RawRepo(path)
+            });
+        }
+    }
+
+    private static bool ShouldSkipDiscoveredM3u(string path)
+    {
+        var name = IOPath.GetFileName(path) ?? path;
+        // Skip noisy/internal playlists; keep real category/profile playlists.
+        if (name.Equals("playlist-backup.m3u", StringComparison.OrdinalIgnoreCase)) return true;
+        if (name.Equals("playlist-alternatives.m3u", StringComparison.OrdinalIgnoreCase)) return true;
+        if (name.Equals("manual.m3u", StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    private static int RankDiscoveredPack(string? relativePath)
+    {
+        var name = (IOPath.GetFileName(relativePath ?? "") ?? "").ToLowerInvariant();
+        if (name == "playlist.m3u") return 0;
+        if (!name.StartsWith("profile-", StringComparison.OrdinalIgnoreCase) && !name.Contains("backup") && !name.Contains("alternative"))
+            return 1; // categories first
+        if (name.StartsWith("profile-", StringComparison.OrdinalIgnoreCase)) return 2;
+        return 3;
+    }
+
+    private static string MakePackTitle(string fileName, string path)
+    {
+        var name = IOPath.GetFileNameWithoutExtension(fileName) ?? fileName;
+        name = name.Replace('_', ' ').Replace('-', ' ').Trim();
+        if (string.IsNullOrWhiteSpace(name)) name = fileName;
+
+        // Friendly names for known files
+        var lower = (IOPath.GetFileName(fileName) ?? "").ToLowerInvariant();
+        var friendly = lower switch
+        {
+            "playlist.m3u" => "All Channels (Main)",
+            "persian.m3u" => "Persian / Iranian",
+            "movies.m3u" => "Movies / Series",
+            "sports.m3u" => "Sports",
+            "news.m3u" => "News",
+            "music.m3u" => "Music",
+            "kids.m3u" => "Kids",
+            "gaming.m3u" => "Gaming",
+            "favorites.m3u" => "Favorites (repo)",
+            _ => null
+        };
+        if (friendly != null) return friendly;
+
+        // Title-case-ish simple formatting
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => w.Length <= 3 ? w.ToUpperInvariant() : char.ToUpperInvariant(w[0]) + w.Substring(1));
+        var title = string.Join(" ", parts);
+
+        // If it's inside a subfolder (e.g. indian/playlist.m3u), prefix folder name.
+        var dir = IOPath.GetDirectoryName(path)?.Replace('\\', '/').Trim('/');
+        if (!string.IsNullOrWhiteSpace(dir))
+        {
+            var dirName = dir.Split('/').Last();
+            dirName = string.Join(" ", dirName.Replace('_', ' ').Replace('-', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(w => w.Length <= 3 ? w.ToUpperInvariant() : char.ToUpperInvariant(w[0]) + w.Substring(1)));
+            if (lower == "playlist.m3u") return $"{dirName} (Main)";
+            if (!title.StartsWith(dirName, StringComparison.OrdinalIgnoreCase))
+                title = $"{dirName}: {title}";
+        }
+
+        return title;
+    }
 
     public async Task<PlaylistLoadResult> LoadPackAsync(PlaylistPack pack, CancellationToken ct = default)
     {
@@ -118,13 +281,49 @@ public class PlaylistService
 
     private async Task<PlaylistLoadResult> LoadFromUrlInternalAsync(string url, string cacheKey, CancellationToken ct)
     {
-        var cachePath = IOPath.Combine(_cacheDir, SanitizeFileName(cacheKey) + ".m3u");
+        var safeKey = SanitizeFileName(cacheKey);
+        var cachePath = IOPath.Combine(_cacheDir, safeKey + ".m3u");
+        var metaPath = IOPath.Combine(_cacheDir, safeKey + ".meta.json");
+        var cachedText = TryReadCache(cachePath);
+        var meta = TryReadCacheMeta(metaPath);
+
         try
         {
-            var text = await _http.GetStringAsync(url, ct);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            if (!string.IsNullOrWhiteSpace(cachedText))
+            {
+                if (!string.IsNullOrWhiteSpace(meta.ETag))
+                    req.Headers.TryAddWithoutValidation("If-None-Match", meta.ETag);
+                if (!string.IsNullOrWhiteSpace(meta.LastModified))
+                    req.Headers.TryAddWithoutValidation("If-Modified-Since", meta.LastModified);
+            }
+
+            using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+
+            if ((int)resp.StatusCode == 304 && !string.IsNullOrWhiteSpace(cachedText))
+            {
+                TryWriteLastSuccessfulBackup(cachedText);
+                var parsed = M3uParser.ParseWithMetadata(cachedText);
+                return new PlaylistLoadResult
+                {
+                    Channels = parsed.Channels,
+                    EpgUrls = parsed.EpgUrls,
+                    Source = "cache (not modified)"
+                };
+            }
+
+            resp.EnsureSuccessStatusCode();
+            var text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(text))
             {
                 TryWriteCache(cachePath, text);
+                var etag = resp.Headers.ETag?.Tag;
+                string? lastMod = null;
+                if (resp.Content.Headers.LastModified.HasValue)
+                    lastMod = resp.Content.Headers.LastModified.Value.ToString("R");
+                else if (resp.Headers.TryGetValues("Last-Modified", out var lmVals))
+                    lastMod = lmVals.FirstOrDefault();
+                TryWriteCacheMeta(metaPath, etag, lastMod);
                 TryWriteLastSuccessfulBackup(text);
                 var parsed = M3uParser.ParseWithMetadata(text);
                 return new PlaylistLoadResult
@@ -137,11 +336,10 @@ public class PlaylistService
         }
         catch (Exception ex)
         {
-            var cached = TryReadCache(cachePath);
-            if (!string.IsNullOrWhiteSpace(cached))
+            if (!string.IsNullOrWhiteSpace(cachedText))
             {
-                TryWriteLastSuccessfulBackup(cached);
-                var parsed = M3uParser.ParseWithMetadata(cached);
+                TryWriteLastSuccessfulBackup(cachedText);
+                var parsed = M3uParser.ParseWithMetadata(cachedText);
                 return new PlaylistLoadResult
                 {
                     Channels = parsed.Channels,
@@ -153,11 +351,10 @@ public class PlaylistService
             throw;
         }
 
-        var cachedEmpty = TryReadCache(cachePath);
-        if (!string.IsNullOrWhiteSpace(cachedEmpty))
+        if (!string.IsNullOrWhiteSpace(cachedText))
         {
-            TryWriteLastSuccessfulBackup(cachedEmpty);
-            var parsed = M3uParser.ParseWithMetadata(cachedEmpty);
+            TryWriteLastSuccessfulBackup(cachedText);
+            var parsed = M3uParser.ParseWithMetadata(cachedText);
             return new PlaylistLoadResult
             {
                 Channels = parsed.Channels,
@@ -206,5 +403,35 @@ public class PlaylistService
     {
         try { return IOFile.Exists(path) ? IOFile.ReadAllText(path) : null; }
         catch { return null; }
+    }
+
+    private static void TryWriteCacheMeta(string path, string? etag, string? lastModified)
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(new Dictionary<string, string?>
+            {
+                ["etag"] = etag,
+                ["lastModified"] = lastModified
+            });
+            var tmp = path + ".tmp";
+            IOFile.WriteAllText(tmp, json);
+            IOFile.Move(tmp, path, overwrite: true);
+        }
+        catch { }
+    }
+
+    private static (string? ETag, string? LastModified) TryReadCacheMeta(string path)
+    {
+        try
+        {
+            if (!IOFile.Exists(path)) return (null, null);
+            var json = IOFile.ReadAllText(path);
+            using var doc = JsonDocument.Parse(json);
+            string? etag = doc.RootElement.TryGetProperty("etag", out var e) ? e.GetString() : null;
+            string? lm = doc.RootElement.TryGetProperty("lastModified", out var l) ? l.GetString() : null;
+            return (etag, lm);
+        }
+        catch { return (null, null); }
     }
 }

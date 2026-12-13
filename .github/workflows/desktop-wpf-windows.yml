@@ -68,7 +68,19 @@ jobs:
         run: |
           dotnet publish -c Release -r win-x64 --self-contained true `
             /p:Version=$env:VERSION `
+            /p:DebugType=none `
+            /p:DebugSymbols=false `
+            /p:SatelliteResourceLanguages=en `
             -o ../../out-wpf
+
+      - name: Trim publish size (safe)
+        shell: pwsh
+        run: |
+          if (Test-Path out-wpf) {
+            Get-ChildItem -Recurse out-wpf -Filter *.pdb -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+            $gui = Join-Path out-wpf 'libvlc\win-x64\plugins\gui'
+            if (Test-Path $gui) { Remove-Item -Recurse -Force $gui -ErrorAction SilentlyContinue; Write-Host "Removed VLC gui plugins" }
+          }
 
       - name: List outputs
         if: always()
@@ -158,6 +170,16 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Includes Windows installer (Setup EXE) + portable ZIP (full self-contained folder). Important fix: publish is folder-based (not single-file) so the libvlc native runtime folder is shipped next to the app, fixing 'Player engine is not ready' / no-video playback. Performance: debounce rapid channel switching, non-blocking VLC event dispatch (fix Not Responding hang), async media dispose, lighter logo loading. UI: true fullscreen (video-only), decluttered controls, collapsible EPG/Audio sections, cleaner category labels. Resilience/diagnostics: connect/buffer watchdog timeout (load/connect timeout), classified playlist/EPG/playback errors (timeout/DNS/connection/HTTP/TLS), per-channel failed-state badges + last-error details, Errors filter, persisted Hide failed toggle, Healthy first sort, clear all/filtered channel errors action, quick retry for failed selected channel, channel context menu (play/favorite/copy URL/clear error), VLC warning/error logs in app log/diagnostics, explicit player-init/play diagnostics, cancelable playlist loading, optional auto-skip to next healthy channel after failover/reconnect exhaustion, last failover action in diagnostics, and clearer playback recovery/opening status. EPG: scheduled auto-refresh with auto-retry backoff on failure, Now-program labels on channel cards, improved channel name matching, EPG match debug in diagnostics/copy-details, guide details/description panel with description-aware filtering, clearer no-match/no-current-data status, and copy-EPG-debug action. UX: stronger playlist management (edit selected saved playlist, Paste+Load from clipboard, drag-drop M3U files/URLs, normalized M3U source input, Test source with preview/EPG hint without replacing current list, M3U EPG-hint auto-apply when EPG is empty/default, clearer invalid-source errors), playback/volume/compact polish (persisted aspect ratio selector, playback speed control, snapshot capture, audio/subtitle track selection, persisted audio/subtitle delay controls, Open in VLC, copy channel details, clearer buffering/reconnecting status details, Ctrl+Up/Down and mouse-wheel volume control, fullscreen/compact mode hint overlay), channel list polish (clear selected/playing highlight, preserved selection during filtering, auto-scroll to selected channel, channel/group counts), active filter highlighting/counts, active filter summary, clear recent/favorites, copy/export filtered channels (M3U), last-successful playlist backup recovery, and keyboard/channel navigation (Enter play selected, Ctrl+F search, Prev/Next/Next-healthy channel buttons, Ctrl+Left/Right). Fix: reset stale filters when loading a new playlist manually and improve M3U BOM parsing. Soft Minimal UI: clearer volume/mute UX and channel-list empty states, live playback state badges (connecting/buffering/playing/reconnecting/error/paused), playing-channel highlight in channel list, polished Now Watching/channel details with logos and cleaner badges, redesigned channel cards with logos, EPG guide, multi-source XMLTV EPG with local cache, Now/Next progress, selected-channel EPG schedule list, better EPG name matching, playlist loader with cache/custom playlists, search/group/sort, LibVLC playback, fullscreen/compact/always-on-top, failover, auto-reconnect/backoff, reconnect/stream info, diagnostics, keyboard shortcuts, settings export/import, and saved settings."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled).
+
+v0.59.0 fixes/improvements:
+- Stability: global crash handler logs unhandled UI errors to app.log and keeps app running (fixes settings-click crash reports); defensive settings/selection handlers.
+- Playback: Play resumes paused playback instantly (no stream reopen). Radio mode toggle (audio-only, disables video decoding for weak internet / radio-style listening).
+- UI: cleaner EPG area (refresh controls moved into EPG/Guide expander, maintenance actions collapsed), visible Exit/Back button for compact/fullscreen mode.
+- Performance: async logo loading with in-memory cache + frozen bitmaps (IsAsync binding), ListBox virtualization/pixel scrolling for smoother channel browsing, background-friendly loading.
+- Categories/repo: expanded built-in repo categories/profiles and automatic GitHub repo .m3u category discovery (new categories like Persian/English news appear automatically when added). Playlist fetch uses HTTP conditional requests (ETag/If-Modified-Since + cache metadata) for faster unchanged reloads.
+- Size: publish trims debug symbols/satellite resources where safe.
+
+Includes previous v0.58.0 fixes: debounce rapid channel switching, non-blocking VLC event dispatch (fix Not Responding), async media dispose, true fullscreen (video-only), decluttered controls, collapsible EPG/Audio sections, folder-based libvlc packaging, diagnostics/logging, failover/auto-reconnect, EPG guide, custom playlists, and saved settings."
           fi
           gh release upload "$TAG" out-release/* --clobber
