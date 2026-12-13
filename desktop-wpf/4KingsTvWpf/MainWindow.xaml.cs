@@ -95,7 +95,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -945,7 +945,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -992,7 +992,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.31" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.32" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1008,7 +1008,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1469,6 +1469,88 @@ public partial class MainWindow : Window
         }
     }
 
+    private void AspectRatioCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _mediaPlayer == null) return;
+        ApplyAspectRatioSelection();
+    }
+
+    private void ApplyAspectRatioSelection()
+    {
+        if (_mediaPlayer == null) return;
+        var mode = (AspectRatioCombo?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "Default";
+        try
+        {
+            if (string.Equals(mode, "Default", StringComparison.OrdinalIgnoreCase))
+            {
+                _mediaPlayer.AspectRatio = null;
+                _mediaPlayer.Scale = 0;
+            }
+            else if (string.Equals(mode, "Fill", StringComparison.OrdinalIgnoreCase))
+            {
+                var w = Math.Max(1, (int)VideoView.ActualWidth);
+                var h = Math.Max(1, (int)VideoView.ActualHeight);
+                _mediaPlayer.AspectRatio = $"{w}:{h}";
+                _mediaPlayer.Scale = 0;
+            }
+            else
+            {
+                _mediaPlayer.AspectRatio = mode;
+                _mediaPlayer.Scale = 0;
+            }
+            _vm.StatusText = $"Aspect ratio: {mode}";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not set aspect ratio: " + ex.Message;
+        }
+    }
+
+    private void Snapshot_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mediaPlayer == null || _vm.SelectedChannel == null)
+        {
+            _vm.StatusText = "No playing channel to snapshot.";
+            return;
+        }
+
+        try
+        {
+            var pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            if (string.IsNullOrWhiteSpace(pictures)) pictures = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            var dir = IOPath.Combine(pictures, "4KingsTV-WPF");
+            Directory.CreateDirectory(dir);
+
+            var safeName = SanitizeFileNamePart(_vm.SelectedChannel.Name);
+            var file = IOPath.Combine(dir, $"{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+            var ok = _mediaPlayer.TakeSnapshot(0, file, 0, 0);
+            if (ok)
+            {
+                _vm.StatusText = $"Snapshot saved: {file}";
+                LogUi($"Snapshot saved: {file}");
+            }
+            else
+            {
+                _vm.StatusText = "Snapshot failed (player not ready or no video).";
+                LogUi("Snapshot failed.");
+            }
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Snapshot failed: " + ex.Message;
+            LogUi($"Snapshot failed: {ex.Message}");
+        }
+    }
+
+    private static string SanitizeFileNamePart(string? name)
+    {
+        var s = string.IsNullOrWhiteSpace(name) ? "channel" : name.Trim();
+        foreach (var c in IOPath.GetInvalidFileNameChars())
+            s = s.Replace(c, '_');
+        if (s.Length > 60) s = s.Substring(0, 60);
+        return string.IsNullOrWhiteSpace(s) ? "channel" : s;
+    }
+
     private void SortCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -1809,7 +1891,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.31.0",
+                $"Version: 0.32.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2058,7 +2140,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.31" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
