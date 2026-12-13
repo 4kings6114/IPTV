@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private bool _isPlaylistLoading;
     private readonly object _uiLogLock = new();
     private readonly List<string> _uiLog = new();
+    private bool _isRefreshingTracks;
     private WindowState _restoreWindowState = WindowState.Normal;
     private WindowStyle _restoreWindowStyle = WindowStyle.SingleBorderWindow;
     private ResizeMode _restoreResizeMode = ResizeMode.CanResize;
@@ -95,7 +96,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -191,8 +192,23 @@ public partial class MainWindow : Window
                 _vm.MarkRecent(_vm.SelectedChannel);
                 UpdatePlaybackSummary("State: Playing");
                 UpdateStreamInfo();
+                RefreshTrackCombos();
                 PersistState();
                 LogUi($"Playback playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})");
+                var trackSeq = _playSequence;
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(1500);
+                    try
+                    {
+                        await Dispatcher.InvokeAsync(() =>
+                        {
+                            if (trackSeq != _playSequence) return;
+                            RefreshTrackCombos();
+                        });
+                    }
+                    catch { }
+                });
             }
         });
 
@@ -790,6 +806,18 @@ public partial class MainWindow : Window
         _vm.NowPlayingText = "No channel playing.";
         SetPlaybackState("STOPPED");
         UpdatePlaybackSummary("State: Stopped");
+        ClearTrackCombos();
+    }
+
+    private void ClearTrackCombos()
+    {
+        _isRefreshingTracks = true;
+        try
+        {
+            if (AudioTrackCombo != null) { AudioTrackCombo.Items.Clear(); }
+            if (SubtitleTrackCombo != null) { SubtitleTrackCombo.Items.Clear(); }
+        }
+        finally { _isRefreshingTracks = false; }
     }
 
     private void NextMirror_Click(object sender, RoutedEventArgs e)
@@ -819,6 +847,13 @@ public partial class MainWindow : Window
         _vm.ClearAllChannelErrors();
         _vm.StatusText = "Channel error markers cleared.";
         LogUi("Channel error markers cleared by user.");
+    }
+
+    private void ClearFilteredErrors_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.ClearErrorsForFilteredChannels();
+        _vm.StatusText = "Cleared errors for currently filtered channels.";
+        LogUi("Filtered channel error markers cleared by user.");
     }
 
     private void GroupCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -945,7 +980,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -992,7 +1027,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.32" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.33" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1008,7 +1043,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1551,6 +1586,146 @@ public partial class MainWindow : Window
         return string.IsNullOrWhiteSpace(s) ? "channel" : s;
     }
 
+    private void RefreshTracks_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshTrackCombos();
+        _vm.StatusText = "Tracks refreshed.";
+    }
+
+    private void RefreshTrackCombos()
+    {
+        if (_mediaPlayer == null) return;
+        _isRefreshingTracks = true;
+        try
+        {
+            RefreshAudioTracks();
+            RefreshSubtitleTracks();
+        }
+        finally
+        {
+            _isRefreshingTracks = false;
+        }
+    }
+
+    private void RefreshAudioTracks()
+    {
+        if (AudioTrackCombo == null || _mediaPlayer == null) return;
+        AudioTrackCombo.Items.Clear();
+
+        try
+        {
+            var tracks = _mediaPlayer.AudioTrackDescription;
+            var current = _mediaPlayer.AudioTrack;
+            if (tracks == null || tracks.Length == 0)
+            {
+                var item = new System.Windows.Controls.ComboBoxItem { Content = "Default", Tag = -1 };
+                AudioTrackCombo.Items.Add(item);
+                AudioTrackCombo.SelectedIndex = 0;
+                return;
+            }
+
+            int selectedIndex = -1;
+            for (int i = 0; i < tracks.Length; i++)
+            {
+                var t = tracks[i];
+                var name = string.IsNullOrWhiteSpace(t.Name) ? $"Track {t.Id}" : t.Name;
+                var item = new System.Windows.Controls.ComboBoxItem { Content = name, Tag = t.Id };
+                AudioTrackCombo.Items.Add(item);
+                if (t.Id == current) selectedIndex = i;
+            }
+            AudioTrackCombo.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
+        }
+        catch
+        {
+            AudioTrackCombo.Items.Clear();
+            AudioTrackCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "Default", Tag = -1 });
+            AudioTrackCombo.SelectedIndex = 0;
+        }
+    }
+
+    private void RefreshSubtitleTracks()
+    {
+        if (SubtitleTrackCombo == null || _mediaPlayer == null) return;
+        SubtitleTrackCombo.Items.Clear();
+
+        try
+        {
+            var tracks = _mediaPlayer.SpuDescription;
+            var current = _mediaPlayer.Spu;
+            bool hasOff = false;
+            int selectedIndex = -1;
+
+            if (tracks != null)
+            {
+                for (int i = 0; i < tracks.Length; i++)
+                {
+                    var t = tracks[i];
+                    var name = string.IsNullOrWhiteSpace(t.Name) ? $"Track {t.Id}" : t.Name;
+                    if (t.Id == -1 || name.Equals("Disable", StringComparison.OrdinalIgnoreCase)) hasOff = true;
+                    var item = new System.Windows.Controls.ComboBoxItem { Content = name, Tag = t.Id };
+                    SubtitleTrackCombo.Items.Add(item);
+                    if (t.Id == current) selectedIndex = i;
+                }
+            }
+
+            if (!hasOff)
+            {
+                var off = new System.Windows.Controls.ComboBoxItem { Content = "Off", Tag = -1 };
+                SubtitleTrackCombo.Items.Insert(0, off);
+                if (current == -1) selectedIndex = 0;
+                else if (selectedIndex >= 0) selectedIndex += 1;
+            }
+
+            if (SubtitleTrackCombo.Items.Count == 0)
+            {
+                SubtitleTrackCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "Off", Tag = -1 });
+                selectedIndex = 0;
+            }
+
+            SubtitleTrackCombo.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
+        }
+        catch
+        {
+            SubtitleTrackCombo.Items.Clear();
+            SubtitleTrackCombo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = "Off", Tag = -1 });
+            SubtitleTrackCombo.SelectedIndex = 0;
+        }
+    }
+
+    private void AudioTrackCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _isRefreshingTracks || _mediaPlayer == null) return;
+        if (AudioTrackCombo.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
+        if (item.Tag is not int id) return;
+        try
+        {
+            _mediaPlayer.SetAudioTrack(id);
+            _vm.StatusText = $"Audio track: {item.Content}";
+            LogUi($"Audio track set: {item.Content} (id={id})");
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not set audio track: " + ex.Message;
+        }
+    }
+
+    private void SubtitleTrackCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _isRefreshingTracks || _mediaPlayer == null) return;
+        if (SubtitleTrackCombo.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
+        if (item.Tag is not int id) return;
+        try
+        {
+            _mediaPlayer.SetSpu(id);
+            _vm.StatusText = $"Subtitle track: {item.Content}";
+            LogUi($"Subtitle track set: {item.Content} (id={id})");
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not set subtitle track: " + ex.Message;
+        }
+    }
+
     private void SortCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -1891,7 +2066,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.32.0",
+                $"Version: 0.33.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2140,7 +2315,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.32" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
@@ -2183,6 +2358,7 @@ public partial class MainWindow : Window
             if (_vm.SelectedChannel != null)
                 _vm.MarkChannelError(_vm.SelectedChannel.Key, msg);
             _vm.ClearPlayingChannel();
+            ClearTrackCombos();
             LogUi($"Playback failed ({reason}). Auto-failover disabled. | {msg}");
             return;
         }
@@ -2221,6 +2397,7 @@ public partial class MainWindow : Window
             if (_vm.SelectedChannel != null)
                 _vm.MarkChannelError(_vm.SelectedChannel.Key, msg);
             _vm.ClearPlayingChannel();
+            ClearTrackCombos();
             LogUi(msg);
             return;
         }

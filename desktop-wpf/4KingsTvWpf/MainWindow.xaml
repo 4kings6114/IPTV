@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.32.0 - aspect ratio + snapshots" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.33.0 - audio/subtitle tracks + filtered error cleanup" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.32" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.33" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -180,7 +180,8 @@
                                     <Button Content="Export settings" Click="ExportSettings_Click"/>
                                     <Button Content="Import settings" Click="ImportSettings_Click"/>
                                     <Button Content="Clear playlist cache" Click="ClearCache_Click"/>
-                                    <Button Content="Clear channel errors" Click="ClearChannelErrors_Click" Margin="0,0,0,8"/>
+                                    <Button Content="Clear channel errors" Click="ClearChannelErrors_Click"/>
+                                    <Button Content="Clear filtered errors" Click="ClearFilteredErrors_Click" Margin="0,0,0,8"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -668,6 +669,24 @@
                         <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
                         <TextBlock Text="Shortcuts: Space Play/Pause • Enter Play selected • F Fullscreen • M Mute • Ctrl+Up/Down Volume • Mouse wheel on video • N Next mirror • R Reconnect • Ctrl+F Search • Esc Exit mode" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="AUDIO / SUBTITLES" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,6"/>
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="Audio track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="AudioTrackCombo" SelectionChanged="AudioTrackCombo_SelectionChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                <TextBlock Text="Subtitle track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="SubtitleTrackCombo" SelectionChanged="SubtitleTrackCombo_SelectionChanged"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Refresh tracks" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                        </Grid>
 
                         <TextBlock Text="EPG GUIDE (SELECTED CHANNEL)" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,6"/>
                         <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">

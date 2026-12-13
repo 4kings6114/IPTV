@@ -424,6 +424,20 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public void ClearErrorsForFilteredChannels()
+    {
+        foreach (var ch in FilteredChannels.ToList())
+            ch.LastError = "";
+        if (FilterMode == "Errors" || HideFailedChannels) ApplyFilter();
+        var groupCount = Math.Max(0, Groups.Count - 1);
+        var errCount = AllChannels.Count(c => c.HasLastError);
+        var errSuffix = errCount > 0 ? $"  •  {errCount} failed" : "";
+        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups{errSuffix}";
+        OnPropertyChanged(nameof(ShowEmptyChannelState));
+        OnPropertyChanged(nameof(EmptyChannelStateText));
+        OnPropertyChanged(nameof(ActiveFilterSummaryText));
+    }
+
     public void ResetFiltersToAll()
     {
         _filterMode = "All";
