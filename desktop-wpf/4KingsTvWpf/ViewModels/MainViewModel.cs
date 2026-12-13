@@ -98,6 +98,7 @@ public class MainViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsAllMode));
             OnPropertyChanged(nameof(IsFavoritesMode));
             OnPropertyChanged(nameof(IsRecentMode));
+            OnPropertyChanged(nameof(IsErrorsMode));
             ApplyFilter();
         }
     }
@@ -153,6 +154,7 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsAllMode => FilterMode == "All";
     public bool IsFavoritesMode => FilterMode == "Favorites";
     public bool IsRecentMode => FilterMode == "Recent";
+    public bool IsErrorsMode => FilterMode == "Errors";
 
     public string SelectedChannelName => SelectedChannel?.Name ?? "No channel selected";
     public bool IsFavoriteSelected => SelectedChannel != null && FavoriteKeys.Contains(SelectedChannel.Key);
@@ -162,12 +164,19 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void LoadChannels(IEnumerable<Channel> channels)
     {
+        var previousErrors = AllChannels
+            .Where(c => c.HasLastError)
+            .GroupBy(c => c.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().LastError, StringComparer.OrdinalIgnoreCase);
+
         AllChannels.Clear();
         foreach (var c in channels)
         {
             c.IsFavorite = FavoriteKeys.Contains(c.Key);
             c.IsPlaying = !string.IsNullOrWhiteSpace(CurrentPlayingKey) &&
                           string.Equals(c.Key, CurrentPlayingKey, StringComparison.OrdinalIgnoreCase);
+            if (previousErrors.TryGetValue(c.Key, out var prevErr))
+                c.LastError = prevErr;
             AllChannels.Add(c);
         }
         RebuildGroups();
@@ -209,6 +218,10 @@ public class MainViewModel : INotifyPropertyChanged
             for (int i = 0; i < RecentKeys.Count; i++) order[RecentKeys[i]] = i;
             src = src.Where(c => order.ContainsKey(c.Key))
                      .OrderBy(c => order[c.Key]);
+        }
+        else if (FilterMode == "Errors")
+        {
+            src = src.Where(c => c.HasLastError);
         }
 
         if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
@@ -264,7 +277,9 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         var groupCount = Math.Max(0, Groups.Count - 1);
-        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups";
+        var errCount = AllChannels.Count(c => c.HasLastError);
+        var errSuffix = errCount > 0 ? $"  •  {errCount} failed" : "";
+        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups{errSuffix}";
         OnPropertyChanged(nameof(ShowEmptyChannelState));
         OnPropertyChanged(nameof(EmptyChannelStateText));
         OnPropertyChanged(nameof(ActiveFilterSummaryText));
@@ -278,6 +293,7 @@ public class MainViewModel : INotifyPropertyChanged
             if (!string.IsNullOrWhiteSpace(SearchText)) return $"No channels match \"{SearchText.Trim()}\".";
             if (FilterMode == "Favorites") return "No favorite channels yet.";
             if (FilterMode == "Recent") return "No recently played channels yet.";
+            if (FilterMode == "Errors") return "No failed channels. Playback errors will appear here.";
             if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
                 return $"No channels in \"{SelectedGroup}\".";
             return "No channels found.";
@@ -293,6 +309,7 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 "Favorites" => "Favorites",
                 "Recent" => "Recent",
+                "Errors" => "Failed channels",
                 _ => "All channels"
             });
 
@@ -345,6 +362,45 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void ClearPlayingChannel() => SetPlayingChannel(null);
 
+    public void MarkChannelError(string channelKey, string message)
+    {
+        if (string.IsNullOrWhiteSpace(channelKey)) return;
+        foreach (var ch in AllChannels.Where(x => string.Equals(x.Key, channelKey, StringComparison.OrdinalIgnoreCase)))
+            ch.LastError = message ?? "";
+        if (FilterMode == "Errors") ApplyFilter();
+        OnPropertyChanged(nameof(ShowEmptyChannelState));
+        OnPropertyChanged(nameof(EmptyChannelStateText));
+        // update count suffix
+        var groupCount = Math.Max(0, Groups.Count - 1);
+        var errCount = AllChannels.Count(c => c.HasLastError);
+        var errSuffix = errCount > 0 ? $"  •  {errCount} failed" : "";
+        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups{errSuffix}";
+    }
+
+    public void ClearChannelError(string channelKey)
+    {
+        if (string.IsNullOrWhiteSpace(channelKey)) return;
+        foreach (var ch in AllChannels.Where(x => string.Equals(x.Key, channelKey, StringComparison.OrdinalIgnoreCase)))
+            ch.LastError = "";
+        if (FilterMode == "Errors") ApplyFilter();
+        var groupCount = Math.Max(0, Groups.Count - 1);
+        var errCount = AllChannels.Count(c => c.HasLastError);
+        var errSuffix = errCount > 0 ? $"  •  {errCount} failed" : "";
+        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups{errSuffix}";
+    }
+
+    public void ClearAllChannelErrors()
+    {
+        foreach (var ch in AllChannels)
+            ch.LastError = "";
+        if (FilterMode == "Errors") ApplyFilter();
+        var groupCount = Math.Max(0, Groups.Count - 1);
+        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups";
+        OnPropertyChanged(nameof(ShowEmptyChannelState));
+        OnPropertyChanged(nameof(EmptyChannelStateText));
+        OnPropertyChanged(nameof(ActiveFilterSummaryText));
+    }
+
     public void ResetFiltersToAll()
     {
         _filterMode = "All";
@@ -353,6 +409,7 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(IsAllMode));
         OnPropertyChanged(nameof(IsFavoritesMode));
         OnPropertyChanged(nameof(IsRecentMode));
+        OnPropertyChanged(nameof(IsErrorsMode));
         OnPropertyChanged(nameof(SelectedGroup));
         ApplyFilter();
     }

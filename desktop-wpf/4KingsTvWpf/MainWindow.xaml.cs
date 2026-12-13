@@ -37,6 +37,9 @@ public partial class MainWindow : Window
     private bool _isFullscreen;
     private bool _isCompact;
     private string _lastError = "";
+    private string _lastPlaybackFailureDetail = "";
+    private string _currentPlaybackState = "STOPPED";
+    private DateTimeOffset _playAttemptStartedUtc = DateTimeOffset.MinValue;
     private bool _epgRefreshInFlight;
     private DateTimeOffset _lastEpgAutoRefreshAttemptUtc = DateTimeOffset.MinValue;
     private CancellationTokenSource? _playlistLoadCts;
@@ -89,7 +92,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.28" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.29" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -161,11 +164,14 @@ public partial class MainWindow : Window
         {
             _failoverAttemptsForCurrentPlay = 0;
             _reconnectAttempts = 0;
+            _lastPlaybackFailureDetail = "";
+            _playAttemptStartedUtc = DateTimeOffset.MinValue;
             SetLastError(null);
             _vm.PlayerStatusText = "Playing.";
             SetPlaybackState("PLAYING");
             if (_vm.SelectedChannel != null)
             {
+                _vm.ClearChannelError(_vm.SelectedChannel.Key);
                 _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
                 _vm.MarkRecent(_vm.SelectedChannel);
                 UpdatePlaybackSummary("State: Playing");
@@ -194,22 +200,32 @@ public partial class MainWindow : Window
 
         player.EncounteredError += (_, _) => Dispatcher.Invoke(() =>
         {
+            var host = TryGetHost(_vm.CurrentUrl);
+            var detail = string.IsNullOrWhiteSpace(host)
+                ? "Playback error reported by VLC."
+                : $"Playback error reported by VLC (host: {host}).";
+            _lastPlaybackFailureDetail = detail;
             _vm.PlayerStatusText = "Playback error. Trying next mirror...";
-            SetLastError("Playback error reported by VLC.");
+            SetLastError(detail);
             SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Error");
-            LogUi($"Playback error: {_vm.SelectedChannel?.Name ?? "(unknown)"}");
+            LogUi($"Playback error: {_vm.SelectedChannel?.Name ?? "(unknown)"} | {detail}");
             TryAutoFailover("error");
         });
 
         player.EndReached += (_, _) => Dispatcher.Invoke(() =>
         {
             if (_userInitiatedStop) return;
+            var host = TryGetHost(_vm.CurrentUrl);
+            var detail = string.IsNullOrWhiteSpace(host)
+                ? "Stream ended unexpectedly."
+                : $"Stream ended unexpectedly (host: {host}).";
+            _lastPlaybackFailureDetail = detail;
             _vm.PlayerStatusText = "Stream ended. Trying next mirror...";
-            SetLastError("Stream ended unexpectedly.");
+            SetLastError(detail);
             SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Ended");
-            LogUi($"Playback ended unexpectedly: {_vm.SelectedChannel?.Name ?? "(unknown)"}");
+            LogUi($"Playback ended unexpectedly: {_vm.SelectedChannel?.Name ?? "(unknown)"} | {detail}");
             TryAutoFailover("ended");
         });
     }
@@ -288,7 +304,7 @@ public partial class MainWindow : Window
             PersistState();
             LogUi($"Playlist load completed (pack): {_vm.SelectedPack?.Title}, {result.Channels.Count} channels, source={result.Source}");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
@@ -300,12 +316,12 @@ public partial class MainWindow : Window
         {
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
-                _vm.StatusText = "Failed to load playlist: " + ex.Message;
-                LogUi($"Playlist load failed (pack): {ex.Message}");
+                _vm.StatusText = FormatError("Failed to load playlist", ex);
+                LogUi($"Playlist load failed (pack): [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             }
             else
             {
-                LogUi($"Playlist load failed/stale (pack): {ex.Message}");
+                LogUi($"Playlist load failed/stale (pack): [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             }
         }
         finally
@@ -415,7 +431,7 @@ public partial class MainWindow : Window
             PersistState();
             LogUi($"Playlist load completed (custom): {source}, {result.Channels.Count} channels, source={result.Source}");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
@@ -427,12 +443,12 @@ public partial class MainWindow : Window
         {
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
-                _vm.StatusText = "Failed to load custom playlist: " + ex.Message;
-                LogUi($"Playlist load failed (custom): {ex.Message}");
+                _vm.StatusText = FormatError("Failed to load custom playlist", ex);
+                LogUi($"Playlist load failed (custom): [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             }
             else
             {
-                LogUi($"Playlist load failed/stale (custom): {ex.Message}");
+                LogUi($"Playlist load failed/stale (custom): [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             }
         }
         finally
@@ -562,6 +578,8 @@ public partial class MainWindow : Window
                 text = "IDLE"; colorHex = "#93C5FD"; break;
         }
 
+        _currentPlaybackState = text;
+
         try
         {
             var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(colorHex)!;
@@ -603,6 +621,7 @@ public partial class MainWindow : Window
         SetState(FilterAllButton, string.Equals(mode, "All", StringComparison.OrdinalIgnoreCase));
         SetState(FilterFavoritesButton, string.Equals(mode, "Favorites", StringComparison.OrdinalIgnoreCase));
         SetState(FilterRecentButton, string.Equals(mode, "Recent", StringComparison.OrdinalIgnoreCase));
+        SetState(FilterErrorsButton, string.Equals(mode, "Errors", StringComparison.OrdinalIgnoreCase));
     }
 
     private void ScrollSelectedChannelIntoView()
@@ -666,6 +685,29 @@ public partial class MainWindow : Window
                 _lastEpgAutoRefreshAttemptUtc = now;
                 _ = RefreshEpgAsync(silent: true, forceRefresh: true);
             }
+
+            // Watchdog: recover from stuck connecting/buffering attempts.
+            if (!_userInitiatedStop &&
+                _vm.SelectedChannel != null &&
+                _playAttemptStartedUtc != DateTimeOffset.MinValue &&
+                (_currentPlaybackState == "CONNECTING" || _currentPlaybackState == "BUFFERING"))
+            {
+                var timeoutSec = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120);
+                if ((now - _playAttemptStartedUtc) > TimeSpan.FromSeconds(timeoutSec))
+                {
+                    _playAttemptStartedUtc = DateTimeOffset.MinValue;
+                    var host = TryGetHost(_vm.CurrentUrl);
+                    var detail = string.IsNullOrWhiteSpace(host)
+                        ? $"Connection timed out after {timeoutSec}s."
+                        : $"Connection timed out after {timeoutSec}s (host: {host}).";
+                    _lastPlaybackFailureDetail = detail;
+                    SetLastError(detail);
+                    _vm.PlayerStatusText = $"{detail} Retrying...";
+                    LogUi($"Playback watchdog timeout: {_vm.SelectedChannel.Name} | {detail}");
+                    try { _mediaPlayer?.Stop(); } catch { }
+                    TryAutoFailover("timeout");
+                }
+            }
         }
         catch { }
     }
@@ -726,6 +768,7 @@ public partial class MainWindow : Window
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
         _userInitiatedStop = true;
+        _playAttemptStartedUtc = DateTimeOffset.MinValue;
         _mediaPlayer?.Stop();
         _vm.ClearPlayingChannel();
         _vm.PlayerStatusText = "Stopped.";
@@ -754,6 +797,14 @@ public partial class MainWindow : Window
     private void FilterAll_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "All"; PersistState(); }
     private void FilterFavorites_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "Favorites"; PersistState(); }
     private void FilterRecent_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "Recent"; PersistState(); }
+    private void FilterErrors_Click(object sender, RoutedEventArgs e) { _vm.FilterMode = "Errors"; PersistState(); }
+
+    private void ClearChannelErrors_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.ClearAllChannelErrors();
+        _vm.StatusText = "Channel error markers cleared.";
+        LogUi("Channel error markers cleared by user.");
+    }
 
     private void GroupCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -878,7 +929,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.28" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.29" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -925,7 +976,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.28" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.29" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -941,7 +992,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.28" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.29" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1579,6 +1630,59 @@ public partial class MainWindow : Window
         }
     }
 
+    private static string TryGetHost(string? url)
+    {
+        try
+        {
+            if (Uri.TryCreate(url, UriKind.Absolute, out var uri)) return uri.Host;
+        }
+        catch { }
+        return "";
+    }
+
+    private static string ClassifyError(string? message, Exception? ex = null)
+    {
+        var msg = (message ?? ex?.Message ?? "").Trim();
+        var lower = msg.ToLowerInvariant();
+        var exText = (ex?.ToString() ?? "").ToLowerInvariant();
+
+        if (ex is OperationCanceledException || lower.Contains("canceled") || lower.Contains("cancelled") || lower.Contains("timed out") && lower.Contains("cancel"))
+            return "Canceled";
+        if (lower.Contains("timed out") || lower.Contains("timeout") || exText.Contains("taskcanceledexception"))
+            return "Timeout";
+        if (lower.Contains("name or service not known") || lower.Contains("no such host") || lower.Contains("nodename nor servname") || lower.Contains("dns"))
+            return "DNS/Host not found";
+        if (lower.Contains("connection refused"))
+            return "Connection refused";
+        if (lower.Contains("connection reset") || lower.Contains("forcibly closed") || lower.Contains("broken pipe") || lower.Contains("network is unreachable") || lower.Contains("connection attempt failed"))
+            return "Network connection failed";
+        if (lower.Contains("401") || lower.Contains("unauthorized"))
+            return "Unauthorized (401)";
+        if (lower.Contains("403") || lower.Contains("forbidden"))
+            return "Forbidden (403)";
+        if (lower.Contains("404") || lower.Contains("not found"))
+            return "Not found (404)";
+        if (lower.Contains("5") && (lower.Contains("bad gateway") || lower.Contains("service unavailable") || lower.Contains("internal server error")))
+            return "Server error (5xx)";
+        if (lower.Contains("ssl") || lower.Contains("tls") || lower.Contains("certificate"))
+            return "TLS/SSL error";
+        if (lower.Contains("unsupported") || lower.Contains("codec") || lower.Contains("decode"))
+            return "Format/codec error";
+        return string.IsNullOrWhiteSpace(msg) ? "Unknown error" : "Error";
+    }
+
+    private static string FormatError(string prefix, Exception ex)
+    {
+        var kind = ClassifyError(ex.Message, ex);
+        return $"{prefix}: [{kind}] {ex.Message}";
+    }
+
+    private static string FormatError(string prefix, string message)
+    {
+        var kind = ClassifyError(message, null);
+        return $"{prefix}: [{kind}] {message}";
+    }
+
     private void LogUi(string message)
     {
         var line = $"[{DateTime.Now:HH:mm:ss}] {message}";
@@ -1628,7 +1732,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.28.0",
+                $"Version: 0.29.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1704,9 +1808,9 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _vm.EpgStatusText = "EPG: load failed";
-            LogUi($"EPG refresh failed: {ex.Message}");
-            if (!silent) _vm.StatusText = "EPG refresh failed: " + ex.Message;
+            _vm.EpgStatusText = $"EPG: load failed ({ClassifyError(ex.Message, ex)})";
+            LogUi($"EPG refresh failed: [{ClassifyError(ex.Message, ex)}] {ex.Message}");
+            if (!silent) _vm.StatusText = FormatError("EPG refresh failed", ex);
             UpdateEpgForSelectedChannel();
         }
         finally
@@ -1853,12 +1957,14 @@ public partial class MainWindow : Window
         var url = urls[_currentMirrorIndex];
         _vm.CurrentUrl = url;
         _vm.SetPlayingChannel(_vm.SelectedChannel.Key);
+        _vm.ClearChannelError(_vm.SelectedChannel.Key);
         _vm.NowPlayingText = $"Starting: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
         _vm.PlayerStatusText = "Starting...";
         SetLastError(null);
+        _playAttemptStartedUtc = DateTimeOffset.UtcNow;
         SetPlaybackState("CONNECTING", $"mirror {_currentMirrorIndex + 1}/{urls.Count}");
         UpdatePlaybackSummary("State: Starting");
-        LogUi($"Playback start: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})");
+        LogUi($"Playback start: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count}) url={url}");
 
         try
         {
@@ -1875,7 +1981,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.5" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.29" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
@@ -1883,10 +1989,13 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _vm.PlayerStatusText = "Play failed: " + ex.Message;
-            SetLastError(ex.Message);
+            var detail = FormatError("Play failed", ex);
+            _lastPlaybackFailureDetail = detail;
+            _vm.PlayerStatusText = detail;
+            SetLastError(detail);
             SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Play failed");
+            LogUi($"Playback exception: {_vm.SelectedChannel?.Name ?? \"(unknown)\"} | [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             TryAutoFailover("exception");
         }
         finally
@@ -1905,12 +2014,17 @@ public partial class MainWindow : Window
     {
         if (!_state.AutoFailoverEnabled)
         {
-            _vm.PlayerStatusText = $"Playback failed ({reason}). Auto-failover is disabled.";
-            SetLastError($"Playback failed ({reason}). Auto-failover is disabled.");
+            var detail = !string.IsNullOrWhiteSpace(_lastPlaybackFailureDetail) ? _lastPlaybackFailureDetail : $"Playback failed ({reason}).";
+            var msg = $"{detail} Auto-failover is disabled.";
+            _playAttemptStartedUtc = DateTimeOffset.MinValue;
+            _vm.PlayerStatusText = msg;
+            SetLastError(msg);
             SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Failed");
+            if (_vm.SelectedChannel != null)
+                _vm.MarkChannelError(_vm.SelectedChannel.Key, msg);
             _vm.ClearPlayingChannel();
-            LogUi($"Playback failed ({reason}). Auto-failover disabled.");
+            LogUi($"Playback failed ({reason}). Auto-failover disabled. | {msg}");
             return;
         }
         if (_userInitiatedStop || _isSwitchingMirror) return;
@@ -1924,6 +2038,7 @@ public partial class MainWindow : Window
             _failoverAttemptsForCurrentPlay++;
             _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
             _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
+            _playAttemptStartedUtc = DateTimeOffset.MinValue;
             SetPlaybackState("RECONNECTING", $"mirror {_currentMirrorIndex + 1}/{urls.Count}");
             UpdatePlaybackSummary("State: Failover");
             LogUi($"Failover: switching to mirror {_currentMirrorIndex + 1}/{urls.Count} (reason={reason})");
@@ -1935,13 +2050,17 @@ public partial class MainWindow : Window
         var maxReconnect = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10);
         if (_reconnectAttempts >= maxReconnect)
         {
-            var msg = urls.Count > 1
-                ? $"Playback failed ({reason}). All mirrors tried and reconnect attempts exhausted."
+            var baseMsg = urls.Count > 1
+                ? $"Playback failed ({reason}). All mirrors tried and reconnect attempts exhausted ({maxReconnect})."
                 : $"Playback failed ({reason}). Reconnect attempts exhausted ({maxReconnect}).";
+            var msg = string.IsNullOrWhiteSpace(_lastPlaybackFailureDetail) ? baseMsg : $"{baseMsg} Last: {_lastPlaybackFailureDetail}";
+            _playAttemptStartedUtc = DateTimeOffset.MinValue;
             _vm.PlayerStatusText = msg;
             SetLastError(msg);
             SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Failed");
+            if (_vm.SelectedChannel != null)
+                _vm.MarkChannelError(_vm.SelectedChannel.Key, msg);
             _vm.ClearPlayingChannel();
             LogUi(msg);
             return;
@@ -1952,6 +2071,7 @@ public partial class MainWindow : Window
         _vm.PlayerStatusText = urls.Count > 1
             ? $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})..."
             : $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})...";
+        _playAttemptStartedUtc = DateTimeOffset.MinValue;
         SetPlaybackState("RECONNECTING", $"{_reconnectAttempts}/{maxReconnect}");
         UpdatePlaybackSummary($"State: Reconnecting {_reconnectAttempts}/{maxReconnect}");
         LogUi($"Reconnect scheduled: attempt {_reconnectAttempts}/{maxReconnect} in {delayMs}ms (reason={reason})");
