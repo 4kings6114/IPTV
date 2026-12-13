@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.44.0 - EPG guide details" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.45.0 - clearer EPG match status" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.44" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.45" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -748,7 +748,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="EpgGuideFilterBox" Margin="0,0,8,0" ToolTip="Filter EPG guide (title)" TextChanged="EpgGuideFilterBox_TextChanged"/>
+                            <TextBox x:Name="EpgGuideFilterBox" Margin="0,0,8,0" ToolTip="Filter EPG guide (title/description)" TextChanged="EpgGuideFilterBox_TextChanged"/>
                             <Button Grid.Column="1" Content="Now" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
                         </Grid>
                         <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
