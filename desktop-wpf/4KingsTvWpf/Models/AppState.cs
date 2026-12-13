@@ -11,6 +11,7 @@ public class AppState
     public string SortMode { get; set; } = "Default"; // Default | Name | GroupName | HealthyFirst
     public bool HideFailedChannels { get; set; } = false;
     public bool RadioMode { get; set; } = false;
+    public string AppLanguage { get; set; } = "en";
     public string VideoAspectRatio { get; set; } = "Default";
     public string PlaybackSpeed { get; set; } = "1x";
     public int AudioDelayMs { get; set; } = 0;
@@ -31,9 +32,9 @@ public class AppState
     public bool AutoSkipFailedChannel { get; set; } = false;
     public bool AlwaysOnTop { get; set; } = false;
     public bool CompactMode { get; set; } = false;
-    public int NetworkCachingMs { get; set; } = 1500;
+    public int NetworkCachingMs { get; set; } = 3000;
     public int LoadTimeoutSeconds { get; set; } = 25;
-    public int FailoverDelayMs { get; set; } = 800;
+    public int FailoverDelayMs { get; set; } = 350;
     public int MaxReconnectAttempts { get; set; } = 3;
     public string UserAgent { get; set; } = "4KingsTV-WPF/0.58";
 }

@@ -96,6 +96,10 @@ public partial class MainWindow : Window
             _isInitializing = true;
 
             _state = _stateService.Load();
+            _vm.Ui.SetLanguage(_state.AppLanguage);
+            _vm.StatusText = _vm.Ui.Get("Ready");
+            _vm.PlayerStatusText = _vm.Ui.Get("PlayerIdle");
+            _vm.NowPlayingText = _vm.Ui.Get("NowPlayingNone");
             _vm.FavoriteKeys.UnionWith(_state.FavoriteKeys ?? new List<string>());
             _vm.RecentKeys.Clear();
             _vm.RecentKeys.AddRange((_state.RecentKeys ?? new List<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).Take(40));
@@ -114,11 +118,11 @@ public partial class MainWindow : Window
             AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
             AutoSkipFailedChannelCheck.IsChecked = _state.AutoSkipFailedChannel;
             AlwaysOnTopCheck.IsChecked = _state.AlwaysOnTop;
-            NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
-            FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
+            NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 3000 : _state.NetworkCachingMs, 250, 10000).ToString();
+            FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 350 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
             MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.61" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -143,6 +147,7 @@ public partial class MainWindow : Window
             }
             UpdateVolumeUi();
             UpdateRadioModeUi();
+            RestoreLanguageSelection(_state.AppLanguage);
             RestoreAspectRatioSelection(_state.VideoAspectRatio);
             ApplyAspectRatioSelection();
             RestorePlaybackSpeedSelection(_state.PlaybackSpeed);
@@ -153,7 +158,19 @@ public partial class MainWindow : Window
             ApplyCurrentDelays();
 
             foreach (var p in PlaylistService.DefaultPacks)
-                _vm.Packs.Add(p);
+            {
+                var pack = new PlaylistPack
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    TitleEn = p.TitleEn,
+                    TitleFa = p.TitleFa,
+                    RelativePath = p.RelativePath,
+                    Url = p.Url
+                };
+                pack.ApplyLanguage(_state.AppLanguage);
+                _vm.Packs.Add(pack);
+            }
             _ = RefreshRepoCategoriesAsync();
 
             _vm.CustomSourceInput = string.IsNullOrWhiteSpace(_state.LastCustomPlaylistSource)
@@ -476,7 +493,23 @@ public partial class MainWindow : Window
             var result = await _playlistService.LoadPackAsync(_vm.SelectedPack, token);
             if (token.IsCancellationRequested) throw new OperationCanceledException(token);
             if (!ReferenceEquals(_playlistLoadCts, cts)) return;
-            _vm.LoadChannels(result.Channels);
+            var channels = result.Channels;
+            var pack = _vm.SelectedPack;
+            if (pack != null && (!string.IsNullOrWhiteSpace(pack.IncludeGroupKeyword) || !string.IsNullOrWhiteSpace(pack.ExcludeGroupKeyword)))
+            {
+                channels = result.Channels.Where(c =>
+                {
+                    var hay = (c.Group ?? "") + " " + (c.Name ?? "");
+                    if (!string.IsNullOrWhiteSpace(pack.IncludeGroupKeyword) &&
+                        hay.IndexOf(pack.IncludeGroupKeyword, StringComparison.OrdinalIgnoreCase) < 0)
+                        return false;
+                    if (!string.IsNullOrWhiteSpace(pack.ExcludeGroupKeyword) &&
+                        hay.IndexOf(pack.ExcludeGroupKeyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                        return false;
+                    return true;
+                }).ToList();
+            }
+            _vm.LoadChannels(channels);
 
             if (restoreState)
             {
@@ -498,10 +531,10 @@ public partial class MainWindow : Window
             }
 
             var sourceLabel = result.Source == "cache" ? "cache" : "online";
-            if (result.Channels.Count == 0)
+            if (channels.Count == 0)
                 _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} but no channels were found. The playlist source may be invalid or empty.";
             else
-                _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} ({result.Channels.Count} channels, {sourceLabel}).";
+                _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} ({channels.Count} channels, {sourceLabel}).";
             if (!string.IsNullOrWhiteSpace(result.Warning))
                 _vm.StatusText += $" Warning: {result.Warning}";
 
@@ -511,8 +544,19 @@ public partial class MainWindow : Window
                 toSelect = _vm.AllChannels.FirstOrDefault(c => string.Equals(c.Key, _pendingSelectChannelKey, StringComparison.OrdinalIgnoreCase));
             }
 
-            // Fallback: if last channel not found in current filter, try any channel.
-            toSelect ??= _vm.FilteredChannels.FirstOrDefault() ?? _vm.AllChannels.FirstOrDefault();
+            // Keep current playing channel selected when browsing categories (don't interrupt playback).
+            var manualCategoryBrowse = !restoreState && string.IsNullOrWhiteSpace(_pendingSelectChannelKey) && !_pendingAutoPlayOnStartup;
+            if (toSelect == null && !string.IsNullOrWhiteSpace(_vm.CurrentPlayingKey))
+            {
+                toSelect = _vm.AllChannels.FirstOrDefault(c => string.Equals(c.Key, _vm.CurrentPlayingKey, StringComparison.OrdinalIgnoreCase))
+                          ?? _vm.FilteredChannels.FirstOrDefault(c => string.Equals(c.Key, _vm.CurrentPlayingKey, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Fallback to first channel only for restore/startup flows (not manual category browsing).
+            if (toSelect == null && !manualCategoryBrowse)
+                toSelect = _vm.FilteredChannels.FirstOrDefault() ?? _vm.AllChannels.FirstOrDefault();
+
+            _suppressNextSelectionPlay = true;
             _vm.SelectedChannel = toSelect;
 
             // Startup auto-play (only once, when restoring last channel).
@@ -537,9 +581,9 @@ public partial class MainWindow : Window
             RefreshEpgForVisibleChannels();
             _lastPlaylistLoadedAt = DateTimeOffset.Now;
             _lastPlaylistSourceLabel = $"{_vm.SelectedPack?.Title} ({result.Source})";
-            _vm.PlaylistStatusText = $"Playlist: {_lastPlaylistSourceLabel} • loaded {_lastPlaylistLoadedAt.Value:HH:mm:ss} • {result.Channels.Count} channels";
+            _vm.PlaylistStatusText = $"Playlist: {_lastPlaylistSourceLabel} • loaded {_lastPlaylistLoadedAt.Value:HH:mm:ss} • {channels.Count} channels";
             PersistState();
-            LogUi($"Playlist load completed (pack): {_vm.SelectedPack?.Title}, {result.Channels.Count} channels, source={result.Source}");
+            LogUi($"Playlist load completed (pack): {_vm.SelectedPack?.Title}, {channels.Count} channels, source={result.Source}");
             ApplyPlaylistEpgHint(result);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -680,7 +724,20 @@ public partial class MainWindow : Window
             {
                 toSelect = _vm.AllChannels.FirstOrDefault(c => string.Equals(c.Key, _pendingSelectChannelKey, StringComparison.OrdinalIgnoreCase));
             }
-            toSelect ??= _vm.FilteredChannels.FirstOrDefault() ?? _vm.AllChannels.FirstOrDefault();
+
+            // Keep current playing channel selected when browsing/loading (don't interrupt playback).
+            var manualBrowse = !selectLastChannel && string.IsNullOrWhiteSpace(_pendingSelectChannelKey) && !_pendingAutoPlayOnStartup;
+            if (toSelect == null && !string.IsNullOrWhiteSpace(_vm.CurrentPlayingKey))
+            {
+                toSelect = _vm.AllChannels.FirstOrDefault(c => string.Equals(c.Key, _vm.CurrentPlayingKey, StringComparison.OrdinalIgnoreCase))
+                          ?? _vm.FilteredChannels.FirstOrDefault(c => string.Equals(c.Key, _vm.CurrentPlayingKey, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Fallback to first channel only for restore/startup flows (not manual browsing).
+            if (toSelect == null && !manualBrowse)
+                toSelect = _vm.FilteredChannels.FirstOrDefault() ?? _vm.AllChannels.FirstOrDefault();
+
+            _suppressNextSelectionPlay = true;
             _vm.SelectedChannel = toSelect;
 
             if (selectLastChannel && _pendingAutoPlayOnStartup && toSelect != null && !string.IsNullOrWhiteSpace(_pendingSelectChannelKey)
@@ -756,6 +813,8 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool _suppressNextSelectionPlay;
+
     private void ChannelsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         UpdateChannelLogo();
@@ -763,12 +822,32 @@ public partial class MainWindow : Window
         UpdateEpgForSelectedChannel();
         ScrollSelectedChannelIntoView();
         if (_vm.SelectedChannel == null) return;
+
+        if (_suppressNextSelectionPlay)
+        {
+            _suppressNextSelectionPlay = false;
+            // Programmatic selection (category switch/restore): update UI only, don't restart playback.
+            return;
+        }
+
         if (_isInitializing)
         {
             // During startup load, don't auto-play or overwrite the load status.
             // The load method will add a play hint if needed.
             return;
         }
+
+        // If this is the currently playing channel, don't restart the stream.
+        if (!string.IsNullOrWhiteSpace(_vm.CurrentPlayingKey) &&
+            string.Equals(_vm.SelectedChannel.Key, _vm.CurrentPlayingKey, StringComparison.OrdinalIgnoreCase) &&
+            _mediaPlayer != null && _currentMedia != null)
+        {
+            _pendingSelectChannelKey = null;
+            _vm.StatusText = $"Selected: {_vm.SelectedChannel.Name}";
+            UpdatePlaybackSummary();
+            return;
+        }
+
         if (!_isAutoSkippingChannel)
             _autoSkipChannelCount = 0;
 
@@ -905,9 +984,73 @@ public partial class MainWindow : Window
 
         var muted = _mediaPlayer?.Mute == true;
         if (MuteButton != null)
-            MuteButton.Content = muted ? "Unmute" : "Mute";
+            MuteButton.Content = muted ? _vm.Ui.Get("Unmute") : _vm.Ui.Get("Mute");
         if (MuteStateText != null)
             MuteStateText.Text = muted ? "MUTED" : "";
+    }
+
+    private void LanguageCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        try
+        {
+            if (LanguageCombo?.SelectedItem is System.Windows.Controls.ComboBoxItem item)
+            {
+                var lang = item.Tag?.ToString() ?? "en";
+                _vm.Ui.SetLanguage(lang);
+                _state.AppLanguage = _vm.Ui.Lang;
+                RefreshCategoryTitles();
+                PersistState();
+                ApplyLocalizedRuntimeTexts();
+            }
+        }
+        catch (Exception ex)
+        {
+            LogUi($"Language change error: {ex.Message}");
+        }
+    }
+
+    private void RestoreLanguageSelection(string? lang)
+    {
+        if (LanguageCombo == null) return;
+        var wanted = string.Equals(lang, "fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en";
+        foreach (var obj in LanguageCombo.Items)
+        {
+            if (obj is System.Windows.Controls.ComboBoxItem item &&
+                string.Equals(item.Tag?.ToString(), wanted, StringComparison.OrdinalIgnoreCase))
+            {
+                item.IsSelected = true;
+                return;
+            }
+        }
+        LanguageCombo.SelectedIndex = 0;
+    }
+
+    private void ApplyLocalizedRuntimeTexts()
+    {
+        // Refresh dynamic status texts that are not pure bindings.
+        if (_vm.SelectedChannel == null)
+        {
+            _vm.NowPlayingText = _vm.Ui.Get("NowPlayingNone");
+            if (string.IsNullOrWhiteSpace(_vm.StatusText) || _vm.StatusText == "Ready." || _vm.StatusText == "آماده.")
+                _vm.StatusText = _vm.Ui.Get("Ready");
+        }
+        UpdateRadioModeUi();
+        UpdateFilterButtonsUi();
+    }
+
+    private void RefreshCategoryTitles()
+    {
+        var selectedId = _vm.SelectedPack?.Id;
+        for (int i = 0; i < _vm.Packs.Count; i++)
+        {
+            var p = _vm.Packs[i];
+            if (p == null) continue;
+            p.ApplyLanguage(_vm.Ui.Lang);
+            _vm.Packs[i] = p; // trigger ObservableCollection replace -> UI refresh
+        }
+        if (selectedId != null)
+            _vm.SelectedPack = _vm.Packs.FirstOrDefault(x => string.Equals(x.Id, selectedId, StringComparison.OrdinalIgnoreCase)) ?? _vm.SelectedPack;
     }
 
     private DateTime _lastRadioToggleUtc = DateTime.MinValue;
@@ -939,7 +1082,7 @@ public partial class MainWindow : Window
     private void UpdateRadioModeUi()
     {
         if (RadioModeButton != null)
-            RadioModeButton.Content = _radioMode ? "Radio: On" : "Radio: Off";
+            RadioModeButton.Content = _radioMode ? _vm.Ui.Get("RadioOn") : _vm.Ui.Get("RadioOff");
     }
 
     private void ApplyRadioModeToPlayer()
@@ -1081,7 +1224,11 @@ public partial class MainWindow : Window
                 _playAttemptStartedUtc != DateTimeOffset.MinValue &&
                 (_currentPlaybackState == "CONNECTING" || _currentPlaybackState == "BUFFERING"))
             {
-                var timeoutSec = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120);
+                var configuredTimeout = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120);
+                // Fail faster when there are more mirrors to try.
+                var urlCount = _vm.SelectedChannel?.Urls.Count ?? 1;
+                var hasMoreMirrors = urlCount > 1 && _failoverAttemptsForCurrentPlay < (urlCount - 1);
+                var timeoutSec = hasMoreMirrors ? Math.Min(configuredTimeout, 8) : configuredTimeout;
                 if ((now - _playAttemptStartedUtc) > TimeSpan.FromSeconds(timeoutSec))
                 {
                     _playAttemptStartedUtc = DateTimeOffset.MinValue;
@@ -1647,11 +1794,11 @@ public partial class MainWindow : Window
             AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
             AutoSkipFailedChannelCheck.IsChecked = _state.AutoSkipFailedChannel;
             AlwaysOnTopCheck.IsChecked = _state.AlwaysOnTop;
-            NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
-            FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
+            NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 3000 : _state.NetworkCachingMs, 250, 10000).ToString();
+            FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 350 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
             MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.61" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1683,12 +1830,12 @@ public partial class MainWindow : Window
         if (int.TryParse((NetworkCachingBox.Text ?? "").Trim(), out var ms))
             _state.NetworkCachingMs = Math.Clamp(ms, 250, 10000);
         else
-            _state.NetworkCachingMs = 1500;
+            _state.NetworkCachingMs = 3000;
 
         if (int.TryParse((FailoverDelayBox.Text ?? "").Trim(), out var fd))
             _state.FailoverDelayMs = Math.Clamp(fd, 100, 10000);
         else
-            _state.FailoverDelayMs = 800;
+            _state.FailoverDelayMs = 350;
 
         if (int.TryParse((LoadTimeoutBox.Text ?? "").Trim(), out var lt))
             _state.LoadTimeoutSeconds = Math.Clamp(lt, 5, 120);
@@ -1701,7 +1848,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.60" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.61" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1718,7 +1865,7 @@ public partial class MainWindow : Window
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
         MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.61" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1907,7 +2054,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.61" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -3116,14 +3263,14 @@ public partial class MainWindow : Window
             if (_isFullscreen)
             {
                 ModeHintOverlay.Visibility = Visibility.Visible;
-                ModeHintText.Text = "Fullscreen • Esc or double-click to exit";
-                if (ExitModeOverlayButton != null) ExitModeOverlayButton.Content = "Exit fullscreen";
+                ModeHintText.Text = _vm.Ui.IsFa ? "تمام‌صفحه • Esc یا دابل‌کلیک برای خروج" : "Fullscreen • Esc or double-click to exit";
+                if (ExitModeOverlayButton != null) ExitModeOverlayButton.Content = _vm.Ui.Get("ExitFullscreen");
             }
             else if (_isCompact)
             {
                 ModeHintOverlay.Visibility = Visibility.Visible;
-                ModeHintText.Text = "Compact mode";
-                if (ExitModeOverlayButton != null) ExitModeOverlayButton.Content = "Back to channels";
+                ModeHintText.Text = _vm.Ui.IsFa ? "حالت فشرده" : "Compact mode";
+                if (ExitModeOverlayButton != null) ExitModeOverlayButton.Content = _vm.Ui.Get("BackToChannels");
             }
             else
             {
@@ -3134,7 +3281,7 @@ public partial class MainWindow : Window
         if (ExitCompactButton != null)
             ExitCompactButton.Visibility = _isCompact && !_isFullscreen ? Visibility.Visible : Visibility.Collapsed;
         if (CompactToggleButton != null)
-            CompactToggleButton.Content = _isCompact ? "Exit compact" : "Compact";
+            CompactToggleButton.Content = _isCompact ? _vm.Ui.Get("ExitCompact") : _vm.Ui.Get("Compact");
     }
 
     private static string TryGetHost(string? url)
@@ -3644,10 +3791,14 @@ public partial class MainWindow : Window
             }
 
             var media = new Media(_libVlc, url, FromType.FromLocation);
-            var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
+            var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 3000 : _state.NetworkCachingMs, 250, 15000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent.Trim();
+            media.AddOption($":file-caching={caching}");
+            media.AddOption(":http-reconnect=true");
+            media.AddOption(":clock-jitter=0");
+            media.AddOption(":clock-synchro=0");
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.61" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             if (_radioMode)
                 media.AddOption(":no-video");
@@ -3714,7 +3865,7 @@ public partial class MainWindow : Window
             SetPlaybackState("RECONNECTING", $"mirror {_currentMirrorIndex + 1}/{urls.Count}");
             UpdatePlaybackSummary("State: Failover");
             LogUi($"Failover: switching to mirror {_currentMirrorIndex + 1}/{urls.Count} (reason={reason})");
-            SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000));
+            SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, Math.Clamp(_state.FailoverDelayMs <= 0 ? 350 : _state.FailoverDelayMs, 100, 10000));
             return;
         }
 
@@ -3832,17 +3983,8 @@ public partial class MainWindow : Window
                     _vm.Packs.Select(x => (x.RelativePath ?? x.Url ?? x.Id ?? "").Trim()).Where(x => x.Length > 0),
                     StringComparer.OrdinalIgnoreCase);
 
-                var added = 0;
-                foreach (var pack in packs)
-                {
-                    var key = (pack.RelativePath ?? pack.Url ?? pack.Id ?? "").Trim();
-                    if (string.IsNullOrWhiteSpace(key) || existingKeys.Contains(key)) continue;
-                    _vm.Packs.Add(pack);
-                    existingKeys.Add(key);
-                    added++;
-                }
-
-                // Update known packs (URL/title) in case repo naming changed.
+                // Curated category UI: keep the fixed category set (do not auto-add random repo packs).
+                // Only update URLs for known categories if repo paths changed.
                 foreach (var pack in packs)
                 {
                     var match = _vm.Packs.FirstOrDefault(x =>
@@ -3851,8 +3993,6 @@ public partial class MainWindow : Window
                     if (match == null) continue;
                     if (!string.IsNullOrWhiteSpace(pack.Url) && !string.Equals(match.Url, pack.Url, StringComparison.OrdinalIgnoreCase))
                         match.Url = pack.Url;
-                    if (!string.IsNullOrWhiteSpace(pack.Title) && !string.Equals(match.Title, pack.Title, StringComparison.OrdinalIgnoreCase))
-                        match.Title = pack.Title;
                 }
 
                 if (_vm.SelectedPack == null)
@@ -3862,9 +4002,6 @@ public partial class MainWindow : Window
                         ?? _vm.Packs.FirstOrDefault(x => string.Equals(x.Url, selectedUrl, StringComparison.OrdinalIgnoreCase))
                         ?? _vm.Packs.FirstOrDefault();
                 }
-
-                if (added > 0)
-                    LogUi($"Repo category discovery: +{added} (total {_vm.Packs.Count}).");
             });
         }
         catch (Exception ex)
@@ -3900,6 +4037,7 @@ public partial class MainWindow : Window
                 .Where(x => !string.IsNullOrWhiteSpace(x.Source))
                 .Select(x => new SavedPlaylistSource { Name = (x.Name ?? "").Trim(), Source = x.Source.Trim() })
                 .ToList();
+            _state.AppLanguage = _vm.Ui.Lang;
             _stateService.Save(_state);
         }
         catch

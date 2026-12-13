@@ -8,6 +8,8 @@ namespace FourKingsTvWpf.ViewModels;
 
 public class MainViewModel : INotifyPropertyChanged
 {
+    public UiStrings Ui { get; } = new();
+
     private PlaylistPack? _selectedPack;
     private Channel? _selectedChannel;
     private string _searchText = "";

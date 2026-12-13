@@ -170,7 +170,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            NOTES="4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled). v0.60.0: fixes hang when spamming Prev/Next channel (throttled navigation), fixes scroll/search lag (limited concurrent logo downloads, debounced search, async cached logos + virtualization), makes Radio mode toggle reliably return to video by restarting stream without no-video, hides custom playlist source URL/path by default (built-in main repo playlist), and keeps v0.59.0 fixes (settings crash handler, instant pause-resume, Radio mode, decluttered EPG/maintenance UI, repo category auto-discovery, conditional playlist refresh, safe size trims)."
+            NOTES="4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled). v0.61.0: Persian/English UI (RTL for Persian), curated vertical categories (All/Persian TV/Persian Music/Persian Movies & Series/Persian News/English News & Others), keeps playback running when switching categories, faster mirror failover (short timeout when alternates exist), stronger anti-lag defaults (larger network cache + VLC reconnect/clock options), hidden custom source URL by default, and prior hang/crash/radio fixes."
             gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "$NOTES"
           fi
           gh release upload "$TAG" out-release/* --clobber

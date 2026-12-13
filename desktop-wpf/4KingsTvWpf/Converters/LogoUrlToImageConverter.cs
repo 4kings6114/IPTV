@@ -19,7 +19,7 @@ public class LogoUrlToImageConverter : IValueConverter
     private static HttpClient CreateHttp()
     {
         var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
-        try { http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.60"); } catch { }
+        try { http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.61"); } catch { }
         return http;
     }
 

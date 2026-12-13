@@ -24,7 +24,7 @@ public class PlaylistService
     public PlaylistService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-        Configure(25, "4KingsTV-WPF/0.60");
+        Configure(25, "4KingsTV-WPF/0.61");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -35,7 +35,7 @@ public class PlaylistService
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
         _http.Timeout = TimeSpan.FromSeconds(sec);
 
-        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.60" : userAgent.Trim();
+        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.61" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
         try
         {
@@ -43,39 +43,36 @@ public class PlaylistService
         }
         catch
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.60");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.61");
         }
     }
 
     private static string RawRepo(string repoPath) =>
         $"https://raw.githubusercontent.com/4kings6114/IPTV/main/{repoPath.TrimStart('/')}";
 
-    private static PlaylistPack P(string id, string title, string relativePath) =>
-        new() { Id = id, Title = title, RelativePath = relativePath, Url = RawRepo(relativePath) };
+    private static PlaylistPack P(string id, string titleEn, string titleFa, string relativePath, string includeGroupKeyword = "", string excludeGroupKeyword = "")
+    {
+        return new PlaylistPack
+        {
+            Id = id,
+            Title = titleEn,
+            TitleEn = titleEn,
+            TitleFa = titleFa,
+            RelativePath = relativePath,
+            Url = RawRepo(relativePath),
+            IncludeGroupKeyword = includeGroupKeyword,
+            ExcludeGroupKeyword = excludeGroupKeyword
+        };
+    }
 
     public static IReadOnlyList<PlaylistPack> DefaultPacks { get; } = new List<PlaylistPack>
     {
-        P("main", "All Channels (Main)", "playlist.m3u"),
-        P("persian", "Persian / Iranian", "persian.m3u"),
-        P("movies", "Movies / Series", "movies.m3u"),
-        P("sports", "Sports", "sports.m3u"),
-        P("news", "News", "news.m3u"),
-        P("music", "Music", "music.m3u"),
-        P("kids", "Kids", "kids.m3u"),
-        P("gaming", "Gaming", "gaming.m3u"),
-        P("favorites", "Favorites (repo)", "favorites.m3u"),
-        P("indian", "Indian", "indian/playlist.m3u"),
-        P("profile-fa-en", "Profile: FA / EN", "profile-fa-en.m3u"),
-        P("profile-persian-clean", "Profile: Persian Clean", "profile-persian-clean.m3u"),
-        P("profile-persian-hd", "Profile: Persian HD", "profile-persian-hd.m3u"),
-        P("profile-sports-hd", "Profile: Sports HD", "profile-sports-hd.m3u"),
-        P("profile-music-pack", "Profile: Music Pack", "profile-music-pack.m3u"),
-        P("profile-low-bandwidth", "Profile: Low Bandwidth", "profile-low-bandwidth.m3u"),
-        P("profile-smart-tv", "Profile: Smart TV", "profile-smart-tv.m3u"),
-        P("profile-4k-fhd", "Profile: 4K / FHD", "profile-4k-fhd.m3u"),
-        P("profile-cinema-hd", "Profile: Cinema HD", "profile-cinema-hd.m3u"),
-        P("profile-gaming-poker", "Profile: Gaming / Poker", "profile-gaming-poker.m3u"),
-        P("profile-https-hls", "Profile: HTTPS / HLS", "profile-https-hls.m3u"),
+        P("all", "All Channels", "همه شبکه‌ها", "playlist.m3u"),
+        P("persian_tv", "Persian - TV", "فارسی - تلویزیون", "persian.m3u"),
+        P("persian_music", "Persian - Music", "فارسی - موسیقی", "music.m3u"),
+        P("persian_movies", "Persian - Movies & Series", "فارسی - فیلم و سریال", "movies.m3u"),
+        P("news_persian", "News - Persian", "اخبار - فارسی", "news.m3u", includeGroupKeyword: "فارسی"),
+        P("news_english", "News - English & Others", "اخبار انگلیسی و سایر", "news.m3u", excludeGroupKeyword: "فارسی"),
     };
 
     public async Task<List<PlaylistPack>> DiscoverRepoPacksAsync(CancellationToken ct = default)
@@ -127,7 +124,7 @@ public class PlaylistService
             ? "https://api.github.com/repos/4kings6114/IPTV/contents"
             : $"https://api.github.com/repos/4kings6114/IPTV/contents/{repoPath.Trim('/')}";
         using var req = new HttpRequestMessage(HttpMethod.Get, api);
-        req.Headers.UserAgent.ParseAdd("4KingsTV-WPF/0.60");
+        req.Headers.UserAgent.ParseAdd("4KingsTV-WPF/0.61");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode) return;

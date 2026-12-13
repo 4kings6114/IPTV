@@ -13,7 +13,8 @@
         PreviewKeyDown="Window_KeyDown"
         AllowDrop="True"
         PreviewDragOver="Window_DragOver"
-        Drop="Window_Drop">
+        Drop="Window_Drop"
+        FlowDirection="{Binding Ui.Direction}">
     <Window.Resources>
         <conv:LogoUrlToImageConverter x:Key="LogoUrlToImageConverter"/>
     </Window.Resources>
@@ -41,14 +42,14 @@
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-                    <TextBlock Text="CATEGORIES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,8"/>
-                    <TextBlock Text="Repo playlists auto-discovered (Main, Persian, News, Sports, Music, Kids, profiles, etc.)" FontSize="10" Foreground="#7F93A8" Margin="2,0,0,8" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Ui[Categories]}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,8"/>
+                    <TextBlock Text="{Binding Ui[CategoriesHint]}" FontSize="10" Foreground="#7F93A8" Margin="2,0,0,8" TextWrapping="Wrap"/>
                     <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
                         <ListBox x:Name="PacksList"
                                  ItemsSource="{Binding Packs}"
                                  SelectedItem="{Binding SelectedPack}"
                                  DisplayMemberPath="Title"
-                                 Height="190"
+                                 Height="260"
                                  SelectionChanged="PacksList_SelectionChanged"/>
                     </Border>
                 </StackPanel>
@@ -56,18 +57,18 @@
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                     <Border Background="#121922" CornerRadius="14" Padding="12" BorderBrush="#10FFFFFF" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="STATUS" FontSize="10" Foreground="{StaticResource MutedBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Ui[Status]}" FontSize="10" Foreground="{StaticResource MutedBrush}" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.60.0 - hang fixes + smoother scrolling" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.61.0 - Persian + faster switching + anti-lag" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="NOW SELECTED" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="{Binding Ui[NowSelected]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
                                 <Grid Margin="0,10,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -90,29 +91,29 @@
 
                         <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="CUSTOM PLAYLISTS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
-                                <TextBlock Text="Main playlist is built in. Use Categories above, or add a custom source if needed." FontSize="11" Foreground="#7F93A8" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                <Expander Header="Add / manage custom source" IsExpanded="False" Foreground="#B9C7D8">
+                                <TextBlock Text="{Binding Ui[CustomPlaylists]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding Ui[CustomPlaylistsHint]}" FontSize="11" Foreground="#7F93A8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Expander Header="{Binding Ui[AddCustomSource]}" IsExpanded="False" Foreground="#B9C7D8">
                                     <StackPanel Margin="0,8,0,0">
-                                        <TextBlock Text="Source (URL or local file path)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="{Binding Ui[SourceLabel]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
                                         <TextBox x:Name="CustomSourceBox"
                                                  Text="{Binding CustomSourceInput, UpdateSourceTrigger=PropertyChanged}"
                                                  ToolTip="Paste M3U URL or local file path"/>
 
-                                        <TextBlock Text="Playlist name" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
+                                        <TextBlock Text="{Binding Ui[PlaylistName]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
                                         <TextBox x:Name="CustomNameBox" ToolTip="Name for saved custom playlist"/>
 
                                         <WrapPanel Margin="0,10,0,0">
-                                            <Button Content="Load URL/path" Click="LoadCustomSource_Click"/>
-                                            <Button Content="Test source" Click="TestSource_Click"/>
-                                            <Button Content="Open file..." Click="OpenM3uFile_Click"/>
-                                            <Button Content="Paste + load" Click="PasteSource_Click"/>
-                                            <Button Content="Save" Click="SaveCustomPlaylist_Click"/>
-                                            <Button Content="New" Click="NewCustomPlaylist_Click"/>
-                                            <Button Content="Delete" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
+                                            <Button Content="{Binding Ui[LoadUrlPath]}" Click="LoadCustomSource_Click"/>
+                                            <Button Content="{Binding Ui[TestSource]}" Click="TestSource_Click"/>
+                                            <Button Content="{Binding Ui[OpenFile]}" Click="OpenM3uFile_Click"/>
+                                            <Button Content="{Binding Ui[PasteLoad]}" Click="PasteSource_Click"/>
+                                            <Button Content="{Binding Ui[Save]}" Click="SaveCustomPlaylist_Click"/>
+                                            <Button Content="{Binding Ui[New]}" Click="NewCustomPlaylist_Click"/>
+                                            <Button Content="{Binding Ui[Delete]}" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
                                         </WrapPanel>
 
-                                        <TextBlock Text="Saved custom playlists" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,6"/>
+                                        <TextBlock Text="{Binding Ui[SavedCustomPlaylists]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,6"/>
                                         <ListBox x:Name="CustomPlaylistsList"
                                                  ItemsSource="{Binding CustomPlaylists}"
                                                  DisplayMemberPath="Name"
@@ -125,17 +126,22 @@
 
                         <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="SETTINGS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
-                                <CheckBox x:Name="AutoPlayLastCheck" Content="Auto-play last channel on startup"
+                                <TextBlock Text="{Binding Ui[Settings]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding Ui[Language]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="LanguageCombo" SelectionChanged="LanguageCombo_SelectionChanged" Margin="0,0,0,10">
+                                    <ComboBoxItem Content="English" Tag="en"/>
+                                    <ComboBoxItem Content="فارسی" Tag="fa"/>
+                                </ComboBox>
+                                <CheckBox x:Name="AutoPlayLastCheck" Content="{Binding Ui[AutoPlayLast]}"
                                           Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
                                           Checked="SettingChanged" Unchecked="SettingChanged"/>
-                                <CheckBox x:Name="AutoFailoverCheck" Content="Auto failover to next mirror"
+                                <CheckBox x:Name="AutoFailoverCheck" Content="{Binding Ui[AutoFailover]}"
                                           Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
                                           Checked="SettingChanged" Unchecked="SettingChanged"/>
-                                <CheckBox x:Name="AutoSkipFailedChannelCheck" Content="Auto-skip to next healthy channel on failure"
+                                <CheckBox x:Name="AutoSkipFailedChannelCheck" Content="{Binding Ui[AutoSkipFailed]}"
                                           Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
                                           Checked="SettingChanged" Unchecked="SettingChanged"/>
-                                <CheckBox x:Name="AlwaysOnTopCheck" Content="Always on top"
+                                <CheckBox x:Name="AlwaysOnTopCheck" Content="{Binding Ui[AlwaysOnTop]}"
                                           Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"
                                           Checked="AlwaysOnTopChanged" Unchecked="AlwaysOnTopChanged"/>
 
@@ -145,12 +151,12 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,8,0">
-                                        <TextBlock Text="Network caching (ms)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
-                                        <TextBox x:Name="NetworkCachingBox" Text="1500" LostFocus="SettingBox_LostFocus"/>
+                                        <TextBlock Text="{Binding Ui[NetworkCaching]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="NetworkCachingBox" Text="3000" LostFocus="SettingBox_LostFocus"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Failover delay (ms, before next mirror/retry)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
-                                        <TextBox x:Name="FailoverDelayBox" Text="800" LostFocus="SettingBox_LostFocus"/>
+                                        <TextBlock Text="{Binding Ui[FailoverDelay]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="FailoverDelayBox" Text="350" LostFocus="SettingBox_LostFocus"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -160,19 +166,19 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,8,0">
-                                        <TextBlock Text="Load/connect timeout (sec)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="{Binding Ui[LoadTimeout]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="LoadTimeoutBox" Text="25" LostFocus="SettingBox_LostFocus"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Max reconnect attempts (0 = no auto-retry)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="{Binding Ui[MaxReconnect]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="MaxReconnectAttemptsBox" Text="3" LostFocus="SettingBox_LostFocus"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.60" LostFocus="SettingBox_LostFocus"/>
+                                <TextBlock Text="{Binding Ui[UserAgent]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.61" LostFocus="SettingBox_LostFocus"/>
 
-                                <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
+                                <TextBlock Text="{Binding Ui[EpgUrls]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
                                          Text="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
                                          AcceptsReturn="True"
@@ -181,20 +187,20 @@
                                          MinHeight="44"
                                          MaxHeight="84"
                                          LostFocus="SettingBox_LostFocus"/>
-                                <Expander Header="Maintenance / backup" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                <Expander Header="{Binding Ui[Maintenance]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
                                     <WrapPanel Margin="0,8,0,0">
-                                        <Button Content="Open settings folder" Click="OpenSettingsFolder_Click"/>
-                                        <Button Content="Export settings" Click="ExportSettings_Click"/>
-                                        <Button Content="Import settings" Click="ImportSettings_Click"/>
-                                        <Button Content="Clear recent" Click="ClearRecent_Click"/>
-                                        <Button Content="Clear favorites" Click="ClearFavorites_Click"/>
-                                        <Button Content="Load last backup" Click="LoadLastBackup_Click"/>
-                                        <Button Content="Copy failed channels" Click="CopyFailedChannels_Click"/>
-                                        <Button Content="Copy filtered channels" Click="CopyFilteredChannels_Click"/>
-                                        <Button Content="Export filtered M3U" Click="ExportFilteredM3u_Click"/>
-                                        <Button Content="Clear playlist cache" Click="ClearCache_Click"/>
-                                        <Button Content="Clear channel errors" Click="ClearChannelErrors_Click"/>
-                                        <Button Content="Clear filtered errors" Click="ClearFilteredErrors_Click" Margin="0,0,0,8"/>
+                                        <Button Content="{Binding Ui[OpenSettingsFolder]}" Click="OpenSettingsFolder_Click"/>
+                                        <Button Content="{Binding Ui[ExportSettings]}" Click="ExportSettings_Click"/>
+                                        <Button Content="{Binding Ui[ImportSettings]}" Click="ImportSettings_Click"/>
+                                        <Button Content="{Binding Ui[ClearRecent]}" Click="ClearRecent_Click"/>
+                                        <Button Content="{Binding Ui[ClearFavorites]}" Click="ClearFavorites_Click"/>
+                                        <Button Content="{Binding Ui[LoadLastBackup]}" Click="LoadLastBackup_Click"/>
+                                        <Button Content="{Binding Ui[CopyFailedChannels]}" Click="CopyFailedChannels_Click"/>
+                                        <Button Content="{Binding Ui[CopyFilteredChannels]}" Click="CopyFilteredChannels_Click"/>
+                                        <Button Content="{Binding Ui[ExportFilteredM3U]}" Click="ExportFilteredM3u_Click"/>
+                                        <Button Content="{Binding Ui[ClearPlaylistCache]}" Click="ClearCache_Click"/>
+                                        <Button Content="{Binding Ui[ClearChannelErrors]}" Click="ClearChannelErrors_Click"/>
+                                        <Button Content="{Binding Ui[ClearFilteredErrors]}" Click="ClearFilteredErrors_Click" Margin="0,0,0,8"/>
                                     </WrapPanel>
                                 </Expander>
                             </StackPanel>
@@ -217,9 +223,9 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="2,2,0,14">
-                    <TextBlock Text="CHANNEL BROWSER" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Ui[ChannelBrowser]}" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
                     <TextBlock Text="Channels" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0"/>
-                    <TextBlock Text="Find a channel, switch groups, and start watching." FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding Ui[FindChannel]}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <!-- Hero / Now Watching -->
@@ -231,10 +237,10 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,14,0">
                             <Border Background="#243244" CornerRadius="999" Padding="10,4" HorizontalAlignment="Left">
-                                <TextBlock Text="NOW WATCHING" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
+                                <TextBlock Text="{Binding Ui[NowWatching]}" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
                             </Border>
                             <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='Select a channel', FallbackValue='Select a channel'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                            <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Pick a channel from the list to start watching', FallbackValue='Pick a channel from the list to start watching'}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='{Binding Ui[PickChannel]}', FallbackValue='{Binding Ui[PickChannel]}'}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             <WrapPanel Margin="0,12,0,0">
                                 <WrapPanel.Style>
                                     <Style TargetType="WrapPanel">
@@ -263,7 +269,7 @@
                                     <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="11" Foreground="#BFDBFE"/>
                                 </Border>
                                 <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
-                                    <TextBlock Text="LIVE TV" FontSize="11" Foreground="#D1FAE5"/>
+                                    <TextBlock Text="{Binding Ui[LiveTv]}" FontSize="11" Foreground="#D1FAE5"/>
                                 </Border>
                             </WrapPanel>
                             <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap"/>
@@ -287,7 +293,7 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <Button Content="Retry channel" Click="Retry_Click" Margin="0,10,0,0" Padding="12,8" HorizontalAlignment="Left">
+                            <Button Content="{Binding Ui[RetryChannel]}" Click="Retry_Click" Margin="0,10,0,0" Padding="12,8" HorizontalAlignment="Left">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -318,8 +324,8 @@
                              Grid.Column="0"
                              Margin="0,0,8,0"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=350}"
-                             ToolTip="Search channels"/>
-                    <Button x:Name="ReloadButton" Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0,0,0,8"/>
+                             ToolTip="{Binding Ui[Search]}"/>
+                    <Button x:Name="ReloadButton" Grid.Column="1" Content="{Binding Ui[Reload]}" Click="Reload_Click" Margin="0,0,0,8"/>
                 </Grid>
 
                 <StackPanel Grid.Row="3" Margin="0,0,0,10">
@@ -343,10 +349,10 @@
                                   SelectionChanged="SortCombo_SelectionChanged"
                                   ToolTip="Sort channels"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal">
-                            <Button x:Name="FilterAllButton" Content="All" Click="FilterAll_Click"/>
-                            <Button x:Name="FilterFavoritesButton" Content="Favorites" Click="FilterFavorites_Click"/>
-                            <Button x:Name="FilterRecentButton" Content="Recent" Click="FilterRecent_Click"/>
-                            <Button x:Name="FilterErrorsButton" Content="Errors" Click="FilterErrors_Click" Margin="0,0,0,8"/>
+                            <Button x:Name="FilterAllButton" Content="{Binding Ui[All]}" Click="FilterAll_Click"/>
+                            <Button x:Name="FilterFavoritesButton" Content="{Binding Ui[Favorites]}" Click="FilterFavorites_Click"/>
+                            <Button x:Name="FilterRecentButton" Content="{Binding Ui[Recent]}" Click="FilterRecent_Click"/>
+                            <Button x:Name="FilterErrorsButton" Content="{Binding Ui[Errors]}" Click="FilterErrors_Click" Margin="0,0,0,8"/>
                         </StackPanel>
                     </Grid>
                     <Grid Margin="2,2,0,0">
@@ -355,7 +361,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding ActiveFilterSummaryText}" FontSize="11" Foreground="#8FA3B8" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                        <CheckBox Grid.Column="1" Content="Hide failed" IsChecked="{Binding HideFailedChannels}" Foreground="#AAB4C3" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <CheckBox Grid.Column="1" Content="{Binding Ui[HideFailed]}" IsChecked="{Binding HideFailedChannels}" Foreground="#AAB4C3" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
                     </Grid>
                 </StackPanel>
 
@@ -562,7 +568,7 @@
                         </Style>
                     </Border.Style>
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="No channels found" FontSize="18" FontWeight="SemiBold" Foreground="#D1D5DB" HorizontalAlignment="Center" TextAlignment="Center"/>
+                        <TextBlock Text="{Binding Ui[NoChannelsFound]}" FontSize="18" FontWeight="SemiBold" Foreground="#D1D5DB" HorizontalAlignment="Center" TextAlignment="Center"/>
                         <TextBlock Text="{Binding EmptyChannelStateText}" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -599,7 +605,7 @@
                         </Grid>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="PLAYER" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Ui[Player]}" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='No channel selected', FallbackValue='No channel selected'}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
                         <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Choose a channel to view details', FallbackValue='Choose a channel to view details'}" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
                     </StackPanel>
@@ -649,19 +655,19 @@
 
                 <StackPanel x:Name="PlayerControlsPanel" Grid.Row="2" Margin="0,12,0,0">
                     <WrapPanel>
-                        <Button Content="Play" Click="Play_Click"/>
-                        <Button Content="Pause" Click="Pause_Click"/>
-                        <Button Content="Stop" Click="Stop_Click"/>
-                        <Button Content="Retry" Click="Retry_Click"/>
-                        <Button Content="Prev ch" Click="PrevChannel_Click"/>
-                        <Button Content="Next ch" Click="NextChannel_Click"/>
-                        <Button Content="Fullscreen" Click="Fullscreen_Click"/>
-                        <Button x:Name="ExitCompactButton" Content="Back to channels" Click="Compact_Click" Margin="0,0,8,8" Visibility="Collapsed"/>
-                        <Button x:Name="MuteButton" Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
-                        <Button x:Name="RadioModeButton" Content="Radio: Off" Click="RadioMode_Click" Margin="0,0,8,8" ToolTip="Audio-only mode (saves bandwidth on weak internet)"/>
+                        <Button Content="{Binding Ui[Play]}" Click="Play_Click"/>
+                        <Button Content="{Binding Ui[Pause]}" Click="Pause_Click"/>
+                        <Button Content="{Binding Ui[Stop]}" Click="Stop_Click"/>
+                        <Button Content="{Binding Ui[Retry]}" Click="Retry_Click"/>
+                        <Button Content="{Binding Ui[PrevCh]}" Click="PrevChannel_Click"/>
+                        <Button Content="{Binding Ui[NextCh]}" Click="NextChannel_Click"/>
+                        <Button Content="{Binding Ui[Fullscreen]}" Click="Fullscreen_Click"/>
+                        <Button x:Name="ExitCompactButton" Content="{Binding Ui[BackToChannels]}" Click="Compact_Click" Margin="0,0,8,8" Visibility="Collapsed"/>
+                        <Button x:Name="MuteButton" Content="{Binding Ui[Mute]}" Click="Mute_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="RadioModeButton" Content="Radio: Off" Click="RadioMode_Click" Margin="0,0,8,8" ToolTip="{Binding Ui[RadioModeTip]}"/>
                         <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Volume" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Ui[Volume]}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <Slider x:Name="VolumeSlider" Width="160" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
                                 <TextBlock x:Name="VolumeValueText" Text="80%" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" Width="42"/>
                                 <TextBlock x:Name="MuteStateText" Text="" Foreground="#FCA5A5" VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="SemiBold"/>
@@ -669,21 +675,21 @@
                         </Border>
                     </WrapPanel>
 
-                    <Expander Header="More controls" IsExpanded="False" Foreground="#B9C7D8" Margin="0,2,0,0">
+                    <Expander Header="{Binding Ui[MoreControls]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,2,0,0">
                         <WrapPanel Margin="0,8,0,0">
-                            <Button Content="Reconnect" Click="Reconnect_Click"/>
-                            <Button Content="Next mirror" Click="NextMirror_Click"/>
-                            <Button Content="Next healthy" Click="NextHealthyChannel_Click"/>
-                            <Button x:Name="CompactToggleButton" Content="Compact" Click="Compact_Click"/>
-                            <Button Content="Copy URL" Click="CopyUrl_Click"/>
-                            <Button Content="Copy details" Click="CopyDetails_Click"/>
-                            <Button Content="Open in VLC" Click="OpenInVlc_Click"/>
-                            <Button Content="Snapshot" Click="Snapshot_Click"/>
-                            <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
+                            <Button Content="{Binding Ui[Reconnect]}" Click="Reconnect_Click"/>
+                            <Button Content="{Binding Ui[NextMirror]}" Click="NextMirror_Click"/>
+                            <Button Content="{Binding Ui[NextHealthy]}" Click="NextHealthyChannel_Click"/>
+                            <Button x:Name="CompactToggleButton" Content="{Binding Ui[Compact]}" Click="Compact_Click"/>
+                            <Button Content="{Binding Ui[CopyUrl]}" Click="CopyUrl_Click"/>
+                            <Button Content="{Binding Ui[CopyDetails]}" Click="CopyDetails_Click"/>
+                            <Button Content="{Binding Ui[OpenInVlc]}" Click="OpenInVlc_Click"/>
+                            <Button Content="{Binding Ui[Snapshot]}" Click="Snapshot_Click"/>
+                            <Button Content="{Binding Ui[CopyDiagnostics]}" Click="CopyDiagnostics_Click"/>
                             <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
                             <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="Aspect" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding Ui[Aspect]}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <ComboBox x:Name="AspectRatioCombo" Width="110" SelectionChanged="AspectRatioCombo_SelectionChanged">
                                         <ComboBoxItem Content="Default" IsSelected="True"/>
                                         <ComboBoxItem Content="16:9"/>
@@ -696,7 +702,7 @@
                             </Border>
                             <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="Speed" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding Ui[Speed]}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <ComboBox x:Name="PlaybackSpeedCombo" Width="90" SelectionChanged="PlaybackSpeedCombo_SelectionChanged">
                                         <ComboBoxItem Content="0.5x"/>
                                         <ComboBoxItem Content="0.75x"/>
@@ -714,15 +720,15 @@
                 <Border x:Name="PlayerInfoPanel" Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,6,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="260">
                         <StackPanel>
-                            <TextBlock Text="PLAYBACK INFO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Text="{Binding Ui[PlaybackInfo]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
                             <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
                             <TextBlock x:Name="StreamInfoText" Text="Stream: —" FontSize="11" Foreground="#AAB4C3" Margin="0,6,0,0" TextWrapping="Wrap"/>
                             <TextBlock Text="{Binding CurrentUrl}" FontSize="11" Foreground="#93A3B8" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
                             <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
-                            <TextBlock Text="Shortcuts: Space Play/Pause • Enter Play selected • F Fullscreen • M Mute • Ctrl+Up/Down Volume • Mouse wheel on video • N Next mirror • R Reconnect • Ctrl+F Search • Esc Exit mode" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Ui[Shortcuts]}" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
 
-                            <Expander Header="Audio / Subtitles" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                            <Expander Header="{Binding Ui[AudioSubtitles]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
                                 <StackPanel Margin="0,8,0,0">
                                     <Grid Margin="0,0,0,4">
                                         <Grid.ColumnDefinitions>
@@ -731,14 +737,14 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Margin="0,0,8,0">
-                                            <TextBlock Text="Audio track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                            <TextBlock Text="{Binding Ui[AudioTrack]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
                                             <ComboBox x:Name="AudioTrackCombo" SelectionChanged="AudioTrackCombo_SelectionChanged"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                            <TextBlock Text="Subtitle track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                            <TextBlock Text="{Binding Ui[SubtitleTrack]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
                                             <ComboBox x:Name="SubtitleTrackCombo" SelectionChanged="SubtitleTrackCombo_SelectionChanged"/>
                                         </StackPanel>
-                                        <Button Grid.Column="2" Content="Refresh tracks" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                                        <Button Grid.Column="2" Content="{Binding Ui[RefreshTracks]}" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
                                     </Grid>
                                     <Grid Margin="0,4,0,0">
                                         <Grid.ColumnDefinitions>
@@ -747,22 +753,22 @@
                                         </Grid.ColumnDefinitions>
                                         <Border Background="#121922" CornerRadius="10" Padding="8" Margin="0,0,8,0" BorderBrush="#10FFFFFF" BorderThickness="1">
                                             <StackPanel>
-                                                <TextBlock Text="Audio delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Ui[AudioDelay]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
                                                 <StackPanel Orientation="Horizontal">
                                                     <Button Content="-100ms" Click="AudioDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
                                                     <Button Content="+100ms" Click="AudioDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
-                                                    <Button Content="Reset" Click="AudioDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                                    <Button Content="{Binding Ui[Reset]}" Click="AudioDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
                                                     <TextBlock x:Name="AudioDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
                                         <Border Grid.Column="1" Background="#121922" CornerRadius="10" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
                                             <StackPanel>
-                                                <TextBlock Text="Subtitle delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                                <TextBlock Text="{Binding Ui[SubtitleDelay]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
                                                 <StackPanel Orientation="Horizontal">
                                                     <Button Content="-100ms" Click="SubtitleDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
                                                     <Button Content="+100ms" Click="SubtitleDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
-                                                    <Button Content="Reset" Click="SubtitleDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                                    <Button Content="{Binding Ui[Reset]}" Click="SubtitleDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
                                                     <TextBlock x:Name="SubtitleDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
                                                 </StackPanel>
                                             </StackPanel>
@@ -771,12 +777,12 @@
                                 </StackPanel>
                             </Expander>
 
-                            <Expander Header="EPG / Guide" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                            <Expander Header="{Binding Ui[EpgGuide]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,0,0,0" TextWrapping="Wrap"/>
                                     <WrapPanel Margin="0,6,0,4">
-                                        <Button Content="Refresh EPG" Click="RefreshEpg_Click" Margin="0,0,8,8" Padding="10,6"/>
-                                        <Button Content="Copy EPG debug" Click="CopyEpgDebug_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                        <Button Content="{Binding Ui[RefreshEpg]}" Click="RefreshEpg_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                        <Button Content="{Binding Ui[CopyEpgDebug]}" Click="CopyEpgDebug_Click" Margin="0,0,8,8" Padding="10,6"/>
                                     </WrapPanel>
                                     <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,0,0,0" TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,6" TextWrapping="Wrap"/>
@@ -786,7 +792,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBox x:Name="EpgGuideFilterBox" Margin="0,0,8,0" ToolTip="Filter EPG guide (title/description)" TextChanged="EpgGuideFilterBox_TextChanged"/>
-                                        <Button Grid.Column="1" Content="Now" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
+                                        <Button Grid.Column="1" Content="{Binding Ui[Now]}" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
                                     </Grid>
                                     <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
                                         <DockPanel>
