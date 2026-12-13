@@ -83,7 +83,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.24" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.25" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -166,7 +166,7 @@ public partial class MainWindow : Window
             if (args.Cache < 100)
             {
                 _vm.PlayerStatusText = $"Buffering... {args.Cache:0}%";
-                SetPlaybackState("BUFFERING");
+                SetPlaybackState("BUFFERING", $"{args.Cache:0}%");
                 UpdatePlaybackSummary($"State: Buffering {args.Cache:0}%");
             }
             else
@@ -436,7 +436,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SetPlaybackState(string state)
+    private void SetPlaybackState(string state, string? detail = null)
     {
         var s = (state ?? "").Trim().ToUpperInvariant();
         string text;
@@ -468,9 +468,9 @@ public partial class MainWindow : Window
         try
         {
             var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(colorHex)!;
-            PlaybackStateBadgeText.Text = text;
+            PlaybackStateBadgeText.Text = string.IsNullOrWhiteSpace(detail) ? text : $"{text} {detail}";
             PlaybackStateBadgeText.Foreground = brush;
-            OverlayStateText.Text = text;
+            OverlayStateText.Text = string.IsNullOrWhiteSpace(detail) ? text : $"{text} {detail}";
             OverlayStateDot.Fill = brush;
         }
         catch { }
@@ -660,6 +660,9 @@ public partial class MainWindow : Window
 
     private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
+        if (VolumeValueText != null)
+            VolumeValueText.Text = $"{(int)e.NewValue}%";
+
         if (_mediaPlayer == null) return;
         _mediaPlayer.Volume = (int)e.NewValue;
         if (!_isInitializing)
@@ -667,6 +670,13 @@ public partial class MainWindow : Window
             UpdatePlaybackSummary();
             PersistState();
         }
+    }
+
+    private void AdjustVolume(int delta)
+    {
+        var next = Math.Clamp((int)VolumeSlider.Value + delta, 0, 100);
+        VolumeSlider.Value = next;
+        _vm.PlayerStatusText = _mediaPlayer?.Mute == true ? $"Volume: {next}% (muted)" : $"Volume: {next}%";
     }
 
     private async void Reload_Click(object sender, RoutedEventArgs e)
@@ -717,7 +727,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.24" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.25" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -764,7 +774,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.24" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.25" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -780,7 +790,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.24" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.25" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1085,6 +1095,13 @@ public partial class MainWindow : Window
         }
     }
 
+    private void VideoArea_MouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        var delta = e.Delta > 0 ? 5 : -5;
+        AdjustVolume(delta);
+        e.Handled = true;
+    }
+
     private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         // Ctrl+F focuses search (works even when a text input is focused).
@@ -1095,6 +1112,23 @@ public partial class MainWindow : Window
             SearchBox.SelectAll();
             e.Handled = true;
             return;
+        }
+
+        // Ctrl+Up/Down adjusts volume.
+        if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) == System.Windows.Input.ModifierKeys.Control)
+        {
+            if (e.Key == System.Windows.Input.Key.Up)
+            {
+                AdjustVolume(5);
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == System.Windows.Input.Key.Down)
+            {
+                AdjustVolume(-5);
+                e.Handled = true;
+                return;
+            }
         }
 
         if (e.Key == System.Windows.Input.Key.Escape)
@@ -1254,6 +1288,24 @@ public partial class MainWindow : Window
         SidebarColumn.Width = hideSidePanels ? new GridLength(0) : new GridLength(340);
         ChannelsColumn.Width = hideSidePanels ? new GridLength(0) : new GridLength(460);
         MainGrid.Margin = _isFullscreen ? new Thickness(0) : new Thickness(16);
+
+        if (ModeHintOverlay != null)
+        {
+            if (_isFullscreen)
+            {
+                ModeHintOverlay.Visibility = Visibility.Visible;
+                ModeHintText.Text = "Fullscreen • Esc to exit";
+            }
+            else if (_isCompact)
+            {
+                ModeHintOverlay.Visibility = Visibility.Visible;
+                ModeHintText.Text = "Compact • Esc to exit";
+            }
+            else
+            {
+                ModeHintOverlay.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 
     private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
@@ -1265,7 +1317,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.24.0",
+                $"Version: 0.25.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1452,7 +1504,7 @@ public partial class MainWindow : Window
         _vm.NowPlayingText = $"Starting: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{urls.Count})";
         _vm.PlayerStatusText = "Starting...";
         SetLastError(null);
-        SetPlaybackState("CONNECTING");
+        SetPlaybackState("CONNECTING", $"mirror {_currentMirrorIndex + 1}/{urls.Count}");
         UpdatePlaybackSummary("State: Starting");
 
         try
@@ -1518,7 +1570,7 @@ public partial class MainWindow : Window
             _failoverAttemptsForCurrentPlay++;
             _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
             _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
-            SetPlaybackState("RECONNECTING");
+            SetPlaybackState("RECONNECTING", $"mirror {_currentMirrorIndex + 1}/{urls.Count}");
             UpdatePlaybackSummary("State: Failover");
             SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000));
             return;
@@ -1544,7 +1596,7 @@ public partial class MainWindow : Window
         _vm.PlayerStatusText = urls.Count > 1
             ? $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})..."
             : $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})...";
-        SetPlaybackState("RECONNECTING");
+        SetPlaybackState("RECONNECTING", $"{_reconnectAttempts}/{maxReconnect}");
         UpdatePlaybackSummary($"State: Reconnecting {_reconnectAttempts}/{maxReconnect}");
         SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, delayMs);
     }

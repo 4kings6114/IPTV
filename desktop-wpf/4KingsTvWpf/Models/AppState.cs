@@ -28,5 +28,5 @@ public class AppState
     public int LoadTimeoutSeconds { get; set; } = 25;
     public int FailoverDelayMs { get; set; } = 800;
     public int MaxReconnectAttempts { get; set; } = 3;
-    public string UserAgent { get; set; } = "4KingsTV-WPF/0.24";
+    public string UserAgent { get; set; } = "4KingsTV-WPF/0.25";
 }
