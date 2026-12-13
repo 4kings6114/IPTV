@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.33.0 - audio/subtitle tracks + filtered error cleanup" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.34.0 - open in VLC + channel details + persisted aspect" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.33" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.34" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -376,6 +376,8 @@
                                         <MenuItem Header="Play channel" Click="ChannelMenu_Play_Click"/>
                                         <MenuItem Header="Toggle favorite" Click="ChannelMenu_ToggleFavorite_Click"/>
                                         <MenuItem Header="Copy stream URL" Click="ChannelMenu_CopyUrl_Click"/>
+                                        <MenuItem Header="Copy channel details" Click="ChannelMenu_CopyDetails_Click"/>
+                                        <MenuItem Header="Open in VLC" Click="ChannelMenu_OpenInVlc_Click"/>
                                         <Separator/>
                                         <MenuItem Header="Clear error for this channel" Click="ChannelMenu_ClearError_Click"/>
                                     </ContextMenu>
@@ -630,6 +632,8 @@
                     <Button Content="Compact" Click="Compact_Click"/>
                     <Button Content="Fullscreen" Click="Fullscreen_Click"/>
                     <Button Content="Copy URL" Click="CopyUrl_Click"/>
+                    <Button Content="Copy details" Click="CopyDetails_Click"/>
+                    <Button Content="Open in VLC" Click="OpenInVlc_Click"/>
                     <Button Content="Snapshot" Click="Snapshot_Click"/>
                     <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
                     <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>

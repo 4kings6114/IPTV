@@ -96,7 +96,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -130,6 +130,8 @@ public partial class MainWindow : Window
             _mediaPlayer.Volume = (int)VolumeSlider.Value;
             _mediaPlayer.Mute = _state.Muted;
             UpdateVolumeUi();
+            RestoreAspectRatioSelection(_state.VideoAspectRatio);
+            ApplyAspectRatioSelection();
 
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
@@ -980,7 +982,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1027,7 +1029,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.33" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.34" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1043,7 +1045,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1272,6 +1274,28 @@ public partial class MainWindow : Window
         {
             _vm.StatusText = "Could not copy URL: " + ex.Message;
         }
+    }
+
+    private void ChannelMenu_CopyDetails_Click(object sender, RoutedEventArgs e)
+    {
+        var ch = ChannelFromMenuSender(sender);
+        if (ch == null) return;
+        try
+        {
+            Clipboard.SetText(BuildChannelDetails(ch, ch.PrimaryUrl));
+            _vm.StatusText = "Channel details copied to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy details: " + ex.Message;
+        }
+    }
+
+    private void ChannelMenu_OpenInVlc_Click(object sender, RoutedEventArgs e)
+    {
+        var ch = ChannelFromMenuSender(sender);
+        if (ch == null) return;
+        OpenInVlc(ch.PrimaryUrl);
     }
 
     private void ChannelMenu_ClearError_Click(object sender, RoutedEventArgs e)
@@ -1504,10 +1528,118 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CopyDetails_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.SelectedChannel == null)
+        {
+            _vm.StatusText = "No channel selected.";
+            return;
+        }
+        try
+        {
+            Clipboard.SetText(BuildChannelDetails(_vm.SelectedChannel, _vm.CurrentUrl));
+            _vm.StatusText = "Channel details copied to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy details: " + ex.Message;
+        }
+    }
+
+    private void OpenInVlc_Click(object sender, RoutedEventArgs e)
+    {
+        var url = _vm.CurrentUrl;
+        if (string.IsNullOrWhiteSpace(url)) url = _vm.SelectedChannel?.PrimaryUrl ?? "";
+        OpenInVlc(url);
+    }
+
+    private static string BuildChannelDetails(Channel ch, string? currentUrl = null)
+    {
+        var lines = new List<string>
+        {
+            $"Name: {ch.Name}",
+            $"Group: {ch.Group}",
+            $"TvgId: {ch.TvgId}",
+            $"Quality: {ch.Quality}",
+            $"Logo: {ch.LogoUrl}",
+            $"Primary URL: {ch.PrimaryUrl}",
+        };
+        if (!string.IsNullOrWhiteSpace(currentUrl)) lines.Add($"Current URL: {currentUrl}");
+        if (ch.Urls.Count > 1)
+        {
+            lines.Add("Mirror URLs:");
+            for (int i = 0; i < ch.Urls.Count; i++) lines.Add($"  [{i + 1}] {ch.Urls[i]}");
+        }
+        if (ch.HasLastError) lines.Add($"Last error: {ch.LastError}");
+        return string.Join(Environment.NewLine, lines);
+    }
+
+    private void OpenInVlc(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            _vm.StatusText = "No stream URL to open.";
+            return;
+        }
+
+        try
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = "vlc", Arguments = "\"" + url + "\"", UseShellExecute = true });
+                _vm.StatusText = "Opened stream in VLC.";
+                LogUi($"Opened in VLC: {url}");
+                return;
+            }
+            catch { }
+
+            var candidates = new[]
+            {
+                @"C:\Program Files\VideoLAN\VLC\vlc.exe",
+                @"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe"
+            };
+            foreach (var c in candidates)
+            {
+                if (File.Exists(c))
+                {
+                    Process.Start(new ProcessStartInfo { FileName = c, Arguments = "\"" + url + "\"", UseShellExecute = false });
+                    _vm.StatusText = "Opened stream in VLC.";
+                    LogUi($"Opened in VLC ({c}): {url}");
+                    return;
+                }
+            }
+
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+            _vm.StatusText = "Opened stream URL with default app (VLC not found in common locations).";
+            LogUi($"Opened URL with default app (VLC not found): {url}");
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not open in VLC: " + ex.Message;
+            LogUi($"Open in VLC failed: {ex.Message}");
+        }
+    }
+
     private void AspectRatioCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing || _mediaPlayer == null) return;
         ApplyAspectRatioSelection();
+    }
+
+    private void RestoreAspectRatioSelection(string? mode)
+    {
+        if (AspectRatioCombo == null) return;
+        var wanted = string.IsNullOrWhiteSpace(mode) ? "Default" : mode.Trim();
+        foreach (var obj in AspectRatioCombo.Items)
+        {
+            if (obj is System.Windows.Controls.ComboBoxItem item &&
+                string.Equals(item.Content?.ToString(), wanted, StringComparison.OrdinalIgnoreCase))
+            {
+                item.IsSelected = true;
+                return;
+            }
+        }
+        AspectRatioCombo.SelectedIndex = 0;
     }
 
     private void ApplyAspectRatioSelection()
@@ -1533,7 +1665,11 @@ public partial class MainWindow : Window
                 _mediaPlayer.AspectRatio = mode;
                 _mediaPlayer.Scale = 0;
             }
-            _vm.StatusText = $"Aspect ratio: {mode}";
+            if (!_isInitializing)
+            {
+                _vm.StatusText = $"Aspect ratio: {mode}";
+                PersistState();
+            }
         }
         catch (Exception ex)
         {
@@ -2066,7 +2202,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.33.0",
+                $"Version: 0.34.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2315,7 +2451,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.33" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
@@ -2446,6 +2582,7 @@ public partial class MainWindow : Window
             _state.LastGroupFilter = _vm.SelectedGroup;
             _state.SortMode = _vm.SortMode;
             _state.HideFailedChannels = _vm.HideFailedChannels;
+            _state.VideoAspectRatio = (AspectRatioCombo?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString() ?? "Default";
             _state.FavoriteKeys = _vm.FavoriteKeys.ToList();
             _state.RecentKeys = _vm.RecentKeys.Take(40).ToList();
             _state.CustomPlaylists = _vm.CustomPlaylists
