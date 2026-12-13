@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.34.0 - open in VLC + channel details + persisted aspect" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.35.0 - audio/subtitle delay controls" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.34" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.35" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -690,6 +690,34 @@
                                 <ComboBox x:Name="SubtitleTrackCombo" SelectionChanged="SubtitleTrackCombo_SelectionChanged"/>
                             </StackPanel>
                             <Button Grid.Column="2" Content="Refresh tracks" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                        </Grid>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="#121922" CornerRadius="10" Padding="8" Margin="0,0,8,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="Audio delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="-100ms" Click="AudioDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                        <Button Content="+100ms" Click="AudioDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                        <Button Content="Reset" Click="AudioDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                        <TextBlock x:Name="AudioDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#121922" CornerRadius="10" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="Subtitle delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="-100ms" Click="SubtitleDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                        <Button Content="+100ms" Click="SubtitleDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                        <Button Content="Reset" Click="SubtitleDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                        <TextBlock x:Name="SubtitleDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                         </Grid>
 
                         <TextBlock Text="EPG GUIDE (SELECTED CHANNEL)" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,6"/>

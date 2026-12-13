@@ -47,6 +47,8 @@ public partial class MainWindow : Window
     private readonly object _uiLogLock = new();
     private readonly List<string> _uiLog = new();
     private bool _isRefreshingTracks;
+    private int _audioDelayMs;
+    private int _subtitleDelayMs;
     private WindowState _restoreWindowState = WindowState.Normal;
     private WindowStyle _restoreWindowStyle = WindowStyle.SingleBorderWindow;
     private ResizeMode _restoreResizeMode = ResizeMode.CanResize;
@@ -96,7 +98,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.35" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -132,6 +134,7 @@ public partial class MainWindow : Window
             UpdateVolumeUi();
             RestoreAspectRatioSelection(_state.VideoAspectRatio);
             ApplyAspectRatioSelection();
+            UpdateDelayUi();
 
             foreach (var p in PlaylistService.DefaultPacks)
                 _vm.Packs.Add(p);
@@ -195,6 +198,7 @@ public partial class MainWindow : Window
                 UpdatePlaybackSummary("State: Playing");
                 UpdateStreamInfo();
                 RefreshTrackCombos();
+                ApplyCurrentDelays();
                 PersistState();
                 LogUi($"Playback playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})");
                 var trackSeq = _playSequence;
@@ -809,6 +813,7 @@ public partial class MainWindow : Window
         SetPlaybackState("STOPPED");
         UpdatePlaybackSummary("State: Stopped");
         ClearTrackCombos();
+        ResetPlaybackDelays();
     }
 
     private void ClearTrackCombos()
@@ -982,7 +987,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.35" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1029,7 +1034,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.34" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.35" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1045,7 +1050,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.35" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1862,6 +1867,88 @@ public partial class MainWindow : Window
         }
     }
 
+    private void AudioDelayMinus_Click(object sender, RoutedEventArgs e) => AdjustAudioDelay(-100);
+    private void AudioDelayPlus_Click(object sender, RoutedEventArgs e) => AdjustAudioDelay(100);
+    private void AudioDelayReset_Click(object sender, RoutedEventArgs e) => SetAudioDelayMs(0);
+    private void SubtitleDelayMinus_Click(object sender, RoutedEventArgs e) => AdjustSubtitleDelay(-100);
+    private void SubtitleDelayPlus_Click(object sender, RoutedEventArgs e) => AdjustSubtitleDelay(100);
+    private void SubtitleDelayReset_Click(object sender, RoutedEventArgs e) => SetSubtitleDelayMs(0);
+
+    private void AdjustAudioDelay(int deltaMs)
+    {
+        SetAudioDelayMs(_audioDelayMs + deltaMs);
+    }
+
+    private void AdjustSubtitleDelay(int deltaMs)
+    {
+        SetSubtitleDelayMs(_subtitleDelayMs + deltaMs);
+    }
+
+    private void SetAudioDelayMs(int delayMs)
+    {
+        _audioDelayMs = Math.Clamp(delayMs, -30000, 30000);
+        try
+        {
+            if (_mediaPlayer != null)
+                _mediaPlayer.AudioDelay = (long)_audioDelayMs * 1000L;
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not set audio delay: " + ex.Message;
+        }
+        UpdateDelayUi();
+    }
+
+    private void SetSubtitleDelayMs(int delayMs)
+    {
+        _subtitleDelayMs = Math.Clamp(delayMs, -30000, 30000);
+        try
+        {
+            if (_mediaPlayer != null)
+                _mediaPlayer.SpuDelay = (long)_subtitleDelayMs * 1000L;
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not set subtitle delay: " + ex.Message;
+        }
+        UpdateDelayUi();
+    }
+
+    private void UpdateDelayUi()
+    {
+        if (AudioDelayText != null)
+            AudioDelayText.Text = $"{_audioDelayMs:+#;-#;0} ms";
+        if (SubtitleDelayText != null)
+            SubtitleDelayText.Text = $"{_subtitleDelayMs:+#;-#;0} ms";
+    }
+
+    private void ApplyCurrentDelays()
+    {
+        try
+        {
+            if (_mediaPlayer == null) return;
+            _mediaPlayer.AudioDelay = (long)_audioDelayMs * 1000L;
+            _mediaPlayer.SpuDelay = (long)_subtitleDelayMs * 1000L;
+        }
+        catch { }
+    }
+
+    private void ResetPlaybackDelays()
+    {
+        _audioDelayMs = 0;
+        _subtitleDelayMs = 0;
+        try
+        {
+            if (_mediaPlayer != null)
+            {
+                _mediaPlayer.AudioDelay = 0;
+                _mediaPlayer.SpuDelay = 0;
+            }
+        }
+        catch { }
+        UpdateDelayUi();
+    }
+
     private void SortCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -2202,7 +2289,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.34.0",
+                $"Version: 0.35.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2451,7 +2538,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.34" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.35" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
