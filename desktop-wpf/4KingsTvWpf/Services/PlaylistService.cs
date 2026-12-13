@@ -24,7 +24,7 @@ public class PlaylistService
     public PlaylistService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-        Configure(25, "4KingsTV-WPF/0.59");
+        Configure(25, "4KingsTV-WPF/0.60");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -35,7 +35,7 @@ public class PlaylistService
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
         _http.Timeout = TimeSpan.FromSeconds(sec);
 
-        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.59" : userAgent.Trim();
+        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.60" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
         try
         {
@@ -43,7 +43,7 @@ public class PlaylistService
         }
         catch
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.59");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.60");
         }
     }
 
@@ -127,7 +127,7 @@ public class PlaylistService
             ? "https://api.github.com/repos/4kings6114/IPTV/contents"
             : $"https://api.github.com/repos/4kings6114/IPTV/contents/{repoPath.Trim('/')}";
         using var req = new HttpRequestMessage(HttpMethod.Get, api);
-        req.Headers.UserAgent.ParseAdd("4KingsTV-WPF/0.59");
+        req.Headers.UserAgent.ParseAdd("4KingsTV-WPF/0.60");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode) return;

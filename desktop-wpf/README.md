@@ -2,15 +2,17 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.59.0)
+## Current features (v0.60.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable ZIP release asset)
 - **LibVLC runtime fix**: publish is folder-based (not single-file) so the `libvlc/` native runtime is shipped next to the app (fixes “Player engine is not ready” / no-video playback on single-file builds); startup also probes common libvlc paths and logs detailed init diagnostics
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
 - **Cleaner player layout (v0.59.0+)**: true fullscreen (video-only, hides header/controls/info panels), visible Exit/Back overlay button in fullscreen/compact mode (fixes hidden back control), decluttered controls (primary row + collapsible More controls), scrollable playback info panel with collapsible Audio/Subtitles and EPG Guide sections to give video more space
-- **Performance/responsiveness (v0.59.0)**: debounced channel switching, non-blocking VLC event callbacks (prevents UI deadlock/Not Responding), background media dispose, lighter logo loading, async logo decode with in-memory cache (`IsAsync` binding + frozen bitmaps), ListBox virtualization/pixel scrolling for smoother channel browsing
-- **Stability (v0.59.0)**: global UI exception handler (logs to `app.log` and prevents hard crash), defensive settings handlers, safer async UI event handling
-- **Radio mode (v0.59.0)**: audio-only playback toggle for weak internet / radio-style listening (disables video decoding and restarts stream with `:no-video`)
+- **Performance/responsiveness (v0.60.0)**: debounced channel switching, non-blocking VLC event callbacks (prevents UI deadlock/Not Responding), background media dispose, lighter logo loading, async logo decode with in-memory cache (`IsAsync` binding + frozen bitmaps), ListBox virtualization/pixel scrolling for smoother channel browsing
+- **Hang/lag fixes (v0.60.0)**: throttle rapid Prev/Next channel navigation, limit concurrent logo downloads (prevents threadpool starvation during fast scrolling), debounce search input, and avoid repeated radio-toggle restarts
+- **Stability (v0.59.0+)**: global UI exception handler (logs to `app.log` and prevents hard crash), defensive settings handlers, safer async UI event handling
+- **Radio mode (v0.59.0+)**: audio-only playback toggle for weak internet / radio-style listening (disables video decoding and restarts stream with `:no-video`); toggling off restarts stream with video enabled
 - **Resume behavior (v0.59.0)**: Play resumes paused playback instantly instead of reopening the stream
+- **UI declutter (v0.60.0)**: custom playlist source URL/path hidden by default inside an expander (main repo playlist stays built in)
 - **Repo categories/discovery (v0.59.0)**: expanded built-in categories/profiles and automatic GitHub repo category discovery (picks up new `.m3u` categories such as Persian/English news when added to the repo)
 - **Repo read optimization (v0.59.0)**: playlist fetch uses HTTP conditional requests (ETag/If-Modified-Since + local cache metadata) so unchanged playlists/EPG sources are revalidated quickly
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging

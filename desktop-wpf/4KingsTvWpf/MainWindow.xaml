@@ -60,7 +60,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.59.0 - stability + radio + faster UI" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.60.0 - hang fixes + smoother scrolling" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -90,31 +90,36 @@
 
                         <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="CUSTOM PLAYLISTS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
-                                <TextBlock Text="Source (URL or local file path)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
-                                <TextBox x:Name="CustomSourceBox"
-                                         Text="{Binding CustomSourceInput, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Paste M3U URL or local file path"/>
+                                <TextBlock Text="CUSTOM PLAYLISTS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                                <TextBlock Text="Main playlist is built in. Use Categories above, or add a custom source if needed." FontSize="11" Foreground="#7F93A8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Expander Header="Add / manage custom source" IsExpanded="False" Foreground="#B9C7D8">
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Source (URL or local file path)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="CustomSourceBox"
+                                                 Text="{Binding CustomSourceInput, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Paste M3U URL or local file path"/>
 
-                                <TextBlock Text="Playlist name" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
-                                <TextBox x:Name="CustomNameBox" ToolTip="Name for saved custom playlist"/>
+                                        <TextBlock Text="Playlist name" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
+                                        <TextBox x:Name="CustomNameBox" ToolTip="Name for saved custom playlist"/>
 
-                                <WrapPanel Margin="0,10,0,0">
-                                    <Button Content="Load URL/path" Click="LoadCustomSource_Click"/>
-                                    <Button Content="Test source" Click="TestSource_Click"/>
-                                    <Button Content="Open file..." Click="OpenM3uFile_Click"/>
-                                    <Button Content="Paste + load" Click="PasteSource_Click"/>
-                                    <Button Content="Save" Click="SaveCustomPlaylist_Click"/>
-                                    <Button Content="New" Click="NewCustomPlaylist_Click"/>
-                                    <Button Content="Delete" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
-                                </WrapPanel>
+                                        <WrapPanel Margin="0,10,0,0">
+                                            <Button Content="Load URL/path" Click="LoadCustomSource_Click"/>
+                                            <Button Content="Test source" Click="TestSource_Click"/>
+                                            <Button Content="Open file..." Click="OpenM3uFile_Click"/>
+                                            <Button Content="Paste + load" Click="PasteSource_Click"/>
+                                            <Button Content="Save" Click="SaveCustomPlaylist_Click"/>
+                                            <Button Content="New" Click="NewCustomPlaylist_Click"/>
+                                            <Button Content="Delete" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
+                                        </WrapPanel>
 
-                                <TextBlock Text="Saved custom playlists" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,6"/>
-                                <ListBox x:Name="CustomPlaylistsList"
-                                         ItemsSource="{Binding CustomPlaylists}"
-                                         DisplayMemberPath="Name"
-                                         Height="120"
-                                         SelectionChanged="CustomPlaylistsList_SelectionChanged"/>
+                                        <TextBlock Text="Saved custom playlists" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,6"/>
+                                        <ListBox x:Name="CustomPlaylistsList"
+                                                 ItemsSource="{Binding CustomPlaylists}"
+                                                 DisplayMemberPath="Name"
+                                                 Height="120"
+                                                 SelectionChanged="CustomPlaylistsList_SelectionChanged"/>
+                                    </StackPanel>
+                                </Expander>
                             </StackPanel>
                         </Border>
 
@@ -165,7 +170,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.59" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.60" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -312,7 +317,7 @@
                     <TextBox x:Name="SearchBox"
                              Grid.Column="0"
                              Margin="0,0,8,0"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=350}"
                              ToolTip="Search channels"/>
                     <Button x:Name="ReloadButton" Grid.Column="1" Content="Reload" Click="Reload_Click" Margin="0,0,0,8"/>
                 </Grid>

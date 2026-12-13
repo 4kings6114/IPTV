@@ -118,7 +118,7 @@ public partial class MainWindow : Window
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
             MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -390,6 +390,7 @@ public partial class MainWindow : Window
                             {
                                 if (seq != _playSequence) return;
                                 RefreshTrackCombos();
+                                ApplyRadioModeToPlayer();
                             });
                         }
                         catch { }
@@ -909,8 +910,14 @@ public partial class MainWindow : Window
             MuteStateText.Text = muted ? "MUTED" : "";
     }
 
+    private DateTime _lastRadioToggleUtc = DateTime.MinValue;
+
     private void RadioMode_Click(object sender, RoutedEventArgs e)
     {
+        // Prevent rapid toggle spam causing repeated restarts/hangs.
+        if ((DateTime.UtcNow - _lastRadioToggleUtc).TotalMilliseconds < 500) return;
+        _lastRadioToggleUtc = DateTime.UtcNow;
+
         _radioMode = !_radioMode;
         UpdateRadioModeUi();
         PersistState();
@@ -1191,6 +1198,9 @@ public partial class MainWindow : Window
     private void NextMirror_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.SelectedChannel == null || _vm.SelectedChannel.Urls.Count == 0) return;
+        var now = DateTime.UtcNow;
+        if ((now - _lastChannelNavUtc).TotalMilliseconds < 250) return;
+        _lastChannelNavUtc = now;
         _currentMirrorIndex = (_currentMirrorIndex + 1) % _vm.SelectedChannel.Urls.Count;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
@@ -1200,8 +1210,15 @@ public partial class MainWindow : Window
     private void PrevChannel_Click(object sender, RoutedEventArgs e) => SelectRelativeChannel(-1);
     private void NextChannel_Click(object sender, RoutedEventArgs e) => SelectRelativeChannel(1);
 
+    private DateTime _lastChannelNavUtc = DateTime.MinValue;
+
     private void SelectRelativeChannel(int delta)
     {
+        // Throttle rapid navigation to prevent UI hang when spamming Prev/Next.
+        var now = DateTime.UtcNow;
+        if ((now - _lastChannelNavUtc).TotalMilliseconds < 120) return;
+        _lastChannelNavUtc = now;
+
         _autoSkipChannelCount = 0;
         if (_vm.FilteredChannels.Count == 0)
         {
@@ -1634,7 +1651,7 @@ public partial class MainWindow : Window
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
             MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1684,7 +1701,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.59" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.60" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1701,7 +1718,7 @@ public partial class MainWindow : Window
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
         MaxReconnectAttemptsBox.Text = Math.Clamp(_state.MaxReconnectAttempts < 0 ? 3 : _state.MaxReconnectAttempts, 0, 10).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1890,7 +1907,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -2844,8 +2861,16 @@ public partial class MainWindow : Window
     private void AlwaysOnTopChanged(object sender, RoutedEventArgs e)
     {
         if (_isInitializing) return;
-        Topmost = AlwaysOnTopCheck.IsChecked == true;
-        PersistState();
+        try
+        {
+            Topmost = AlwaysOnTopCheck.IsChecked == true;
+            PersistState();
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Settings error: " + ex.Message;
+            LogUi($"AlwaysOnTopChanged error: {ex}");
+        }
     }
 
     private void VideoArea_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -3622,7 +3647,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.59" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.60" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             if (_radioMode)
                 media.AddOption(":no-video");

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Threading;
 using System.Windows.Data;
 using System.Windows.Media.Imaging;
 
@@ -12,11 +13,13 @@ public class LogoUrlToImageConverter : IValueConverter
 {
     private static readonly ConcurrentDictionary<string, BitmapImage?> _cache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HttpClient _http = CreateHttp();
+    // Limit concurrent logo downloads so fast scrolling doesn't starve the threadpool / hang the app.
+    private static readonly SemaphoreSlim _downloadGate = new(2, 2);
 
     private static HttpClient CreateHttp()
     {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-        try { http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.59"); } catch { }
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
+        try { http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.60"); } catch { }
         return http;
     }
 
@@ -37,17 +40,25 @@ public class LogoUrlToImageConverter : IValueConverter
             return null;
         }
 
+        // If too many downloads are in flight (fast scroll), skip for now.
+        // Do NOT cache null here so a future rebind can retry.
+        if (!_downloadGate.Wait(0))
+            return null;
+
         try
         {
-            // Download on background thread (binding uses IsAsync=True) then decode+freeze.
-            using var resp = _http.GetAsync(uri).GetAwaiter().GetResult();
+            if (_cache.TryGetValue(url, out cached)) return cached;
+
+            using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+            using var resp = _http.Send(req, HttpCompletionOption.ResponseContentRead);
             if (!resp.IsSuccessStatusCode)
             {
                 _cache[url] = null;
                 return null;
             }
+
             var bytes = resp.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
-            if (bytes.Length == 0)
+            if (bytes.Length == 0 || bytes.Length > 1024 * 1024) // skip huge/bad images
             {
                 _cache[url] = null;
                 return null;
@@ -63,8 +74,7 @@ public class LogoUrlToImageConverter : IValueConverter
             bmp.EndInit();
             bmp.Freeze();
 
-            // Simple cap to avoid unbounded memory growth.
-            if (_cache.Count > 500)
+            if (_cache.Count > 600)
             {
                 foreach (var k in _cache.Keys.Take(100))
                     _cache.TryRemove(k, out _);
@@ -75,8 +85,13 @@ public class LogoUrlToImageConverter : IValueConverter
         }
         catch
         {
+            // Cache null for broken URLs to avoid repeated retries.
             _cache[url] = null;
             return null;
+        }
+        finally
+        {
+            try { _downloadGate.Release(); } catch { }
         }
     }
 
