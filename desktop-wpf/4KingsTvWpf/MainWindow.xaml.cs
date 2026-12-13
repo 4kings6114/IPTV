@@ -37,6 +37,8 @@ public partial class MainWindow : Window
     private bool _isFullscreen;
     private bool _isCompact;
     private string _lastError = "";
+    private bool _epgRefreshInFlight;
+    private DateTimeOffset _lastEpgAutoRefreshAttemptUtc = DateTimeOffset.MinValue;
     private WindowState _restoreWindowState = WindowState.Normal;
     private WindowStyle _restoreWindowStyle = WindowStyle.SingleBorderWindow;
     private ResizeMode _restoreResizeMode = ResizeMode.CanResize;
@@ -83,7 +85,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.26" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.27" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -261,6 +263,7 @@ public partial class MainWindow : Window
             }
 
             ScrollSelectedChannelIntoView();
+            RefreshEpgForVisibleChannels();
             PersistState();
         }
         catch (Exception ex)
@@ -362,6 +365,7 @@ public partial class MainWindow : Window
             }
 
             ScrollSelectedChannelIntoView();
+            RefreshEpgForVisibleChannels();
             PersistState();
         }
         catch (Exception ex)
@@ -579,6 +583,21 @@ public partial class MainWindow : Window
             // Refresh EPG now/next progress for current channel.
             if (_epgService.IsLoaded && _vm.SelectedChannel != null)
                 UpdateEpgForSelectedChannel(refreshGuide: true);
+
+            // Refresh visible channel EPG labels periodically (lightweight).
+            if (_epgService.IsLoaded)
+                RefreshEpgForVisibleChannels();
+
+            // Auto-refresh EPG periodically when stale.
+            var now = DateTimeOffset.UtcNow;
+            if (!_epgRefreshInFlight &&
+                _epgService.IsLoaded &&
+                (now - _epgService.LoadedAt) > TimeSpan.FromHours(6) &&
+                (now - _lastEpgAutoRefreshAttemptUtc) > TimeSpan.FromMinutes(15))
+            {
+                _lastEpgAutoRefreshAttemptUtc = now;
+                _ = RefreshEpgAsync(silent: true, forceRefresh: true);
+            }
         }
         catch { }
     }
@@ -752,7 +771,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.26" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.27" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -799,7 +818,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.26" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.27" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -815,7 +834,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.26" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.27" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1462,7 +1481,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.26.0",
+                $"Version: 0.27.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -1483,7 +1502,10 @@ public partial class MainWindow : Window
                 $"EPG URL: {_state.EpgUrl}",
                 $"EPG status: {_vm.EpgStatusText}",
                 $"EPG now: {_vm.EpgNowText}",
-                $"EPG next: {_vm.EpgNextText}"
+                $"EPG next: {_vm.EpgNextText}",
+                $"EPG loaded (UTC): {(_epgService.IsLoaded ? _epgService.LoadedAt.ToString("yyyy-MM-dd HH:mm:ss") : "—")}",
+                $"EPG channels: {_epgService.ChannelCount}",
+                $"EPG match: {(ch != null ? _epgService.GetMatchDebug(ch) : "no-channel")}"
             };
             Clipboard.SetText(string.Join(Environment.NewLine, lines));
             _vm.StatusText = "Diagnostics copied to clipboard.";
@@ -1501,6 +1523,8 @@ public partial class MainWindow : Window
 
     private async Task RefreshEpgAsync(bool silent, bool forceRefresh = false)
     {
+        if (_epgRefreshInFlight) return;
+
         var urls = ParseEpgUrls(EpgUrlsBox?.Text);
         if (urls.Count == 0) urls = GetEffectiveEpgUrls(_state);
         if (urls.Count == 0)
@@ -1509,6 +1533,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        _epgRefreshInFlight = true;
         try
         {
             _vm.EpgStatusText = forceRefresh ? "EPG: refreshing..." : "EPG: loading...";
@@ -1516,6 +1541,7 @@ public partial class MainWindow : Window
             var warn = result.SourcesFailed > 0 ? $", {result.SourcesFailed} failed" : "";
             _vm.EpgStatusText = $"EPG: loaded {result.SourcesLoaded}/{urls.Count} source(s), {result.Channels} channels{warn} ({DateTime.Now:HH:mm})";
             UpdateEpgForSelectedChannel();
+            RefreshEpgForVisibleChannels();
             if (!silent)
             {
                 _vm.StatusText = result.SourcesFailed > 0
@@ -1529,6 +1555,34 @@ public partial class MainWindow : Window
             _vm.EpgStatusText = "EPG: load failed";
             if (!silent) _vm.StatusText = "EPG refresh failed: " + ex.Message;
             UpdateEpgForSelectedChannel();
+        }
+        finally
+        {
+            _epgRefreshInFlight = false;
+        }
+    }
+
+    private void RefreshEpgForVisibleChannels()
+    {
+        if (_vm.FilteredChannels.Count == 0) return;
+
+        if (!_epgService.IsLoaded)
+        {
+            foreach (var ch in _vm.FilteredChannels)
+            {
+                if (!string.IsNullOrEmpty(ch.EpgNow)) ch.EpgNow = "";
+                if (!string.IsNullOrEmpty(ch.EpgNext)) ch.EpgNext = "";
+            }
+            return;
+        }
+
+        foreach (var ch in _vm.FilteredChannels)
+        {
+            var nn = _epgService.GetNowNext(ch);
+            var now = (nn != null && !string.IsNullOrWhiteSpace(nn.NowTitle)) ? nn.NowTitle.Trim() : "";
+            var next = (nn != null && !string.IsNullOrWhiteSpace(nn.NextTitle)) ? nn.NextTitle.Trim() : "";
+            if (!string.Equals(ch.EpgNow, now, StringComparison.Ordinal)) ch.EpgNow = now;
+            if (!string.Equals(ch.EpgNext, next, StringComparison.Ordinal)) ch.EpgNext = next;
         }
     }
 

@@ -7,6 +7,8 @@ public class Channel : INotifyPropertyChanged
 {
     private bool _isFavorite;
     private bool _isPlaying;
+    private string _epgNow = "";
+    private string _epgNext = "";
 
     public string Name { get; set; } = "";
     public string Group { get; set; } = "Other";
@@ -29,6 +31,22 @@ public class Channel : INotifyPropertyChanged
         get => _isPlaying;
         set { _isPlaying = value; OnPropertyChanged(); OnPropertyChanged(nameof(PlayingGlyph)); }
     }
+
+    public string EpgNow
+    {
+        get => _epgNow;
+        set { _epgNow = value ?? ""; OnPropertyChanged(); OnPropertyChanged(nameof(HasEpgNow)); OnPropertyChanged(nameof(EpgNowDisplay)); }
+    }
+
+    public string EpgNext
+    {
+        get => _epgNext;
+        set { _epgNext = value ?? ""; OnPropertyChanged(); OnPropertyChanged(nameof(HasEpgNext)); }
+    }
+
+    public bool HasEpgNow => !string.IsNullOrWhiteSpace(_epgNow);
+    public bool HasEpgNext => !string.IsNullOrWhiteSpace(_epgNext);
+    public string EpgNowDisplay => string.IsNullOrWhiteSpace(_epgNow) ? "" : $"Now: {_epgNow}";
 
     public string FavoriteGlyph => IsFavorite ? "★" : "";
     public string PlayingGlyph => IsPlaying ? "▶" : "";

@@ -54,7 +54,7 @@ public class EpgService
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
         if (!_http.DefaultRequestHeaders.UserAgent.Any())
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.26");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.27");
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache", "epg");
         try { IODirectory.CreateDirectory(_cacheDir); } catch { }
     }
@@ -298,6 +298,16 @@ public class EpgService
         }
     }
 
+    public string GetMatchDebug(Channel channel)
+    {
+        if (channel == null) return "channel=null";
+        if (_programsByChannel.Count == 0) return "epg-not-loaded";
+        var id = ResolveChannelId(channel);
+        if (string.IsNullOrWhiteSpace(id)) return "no-match";
+        var count = _programsByChannel.TryGetValue(id, out var list) ? list.Count : 0;
+        return $"matched:{id} ({count} programs)";
+    }
+
     private string? ResolveChannelId(Channel channel)
     {
         var tvg = (channel.TvgId ?? "").Trim();
@@ -384,7 +394,8 @@ public class EpgService
     {
         s = (s ?? "").Trim().ToLowerInvariant();
         s = Regex.Replace(s, @"\[[^\]]*\]|\([^\)]*\)", " "); // remove bracket tags
-        s = Regex.Replace(s, @"\b(uhd|fhd|hd|sd|4k|8k|hevc|h264|h265)\b", " ");
+        s = Regex.Replace(s, @"^[a-z]{2,3}\s*[:\|]\s*", " "); // drop common prefixes like "us:" / "uk|"
+        s = Regex.Replace(s, @"\b(uhd|fhd|hd|sd|4k|8k|hevc|h264|h265|hq|lq)\b", " ");
         s = Regex.Replace(s, @"[^a-z0-9\u0600-\u06FF]+", " "); // keep latin/digits/persian letters
         s = Regex.Replace(s, @"\s+", " ").Trim();
         return s;
