@@ -163,6 +163,10 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsRecentMode => FilterMode == "Recent";
     public bool IsErrorsMode => FilterMode == "Errors";
 
+    public int FavoritesCount => FavoriteKeys.Count;
+    public int RecentCount => RecentKeys.Count;
+    public int ErrorsCount => AllChannels.Count(c => c.HasLastError);
+
     public string SelectedChannelName => SelectedChannel?.Name ?? "No channel selected";
     public bool IsFavoriteSelected => SelectedChannel != null && FavoriteKeys.Contains(SelectedChannel.Key);
     public string FavoriteButtonText => IsFavoriteSelected ? "★ Unfavorite" : "☆ Favorite";
@@ -295,6 +299,7 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(ShowEmptyChannelState));
         OnPropertyChanged(nameof(EmptyChannelStateText));
         OnPropertyChanged(nameof(ActiveFilterSummaryText));
+        NotifyCountsChanged();
     }
 
     public bool ShowEmptyChannelState => AllChannels.Count > 0 && FilteredChannels.Count == 0;
@@ -357,6 +362,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         OnPropertyChanged(nameof(IsFavoriteSelected));
         OnPropertyChanged(nameof(FavoriteButtonText));
+        NotifyCountsChanged();
         if (FilterMode == "Favorites") ApplyFilter();
         return fav;
     }
@@ -366,12 +372,14 @@ public class MainViewModel : INotifyPropertyChanged
         RecentKeys.RemoveAll(k => string.Equals(k, channel.Key, StringComparison.OrdinalIgnoreCase));
         RecentKeys.Insert(0, channel.Key);
         if (RecentKeys.Count > max) RecentKeys.RemoveRange(max, RecentKeys.Count - max);
+        NotifyCountsChanged();
         if (FilterMode == "Recent") ApplyFilter();
     }
 
     public void ClearRecent()
     {
         RecentKeys.Clear();
+        NotifyCountsChanged();
         if (FilterMode == "Recent") ApplyFilter();
         OnPropertyChanged(nameof(EmptyChannelStateText));
         OnPropertyChanged(nameof(ShowEmptyChannelState));
@@ -422,6 +430,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         foreach (var ch in AllChannels)
             ch.LastError = "";
+        NotifyCountsChanged();
         if (FilterMode == "Errors" || HideFailedChannels) ApplyFilter();
         else
         {
@@ -431,6 +440,16 @@ public class MainViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(EmptyChannelStateText));
             OnPropertyChanged(nameof(ActiveFilterSummaryText));
         }
+    }
+
+    public void ClearFavorites()
+    {
+        FavoriteKeys.Clear();
+        foreach (var ch in AllChannels) ch.IsFavorite = false;
+        OnPropertyChanged(nameof(IsFavoriteSelected));
+        OnPropertyChanged(nameof(FavoriteButtonText));
+        NotifyCountsChanged();
+        if (FilterMode == "Favorites") ApplyFilter();
     }
 
     public void ClearErrorsForFilteredChannels()
@@ -464,6 +483,13 @@ public class MainViewModel : INotifyPropertyChanged
     {
         OnPropertyChanged(nameof(IsFavoriteSelected));
         OnPropertyChanged(nameof(FavoriteButtonText));
+    }
+
+    public void NotifyCountsChanged()
+    {
+        OnPropertyChanged(nameof(FavoritesCount));
+        OnPropertyChanged(nameof(RecentCount));
+        OnPropertyChanged(nameof(ErrorsCount));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
