@@ -226,6 +226,8 @@ public partial class MainWindow : Window
             _vm.StatusText = $"Loading {_vm.SelectedPack.Title}...";
             LogUi($"Playlist load started (pack): {_vm.SelectedPack.Title}");
             var result = await _playlistService.LoadPackAsync(_vm.SelectedPack, token);
+            if (token.IsCancellationRequested) throw new OperationCanceledException(token);
+            if (!ReferenceEquals(_playlistLoadCts, cts)) return;
             _vm.LoadChannels(result.Channels);
 
             if (restoreState)
@@ -288,13 +290,23 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
-            _vm.StatusText = $"Playlist load canceled ({_vm.SelectedPack?.Title ?? "playlist"}).";
-            LogUi($"Playlist load canceled (pack): {_vm.SelectedPack?.Title ?? "playlist"}");
+            if (ReferenceEquals(_playlistLoadCts, cts))
+            {
+                _vm.StatusText = $"Playlist load canceled ({_vm.SelectedPack?.Title ?? "playlist"}).";
+                LogUi($"Playlist load canceled (pack): {_vm.SelectedPack?.Title ?? "playlist"}");
+            }
         }
         catch (Exception ex)
         {
-            _vm.StatusText = "Failed to load playlist: " + ex.Message;
-            LogUi($"Playlist load failed (pack): {ex.Message}");
+            if (ReferenceEquals(_playlistLoadCts, cts))
+            {
+                _vm.StatusText = "Failed to load playlist: " + ex.Message;
+                LogUi($"Playlist load failed (pack): {ex.Message}");
+            }
+            else
+            {
+                LogUi($"Playlist load failed/stale (pack): {ex.Message}");
+            }
         }
         finally
         {
@@ -340,6 +352,8 @@ public partial class MainWindow : Window
                 result = await _playlistService.LoadFromFileAsync(source);
             else
                 result = await _playlistService.LoadFromUrlAsync(source, token);
+            if (token.IsCancellationRequested) throw new OperationCanceledException(token);
+            if (!ReferenceEquals(_playlistLoadCts, cts)) return;
 
             _currentSourceMode = "custom";
             _currentCustomSource = source;
@@ -403,13 +417,23 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
-            _vm.StatusText = "Playlist load canceled.";
-            LogUi($"Playlist load canceled (custom): {source}");
+            if (ReferenceEquals(_playlistLoadCts, cts))
+            {
+                _vm.StatusText = "Playlist load canceled.";
+                LogUi($"Playlist load canceled (custom): {source}");
+            }
         }
         catch (Exception ex)
         {
-            _vm.StatusText = "Failed to load custom playlist: " + ex.Message;
-            LogUi($"Playlist load failed (custom): {ex.Message}");
+            if (ReferenceEquals(_playlistLoadCts, cts))
+            {
+                _vm.StatusText = "Failed to load custom playlist: " + ex.Message;
+                LogUi($"Playlist load failed (custom): {ex.Message}");
+            }
+            else
+            {
+                LogUi($"Playlist load failed/stale (custom): {ex.Message}");
+            }
         }
         finally
         {
@@ -769,9 +793,10 @@ public partial class MainWindow : Window
 
     private CancellationTokenSource BeginPlaylistLoadCts()
     {
-        try { _playlistLoadCts?.Cancel(); } catch { }
-        _playlistLoadCts?.Dispose();
+        var previous = _playlistLoadCts;
         _playlistLoadCts = new CancellationTokenSource();
+        try { previous?.Cancel(); } catch { }
+        // Don't dispose previous CTS here: in-flight async operations may still observe its token.
         return _playlistLoadCts;
     }
 
@@ -1567,20 +1592,20 @@ public partial class MainWindow : Window
             }
 
             var dir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF");
-            IODirectory.CreateDirectory(dir);
+            Directory.CreateDirectory(dir);
             var path = IOPath.Combine(dir, "app.log");
-            var fi = new System.IO.FileInfo(path);
+            var fi = new FileInfo(path);
             if (fi.Exists && fi.Length > 512 * 1024)
             {
                 try
                 {
-                    var old = IOFile.ReadAllLines(path);
+                    var old = File.ReadAllLines(path);
                     var tail = old.Length > 300 ? old.Skip(old.Length - 300).ToArray() : old;
-                    IOFile.WriteAllLines(path, tail);
+                    File.WriteAllLines(path, tail);
                 }
                 catch { }
             }
-            IOFile.AppendAllText(path, line + Environment.NewLine);
+            File.AppendAllText(path, line + Environment.NewLine);
         }
         catch { }
     }
