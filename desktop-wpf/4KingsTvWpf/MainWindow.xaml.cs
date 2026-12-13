@@ -104,7 +104,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -352,6 +352,7 @@ public partial class MainWindow : Window
             RefreshEpgForVisibleChannels();
             _lastPlaylistLoadedAt = DateTimeOffset.Now;
             _lastPlaylistSourceLabel = $"{_vm.SelectedPack?.Title} ({result.Source})";
+            _vm.PlaylistStatusText = $"Playlist: {_lastPlaylistSourceLabel} • loaded {_lastPlaylistLoadedAt.Value:HH:mm:ss} • {result.Channels.Count} channels";
             PersistState();
             LogUi($"Playlist load completed (pack): {_vm.SelectedPack?.Title}, {result.Channels.Count} channels, source={result.Source}");
         }
@@ -360,6 +361,7 @@ public partial class MainWindow : Window
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
                 _vm.StatusText = $"Playlist load canceled ({_vm.SelectedPack?.Title ?? "playlist"}).";
+                _vm.PlaylistStatusText = $"Playlist: canceled ({_vm.SelectedPack?.Title ?? "playlist"}).";
                 LogUi($"Playlist load canceled (pack): {_vm.SelectedPack?.Title ?? "playlist"}");
             }
         }
@@ -368,6 +370,7 @@ public partial class MainWindow : Window
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
                 _vm.StatusText = FormatError("Failed to load playlist", ex);
+                _vm.PlaylistStatusText = $"Playlist: load failed ({ClassifyError(ex.Message, ex)}).";
                 LogUi($"Playlist load failed (pack): [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             }
             else
@@ -481,6 +484,7 @@ public partial class MainWindow : Window
             RefreshEpgForVisibleChannels();
             _lastPlaylistLoadedAt = DateTimeOffset.Now;
             _lastPlaylistSourceLabel = $"Custom ({result.Source})";
+            _vm.PlaylistStatusText = $"Playlist: {_lastPlaylistSourceLabel} • loaded {_lastPlaylistLoadedAt.Value:HH:mm:ss} • {result.Channels.Count} channels";
             PersistState();
             LogUi($"Playlist load completed (custom): {source}, {result.Channels.Count} channels, source={result.Source}");
         }
@@ -489,6 +493,7 @@ public partial class MainWindow : Window
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
                 _vm.StatusText = "Playlist load canceled.";
+                _vm.PlaylistStatusText = "Playlist: canceled.";
                 LogUi($"Playlist load canceled (custom): {source}");
             }
         }
@@ -497,6 +502,7 @@ public partial class MainWindow : Window
             if (ReferenceEquals(_playlistLoadCts, cts))
             {
                 _vm.StatusText = FormatError("Failed to load custom playlist", ex);
+                _vm.PlaylistStatusText = $"Playlist: load failed ({ClassifyError(ex.Message, ex)}).";
                 LogUi($"Playlist load failed (custom): [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             }
             else
@@ -1097,7 +1103,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1144,7 +1150,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.39" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.40" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1160,7 +1166,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -2471,7 +2477,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.39.0",
+                $"Version: 0.40.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2722,7 +2728,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);

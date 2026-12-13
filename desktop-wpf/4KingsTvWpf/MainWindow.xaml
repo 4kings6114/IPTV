@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.39.0 - export filtered M3U + load timestamp" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.40.0 - playlist load status in UI" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.39" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.40" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -553,7 +553,10 @@
                 </Border>
 
                 <Border Grid.Row="5" Background="#121922" CornerRadius="12" Padding="10" Margin="0,10,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
-                    <TextBlock Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}"/>
+                    <StackPanel>
+                        <TextBlock Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="{Binding PlaylistStatusText}" Foreground="#7F93A8" FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
                 </Border>
             </Grid>
         </Border>

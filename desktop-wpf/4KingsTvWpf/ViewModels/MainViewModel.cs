@@ -23,6 +23,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _epgNowText = "Now: —";
     private string _epgNextText = "Next: —";
     private string _epgStatusText = "EPG: not loaded";
+    private string _playlistStatusText = "Playlist: not loaded yet";
     private bool _hideFailedChannels;
 
     public ObservableCollection<PlaylistPack> Packs { get; } = new();
@@ -150,6 +151,12 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _epgStatusText;
         set { _epgStatusText = value; OnPropertyChanged(); }
+    }
+
+    public string PlaylistStatusText
+    {
+        get => _playlistStatusText;
+        set { _playlistStatusText = value; OnPropertyChanged(); }
     }
 
     public bool HideFailedChannels
