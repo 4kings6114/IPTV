@@ -111,7 +111,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.51" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.52" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -1333,7 +1333,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.51" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.52" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1381,7 +1381,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.51" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.52" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1397,7 +1397,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.51" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.52" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1524,6 +1524,88 @@ public partial class MainWindow : Window
         _pendingSelectChannelKey = null;
         _pendingAutoPlayOnStartup = false;
         await LoadCustomSourceAsync(source, selectLastChannel: false);
+    }
+
+    private async void TestSource_Click(object sender, RoutedEventArgs e)
+    {
+        var source = NormalizePlaylistSourceInput(CustomSourceBox.Text);
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            _vm.StatusText = "Enter a playlist URL or local file path first.";
+            return;
+        }
+
+        CustomSourceBox.Text = source;
+        _vm.CustomSourceInput = source;
+
+        try
+        {
+            _vm.StatusText = "Testing playlist source...";
+            LogUi($"Playlist source test started: {source}");
+
+            List<Channel> channels;
+            string details;
+
+            if (Uri.TryCreate(source, UriKind.Absolute, out var maybeFileUri) && maybeFileUri.IsFile)
+            {
+                var localPath = maybeFileUri.LocalPath;
+                if (!File.Exists(localPath))
+                {
+                    _vm.StatusText = "Playlist file not found: " + localPath;
+                    return;
+                }
+                var text = await File.ReadAllTextAsync(localPath);
+                channels = M3uParser.Parse(text);
+                details = $"local file ({new FileInfo(localPath).Length / 1024.0:0.#} KB)";
+            }
+            else if (File.Exists(source))
+            {
+                var text = await File.ReadAllTextAsync(source);
+                channels = M3uParser.Parse(text);
+                details = $"local file ({new FileInfo(source).Length / 1024.0:0.#} KB)";
+            }
+            else
+            {
+                bool looksLikeUrl = Uri.TryCreate(source, UriKind.Absolute, out var uri) &&
+                                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+                if (!looksLikeUrl)
+                {
+                    _vm.StatusText = "Invalid playlist source. Enter a valid http/https URL or an existing .m3u/.m3u8 file path.";
+                    return;
+                }
+
+                using var http = new System.Net.Http.HttpClient
+                {
+                    Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
+                };
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.52" : _state.UserAgent;
+                http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
+                using var resp = await http.GetAsync(source);
+                var status = (int)resp.StatusCode;
+                var contentType = resp.Content.Headers.ContentType?.ToString() ?? "";
+                var body = await resp.Content.ReadAsStringAsync();
+                channels = M3uParser.Parse(body);
+                var statusNote = resp.IsSuccessStatusCode ? $"HTTP {status}" : $"HTTP {status} ({resp.ReasonPhrase})";
+                details = $"{statusNote}{(string.IsNullOrWhiteSpace(contentType) ? "" : ", " + contentType)}, {body.Length / 1024.0:0.#} KB";
+            }
+
+            var groupCount = channels.Select(c => c.Group).Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            if (channels.Count > 0)
+                _vm.StatusText = $"Source OK: {channels.Count} channels detected ({groupCount} groups, {details}).";
+            else
+                _vm.StatusText = $"Source reachable/readable but no M3U channels were detected ({details}). Check the URL/content.";
+            LogUi($"Playlist source test result: {channels.Count} channels, {groupCount} groups, {details}");
+        }
+        catch (TaskCanceledException)
+        {
+            _vm.StatusText = "Source test timed out. Check the URL/network and try again.";
+            LogUi("Playlist source test timed out.");
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Source test failed: " + ex.Message;
+            LogUi("Playlist source test failed: " + ex.Message);
+        }
     }
 
     private async void OpenM3uFile_Click(object sender, RoutedEventArgs e)
@@ -2735,7 +2817,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.51.0",
+                $"Version: 0.52.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -3092,7 +3174,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.51" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.52" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
