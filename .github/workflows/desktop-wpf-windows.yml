@@ -170,16 +170,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists, uploading assets..."
           else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled).
-
-v0.59.0 fixes/improvements:
-- Stability: global crash handler logs unhandled UI errors to app.log and keeps app running (fixes settings-click crash reports); defensive settings/selection handlers.
-- Playback: Play resumes paused playback instantly (no stream reopen). Radio mode toggle (audio-only, disables video decoding for weak internet / radio-style listening).
-- UI: cleaner EPG area (refresh controls moved into EPG/Guide expander, maintenance actions collapsed), visible Exit/Back button for compact/fullscreen mode.
-- Performance: async logo loading with in-memory cache + frozen bitmaps (IsAsync binding), ListBox virtualization/pixel scrolling for smoother channel browsing, background-friendly loading.
-- Categories/repo: expanded built-in repo categories/profiles and automatic GitHub repo .m3u category discovery (new categories like Persian/English news appear automatically when added). Playlist fetch uses HTTP conditional requests (ETag/If-Modified-Since + cache metadata) for faster unchanged reloads.
-- Size: publish trims debug symbols/satellite resources where safe.
-
-Includes previous v0.58.0 fixes: debounce rapid channel switching, non-blocking VLC event dispatch (fix Not Responding), async media dispose, true fullscreen (video-only), decluttered controls, collapsible EPG/Audio sections, folder-based libvlc packaging, diagnostics/logging, failover/auto-reconnect, EPG guide, custom playlists, and saved settings."
+            NOTES="4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled). v0.59.0: fixes settings-click crash (global unhandled-exception handler + defensive settings handlers), Play resumes paused playback instantly, adds Radio mode (audio-only for weak internet/radio listening), declutters EPG/maintenance UI and adds visible Exit/Back for compact/fullscreen, smoother scrolling (async cached frozen logo decode + pixel ListBox virtualization), expanded repo categories/profiles with automatic GitHub .m3u discovery (new categories like Persian/English news appear when added), faster unchanged playlist reloads via HTTP conditional requests (ETag/If-Modified-Since), and safe publish size trims. Includes prior v0.58.0 playback/layout/perf fixes."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "$NOTES"
           fi
           gh release upload "$TAG" out-release/* --clobber
