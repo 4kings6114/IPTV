@@ -83,7 +83,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.25" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.26" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -227,7 +227,10 @@ public partial class MainWindow : Window
             }
 
             var sourceLabel = result.Source == "cache" ? "cache" : "online";
-            _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} ({result.Channels.Count} channels, {sourceLabel}).";
+            if (result.Channels.Count == 0)
+                _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} but no channels were found. The playlist source may be invalid or empty.";
+            else
+                _vm.StatusText = $"Loaded {_vm.SelectedPack.Title} ({result.Channels.Count} channels, {sourceLabel}).";
             if (!string.IsNullOrWhiteSpace(result.Warning))
                 _vm.StatusText += $" Warning: {result.Warning}";
 
@@ -279,10 +282,29 @@ public partial class MainWindow : Window
         {
             _vm.StatusText = "Loading custom playlist...";
             PlaylistLoadResult result;
+
+            bool looksLikeUrl = Uri.TryCreate(source, UriKind.Absolute, out var sourceUri) &&
+                                (sourceUri.Scheme == Uri.UriSchemeHttp || sourceUri.Scheme == Uri.UriSchemeHttps);
+            bool looksLikeLocalPath = IOPath.IsPathRooted(source) || source.StartsWith(".\\") || source.StartsWith("./") || source.StartsWith("\\\\");
+
             if (File.Exists(source))
+            {
                 result = await _playlistService.LoadFromFileAsync(source);
-            else
+            }
+            else if (looksLikeLocalPath && !looksLikeUrl)
+            {
+                _vm.StatusText = "Playlist file not found: " + source;
+                return;
+            }
+            else if (looksLikeUrl)
+            {
                 result = await _playlistService.LoadFromUrlAsync(source);
+            }
+            else
+            {
+                _vm.StatusText = "Invalid playlist source. Enter a valid http/https URL or an existing .m3u/.m3u8 file path.";
+                return;
+            }
 
             _currentSourceMode = "custom";
             _currentCustomSource = source;
@@ -309,7 +331,10 @@ public partial class MainWindow : Window
             }
 
             var sourceLabel = result.Source;
-            _vm.StatusText = $"Loaded custom playlist ({result.Channels.Count} channels, {sourceLabel}).";
+            if (result.Channels.Count == 0)
+                _vm.StatusText = "Playlist loaded but no channels were found. Check that the source is a valid M3U/M3U8 playlist (http/https/rtsp/rtmp stream URLs).";
+            else
+                _vm.StatusText = $"Loaded custom playlist ({result.Channels.Count} channels, {sourceLabel}).";
             if (!string.IsNullOrWhiteSpace(result.Warning))
                 _vm.StatusText += $" Warning: {result.Warning}";
 
@@ -727,7 +752,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.25" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.26" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -774,7 +799,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.25" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.26" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -790,7 +815,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.25" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.26" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -993,21 +1018,38 @@ public partial class MainWindow : Window
             CustomNameBox.Text = name;
         }
 
-        var existing = _vm.CustomPlaylists.FirstOrDefault(x =>
-            string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(x.Source, source, StringComparison.OrdinalIgnoreCase));
-
-        if (existing != null)
+        var selected = CustomPlaylistsList.SelectedItem as SavedPlaylistSource;
+        if (selected != null)
         {
-            existing.Name = name;
-            existing.Source = source;
+            var conflict = _vm.CustomPlaylists.FirstOrDefault(x =>
+                !ReferenceEquals(x, selected) && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (conflict != null)
+            {
+                _vm.StatusText = "Another saved playlist already uses this name.";
+                return;
+            }
+
+            selected.Name = name;
+            selected.Source = source;
             _vm.StatusText = $"Updated saved playlist: {name}";
         }
         else
         {
-            var item = new SavedPlaylistSource { Name = name, Source = source };
-            _vm.CustomPlaylists.Add(item);
-            _vm.StatusText = $"Saved playlist: {name}";
+            var existing = _vm.CustomPlaylists.FirstOrDefault(x =>
+                string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(x.Source, source, StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
+            {
+                existing.Name = name;
+                existing.Source = source;
+                _vm.StatusText = $"Updated saved playlist: {name}";
+            }
+            else
+            {
+                _vm.CustomPlaylists.Add(new SavedPlaylistSource { Name = name, Source = source });
+                _vm.StatusText = $"Saved playlist: {name}";
+            }
         }
 
         _currentCustomSource = source;
@@ -1035,6 +1077,39 @@ public partial class MainWindow : Window
         PersistState();
     }
 
+    private async void PasteSource_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var text = Clipboard.GetText()?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                _vm.StatusText = "Clipboard is empty.";
+                return;
+            }
+
+            CustomSourceBox.Text = text;
+            _vm.CustomSourceInput = text;
+            _vm.StatusText = "Playlist source pasted from clipboard. Loading...";
+            _pendingSelectChannelKey = null;
+            _pendingAutoPlayOnStartup = false;
+            await LoadCustomSourceAsync(text, selectLastChannel: false);
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not read clipboard: " + ex.Message;
+        }
+    }
+
+    private void NewCustomPlaylist_Click(object sender, RoutedEventArgs e)
+    {
+        CustomPlaylistsList.SelectedItem = null;
+        CustomSourceBox.Text = "";
+        CustomNameBox.Text = "";
+        _vm.CustomSourceInput = "";
+        _vm.StatusText = "Custom playlist form cleared. You can save a new playlist.";
+    }
+
     private async void CustomPlaylistsList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -1048,6 +1123,76 @@ public partial class MainWindow : Window
         _pendingSelectChannelKey = null;
         _pendingAutoPlayOnStartup = false;
         await LoadCustomSourceAsync(item.Source, selectLastChannel: false);
+    }
+
+    private void Window_DragOver(object sender, System.Windows.DragEventArgs e)
+    {
+        if (TryGetDroppedPlaylistPath(e, out _))
+        {
+            e.Effects = System.Windows.DragDropEffects.Copy;
+            e.Handled = true;
+        }
+        else
+        {
+            e.Effects = System.Windows.DragDropEffects.None;
+            e.Handled = true;
+        }
+    }
+
+    private async void Window_Drop(object sender, System.Windows.DragEventArgs e)
+    {
+        try
+        {
+            if (!TryGetDroppedPlaylistPath(e, out var path))
+                return;
+
+            CustomSourceBox.Text = path;
+            _vm.CustomSourceInput = path;
+            _pendingSelectChannelKey = null;
+            _pendingAutoPlayOnStartup = false;
+            await LoadCustomSourceAsync(path, selectLastChannel: false);
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not load dropped playlist: " + ex.Message;
+        }
+    }
+
+    private static bool TryGetDroppedPlaylistPath(System.Windows.DragEventArgs e, out string path)
+    {
+        path = "";
+        if (e.Data == null) return false;
+
+        if (e.Data.GetDataPresent(System.Windows.DataFormats.FileDrop))
+        {
+            if (e.Data.GetData(System.Windows.DataFormats.FileDrop) is string[] files && files.Length > 0)
+            {
+                var candidate = files.FirstOrDefault(f =>
+                    !string.IsNullOrWhiteSpace(f) &&
+                    (f.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase) ||
+                     f.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase)));
+
+                candidate ??= files.FirstOrDefault(f => !string.IsNullOrWhiteSpace(f));
+                if (!string.IsNullOrWhiteSpace(candidate) && System.IO.File.Exists(candidate))
+                {
+                    path = candidate;
+                    return true;
+                }
+            }
+        }
+
+        // Also accept dropped URL/text.
+        var text = (e.Data.GetData(System.Windows.DataFormats.UnicodeText)
+                    ?? e.Data.GetData(System.Windows.DataFormats.Text)) as string;
+        text = (text ?? "").Trim();
+        if (Uri.TryCreate(text, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            path = text;
+            return true;
+        }
+
+        return false;
     }
 
     private void CopyUrl_Click(object sender, RoutedEventArgs e)
@@ -1317,7 +1462,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.25.0",
+                $"Version: 0.26.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",

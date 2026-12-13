@@ -10,7 +10,10 @@
         MinHeight="780" MinWidth="1280"
         Background="{StaticResource BgBrush}"
         WindowStartupLocation="CenterScreen"
-        PreviewKeyDown="Window_KeyDown">
+        PreviewKeyDown="Window_KeyDown"
+        AllowDrop="True"
+        PreviewDragOver="Window_DragOver"
+        Drop="Window_Drop">
     <Window.Resources>
         <conv:LogoUrlToImageConverter x:Key="LogoUrlToImageConverter"/>
     </Window.Resources>
@@ -56,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.25.0 - playback/volume/compact mode polish" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.26.0 - stronger playlist management (edit/import/drop)" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -98,7 +101,9 @@
                                 <WrapPanel Margin="0,10,0,0">
                                     <Button Content="Load URL/path" Click="LoadCustomSource_Click"/>
                                     <Button Content="Open file..." Click="OpenM3uFile_Click"/>
+                                    <Button Content="Paste + load" Click="PasteSource_Click"/>
                                     <Button Content="Save" Click="SaveCustomPlaylist_Click"/>
+                                    <Button Content="New" Click="NewCustomPlaylist_Click"/>
                                     <Button Content="Delete" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
                                 </WrapPanel>
 
@@ -155,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.25" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.26" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
