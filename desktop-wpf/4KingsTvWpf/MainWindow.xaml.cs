@@ -1995,7 +1995,7 @@ public partial class MainWindow : Window
             SetLastError(detail);
             SetPlaybackState("ERROR");
             UpdatePlaybackSummary("State: Play failed");
-            LogUi($"Playback exception: {_vm.SelectedChannel?.Name ?? \"(unknown)\"} | [{ClassifyError(ex.Message, ex)}] {ex.Message}");
+            LogUi($"Playback exception: {_vm.SelectedChannel?.Name ?? "unknown"} | [{ClassifyError(ex.Message, ex)}] {ex.Message}");
             TryAutoFailover("exception");
         }
         finally
