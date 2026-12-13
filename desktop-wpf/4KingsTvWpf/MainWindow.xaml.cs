@@ -2772,8 +2772,8 @@ public partial class MainWindow : Window
     {
         var nowItem = _vm.EpgGuideItems.FirstOrDefault(x => x.IsNow);
         if (nowItem == null) nowItem = _vm.EpgGuideItems.FirstOrDefault();
-        if (nowItem == null) return;
-        EpgGuideListBox?.ScrollIntoView(nowItem);
+        if (nowItem == null || EpgGuideListBox == null) return;
+        EpgGuideListBox.ScrollIntoView(nowItem);
         EpgGuideListBox.SelectedItem = nowItem;
         UpdateEpgGuideDetailFromSelection();
     }

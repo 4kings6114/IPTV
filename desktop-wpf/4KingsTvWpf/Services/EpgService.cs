@@ -142,12 +142,12 @@ public class EpgService
         if (nowItem == null && nextItem == null) return null;
 
         double? progress = null;
-        if (nowItem.HasValue)
+        if (nowItem != null)
         {
-            var total = (nowItem.Value.End - nowItem.Value.Start).TotalSeconds;
+            var total = (nowItem.End - nowItem.Start).TotalSeconds;
             if (total > 0)
             {
-                var elapsed = (t - nowItem.Value.Start).TotalSeconds;
+                var elapsed = (t - nowItem.Start).TotalSeconds;
                 progress = Math.Clamp(elapsed / total, 0, 1);
             }
         }
