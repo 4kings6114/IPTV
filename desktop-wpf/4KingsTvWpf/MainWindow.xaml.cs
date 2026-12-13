@@ -42,6 +42,8 @@ public partial class MainWindow : Window
     private DateTimeOffset _playAttemptStartedUtc = DateTimeOffset.MinValue;
     private bool _epgRefreshInFlight;
     private DateTimeOffset _lastEpgAutoRefreshAttemptUtc = DateTimeOffset.MinValue;
+    private DateTimeOffset _epgNextAutoRefreshUtc = DateTimeOffset.MinValue;
+    private TimeSpan _epgAutoRefreshBackoff = TimeSpan.FromMinutes(2);
     private CancellationTokenSource? _playlistLoadCts;
     private bool _isPlaylistLoading;
     private readonly object _uiLogLock = new();
@@ -105,7 +107,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.47" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -744,15 +746,25 @@ public partial class MainWindow : Window
             if (_epgService.IsLoaded)
                 RefreshEpgForVisibleChannels();
 
-            // Auto-refresh EPG periodically when stale.
+            // Auto-refresh EPG periodically when stale, and auto-retry when configured but unavailable.
             var now = DateTimeOffset.UtcNow;
-            if (!_epgRefreshInFlight &&
-                _epgService.IsLoaded &&
-                (now - _epgService.LoadedAt) > TimeSpan.FromHours(6) &&
-                (now - _lastEpgAutoRefreshAttemptUtc) > TimeSpan.FromMinutes(15))
+            var epgUrls = GetEffectiveEpgUrls(_state);
+            if (!_epgRefreshInFlight && epgUrls.Count > 0)
             {
-                _lastEpgAutoRefreshAttemptUtc = now;
-                _ = RefreshEpgAsync(silent: true, forceRefresh: true);
+                var needsInitialLoad = !_epgService.IsLoaded;
+                var isStale = _epgService.IsLoaded && (now - _epgService.LoadedAt) > TimeSpan.FromHours(6);
+                var due = _epgNextAutoRefreshUtc != DateTimeOffset.MinValue
+                    ? now >= _epgNextAutoRefreshUtc
+                    : (needsInitialLoad
+                        ? (now - _lastEpgAutoRefreshAttemptUtc) > TimeSpan.FromMinutes(2)
+                        : isStale && (now - _lastEpgAutoRefreshAttemptUtc) > TimeSpan.FromMinutes(15));
+
+                if ((needsInitialLoad || isStale) && due)
+                {
+                    _lastEpgAutoRefreshAttemptUtc = now;
+                    _epgNextAutoRefreshUtc = now + _epgAutoRefreshBackoff; // tentative until refresh result
+                    _ = RefreshEpgAsync(silent: true, forceRefresh: _epgService.IsLoaded);
+                }
             }
 
             // Watchdog: recover from stuck connecting/buffering attempts.
@@ -1042,6 +1054,8 @@ public partial class MainWindow : Window
                 $"EPG loaded: {_epgService.IsLoaded}",
                 $"EPG channels: {_epgService.ChannelCount}",
                 $"EPG loaded at (UTC): {(_epgService.LoadedAt == default ? "never" : _epgService.LoadedAt.ToString("O"))}",
+                $"EPG next auto-refresh (UTC): {(_epgNextAutoRefreshUtc == DateTimeOffset.MinValue ? "—" : _epgNextAutoRefreshUtc.ToString("O"))}",
+                $"EPG auto-refresh backoff (min): {_epgAutoRefreshBackoff.TotalMinutes:0}",
                 $"Now: {_vm.EpgNowText}",
                 $"Next: {_vm.EpgNextText}"
             };
@@ -1222,7 +1236,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.47" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1269,7 +1283,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.46" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.47" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1285,7 +1299,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.47" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -2604,7 +2618,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.46.0",
+                $"Version: 0.47.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2632,6 +2646,8 @@ public partial class MainWindow : Window
                 $"EPG next: {_vm.EpgNextText}",
                 $"EPG loaded (UTC): {(_epgService.IsLoaded ? _epgService.LoadedAt.ToString("yyyy-MM-dd HH:mm:ss") : "—")}",
                 $"EPG channels: {_epgService.ChannelCount}",
+                $"EPG next auto-refresh (UTC): {(_epgNextAutoRefreshUtc == DateTimeOffset.MinValue ? "—" : _epgNextAutoRefreshUtc.ToString("yyyy-MM-dd HH:mm:ss"))}",
+                $"EPG auto-refresh backoff (min): {_epgAutoRefreshBackoff.TotalMinutes:0}",
                 $"EPG match: {(ch != null ? _epgService.GetMatchDebug(ch) : "no-channel")}",
                 $"Log file: {IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "app.log")}",
                 "",
@@ -2671,6 +2687,8 @@ public partial class MainWindow : Window
             var result = await _epgService.LoadAsync(urls, forceRefresh: forceRefresh);
             var warn = result.SourcesFailed > 0 ? $", {result.SourcesFailed} failed" : "";
             _vm.EpgStatusText = $"EPG: loaded {result.SourcesLoaded}/{urls.Count} source(s), {result.Channels} channels{warn} ({DateTime.Now:HH:mm})";
+            _epgAutoRefreshBackoff = TimeSpan.FromMinutes(2);
+            _epgNextAutoRefreshUtc = DateTimeOffset.UtcNow + TimeSpan.FromHours(6);
             UpdateEpgForSelectedChannel();
             RefreshEpgForVisibleChannels();
             LogUi($"EPG refreshed: {result.SourcesLoaded}/{urls.Count} sources, {result.Channels} channels{warn}");
@@ -2684,8 +2702,12 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _vm.EpgStatusText = $"EPG: load failed ({ClassifyError(ex.Message, ex)})";
-            LogUi($"EPG refresh failed: [{ClassifyError(ex.Message, ex)}] {ex.Message}");
+            var reason = ClassifyError(ex.Message, ex);
+            _epgAutoRefreshBackoff = TimeSpan.FromMinutes(Math.Min(_epgAutoRefreshBackoff.TotalMinutes * 2, 60));
+            _epgNextAutoRefreshUtc = DateTimeOffset.UtcNow + _epgAutoRefreshBackoff;
+            var next = _epgNextAutoRefreshUtc.ToLocalTime().ToString("HH:mm");
+            _vm.EpgStatusText = $"EPG: load failed ({reason}) — auto-retry {next}";
+            LogUi($"EPG refresh failed: [{reason}] {ex.Message} (next auto-retry {next})");
             if (!silent) _vm.StatusText = FormatError("EPG refresh failed", ex);
             UpdateEpgForSelectedChannel();
         }
@@ -2950,7 +2972,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.47" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
