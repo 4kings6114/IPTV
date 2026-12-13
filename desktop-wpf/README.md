@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.48.0)
+## Current features (v0.49.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
@@ -33,10 +33,11 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - Double-click channel to play; double-click video area to toggle fullscreen
 - **Compact mode** and **Fullscreen** mode (ESC exits fullscreen/compact)
 - **Always on top** option
-- **Automatic mirror failover** when a stream errors/ends (configurable)
+- **Automatic mirror failover** when a stream errors/ends (configurable), with last failover action recorded in diagnostics
 - **Auto-reconnect with backoff** when mirrors are exhausted/single-mirror streams fail (configurable max attempts)
+- **Optional auto-skip** to next healthy channel when a channel exhausts failover/reconnect attempts
 - **Favorites** and **Recent channels** (saved locally)
-- **Advanced settings**: auto-play last channel, auto-failover, always-on-top, network caching, failover delay, max reconnect attempts, playlist load timeout, User-Agent, EPG URLs
+- **Advanced settings**: auto-play last channel, auto-failover, auto-skip failed channels, always-on-top, network caching, failover delay, max reconnect attempts, playlist load timeout, User-Agent, EPG URLs
 - **Settings persistence** (last source/channel/group/sort, custom playlists, volume, mute, filters, layout/playback/network settings, EPG URLs)
 - Channel logo preview (sidebar + hero)
 - Playback status summary (mode/mirror/volume/source) and last error display

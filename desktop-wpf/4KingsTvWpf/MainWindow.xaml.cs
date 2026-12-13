@@ -26,6 +26,9 @@ public partial class MainWindow : Window
     private int _currentMirrorIndex;
     private int _failoverAttemptsForCurrentPlay;
     private int _reconnectAttempts;
+    private int _autoSkipChannelCount;
+    private bool _isAutoSkippingChannel;
+    private string _lastFailoverAction = "";
     private bool _isInitializing;
     private bool _userInitiatedStop;
     private bool _isSwitchingMirror;
@@ -103,11 +106,12 @@ public partial class MainWindow : Window
 
             AutoPlayLastCheck.IsChecked = _state.AutoPlayLastChannelOnStartup;
             AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
+            AutoSkipFailedChannelCheck.IsChecked = _state.AutoSkipFailedChannel;
             AlwaysOnTopCheck.IsChecked = _state.AlwaysOnTop;
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.48" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.49" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -544,6 +548,8 @@ public partial class MainWindow : Window
             _vm.StatusText = $"Restored last channel: {_vm.SelectedChannel.Name}. Press Play to start.";
             return;
         }
+        if (!_isAutoSkippingChannel)
+            _autoSkipChannelCount = 0;
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
@@ -824,6 +830,7 @@ public partial class MainWindow : Window
 
     private void Play_Click(object sender, RoutedEventArgs e)
     {
+        _autoSkipChannelCount = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
@@ -884,6 +891,7 @@ public partial class MainWindow : Window
 
     private void SelectRelativeChannel(int delta)
     {
+        _autoSkipChannelCount = 0;
         if (_vm.FilteredChannels.Count == 0)
         {
             _vm.StatusText = "No channels in the current list.";
@@ -1260,11 +1268,12 @@ public partial class MainWindow : Window
 
             AutoPlayLastCheck.IsChecked = _state.AutoPlayLastChannelOnStartup;
             AutoFailoverCheck.IsChecked = _state.AutoFailoverEnabled;
+            AutoSkipFailedChannelCheck.IsChecked = _state.AutoSkipFailedChannel;
             AlwaysOnTopCheck.IsChecked = _state.AlwaysOnTop;
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.48" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.49" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1287,6 +1296,7 @@ public partial class MainWindow : Window
     {
         _state.AutoPlayLastChannelOnStartup = AutoPlayLastCheck.IsChecked == true;
         _state.AutoFailoverEnabled = AutoFailoverCheck.IsChecked == true;
+        _state.AutoSkipFailedChannel = AutoSkipFailedChannelCheck.IsChecked == true;
         _state.AlwaysOnTop = AlwaysOnTopCheck.IsChecked == true;
         _state.CompactMode = _isCompact;
 
@@ -1311,7 +1321,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.48" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.49" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1327,7 +1337,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.48" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.49" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1483,6 +1493,7 @@ public partial class MainWindow : Window
     private void Retry_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.SelectedChannel == null) return;
+        _autoSkipChannelCount = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
         PlayCurrentMirror(userInitiated: true);
@@ -1491,6 +1502,7 @@ public partial class MainWindow : Window
     private void Reconnect_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.SelectedChannel == null) return;
+        _autoSkipChannelCount = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
         _vm.PlayerStatusText = "Reconnecting...";
@@ -1500,6 +1512,7 @@ public partial class MainWindow : Window
     private void ChannelsList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (_vm.SelectedChannel == null) return;
+        _autoSkipChannelCount = 0;
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
@@ -1521,6 +1534,7 @@ public partial class MainWindow : Window
     {
         var ch = ChannelFromMenuSender(sender);
         if (ch == null) return;
+        _autoSkipChannelCount = 0;
         _vm.SelectedChannel = ch;
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
@@ -2661,7 +2675,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.48.0",
+                $"Version: 0.49.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2676,6 +2690,9 @@ public partial class MainWindow : Window
                 $"Mirror: {(_vm.SelectedChannel == null ? 0 : _currentMirrorIndex + 1)}/{_vm.SelectedChannel?.Urls.Count ?? 0}",
                 $"Player status: {_vm.PlayerStatusText}",
                 $"App status: {_vm.StatusText}",
+                $"Last failover action: {(string.IsNullOrWhiteSpace(_lastFailoverAction) ? "—" : _lastFailoverAction)}",
+                $"Auto-skip failed channels: {_state.AutoSkipFailedChannel}",
+                $"Auto-skip count (session): {_autoSkipChannelCount}",
                 $"Filter: {_vm.FilterMode} / Group: {_vm.SelectedGroup} / Sort: {_vm.SortMode}",
                 $"Layout: {(_isFullscreen ? "Fullscreen" : (_isCompact ? "Compact" : "Normal"))} / AlwaysOnTop: {_state.AlwaysOnTop}",
                 $"Auto-failover: {_state.AutoFailoverEnabled}",
@@ -3015,7 +3032,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.48" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.49" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
@@ -3051,6 +3068,7 @@ public partial class MainWindow : Window
             var detail = !string.IsNullOrWhiteSpace(_lastPlaybackFailureDetail) ? _lastPlaybackFailureDetail : $"Playback failed ({reason}).";
             var msg = $"{detail} Auto-failover is disabled.";
             _playAttemptStartedUtc = DateTimeOffset.MinValue;
+            _lastFailoverAction = $"failed ({reason}), auto-failover disabled";
             _vm.PlayerStatusText = msg;
             SetLastError(msg);
             SetPlaybackState("ERROR");
@@ -3060,6 +3078,7 @@ public partial class MainWindow : Window
             _vm.ClearPlayingChannel();
             ClearTrackCombos();
             LogUi($"Playback failed ({reason}). Auto-failover disabled. | {msg}");
+            if (TryAutoSkipToNextHealthyChannel(reason)) return;
             return;
         }
         if (_userInitiatedStop || _isSwitchingMirror) return;
@@ -3074,6 +3093,7 @@ public partial class MainWindow : Window
             _currentMirrorIndex = (_currentMirrorIndex + 1) % urls.Count;
             _vm.PlayerStatusText = $"Playback {reason}. Switching to mirror {_currentMirrorIndex + 1}/{urls.Count}...";
             _playAttemptStartedUtc = DateTimeOffset.MinValue;
+            _lastFailoverAction = $"mirror switch ({reason}) -> {_currentMirrorIndex + 1}/{urls.Count}";
             SetPlaybackState("RECONNECTING", $"mirror {_currentMirrorIndex + 1}/{urls.Count}");
             UpdatePlaybackSummary("State: Failover");
             LogUi($"Failover: switching to mirror {_currentMirrorIndex + 1}/{urls.Count} (reason={reason})");
@@ -3090,6 +3110,7 @@ public partial class MainWindow : Window
                 : $"Playback failed ({reason}). Reconnect attempts exhausted ({maxReconnect}).";
             var msg = string.IsNullOrWhiteSpace(_lastPlaybackFailureDetail) ? baseMsg : $"{baseMsg} Last: {_lastPlaybackFailureDetail}";
             _playAttemptStartedUtc = DateTimeOffset.MinValue;
+            _lastFailoverAction = $"exhausted ({reason}), mirrors/reconnects done";
             _vm.PlayerStatusText = msg;
             SetLastError(msg);
             SetPlaybackState("ERROR");
@@ -3099,6 +3120,7 @@ public partial class MainWindow : Window
             _vm.ClearPlayingChannel();
             ClearTrackCombos();
             LogUi(msg);
+            if (TryAutoSkipToNextHealthyChannel(reason)) return;
             return;
         }
 
@@ -3108,10 +3130,55 @@ public partial class MainWindow : Window
             ? $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})..."
             : $"Playback {reason}. Reconnecting (attempt {_reconnectAttempts}/{maxReconnect})...";
         _playAttemptStartedUtc = DateTimeOffset.MinValue;
+        _lastFailoverAction = $"reconnect ({reason}) {_reconnectAttempts}/{maxReconnect} in {delayMs}ms";
         SetPlaybackState("RECONNECTING", $"{_reconnectAttempts}/{maxReconnect}");
         UpdatePlaybackSummary($"State: Reconnecting {_reconnectAttempts}/{maxReconnect}");
         LogUi($"Reconnect scheduled: attempt {_reconnectAttempts}/{maxReconnect} in {delayMs}ms (reason={reason})");
         SchedulePlayCurrentMirror(_vm.SelectedChannel.Key, delayMs);
+    }
+
+    private bool TryAutoSkipToNextHealthyChannel(string reason)
+    {
+        if (!_state.AutoSkipFailedChannel) return false;
+        if (_vm.FilteredChannels.Count == 0) return false;
+        if (_autoSkipChannelCount >= 20)
+        {
+            LogUi("Auto-skip stopped: skip limit reached (20).");
+            _vm.StatusText = "Auto-skip stopped (limit reached).";
+            return false;
+        }
+
+        var currentIdx = _vm.SelectedChannel == null ? -1 : _vm.FilteredChannels.IndexOf(_vm.SelectedChannel);
+        var start = currentIdx >= 0 ? currentIdx : 0;
+        for (int step = 1; step <= _vm.FilteredChannels.Count; step++)
+        {
+            var idx = (start + step) % _vm.FilteredChannels.Count;
+            var candidate = _vm.FilteredChannels[idx];
+            if (candidate == _vm.SelectedChannel) continue;
+            if (candidate.HasLastError) continue;
+
+            _autoSkipChannelCount++;
+            _vm.StatusText = $"Auto-skipping to next healthy channel: {candidate.Name}";
+            _vm.PlayerStatusText = $"Skipped failed channel. Trying next: {candidate.Name}...";
+            LogUi($"Auto-skip ({_autoSkipChannelCount}): {reason} -> {candidate.Name}");
+            _lastFailoverAction = $"auto-skip ({reason}) -> {candidate.Name}";
+
+            _isAutoSkippingChannel = true;
+            try
+            {
+                _vm.SelectedChannel = candidate;
+                ScrollSelectedChannelIntoView();
+            }
+            finally
+            {
+                _isAutoSkippingChannel = false;
+            }
+            return true;
+        }
+
+        LogUi("Auto-skip: no healthy channel found in current list.");
+        _vm.StatusText = "Auto-skip: no healthy channel found.";
+        return false;
     }
 
     private void SchedulePlayCurrentMirror(string channelKey, int delayMs)
