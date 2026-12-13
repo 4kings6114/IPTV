@@ -12,6 +12,7 @@ public class PlaylistLoadResult
     public List<Channel> Channels { get; set; } = new();
     public string Source { get; set; } = "";
     public string? Warning { get; set; }
+    public List<string> EpgUrls { get; set; } = new();
 }
 
 public class PlaylistService
@@ -22,7 +23,7 @@ public class PlaylistService
     public PlaylistService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-        Configure(25, "4KingsTV-WPF/0.53");
+        Configure(25, "4KingsTV-WPF/0.54");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -33,7 +34,7 @@ public class PlaylistService
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
         _http.Timeout = TimeSpan.FromSeconds(sec);
 
-        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.53" : userAgent.Trim();
+        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.54" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
         try
         {
@@ -41,7 +42,7 @@ public class PlaylistService
         }
         catch
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.53");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.54");
         }
     }
 
@@ -79,9 +80,11 @@ public class PlaylistService
 
         var text = IOFile.ReadAllText(path);
         TryWriteLastSuccessfulBackup(text);
+        var parsed = M3uParser.ParseWithMetadata(text);
         return Task.FromResult(new PlaylistLoadResult
         {
-            Channels = M3uParser.Parse(text),
+            Channels = parsed.Channels,
+            EpgUrls = parsed.EpgUrls,
             Source = "file"
         });
     }
@@ -94,9 +97,11 @@ public class PlaylistService
         var path = LastSuccessfulBackupPath;
         if (!IOFile.Exists(path)) throw new FileNotFoundException("No last successful playlist backup found.", path);
         var text = IOFile.ReadAllText(path);
+        var parsed = M3uParser.ParseWithMetadata(text);
         return Task.FromResult(new PlaylistLoadResult
         {
-            Channels = M3uParser.Parse(text),
+            Channels = parsed.Channels,
+            EpgUrls = parsed.EpgUrls,
             Source = "backup"
         });
     }
@@ -121,9 +126,11 @@ public class PlaylistService
             {
                 TryWriteCache(cachePath, text);
                 TryWriteLastSuccessfulBackup(text);
+                var parsed = M3uParser.ParseWithMetadata(text);
                 return new PlaylistLoadResult
                 {
-                    Channels = M3uParser.Parse(text),
+                    Channels = parsed.Channels,
+                    EpgUrls = parsed.EpgUrls,
                     Source = "online"
                 };
             }
@@ -134,9 +141,11 @@ public class PlaylistService
             if (!string.IsNullOrWhiteSpace(cached))
             {
                 TryWriteLastSuccessfulBackup(cached);
+                var parsed = M3uParser.ParseWithMetadata(cached);
                 return new PlaylistLoadResult
                 {
-                    Channels = M3uParser.Parse(cached),
+                    Channels = parsed.Channels,
+                    EpgUrls = parsed.EpgUrls,
                     Source = "cache",
                     Warning = ex.Message
                 };
@@ -148,9 +157,11 @@ public class PlaylistService
         if (!string.IsNullOrWhiteSpace(cachedEmpty))
         {
             TryWriteLastSuccessfulBackup(cachedEmpty);
+            var parsed = M3uParser.ParseWithMetadata(cachedEmpty);
             return new PlaylistLoadResult
             {
-                Channels = M3uParser.Parse(cachedEmpty),
+                Channels = parsed.Channels,
+                EpgUrls = parsed.EpgUrls,
                 Source = "cache",
                 Warning = "Empty online response."
             };

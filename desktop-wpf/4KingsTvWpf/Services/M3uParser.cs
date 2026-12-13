@@ -3,14 +3,22 @@ using FourKingsTvWpf.Models;
 
 namespace FourKingsTvWpf.Services;
 
+public class M3uParseResult
+{
+    public List<Channel> Channels { get; set; } = new();
+    public List<string> EpgUrls { get; set; } = new();
+}
+
 public static class M3uParser
 {
     private static readonly Regex AttrRegex = new(@"([A-Za-z0-9\-]+)=""(.*?)""", RegexOptions.Compiled);
 
-    public static List<Channel> Parse(string content)
+    public static List<Channel> Parse(string content) => ParseWithMetadata(content).Channels;
+
+    public static M3uParseResult ParseWithMetadata(string content)
     {
-        var channels = new List<Channel>();
-        if (string.IsNullOrWhiteSpace(content)) return channels;
+        var result = new M3uParseResult();
+        if (string.IsNullOrWhiteSpace(content)) return result;
 
         // Strip UTF-8 BOM / zero-width chars that can break first-line parsing.
         content = content.TrimStart('\uFEFF', '\u200B');
@@ -22,6 +30,16 @@ public static class M3uParser
         {
             var line = raw.Trim().TrimStart('\uFEFF', '\u200B');
             if (string.IsNullOrEmpty(line)) continue;
+
+            if (line.StartsWith("#EXTM3U", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var epgUrl in ExtractEpgUrls(line))
+                {
+                    if (!result.EpgUrls.Contains(epgUrl, StringComparer.OrdinalIgnoreCase))
+                        result.EpgUrls.Add(epgUrl);
+                }
+                continue;
+            }
 
             if (line.StartsWith("#EXTINF", StringComparison.OrdinalIgnoreCase))
             {
@@ -42,12 +60,12 @@ public static class M3uParser
             {
                 current.Urls.Add(line);
                 // Merge duplicates by name+group+first URL identity.
-                var existing = channels.FirstOrDefault(c =>
+                var existing = result.Channels.FirstOrDefault(c =>
                     string.Equals(c.Name, current.Name, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(c.Group, current.Group, StringComparison.OrdinalIgnoreCase));
                 if (existing == null)
                 {
-                    channels.Add(current);
+                    result.Channels.Add(current);
                 }
                 else
                 {
@@ -64,7 +82,28 @@ public static class M3uParser
             }
         }
 
-        return channels;
+        return result;
+    }
+
+    private static IEnumerable<string> ExtractEpgUrls(string extm3uLine)
+    {
+        var attrs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (Match m in AttrRegex.Matches(extm3uLine))
+            attrs[m.Groups[1].Value] = m.Groups[2].Value;
+
+        string? raw = null;
+        if (attrs.TryGetValue("url-tvg", out var u1) && !string.IsNullOrWhiteSpace(u1)) raw = u1;
+        else if (attrs.TryGetValue("x-tvg-url", out var u2) && !string.IsNullOrWhiteSpace(u2)) raw = u2;
+        if (string.IsNullOrWhiteSpace(raw)) yield break;
+
+        foreach (var part in raw.Split(new[] { ',', ';', '|' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (Uri.TryCreate(part, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                yield return part;
+            }
+        }
     }
 
     private static Channel ParseExtInf(string line)
