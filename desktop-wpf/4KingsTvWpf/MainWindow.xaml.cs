@@ -18,6 +18,10 @@ public partial class MainWindow : Window
     private readonly StateService _stateService = new();
     private readonly EpgService _epgService = new();
     private readonly System.Windows.Threading.DispatcherTimer _uiTimer = new();
+    private readonly System.Windows.Threading.DispatcherTimer _playDebounceTimer = new();
+    private Channel? _pendingPlayChannel;
+    private bool _pendingPlayUserInitiated;
+    private string _lastLogoUrl = "";
     private AppState _state = new();
 
     private LibVLC? _libVlc;
@@ -111,7 +115,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -122,6 +126,9 @@ public partial class MainWindow : Window
             _uiTimer.Interval = TimeSpan.FromSeconds(15);
             _uiTimer.Tick += (_, _) => RefreshLiveUi();
             _uiTimer.Start();
+
+            _playDebounceTimer.Interval = TimeSpan.FromMilliseconds(350);
+            _playDebounceTimer.Tick += PlayDebounceTimer_Tick;
 
             var playerReady = EnsurePlayerInitialized();
 
@@ -331,99 +338,121 @@ public partial class MainWindow : Window
 
     private void HookPlayerEvents(MediaPlayer player)
     {
-        player.Opening += (_, _) => Dispatcher.Invoke(() =>
+        player.Opening += (_, _) =>
         {
-            if (_userInitiatedStop) return;
-            SetPlaybackState("CONNECTING", $"mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel?.Urls.Count ?? 0)}");
-            _vm.PlayerStatusText = "Opening stream...";
-            UpdatePlaybackSummary("State: Opening");
-        });
+            var seq = _playSequence;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_userInitiatedStop || seq != _playSequence) return;
+                SetPlaybackState("CONNECTING", $"mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel?.Urls.Count ?? 0)}");
+                _vm.PlayerStatusText = "Opening stream...";
+                UpdatePlaybackSummary("State: Opening");
+            });
+        };
 
-        player.Playing += (_, _) => Dispatcher.Invoke(() =>
+        player.Playing += (_, _) =>
         {
-            _failoverAttemptsForCurrentPlay = 0;
-            _reconnectAttempts = 0;
-            _lastPlaybackFailureDetail = "";
-            _playAttemptStartedUtc = DateTimeOffset.MinValue;
-            SetLastError(null);
-            _vm.PlayerStatusText = "Playing.";
-            SetPlaybackState("PLAYING");
-            if (_vm.SelectedChannel != null)
+            var seq = _playSequence;
+            Dispatcher.InvokeAsync(() =>
             {
-                _vm.ClearChannelError(_vm.SelectedChannel.Key);
-                _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
-                _vm.MarkRecent(_vm.SelectedChannel);
-                UpdatePlaybackSummary("State: Playing");
-                UpdateStreamInfo();
-                RefreshTrackCombos();
-                ApplyCurrentDelays();
-                ApplyCurrentPlaybackRate();
-                PersistState();
-                LogUi($"Playback playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})");
-                var trackSeq = _playSequence;
-                _ = Task.Run(async () =>
-                {
-                    await Task.Delay(1500);
-                    try
-                    {
-                        await Dispatcher.InvokeAsync(() =>
-                        {
-                            if (trackSeq != _playSequence) return;
-                            RefreshTrackCombos();
-                        });
-                    }
-                    catch { }
-                });
-            }
-        });
-
-        player.Buffering += (_, args) => Dispatcher.Invoke(() =>
-        {
-            if (_userInitiatedStop) return;
-            if (args.Cache < 100)
-            {
-                _vm.PlayerStatusText = $"Buffering... {args.Cache:0}%";
-                SetPlaybackState("BUFFERING", $"{args.Cache:0}%");
-                UpdatePlaybackSummary($"State: Buffering {args.Cache:0}%");
-            }
-            else
-            {
-                _vm.PlayerStatusText = "Buffering complete.";
+                if (_userInitiatedStop || seq != _playSequence) return;
+                _failoverAttemptsForCurrentPlay = 0;
+                _reconnectAttempts = 0;
+                _lastPlaybackFailureDetail = "";
+                _playAttemptStartedUtc = DateTimeOffset.MinValue;
+                SetLastError(null);
+                _vm.PlayerStatusText = "Playing.";
                 SetPlaybackState("PLAYING");
-                UpdatePlaybackSummary("State: Playing");
-            }
-        });
+                if (_vm.SelectedChannel != null)
+                {
+                    _vm.ClearChannelError(_vm.SelectedChannel.Key);
+                    _vm.NowPlayingText = $"Playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})";
+                    _vm.MarkRecent(_vm.SelectedChannel);
+                    UpdatePlaybackSummary("State: Playing");
+                    UpdateStreamInfo();
+                    RefreshTrackCombos();
+                    ApplyCurrentDelays();
+                    ApplyCurrentPlaybackRate();
+                    PersistState();
+                    LogUi($"Playback playing: {_vm.SelectedChannel.Name} (mirror {_currentMirrorIndex + 1}/{Math.Max(1, _vm.SelectedChannel.Urls.Count)})");
+                    _ = Task.Run(async () =>
+                    {
+                        await Task.Delay(1500);
+                        try
+                        {
+                            await Dispatcher.InvokeAsync(() =>
+                            {
+                                if (seq != _playSequence) return;
+                                RefreshTrackCombos();
+                            });
+                        }
+                        catch { }
+                    });
+                }
+            });
+        };
 
-        player.EncounteredError += (_, _) => Dispatcher.Invoke(() =>
+        player.Buffering += (_, args) =>
         {
-            var host = TryGetHost(_vm.CurrentUrl);
-            var detail = string.IsNullOrWhiteSpace(host)
-                ? "Playback error reported by VLC."
-                : $"Playback error reported by VLC (host: {host}).";
-            _lastPlaybackFailureDetail = detail;
-            _vm.PlayerStatusText = "Playback error. Trying next mirror...";
-            SetLastError(detail);
-            SetPlaybackState("ERROR");
-            UpdatePlaybackSummary("State: Error");
-            LogUi($"Playback error: {_vm.SelectedChannel?.Name ?? "(unknown)"} | {detail}");
-            TryAutoFailover("error");
-        });
+            var seq = _playSequence;
+            var cache = args.Cache;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_userInitiatedStop || seq != _playSequence) return;
+                if (cache < 100)
+                {
+                    _vm.PlayerStatusText = $"Buffering... {cache:0}%";
+                    SetPlaybackState("BUFFERING", $"{cache:0}%");
+                    UpdatePlaybackSummary($"State: Buffering {cache:0}%");
+                }
+                else
+                {
+                    _vm.PlayerStatusText = "Buffering complete.";
+                    SetPlaybackState("PLAYING");
+                    UpdatePlaybackSummary("State: Playing");
+                }
+            });
+        };
 
-        player.EndReached += (_, _) => Dispatcher.Invoke(() =>
+        player.EncounteredError += (_, _) =>
         {
-            if (_userInitiatedStop) return;
-            var host = TryGetHost(_vm.CurrentUrl);
-            var detail = string.IsNullOrWhiteSpace(host)
-                ? "Stream ended unexpectedly."
-                : $"Stream ended unexpectedly (host: {host}).";
-            _lastPlaybackFailureDetail = detail;
-            _vm.PlayerStatusText = "Stream ended. Trying next mirror...";
-            SetLastError(detail);
-            SetPlaybackState("ERROR");
-            UpdatePlaybackSummary("State: Ended");
-            LogUi($"Playback ended unexpectedly: {_vm.SelectedChannel?.Name ?? "(unknown)"} | {detail}");
-            TryAutoFailover("ended");
-        });
+            var seq = _playSequence;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_userInitiatedStop || seq != _playSequence) return;
+                var host = TryGetHost(_vm.CurrentUrl);
+                var detail = string.IsNullOrWhiteSpace(host)
+                    ? "Playback error reported by VLC."
+                    : $"Playback error reported by VLC (host: {host}).";
+                _lastPlaybackFailureDetail = detail;
+                _vm.PlayerStatusText = "Playback error. Trying next mirror...";
+                SetLastError(detail);
+                SetPlaybackState("ERROR");
+                UpdatePlaybackSummary("State: Error");
+                LogUi($"Playback error: {_vm.SelectedChannel?.Name ?? "(unknown)"} | {detail}");
+                TryAutoFailover("error");
+            });
+        };
+
+        player.EndReached += (_, _) =>
+        {
+            var seq = _playSequence;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_userInitiatedStop || seq != _playSequence) return;
+                var host = TryGetHost(_vm.CurrentUrl);
+                var detail = string.IsNullOrWhiteSpace(host)
+                    ? "Stream ended unexpectedly."
+                    : $"Stream ended unexpectedly (host: {host}).";
+                _lastPlaybackFailureDetail = detail;
+                _vm.PlayerStatusText = "Stream ended. Trying next mirror...";
+                SetLastError(detail);
+                SetPlaybackState("ERROR");
+                UpdatePlaybackSummary("State: Ended");
+                LogUi($"Playback ended unexpectedly: {_vm.SelectedChannel?.Name ?? "(unknown)"} | {detail}");
+                TryAutoFailover("ended");
+            });
+        };
     }
 
     private async Task LoadSelectedPackAsync(bool restoreState = false)
@@ -727,60 +756,74 @@ public partial class MainWindow : Window
         }
         if (!_isAutoSkippingChannel)
             _autoSkipChannelCount = 0;
+
+        // Debounce rapid selection changes (arrow keys / fast clicks) to avoid UI hangs.
+        QueuePlayForSelectedChannel(userInitiated: true, debounce: true);
+    }
+
+    private void QueuePlayForSelectedChannel(bool userInitiated, bool debounce)
+    {
+        var ch = _vm.SelectedChannel;
+        if (ch == null) return;
+
+        _pendingPlayChannel = ch;
+        _pendingPlayUserInitiated = userInitiated;
+        _playDebounceTimer.Stop();
+
+        if (!debounce)
+        {
+            PlayDebounceTimer_Tick(null, EventArgs.Empty);
+            return;
+        }
+
+        _playDebounceTimer.Start();
+    }
+
+    private void PlayDebounceTimer_Tick(object? sender, EventArgs e)
+    {
+        _playDebounceTimer.Stop();
+        var ch = _pendingPlayChannel;
+        _pendingPlayChannel = null;
+        if (ch == null) return;
+        if (!ReferenceEquals(_vm.SelectedChannel, ch)) return; // stale
+
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
         _reconnectAttempts = 0;
-        PlayCurrentMirror(userInitiated: true);
-        PersistState();
+        PlayCurrentMirror(userInitiated: _pendingPlayUserInitiated);
     }
 
     private void UpdateChannelLogo()
     {
-        var hasChannel = _vm.SelectedChannel != null;
-        System.Windows.Media.Imaging.BitmapImage? sideBmp = null;
-        System.Windows.Media.Imaging.BitmapImage? heroBmp = null;
-        System.Windows.Media.Imaging.BitmapImage? playerBmp = null;
-
+        System.Windows.Media.Imaging.BitmapImage? bmp = null;
         try
         {
-            var url = _vm.SelectedChannel?.LogoUrl;
-            if (hasChannel && !string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+            var url = _vm.SelectedChannel?.LogoUrl?.Trim() ?? "";
+            if (string.Equals(url, _lastLogoUrl, StringComparison.Ordinal) && ChannelLogoImage.Source != null)
+                return;
+
+            _lastLogoUrl = url;
+
+            if (!string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
             {
-                sideBmp = new System.Windows.Media.Imaging.BitmapImage();
-                sideBmp.BeginInit();
-                sideBmp.UriSource = uri;
-                sideBmp.DecodePixelWidth = 128;
-                sideBmp.EndInit();
-
-                heroBmp = new System.Windows.Media.Imaging.BitmapImage();
-                heroBmp.BeginInit();
-                heroBmp.UriSource = uri;
-                heroBmp.DecodePixelWidth = 256;
-                heroBmp.EndInit();
-
-                playerBmp = new System.Windows.Media.Imaging.BitmapImage();
-                playerBmp.BeginInit();
-                playerBmp.UriSource = uri;
-                playerBmp.DecodePixelWidth = 96;
-                playerBmp.EndInit();
+                bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = uri;
+                bmp.DecodePixelWidth = 160;
+                bmp.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile;
+                bmp.EndInit();
+                // Async download by default (no OnLoad) to keep UI responsive.
             }
         }
         catch
         {
-            sideBmp = null;
-            heroBmp = null;
-            playerBmp = null;
+            bmp = null;
         }
 
-        ChannelLogoImage.Source = sideBmp;
-        ChannelLogoBorder.Visibility = Visibility.Visible;
-
-        HeroLogoImage.Source = heroBmp;
-        HeroLogoBorder.Visibility = Visibility.Visible;
-
-        PlayerLogoImage.Source = playerBmp;
-        PlayerLogoBorder.Visibility = Visibility.Visible;
+        ChannelLogoImage.Source = bmp;
+        HeroLogoImage.Source = bmp;
+        PlayerLogoImage.Source = bmp;
     }
 
     private void SetLastError(string? message)
@@ -1482,7 +1525,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1532,7 +1575,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.57" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.58" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1548,7 +1591,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1729,7 +1772,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -1845,15 +1888,11 @@ public partial class MainWindow : Window
     private void PlayChannelFromUi(Channel? channel)
     {
         if (channel == null) return;
-        var seqBefore = _playSequence;
-        bool wasSame = ReferenceEquals(_vm.SelectedChannel, channel);
-        if (!wasSame)
-            _vm.SelectedChannel = channel;
+        CancelPendingPlayDebounce();
+        if (!ReferenceEquals(_vm.SelectedChannel, channel))
+            _vm.SelectedChannel = channel; // triggers SelectionChanged which may queue debounce; we cancel below.
 
-        // If selection change already triggered playback for this channel, avoid double-start.
-        if (!wasSame && _playSequence != seqBefore && ReferenceEquals(_vm.SelectedChannel, channel))
-            return;
-
+        CancelPendingPlayDebounce();
         _autoSkipChannelCount = 0;
         _currentMirrorIndex = 0;
         _failoverAttemptsForCurrentPlay = 0;
@@ -3037,7 +3076,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.57.0",
+                $"Version: 0.58.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -3379,8 +3418,15 @@ public partial class MainWindow : Window
         return urls;
     }
 
+    private void CancelPendingPlayDebounce()
+    {
+        _playDebounceTimer.Stop();
+        _pendingPlayChannel = null;
+    }
+
     private void PlayCurrentMirror(bool userInitiated)
     {
+        CancelPendingPlayDebounce();
         if (_vm.SelectedChannel == null) return;
         if (_libVlc == null || _mediaPlayer == null)
         {
@@ -3426,13 +3472,19 @@ public partial class MainWindow : Window
 
             var old = _currentMedia;
             _currentMedia = null;
-            old?.Dispose();
+            if (old != null)
+            {
+                _ = Task.Run(() =>
+                {
+                    try { old.Dispose(); } catch { }
+                });
+            }
 
             var media = new Media(_libVlc, url, FromType.FromLocation);
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.58" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
