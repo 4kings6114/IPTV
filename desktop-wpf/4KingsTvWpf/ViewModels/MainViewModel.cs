@@ -23,6 +23,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _epgNowText = "Now: —";
     private string _epgNextText = "Next: —";
     private string _epgStatusText = "EPG: not loaded";
+    private bool _hideFailedChannels;
 
     public ObservableCollection<PlaylistPack> Packs { get; } = new();
     public ObservableCollection<Channel> AllChannels { get; } = new();
@@ -131,7 +132,7 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public IReadOnlyList<string> SortModes { get; } = new[] { "Default", "Name", "GroupName" };
+    public IReadOnlyList<string> SortModes { get; } = new[] { "Default", "Name", "GroupName", "HealthyFirst" };
 
     public string EpgNowText
     {
@@ -149,6 +150,12 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _epgStatusText;
         set { _epgStatusText = value; OnPropertyChanged(); }
+    }
+
+    public bool HideFailedChannels
+    {
+        get => _hideFailedChannels;
+        set { _hideFailedChannels = value; OnPropertyChanged(); ApplyFilter(); OnPropertyChanged(nameof(ActiveFilterSummaryText)); }
     }
 
     public bool IsAllMode => FilterMode == "All";
@@ -229,6 +236,11 @@ public class MainViewModel : INotifyPropertyChanged
             src = src.Where(c => string.Equals(c.Group, SelectedGroup, StringComparison.OrdinalIgnoreCase));
         }
 
+        if (_hideFailedChannels && FilterMode != "Errors")
+        {
+            src = src.Where(c => !c.HasLastError);
+        }
+
         if (!string.IsNullOrWhiteSpace(q))
         {
             src = src.Where(c =>
@@ -294,6 +306,8 @@ public class MainViewModel : INotifyPropertyChanged
             if (FilterMode == "Favorites") return "No favorite channels yet.";
             if (FilterMode == "Recent") return "No recently played channels yet.";
             if (FilterMode == "Errors") return "No failed channels. Playback errors will appear here.";
+            if (_hideFailedChannels)
+                return "No visible channels (failed channels are hidden).";
             if (!string.IsNullOrWhiteSpace(SelectedGroup) && !string.Equals(SelectedGroup, "All groups", StringComparison.OrdinalIgnoreCase))
                 return $"No channels in \"{SelectedGroup}\".";
             return "No channels found.";
@@ -319,6 +333,12 @@ public class MainViewModel : INotifyPropertyChanged
             var q = (SearchText ?? "").Trim();
             if (!string.IsNullOrWhiteSpace(q))
                 parts.Add($"Search: \"{q}\"");
+
+            if (_hideFailedChannels && FilterMode != "Errors")
+                parts.Add("Hiding failed");
+
+            if (string.Equals(SortMode, "HealthyFirst", StringComparison.OrdinalIgnoreCase))
+                parts.Add("Sort: Healthy first");
 
             return "Showing: " + string.Join(" • ", parts);
         }
@@ -367,7 +387,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(channelKey)) return;
         foreach (var ch in AllChannels.Where(x => string.Equals(x.Key, channelKey, StringComparison.OrdinalIgnoreCase)))
             ch.LastError = message ?? "";
-        if (FilterMode == "Errors") ApplyFilter();
+        if (FilterMode == "Errors" || HideFailedChannels) ApplyFilter();
         OnPropertyChanged(nameof(ShowEmptyChannelState));
         OnPropertyChanged(nameof(EmptyChannelStateText));
         // update count suffix
@@ -382,7 +402,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(channelKey)) return;
         foreach (var ch in AllChannels.Where(x => string.Equals(x.Key, channelKey, StringComparison.OrdinalIgnoreCase)))
             ch.LastError = "";
-        if (FilterMode == "Errors") ApplyFilter();
+        if (FilterMode == "Errors" || HideFailedChannels) ApplyFilter();
         var groupCount = Math.Max(0, Groups.Count - 1);
         var errCount = AllChannels.Count(c => c.HasLastError);
         var errSuffix = errCount > 0 ? $"  •  {errCount} failed" : "";
@@ -393,12 +413,15 @@ public class MainViewModel : INotifyPropertyChanged
     {
         foreach (var ch in AllChannels)
             ch.LastError = "";
-        if (FilterMode == "Errors") ApplyFilter();
-        var groupCount = Math.Max(0, Groups.Count - 1);
-        ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups";
-        OnPropertyChanged(nameof(ShowEmptyChannelState));
-        OnPropertyChanged(nameof(EmptyChannelStateText));
-        OnPropertyChanged(nameof(ActiveFilterSummaryText));
+        if (FilterMode == "Errors" || HideFailedChannels) ApplyFilter();
+        else
+        {
+            var groupCount = Math.Max(0, Groups.Count - 1);
+            ChannelsCountText = $"{FilteredChannels.Count} / {AllChannels.Count} channels  •  {groupCount} groups";
+            OnPropertyChanged(nameof(ShowEmptyChannelState));
+            OnPropertyChanged(nameof(EmptyChannelStateText));
+            OnPropertyChanged(nameof(ActiveFilterSummaryText));
+        }
     }
 
     public void ResetFiltersToAll()
