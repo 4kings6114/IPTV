@@ -104,7 +104,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -905,6 +905,63 @@ public partial class MainWindow : Window
         LogUi("Favorites cleared by user.");
     }
 
+    private async void LoadLastBackup_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            CancelPlaylistLoad();
+            _vm.StatusText = "Loading last playlist backup...";
+            var result = await _playlistService.LoadLastBackupAsync();
+            _currentSourceMode = "backup";
+            _currentCustomSource = _playlistService.LastSuccessfulBackupPath;
+            _vm.LoadChannels(result.Channels);
+            _vm.ResetFiltersToAll();
+            _lastPlaylistLoadedAt = DateTimeOffset.Now;
+            _lastPlaylistSourceLabel = "Last backup";
+            _vm.PlaylistStatusText = $"Playlist: Last backup • loaded {_lastPlaylistLoadedAt.Value:HH:mm:ss} • {result.Channels.Count} channels";
+            _vm.StatusText = result.Channels.Count == 0
+                ? "Backup loaded but no channels were found."
+                : $"Loaded last backup ({result.Channels.Count} channels).";
+            LogUi($"Loaded last backup: {result.Channels.Count} channels");
+            PersistState();
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not load last backup: " + ex.Message;
+            _vm.PlaylistStatusText = "Playlist: backup load failed.";
+            LogUi("Last backup load failed: " + ex.Message);
+        }
+    }
+
+    private void CopyFailedChannels_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var failed = _vm.AllChannels.Where(c => c.HasLastError).ToList();
+            if (failed.Count == 0)
+            {
+                _vm.StatusText = "No failed channels to copy.";
+                return;
+            }
+
+            var lines = new List<string>
+            {
+                $"# 4KingsTV failed channels ({failed.Count})",
+                ""
+            };
+            foreach (var ch in failed.Take(2000))
+            {
+                lines.Add($"{ch.Name} | {ch.Group} | {ch.PrimaryUrl} | ERROR: {ch.LastError}");
+            }
+            Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            _vm.StatusText = $"Copied {failed.Count} failed channel(s) to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy failed channels: " + ex.Message;
+        }
+    }
+
     private void CopyFilteredChannels_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -1103,7 +1160,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1150,7 +1207,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.40" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.41" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1166,7 +1223,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -2477,12 +2534,14 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.40.0",
+                $"Version: 0.41.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
                 $"Last playlist load: {(_lastPlaylistLoadedAt.HasValue ? _lastPlaylistLoadedAt.Value.ToString("yyyy-MM-dd HH:mm:ss zzz") : "—")}",
                 $"Last playlist source: {(string.IsNullOrWhiteSpace(_lastPlaylistSourceLabel) ? "—" : _lastPlaylistSourceLabel)}",
+                $"Last backup path: {_playlistService.LastSuccessfulBackupPath}",
+                $"Last backup exists: {File.Exists(_playlistService.LastSuccessfulBackupPath)}",
                 $"Selected channel: {ch?.Name ?? "(none)"}",
                 $"Channel group: {ch?.Group ?? ""}",
                 $"Channel key: {ch?.Key ?? ""}",
@@ -2728,7 +2787,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.40" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);

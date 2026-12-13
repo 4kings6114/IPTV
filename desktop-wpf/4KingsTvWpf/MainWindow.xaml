@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.40.0 - playlist load status in UI" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.41.0 - playlist backup + failed-channel export" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.40" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.41" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -181,6 +181,8 @@
                                     <Button Content="Import settings" Click="ImportSettings_Click"/>
                                     <Button Content="Clear recent" Click="ClearRecent_Click"/>
                                     <Button Content="Clear favorites" Click="ClearFavorites_Click"/>
+                                    <Button Content="Load last backup" Click="LoadLastBackup_Click"/>
+                                    <Button Content="Copy failed channels" Click="CopyFailedChannels_Click"/>
                                     <Button Content="Copy filtered channels" Click="CopyFilteredChannels_Click"/>
                                     <Button Content="Export filtered M3U" Click="ExportFilteredM3u_Click"/>
                                     <Button Content="Clear playlist cache" Click="ClearCache_Click"/>

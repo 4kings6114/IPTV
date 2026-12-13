@@ -22,7 +22,7 @@ public class PlaylistService
     public PlaylistService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-        Configure(25, "4KingsTV-WPF/0.40");
+        Configure(25, "4KingsTV-WPF/0.41");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -33,7 +33,7 @@ public class PlaylistService
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
         _http.Timeout = TimeSpan.FromSeconds(sec);
 
-        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.40" : userAgent.Trim();
+        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.41" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
         try
         {
@@ -41,7 +41,7 @@ public class PlaylistService
         }
         catch
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.40");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.41");
         }
     }
 
@@ -78,6 +78,7 @@ public class PlaylistService
         if (!IOFile.Exists(path)) throw new FileNotFoundException("Playlist file not found.", path);
 
         var text = IOFile.ReadAllText(path);
+        TryWriteLastSuccessfulBackup(text);
         return Task.FromResult(new PlaylistLoadResult
         {
             Channels = M3uParser.Parse(text),
@@ -86,6 +87,29 @@ public class PlaylistService
     }
 
     public string GetCacheDirectory() => _cacheDir;
+    public string LastSuccessfulBackupPath => IOPath.Combine(_cacheDir, "last_successful.m3u");
+
+    public Task<PlaylistLoadResult> LoadLastBackupAsync()
+    {
+        var path = LastSuccessfulBackupPath;
+        if (!IOFile.Exists(path)) throw new FileNotFoundException("No last successful playlist backup found.", path);
+        var text = IOFile.ReadAllText(path);
+        return Task.FromResult(new PlaylistLoadResult
+        {
+            Channels = M3uParser.Parse(text),
+            Source = "backup"
+        });
+    }
+
+    private void TryWriteLastSuccessfulBackup(string text)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(text))
+                IOFile.WriteAllText(LastSuccessfulBackupPath, text);
+        }
+        catch { }
+    }
 
     private async Task<PlaylistLoadResult> LoadFromUrlInternalAsync(string url, string cacheKey, CancellationToken ct)
     {
@@ -96,6 +120,7 @@ public class PlaylistService
             if (!string.IsNullOrWhiteSpace(text))
             {
                 TryWriteCache(cachePath, text);
+                TryWriteLastSuccessfulBackup(text);
                 return new PlaylistLoadResult
                 {
                     Channels = M3uParser.Parse(text),
@@ -108,6 +133,7 @@ public class PlaylistService
             var cached = TryReadCache(cachePath);
             if (!string.IsNullOrWhiteSpace(cached))
             {
+                TryWriteLastSuccessfulBackup(cached);
                 return new PlaylistLoadResult
                 {
                     Channels = M3uParser.Parse(cached),
@@ -121,6 +147,7 @@ public class PlaylistService
         var cachedEmpty = TryReadCache(cachePath);
         if (!string.IsNullOrWhiteSpace(cachedEmpty))
         {
+            TryWriteLastSuccessfulBackup(cachedEmpty);
             return new PlaylistLoadResult
             {
                 Channels = M3uParser.Parse(cachedEmpty),
