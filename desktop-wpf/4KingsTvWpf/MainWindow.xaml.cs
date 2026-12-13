@@ -1890,7 +1890,7 @@ public partial class MainWindow : Window
         try
         {
             if (_mediaPlayer != null)
-                _mediaPlayer.AudioDelay = (long)_audioDelayMs * 1000L;
+                _mediaPlayer.SetAudioDelay((long)_audioDelayMs * 1000L);
         }
         catch (Exception ex)
         {
@@ -1905,7 +1905,7 @@ public partial class MainWindow : Window
         try
         {
             if (_mediaPlayer != null)
-                _mediaPlayer.SpuDelay = (long)_subtitleDelayMs * 1000L;
+                _mediaPlayer.SetSpuDelay((long)_subtitleDelayMs * 1000L);
         }
         catch (Exception ex)
         {
@@ -1927,8 +1927,8 @@ public partial class MainWindow : Window
         try
         {
             if (_mediaPlayer == null) return;
-            _mediaPlayer.AudioDelay = (long)_audioDelayMs * 1000L;
-            _mediaPlayer.SpuDelay = (long)_subtitleDelayMs * 1000L;
+            _mediaPlayer.SetAudioDelay((long)_audioDelayMs * 1000L);
+            _mediaPlayer.SetSpuDelay((long)_subtitleDelayMs * 1000L);
         }
         catch { }
     }
@@ -1941,8 +1941,8 @@ public partial class MainWindow : Window
         {
             if (_mediaPlayer != null)
             {
-                _mediaPlayer.AudioDelay = 0;
-                _mediaPlayer.SpuDelay = 0;
+                _mediaPlayer.SetAudioDelay(0);
+                _mediaPlayer.SetSpuDelay(0);
             }
         }
         catch { }
