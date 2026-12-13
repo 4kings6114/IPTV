@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.49.0)
+## Current features (v0.50.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
@@ -12,7 +12,7 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **EPG**: multi-source XMLTV EPG with local cache, Now/Next + guide, guide filter (title/description) + jump-to-now, selected-program details/description panel, clearer no-match/no-current-data status with match debug, Copy EPG debug action, scheduled auto-refresh (stale > 6h) with auto-retry backoff on failure, Now-program labels on channel cards, improved channel-name matching, EPG match debug in diagnostics/copy-details
 - **Playlist management**: save/load/delete custom playlists, edit selected saved playlist, `Paste + load` from clipboard, drag-drop `.m3u/.m3u8` files (or dropped URL text), clearer invalid-source/no-channels error messages, clear recent/favorites, copy/export filtered channels as M3U, last playlist load status in UI, automatic last-successful playlist backup + manual/auto load-backup recovery
 - **Playback controls polish**: aspect ratio selector (Default/16:9/4:3/1:1/21:9/Fill, persisted), playback speed control (persisted), snapshot capture to Pictures, audio/subtitle track selection, audio/subtitle delay controls (persisted), clearer buffering/reconnecting status details, `Ctrl+Up/Down` and mouse-wheel volume control, fullscreen/compact mode hint overlay
-- **Filter/navigation UX**: active `All/Favorites/Recent/Errors` filter highlighting with counts, active filter summary, `Enter` to play selected channel, `Ctrl+F` to focus search, `Prev ch`/`Next ch` buttons and `Ctrl+Left/Right` to switch channels
+- **Filter/navigation UX**: active `All/Favorites/Recent/Errors` filter highlighting with counts, active filter summary, `Enter` to play selected channel, `Ctrl+F` to focus search, `Prev ch`/`Next ch`/`Next healthy` buttons and `Ctrl+Left/Right` to switch channels
 - **Channel list polish**: clearer selected/playing card highlight, preserved selection during filter/search rebuild, auto-scroll to selected channel, channel/group counts
 - **Playlist loading fix**: manual playlist loads reset stale filters (group/favorites/recent) to avoid empty results; M3U parser strips UTF-8 BOM
 - Playlist pack selector (Main, Persian, Movies, Sports, News, Music)
@@ -35,7 +35,7 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **Always on top** option
 - **Automatic mirror failover** when a stream errors/ends (configurable), with last failover action recorded in diagnostics
 - **Auto-reconnect with backoff** when mirrors are exhausted/single-mirror streams fail (configurable max attempts)
-- **Optional auto-skip** to next healthy channel when a channel exhausts failover/reconnect attempts
+- **Optional auto-skip** to next healthy channel when a channel exhausts failover/reconnect attempts, plus manual `Next healthy` navigation
 - **Favorites** and **Recent channels** (saved locally)
 - **Advanced settings**: auto-play last channel, auto-failover, auto-skip failed channels, always-on-top, network caching, failover delay, max reconnect attempts, playlist load timeout, User-Agent, EPG URLs
 - **Settings persistence** (last source/channel/group/sort, custom playlists, volume, mute, filters, layout/playback/network settings, EPG URLs)
