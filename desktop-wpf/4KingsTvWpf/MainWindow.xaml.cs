@@ -105,7 +105,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.45" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -1023,6 +1023,37 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CopyEpgDebug_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.SelectedChannel == null)
+        {
+            _vm.StatusText = "No channel selected.";
+            return;
+        }
+        try
+        {
+            var ch = _vm.SelectedChannel;
+            var dbg = _epgService.GetMatchDebug(ch);
+            var lines = new List<string>
+            {
+                $"Channel: {ch.Name}",
+                $"TvgId: {ch.TvgId}",
+                $"EPG match: {dbg}",
+                $"EPG loaded: {_epgService.IsLoaded}",
+                $"EPG channels: {_epgService.ChannelCount}",
+                $"EPG loaded at (UTC): {(_epgService.LoadedAt == default ? "never" : _epgService.LoadedAt.ToString("O"))}",
+                $"Now: {_vm.EpgNowText}",
+                $"Next: {_vm.EpgNextText}"
+            };
+            Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            _vm.StatusText = "EPG debug copied to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not copy EPG debug: " + ex.Message;
+        }
+    }
+
     private void ExportFilteredM3u_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -1191,7 +1222,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.45" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1238,7 +1269,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.45" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.46" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1254,7 +1285,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.45" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1762,7 +1793,7 @@ public partial class MainWindow : Window
         OpenInVlc(url);
     }
 
-    private static string BuildChannelDetails(Channel ch, string? currentUrl = null)
+    private string BuildChannelDetails(Channel ch, string? currentUrl = null)
     {
         var lines = new List<string>
         {
@@ -1780,6 +1811,14 @@ public partial class MainWindow : Window
             for (int i = 0; i < ch.Urls.Count; i++) lines.Add($"  [{i + 1}] {ch.Urls[i]}");
         }
         if (ch.HasLastError) lines.Add($"Last error: {ch.LastError}");
+        try
+        {
+            var epgDbg = _epgService.GetMatchDebug(ch);
+            lines.Add($"EPG match: {epgDbg}");
+        }
+        catch { }
+        if (!string.IsNullOrWhiteSpace(ch.EpgNow)) lines.Add($"EPG now: {ch.EpgNow}");
+        if (!string.IsNullOrWhiteSpace(ch.EpgNext)) lines.Add($"EPG next: {ch.EpgNext}");
         return string.Join(Environment.NewLine, lines);
     }
 
@@ -2565,7 +2604,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.45.0",
+                $"Version: 0.46.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2911,7 +2950,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.45" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.46" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
