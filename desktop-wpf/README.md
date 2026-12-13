@@ -2,7 +2,7 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.35.0)
+## Current features (v0.36.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
@@ -11,7 +11,7 @@ This folder contains the **native Windows IPTV desktop app** built with **C# / .
 - **Diagnostics/logging**: in-app recent log + `app.log`, VLC warning/error logs captured for playback troubleshooting, richer diagnostics copy
 - **EPG**: multi-source XMLTV EPG with local cache, Now/Next + guide, scheduled auto-refresh (stale > 6h), Now-program labels on channel cards, improved channel-name matching, EPG match debug in diagnostics
 - **Playlist management**: save/load/delete custom playlists, edit selected saved playlist, `Paste + load` from clipboard, drag-drop `.m3u/.m3u8` files (or dropped URL text), clearer invalid-source/no-channels error messages
-- **Playback controls polish**: aspect ratio selector (Default/16:9/4:3/1:1/21:9/Fill, persisted), snapshot capture to Pictures, audio/subtitle track selection, audio/subtitle delay controls, clearer buffering/reconnecting status details, `Ctrl+Up/Down` and mouse-wheel volume control, fullscreen/compact mode hint overlay
+- **Playback controls polish**: aspect ratio selector (Default/16:9/4:3/1:1/21:9/Fill, persisted), playback speed control (persisted), snapshot capture to Pictures, audio/subtitle track selection, audio/subtitle delay controls, clearer buffering/reconnecting status details, `Ctrl+Up/Down` and mouse-wheel volume control, fullscreen/compact mode hint overlay
 - **Filter/navigation UX**: active `All/Favorites/Recent` filter highlighting, active filter summary, `Enter` to play selected channel, `Ctrl+F` to focus search
 - **Channel list polish**: clearer selected/playing card highlight, preserved selection during filter/search rebuild, auto-scroll to selected channel, channel/group counts
 - **Playlist loading fix**: manual playlist loads reset stale filters (group/favorites/recent) to avoid empty results; M3U parser strips UTF-8 BOM

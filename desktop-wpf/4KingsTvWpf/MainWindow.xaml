@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.35.0 - audio/subtitle delay controls" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.36.0 - playback speed control" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -160,7 +160,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.35" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.36" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -648,6 +648,19 @@
                                 <ComboBoxItem Content="1:1"/>
                                 <ComboBoxItem Content="21:9"/>
                                 <ComboBoxItem Content="Fill"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Speed" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="PlaybackSpeedCombo" Width="90" SelectionChanged="PlaybackSpeedCombo_SelectionChanged">
+                                <ComboBoxItem Content="0.5x"/>
+                                <ComboBoxItem Content="0.75x"/>
+                                <ComboBoxItem Content="1x" IsSelected="True"/>
+                                <ComboBoxItem Content="1.25x"/>
+                                <ComboBoxItem Content="1.5x"/>
+                                <ComboBoxItem Content="2x"/>
                             </ComboBox>
                         </StackPanel>
                     </Border>
