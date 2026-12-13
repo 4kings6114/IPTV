@@ -49,6 +49,8 @@ public partial class MainWindow : Window
     private bool _isRefreshingTracks;
     private int _audioDelayMs;
     private int _subtitleDelayMs;
+    private DateTimeOffset? _lastPlaylistLoadedAt;
+    private string _lastPlaylistSourceLabel = "";
     private WindowState _restoreWindowState = WindowState.Normal;
     private WindowStyle _restoreWindowStyle = WindowStyle.SingleBorderWindow;
     private ResizeMode _restoreResizeMode = ResizeMode.CanResize;
@@ -102,7 +104,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.38" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -348,6 +350,8 @@ public partial class MainWindow : Window
 
             ScrollSelectedChannelIntoView();
             RefreshEpgForVisibleChannels();
+            _lastPlaylistLoadedAt = DateTimeOffset.Now;
+            _lastPlaylistSourceLabel = $"{_vm.SelectedPack?.Title} ({result.Source})";
             PersistState();
             LogUi($"Playlist load completed (pack): {_vm.SelectedPack?.Title}, {result.Channels.Count} channels, source={result.Source}");
         }
@@ -475,6 +479,8 @@ public partial class MainWindow : Window
 
             ScrollSelectedChannelIntoView();
             RefreshEpgForVisibleChannels();
+            _lastPlaylistLoadedAt = DateTimeOffset.Now;
+            _lastPlaylistSourceLabel = $"Custom ({result.Source})";
             PersistState();
             LogUi($"Playlist load completed (custom): {source}, {result.Channels.Count} channels, source={result.Source}");
         }
@@ -923,6 +929,50 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ExportFilteredM3u_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_vm.FilteredChannels.Count == 0)
+            {
+                _vm.StatusText = "No filtered channels to export.";
+                return;
+            }
+
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export filtered channels as M3U",
+                Filter = "M3U Playlist (*.m3u)|*.m3u|All files (*.*)|*.*",
+                FileName = "4kings-filtered.m3u"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("#EXTM3U");
+            foreach (var ch in _vm.FilteredChannels)
+            {
+                var logo = string.IsNullOrWhiteSpace(ch.LogoUrl) ? "" : $" tvg-logo=\"{EscapeM3uAttr(ch.LogoUrl)}\"";
+                var group = string.IsNullOrWhiteSpace(ch.Group) ? "" : $" group-title=\"{EscapeM3uAttr(ch.Group)}\"";
+                var tvgId = string.IsNullOrWhiteSpace(ch.TvgId) ? "" : $" tvg-id=\"{EscapeM3uAttr(ch.TvgId)}\"";
+                sb.AppendLine($"#EXTINF:-1{tvgId}{logo}{group},{ch.Name}");
+                sb.AppendLine(ch.PrimaryUrl ?? "");
+            }
+
+            File.WriteAllText(dlg.FileName, sb.ToString(), new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            _vm.StatusText = $"Exported {_vm.FilteredChannels.Count} channel(s) to M3U.";
+            LogUi($"Exported filtered channels M3U: {dlg.FileName} ({_vm.FilteredChannels.Count})");
+        }
+        catch (Exception ex)
+        {
+            _vm.StatusText = "Could not export M3U: " + ex.Message;
+        }
+    }
+
+    private static string EscapeM3uAttr(string value)
+    {
+        return (value ?? "").Replace("\"", "'");
+    }
+
     private void GroupCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_isInitializing) return;
@@ -1047,7 +1097,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.38" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1094,7 +1144,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.38" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.39" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1110,7 +1160,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.38" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -2421,10 +2471,12 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.38.0",
+                $"Version: 0.39.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
+                $"Last playlist load: {(_lastPlaylistLoadedAt.HasValue ? _lastPlaylistLoadedAt.Value.ToString("yyyy-MM-dd HH:mm:ss zzz") : "—")}",
+                $"Last playlist source: {(string.IsNullOrWhiteSpace(_lastPlaylistSourceLabel) ? "—" : _lastPlaylistSourceLabel)}",
                 $"Selected channel: {ch?.Name ?? "(none)"}",
                 $"Channel group: {ch?.Group ?? ""}",
                 $"Channel key: {ch?.Key ?? ""}",
@@ -2670,7 +2722,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.38" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.39" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
