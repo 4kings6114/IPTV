@@ -111,7 +111,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -169,7 +169,8 @@ public partial class MainWindow : Window
             _ = RefreshEpgAsync(silent: true);
             if (!playerReady && _libVlc == null)
             {
-                _vm.StatusText = (_vm.StatusText ?? "") + "  [Video engine unavailable — restart app; if it persists check LibVLC runtime files.]";
+                var reason = string.IsNullOrWhiteSpace(_playerInitError) ? "unknown init error" : _playerInitError;
+                _vm.StatusText = (_vm.StatusText ?? "") + $"  [Video engine unavailable: {reason}. Check app.log / diagnostics.]";
             }
         }
         catch (Exception ex)
@@ -182,12 +183,25 @@ public partial class MainWindow : Window
         }
     }
 
+    private string _playerInitError = "";
+
     private bool EnsurePlayerInitialized()
     {
         if (_libVlc != null && _mediaPlayer != null) return true;
         try
         {
-            Core.Initialize();
+            var libvlcDir = ResolveLibVlcDirectory();
+            if (!string.IsNullOrWhiteSpace(libvlcDir))
+            {
+                LogUi($"VLC init: using libvlc directory: {libvlcDir}");
+                Core.Initialize(libvlcDir);
+            }
+            else
+            {
+                LogUi("VLC init: no explicit libvlc directory found, using default probe.");
+                Core.Initialize();
+            }
+
             if (_libVlc == null)
             {
                 _libVlc = new LibVLC();
@@ -218,15 +232,101 @@ public partial class MainWindow : Window
                 }
                 catch { }
             }
+            _playerInitError = "";
             LogUi($"VLC init: libVlc={(_libVlc != null)}, mediaPlayer={(_mediaPlayer != null)}, videoView={VideoView != null}");
             return _libVlc != null && _mediaPlayer != null;
         }
         catch (Exception ex)
         {
-            LogUi("VLC init failed: " + ex.Message);
+            _playerInitError = ex.Message;
+            var detail = "VLC init failed: " + ex;
+            LogUi(detail);
+            try { LogUi("VLC init probe paths: " + DescribeLibVlcProbePaths()); } catch { }
             _vm.StatusText = "Video player init failed: " + ex.Message;
             return false;
         }
+    }
+
+    private static string DescribeLibVlcProbePaths()
+    {
+        var lines = new List<string>();
+        void Add(string label, string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return;
+            try
+            {
+                var exists = Directory.Exists(path);
+                var lib = IOPath.Combine(path, "libvlc.dll");
+                var core = IOPath.Combine(path, "libvlccore.dll");
+                lines.Add($"{label}={path} exists={exists} libvlc.dll={File.Exists(lib)} libvlccore.dll={File.Exists(core)}");
+            }
+            catch (Exception ex)
+            {
+                lines.Add($"{label}={path} error={ex.Message}");
+            }
+        }
+
+        var baseDir = AppContext.BaseDirectory;
+        Add("BaseDirectory", baseDir);
+        Add("BaseDirectory/libvlc/win-x64", IOPath.Combine(baseDir, "libvlc", "win-x64"));
+        var proc = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(proc))
+        {
+            var exeDir = IOPath.GetDirectoryName(proc);
+            Add("ExeDir", exeDir);
+            if (!string.IsNullOrWhiteSpace(exeDir))
+                Add("ExeDir/libvlc/win-x64", IOPath.Combine(exeDir, "libvlc", "win-x64"));
+        }
+        var cur = Environment.CurrentDirectory;
+        Add("CurrentDirectory", cur);
+        Add("CurrentDirectory/libvlc/win-x64", IOPath.Combine(cur, "libvlc", "win-x64"));
+        return string.Join(" | ", lines);
+    }
+
+    private static string? ResolveLibVlcDirectory()
+    {
+        // Prefer explicit libvlc directory so startup works in both folder-publish and
+        // extracted single-file scenarios.
+        var candidates = new List<string>();
+        void Add(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return;
+            var full = IOPath.GetFullPath(path);
+            if (!candidates.Contains(full, StringComparer.OrdinalIgnoreCase))
+                candidates.Add(full);
+        }
+
+        var baseDir = AppContext.BaseDirectory;
+        Add(IOPath.Combine(baseDir, "libvlc", "win-x64"));
+        Add(IOPath.Combine(baseDir, "libvlc"));
+
+        var exePath = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(exePath))
+        {
+            var exeDir = IOPath.GetDirectoryName(exePath);
+            if (!string.IsNullOrWhiteSpace(exeDir))
+            {
+                Add(IOPath.Combine(exeDir, "libvlc", "win-x64"));
+                Add(IOPath.Combine(exeDir, "libvlc"));
+            }
+        }
+
+        Add(IOPath.Combine(Environment.CurrentDirectory, "libvlc", "win-x64"));
+        Add(IOPath.Combine(Environment.CurrentDirectory, "libvlc"));
+
+        foreach (var c in candidates)
+        {
+            try
+            {
+                var lib = IOPath.Combine(c, "libvlc.dll");
+                var core = IOPath.Combine(c, "libvlccore.dll");
+                if (File.Exists(lib) && File.Exists(core))
+                    return c;
+            }
+            catch { }
+        }
+
+        return null;
     }
 
     private void HookPlayerEvents(MediaPlayer player)
@@ -1382,7 +1482,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1432,7 +1532,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.55" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.56" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1448,7 +1548,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1629,7 +1729,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -2917,7 +3017,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.55.0",
+                $"Version: 0.56.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -3268,9 +3368,10 @@ public partial class MainWindow : Window
         }
         if (_libVlc == null || _mediaPlayer == null)
         {
+            var reason = string.IsNullOrWhiteSpace(_playerInitError) ? "LibVLC/native runtime files may be missing." : _playerInitError;
             _vm.PlayerStatusText = "Player engine is not ready.";
-            _vm.StatusText = "Video player is not initialized. Restart the app. If it keeps happening, check LibVLC/native runtime files (VideoLAN.LibVLC.Windows)."; 
-            LogUi("Play requested but LibVLC/media player is null.");
+            _vm.StatusText = "Video player is not initialized: " + reason;
+            LogUi("Play requested but LibVLC/media player is null. " + reason);
             return;
         }
         var urls = _vm.SelectedChannel.Urls;
@@ -3311,7 +3412,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.55" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);

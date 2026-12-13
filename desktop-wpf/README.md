@@ -2,8 +2,9 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.55.0)
-- **Windows installer (Setup EXE)** via Inno Setup (plus portable EXE/ZIP release assets)
+## Current features (v0.56.0)
+- **Windows installer (Setup EXE)** via Inno Setup (plus portable ZIP release asset)
+- **LibVLC runtime fix**: publish is folder-based (not single-file) so the `libvlc/` native runtime is shipped next to the app (fixes “Player engine is not ready” / no-video playback on single-file builds); startup also probes common libvlc paths and logs detailed init diagnostics
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
 - **Playback resilience / error insights**: connect/buffer watchdog timeout (uses load/connect timeout), clearer classified load/EPG/playback errors (timeout/DNS/connection/HTTP/TLS), per-channel failed-state badge + last error details, `Errors` filter, `Hide failed` toggle (persisted), `Healthy first` sort, clear all/filtered channel errors, copy failed channels, and quick retry from selected failed channel
@@ -53,16 +54,17 @@ dotnet build -c Release
 dotnet run -c Release
 ```
 
-## Publish EXE (Windows)
+## Publish (Windows, folder/self-contained)
 ```powershell
 cd desktop-wpf/4KingsTvWpf
 dotnet publish -c Release -r win-x64 --self-contained true `
-  /p:PublishSingleFile=true `
-  /p:IncludeNativeLibrariesForSelfExtract=true `
-  /p:EnableCompressionInSingleFile=true
+  /p:Version=0.56.0 `
+  -o ../../out-wpf
 ```
 
-Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
+Output will be under `out-wpf/` (a folder containing `4KingsTV-WPF.exe`, .NET DLLs, and the `libvlc/` native runtime folder).
+
+> Important: do **not** use `PublishSingleFile` for this app. LibVLCSharp/VideoLAN.LibVLC.Windows needs the `libvlc/` native folder on disk; single-file publish can prevent LibVLC from loading (player engine not ready / no video).
 
 ## Local files
 - Settings/state: `%AppData%\4KingsTV-WPF\state.json`
@@ -71,11 +73,11 @@ Output will be under `bin/Release/net8.0-windows/win-x64/publish/`.
 
 ## Release assets (GitHub Actions)
 - `4KingsTV-WPF-Setup-<version>.exe` (Windows installer, Inno Setup)
-- `4KingsTV-WPF.exe` (portable/self-contained)
-- `4KingsTV-WPF-<version>-win-x64.zip`
+- `4KingsTV-WPF-<version>-win-x64.zip` (portable, self-contained folder — extract and run `4KingsTV-WPF.exe`)
 - `SHA256SUMS.txt`
 
 ## Notes
+- Portable ZIP: extract the full ZIP (keep `libvlc/` folder next to `4KingsTV-WPF.exe`) then run `4KingsTV-WPF.exe`.
 - WPF is Windows-only, so build/publish must run on Windows (or GitHub Actions `windows-latest`).
 - EPG matching is best-effort (tvg-id / name normalization). Multiple sources are merged; failed sources are skipped with warnings.
 - This is an MVP. Next planned steps: full EPG guide (day/grid view), reconnect diagnostics, more UI polish, and more player controls.
