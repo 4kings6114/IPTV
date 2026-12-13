@@ -111,7 +111,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -1482,7 +1482,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1532,7 +1532,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.56" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.57" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1548,7 +1548,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -1729,7 +1729,7 @@ public partial class MainWindow : Window
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120))
                 };
-                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent;
+                var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent;
                 http.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
                 using var resp = await http.GetAsync(source);
                 var status = (int)resp.StatusCode;
@@ -2896,12 +2896,32 @@ public partial class MainWindow : Window
         ChannelsColumn.Width = hideSidePanels ? new GridLength(0) : new GridLength(460);
         MainGrid.Margin = _isFullscreen ? new Thickness(0) : new Thickness(16);
 
+        // True fullscreen: show only video.
+        if (PlayerHeaderPanel != null)
+            PlayerHeaderPanel.Visibility = _isFullscreen ? Visibility.Collapsed : Visibility.Visible;
+        if (PlayerControlsPanel != null)
+            PlayerControlsPanel.Visibility = _isFullscreen ? Visibility.Collapsed : Visibility.Visible;
+        if (PlayerInfoPanel != null)
+            PlayerInfoPanel.Visibility = _isFullscreen ? Visibility.Collapsed : Visibility.Visible;
+        if (PlayerOuterBorder != null)
+        {
+            PlayerOuterBorder.Padding = _isFullscreen ? new Thickness(0) : new Thickness(18);
+            PlayerOuterBorder.CornerRadius = _isFullscreen ? new CornerRadius(0) : new CornerRadius(24);
+            PlayerOuterBorder.BorderThickness = _isFullscreen ? new Thickness(0) : new Thickness(1);
+            PlayerOuterBorder.Background = _isFullscreen ? System.Windows.Media.Brushes.Black : (System.Windows.Media.Brush)FindResource("PanelBrush");
+        }
+        if (VideoHostBorder != null)
+        {
+            VideoHostBorder.CornerRadius = _isFullscreen ? new CornerRadius(0) : new CornerRadius(20);
+            VideoHostBorder.BorderThickness = _isFullscreen ? new Thickness(0) : new Thickness(1);
+        }
+
         if (ModeHintOverlay != null)
         {
             if (_isFullscreen)
             {
                 ModeHintOverlay.Visibility = Visibility.Visible;
-                ModeHintText.Text = "Fullscreen • Esc to exit";
+                ModeHintText.Text = "Fullscreen • Esc or double-click to exit";
             }
             else if (_isCompact)
             {
@@ -3017,7 +3037,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.56.0",
+                $"Version: 0.57.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -3412,7 +3432,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.56" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.57" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);

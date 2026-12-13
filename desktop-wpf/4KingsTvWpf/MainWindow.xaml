@@ -59,7 +59,7 @@
                             <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.56.0 - libvlc runtime fix" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="v0.57.0 - fullscreen + clean layout" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -164,7 +164,7 @@
                                 </Grid>
 
                                 <TextBlock Text="User-Agent" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
-                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.56" LostFocus="SettingBox_LostFocus"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.57" LostFocus="SettingBox_LostFocus"/>
 
                                 <TextBlock Text="EPG URLs (one per line, XMLTV / .xml.gz)" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
                                 <TextBox x:Name="EpgUrlsBox"
@@ -570,7 +570,7 @@
         </Border>
 
         <!-- Player -->
-        <Border Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" BorderBrush="#14FFFFFF" BorderThickness="1">
+        <Border x:Name="PlayerOuterBorder" Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" BorderBrush="#14FFFFFF" BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -579,7 +579,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="2,2,0,14">
+                <Grid x:Name="PlayerHeaderPanel" Grid.Row="0" Margin="2,2,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -619,7 +619,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Border Grid.Row="1" Background="#000000" CornerRadius="20" ClipToBounds="True" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                <Border x:Name="VideoHostBorder" Grid.Row="1" Background="#000000" CornerRadius="20" ClipToBounds="True" BorderBrush="#1FFFFFFF" BorderThickness="1"
                         PreviewMouseLeftButtonDown="VideoArea_MouseLeftButtonDown"
                         PreviewMouseWheel="VideoArea_MouseWheel">
                     <Grid>
@@ -637,159 +637,174 @@
                     </Grid>
                 </Border>
 
-                <WrapPanel Grid.Row="2" Margin="0,16,0,0">
-                    <Button Content="Play" Click="Play_Click"/>
-                    <Button Content="Pause" Click="Pause_Click"/>
-                    <Button Content="Stop" Click="Stop_Click"/>
-                    <Button Content="Retry" Click="Retry_Click"/>
-                    <Button Content="Reconnect" Click="Reconnect_Click"/>
-                    <Button Content="Next mirror" Click="NextMirror_Click"/>
-                    <Button Content="Prev ch" Click="PrevChannel_Click"/>
-                    <Button Content="Next ch" Click="NextChannel_Click"/>
-                    <Button Content="Next healthy" Click="NextHealthyChannel_Click"/>
-                    <Button Content="Compact" Click="Compact_Click"/>
-                    <Button Content="Fullscreen" Click="Fullscreen_Click"/>
-                    <Button Content="Copy URL" Click="CopyUrl_Click"/>
-                    <Button Content="Copy details" Click="CopyDetails_Click"/>
-                    <Button Content="Open in VLC" Click="OpenInVlc_Click"/>
-                    <Button Content="Snapshot" Click="Snapshot_Click"/>
-                    <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
-                    <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
-                    <Button x:Name="MuteButton" Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
-                    <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Aspect" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="AspectRatioCombo" Width="110" SelectionChanged="AspectRatioCombo_SelectionChanged">
-                                <ComboBoxItem Content="Default" IsSelected="True"/>
-                                <ComboBoxItem Content="16:9"/>
-                                <ComboBoxItem Content="4:3"/>
-                                <ComboBoxItem Content="1:1"/>
-                                <ComboBoxItem Content="21:9"/>
-                                <ComboBoxItem Content="Fill"/>
-                            </ComboBox>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Speed" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="PlaybackSpeedCombo" Width="90" SelectionChanged="PlaybackSpeedCombo_SelectionChanged">
-                                <ComboBoxItem Content="0.5x"/>
-                                <ComboBoxItem Content="0.75x"/>
-                                <ComboBoxItem Content="1x" IsSelected="True"/>
-                                <ComboBoxItem Content="1.25x"/>
-                                <ComboBoxItem Content="1.5x"/>
-                                <ComboBoxItem Content="2x"/>
-                            </ComboBox>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Volume" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <Slider x:Name="VolumeSlider" Width="180" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
-                            <TextBlock x:Name="VolumeValueText" Text="80%" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" Width="42"/>
-                            <TextBlock x:Name="MuteStateText" Text="" Foreground="#FCA5A5" VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="SemiBold"/>
-                        </StackPanel>
-                    </Border>
-                </WrapPanel>
-
-                <Border Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,6,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
-                    <StackPanel>
-                        <TextBlock Text="PLAYBACK INFO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="StreamInfoText" Text="Stream: —" FontSize="11" Foreground="#AAB4C3" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding CurrentUrl}" FontSize="12" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                        <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
-                        <TextBlock Text="Shortcuts: Space Play/Pause • Enter Play selected • F Fullscreen • M Mute • Ctrl+Up/Down Volume • Mouse wheel on video • N Next mirror • R Reconnect • Ctrl+F Search • Esc Exit mode" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
-
-                        <TextBlock Text="AUDIO / SUBTITLES" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,6"/>
-                        <Grid Margin="0,0,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,8,0">
-                                <TextBlock Text="Audio track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="AudioTrackCombo" SelectionChanged="AudioTrackCombo_SelectionChanged"/>
+                <StackPanel x:Name="PlayerControlsPanel" Grid.Row="2" Margin="0,12,0,0">
+                    <WrapPanel>
+                        <Button Content="Play" Click="Play_Click"/>
+                        <Button Content="Pause" Click="Pause_Click"/>
+                        <Button Content="Stop" Click="Stop_Click"/>
+                        <Button Content="Retry" Click="Retry_Click"/>
+                        <Button Content="Prev ch" Click="PrevChannel_Click"/>
+                        <Button Content="Next ch" Click="NextChannel_Click"/>
+                        <Button Content="Fullscreen" Click="Fullscreen_Click"/>
+                        <Button x:Name="MuteButton" Content="Mute" Click="Mute_Click" Margin="0,0,8,8"/>
+                        <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Volume" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Slider x:Name="VolumeSlider" Width="160" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                                <TextBlock x:Name="VolumeValueText" Text="80%" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" Width="42"/>
+                                <TextBlock x:Name="MuteStateText" Text="" Foreground="#FCA5A5" VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="SemiBold"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Subtitle track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="SubtitleTrackCombo" SelectionChanged="SubtitleTrackCombo_SelectionChanged"/>
-                            </StackPanel>
-                            <Button Grid.Column="2" Content="Refresh tracks" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
-                        </Grid>
-                        <Grid Margin="0,4,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Background="#121922" CornerRadius="10" Padding="8" Margin="0,0,8,0" BorderBrush="#10FFFFFF" BorderThickness="1">
-                                <StackPanel>
-                                    <TextBlock Text="Audio delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="-100ms" Click="AudioDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
-                                        <Button Content="+100ms" Click="AudioDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
-                                        <Button Content="Reset" Click="AudioDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
-                                        <TextBlock x:Name="AudioDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Column="1" Background="#121922" CornerRadius="10" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
-                                <StackPanel>
-                                    <TextBlock Text="Subtitle delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="-100ms" Click="SubtitleDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
-                                        <Button Content="+100ms" Click="SubtitleDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
-                                        <Button Content="Reset" Click="SubtitleDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
-                                        <TextBlock x:Name="SubtitleDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <TextBlock Text="EPG GUIDE (SELECTED CHANNEL)" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,6"/>
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="EpgGuideFilterBox" Margin="0,0,8,0" ToolTip="Filter EPG guide (title/description)" TextChanged="EpgGuideFilterBox_TextChanged"/>
-                            <Button Grid.Column="1" Content="Now" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
-                        </Grid>
-                        <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
-                            <DockPanel>
-                                <Border DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="8" Background="#0DFFFFFF" CornerRadius="8" BorderBrush="#10FFFFFF" BorderThickness="1">
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="72">
-                                        <TextBlock Text="{Binding EpgGuideDetailText}" FontSize="11" Foreground="#C8D0D8" TextWrapping="Wrap"/>
-                                    </ScrollViewer>
-                                </Border>
-                                <ListBox x:Name="EpgGuideListBox" ItemsSource="{Binding EpgGuideItems}" MaxHeight="180" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                         SelectionChanged="EpgGuideListBox_SelectionChanged">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Display}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="2,2,2,2">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#D1D5DB"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsNow}" Value="True">
-                                                                <Setter Property="Foreground" Value="#86EFAC"/>
-                                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </DockPanel>
                         </Border>
-                    </StackPanel>
+                    </WrapPanel>
+
+                    <Expander Header="More controls" IsExpanded="False" Foreground="#B9C7D8" Margin="0,2,0,0">
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Reconnect" Click="Reconnect_Click"/>
+                            <Button Content="Next mirror" Click="NextMirror_Click"/>
+                            <Button Content="Next healthy" Click="NextHealthyChannel_Click"/>
+                            <Button Content="Compact" Click="Compact_Click"/>
+                            <Button Content="Copy URL" Click="CopyUrl_Click"/>
+                            <Button Content="Copy details" Click="CopyDetails_Click"/>
+                            <Button Content="Open in VLC" Click="OpenInVlc_Click"/>
+                            <Button Content="Snapshot" Click="Snapshot_Click"/>
+                            <Button Content="Copy diagnostics" Click="CopyDiagnostics_Click"/>
+                            <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
+                            <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Aspect" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="AspectRatioCombo" Width="110" SelectionChanged="AspectRatioCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Default" IsSelected="True"/>
+                                        <ComboBoxItem Content="16:9"/>
+                                        <ComboBoxItem Content="4:3"/>
+                                        <ComboBoxItem Content="1:1"/>
+                                        <ComboBoxItem Content="21:9"/>
+                                        <ComboBoxItem Content="Fill"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Speed" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="PlaybackSpeedCombo" Width="90" SelectionChanged="PlaybackSpeedCombo_SelectionChanged">
+                                        <ComboBoxItem Content="0.5x"/>
+                                        <ComboBoxItem Content="0.75x"/>
+                                        <ComboBoxItem Content="1x" IsSelected="True"/>
+                                        <ComboBoxItem Content="1.25x"/>
+                                        <ComboBoxItem Content="1.5x"/>
+                                        <ComboBoxItem Content="2x"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </Expander>
+                </StackPanel>
+
+                <Border x:Name="PlayerInfoPanel" Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,6,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="260">
+                        <StackPanel>
+                            <TextBlock Text="PLAYBACK INFO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="StreamInfoText" Text="Stream: —" FontSize="11" Foreground="#AAB4C3" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding CurrentUrl}" FontSize="11" Foreground="#93A3B8" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                            <TextBlock Text="Shortcuts: Space Play/Pause • Enter Play selected • F Fullscreen • M Mute • Ctrl+Up/Down Volume • Mouse wheel on video • N Next mirror • R Reconnect • Ctrl+F Search • Esc Exit mode" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+                            <Expander Header="Audio / Subtitles" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                <StackPanel Margin="0,8,0,0">
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="Audio track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="AudioTrackCombo" SelectionChanged="AudioTrackCombo_SelectionChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock Text="Subtitle track" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="SubtitleTrackCombo" SelectionChanged="SubtitleTrackCombo_SelectionChanged"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="Refresh tracks" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                                    </Grid>
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Background="#121922" CornerRadius="10" Padding="8" Margin="0,0,8,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="Audio delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="-100ms" Click="AudioDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="+100ms" Click="AudioDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="Reset" Click="AudioDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                                    <TextBlock x:Name="AudioDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="1" Background="#121922" CornerRadius="10" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="Subtitle delay" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="-100ms" Click="SubtitleDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="+100ms" Click="SubtitleDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="Reset" Click="SubtitleDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                                    <TextBlock x:Name="SubtitleDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+
+                            <Expander Header="EPG Guide (selected channel)" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                <StackPanel Margin="0,8,0,0">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="EpgGuideFilterBox" Margin="0,0,8,0" ToolTip="Filter EPG guide (title/description)" TextChanged="EpgGuideFilterBox_TextChanged"/>
+                                        <Button Grid.Column="1" Content="Now" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
+                                    </Grid>
+                                    <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="8" Background="#0DFFFFFF" CornerRadius="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="72">
+                                                    <TextBlock Text="{Binding EpgGuideDetailText}" FontSize="11" Foreground="#C8D0D8" TextWrapping="Wrap"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                            <ListBox x:Name="EpgGuideListBox" ItemsSource="{Binding EpgGuideItems}" MaxHeight="180" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                     SelectionChanged="EpgGuideListBox_SelectionChanged">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Display}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="2,2,2,2">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="#D1D5DB"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsNow}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#86EFAC"/>
+                                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </Border>

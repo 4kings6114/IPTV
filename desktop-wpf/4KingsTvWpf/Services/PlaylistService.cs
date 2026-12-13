@@ -23,7 +23,7 @@ public class PlaylistService
     public PlaylistService(HttpClient? httpClient = null)
     {
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
-        Configure(25, "4KingsTV-WPF/0.56");
+        Configure(25, "4KingsTV-WPF/0.57");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
         IODirectory.CreateDirectory(_cacheDir);
@@ -34,7 +34,7 @@ public class PlaylistService
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
         _http.Timeout = TimeSpan.FromSeconds(sec);
 
-        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.56" : userAgent.Trim();
+        var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.57" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
         try
         {
@@ -42,7 +42,7 @@ public class PlaylistService
         }
         catch
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.56");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.57");
         }
     }
 

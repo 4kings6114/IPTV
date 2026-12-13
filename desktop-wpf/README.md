@@ -2,10 +2,11 @@
 
 This folder contains the **native Windows IPTV desktop app** built with **C# / .NET 8 / WPF / LibVLCSharp**.
 
-## Current features (v0.56.0)
+## Current features (v0.57.0)
 - **Windows installer (Setup EXE)** via Inno Setup (plus portable ZIP release asset)
 - **LibVLC runtime fix**: publish is folder-based (not single-file) so the `libvlc/` native runtime is shipped next to the app (fixes “Player engine is not ready” / no-video playback on single-file builds); startup also probes common libvlc paths and logs detailed init diagnostics
 - **Soft Minimal UI redesign pass** (sample-05 direction): redesigned sidebar/channels/player layout, polished Now Watching hero (logo + cleaner badges/metadata), live playback state badge/overlay (connecting/buffering/playing/reconnecting/error/paused), channel cards with logos + currently-playing highlight, clearer volume/mute UX, channel-list empty states, cleaner cards/spacing/controls/settings sections
+- **Cleaner player layout (v0.57.0)**: true fullscreen (video-only, hides header/controls/info panels), decluttered controls (primary row + collapsible More controls), scrollable playback info panel with collapsible Audio/Subtitles and EPG Guide sections to give video more space
 - **Stability/diagnostics**: in-app recent log + `app.log`, richer diagnostics (includes recent log), cancelable playlist loading (`Reload` becomes `Cancel load`), clearer playback opening/recovery logging
 - **Playback resilience / error insights**: connect/buffer watchdog timeout (uses load/connect timeout), clearer classified load/EPG/playback errors (timeout/DNS/connection/HTTP/TLS), per-channel failed-state badge + last error details, `Errors` filter, `Hide failed` toggle (persisted), `Healthy first` sort, clear all/filtered channel errors, copy failed channels, and quick retry from selected failed channel
 - **Channel actions**: right-click channel menu (Play / Toggle favorite / Copy stream URL / Copy channel details / Open in VLC / Clear channel error), quick Open in VLC / Copy details buttons
@@ -58,7 +59,7 @@ dotnet run -c Release
 ```powershell
 cd desktop-wpf/4KingsTvWpf
 dotnet publish -c Release -r win-x64 --self-contained true `
-  /p:Version=0.56.0 `
+  /p:Version=0.57.0 `
   -o ../../out-wpf
 ```
 
