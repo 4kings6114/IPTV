@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private bool _isPlaylistLoading;
     private readonly object _uiLogLock = new();
     private readonly List<string> _uiLog = new();
+    private readonly List<EpgProgramItem> _allEpgGuideItems = new();
     private bool _isRefreshingTracks;
     private int _audioDelayMs;
     private int _subtitleDelayMs;
@@ -104,7 +105,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.42" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
             _pendingAutoPlayOnStartup = _state.AutoPlayLastChannelOnStartup;
             Topmost = _state.AlwaysOnTop;
@@ -1160,7 +1161,7 @@ public partial class MainWindow : Window
             NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000).ToString();
             FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs <= 0 ? 800 : _state.FailoverDelayMs, 100, 10000).ToString();
             LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds <= 0 ? 25 : _state.LoadTimeoutSeconds, 5, 120).ToString();
-            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent;
+            UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.42" : _state.UserAgent;
             EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
 
             Topmost = _state.AlwaysOnTop;
@@ -1207,7 +1208,7 @@ public partial class MainWindow : Window
             _state.MaxReconnectAttempts = 3;
 
         var ua = (UserAgentBox.Text ?? "").Trim();
-        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.41" : ua;
+        _state.UserAgent = string.IsNullOrWhiteSpace(ua) ? "4KingsTV-WPF/0.42" : ua;
 
         var epgUrls = ParseEpgUrls(EpgUrlsBox.Text);
         if (epgUrls.Count == 0)
@@ -1223,7 +1224,7 @@ public partial class MainWindow : Window
         NetworkCachingBox.Text = Math.Clamp(_state.NetworkCachingMs, 250, 10000).ToString();
         FailoverDelayBox.Text = Math.Clamp(_state.FailoverDelayMs, 100, 10000).ToString();
         LoadTimeoutBox.Text = Math.Clamp(_state.LoadTimeoutSeconds, 5, 120).ToString();
-        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent;
+        UserAgentBox.Text = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.42" : _state.UserAgent;
         EpgUrlsBox.Text = string.Join(Environment.NewLine, GetEffectiveEpgUrls(_state));
     }
 
@@ -2534,7 +2535,7 @@ public partial class MainWindow : Window
             {
                 "4Kings TV WPF Diagnostics",
                 $"Time (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                $"Version: 0.41.0",
+                $"Version: 0.42.0",
                 $"Source mode: {_currentSourceMode}",
                 $"Selected pack: {_vm.SelectedPack?.Title ?? "(none)"}",
                 $"Custom source: {_currentCustomSource}",
@@ -2655,7 +2656,11 @@ public partial class MainWindow : Window
         {
             _vm.EpgNowText = "Now: —";
             _vm.EpgNextText = "Next: —";
-            if (refreshGuide) _vm.EpgGuideItems.Clear();
+            if (refreshGuide)
+            {
+                _allEpgGuideItems.Clear();
+                ApplyEpgGuideFilter();
+            }
             return;
         }
 
@@ -2663,7 +2668,11 @@ public partial class MainWindow : Window
         {
             _vm.EpgNowText = "Now: —";
             _vm.EpgNextText = "Next: —";
-            if (refreshGuide) _vm.EpgGuideItems.Clear();
+            if (refreshGuide)
+            {
+                _allEpgGuideItems.Clear();
+                ApplyEpgGuideFilter();
+            }
             return;
         }
 
@@ -2681,11 +2690,37 @@ public partial class MainWindow : Window
 
         if (refreshGuide)
         {
-            _vm.EpgGuideItems.Clear();
-            var schedule = _epgService.GetSchedule(_vm.SelectedChannel, maxItems: 18);
-            foreach (var item in schedule)
-                _vm.EpgGuideItems.Add(item);
+            _allEpgGuideItems.Clear();
+            _allEpgGuideItems.AddRange(_epgService.GetSchedule(_vm.SelectedChannel, maxItems: 18));
+            ApplyEpgGuideFilter();
         }
+    }
+
+    private void ApplyEpgGuideFilter()
+    {
+        var q = (EpgGuideFilterBox?.Text ?? "").Trim();
+        _vm.EpgGuideItems.Clear();
+        IEnumerable<EpgProgramItem> src = _allEpgGuideItems;
+        if (!string.IsNullOrWhiteSpace(q))
+            src = src.Where(x => (x.Title ?? "").Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                                  (x.Display ?? "").Contains(q, StringComparison.OrdinalIgnoreCase));
+        foreach (var item in src)
+            _vm.EpgGuideItems.Add(item);
+    }
+
+    private void EpgGuideFilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        ApplyEpgGuideFilter();
+    }
+
+    private void EpgGuideJumpNow_Click(object sender, RoutedEventArgs e)
+    {
+        var nowItem = _vm.EpgGuideItems.FirstOrDefault(x => x.IsNow);
+        if (nowItem == null) nowItem = _vm.EpgGuideItems.FirstOrDefault();
+        if (nowItem == null) return;
+        EpgGuideListBox?.ScrollIntoView(nowItem);
+        EpgGuideListBox.SelectedItem = nowItem;
     }
 
     private static string FormatEpgLine(string label, string? title, DateTimeOffset? start, DateTimeOffset? end, double? progress01)
@@ -2787,7 +2822,7 @@ public partial class MainWindow : Window
             var caching = Math.Clamp(_state.NetworkCachingMs <= 0 ? 1500 : _state.NetworkCachingMs, 250, 10000);
             media.AddOption($":network-caching={caching}");
             media.AddOption($":live-caching={caching}");
-            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.41" : _state.UserAgent.Trim();
+            var ua = string.IsNullOrWhiteSpace(_state.UserAgent) ? "4KingsTV-WPF/0.42" : _state.UserAgent.Trim();
             media.AddOption($":http-user-agent={ua}");
             _currentMedia = media;
             _mediaPlayer.Play(media);
