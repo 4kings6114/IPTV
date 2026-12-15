@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.fourkings6114"
-version = "0.2.0"
+version = "0.2.1"
 
 kotlin {
     jvmToolchain(17)
@@ -29,7 +29,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Exe)
             packageName = "4Kings TV"
-            packageVersion = "0.2.0"
+            packageVersion = "0.2.1"
             description = "4Kings TV IPTV player for Windows"
             vendor = "4Kings"
             windows {
