@@ -56,8 +56,10 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import uk.co.caprica.vlcj.player.component.EmbeddedMediaPlayerComponent
 import java.awt.FileDialog
 import java.awt.Frame
@@ -83,12 +85,14 @@ private data class Channel(
     val url: String,
     val group: String = "بدون دسته",
     val logo: String? = null,
+    val tvgId: String? = null,
 )
 
 private enum class AppPage(val title: String, val mark: String) {
     HOME("خانه", "⌂"),
     LIVE("پخش زنده", "◉"),
     SAVED("علاقه‌مندی‌ها", "♡"),
+    GUIDE("راهنمای برنامه", "▦"),
     SETTINGS("تنظیمات", "⚙"),
 }
 
@@ -110,8 +114,18 @@ private fun FourKingsWindowsApp() {
     var selectedChannel by remember { mutableStateOf<Channel?>(null) }
     var status by remember { mutableStateOf("برای شروع، یک فهرست M3U وارد کنید.") }
     var sourceUrl by remember { mutableStateOf("") }
+    var epgUrl by remember { mutableStateOf(prefs.get("epg_url", "")) }
+    var epgGuide by remember { mutableStateOf<EpgGuide?>(null) }
+    var epgStatus by remember { mutableStateOf("راهنمای XMLTV هنوز بارگذاری نشده است.") }
     var favorites by remember { mutableStateOf(readFavorites()) }
     val scope = rememberCoroutineScope()
+    var epgClock by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            epgClock = Instant.now()
+        }
+    }
 
     fun setChannels(parsed: List<Channel>, label: String) {
         channels.clear()
@@ -146,14 +160,54 @@ private fun FourKingsWindowsApp() {
         }
     }
 
+    fun chooseLocalEpg() {
+        val dialog = FileDialog(null as Frame?, "انتخاب فایل XMLTV", FileDialog.LOAD)
+        dialog.file = "*.xml;*.xml.gz;*.gz"
+        dialog.isVisible = true
+        val chosen = dialog.file?.let { File(dialog.directory, it) } ?: return
+        scope.launch {
+            epgStatus = "در حال خواندن XMLTV…"
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    XmltvParser.parse(chosen.inputStream(), gzip = chosen.name.endsWith(".gz", ignoreCase = true))
+                }
+            }.onSuccess {
+                epgGuide = it
+                epgStatus = "${it.programs.size} برنامه از ${it.channelNames.size} کانال بارگذاری شد · ${chosen.name}"
+                page = AppPage.GUIDE
+            }.onFailure { epgStatus = "خواندن XMLTV ناموفق بود: ${it.message ?: "خطای نامشخص"}" }
+        }
+    }
+
+    fun importRemoteEpg() {
+        val requestedUrl = epgUrl.trim()
+        if (requestedUrl.isEmpty()) {
+            epgStatus = "ابتدا نشانی XMLTV را وارد کنید."
+            return
+        }
+        scope.launch {
+            epgStatus = "در حال دریافت راهنمای برنامه…"
+            runCatching { withContext(Dispatchers.IO) { downloadXmltvGuide(requestedUrl) } }
+                .onSuccess {
+                    epgGuide = it
+                    epgStatus = "${it.programs.size} برنامه از ${it.channelNames.size} کانال بارگذاری شد"
+                    page = AppPage.GUIDE
+                }
+                .onFailure { epgStatus = "دریافت XMLTV ناموفق بود: ${it.message ?: "خطای نامشخص"}" }
+        }
+    }
+
     fun toggleFavorite(channel: Channel) {
         favorites = if (channel.url in favorites) favorites - channel.url else favorites + channel.url
         writeFavorites(favorites)
     }
 
     val query = search.trim().lowercase()
-    val matchingChannels = channels.filter {
-        query.isEmpty() || it.name.lowercase().contains(query) || it.group.lowercase().contains(query)
+    val matchingChannels = channels.filter { channel ->
+        query.isEmpty() || channel.name.lowercase().contains(query) || channel.group.lowercase().contains(query) ||
+            epgGuide?.nowNext(channel.tvgId, channel.name, epgClock)?.let { slot ->
+                slot.current?.title?.lowercase()?.contains(query) == true || slot.next?.title?.lowercase()?.contains(query) == true
+            } == true
     }
     val savedChannels = matchingChannels.filter { it.url in favorites }
 
@@ -189,15 +243,25 @@ private fun FourKingsWindowsApp() {
                             status = status,
                             sourceUrl = sourceUrl,
                             onSourceUrl = { sourceUrl = it },
+                            epgUrl = epgUrl,
+                            onEpgUrl = { epgUrl = it; prefs.put("epg_url", it) },
+                            epgGuide = epgGuide,
+                            epgClock = epgClock,
+                            epgStatus = epgStatus,
                             onImportLocal = ::chooseLocalPlaylist,
                             onImportRemote = ::importRemotePlaylist,
+                            onImportEpgLocal = ::chooseLocalEpg,
+                            onImportEpgRemote = ::importRemoteEpg,
                             onNavigateToLive = { page = AppPage.LIVE },
+                            onNavigateToGuide = { page = AppPage.GUIDE },
+                            onNavigateToSaved = { page = AppPage.SAVED },
                             onSelectChannel = { selectedChannel = it },
                             onToggleFavorite = ::toggleFavorite,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         PlayerPanel(
                             channel = selectedChannel,
+                            nowNext = selectedChannel?.let { epgGuide?.nowNext(it.tvgId, it.name, epgClock) },
                             isFavorite = selectedChannel?.url in favorites,
                             onToggleFavorite = { selectedChannel?.let(::toggleFavorite) },
                             onStop = { selectedChannel = null },
@@ -271,7 +335,7 @@ private fun NavigationPanel(page: AppPage, onSelect: (AppPage) -> Unit, channelC
         Surface(color = PanelRaised, shape = RoundedCornerShape(15.dp)) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("نسخهٔ ویندوز", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("نسخهٔ آغازین · 0.1.0", color = MutedText, fontSize = 10.sp)
+                Text("نسخهٔ 0.2.0 · راهنمای برنامه", color = MutedText, fontSize = 10.sp)
             }
         }
     }
@@ -287,9 +351,18 @@ private fun MainContent(
     status: String,
     sourceUrl: String,
     onSourceUrl: (String) -> Unit,
+    epgUrl: String,
+    onEpgUrl: (String) -> Unit,
+    epgGuide: EpgGuide?,
+    epgClock: Instant,
+    epgStatus: String,
     onImportLocal: () -> Unit,
     onImportRemote: () -> Unit,
+    onImportEpgLocal: () -> Unit,
+    onImportEpgRemote: () -> Unit,
     onNavigateToLive: () -> Unit,
+    onNavigateToGuide: () -> Unit,
+    onNavigateToSaved: () -> Unit,
     onSelectChannel: (Channel) -> Unit,
     onToggleFavorite: (Channel) -> Unit,
     modifier: Modifier = Modifier,
@@ -303,12 +376,17 @@ private fun MainContent(
                 status = status,
                 onImport = onImportLocal,
                 onLive = onNavigateToLive,
+                onOpenGuide = onNavigateToGuide,
+                onOpenSaved = onNavigateToSaved,
             )
             AppPage.LIVE -> ChannelListContent(
                 title = "پخش زنده",
                 subtitle = if (channels.isEmpty()) status else "${channels.size} کانال در فهرست فعلی",
                 channels = channels,
                 favorites = favorites,
+                selected = selected,
+                epgGuide = epgGuide,
+                epgClock = epgClock,
                 onSelect = onSelectChannel,
                 onToggleFavorite = onToggleFavorite,
                 onImport = onImportLocal,
@@ -318,15 +396,34 @@ private fun MainContent(
                 subtitle = "کانال‌هایی که برای دسترسی سریع ذخیره کرده‌اید",
                 channels = savedChannels,
                 favorites = favorites,
+                selected = selected,
+                epgGuide = epgGuide,
+                epgClock = epgClock,
                 onSelect = onSelectChannel,
                 onToggleFavorite = onToggleFavorite,
                 onImport = onImportLocal,
             )
+            AppPage.GUIDE -> GuideContent(
+                channels = channels,
+                guide = epgGuide,
+                status = epgStatus,
+                now = epgClock,
+                selected = selected,
+                favorites = favorites,
+                onSelect = onSelectChannel,
+                onToggleFavorite = onToggleFavorite,
+                onImport = onImportEpgLocal,
+            )
             AppPage.SETTINGS -> SettingsContent(
                 sourceUrl = sourceUrl,
                 onSourceUrl = onSourceUrl,
+                epgUrl = epgUrl,
+                onEpgUrl = onEpgUrl,
+                epgStatus = epgStatus,
                 onImportLocal = onImportLocal,
                 onImportRemote = onImportRemote,
+                onImportEpgLocal = onImportEpgLocal,
+                onImportEpgRemote = onImportEpgRemote,
                 status = status,
             )
         }
@@ -341,6 +438,8 @@ private fun HomeContent(
     status: String,
     onImport: () -> Unit,
     onLive: () -> Unit,
+    onOpenGuide: () -> Unit,
+    onOpenSaved: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -380,8 +479,8 @@ private fun HomeContent(
         Text("دسترسی سریع", color = MainText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             QuickTile("▤", "فهرست‌های M3U", "فایل محلی یا منبع اینترنتی", Modifier.weight(1f), onImport)
-            QuickTile("◷", "راهنمای برنامه", "آماده برای اتصال XMLTV", Modifier.weight(1f), onImport)
-            QuickTile("♡", "علاقه‌مندی‌ها", "کانال‌های منتخب شما", Modifier.weight(1f), onImport)
+            QuickTile("◷", "راهنمای برنامه", "اکنون و برنامهٔ بعدی", Modifier.weight(1f), onOpenGuide)
+            QuickTile("♡", "علاقه‌مندی‌ها", "کانال‌های منتخب شما", Modifier.weight(1f), onOpenSaved)
         }
     }
 }
@@ -392,6 +491,9 @@ private fun ChannelListContent(
     subtitle: String,
     channels: List<Channel>,
     favorites: Set<String>,
+    selected: Channel?,
+    epgGuide: EpgGuide?,
+    epgClock: Instant,
     onSelect: (Channel) -> Unit,
     onToggleFavorite: (Channel) -> Unit,
     onImport: () -> Unit,
@@ -416,7 +518,57 @@ private fun ChannelListContent(
                 items(channels, key = { it.url }) { channel ->
                     ChannelRow(
                         channel = channel,
-                        selected = false,
+                        selected = selected?.url == channel.url,
+                        favorite = channel.url in favorites,
+                        nowNext = epgGuide?.nowNext(channel.tvgId, channel.name, epgClock),
+                        onSelect = { onSelect(channel) },
+                        onToggleFavorite = { onToggleFavorite(channel) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideContent(
+    channels: List<Channel>,
+    guide: EpgGuide?,
+    status: String,
+    now: Instant,
+    selected: Channel?,
+    favorites: Set<String>,
+    onSelect: (Channel) -> Unit,
+    onToggleFavorite: (Channel) -> Unit,
+    onImport: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("راهنمای برنامه", color = MainText, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text(status, color = MutedText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            GoldButton("＋  بارگذاری XMLTV", onImport)
+        }
+        HorizontalRule()
+        when {
+            guide == null -> EmptyState(
+                title = "راهنمای برنامه بارگذاری نشده",
+                message = "در تنظیمات، فایل XMLTV یا نشانی XMLTV/XMLTV.GZ را اضافه کنید.",
+                onImport = onImport,
+            )
+            channels.isEmpty() -> EmptyState(
+                title = "ابتدا پلی‌لیست را وارد کنید",
+                message = "برای نمایش EPG باید فهرست کانال‌ها بارگذاری شده باشد.",
+                onImport = onImport,
+            )
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize().padding(top = 14.dp)) {
+                items(channels, key = { it.url }) { channel ->
+                    val slot = guide.nowNext(channel.tvgId, channel.name, now)
+                    EpgChannelRow(
+                        channel = channel,
+                        slot = slot,
+                        selected = selected?.url == channel.url,
                         favorite = channel.url in favorites,
                         onSelect = { onSelect(channel) },
                         onToggleFavorite = { onToggleFavorite(channel) },
@@ -428,11 +580,63 @@ private fun ChannelListContent(
 }
 
 @Composable
+private fun EpgChannelRow(
+    channel: Channel,
+    slot: EpgNowNext?,
+    selected: Boolean,
+    favorite: Boolean,
+    onSelect: () -> Unit,
+    onToggleFavorite: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+            .background(if (selected) Gold.copy(alpha = 0.09f) else PanelRaised)
+            .clickable(onClick = onSelect).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF202737)), contentAlignment = Alignment.Center) {
+            Text(channel.name.firstOrNull()?.uppercase() ?: "4", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(channel.name, color = MainText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val current = slot?.current
+            val next = slot?.next
+            Text(
+                current?.let { "${formatEpgTime(it.start)}  اکنون · ${it.title}" } ?: "${channel.group} · برنامهٔ جاری در دسترس نیست",
+                color = if (current != null) Gold else MutedText,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (next != null) Text(
+                "${formatEpgTime(next.start)}  بعدی · ${next.title}",
+                color = MutedText,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButtonLike(if (favorite) "♥" else "♡", onToggleFavorite, if (favorite) Gold else MutedText)
+        Button(
+            onClick = onSelect,
+            colors = ButtonDefaults.buttonColors(containerColor = Gold.copy(alpha = 0.15f), contentColor = Gold),
+            shape = RoundedCornerShape(11.dp),
+        ) { Text("پخش", fontSize = 11.sp) }
+    }
+}
+
+@Composable
 private fun SettingsContent(
     sourceUrl: String,
     onSourceUrl: (String) -> Unit,
+    epgUrl: String,
+    onEpgUrl: (String) -> Unit,
+    epgStatus: String,
     onImportLocal: () -> Unit,
     onImportRemote: () -> Unit,
+    onImportEpgLocal: () -> Unit,
+    onImportEpgRemote: () -> Unit,
     status: String,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -453,10 +657,25 @@ private fun SettingsContent(
             OutlinedButton(onClick = onImportLocal, shape = RoundedCornerShape(12.dp)) { Text("انتخاب فایل از رایانه", color = MainText) }
             Text(status, color = MutedText, fontSize = 11.sp)
         }
+        SettingsCard(title = "راهنمای برنامهٔ XMLTV", description = "فایل یا URL راهنمای برنامه را اضافه کنید؛ تطبیق ابتدا با tvg-id و سپس با نام کانال انجام می‌شود.") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = epgUrl,
+                    onValueChange = onEpgUrl,
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    placeholder = { Text("https://example.com/guide.xml.gz", color = MutedText, fontSize = 12.sp) },
+                    shape = RoundedCornerShape(12.dp),
+                )
+                GoldButton(text = "دریافت EPG", onClick = onImportEpgRemote)
+            }
+            OutlinedButton(onClick = onImportEpgLocal, shape = RoundedCornerShape(12.dp)) { Text("انتخاب XMLTV از رایانه", color = MainText) }
+            Text(epgStatus, color = MutedText, fontSize = 11.sp)
+        }
         SettingsCard(title = "نمایش و دسترس‌پذیری", description = "هویت بصری نسخهٔ 4Kings TV") {
             SettingLine("تم نمایش", "تیرهٔ OLED")
             SettingLine("زبان رابط", "فارسی · راست‌چین")
-            SettingLine("وضعیت نسخه", "Windows آغازین · 0.1.0")
+            SettingLine("وضعیت نسخه", "Windows · 0.2.0")
         }
         SettingsCard(title = "موتور پخش", description = "نسخهٔ اولیه از پلیر VLC برای پخش استریم استفاده می‌کند.") {
             Text("برای پخش ویدیو، VLC Media Player باید روی ویندوز نصب باشد. پشتیبانی داخلی به کدک و نوع استریم وابسته است.", color = MutedText, fontSize = 12.sp)
@@ -465,7 +684,7 @@ private fun SettingsContent(
 }
 
 @Composable
-private fun PlayerPanel(channel: Channel?, isFavorite: Boolean, onToggleFavorite: () -> Unit, onStop: () -> Unit) {
+private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boolean, onToggleFavorite: () -> Unit, onStop: () -> Unit) {
     Column(
         Modifier.width(350.dp).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Panel).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -492,6 +711,12 @@ private fun PlayerPanel(channel: Channel?, isFavorite: Boolean, onToggleFavorite
         } else {
             Text(channel.name, color = MainText, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(channel.group, color = MutedText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            nowNext?.current?.let { program ->
+                Text("اکنون · ${program.title}", color = Gold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            nowNext?.next?.let { program ->
+                Text("بعدی · ${formatEpgTime(program.start)} · ${program.title}", color = MutedText, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
                     Text(if (isFavorite) "♥  ذخیره‌شده" else "♡  افزودن به علاقه‌مندی", color = if (isFavorite) Gold else MainText, fontSize = 11.sp)
@@ -543,6 +768,7 @@ private fun ChannelRow(
     channel: Channel,
     selected: Boolean,
     favorite: Boolean,
+    nowNext: EpgNowNext?,
     onSelect: () -> Unit,
     onToggleFavorite: () -> Unit,
 ) {
@@ -558,7 +784,15 @@ private fun ChannelRow(
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(channel.name, color = MainText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(channel.group, color = MutedText, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                nowNext?.current?.let { "اکنون · ${it.title}" }
+                    ?: nowNext?.next?.let { "بعدی · ${it.title}" }
+                    ?: channel.group,
+                color = if (nowNext?.current != null) Gold else MutedText,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         TextButtonLike(text = if (favorite) "♥" else "♡", onClick = onToggleFavorite, color = if (favorite) Gold else MutedText)
         Button(
@@ -655,6 +889,7 @@ private fun parseM3u(text: String): List<Channel> {
     var pendingName: String? = null
     var pendingGroup = "بدون دسته"
     var pendingLogo: String? = null
+    var pendingTvgId: String? = null
     val attributePattern = Regex("""([A-Za-z0-9_-]+)="([^"]*)""" )
 
     text.lineSequence().map(String::trim).filter(String::isNotEmpty).forEach { line ->
@@ -666,15 +901,17 @@ private fun parseM3u(text: String): List<Channel> {
                 pendingName = attrs["tvg-name"]?.takeIf(String::isNotBlank) ?: title.ifBlank { null }
                 pendingGroup = attrs["group-title"]?.takeIf(String::isNotBlank) ?: "بدون دسته"
                 pendingLogo = attrs["tvg-logo"]?.takeIf(String::isNotBlank)
+                pendingTvgId = attrs["tvg-id"]?.takeIf(String::isNotBlank)
             }
             line.startsWith("#EXTGRP:", ignoreCase = true) -> pendingGroup = line.substringAfter(':').trim().ifBlank { "بدون دسته" }
             line.startsWith('#') -> Unit
             line.startsWith("http://", ignoreCase = true) || line.startsWith("https://", ignoreCase = true) || line.startsWith("rtsp://", ignoreCase = true) -> {
                 val name = pendingName ?: line.substringAfterLast('/').substringBefore('?').ifBlank { "کانال ${result.size + 1}" }
-                result += Channel(name = name, url = line, group = pendingGroup, logo = pendingLogo)
+                result += Channel(name = name, url = line, group = pendingGroup, logo = pendingLogo, tvgId = pendingTvgId)
                 pendingName = null
                 pendingGroup = "بدون دسته"
                 pendingLogo = null
+                pendingTvgId = null
             }
             else -> Unit
         }
