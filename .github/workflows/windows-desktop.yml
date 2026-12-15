@@ -56,7 +56,9 @@ jobs:
           .\gradlew.bat --no-daemon test packageReleaseExe *>&1 | Tee-Object -FilePath windows-build.log
           $buildExit = $LASTEXITCODE
           if ($buildExit -ne 0) {
-            Get-Content windows-build.log -Tail 100 | ForEach-Object { Write-Host "::error::$($_)" }
+            $hits = @(Select-String -Path windows-build.log -Pattern 'FAILURE:|What went wrong|Execution failed|(^e: |error|failed|Exception|Caused by:|Could not resolve|Unresolved reference|No matching variant)' -CaseSensitive:$false | Select-Object -Last 12)
+            if ($hits.Count -eq 0) { $hits = @(Get-Content windows-build.log -Tail 8) }
+            $hits | ForEach-Object { if ($_.Line) { Write-Host "::error title=Gradle::$($_.Line)" } else { Write-Host "::error title=Gradle::$($_)" } }
             exit $buildExit
           }
 
