@@ -29,6 +29,12 @@ compose.desktop {
     application {
         mainClass = "io.github.fourkings6114.windows.MainKt"
 
+        // Keep the complete JVM dependency graph intact. JavaCV/FFmpeg relies on
+        // runtime-loaded native bindings that ProGuard cannot resolve statically.
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
+
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Exe)
             packageName = "4Kings TV"
