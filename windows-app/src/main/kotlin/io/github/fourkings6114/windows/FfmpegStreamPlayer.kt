@@ -1,0 +1,156 @@
+package io.github.fourkings6114.windows
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import org.bytedeco.ffmpeg.global.avutil.AV_SAMPLE_FMT_S16
+import org.bytedeco.javacv.FFmpegFrameGrabber
+import org.bytedeco.javacv.Frame
+import org.bytedeco.javacv.Java2DFrameConverter
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.ShortBuffer
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.sound.sampled.AudioFormat
+import javax.sound.sampled.AudioSystem
+import javax.sound.sampled.SourceDataLine
+import kotlin.math.min
+
+/** A self-contained FFmpeg decoder; it does not use or require an installed media player. */
+internal class FfmpegStreamPlayer(private val url: String) {
+    var image by mutableStateOf<ImageBitmap?>(null)
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
+    var loading by mutableStateOf(true)
+        private set
+
+    private val running = AtomicBoolean(false)
+    @Volatile private var grabber: FFmpegFrameGrabber? = null
+    @Volatile private var audioLine: SourceDataLine? = null
+    private var worker: Thread? = null
+
+    fun start() {
+        if (!running.compareAndSet(false, true)) return
+        worker = Thread(::decodeLoop, "4Kings-FFmpeg-Player").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    fun stop() {
+        running.set(false)
+        worker?.interrupt()
+        runCatching { audioLine?.stop() }
+        runCatching { audioLine?.flush() }
+        runCatching { audioLine?.close() }
+        // Interrupt a blocking network read without stalling the Compose/EDT thread.
+        grabber?.let { activeGrabber ->
+            Thread({ runCatching { activeGrabber.stop() } }, "4Kings-FFmpeg-Stop").apply {
+                isDaemon = true
+                start()
+            }
+        }
+    }
+
+    private fun decodeLoop() {
+        val activeGrabber = FFmpegFrameGrabber(url)
+        grabber = activeGrabber
+        val converter = Java2DFrameConverter()
+        var audio: SourceDataLine? = null
+        try {
+            activeGrabber.setOption("rw_timeout", "12000000")
+            activeGrabber.setOption("reconnect", "1")
+            activeGrabber.setOption("reconnect_streamed", "1")
+            activeGrabber.setSampleFormat(AV_SAMPLE_FMT_S16)
+            activeGrabber.setAudioChannels(2)
+            activeGrabber.setSampleRate(44_100)
+            activeGrabber.start()
+            if (!running.get()) return
+
+            audio = createAudioLine(activeGrabber.sampleRate, activeGrabber.audioChannels)
+            audioLine = audio
+            loading = false
+            var firstTimestamp: Long? = null
+            val firstWallClock = System.nanoTime()
+
+            while (running.get()) {
+                val frame = activeGrabber.grab() ?: break
+                if (frame.samples != null && audio != null) writeAudio(frame, audio)
+                if (frame.image != null) {
+                    val timestamp = frame.timestamp
+                    if (timestamp >= 0L) {
+                        if (firstTimestamp == null) firstTimestamp = timestamp
+                        paceFrame(timestamp, firstTimestamp!!, firstWallClock)
+                    }
+                    val bitmap = converter.convert(frame)
+                    if (bitmap != null && running.get()) image = bitmap.toComposeImageBitmap()
+                }
+            }
+            if (running.get()) error = "این استریم پایان یافت یا تصویر دیگری در دسترس نیست."
+        } catch (failure: Throwable) {
+            if (running.get()) error = failure.message?.takeIf(String::isNotBlank)
+                ?: "دریافت یا رمزگشایی استریم ناموفق بود."
+        } finally {
+            loading = false
+            running.set(false)
+            runCatching { audio?.stop() }
+            runCatching { audio?.flush() }
+            runCatching { audio?.close() }
+            runCatching { activeGrabber.stop() }
+            runCatching { activeGrabber.release() }
+            runCatching { converter.close() }
+            audioLine = null
+            grabber = null
+        }
+    }
+
+    private fun createAudioLine(sampleRate: Int, channels: Int): SourceDataLine? {
+        if (sampleRate <= 0 || channels <= 0) return null
+        return runCatching {
+            val format = AudioFormat(sampleRate.toFloat(), 16, channels, true, false)
+            AudioSystem.getSourceDataLine(format).also { line ->
+                line.open(format, sampleRate * channels / 2)
+                line.start()
+            }
+        }.getOrNull()
+    }
+
+    private fun writeAudio(frame: Frame, line: SourceDataLine) {
+        val planes = frame.samples ?: return
+        if (planes.isEmpty()) return
+        val shorts = planes.mapNotNull { it as? ShortBuffer }.map { it.duplicate() }
+        if (shorts.isEmpty()) return
+
+        val channels = frame.audioChannels.coerceAtLeast(1)
+        val planar = shorts.size >= channels && channels > 1
+        val sampleCount = if (planar) shorts.minOf { it.remaining() } else shorts.first().remaining() / channels
+        if (sampleCount <= 0) return
+
+        val output = ByteBuffer.allocate(sampleCount * channels * 2).order(ByteOrder.LITTLE_ENDIAN)
+        if (planar) {
+            repeat(sampleCount) { sample ->
+                repeat(channels) { channel -> output.putShort(shorts[channel].get()) }
+            }
+        } else {
+            val packed = shorts.first()
+            repeat(sampleCount * channels) { output.putShort(packed.get()) }
+        }
+        line.write(output.array(), 0, output.position())
+    }
+
+    private fun paceFrame(timestamp: Long, firstTimestamp: Long, firstWallClock: Long) {
+        val targetNanos = firstWallClock + (timestamp - firstTimestamp) * 1_000L
+        while (running.get()) {
+            val remaining = targetNanos - System.nanoTime()
+            if (remaining <= 0L) return
+            try {
+                Thread.sleep(min(remaining / 1_000_000L, 20L).coerceAtLeast(1L))
+            } catch (_: InterruptedException) {
+                if (!running.get()) return
+            }
+        }
+    }
+}

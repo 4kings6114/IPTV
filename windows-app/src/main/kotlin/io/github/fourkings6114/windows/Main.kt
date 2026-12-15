@@ -1,6 +1,7 @@
 package io.github.fourkings6114.windows
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,13 +46,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -60,9 +61,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
-import java.awt.EventQueue
-import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
-import uk.co.caprica.vlcj.player.component.EmbeddedMediaPlayerComponent
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.ByteArrayOutputStream
@@ -71,7 +69,6 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Base64
 import java.util.prefs.Preferences
-import javax.swing.JPanel
 
 private val Oled = Color(0xFF050608)
 private val Panel = Color(0xFF0D1017)
@@ -341,7 +338,7 @@ private fun NavigationPanel(page: AppPage, onSelect: (AppPage) -> Unit, channelC
         Surface(color = PanelRaised, shape = RoundedCornerShape(15.dp)) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("نسخهٔ ویندوز", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("نسخهٔ 0.2.1 · پلی‌لیست و پخش", color = MutedText, fontSize = 10.sp)
+                Text("نسخهٔ 0.2.2 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
             }
         }
     }
@@ -683,10 +680,10 @@ private fun SettingsContent(
         SettingsCard(title = "نمایش و دسترس‌پذیری", description = "هویت بصری نسخهٔ 4Kings TV") {
             SettingLine("تم نمایش", "تیرهٔ OLED")
             SettingLine("زبان رابط", "فارسی · راست‌چین")
-            SettingLine("وضعیت نسخه", "Windows · 0.2.1")
+            SettingLine("وضعیت نسخه", "Windows · 0.2.2")
         }
-        SettingsCard(title = "موتور پخش", description = "نسخهٔ اولیه از پلیر VLC برای پخش استریم استفاده می‌کند.") {
-            Text("برای پخش ویدیو، VLC Media Player باید روی ویندوز نصب باشد. پشتیبانی داخلی به کدک و نوع استریم وابسته است.", color = MutedText, fontSize = 12.sp)
+        SettingsCard(title = "موتور پخش", description = "پخش‌کنندهٔ داخلی بر پایهٔ FFmpeg است و به نصب VLC یا برنامهٔ پخش جداگانه نیاز ندارد.") {
+            Text("تصویر و صدا درون برنامه رمزگشایی می‌شوند. پشتیبانی نهایی به پروتکل، کدک و توان دستگاه بستگی دارد.", color = MutedText, fontSize = 12.sp)
         }
     }
 }
@@ -711,7 +708,7 @@ private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boo
                     Text("یک کانال را برای پخش انتخاب کنید", color = MutedText, fontSize = 11.sp)
                 }
             } else {
-                VlcVideoSurface(channel.url, Modifier.fillMaxSize())
+                FfmpegVideoSurface(channel.url, Modifier.fillMaxSize())
             }
         }
         if (channel == null) {
@@ -745,102 +742,31 @@ private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boo
 }
 
 @Composable
-private fun VlcVideoSurface(url: String, modifier: Modifier = Modifier) {
-    var component by remember(url) { mutableStateOf<EmbeddedMediaPlayerComponent?>(null) }
-    var nativeReady by remember(url) { mutableStateOf(false) }
-    var externalOpened by remember(url) { mutableStateOf(false) }
-    var error by remember(url) { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(url) {
-        runCatching { withContext(Dispatchers.IO) { check(prepareVlcNative()) { "NativeDiscovery نتوانست libVLC را پیدا کند." } } }
-            .onSuccess { nativeReady = true }
-            .onFailure { failure ->
-                if (launchExternalVlc(url)) externalOpened = true
-                else error = "VLC پیدا نشد یا کتابخانهٔ libVLC بارگذاری نشد: ${failure.message ?: "خطای نامشخص"}"
-            }
-    }
-    DisposableEffect(url, component) {
-        onDispose {
-            component?.let { player -> EventQueue.invokeLater { runCatching { player.release() } } }
-        }
+private fun FfmpegVideoSurface(url: String, modifier: Modifier = Modifier) {
+    val player = remember(url) { FfmpegStreamPlayer(url) }
+    DisposableEffect(player) {
+        player.start()
+        onDispose { player.stop() }
     }
 
-    Box(modifier.background(Color(0xFF050609))) {
-        if (nativeReady) {
-            SwingPanel(
-                factory = {
-                    runCatching { EmbeddedMediaPlayerComponent() }
-                        .onSuccess { created ->
-                            component = created
-                            // Let SwingPanel attach the native video surface before starting playback.
-                            EventQueue.invokeLater {
-                                runCatching {
-                                    val started = created.mediaPlayer().media().play(url)
-                                    check(started) { "VLC پخش این نشانی را شروع نکرد." }
-                                }.onFailure { failure ->
-                                    error = failure.message ?: "پخش داخلی VLC ناموفق بود."
-                                    if (launchExternalVlc(url)) externalOpened = true
-                                }
-                            }
-                        }
-                        .getOrElse { failure ->
-                            error = failure.message ?: "ساخت پنل VLC ناموفق بود."
-                            if (launchExternalVlc(url)) externalOpened = true
-                            JPanel()
-                        }
-                },
+    Box(modifier.background(Color(0xFF050609)), contentAlignment = Alignment.Center) {
+        val frame = player.image
+        if (frame != null) {
+            Image(
+                bitmap = frame,
+                contentDescription = "پخش زنده",
                 modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
             )
+        } else if (player.error == null) {
+            Text("در حال دریافت و رمزگشایی تصویر…", color = MutedText, fontSize = 10.sp)
         }
-        when {
-            externalOpened -> Surface(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(7.dp),
-                color = Color(0xDD141923),
-                shape = RoundedCornerShape(10.dp),
-            ) {
-                Text("VLC در پنجرهٔ جداگانه باز شد.", color = MainText, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+        player.error?.let { message ->
+            Surface(color = Color(0xDD141923), shape = RoundedCornerShape(10.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)) {
+                Text("پخش این استریم ناموفق بود: $message", color = MainText, fontSize = 10.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(9.dp))
             }
-            error != null -> Column(
-                modifier = Modifier.align(Alignment.Center).padding(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(error ?: "خطای پخش", color = MutedText, fontSize = 10.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                OutlinedButton(onClick = {
-                    if (launchExternalVlc(url)) externalOpened = true
-                    else error = "vlc.exe پیدا نشد؛ مسیر نصب VLC را بررسی کنید."
-                }, shape = RoundedCornerShape(10.dp)) { Text("بازکردن در VLC", color = Gold, fontSize = 10.sp) }
-            }
-            !nativeReady -> Text("در حال یافتن VLC و آماده‌سازی پخش…", color = MutedText, fontSize = 10.sp, modifier = Modifier.align(Alignment.Center))
         }
     }
-}
-
-private fun prepareVlcNative(): Boolean {
-    val programFiles = listOfNotNull(System.getenv("ProgramFiles"), System.getenv("ProgramFiles(x86)"))
-    val pathEntries = System.getenv("PATH").orEmpty().split(File.pathSeparator).filter(String::isNotBlank)
-    val candidates = (programFiles.map { File(it, "VideoLAN/VLC") } + pathEntries.map(::File) +
-        pathEntries.map { File(it, "VideoLAN/VLC") }).distinct()
-    val vlcHome = candidates.firstOrNull { File(it, "libvlc.dll").isFile }
-    if (vlcHome != null) {
-        val existing = System.getProperty("jna.library.path").orEmpty()
-        System.setProperty("jna.library.path", listOf(vlcHome.absolutePath, existing).filter(String::isNotBlank).distinct().joinToString(File.pathSeparator))
-        val plugins = File(vlcHome, "plugins")
-        if (plugins.isDirectory) System.setProperty("VLC_PLUGIN_PATH", plugins.absolutePath)
-    }
-    return NativeDiscovery().discover() || vlcHome != null
-}
-
-private fun launchExternalVlc(url: String): Boolean {
-    val programFiles = listOfNotNull(System.getenv("ProgramFiles"), System.getenv("ProgramFiles(x86)"))
-    val pathEntries = System.getenv("PATH").orEmpty().split(File.pathSeparator).filter(String::isNotBlank)
-    val candidates = (programFiles.map { File(it, "VideoLAN/VLC/vlc.exe") } + pathEntries.map { File(it, "vlc.exe") } +
-        pathEntries.map { File(it, "VideoLAN/VLC/vlc.exe") }).distinct()
-    val executable = candidates.firstOrNull(File::isFile) ?: return false
-    return runCatching {
-        ProcessBuilder(executable.absolutePath, "--no-video-title-show", url).start()
-        true
-    }.getOrDefault(false)
 }
 
 @Composable

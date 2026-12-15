@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.fourkings6114"
-version = "0.2.1"
+version = "0.2.2"
 
 kotlin {
     jvmToolchain(17)
@@ -18,7 +18,10 @@ tasks.test {
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
-    implementation("uk.co.caprica:vlcj:4.8.3")
+    implementation("org.bytedeco:javacv:1.5.11")
+    implementation("org.bytedeco:ffmpeg:7.1-1.5.11")
+    runtimeOnly("org.bytedeco:ffmpeg:7.1-1.5.11:windows-x86_64")
+    runtimeOnly("org.bytedeco:javacpp:1.5.11:windows-x86_64")
     testImplementation(kotlin("test-junit"))
 }
 
@@ -29,7 +32,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Exe)
             packageName = "4Kings TV"
-            packageVersion = "0.2.1"
+            packageVersion = "0.2.2"
             description = "4Kings TV IPTV player for Windows"
             vendor = "4Kings"
             windows {
