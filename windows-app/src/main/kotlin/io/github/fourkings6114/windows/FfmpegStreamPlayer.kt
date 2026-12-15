@@ -62,6 +62,7 @@ internal class FfmpegStreamPlayer(private val url: String) {
         var audio: SourceDataLine? = null
         try {
             activeGrabber.setOption("rw_timeout", "12000000")
+            activeGrabber.setOption("user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.3")
             activeGrabber.setOption("reconnect", "1")
             activeGrabber.setOption("reconnect_streamed", "1")
             activeGrabber.setSampleFormat(AV_SAMPLE_FMT_S16)
@@ -75,6 +76,7 @@ internal class FfmpegStreamPlayer(private val url: String) {
             loading = false
             var firstTimestamp: Long? = null
             val firstWallClock = System.nanoTime()
+            val videoDeadlineNanos = firstWallClock + 30_000_000_000L
 
             while (running.get()) {
                 val frame = activeGrabber.grab() ?: break
@@ -88,8 +90,16 @@ internal class FfmpegStreamPlayer(private val url: String) {
                     val bitmap = converter.convert(frame)
                     if (bitmap != null && running.get()) image = bitmap.toComposeImageBitmap()
                 }
+                if (image == null && System.nanoTime() >= videoDeadlineNanos) {
+                    error = "پس از ۳۰ ثانیه فریم تصویری نرسید؛ ممکن است این کانال فقط صوتی، آفلاین یا ناسازگار باشد."
+                    break
+                }
             }
-            if (running.get()) error = "این استریم پایان یافت یا تصویر دیگری در دسترس نیست."
+            if (running.get() && error == null) error = if (image == null) {
+                "استریم پایان یافت، پیش از آن‌که تصویر دریافت شود."
+            } else {
+                "این استریم پایان یافت."
+            }
         } catch (failure: Throwable) {
             if (running.get()) error = failure.message?.takeIf(String::isNotBlank)
                 ?: "دریافت یا رمزگشایی استریم ناموفق بود."

@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -46,6 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -63,11 +66,13 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.awt.FileDialog
 import java.awt.Frame
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Base64
+import javax.imageio.ImageIO
 import java.util.prefs.Preferences
 
 private val Oled = Color(0xFF050608)
@@ -113,6 +118,7 @@ private fun FourKingsWindowsApp() {
     var page by remember { mutableStateOf(AppPage.HOME) }
     var search by remember { mutableStateOf("") }
     var selectedChannel by remember { mutableStateOf<Channel?>(null) }
+    var playbackAttempt by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf("برای شروع، یک فهرست M3U وارد کنید.") }
     var sourceUrl by remember { mutableStateOf(prefs.get("playlist_url", DEFAULT_PLAYLIST_URL)) }
     var epgUrl by remember { mutableStateOf(prefs.get("epg_url", "")) }
@@ -258,15 +264,19 @@ private fun FourKingsWindowsApp() {
                             onNavigateToLive = { page = AppPage.LIVE },
                             onNavigateToGuide = { page = AppPage.GUIDE },
                             onNavigateToSaved = { page = AppPage.SAVED },
-                            onSelectChannel = { selectedChannel = it },
+                            onSelectChannel = {
+                                if (selectedChannel?.url == it.url) playbackAttempt++ else selectedChannel = it
+                            },
                             onToggleFavorite = ::toggleFavorite,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         PlayerPanel(
                             channel = selectedChannel,
+                            playbackAttempt = playbackAttempt,
                             nowNext = selectedChannel?.let { epgGuide?.nowNext(it.tvgId, it.name, epgClock) },
                             isFavorite = selectedChannel?.url in favorites,
                             onToggleFavorite = { selectedChannel?.let(::toggleFavorite) },
+                            onReplay = { playbackAttempt++ },
                             onStop = { selectedChannel = null },
                         )
                     }
@@ -338,7 +348,7 @@ private fun NavigationPanel(page: AppPage, onSelect: (AppPage) -> Unit, channelC
         Surface(color = PanelRaised, shape = RoundedCornerShape(15.dp)) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("نسخهٔ ویندوز", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("نسخهٔ 0.2.2 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
+                Text("نسخهٔ 0.2.3 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
             }
         }
     }
@@ -600,9 +610,7 @@ private fun EpgChannelRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF202737)), contentAlignment = Alignment.Center) {
-            Text(channel.name.firstOrNull()?.uppercase() ?: "4", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        }
+        ChannelLogo(channel, Modifier.size(42.dp), RoundedCornerShape(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(channel.name, color = MainText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val current = slot?.current
@@ -680,7 +688,7 @@ private fun SettingsContent(
         SettingsCard(title = "نمایش و دسترس‌پذیری", description = "هویت بصری نسخهٔ 4Kings TV") {
             SettingLine("تم نمایش", "تیرهٔ OLED")
             SettingLine("زبان رابط", "فارسی · راست‌چین")
-            SettingLine("وضعیت نسخه", "Windows · 0.2.2")
+            SettingLine("وضعیت نسخه", "Windows · 0.2.3")
         }
         SettingsCard(title = "موتور پخش", description = "پخش‌کنندهٔ داخلی بر پایهٔ FFmpeg است و به نصب VLC یا برنامهٔ پخش جداگانه نیاز ندارد.") {
             Text("تصویر و صدا درون برنامه رمزگشایی می‌شوند. پشتیبانی نهایی به پروتکل، کدک و توان دستگاه بستگی دارد.", color = MutedText, fontSize = 12.sp)
@@ -689,7 +697,7 @@ private fun SettingsContent(
 }
 
 @Composable
-private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boolean, onToggleFavorite: () -> Unit, onStop: () -> Unit) {
+private fun PlayerPanel(channel: Channel?, playbackAttempt: Int, nowNext: EpgNowNext?, isFavorite: Boolean, onToggleFavorite: () -> Unit, onReplay: () -> Unit, onStop: () -> Unit) {
     Column(
         Modifier.width(350.dp).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Panel).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -708,7 +716,7 @@ private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boo
                     Text("یک کانال را برای پخش انتخاب کنید", color = MutedText, fontSize = 11.sp)
                 }
             } else {
-                FfmpegVideoSurface(channel.url, Modifier.fillMaxSize())
+                FfmpegVideoSurface(channel.url, playbackAttempt, Modifier.fillMaxSize())
             }
         }
         if (channel == null) {
@@ -726,6 +734,7 @@ private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boo
                 OutlinedButton(onClick = onToggleFavorite, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
                     Text(if (isFavorite) "♥  ذخیره‌شده" else "♡  افزودن به علاقه‌مندی", color = if (isFavorite) Gold else MainText, fontSize = 11.sp)
                 }
+                OutlinedButton(onClick = onReplay, shape = RoundedCornerShape(12.dp)) { Text("بازپخش", color = Gold, fontSize = 11.sp) }
                 OutlinedButton(onClick = onStop, shape = RoundedCornerShape(12.dp)) { Text("توقف", color = MainText, fontSize = 11.sp) }
             }
             Surface(color = PanelRaised, shape = RoundedCornerShape(12.dp)) {
@@ -742,8 +751,8 @@ private fun PlayerPanel(channel: Channel?, nowNext: EpgNowNext?, isFavorite: Boo
 }
 
 @Composable
-private fun FfmpegVideoSurface(url: String, modifier: Modifier = Modifier) {
-    val player = remember(url) { FfmpegStreamPlayer(url) }
+private fun FfmpegVideoSurface(url: String, playbackAttempt: Int, modifier: Modifier = Modifier) {
+    val player = remember(url, playbackAttempt) { FfmpegStreamPlayer(url) }
     DisposableEffect(player) {
         player.start()
         onDispose { player.stop() }
@@ -770,6 +779,44 @@ private fun FfmpegVideoSurface(url: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun ChannelLogo(channel: Channel, modifier: Modifier, shape: RoundedCornerShape) {
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, channel.logo) {
+        value = withContext(Dispatchers.IO) { loadChannelLogo(channel.logo) }
+    }
+    Box(
+        modifier.clip(shape).background(Color(0xFF202737)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (bitmap != null) {
+            Image(bitmap = bitmap!!, contentDescription = "لوگوی ${channel.name}", modifier = Modifier.fillMaxSize().padding(4.dp), contentScale = ContentScale.Fit)
+        } else {
+            Text(channel.name.firstOrNull()?.uppercase() ?: "4", color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+private fun loadChannelLogo(rawUrl: String?): ImageBitmap? {
+    val uri = runCatching { URI(rawUrl?.trim().orEmpty()) }.getOrNull() ?: return null
+    if (uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank()) return null
+    val connection = runCatching { uri.toURL().openConnection() as? HttpURLConnection }.getOrNull() ?: return null
+    return try {
+        connection.connectTimeout = 4_000
+        connection.readTimeout = 4_000
+        connection.instanceFollowRedirects = true
+        if (connection.responseCode !in 200..299 || connection.contentLengthLong > 4L * 1024 * 1024) return null
+        val bytes = connection.inputStream.use { it.readNBytes(4 * 1024 * 1024 + 1) }
+        if (bytes.size > 4 * 1024 * 1024) return null
+        val image = ImageIO.read(ByteArrayInputStream(bytes)) ?: return null
+        if (image.width > 2048 || image.height > 2048) return null
+        image.toComposeImageBitmap()
+    } catch (_: Exception) {
+        null
+    } finally {
+        connection.disconnect()
+    }
+}
+
+@Composable
 private fun ChannelRow(
     channel: Channel,
     selected: Boolean,
@@ -785,9 +832,7 @@ private fun ChannelRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF202737)), contentAlignment = Alignment.Center) {
-            Text(channel.name.firstOrNull()?.uppercase() ?: "4", color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        }
+        ChannelLogo(channel, Modifier.size(43.dp), RoundedCornerShape(13.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(channel.name, color = MainText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
