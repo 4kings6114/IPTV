@@ -30,12 +30,31 @@ internal class FfmpegStreamPlayer(private val url: String) {
         private set
 
     private val running = AtomicBoolean(false)
+    private val opening = AtomicBoolean(false)
+    @Volatile private var connectWatchdog: Thread? = null
     @Volatile private var grabber: FFmpegFrameGrabber? = null
     @Volatile private var audioLine: SourceDataLine? = null
     private var worker: Thread? = null
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
+        opening.set(true)
+        connectWatchdog = Thread({
+            try {
+                Thread.sleep(20_000)
+            } catch (_: InterruptedException) {
+                return@Thread
+            }
+            if (running.get() && opening.get()) {
+                error = "اتصال بیش از ۲۰ ثانیه طول کشید؛ اینترنت و در دسترس‌بودن نشانی کانال را بررسی کنید."
+                status = "مهلت اتصال تمام شد"
+                running.set(false)
+                abortGrabber()
+            }
+        }, "4Kings-FFmpeg-Connect-Timeout").apply {
+            isDaemon = true
+            start()
+        }
         worker = Thread(::decodeLoop, "4Kings-FFmpeg-Player").apply {
             isDaemon = true
             start()
@@ -44,11 +63,17 @@ internal class FfmpegStreamPlayer(private val url: String) {
 
     fun stop() {
         running.set(false)
+        opening.set(false)
+        connectWatchdog?.interrupt()
         worker?.interrupt()
         runCatching { audioLine?.stop() }
         runCatching { audioLine?.flush() }
         runCatching { audioLine?.close() }
         // Interrupt a blocking network read without stalling the Compose/EDT thread.
+        abortGrabber()
+    }
+
+    private fun abortGrabber() {
         grabber?.let { activeGrabber ->
             Thread({ runCatching { activeGrabber.stop() } }, "4Kings-FFmpeg-Stop").apply {
                 isDaemon = true
@@ -66,7 +91,7 @@ internal class FfmpegStreamPlayer(private val url: String) {
         try {
             status = "در حال اتصال به کانال…"
             activeGrabber.setOption("rw_timeout", "12000000")
-            activeGrabber.setOption("user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.4")
+            activeGrabber.setOption("user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.5")
             activeGrabber.setOption("reconnect", "1")
             activeGrabber.setOption("reconnect_streamed", "1")
             activeGrabber.setOption("reconnect_at_eof", "1")
@@ -75,6 +100,8 @@ internal class FfmpegStreamPlayer(private val url: String) {
             activeGrabber.setAudioChannels(2)
             activeGrabber.setSampleRate(44_100)
             activeGrabber.start()
+            opening.set(false)
+            connectWatchdog?.interrupt()
             if (!running.get()) return
 
             val formatName = activeGrabber.format?.ifBlank { "نامشخص" } ?: "نامشخص"
@@ -119,6 +146,8 @@ internal class FfmpegStreamPlayer(private val url: String) {
             }
             if (error != null) status = "پخش متوقف شد"
         } catch (failure: Throwable) {
+            opening.set(false)
+            connectWatchdog?.interrupt()
             if (running.get()) {
                 error = failure.message?.takeIf(String::isNotBlank)
                     ?: "دریافت یا رمزگشایی استریم ناموفق بود."
@@ -126,6 +155,8 @@ internal class FfmpegStreamPlayer(private val url: String) {
             }
         } finally {
             loading = false
+            opening.set(false)
+            connectWatchdog?.interrupt()
             running.set(false)
             runCatching { audio?.stop() }
             runCatching { audio?.flush() }
