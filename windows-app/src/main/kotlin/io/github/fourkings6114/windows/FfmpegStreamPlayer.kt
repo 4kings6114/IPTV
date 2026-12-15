@@ -26,6 +26,8 @@ internal class FfmpegStreamPlayer(private val url: String) {
         private set
     var loading by mutableStateOf(true)
         private set
+    var status by mutableStateOf("آماده‌سازی موتور پخش…")
+        private set
 
     private val running = AtomicBoolean(false)
     @Volatile private var grabber: FFmpegFrameGrabber? = null
@@ -60,17 +62,29 @@ internal class FfmpegStreamPlayer(private val url: String) {
         grabber = activeGrabber
         val converter = Java2DFrameConverter()
         var audio: SourceDataLine? = null
+        var streamInfo = ""
         try {
+            status = "در حال اتصال به کانال…"
             activeGrabber.setOption("rw_timeout", "12000000")
-            activeGrabber.setOption("user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.3")
+            activeGrabber.setOption("user_agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.4")
             activeGrabber.setOption("reconnect", "1")
             activeGrabber.setOption("reconnect_streamed", "1")
+            activeGrabber.setOption("reconnect_at_eof", "1")
+            activeGrabber.setOption("reconnect_delay_max", "5")
             activeGrabber.setSampleFormat(AV_SAMPLE_FMT_S16)
             activeGrabber.setAudioChannels(2)
             activeGrabber.setSampleRate(44_100)
             activeGrabber.start()
             if (!running.get()) return
 
+            val formatName = activeGrabber.format?.ifBlank { "نامشخص" } ?: "نامشخص"
+            val videoCodec = activeGrabber.videoCodecName?.ifBlank { "شناسایی‌نشده" } ?: "شناسایی‌نشده"
+            val audioCodec = activeGrabber.audioCodecName?.ifBlank { "ندارد" } ?: "ندارد"
+            streamInfo = "قالب: $formatName · تصویر: $videoCodec · صدا: $audioCodec"
+            if (activeGrabber.videoStream < 0) {
+                throw IllegalStateException("در این نشانی جریان ویدیویی پیدا نشد ($streamInfo).")
+            }
+            status = "اتصال برقرار شد · $streamInfo"
             audio = createAudioLine(activeGrabber.sampleRate, activeGrabber.audioChannels)
             audioLine = audio
             loading = false
@@ -88,21 +102,28 @@ internal class FfmpegStreamPlayer(private val url: String) {
                         paceFrame(timestamp, firstTimestamp!!, firstWallClock)
                     }
                     val bitmap = converter.convert(frame)
-                    if (bitmap != null && running.get()) image = bitmap.toComposeImageBitmap()
+                    if (bitmap != null && running.get()) {
+                        image = bitmap.toComposeImageBitmap()
+                        status = "در حال پخش · ${bitmap.width}×${bitmap.height} · $streamInfo"
+                    }
                 }
                 if (image == null && System.nanoTime() >= videoDeadlineNanos) {
-                    error = "پس از ۳۰ ثانیه فریم تصویری نرسید؛ ممکن است این کانال فقط صوتی، آفلاین یا ناسازگار باشد."
+                    error = "پس از ۳۰ ثانیه فریم تصویری نرسید؛ ممکن است کانال آفلاین یا کدک آن پشتیبانی‌نشده باشد. $streamInfo"
                     break
                 }
             }
             if (running.get() && error == null) error = if (image == null) {
-                "استریم پایان یافت، پیش از آن‌که تصویر دریافت شود."
+                "استریم پیش از دریافت تصویر پایان یافت. $streamInfo"
             } else {
                 "این استریم پایان یافت."
             }
+            if (error != null) status = "پخش متوقف شد"
         } catch (failure: Throwable) {
-            if (running.get()) error = failure.message?.takeIf(String::isNotBlank)
-                ?: "دریافت یا رمزگشایی استریم ناموفق بود."
+            if (running.get()) {
+                error = failure.message?.takeIf(String::isNotBlank)
+                    ?: "دریافت یا رمزگشایی استریم ناموفق بود."
+                status = "خطا در اتصال یا رمزگشایی"
+            }
         } finally {
             loading = false
             running.set(false)

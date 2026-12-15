@@ -348,7 +348,7 @@ private fun NavigationPanel(page: AppPage, onSelect: (AppPage) -> Unit, channelC
         Surface(color = PanelRaised, shape = RoundedCornerShape(15.dp)) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("نسخهٔ ویندوز", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("نسخهٔ 0.2.3 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
+                Text("نسخهٔ 0.2.4 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
             }
         }
     }
@@ -688,7 +688,7 @@ private fun SettingsContent(
         SettingsCard(title = "نمایش و دسترس‌پذیری", description = "هویت بصری نسخهٔ 4Kings TV") {
             SettingLine("تم نمایش", "تیرهٔ OLED")
             SettingLine("زبان رابط", "فارسی · راست‌چین")
-            SettingLine("وضعیت نسخه", "Windows · 0.2.3")
+            SettingLine("وضعیت نسخه", "Windows · 0.2.4")
         }
         SettingsCard(title = "موتور پخش", description = "پخش‌کنندهٔ داخلی بر پایهٔ FFmpeg است و به نصب VLC یا برنامهٔ پخش جداگانه نیاز ندارد.") {
             Text("تصویر و صدا درون برنامه رمزگشایی می‌شوند. پشتیبانی نهایی به پروتکل، کدک و توان دستگاه بستگی دارد.", color = MutedText, fontSize = 12.sp)
@@ -768,7 +768,7 @@ private fun FfmpegVideoSurface(url: String, playbackAttempt: Int, modifier: Modi
                 contentScale = ContentScale.Fit,
             )
         } else if (player.error == null) {
-            Text("در حال دریافت و رمزگشایی تصویر…", color = MutedText, fontSize = 10.sp)
+            Text(player.status, color = MutedText, fontSize = 10.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(10.dp))
         }
         player.error?.let { message ->
             Surface(color = Color(0xDD141923), shape = RoundedCornerShape(10.dp), modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)) {
