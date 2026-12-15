@@ -1,0 +1,63 @@
+name: Build 4Kings TV for Windows
+
+on:
+  push:
+    paths:
+      - "windows-app/**"
+      - ".github/workflows/windows-desktop.yml"
+  pull_request:
+    paths:
+      - "windows-app/**"
+      - ".github/workflows/windows-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows installer
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ensure WiX is available for jpackage
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --version=3.14.1 --no-progress --yes
+            $wix = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
+            if (Test-Path $wix) {
+              $env:PATH = "$wix;$env:PATH"
+              "${wix}" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            }
+          }
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            throw "WiX Toolset v3 is required by jpackage to create the EXE installer."
+          }
+
+      - name: Build Windows EXE installer
+        working-directory: windows-app
+        shell: pwsh
+        run: .\gradlew.bat --no-daemon packageReleaseExe
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 4Kings-TV-Windows-EXE
+          path: windows-app/build/compose/binaries/main-release/exe/*.exe
+          if-no-files-found: error
+          retention-days: 30

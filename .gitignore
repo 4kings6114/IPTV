@@ -22,6 +22,12 @@ android/local.properties
 android/.idea/
 android/*.iml
 
+# Windows desktop build output and IDE state
+windows-app/.gradle/
+windows-app/build/
+windows-app/.idea/
+windows-app/*.iml
+
 # Keep private keys and built app binaries out of git.
 *.jks
 *.keystore
