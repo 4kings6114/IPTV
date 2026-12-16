@@ -1,7 +1,7 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
 #EXTINF:-1 tvg-id="30AGolfKingdom.us@SD" tvg-name="30A Golf Kingdom" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Lv53nh4.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="900",30A Golf Kingdom (720p)
 https://30a-tv.com/feeds/720p/53.m3u8
-#EXTINF:-1 tvg-id="A.SPOR.tr" tvg-logo="https://i.imgur.com/ZhkZzLf.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" x-original-tvg-id="ASpor.tr@SD" tvg-chno="901",A Spor (1080p)
+#EXTINF:-1 tvg-id="ASpor.tr@SD" tvg-logo="https://i.imgur.com/ZhkZzLf.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" tvg-chno="901",A Spor (1080p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8
 #EXTINF:-1 tvg-id="ACC.Digital.Network.us2" tvg-name="ACC Digital Network" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/V6Kaqha.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="ACCDigitalNetwork.us@SD" tvg-chno="902",ACC Digital Network (1080p)
 https://raycom-accdn-firetv.amagi.tv/1080p-cc/index.m3u8
@@ -39,7 +39,7 @@ https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/manifest/611d79b11b7
 https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8
 #EXTINF:-1 tvg-id="CTSport.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/%C4%8CT_sport_logo.png/960px-%C4%8CT_sport_logo.png" tvg-country="cz" tvg-language="cs" group-title="ورزشی" tvg-chno="923",CT Sport (720p)
 http://88.212.15.50/live/test_ctsport_25p/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="DraftKings.Network.us2" tvg-logo="https://i.imgur.com/SFYhgrt.png" tvg-country="us" tvg-language="en" x-original-tvg-id="DraftKingsNetwork.us@SD" tvg-chno="924",DraftKings Network (1080p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="DraftKingsNetwork.us@SD" tvg-logo="https://i.imgur.com/SFYhgrt.png" tvg-country="us" tvg-language="en" tvg-chno="924",DraftKings Network (1080p)
 https://na.linear.zype.com/e0bd0e23-a958-4e43-8164-4f2fef8876a8/fd3614bd-90bf-4530-a277-65ae3a1720c8-zype/live.m3u8
 #EXTINF:-1 tvg-id="Equidia.fr" tvg-logo="https://i.imgur.com/QPpbRcZ.png" tvg-country="fr" tvg-language="fr" group-title="ورزشی" x-original-tvg-id="Equidia.fr@SD" tvg-chno="925",Equidia (1080p)
 https://equidia-live2-p31-cdn.hexaglobe.net/95b60d262000436c91b59709dbd8c829/6b21a1e4/equidia/equidia-mobileapp-ios-1/eqdlivepri_fre.smil/slot09_1080p.m3u8
@@ -93,7 +93,7 @@ https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8
 #EXTINF:-1 tvg-id="FloRacing.us@HD" tvg-name="FloRacing" tvg-country="us" tvg-language="en" tvg-logo="https://a.jsrdn.com/hls/22883/floracing-247/logo_20231219_225054_24.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="969",FloRacing (1080p)
 https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/1080p-cc/index.m3u8
 #EXTINF:-1 tvg-id="FONTV.ru@HD" tvg-country="ru" tvg-language="ru" group-title="ورزشی" tvg-chno="970",FON TV (1080p)
-https://fontvlive.mediacdn.ru/stream/fontv/playlist.m3u8
+https://fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="FoxSports1.us@HD" tvg-logo="https://i.imgur.com/O9BapV9.png" tvg-country="us" tvg-language="en" tvg-chno="971",Fox Sports 1 (720p)
 http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="FTFSports.us@SD" tvg-logo="https://i.imgur.com/yvUjOI3.png" tvg-country="us" tvg-language="en" tvg-chno="972",FTF Sports (720p)
@@ -133,7 +133,7 @@ http://88.212.7.14/live/uatlmvixrr/index.m3u8
 https://srvx1.selftv.video/dmchannel/live/chunklist_w2005629842.m3u8
 #EXTINF:-1 tvg-id="MGG.TV.fr" tvg-logo="https://i.imgur.com/TFXXcIB.png" tvg-country="fr" tvg-language="fr" group-title="ورزشی" x-original-tvg-id="MGGTV.fr@SD" tvg-chno="994",MGG TV (720p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/mgg_tv/live.livx/playlist.m3u8?bitrate=5192000&audioId=1&videoId=4
-#EXTINF:-1 tvg-id="Milan.TV.it" tvg-logo="https://i.imgur.com/gAMQfUw.png" tvg-country="it" tvg-language="it" group-title="ورزشی" x-original-tvg-id="MilanTV.it@SD" tvg-chno="995",Milan TV (720p)
+#EXTINF:-1 tvg-id="MilanTV.it@SD" tvg-logo="https://i.imgur.com/gAMQfUw.png" tvg-country="it" tvg-language="it" group-title="ورزشی" tvg-chno="995",Milan TV (720p)
 http://team-tv.co:81/milan/index.m3u8
 #EXTINF:-1 tvg-id="MMATVcom.ru@SD" tvg-name="MMA-TV.com" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/QhdxNsB.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="996",MMA-TV.com (1080p)
 https://streams2.sofast.tv/vglive-sk-462904/mma_3500k.m3u8
@@ -176,7 +176,7 @@ https://rally-tv-live.akamaized.net/hls/live/2117704/RallyTV-Pri/master.m3u8
 #EXTINF:-1 tvg-id="RealMadridTV.es@SD" tvg-logo="https://i.imgur.com/5pMo7dL.png" tvg-country="es" tvg-language="es" group-title="ورزشی" tvg-chno="1022",Real Madrid TV (1080p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://90.163.85.113:8093/stream/26/index.m3u8
-#EXTINF:-1 tvg-id="RealMadridTVEnglish.es@HD" tvg-logo="https://i.imgur.com/5pMo7dL.png" tvg-country="es" tvg-language="en" group-title="ورزشی" tvg-chno="1023",Real Madrid TV English (1080p)
+#EXTINF:-1 tvg-id="RealMadridTVEnglish.es@SD" tvg-logo="https://i.imgur.com/5pMo7dL.png" tvg-country="es" tvg-language="en" group-title="ورزشی" x-original-tvg-id="RealMadridTVEnglish.es@HD" tvg-chno="1023",Real Madrid TV English (1080p)
 https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8
 #EXTINF:-1 tvg-id="RealitateaSportiva.ro@SD" tvg-logo="https://i.imgur.com/BaEyZto.png" tvg-country="ro" tvg-language="ro" group-title="ورزشی" tvg-chno="1024",Realitatea Sportiva (720p)
 https://stream.realitatea.net/realitatea/sportiva_md/medialist_7351611093486677382_hls.m3u8
@@ -275,7 +275,7 @@ https://amg26268-amg26268c14-freelivesports-emea-10267.playouts.now.amagi.tv/ts-
 #EXTINF:-1 tvg-id="Unbeaten.us@SD" tvg-logo="https://i.imgur.com/LmkNt3v.png" tvg-country="us" tvg-language="en" group-title="ورزشی" tvg-chno="1087",Unbeaten (1080p)
 https://lukentvlive.vgcdn.net/v1/manifest/cef183924f24adfa3d5d7601c3a17769082c0c2b/UnbeatenSports-v2/23a012b0-df00-4e9f-aec8-a3d6fcfda3ef/4.m3u8
 #EXTINF:-1 tvg-name="IRIB Varzesh" tvg-logo="https://i.imgur.com/tRLSrxa.png" tvg-id="VarzeshTV.ir" tvg-chno="24" tvg-country="ir" group-title="ورزشی" tvg-language="fa",Varzesh TV (1082p)
-https://live-aburayhan1104.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
+https://live-aburayhan1109.telewebion.ir/ek/varzesh/live/108050p/index.m3u8
 #EXTINF:-1 tvg-id="vijuPlusSport.ru@SD" tvg-logo="https://i.imgur.com/fXESG0l.png" tvg-country="ru" tvg-language="ru" group-title="ورزشی" tvg-chno="1089",viju+ Sport (1080p)
 https://stream8.cinerama.uz/1229/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="VinxTV.es@SD" tvg-logo="https://i.imgur.com/6EGV2eo.png" tvg-country="es" tvg-language="es" group-title="ورزشی" tvg-chno="1090",Vinx TV (1080p)
