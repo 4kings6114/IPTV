@@ -71,6 +71,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
+import java.net.URLDecoder
 import java.util.Base64
 import javax.imageio.ImageIO
 import java.util.prefs.Preferences
@@ -86,12 +87,15 @@ private val Hairline = Color(0xFF252A35)
 private val prefs = Preferences.userRoot().node("io/github/fourkings6114/iptv/windows")
 private const val DEFAULT_PLAYLIST_URL = "https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u"
 
-private data class Channel(
+internal data class Channel(
     val name: String,
     val url: String,
     val group: String = "بدون دسته",
     val logo: String? = null,
     val tvgId: String? = null,
+    val userAgent: String = "",
+    val referer: String = "",
+    val origin: String = "",
 )
 
 private enum class AppPage(val title: String, val mark: String) {
@@ -265,7 +269,12 @@ private fun FourKingsWindowsApp() {
                             onNavigateToGuide = { page = AppPage.GUIDE },
                             onNavigateToSaved = { page = AppPage.SAVED },
                             onSelectChannel = {
-                                if (selectedChannel?.url == it.url) playbackAttempt++ else selectedChannel = it
+                                if (selectedChannel?.url == it.url) {
+                                    playbackAttempt++
+                                } else {
+                                    selectedChannel = it
+                                    playbackAttempt = 0
+                                }
                             },
                             onToggleFavorite = ::toggleFavorite,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -348,7 +357,7 @@ private fun NavigationPanel(page: AppPage, onSelect: (AppPage) -> Unit, channelC
         Surface(color = PanelRaised, shape = RoundedCornerShape(15.dp)) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("نسخهٔ ویندوز", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("نسخهٔ 0.2.5 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
+                Text("نسخهٔ 0.2.6 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
             }
         }
     }
@@ -688,7 +697,7 @@ private fun SettingsContent(
         SettingsCard(title = "نمایش و دسترس‌پذیری", description = "هویت بصری نسخهٔ 4Kings TV") {
             SettingLine("تم نمایش", "تیرهٔ OLED")
             SettingLine("زبان رابط", "فارسی · راست‌چین")
-            SettingLine("وضعیت نسخه", "Windows · 0.2.5")
+            SettingLine("وضعیت نسخه", "Windows · 0.2.6")
         }
         SettingsCard(title = "موتور پخش", description = "پخش‌کنندهٔ داخلی بر پایهٔ FFmpeg است و به نصب VLC یا برنامهٔ پخش جداگانه نیاز ندارد.") {
             Text("تصویر و صدا درون برنامه رمزگشایی می‌شوند. پشتیبانی نهایی به پروتکل، کدک و توان دستگاه بستگی دارد.", color = MutedText, fontSize = 12.sp)
@@ -716,7 +725,7 @@ private fun PlayerPanel(channel: Channel?, playbackAttempt: Int, nowNext: EpgNow
                     Text("یک کانال را برای پخش انتخاب کنید", color = MutedText, fontSize = 11.sp)
                 }
             } else {
-                FfmpegVideoSurface(channel.url, playbackAttempt, Modifier.fillMaxSize())
+                FfmpegVideoSurface(channel, playbackAttempt, Modifier.fillMaxSize())
             }
         }
         if (channel == null) {
@@ -751,8 +760,10 @@ private fun PlayerPanel(channel: Channel?, playbackAttempt: Int, nowNext: EpgNow
 }
 
 @Composable
-private fun FfmpegVideoSurface(url: String, playbackAttempt: Int, modifier: Modifier = Modifier) {
-    val player = remember(url, playbackAttempt) { FfmpegStreamPlayer(url) }
+private fun FfmpegVideoSurface(channel: Channel, playbackAttempt: Int, modifier: Modifier = Modifier) {
+    val player = remember(channel.url, channel.userAgent, channel.referer, channel.origin, playbackAttempt) {
+        FfmpegStreamPlayer(channel.url, playbackUserAgent(channel.userAgent, playbackAttempt), channel.referer, channel.origin)
+    }
     DisposableEffect(player) {
         player.start()
         onDispose { player.stop() }
@@ -935,12 +946,32 @@ private fun HorizontalRule() {
     Spacer(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
 }
 
-private fun parseM3u(text: String): List<Channel> {
+internal fun parseM3u(text: String): List<Channel> {
     val result = ArrayList<Channel>()
     var pendingName: String? = null
     var pendingGroup = "بدون دسته"
     var pendingLogo: String? = null
     var pendingTvgId: String? = null
+    var pendingUserAgent = ""
+    var pendingReferer = ""
+    var pendingOrigin = ""
+
+    fun setRequestHeader(name: String, value: String, decode: Boolean = false) {
+        val decoded = if (decode) runCatching { URLDecoder.decode(value, Charsets.UTF_8.name()) }.getOrDefault(value) else value
+        when (name.trim().lowercase()) {
+            "user-agent", "http-user-agent" -> pendingUserAgent = decoded.trim()
+            "referer", "referrer", "http-referrer", "http-referer" -> pendingReferer = decoded.trim()
+            "origin", "http-origin" -> pendingOrigin = decoded.trim()
+        }
+    }
+
+    fun parseHeaderList(value: String) {
+        value.split('&').forEach { pair ->
+            val separator = pair.indexOf('=')
+            if (separator > 0) setRequestHeader(pair.substring(0, separator), pair.substring(separator + 1), decode = true)
+        }
+    }
+
     val attributePattern = Regex("""([A-Za-z0-9_-]+)="([^"]*)""" )
 
     text.lineSequence().map(String::trim).filter(String::isNotEmpty).forEach { line ->
@@ -955,14 +986,41 @@ private fun parseM3u(text: String): List<Channel> {
                 pendingTvgId = attrs["tvg-id"]?.takeIf(String::isNotBlank)
             }
             line.startsWith("#EXTGRP:", ignoreCase = true) -> pendingGroup = line.substringAfter(':').trim().ifBlank { "بدون دسته" }
+            line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> {
+                val option = line.substringAfter(':')
+                val separator = option.indexOf('=')
+                if (separator > 0) setRequestHeader(option.substring(0, separator), option.substring(separator + 1))
+            }
+            line.startsWith("#KODIPROP:", ignoreCase = true) -> {
+                val property = line.substringAfter(':')
+                val key = property.substringBefore('=', "")
+                if (key.endsWith("stream_headers", true) || key.endsWith("manifest_headers", true)) {
+                    parseHeaderList(property.substringAfter('=', ""))
+                }
+            }
             line.startsWith('#') -> Unit
             line.startsWith("http://", ignoreCase = true) || line.startsWith("https://", ignoreCase = true) || line.startsWith("rtsp://", ignoreCase = true) -> {
-                val name = pendingName ?: line.substringAfterLast('/').substringBefore('?').ifBlank { "کانال ${result.size + 1}" }
-                result += Channel(name = name, url = line, group = pendingGroup, logo = pendingLogo, tvgId = pendingTvgId)
+                val parts = line.split('|', limit = 2)
+                val streamUrl = parts.first().trim()
+                if (parts.size == 2) parseHeaderList(parts[1])
+                val name = pendingName ?: streamUrl.substringAfterLast('/').substringBefore('?').ifBlank { "کانال ${result.size + 1}" }
+                result += Channel(
+                    name = name,
+                    url = streamUrl,
+                    group = pendingGroup,
+                    logo = pendingLogo,
+                    tvgId = pendingTvgId,
+                    userAgent = pendingUserAgent,
+                    referer = pendingReferer,
+                    origin = pendingOrigin,
+                )
                 pendingName = null
                 pendingGroup = "بدون دسته"
                 pendingLogo = null
                 pendingTvgId = null
+                pendingUserAgent = ""
+                pendingReferer = ""
+                pendingOrigin = ""
             }
             else -> Unit
         }
