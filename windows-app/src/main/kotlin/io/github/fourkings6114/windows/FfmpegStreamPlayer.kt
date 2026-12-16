@@ -115,6 +115,10 @@ internal class FfmpegStreamPlayer(
             if (requestHeaders.isNotEmpty()) activeGrabber.setOption("headers", requestHeaders)
             activeGrabber.setOption("reconnect", "1")
             activeGrabber.setOption("reconnect_streamed", "1")
+            if (url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                // HLS defaults to a segment several chunks behind the live edge.
+                activeGrabber.setOption("live_start_index", "-1")
+            }
             activeGrabber.setSampleFormat(AV_SAMPLE_FMT_S16)
             activeGrabber.setAudioChannels(2)
             activeGrabber.setSampleRate(44_100)
@@ -135,22 +139,52 @@ internal class FfmpegStreamPlayer(
             audioLine = audio
             loading = false
             var firstTimestamp: Long? = null
-            val firstWallClock = System.nanoTime()
+            var lastTimestamp: Long? = null
+            var firstWallClock = System.nanoTime()
+            var lastRenderedFrameNanos = 0L
+            var fpsWindowStart = firstWallClock
+            var renderedFrames = 0
             val videoDeadlineNanos = firstWallClock + 30_000_000_000L
+            val minimumFrameIntervalNanos = 1_000_000_000L / 30L
 
             while (running.get()) {
                 val frame = activeGrabber.grab() ?: break
                 if (frame.samples != null && audio != null) writeAudio(frame, audio)
                 if (frame.image != null) {
                     val timestamp = frame.timestamp
+                    var renderFrame = true
                     if (timestamp >= 0L) {
-                        if (firstTimestamp == null) firstTimestamp = timestamp
-                        paceFrame(timestamp, firstTimestamp!!, firstWallClock)
+                        val previousTimestamp = lastTimestamp
+                        val ptsGap = previousTimestamp?.let { timestamp - it }
+                        if (firstTimestamp == null || ptsGap == null || ptsGap < 0L || ptsGap > 1_000_000L) {
+                            // Live HLS feeds can reset or jump their PTS at segment discontinuities.
+                            firstTimestamp = timestamp
+                            firstWallClock = System.nanoTime()
+                        } else {
+                            paceFrame(timestamp, firstTimestamp!!, firstWallClock)
+                        }
+                        lastTimestamp = timestamp
+                        val targetNanos = firstWallClock + (timestamp - firstTimestamp!!) * 1_000L
+                        if (System.nanoTime() - targetNanos > 250_000_000L) renderFrame = false
                     }
-                    val bitmap = converter.convert(frame)
-                    if (bitmap != null && running.get()) {
-                        image = bitmap.toComposeImageBitmap()
-                        status = "در حال پخش · ${bitmap.width}×${bitmap.height} · $streamInfo"
+                    val now = System.nanoTime()
+                    if (lastRenderedFrameNanos != 0L && now - lastRenderedFrameNanos < minimumFrameIntervalNanos) {
+                        renderFrame = false
+                    }
+                    if (renderFrame) {
+                        val bitmap = converter.convert(frame)
+                        if (bitmap != null && running.get()) {
+                            image = bitmap.toComposeImageBitmap()
+                            lastRenderedFrameNanos = System.nanoTime()
+                            renderedFrames++
+                            val fpsWindowNanos = now - fpsWindowStart
+                            if (fpsWindowNanos >= 2_000_000_000L) {
+                                val fps = (renderedFrames * 1_000_000_000L / fpsWindowNanos).toInt()
+                                status = "پخش · $fps FPS · ${bitmap.width}×${bitmap.height} · $streamInfo"
+                                renderedFrames = 0
+                                fpsWindowStart = now
+                            }
+                        }
                     }
                 }
                 if (image == null && System.nanoTime() >= videoDeadlineNanos) {
@@ -193,7 +227,7 @@ internal class FfmpegStreamPlayer(
         return runCatching {
             val format = AudioFormat(sampleRate.toFloat(), 16, channels, true, false)
             AudioSystem.getSourceDataLine(format).also { line ->
-                line.open(format, sampleRate * channels / 2)
+                line.open(format, sampleRate * channels / 4)
                 line.start()
             }
         }.getOrNull()
