@@ -159,7 +159,7 @@ jobs:
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF
           stage='create-draft-release'
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --latest=false --notes-file release-notes.md
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --notes-file release-notes.md
           stage='upload-release-assets'
           gh release upload "$TAG" release-assets/*
           stage='publish-draft-release'
