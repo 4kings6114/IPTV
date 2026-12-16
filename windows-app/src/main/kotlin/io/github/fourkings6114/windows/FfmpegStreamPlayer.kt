@@ -20,6 +20,8 @@ import kotlin.math.min
 
 /** A self-contained FFmpeg decoder; it does not use or require an installed media player. */
 private val PLAYBACK_USER_AGENTS = listOf(
+    // Keep the exact request identity used by the user's confirmed-working 0.2.3 build.
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.3",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "VLC/3.0.21 LibVLC/3.0.21",
     "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
@@ -107,15 +109,12 @@ internal class FfmpegStreamPlayer(
             activeGrabber.setOption("rw_timeout", "12000000")
             activeGrabber.setOption("user_agent", userAgent.ifBlank { playbackUserAgent("", 0) })
             val requestHeaders = buildString {
-                append("Accept: */*\r\n")
                 if (referer.isNotBlank()) append("Referer: $referer\r\n")
                 if (origin.isNotBlank()) append("Origin: $origin\r\n")
             }
-            activeGrabber.setOption("headers", requestHeaders)
+            if (requestHeaders.isNotEmpty()) activeGrabber.setOption("headers", requestHeaders)
             activeGrabber.setOption("reconnect", "1")
             activeGrabber.setOption("reconnect_streamed", "1")
-            activeGrabber.setOption("reconnect_at_eof", "1")
-            activeGrabber.setOption("reconnect_delay_max", "5")
             activeGrabber.setSampleFormat(AV_SAMPLE_FMT_S16)
             activeGrabber.setAudioChannels(2)
             activeGrabber.setSampleRate(44_100)

@@ -36,9 +36,10 @@ class M3uParserTest {
     @Test
     fun retriesCycleThroughKnownBrowserAndPlayerUserAgents() {
         val chrome = playbackUserAgent("", 0)
-        assertTrue(chrome.contains("Chrome/"))
-        assertEquals("VLC/3.0.21 LibVLC/3.0.21", playbackUserAgent("", 1))
-        assertTrue(playbackUserAgent("", 2).contains("Android"))
-        assertEquals("CustomPlayer/1", playbackUserAgent("CustomPlayer/1", 2))
+        assertEquals("Mozilla/5.0 (Windows NT 10.0; Win64; x64) 4KingsTV/0.2.3", chrome)
+        assertTrue(playbackUserAgent("", 1).contains("Chrome/"))
+        assertEquals("VLC/3.0.21 LibVLC/3.0.21", playbackUserAgent("", 2))
+        assertTrue(playbackUserAgent("", 3).contains("Android"))
+        assertEquals("CustomPlayer/1", playbackUserAgent("CustomPlayer/1", 3))
     }
 }
