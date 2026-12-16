@@ -156,8 +156,8 @@ private fun FourKingsWindowsApp() {
             .onFailure { status = "خواندن فایل ناموفق بود: ${it.message ?: "خطای نامشخص"}" }
     }
 
-    fun importRemotePlaylist() {
-        val requestedUrl = sourceUrl.trim()
+    fun importRemotePlaylistFromUrl(address: String) {
+        val requestedUrl = address.trim()
         if (requestedUrl.isEmpty()) {
             status = "ابتدا نشانی M3U را وارد کنید."
             return
@@ -166,12 +166,16 @@ private fun FourKingsWindowsApp() {
             status = "در حال دریافت فهرست…"
             runCatching {
                 withContext(Dispatchers.IO) { parseM3u(downloadPlaylist(requestedUrl)) }
-            }.onSuccess { setChannels(it, "منبع اینترنتی") }
-                .onFailure { status = "دریافت فهرست ناموفق بود: ${it.message ?: "خطای نامشخص"}" }
+            }.onSuccess {
+                val label = if (requestedUrl == DEFAULT_PLAYLIST_URL) "آخرین فهرست مخزن" else "منبع اینترنتی"
+                setChannels(it, label)
+            }.onFailure { status = "دریافت فهرست ناموفق بود: ${it.message ?: "خطای نامشخص"}" }
         }
     }
 
-    LaunchedEffect(Unit) { importRemotePlaylist() }
+    fun importRemotePlaylist() = importRemotePlaylistFromUrl(sourceUrl)
+
+    LaunchedEffect(Unit) { importRemotePlaylistFromUrl(DEFAULT_PLAYLIST_URL) }
 
     fun chooseLocalEpg() {
         val dialog = FileDialog(null as Frame?, "انتخاب فایل XMLTV", FileDialog.LOAD)
@@ -357,7 +361,7 @@ private fun NavigationPanel(page: AppPage, onSelect: (AppPage) -> Unit, channelC
         Surface(color = PanelRaised, shape = RoundedCornerShape(15.dp)) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("نسخهٔ ویندوز", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("نسخهٔ 0.2.8 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
+                Text("نسخهٔ 0.2.9 · پلیر مستقل", color = MutedText, fontSize = 10.sp)
             }
         }
     }
@@ -697,7 +701,7 @@ private fun SettingsContent(
         SettingsCard(title = "نمایش و دسترس‌پذیری", description = "هویت بصری نسخهٔ 4Kings TV") {
             SettingLine("تم نمایش", "تیرهٔ OLED")
             SettingLine("زبان رابط", "فارسی · راست‌چین")
-            SettingLine("وضعیت نسخه", "Windows · 0.2.8")
+            SettingLine("وضعیت نسخه", "Windows · 0.2.9")
         }
         SettingsCard(title = "موتور پخش", description = "پخش‌کنندهٔ داخلی بر پایهٔ FFmpeg است و به نصب VLC یا برنامهٔ پخش جداگانه نیاز ندارد.") {
             Text("تصویر و صدا درون برنامه رمزگشایی می‌شوند. پشتیبانی نهایی به پروتکل، کدک و توان دستگاه بستگی دارد.", color = MutedText, fontSize = 12.sp)
@@ -1035,6 +1039,10 @@ private fun downloadPlaylist(address: String): String {
     connection.connectTimeout = 12_000
     connection.readTimeout = 20_000
     connection.instanceFollowRedirects = true
+    connection.useCaches = false
+    connection.setRequestProperty("Cache-Control", "no-cache, no-store")
+    connection.setRequestProperty("Pragma", "no-cache")
+    connection.setRequestProperty("User-Agent", playbackUserAgent("", 0))
     return try {
         val code = connection.responseCode
         require(code in 200..299) { "پاسخ سرور: HTTP $code" }
