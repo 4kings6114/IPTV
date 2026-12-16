@@ -37,3 +37,8 @@ owner-state.json
 *.pfx
 private-verify-*/
 key-proof-*/
+
+# Windows desktop build outputs and local dependencies
+desktop/node_modules/
+desktop/dist/
+desktop/build-desktop.log

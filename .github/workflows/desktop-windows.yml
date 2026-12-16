@@ -1,0 +1,154 @@
+name: Build Desktop Windows
+
+on:
+  push:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-windows.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-windows.yml"
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a GitHub Release after the Windows build succeeds"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows Installer
+    runs-on: windows-latest
+    timeout-minutes: 35
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install locked dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Read package version
+        id: version
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          $version = node -p "require('./package.json').version"
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid package version: $version" }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Build Windows installer
+        shell: pwsh
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm run build:win 2>&1 | Tee-Object -FilePath ../desktop-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect installers and checksums
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = node -p "require('./desktop/package.json').version"
+          $dist = Join-Path $PWD 'desktop/dist'
+          $out = Join-Path $PWD 'out'
+          if (-not (Test-Path $dist)) { throw "Build output directory not found: $dist" }
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $installers = @(Get-ChildItem -Path $dist -Filter '*.exe' -File)
+          if ($installers.Count -eq 0) { throw 'No Windows installer was produced.' }
+          $installers | Copy-Item -Destination $out
+          $unpacked = Join-Path $dist 'win-unpacked'
+          if (-not (Test-Path $unpacked)) { throw 'electron-builder did not produce win-unpacked.' }
+          Compress-Archive -Path (Join-Path $unpacked '*') -DestinationPath (Join-Path $out "4KingsTV-Desktop-$version-win-x64-unpacked.zip") -CompressionLevel Optimal
+          $hashes = Get-ChildItem -Path $out -File | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" }
+          $hashes | Set-Content -Path (Join-Path $out 'SHA256SUMS.txt') -Encoding utf8
+          Get-Content (Join-Path $out 'SHA256SUMS.txt')
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-windows-build-log
+          path: desktop-build.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 4KingsTV-Desktop-Windows-v${{ steps.version.outputs.version }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    name: Publish Desktop Release
+    needs: build-windows
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/arena/e053fa5c-iptv' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_VERSION: ${{ needs.build-windows.outputs.version }}
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: 4KingsTV-Desktop-Windows-v${{ needs.build-windows.outputs.version }}
+          path: release-assets
+
+      - name: Create draft, upload assets, then publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid package version: $RELEASE_VERSION"
+            exit 1
+          fi
+          TAG="desktop-v${RELEASE_VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists; refusing to overwrite a published version."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Git tag $TAG already exists; refusing to reuse it."
+            exit 1
+          fi
+          cat > release-notes.md <<EOF
+          ## 4Kings TV Desktop $RELEASE_VERSION (Windows)
+
+          - Expanded EPG guide with program search, filtered-channel scope, and now-playing filter.
+          - Desktop notifications for EPG reminders; clicking a reminder opens its channel.
+          - Per-mirror playback timing, clearer HTTP/CORS diagnostics, and one-click retry.
+          - Improved Persian/Arabic digit and channel-number search plus a favorites-only filter.
+          - Validated schema-2 backups with preview and confirmation before import.
+          - Windows multi-view removed; PiP and mini-player remain.
+
+          Installer and unpacked ZIP are accompanied by SHA-256 checksums.
+          EOF
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --latest=false --notes-file release-notes.md
+          gh release upload "$TAG" release-assets/*
+          gh release edit "$TAG" --draft=false
