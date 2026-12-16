@@ -308,6 +308,9 @@ fun CustomSourcesSection(
         val cleanUrl = serverUrl.trim().trimEnd('/')
         val isHttp = cleanUrl.startsWith("http://", ignoreCase = true)
         val httpAcknowledged = !isHttp || acknowledgedHttpUrl == cleanUrl
+        val nameRequiredMessage = tr("نام منبع را وارد کنید", "Enter a source name")
+        val invalidServerUrlMessage = tr("آدرس پایهٔ سرور معتبر نیست", "Enter a valid server base URL")
+        val credentialsRequiredMessage = tr("نام کاربری و رمز لازم است", "Username and password are required")
         AlertDialog(
             onDismissRequest = { showXtreamDialog = false },
             containerColor = palette.card,
@@ -340,9 +343,9 @@ fun CustomSourcesSection(
                     enabled = httpAcknowledged,
                     onClick = {
                         when {
-                            name.trim().isEmpty() -> error = tr("نام منبع را وارد کنید", "Enter a source name")
-                            !CustomSourceStore.isSafeProviderEndpoint(cleanUrl) -> error = tr("آدرس پایهٔ سرور معتبر نیست", "Enter a valid server base URL")
-                            username.isBlank() || password.isBlank() -> error = tr("نام کاربری و رمز لازم است", "Username and password are required")
+                            name.trim().isEmpty() -> error = nameRequiredMessage
+                            !CustomSourceStore.isSafeProviderEndpoint(cleanUrl) -> error = invalidServerUrlMessage
+                            username.isBlank() || password.isBlank() -> error = credentialsRequiredMessage
                             else -> {
                                 onAddXtreamSource(name.trim(), cleanUrl, username.trim(), password)
                                 showXtreamDialog = false
@@ -364,6 +367,9 @@ fun CustomSourcesSection(
         val cleanUrl = serverUrl.trim().trimEnd('/')
         val isHttp = cleanUrl.startsWith("http://", ignoreCase = true)
         val httpAcknowledged = !isHttp || acknowledgedHttpUrl == cleanUrl
+        val nameRequiredMessage = tr("نام منبع را وارد کنید", "Enter a source name")
+        val invalidPortalUrlMessage = tr("آدرس پورتال معتبر نیست", "Enter a valid portal URL")
+        val invalidMacAddressMessage = tr("قالب MAC معتبر نیست", "Enter a valid MAC address")
         AlertDialog(
             onDismissRequest = { showStalkerDialog = false },
             containerColor = palette.card,
@@ -395,9 +401,9 @@ fun CustomSourcesSection(
                     enabled = httpAcknowledged,
                     onClick = {
                         when {
-                            name.trim().isEmpty() -> error = tr("نام منبع را وارد کنید", "Enter a source name")
-                            !CustomSourceStore.isSafeProviderEndpoint(cleanUrl) -> error = tr("آدرس پورتال معتبر نیست", "Enter a valid portal URL")
-                            !macAddress.trim().matches(Regex("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")) -> error = tr("قالب MAC معتبر نیست", "Enter a valid MAC address")
+                            name.trim().isEmpty() -> error = nameRequiredMessage
+                            !CustomSourceStore.isSafeProviderEndpoint(cleanUrl) -> error = invalidPortalUrlMessage
+                            !macAddress.trim().matches(Regex("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")) -> error = invalidMacAddressMessage
                             else -> {
                                 onAddStalkerSource(name.trim(), cleanUrl, macAddress.trim())
                                 showStalkerDialog = false
