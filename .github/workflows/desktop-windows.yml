@@ -168,6 +168,10 @@ jobs:
             gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --notes-file release-notes.md
           fi
           stage='upload-release-assets'
-          gh release upload "$TAG" release-assets/*
+          if ! gh release upload "$TAG" release-assets/* 2>release-upload-error.txt; then
+            upload_error=$(tr '\n' ' ' < release-upload-error.txt)
+            echo "::error::Release asset upload failed: ${upload_error}"
+            exit 1
+          fi
           stage='publish-draft-release'
           gh release edit "$TAG" --draft=false
