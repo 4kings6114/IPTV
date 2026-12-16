@@ -11,10 +11,10 @@ import android.os.Build
 import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
-import io.github.fourkings6114.iptv.data.RepoCatalog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Publishes:
@@ -52,7 +52,7 @@ object TvHomeChannelPublisher {
     suspend fun publishHomePreviewRow(app: FourKingsApp): Int {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !isAndroidTv(app)) return 0
         val settings = app.prefs.current
-        val pack = RepoCatalog.byId(settings.activePackId)
+        val pack = withContext(Dispatchers.IO) { app.repository.resolvePackSync(settings.activePackId) }
         val all = app.repository.loadCachedChannels(pack.id)
         if (all.isEmpty()) return 0
 
@@ -145,7 +145,7 @@ object TvHomeChannelPublisher {
     suspend fun syncLiveChannelsTif(app: FourKingsApp): Int {
         if (!isAndroidTv(app)) return 0
         val settings = app.prefs.current
-        val pack = RepoCatalog.byId(settings.activePackId)
+        val pack = withContext(Dispatchers.IO) { app.repository.resolvePackSync(settings.activePackId) }
         val all = app.repository.loadCachedChannels(pack.id)
         if (all.isEmpty()) return 0
 
@@ -163,6 +163,11 @@ object TvHomeChannelPublisher {
         val favs = app.repository.getFavorites().mapNotNull { byKey[it] }
         val chosen = (pinned + favs + visible)
             .distinctBy { it.key }
+            .filter { channel ->
+                io.github.fourkings6114.iptv.data.ProviderStreamReference
+                    .parse(channel.primarySource.url)?.kind !=
+                    io.github.fourkings6114.iptv.data.ProviderStreamReference.Kind.XTREAM_SERIES
+            }
             .take(MAX_TIF_CHANNELS)
 
         val inputId = TvContract.buildInputId(

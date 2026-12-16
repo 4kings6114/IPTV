@@ -3,6 +3,8 @@ package io.github.fourkings6114.iptv.ui.player
 import android.app.ActivityManager
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Uri
+import android.net.wifi.WifiManager
 import androidx.core.net.toUri
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
@@ -12,6 +14,9 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -36,6 +41,7 @@ import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.data.WeakNetLevel
 import io.github.fourkings6114.iptv.data.WeakNetworkAdvisor
 import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
+import java.net.InetAddress
 
 @OptIn(UnstableApi::class)
 object ExoPlayerFactory {
@@ -313,10 +319,14 @@ object ExoPlayerFactory {
         }
         val okFactory: DataSource.Factory = OkHttpDataSource.Factory(app.streamHttpClient)
             .setDefaultRequestProperties(headers)
+        // DefaultDataSource dispatches UDP/RTMP and local/content schemes while delegating HTTP(S)
+        // to the configured OkHttp source. media3-datasource-rtmp supplies its reflected RTMP impl.
+        val multiProtocolFactory: DataSource.Factory = DefaultDataSource.Factory(app, okFactory)
+        val multicastAwareFactory: DataSource.Factory = MulticastAwareDataSourceFactory(app, multiProtocolFactory)
         val finalFactory = if (timeshiftTee != null) {
-            timeshiftTee.wrapDataSourceFactory(okFactory)
+            timeshiftTee.wrapDataSourceFactory(multicastAwareFactory)
         } else {
-            okFactory
+            multicastAwareFactory
         }
 
         val itemBuilder = MediaItem.Builder().setUri(attempt.url)
@@ -382,6 +392,79 @@ object ExoPlayerFactory {
                 SmartStreamLoadErrorPolicy(weakNetwork = s.smartWeakNetworkMode || s.bufferPreset == BufferPreset.WEAK_NETWORK)
             )
             .createMediaSource(itemBuilder.build())
+    }
+
+    /** Keeps Android Wi-Fi multicast filtering disabled only while a multicast UDP source is open. */
+    @OptIn(UnstableApi::class)
+    private class MulticastAwareDataSourceFactory(
+        context: Context,
+        private val delegateFactory: DataSource.Factory,
+    ) : DataSource.Factory {
+        private val appContext = context.applicationContext
+
+        override fun createDataSource(): DataSource =
+            MulticastAwareDataSource(appContext, delegateFactory.createDataSource())
+    }
+
+    @OptIn(UnstableApi::class)
+    private class MulticastAwareDataSource(
+        private val context: Context,
+        private val delegate: DataSource,
+    ) : DataSource {
+        private var multicastLock: WifiManager.MulticastLock? = null
+
+        override fun addTransferListener(transferListener: TransferListener) {
+            delegate.addTransferListener(transferListener)
+        }
+
+        override fun open(dataSpec: DataSpec): Long {
+            try {
+                if (dataSpec.uri.scheme?.equals("udp", ignoreCase = true) == true &&
+                    isMulticastHost(dataSpec.uri.host)
+                ) {
+                    acquireMulticastLock()
+                }
+                return delegate.open(dataSpec)
+            } catch (error: Throwable) {
+                releaseMulticastLock()
+                throw error
+            }
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+            delegate.read(buffer, offset, length)
+
+        override fun getUri(): Uri? = delegate.uri
+
+        override fun getResponseHeaders(): Map<String, List<String>> = delegate.responseHeaders
+
+        override fun close() {
+            try {
+                delegate.close()
+            } finally {
+                releaseMulticastLock()
+            }
+        }
+
+        private fun acquireMulticastLock() {
+            if (multicastLock?.isHeld == true) return
+            val wifi = context.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+            val lock = wifi.createMulticastLock("4KingsTV:udp")
+            lock.setReferenceCounted(false)
+            multicastLock = lock
+            lock.acquire()
+        }
+
+        private fun releaseMulticastLock() {
+            val lock = multicastLock ?: return
+            multicastLock = null
+            runCatching { if (lock.isHeld) lock.release() }
+        }
+
+        private fun isMulticastHost(host: String?): Boolean {
+            if (host.isNullOrBlank()) return false
+            return runCatching { InetAddress.getByName(host).isMulticastAddress }.getOrDefault(false)
+        }
     }
 
     fun extractHttpStatusCode(error: PlaybackException): Int? {

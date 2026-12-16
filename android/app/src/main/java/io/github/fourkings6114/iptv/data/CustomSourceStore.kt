@@ -15,6 +15,25 @@ import java.util.UUID
  * User-defined custom M3U playlist & optional XMLTV EPG source (remote URL or imported local file).
  * Stored locally under `app_meta["custom_sources_json"]` and `filesDir/custom_sources/`.
  */
+enum class CustomSourceType(val id: String) {
+    M3U("m3u"),
+    XTREAM("xtream"),
+    STALKER("stalker");
+
+    companion object {
+        fun fromId(id: String?): CustomSourceType = entries.firstOrNull { it.id == id } ?: M3U
+    }
+}
+
+/** Never persist this object in the normal source catalog or log its credential fields. */
+data class ProviderCredentials(
+    val username: String = "",
+    val password: String = "",
+    val macAddress: String = "",
+) {
+    override fun toString(): String = "ProviderCredentials(username=<redacted>, password=<redacted>, macAddress=<redacted>)"
+}
+
 @Immutable
 data class CustomSource(
     val id: String,
@@ -26,23 +45,46 @@ data class CustomSource(
     val channelCount: Int = 0,
     val lastSyncMs: Long = 0L,
     val createdAt: Long = 0L,
+    val type: CustomSourceType = CustomSourceType.M3U,
+    val serverUrl: String = "",
 ) {
     val packId: String get() = "${CustomSourceStore.PACK_PREFIX}$id"
     val epgScope: String
-        get() = if (xmltvUrl.isNotBlank()) "${CustomSourceStore.EPG_PREFIX}$id" else RepoCatalog.MAIN_EPG_PATH
+        get() = if (xmltvUrl.isNotBlank() || type == CustomSourceType.XTREAM) {
+            "${CustomSourceStore.EPG_PREFIX}$id"
+        } else RepoCatalog.MAIN_EPG_PATH
 
     fun toPlaylistPack(): PlaylistPack = PlaylistPack(
         id = packId,
-        path = if (isLocal) "local:$id" else m3uUrl,
+        path = when {
+            isLocal -> "local:$id"
+            type == CustomSourceType.M3U -> m3uUrl
+            else -> serverUrl
+        },
         alternativesPath = null,
         backupPath = null,
         epgPath = epgScope,
         category = PackCategory.CUSTOM,
         titleFa = name,
         titleEn = name,
-        subtitleFa = if (isLocal) "فایل محلی M3U ($channelCount شبکه)" else "منبع دلخواه URL ($channelCount شبکه)",
-        subtitleEn = if (isLocal) "Local M3U file ($channelCount ch)" else "Custom URL source ($channelCount ch)",
-        badge = if (isLocal) "FILE" else "USER",
+        subtitleFa = when {
+            isLocal -> "فایل محلی M3U ($channelCount شبکه)"
+            type == CustomSourceType.XTREAM -> "حساب Xtream Codes ($channelCount مورد)"
+            type == CustomSourceType.STALKER -> "پورتال Stalker / MAG ($channelCount شبکه)"
+            else -> "منبع دلخواه URL ($channelCount شبکه)"
+        },
+        subtitleEn = when {
+            isLocal -> "Local M3U file ($channelCount ch)"
+            type == CustomSourceType.XTREAM -> "Xtream Codes account ($channelCount items)"
+            type == CustomSourceType.STALKER -> "Stalker / MAG portal ($channelCount ch)"
+            else -> "Custom URL source ($channelCount ch)"
+        },
+        badge = when {
+            isLocal -> "FILE"
+            type == CustomSourceType.XTREAM -> "XTREAM"
+            type == CustomSourceType.STALKER -> "MAG"
+            else -> "USER"
+        },
         startColor = 0xFF0EA5E9L,
         endColor = 0xFF6366F1L,
     )
@@ -125,6 +167,19 @@ object CustomSourceStore {
      * Kept separate from [isSafeRemoteSourceUrl]: such a URL may still be valid for playback, but
      * should not be copied into a portable plaintext JSON backup by default.
      */
+    fun isSafeProviderEndpoint(rawUrl: String): Boolean {
+        if (!isSafeRemoteSourceUrl(rawUrl)) return false
+        val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return false
+        // Credentials belong in Android Keystore-backed storage, never in URL authority/query/path.
+        if (!uri.rawUserInfo.isNullOrEmpty() || !uri.rawQuery.isNullOrEmpty() || !uri.rawFragment.isNullOrEmpty()) return false
+        val pathSegments = uri.rawPath.orEmpty().split('/').filter { it.isNotBlank() }
+            .map { segment -> runCatching { URLDecoder.decode(segment, Charsets.UTF_8.name()) }.getOrDefault(segment) }
+        if (pathSegments.any { it.lowercase().replace('-', '_') in SENSITIVE_PATH_SEGMENTS } ||
+            pathSegments.any(::looksLikeOpaqueCredential) || looksLikeXtreamCredentialPath(pathSegments)
+        ) return false
+        return true
+    }
+
     fun isBackupSafeRemoteSourceUrl(rawUrl: String): Boolean {
         if (!isSafeRemoteSourceUrl(rawUrl)) return false
         val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return false
@@ -155,11 +210,19 @@ object CustomSourceStore {
         return true
     }
 
-    fun encodeBackupList(sources: List<CustomSource>): BackupEncoding {
+    fun encodeBackupList(
+        sources: List<CustomSource>,
+        includeProviders: Boolean = false,
+        providerCredentialSourceIds: Set<String> = emptySet(),
+    ): BackupEncoding {
         val remote = sources.filterNot { it.isLocal }.take(MAX_SOURCES)
         val safe = remote.filter { source ->
-            isBackupSafeRemoteSourceUrl(source.m3uUrl) &&
-                (source.xmltvUrl.isBlank() || isBackupSafeRemoteSourceUrl(source.xmltvUrl))
+            when (source.type) {
+                CustomSourceType.M3U -> isBackupSafeRemoteSourceUrl(source.m3uUrl) &&
+                    (source.xmltvUrl.isBlank() || isBackupSafeRemoteSourceUrl(source.xmltvUrl))
+                CustomSourceType.XTREAM, CustomSourceType.STALKER ->
+                    includeProviders && source.id in providerCredentialSourceIds && isSafeProviderEndpoint(source.serverUrl)
+            }
         }
         return BackupEncoding(
             sources = encodeList(safe, includeLocal = false),
@@ -192,6 +255,8 @@ object CustomSourceStore {
                 JSONObject().apply {
                     put("id", src.id)
                     put("name", src.name.take(48))
+                    put("type", src.type.id)
+                    put("server_url", src.serverUrl.take(2_048))
                     put("m3u_url", src.m3uUrl.take(2_048))
                     put("xmltv_url", src.xmltvUrl.take(2_048))
                     put("is_local", src.isLocal)
@@ -223,21 +288,29 @@ object CustomSourceStore {
             if (!seen.add(id)) continue
             val name = o.optString("name", "").trim().filter { it.code >= 32 }.take(48)
             if (name.isEmpty()) continue
+            val type = CustomSourceType.fromId(o.optString("type", CustomSourceType.M3U.id))
+            if (isLocal && type != CustomSourceType.M3U) continue
             val m3uUrl = o.optString("m3u_url", "").trim()
-            if (!isLocal && !isSafeRemoteSourceUrl(m3uUrl)) continue
+            val serverUrl = o.optString("server_url", "").trim()
+            if (!isLocal && type == CustomSourceType.M3U && !isSafeRemoteSourceUrl(m3uUrl)) continue
+            if (!isLocal && type != CustomSourceType.M3U && !isSafeProviderEndpoint(serverUrl)) continue
             val xmltvRaw = o.optString("xmltv_url", "").trim()
-            val xmltvUrl = if (xmltvRaw.isNotEmpty() && isSafeRemoteSourceUrl(xmltvRaw)) xmltvRaw else ""
+            val xmltvUrl = if (type == CustomSourceType.M3U && xmltvRaw.isNotEmpty() && isSafeRemoteSourceUrl(xmltvRaw)) {
+                xmltvRaw
+            } else ""
             out.add(
                 CustomSource(
                     id = id,
                     name = name,
-                    m3uUrl = if (isLocal) "" else m3uUrl,
+                    m3uUrl = if (isLocal || type != CustomSourceType.M3U) "" else m3uUrl,
                     xmltvUrl = xmltvUrl,
                     isLocal = isLocal,
                     enabled = o.optBoolean("enabled", true),
                     channelCount = o.optInt("channel_count", 0).coerceAtLeast(0),
                     lastSyncMs = o.optLong("last_sync_ms", 0L).coerceAtLeast(0L),
                     createdAt = o.optLong("created_at", 0L).coerceAtLeast(0L),
+                    type = type,
+                    serverUrl = if (type == CustomSourceType.M3U) "" else serverUrl,
                 )
             )
         }

@@ -133,6 +133,8 @@ fun HubSettingsScreen(
     onSetPreferredSubtitleLang: (String) -> Unit = {},
     onSetSubtitleDelayMs: (Int) -> Unit = {},
     onAddCustomUrlSource: (name: String, m3uUrl: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
+    onAddXtreamSource: (name: String, serverUrl: String, username: String, password: String) -> Unit = { _, _, _, _ -> },
+    onAddStalkerSource: (name: String, serverUrl: String, macAddress: String) -> Unit = { _, _, _ -> },
     onImportCustomLocalFile: () -> Unit = {},
     onOpenCustomSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onDeleteCustomSource: (String) -> Unit = {},
@@ -606,6 +608,8 @@ fun HubSettingsScreen(
                 onOpenSource = onOpenCustomSource,
                 onDeleteSource = onDeleteCustomSource,
                 onRenameSource = onRenameCustomSource,
+                onAddXtreamSource = onAddXtreamSource,
+                onAddStalkerSource = onAddStalkerSource,
             )
         }
 
@@ -799,13 +803,13 @@ fun HubSettingsScreen(
             }
         }
 
-        // Favorites Backup & Restore (schema v6; credential-like source URLs are omitted)
+        // Portable encrypted backup envelope; the enclosed library schema remains backward-compatible.
         if (selectedSection == SettingsSection.PRIVACY) item {
-            SettingsCard(title = tr("پشتیبان‌گیری علاقه‌مندی‌ها و پوشه‌ها (v6)", "Backup & Restore Library (v6)")) {
+            SettingsCard(title = tr("پشتیبان‌گیری رمزگذاری‌شدهٔ کتابخانه", "Encrypted Library Backup")) {
                 Text(
                     text = tr(
-                        "شامل علاقه‌مندی‌ها، پوشه‌ها، شبکه‌های پین‌شده، منابع آنلاینِ بدون نشانهٔ رمز و تنظیمات ظاهر و پخش است. URLهایی که شبیه رمز یا token باشند حذف می‌شوند و شمارشان در JSON ثبت می‌شود؛ پس از بازیابی ممکن است لازم باشد آن منابع را دوباره وارد کنید. بکاپ‌های قدیمی ممکن است URL منابع نسخه‌های قبلی را بازیابی کنند؛ خروجی جدید دوباره آن‌ها را فیلتر می‌کند. فایل‌های M3U محلی، رمزها و مجوزهای دستگاه منتقل نمی‌شوند. سازگار با بکاپ‌های v1–v6.",
-                        "Includes favorites, folders, pinned channels, public-looking remote sources and selected display/playback settings. Credential-looking or signed URLs are omitted and counted; re-add those sources after restore if needed. Older backups may restore source URLs accepted by previous versions, but new exports filter them again. Local M3U files, secrets and device permissions are excluded. Reads v1–v6 backups.",
+                        "نسخه‌های جدید با AES-256-GCM رمزگذاری می‌شوند؛ تنظیمات و اطلاعات ورود Xtream/Stalker فقط داخل همین بکاپ رمز‌شده قرار می‌گیرند و لینک‌های M3U شبیه credential حذف می‌شوند. گذرواژه را در جای امن نگه دارید. بکاپ‌های JSON قدیمی v1–v6 همچنان قابل‌بازیابی‌اند. فایل M3U محلی، اطلاعات WebDAV، PIN والدین و مجوزهای دستگاه منتقل نمی‌شوند.",
+                        "New backups use AES-256-GCM; Xtream/Stalker account details are included only inside this encrypted file, and credential-looking M3U URLs are omitted. Keep the password safe because it cannot be recovered. Existing plaintext v1–v6 JSON backups remain restorable. Local M3U files, WebDAV credentials, parental PIN and device permissions are not transferred.",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textMuted,

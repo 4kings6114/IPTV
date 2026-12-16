@@ -7,6 +7,9 @@
 -keep class androidx.media3.exoplayer.dash.DashMediaSource$Factory { <init>(androidx.media3.datasource.DataSource$Factory); }
 -keep class androidx.media3.exoplayer.smoothstreaming.SsMediaSource$Factory { <init>(androidx.media3.datasource.DataSource$Factory); }
 -keep class androidx.media3.exoplayer.rtsp.RtspMediaSource$Factory { <init>(); }
+-keep class androidx.media3.datasource.rtmp.RtmpDataSource { public <init>(); }
+# Ant Media's RTMP client exposes JNI native methods resolved by their Java class/method names.
+-keep class io.antmedia.rtmp_client.** { *; }
 
 # Keep Coil ImageLoaderFactory & SVG/GIF decoders so custom User-Agent / SVG logo loading survives R8.
 -keep class io.github.fourkings6114.iptv.FourKingsApp { *; }

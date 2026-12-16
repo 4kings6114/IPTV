@@ -25,6 +25,8 @@ internal class CustomSourceDownloader(
     fun <T> execute(
         rawUrl: String,
         accept: String = "*/*",
+        requestHeaders: Map<String, String> = emptyMap(),
+        sameOriginRedirectsOnly: Boolean = false,
         consumeBody: (Response) -> T,
     ): T {
         if (!CustomSourceStore.isSafeRemoteSourceUrl(rawUrl)) {
@@ -53,12 +55,21 @@ internal class CustomSourceDownloader(
                 .proxy(Proxy.NO_PROXY)
                 .dns(pinnedDns)
                 .build()
-            val request = Request.Builder()
+            val requestBuilder = Request.Builder()
                 .url(current)
                 .header("User-Agent", IptvRepository.APP_USER_AGENT)
                 .header("Accept", accept)
-                .get()
-                .build()
+            requestHeaders.forEach { (name, value) ->
+                require(name.matches(Regex("[A-Za-z0-9-]{1,64}"))) { "Invalid custom-source header" }
+                require(value.length <= 4_096 && value.none { it == '\r' || it == '\n' || it == '\u0000' }) {
+                    "Invalid custom-source header value"
+                }
+                require(name.lowercase() !in setOf("host", "content-length", "transfer-encoding", "connection")) {
+                    "Disallowed custom-source header"
+                }
+                requestBuilder.header(name, value)
+            }
+            val request = requestBuilder.get().build()
             val response = client.newCall(request).execute()
 
             if (response.code in REDIRECT_CODES) {
@@ -70,6 +81,9 @@ internal class CustomSourceDownloader(
                 if (redirects == MAX_REDIRECTS) throw IOException("Too many custom source redirects")
                 if (current.scheme == "https" && next.scheme != "https") {
                     throw IOException("Blocked HTTPS-to-HTTP custom source redirect")
+                }
+                if (sameOriginRedirectsOnly && !sameOrigin(current, next)) {
+                    throw IOException("Blocked cross-origin provider redirect")
                 }
                 // The next loop validates scheme, user-info, DNS answers, and private/reserved ranges.
                 current = next
@@ -83,6 +97,9 @@ internal class CustomSourceDownloader(
         }
         throw IOException("Too many custom source redirects")
     }
+
+    private fun sameOrigin(first: HttpUrl, second: HttpUrl): Boolean =
+        first.scheme == second.scheme && first.host.equals(second.host, ignoreCase = true) && first.port == second.port
 
     private fun resolveAndValidate(
         url: HttpUrl,

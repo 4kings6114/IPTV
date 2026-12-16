@@ -1,21 +1,21 @@
 package io.github.fourkings6114.iptv.data
 
-/** Scheme policy for M3U ingestion, external-player handoff and Media3 internal playback. */
+/** Scheme policy for M3U ingestion, provider references, and Media3 internal playback. */
 object PlaybackProtocolSupport {
-    private val INTERNAL_SCHEMES = setOf("http", "https", "rtsp")
-    private val EXTERNAL_PLAYER_ONLY_SCHEMES = setOf("rtmp", "udp")
-    private val PLAYLIST_SCHEMES = INTERNAL_SCHEMES + EXTERNAL_PLAYER_ONLY_SCHEMES
+    private val INTERNAL_SCHEMES = setOf("http", "https", "rtsp", "rtmp", "udp")
+    private val PROVIDER_REFERENCE_SCHEMES = setOf("xtream-stream", "xtream-series", "stalker-channel")
+    private val PLAYLIST_SCHEMES = INTERNAL_SCHEMES + PROVIDER_REFERENCE_SCHEMES
 
     fun schemeOf(url: String): String =
         url.substringBefore("://", "").trim().lowercase()
 
-    /** Keep supported stream schemes in M3U data even when the internal player cannot play them. */
+    /** Keep Media3-supported stream URLs and app-owned provider references in parsed playlists. */
     fun supportsPlaylistEntry(url: String): Boolean =
         schemeOf(url) in PLAYLIST_SCHEMES
 
-    /** Schemes that may be passed to a compatible installed external player. */
+    /** Only real stream URLs may be handed to an installed external player. */
     fun supportsExternalPlayerHandoff(url: String): Boolean =
-        supportsPlaylistEntry(url)
+        schemeOf(url) in INTERNAL_SCHEMES
 
     fun supportsInternalPlayback(url: String): Boolean =
         unsupportedInternalScheme(url) == null

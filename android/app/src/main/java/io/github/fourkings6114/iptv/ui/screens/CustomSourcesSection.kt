@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +44,7 @@ import io.github.fourkings6114.iptv.ui.i18n.tr
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 
 /**
- * Modular settings card + dialog allowing users to register their own M3U playlists
- * (remote HTTPS/HTTP URL or local `.m3u` / `.m3u8` file) with optional XMLTV EPG URL.
+ * Settings card for M3U/XMLTV, Xtream Codes and Stalker/MAG sources.
  */
 @Composable
 fun CustomSourcesSection(
@@ -56,9 +56,13 @@ fun CustomSourcesSection(
     onDeleteSource: (String) -> Unit,
     modifier: Modifier = Modifier,
     onRenameSource: (sourceId: String, newName: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
+    onAddXtreamSource: (name: String, serverUrl: String, username: String, password: String) -> Unit = { _, _, _, _ -> },
+    onAddStalkerSource: (name: String, serverUrl: String, macAddress: String) -> Unit = { _, _, _ -> },
 ) {
     val palette = LocalOledPalette.current
     var showAddDialog by remember { mutableStateOf(false) }
+    var showXtreamDialog by remember { mutableStateOf(false) }
+    var showStalkerDialog by remember { mutableStateOf(false) }
     var editingSource by remember { mutableStateOf<CustomSource?>(null) }
 
     Column(
@@ -78,8 +82,8 @@ fun CustomSourcesSection(
         Spacer(Modifier.height(4.dp))
         Text(
             text = tr(
-                "تا ${CustomSourceStore.MAX_SOURCES} منبع M3U اضافه کنید. بکاپ JSON متن ساده است؛ URLهای دارای الگوهای شناخته‌شدهٔ credential حذف می‌شوند، اما این فیلتر کامل نیست. HTTP رمزگذاری ندارد و فایل‌های M3U محلی در بکاپ منتقل نمی‌شوند.",
-                "Add up to ${CustomSourceStore.MAX_SOURCES} M3U sources. JSON backups are plaintext; recognizable credential patterns are omitted, but the filter is not exhaustive. HTTP is unencrypted and local M3U files are not included.",
+                "تا ${CustomSourceStore.MAX_SOURCES} منبع M3U، Xtream یا Stalker اضافه کنید. نام کاربری، رمز و MAC در Android Keystore رمزگذاری می‌شوند. بکاپ‌های جدید رمزگذاری‌شده‌اند؛ فایل M3U محلی منتقل نمی‌شود. برای اطلاعات ورود، HTTPS را ترجیح دهید.",
+                "Add up to ${CustomSourceStore.MAX_SOURCES} M3U, Xtream or Stalker sources. Provider credentials and MAC addresses are encrypted with Android Keystore. New backups are encrypted; local M3U files are not included. Prefer HTTPS for provider access.",
             ),
             style = MaterialTheme.typography.bodySmall,
             color = palette.textMuted,
@@ -111,6 +115,21 @@ fun CustomSourcesSection(
                 Text(tr("فایل محلی M3U", "Local M3U"), color = palette.textPrimary)
             }
         }
+        Spacer(Modifier.height(7.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { showXtreamDialog = true },
+                enabled = sources.size < CustomSourceStore.MAX_SOURCES,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+            ) { Text("Xtream Codes", color = palette.textPrimary) }
+            OutlinedButton(
+                onClick = { showStalkerDialog = true },
+                enabled = sources.size < CustomSourceStore.MAX_SOURCES,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+            ) { Text("Stalker / MAG", color = palette.textPrimary) }
+        }
         if (sources.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             sources.forEach { src ->
@@ -139,8 +158,15 @@ fun CustomSourcesSection(
                         )
                         Text(
                             text = buildString {
-                                append(if (src.isLocal) tr("فایل محلی", "Local file") else "URL")
-                                if (src.channelCount > 0) append(" · ${src.channelCount} ${tr("شبکه", "ch")}")
+                                append(
+                                    when {
+                                        src.isLocal -> tr("فایل محلی", "Local file")
+                                        src.type == io.github.fourkings6114.iptv.data.CustomSourceType.XTREAM -> "Xtream Codes"
+                                        src.type == io.github.fourkings6114.iptv.data.CustomSourceType.STALKER -> "Stalker / MAG"
+                                        else -> "M3U URL"
+                                    }
+                                )
+                                if (src.channelCount > 0) append(" · ${src.channelCount} ${tr("مورد", "items")}")
                                 if (src.xmltvUrl.isNotBlank()) append(" · XMLTV")
                             },
                             style = MaterialTheme.typography.labelSmall,
@@ -272,6 +298,118 @@ fun CustomSourcesSection(
         )
     }
 
+    if (showXtreamDialog) {
+        var name by remember { mutableStateOf("") }
+        var serverUrl by remember { mutableStateOf("") }
+        var username by remember { mutableStateOf("") }
+        var password by remember { mutableStateOf("") }
+        var acknowledgedHttpUrl by remember { mutableStateOf<String?>(null) }
+        var error by remember { mutableStateOf<String?>(null) }
+        val cleanUrl = serverUrl.trim().trimEnd('/')
+        val isHttp = cleanUrl.startsWith("http://", ignoreCase = true)
+        val httpAcknowledged = !isHttp || acknowledgedHttpUrl == cleanUrl
+        AlertDialog(
+            onDismissRequest = { showXtreamDialog = false },
+            containerColor = palette.card,
+            title = { Text(tr("افزودن Xtream Codes", "Add Xtream Codes"), color = palette.textPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        tr(
+                            "اتصال مستقیم به API برای Live، فیلم، سریال و XMLTV. نام کاربری و رمز در Android Keystore ذخیره می‌شوند.",
+                            "Connect to the API for live TV, movies, series and XMLTV. Username and password are stored in Android Keystore.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textMuted,
+                    )
+                    OutlinedTextField(name, { name = it.take(48); error = null }, label = { Text(tr("نام منبع", "Source name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(serverUrl, { serverUrl = it.take(2_048); error = null }, label = { Text(tr("آدرس پایهٔ سرور", "Server base URL")) }, placeholder = { Text("https://provider.example:8080") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(username, { username = it.take(512); error = null }, label = { Text(tr("نام کاربری", "Username")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(password, { password = it.take(512); error = null }, label = { Text(tr("رمز عبور", "Password")) }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    if (isHttp) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = httpAcknowledged, onCheckedChange = { acknowledgedHttpUrl = if (it) cleanUrl else null })
+                            Text(tr("HTTP رمزنگاری ندارد و اطلاعات ورود آشکار می‌شوند.", "HTTP is unencrypted and exposes your login credentials."), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                        }
+                    }
+                    error?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose) }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = httpAcknowledged,
+                    onClick = {
+                        when {
+                            name.trim().isEmpty() -> error = tr("نام منبع را وارد کنید", "Enter a source name")
+                            !CustomSourceStore.isSafeProviderEndpoint(cleanUrl) -> error = tr("آدرس پایهٔ سرور معتبر نیست", "Enter a valid server base URL")
+                            username.isBlank() || password.isBlank() -> error = tr("نام کاربری و رمز لازم است", "Username and password are required")
+                            else -> {
+                                onAddXtreamSource(name.trim(), cleanUrl, username.trim(), password)
+                                showXtreamDialog = false
+                            }
+                        }
+                    },
+                ) { Text(tr("ذخیره و دریافت فهرست", "Save & Fetch Library")) }
+            },
+            dismissButton = { TextButton(onClick = { showXtreamDialog = false }) { Text(tr("انصراف", "Cancel")) } },
+        )
+    }
+
+    if (showStalkerDialog) {
+        var name by remember { mutableStateOf("") }
+        var serverUrl by remember { mutableStateOf("") }
+        var macAddress by remember { mutableStateOf("") }
+        var acknowledgedHttpUrl by remember { mutableStateOf<String?>(null) }
+        var error by remember { mutableStateOf<String?>(null) }
+        val cleanUrl = serverUrl.trim().trimEnd('/')
+        val isHttp = cleanUrl.startsWith("http://", ignoreCase = true)
+        val httpAcknowledged = !isHttp || acknowledgedHttpUrl == cleanUrl
+        AlertDialog(
+            onDismissRequest = { showStalkerDialog = false },
+            containerColor = palette.card,
+            title = { Text(tr("افزودن پورتال Stalker / MAG", "Add Stalker / MAG Portal"), color = palette.textPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        tr(
+                            "آدرس پورتال یا مسیر load.php را وارد کنید. MAC به‌صورت امن روی دستگاه ذخیره می‌شود.",
+                            "Enter the portal base URL or its load.php path. The MAC address is stored securely on this device.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textMuted,
+                    )
+                    OutlinedTextField(name, { name = it.take(48); error = null }, label = { Text(tr("نام منبع", "Source name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(serverUrl, { serverUrl = it.take(2_048); error = null }, label = { Text(tr("آدرس پورتال", "Portal URL")) }, placeholder = { Text("https://portal.example/stalker_portal") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(macAddress, { macAddress = it.take(32).uppercase(); error = null }, label = { Text("MAC (00:1A:79:XX:XX:XX)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    if (isHttp) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = httpAcknowledged, onCheckedChange = { acknowledgedHttpUrl = if (it) cleanUrl else null })
+                            Text(tr("HTTP رمزنگاری ندارد؛ از HTTPS در صورت امکان استفاده کنید.", "HTTP is unencrypted; use HTTPS where possible."), style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+                        }
+                    }
+                    error?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose) }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = httpAcknowledged,
+                    onClick = {
+                        when {
+                            name.trim().isEmpty() -> error = tr("نام منبع را وارد کنید", "Enter a source name")
+                            !CustomSourceStore.isSafeProviderEndpoint(cleanUrl) -> error = tr("آدرس پورتال معتبر نیست", "Enter a valid portal URL")
+                            !macAddress.trim().matches(Regex("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")) -> error = tr("قالب MAC معتبر نیست", "Enter a valid MAC address")
+                            else -> {
+                                onAddStalkerSource(name.trim(), cleanUrl, macAddress.trim())
+                                showStalkerDialog = false
+                            }
+                        }
+                    },
+                ) { Text(tr("ذخیره و اتصال", "Save & Connect")) }
+            },
+            dismissButton = { TextButton(onClick = { showStalkerDialog = false }) { Text(tr("انصراف", "Cancel")) } },
+        )
+    }
+
     editingSource?.let { src ->
         var name by remember(src.id) { mutableStateOf(src.name) }
         var xmltvUrl by remember(src.id) { mutableStateOf(src.xmltvUrl) }
@@ -288,7 +426,7 @@ fun CustomSourcesSection(
             containerColor = palette.card,
             title = {
                 Text(
-                    tr("تغییر نام پلی‌لیست", "Rename Playlist"),
+                    tr("تغییر نام منبع", "Rename Source"),
                     color = palette.textPrimary,
                 )
             },
@@ -301,13 +439,15 @@ fun CustomSourcesSection(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(
-                        value = xmltvUrl,
-                        onValueChange = { xmltvUrl = it.take(2_048); error = null },
-                        label = { Text(tr("آدرس XMLTV اختیاری (.xml / .xml.gz)", "Optional XMLTV URL (.xml / .xml.gz)")) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (src.type == io.github.fourkings6114.iptv.data.CustomSourceType.M3U) {
+                        OutlinedTextField(
+                            value = xmltvUrl,
+                            onValueChange = { xmltvUrl = it.take(2_048); error = null },
+                            label = { Text(tr("آدرس XMLTV اختیاری (.xml / .xml.gz)", "Optional XMLTV URL (.xml / .xml.gz)")) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     if (hasHttpUrl) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(

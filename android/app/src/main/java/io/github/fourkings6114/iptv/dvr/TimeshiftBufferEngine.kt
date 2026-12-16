@@ -374,7 +374,7 @@ class TimeshiftBufferEngine(
         /** Pure-JVM filter skipping manifests, keys, subtitles, images, and local `file://` replay URIs. */
         fun shouldSkipUri(uri: String, contentType: String = ""): Boolean {
             val lower = uri.trim().lowercase(Locale.ROOT)
-            if (lower.startsWith("file:") || lower.startsWith("content:")) return true
+            if (lower.startsWith("file:") || lower.startsWith("content:") || lower.startsWith("rtmp:")) return true
             val path = lower.substringBefore('?').substringBefore('#')
             if (path.endsWith(".m3u8") ||
                 path.endsWith(".m3u") ||

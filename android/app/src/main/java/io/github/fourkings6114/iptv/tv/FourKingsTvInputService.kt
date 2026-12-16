@@ -14,6 +14,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.ui.player.ExoPlayerFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,6 +92,7 @@ class FourKingsTvInputService : TvInputService() {
                     notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
                     return@launch
                 }
+                notifyTuned(channelUri)
 
                 // Enforce Parental Controls / Kids Mode so system Live Channels cannot bypass PIN lock.
                 val settings = app.prefs.current
@@ -108,6 +110,17 @@ class FourKingsTvInputService : TvInputService() {
                         notifyContentBlocked(android.media.tv.TvContentRating.UNRATED)
                         return@launch
                     }
+                }
+
+                val playbackChannel = try {
+                    withContext(Dispatchers.IO) {
+                        app.repository.prepareProviderPlayback(channel, listOf(channel)).first
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN)
+                    return@launch
                 }
 
                 releasePlayer()
@@ -132,8 +145,8 @@ class FourKingsTvInputService : TvInputService() {
                         notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL)
                     }
                 })
-                val attempt = StreamUrlHelper.buildAttempts(channel.primarySource).first()
-                exo.setMediaSource(ExoPlayerFactory.createMediaSource(app, attempt, title = channel.cleanName))
+                val attempt = StreamUrlHelper.buildAttempts(playbackChannel.primarySource).first()
+                exo.setMediaSource(ExoPlayerFactory.createMediaSource(app, attempt, title = playbackChannel.cleanName))
                 exo.prepare()
                 exo.playWhenReady = true
                 player = exo

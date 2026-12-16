@@ -227,8 +227,8 @@ fun WebDavSyncDialog(
     initialPass: String,
     isBusy: Boolean,
     onSave: (url: String, user: String, pass: String) -> Unit,
-    onUpload: (url: String, user: String, pass: String) -> Unit,
-    onDownload: (url: String, user: String, pass: String) -> Unit,
+    onUpload: (url: String, user: String, pass: String, backupPassphrase: String) -> Unit,
+    onDownload: (url: String, user: String, pass: String, backupPassphrase: String) -> Unit,
     onClearCredentials: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -236,7 +236,10 @@ fun WebDavSyncDialog(
     var url by remember(initialUrl) { mutableStateOf(initialUrl) }
     var user by remember(initialUser) { mutableStateOf(initialUser) }
     var pass by remember(initialPass) { mutableStateOf(initialPass) }
+    var backupPassphrase by remember { mutableStateOf("") }
+    var backupPassphraseConfirmation by remember { mutableStateOf("") }
     val validHttps = url.trim().startsWith("https://", ignoreCase = true)
+    val backupPassphraseConfirmed = backupPassphrase == backupPassphraseConfirmation
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -251,8 +254,8 @@ fun WebDavSyncDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     tr(
-                        "فقط HTTPS (سازگار با Nextcloud / ownCloud / Synology / Koofr). بدون سرور مرکزی — بکاپ JSON v4 مستقیماً روی فضای خودتان ذخیره می‌شود.",
-                        "HTTPS-only (Nextcloud / ownCloud / Synology / Koofr). Zero third-party server — stores schema v4 JSON directly on your drive.",
+                        "همگام‌سازی فقط با HTTPS. دادهٔ بکاپ پیش از آپلود با AES-256-GCM رمزگذاری می‌شود؛ گذرواژه را جداگانه وارد کنید و برای بازیابی روی دستگاه دیگر به خاطر بسپارید.",
+                        "HTTPS-only sync. Backups are encrypted with AES-256-GCM before upload. Enter a separate backup password and keep it for restores on other devices.",
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.textMuted,
@@ -280,18 +283,38 @@ fun WebDavSyncDialog(
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                OutlinedTextField(
+                    value = backupPassphrase,
+                    onValueChange = { backupPassphrase = it.take(256) },
+                    label = { Text(tr("گذرواژهٔ رمزگذاری بکاپ (حداقل ۸ نویسه)", "Backup encryption password (8+ characters)")) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = backupPassphraseConfirmation,
+                    onValueChange = { backupPassphraseConfirmation = it.take(256) },
+                    label = { Text(tr("تکرار گذرواژهٔ بکاپ", "Confirm backup password")) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (backupPassphrase.isNotEmpty() && !backupPassphraseConfirmed) {
+                    Text(tr("گذرواژه‌های بکاپ یکسان نیستند.", "Backup passwords do not match."), color = palette.rose, style = MaterialTheme.typography.bodySmall)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
-                        onClick = { onSave(url.trim(), user.trim(), pass); onUpload(url.trim(), user.trim(), pass) },
-                        enabled = validHttps && !isBusy,
+                        onClick = { onSave(url.trim(), user.trim(), pass); onUpload(url.trim(), user.trim(), pass, backupPassphrase) },
+                        enabled = validHttps && !isBusy && backupPassphrase.length >= 8 && backupPassphraseConfirmed,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color(0xFF04101B)),
                     ) {
                         Text(tr("آپلود بکاپ", "Upload"), fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
-                        onClick = { onSave(url.trim(), user.trim(), pass); onDownload(url.trim(), user.trim(), pass) },
-                        enabled = validHttps && !isBusy,
+                        onClick = { onSave(url.trim(), user.trim(), pass); onDownload(url.trim(), user.trim(), pass, backupPassphrase) },
+                        enabled = validHttps && !isBusy &&
+                            (backupPassphrase.isEmpty() || (backupPassphrase.length >= 8 && backupPassphraseConfirmed)),
                         modifier = Modifier.weight(1f),
                     ) {
                         Text(tr("بازیابی", "Restore"), color = palette.textPrimary)

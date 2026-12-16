@@ -36,6 +36,8 @@ class IptvRepository(
     private val activeSyncs = java.util.concurrent.atomic.AtomicInteger(0)
     // Metadata must not hold the user behind several independent 45s read timeouts.
     private val customSourceDownloader = CustomSourceDownloader(httpClient)
+    private val xtreamApiClient = XtreamApiClient(customSourceDownloader)
+    private val stalkerPortalClient = StalkerPortalClient(customSourceDownloader)
     private val metadataClient = httpClient.newBuilder()
         .connectTimeout(7, java.util.concurrent.TimeUnit.SECONDS)
         .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
@@ -180,8 +182,15 @@ class IptvRepository(
                         // Independent downloads overlap; primary remains mandatory. At most 3 requests.
                         val downloaded = coroutineScope {
                             val primary = async(Dispatchers.IO) {
-                                if (customSrc != null) fetchCustomM3uEntries(customSrc)
-                                else fetchM3uEntriesWithFallback(pack.path)
+                                if (customSrc == null) {
+                                    fetchM3uEntriesWithFallback(pack.path)
+                                } else {
+                                    when (customSrc.type) {
+                                        CustomSourceType.M3U -> fetchCustomM3uEntries(customSrc)
+                                        CustomSourceType.XTREAM -> xtreamApiClient.fetchEntries(customSrc, providerCredentials(customSrc))
+                                        CustomSourceType.STALKER -> stalkerPortalClient.fetchEntries(customSrc, providerCredentials(customSrc))
+                                    }
+                                }
                             }
                             val alternatives = async(Dispatchers.IO) {
                                 if (customSrc != null) emptyList() else optionalEntries(pack.alternativesPath)
@@ -234,10 +243,12 @@ class IptvRepository(
                             val updated = db.getMeta("sync_epg_${pack.epgPath}")?.toLongOrNull() ?: 0L
                             if (updated <= now) {
                                 try {
-                                    if (customSrc != null && customSrc.xmltvUrl.isNotBlank()) {
-                                        syncCustomXmltv(customSrc, now) { context.ensureActive() }
-                                    } else {
-                                        syncEpgInternal(pack.epgPath, forceEpg, now) { context.ensureActive() }
+                                    when {
+                                        customSrc != null && customSrc.type == CustomSourceType.XTREAM ->
+                                            syncXtreamXmltv(customSrc, now) { context.ensureActive() }
+                                        customSrc != null && customSrc.xmltvUrl.isNotBlank() ->
+                                            syncCustomXmltv(customSrc, now) { context.ensureActive() }
+                                        else -> syncEpgInternal(pack.epgPath, forceEpg, now) { context.ensureActive() }
                                     }
                                 } catch (error: IOException) {
                                     // Retain the previous complete guide when offline or the new input is invalid.
@@ -420,14 +431,64 @@ class IptvRepository(
         db.setFavorite(channelKey, favorite)
     }
 
-    suspend fun exportFavoritesJson(): String = withContext(Dispatchers.IO) {
-        BackupJsonCodec.export(db, BuildConfig.VERSION_NAME, appPrefs?.current)
+    suspend fun exportFavoritesJson(passphrase: String): String = withContext(Dispatchers.IO) {
+        require(passphrase.length >= 8) { "Backup password must be at least 8 characters" }
+        val sources = getCustomSourcesSync()
+        val credentials = sources.asSequence()
+            .filter { it.type != CustomSourceType.M3U }
+            .associate { it.id to (appPrefs?.getProviderCredentials(it.id) ?: ProviderCredentials()) }
+        val json = BackupJsonCodec.export(
+            db = db,
+            appVersion = BuildConfig.VERSION_NAME,
+            settings = appPrefs?.current,
+            includeProviders = true,
+            providerCredentials = credentials,
+        )
+        BackupEncryption.encrypt(json, passphrase)
     }
 
-    suspend fun importFavoritesJson(raw: String): Int = withContext(Dispatchers.IO) {
+    suspend fun importFavoritesJson(raw: String, passphrase: String? = null): Int = withContext(Dispatchers.IO) {
         BackupJsonCodec.validateSize(raw)
-        val obj = org.json.JSONObject(raw)
-        val count = db.restoreTransaction { BackupJsonCodec.import(db, raw) }
+        val encryptedEnvelope = BackupEncryption.isEncrypted(raw)
+        val json = BackupEncryption.decryptIfEncrypted(raw, passphrase)
+        BackupJsonCodec.validateSize(json)
+        val obj = org.json.JSONObject(json)
+        val importedCredentials = if (encryptedEnvelope) BackupJsonCodec.decodeProviderCredentials(obj) else emptyMap()
+        val securePrefs = appPrefs
+        if (importedCredentials.isNotEmpty() && securePrefs == null) {
+            throw IOException("Secure credential storage unavailable")
+        }
+        val sourceIds = importedCredentials.keys
+        val oldCredentials = sourceIds.associateWith { securePrefs?.getProviderCredentials(it) ?: ProviderCredentials() }
+        val appliedIds = ArrayList<String>()
+        for ((sourceId, credentials) in importedCredentials) {
+            val store = securePrefs ?: throw IOException("Secure credential storage unavailable")
+            if (!store.putProviderCredentials(sourceId, credentials)) {
+                (appliedIds + sourceId).asReversed().forEach { id ->
+                    val previous = oldCredentials[id] ?: ProviderCredentials()
+                    store.putProviderCredentials(id, previous)
+                }
+                throw IOException("Could not securely restore provider credentials")
+            }
+            appliedIds += sourceId
+        }
+        val previousSources = getCustomSourcesSync()
+        val count = try {
+            db.restoreTransaction { BackupJsonCodec.import(db, json, allowProviderSources = encryptedEnvelope) }
+        } catch (error: Throwable) {
+            appliedIds.asReversed().forEach { id ->
+                securePrefs?.putProviderCredentials(id, oldCredentials[id] ?: ProviderCredentials())
+            }
+            throw error
+        }
+        val restoredProviderIds = getCustomSourcesSync()
+            .filter { it.type != CustomSourceType.M3U }
+            .map { it.id }
+            .toSet()
+        val managedCredentialIds = sourceIds + previousSources
+            .filter { it.type != CustomSourceType.M3U }
+            .map { it.id }
+        (managedCredentialIds - restoredProviderIds).forEach { appPrefs?.clearProviderCredentials(it) }
         appPrefs?.update { current -> BackupSettingsCodec.decode(obj.optJSONObject("settings"), current) }
         count
     }
@@ -476,6 +537,78 @@ class IptvRepository(
             )
             list.add(src)
             db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            src
+        }
+    }
+
+    suspend fun addXtreamSource(
+        name: String,
+        serverUrl: String,
+        username: String,
+        password: String,
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanName = name.trim().filter { it.code >= 32 }.take(48)
+            require(cleanName.isNotEmpty()) { "Source name required" }
+            val endpoint = serverUrl.trim().trimEnd('/')
+            require(CustomSourceStore.isSafeProviderEndpoint(endpoint)) { "Invalid Xtream server URL" }
+            val credentials = ProviderCredentials(username.trim(), password, "")
+            require(credentials.username.isNotBlank() && credentials.password.isNotBlank()) { "Xtream username and password are required" }
+            require(credentials.username.length <= 512 && credentials.password.length <= 512) { "Xtream credentials are too long" }
+            val list = getCustomSourcesSync().toMutableList()
+            require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
+            val src = CustomSource(
+                id = CustomSourceStore.newId(),
+                name = cleanName,
+                type = CustomSourceType.XTREAM,
+                serverUrl = endpoint,
+                createdAt = System.currentTimeMillis(),
+            )
+            val securePrefs = appPrefs ?: throw IOException("Secure credential storage unavailable")
+            if (!securePrefs.putProviderCredentials(src.id, credentials)) throw IOException("Could not securely store Xtream credentials")
+            try {
+                list.add(src)
+                db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            } catch (error: Throwable) {
+                securePrefs.clearProviderCredentials(src.id)
+                throw error
+            }
+            src
+        }
+    }
+
+    suspend fun addStalkerSource(
+        name: String,
+        serverUrl: String,
+        macAddress: String,
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanName = name.trim().filter { it.code >= 32 }.take(48)
+            require(cleanName.isNotEmpty()) { "Source name required" }
+            val endpoint = serverUrl.trim().trimEnd('/')
+            require(CustomSourceStore.isSafeProviderEndpoint(endpoint)) { "Invalid Stalker portal URL" }
+            val mac = macAddress.trim().uppercase()
+            require(mac.matches(Regex("^(?:[0-9A-F]{2}:){5}[0-9A-F]{2}$"))) { "Invalid Stalker MAC address" }
+            val list = getCustomSourcesSync().toMutableList()
+            require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
+            val src = CustomSource(
+                id = CustomSourceStore.newId(),
+                name = cleanName,
+                type = CustomSourceType.STALKER,
+                serverUrl = endpoint,
+                createdAt = System.currentTimeMillis(),
+            )
+            val securePrefs = appPrefs ?: throw IOException("Secure credential storage unavailable")
+            if (!securePrefs.putProviderCredentials(src.id, ProviderCredentials(macAddress = mac))) {
+                throw IOException("Could not securely store Stalker MAC address")
+            }
+            try {
+                list.add(src)
+                db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            } catch (error: Throwable) {
+                securePrefs.clearProviderCredentials(src.id)
+                throw error
+            }
             src
         }
     }
@@ -561,8 +694,73 @@ class IptvRepository(
         db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
         db.replaceChannels("${CustomSourceStore.PACK_PREFIX}$safeId", emptyList())
         db.putMeta("sync_pack_${CustomSourceStore.PACK_PREFIX}$safeId", "0")
+        appPrefs?.clearProviderCredentials(safeId)
         appFilesDir?.let { dir ->
             runCatching { CustomSourceStore.localM3uFile(dir, safeId).delete() }
+        }
+    }
+
+    suspend fun prepareProviderPlayback(channel: Channel, queue: List<Channel>): Pair<Channel, List<Channel>> =
+        withContext(Dispatchers.IO) {
+            val reference = ProviderStreamReference.parse(channel.primarySource.url)
+                ?: return@withContext channel to queue
+            when (reference.kind) {
+                ProviderStreamReference.Kind.XTREAM_STREAM -> {
+                    val source = getCustomSourcesSync().firstOrNull {
+                        it.id == reference.sourceId && it.type == CustomSourceType.XTREAM
+                    } ?: throw IOException("Xtream source is no longer available")
+                    val credentials = providerCredentials(source)
+                    val resolvedSources = channel.sources.mapNotNull { stream ->
+                        val itemRef = ProviderStreamReference.parse(stream.url)
+                        when {
+                            itemRef == null -> stream
+                            itemRef.kind != ProviderStreamReference.Kind.XTREAM_STREAM -> null
+                            itemRef.sourceId != source.id -> null
+                            else -> stream.copy(url = xtreamApiClient.streamUrl(source, credentials, itemRef))
+                        }
+                    }
+                    if (resolvedSources.isEmpty()) throw IOException("Could not resolve Xtream stream")
+                    val resolvedChannel = channel.copy(sources = resolvedSources)
+                    // Do not expand credentials into every channel URL in PlaybackSession. Keep only
+                    // the selected provider stream resolved; ordinary playlist channels remain zappable.
+                    val resolvedQueue = (queue + channel).distinctBy { it.key }
+                        .filter { candidate ->
+                            candidate.key == channel.key || candidate.sources.none {
+                                ProviderStreamReference.parse(it.url) != null
+                            }
+                        }
+                        .map { candidate -> if (candidate.key == channel.key) resolvedChannel else candidate }
+                        .ifEmpty { listOf(resolvedChannel) }
+                    resolvedChannel to resolvedQueue
+                }
+                ProviderStreamReference.Kind.STALKER_CHANNEL -> {
+                    val src = getCustomSourcesSync().firstOrNull { it.id == reference.sourceId && it.type == CustomSourceType.STALKER }
+                        ?: throw IOException("Stalker source is no longer available")
+                    val url = stalkerPortalClient.resolveChannel(src, providerCredentials(src), reference.mediaId)
+                    val resolved = channel.copy(sources = listOf(channel.primarySource.copy(url = url)))
+                    resolved to listOf(resolved)
+                }
+                ProviderStreamReference.Kind.XTREAM_SERIES ->
+                    throw IOException("Choose an episode before playback")
+            }
+        }
+
+    suspend fun loadXtreamSeriesEpisodes(sourceId: String, seriesId: String): List<XtreamEpisode> =
+        withContext(Dispatchers.IO) {
+            val source = getCustomSourcesSync().firstOrNull { it.id == sourceId && it.type == CustomSourceType.XTREAM }
+                ?: throw IOException("Xtream source is no longer available")
+            xtreamApiClient.fetchEpisodes(source, providerCredentials(source), seriesId)
+        }
+
+    private fun providerCredentials(source: CustomSource): ProviderCredentials {
+        val credentials = appPrefs?.getProviderCredentials(source.id)
+            ?: throw IOException("Secure credential storage unavailable")
+        return when (source.type) {
+            CustomSourceType.XTREAM -> credentials.takeIf { it.username.isNotBlank() && it.password.isNotBlank() }
+                ?: throw IOException("Xtream credentials are missing; re-add this source")
+            CustomSourceType.STALKER -> credentials.takeIf { it.macAddress.isNotBlank() }
+                ?: throw IOException("Stalker MAC address is missing; re-add this source")
+            CustomSourceType.M3U -> credentials
         }
     }
 
@@ -583,6 +781,20 @@ class IptvRepository(
                 CustomSourceStore.readBoundedUtf8(ins, CustomSourceStore.MAX_M3U_BYTES)
             }
             StringReader(text).buffered().use { M3uParser.parseRaw(it) }
+        }
+    }
+
+    private fun syncXtreamXmltv(src: CustomSource, nowMs: Long, checkpoint: () -> Unit) {
+        val scope = src.epgScope
+        xtreamApiClient.withXmltv(src, providerCredentials(src)) { resp ->
+            val body = resp.body ?: throw IOException("Empty Xtream XMLTV body")
+            body.byteStream().use { input ->
+                val boundedInput = CustomSourceStore.limitedInputStream(input, CustomSourceStore.MAX_XMLTV_BYTES.toLong())
+                EpgImportStage.prepare(boundedInput, appFilesDir, nowMs, checkpoint) { batches ->
+                    db.replaceProgrammesStreaming(scope, batches)
+                }
+            }
+            db.putMeta("sync_epg_$scope", System.currentTimeMillis().toString())
         }
     }
 

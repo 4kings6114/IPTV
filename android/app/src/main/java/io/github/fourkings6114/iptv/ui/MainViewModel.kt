@@ -46,6 +46,7 @@ import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.data.UpdateDownloadState
 import io.github.fourkings6114.iptv.data.UpdateInfo
 import io.github.fourkings6114.iptv.data.UserSettings
+import io.github.fourkings6114.iptv.data.XtreamEpisode
 import io.github.fourkings6114.iptv.data.ViewMode
 import io.github.fourkings6114.iptv.dvr.RecordingScheduler
 import io.github.fourkings6114.iptv.dvr.StreamRecorderService
@@ -1037,11 +1038,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun exportFavoritesJson(): String = repo.exportFavoritesJson()
+    suspend fun exportFavoritesJson(passphrase: String): String = repo.exportFavoritesJson(passphrase)
 
-    fun importFavoritesJson(raw: String) {
+    fun importFavoritesJson(raw: String, passphrase: String? = null) {
         viewModelScope.launch {
-            runCatching { repo.importFavoritesJson(raw) }
+            runCatching { repo.importFavoritesJson(raw, passphrase) }
                 .onSuccess { count ->
                     val favs = repo.getFavorites()
                     val folders = repo.getFolders()
@@ -1069,11 +1070,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     PinnedChannelsWidgetProvider.requestUpdate(app)
                     io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher.publishAsync(app)
                 }
-                .onFailure {
+                .onFailure { error ->
                     val isFa = prefs.current.language == AppLanguage.FA
+                    val passwordIssue = error.message.orEmpty().contains("password", ignoreCase = true) ||
+                        error.message.orEmpty().contains("گذرواژه", ignoreCase = true)
                     _state.update {
                         it.copy(
-                            bannerMessage = if (isFa) "فایل پشتیبان نامعتبر است" else "Invalid backup JSON file",
+                            bannerMessage = when {
+                                isFa && passwordIssue -> "گذرواژه نادرست است یا فایل آسیب دیده است"
+                                !isFa && passwordIssue -> "Wrong password or damaged backup"
+                                isFa -> "فایل پشتیبان نامعتبر است"
+                                else -> "Invalid backup JSON file"
+                            },
                         )
                     }
                 }
@@ -1178,6 +1186,70 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     }
                 }
+        }
+    }
+
+    fun addXtreamSource(name: String, serverUrl: String, username: String, password: String) {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            repo.addXtreamSource(name, serverUrl, username, password)
+                .onSuccess { source ->
+                    val updated = repo.getCustomSources()
+                    _state.update {
+                        it.copy(
+                            customSources = updated,
+                            bannerMessage = if (isFa) "حساب Xtream «${source.name}» اضافه شد" else "Added Xtream account '${source.name}'",
+                        )
+                    }
+                    selectPack(source.packId, forceSync = true)
+                }
+                .onFailure { error ->
+                    _state.update {
+                        it.copy(bannerMessage = if (isFa) "افزودن Xtream ناموفق بود: ${error.message ?: "خطا"}" else "Could not add Xtream source: ${error.message ?: "Error"}")
+                    }
+                }
+        }
+    }
+
+    fun addStalkerSource(name: String, serverUrl: String, macAddress: String) {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            repo.addStalkerSource(name, serverUrl, macAddress)
+                .onSuccess { source ->
+                    val updated = repo.getCustomSources()
+                    _state.update {
+                        it.copy(
+                            customSources = updated,
+                            bannerMessage = if (isFa) "پورتال «${source.name}» اضافه شد" else "Added Stalker portal '${source.name}'",
+                        )
+                    }
+                    selectPack(source.packId, forceSync = true)
+                }
+                .onFailure { error ->
+                    _state.update {
+                        it.copy(bannerMessage = if (isFa) "افزودن Stalker ناموفق بود: ${error.message ?: "خطا"}" else "Could not add Stalker portal: ${error.message ?: "Error"}")
+                    }
+                }
+        }
+    }
+
+    fun prepareProviderPlayback(
+        channel: Channel,
+        queue: List<Channel>,
+        onResult: (Result<Pair<Channel, List<Channel>>>) -> Unit,
+    ) {
+        viewModelScope.launch {
+            onResult(runCatching { repo.prepareProviderPlayback(channel, queue) })
+        }
+    }
+
+    fun loadXtreamSeriesEpisodes(
+        sourceId: String,
+        seriesId: String,
+        onResult: (Result<List<XtreamEpisode>>) -> Unit,
+    ) {
+        viewModelScope.launch {
+            onResult(runCatching { repo.loadXtreamSeriesEpisodes(sourceId, seriesId) })
         }
     }
 
@@ -1413,11 +1485,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun uploadBackupToWebDav(url: String, user: String, pass: String) {
+    fun uploadBackupToWebDav(url: String, user: String, pass: String, backupPassphrase: String) {
         viewModelScope.launch {
             _state.update { it.copy(webdavBusy = true) }
             val isFa = prefs.current.language == AppLanguage.FA
-            val json = runCatching { repo.exportFavoritesJson() }.getOrElse {
+            val json = runCatching { repo.exportFavoritesJson(backupPassphrase) }.getOrElse {
                 _state.update {
                     it.copy(
                         webdavBusy = false,
@@ -1447,13 +1519,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun downloadBackupFromWebDav(url: String, user: String, pass: String) {
+    fun downloadBackupFromWebDav(url: String, user: String, pass: String, backupPassphrase: String = "") {
         viewModelScope.launch {
             _state.update { it.copy(webdavBusy = true) }
             val isFa = prefs.current.language == AppLanguage.FA
             app.webDavSync.downloadBackup(url, user, pass)
                 .onSuccess { json ->
-                    runCatching { repo.importFavoritesJson(json) }
+                    runCatching { repo.importFavoritesJson(json, backupPassphrase.takeIf { it.isNotEmpty() }) }
                         .onSuccess { count ->
                             prefs.update { it.copy(webdavLastSyncMs = System.currentTimeMillis()) }
                             refreshUserData()

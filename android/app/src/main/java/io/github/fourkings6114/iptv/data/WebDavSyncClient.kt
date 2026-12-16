@@ -46,6 +46,9 @@ class WebDavSyncClient(httpClient: OkHttpClient) {
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val target = resolveTargetUrl(serverUrl)
+            if (!BackupEncryption.isEncrypted(jsonPayload)) {
+                throw IOException("Refusing to upload an unencrypted backup")
+            }
             val bytes = jsonPayload.toByteArray(Charsets.UTF_8)
             if (bytes.size > MAX_BACKUP_BYTES) {
                 throw IOException("Backup exceeds 2 MiB safety limit")

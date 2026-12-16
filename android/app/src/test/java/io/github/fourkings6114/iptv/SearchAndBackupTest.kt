@@ -30,6 +30,74 @@ class SearchAndBackupTest {
         }.isFailure)
     }
 
+    @Test fun webDavRefusesPlaintextLegacyAndForgedEnvelopeUploads() = kotlinx.coroutines.runBlocking {
+        val forgedEnvelope = JSONObject()
+            .put("format", "4kings-tv-encrypted-backup")
+            .put("favorites", org.json.JSONArray().put("news:bbc"))
+            .put("provider_credentials", org.json.JSONArray().put(org.json.JSONObject().put("password", "plaintext-secret")))
+            .toString()
+        assertFalse(BackupEncryption.isEncrypted(forgedEnvelope))
+        for (payload in listOf("{\"schema\":6,\"favorites\":[]}", forgedEnvelope)) {
+            val result = WebDavSyncClient(okhttp3.OkHttpClient()).uploadBackup(
+                serverUrl = "https://cloud.example/dav/",
+                username = "",
+                password = "",
+                jsonPayload = payload,
+            )
+            assertTrue(result.isFailure)
+            assertEquals("Refusing to upload an unencrypted backup", result.exceptionOrNull()?.message)
+        }
+    }
+
+    @Test fun encryptedBackupIsPortableAuthenticatedAndKeepsLegacyImportPath() {
+        val legacy = "{\"schema\":6,\"favorites\":[\"news:bbc\"]}"
+        val payload = "{\"schema\":7,\"favorites\":[\"news:bbc\"],\"provider_credentials\":[{\"username\":\"alice\",\"password\":\"portable-secret\"}]}"
+        val encrypted = BackupEncryption.encrypt(payload, "correct horse battery staple")
+        assertTrue(BackupEncryption.isEncrypted(encrypted))
+        assertFalse(encrypted.contains("news:bbc"))
+        assertFalse(encrypted.contains("portable-secret"))
+        assertEquals(payload, BackupEncryption.decryptIfEncrypted(encrypted, "correct horse battery staple"))
+        assertEquals(payload, decryptWithIndependentJca(encrypted, "correct horse battery staple"))
+        assertEquals(legacy, BackupEncryption.decryptIfEncrypted(legacy))
+        assertTrue(runCatching {
+            BackupEncryption.decryptIfEncrypted(encrypted, "incorrect password")
+        }.isFailure)
+        val tampered = JSONObject(encrypted).apply {
+            val ciphertext = getString("ciphertext")
+            put("ciphertext", ciphertext.dropLast(1) + if (ciphertext.last() == 'A') 'B' else 'A')
+        }.toString()
+        assertTrue(runCatching {
+            BackupEncryption.decryptIfEncrypted(tampered, "correct horse battery staple")
+        }.isFailure)
+        assertFalse(BackupEncryption.isEncrypted("x".repeat(BackupJsonCodec.MAX_BACKUP_BYTES + 1)))
+        assertTrue(runCatching { BackupEncryption.encrypt(legacy, "short") }.isFailure)
+    }
+
+    private fun decryptWithIndependentJca(envelopeJson: String, password: String): String {
+        val envelope = JSONObject(envelopeJson)
+        val decoder = java.util.Base64.getDecoder()
+        val salt = decoder.decode(envelope.getString("salt"))
+        val iv = decoder.decode(envelope.getString("iv"))
+        val ciphertext = decoder.decode(envelope.getString("ciphertext"))
+        val spec = javax.crypto.spec.PBEKeySpec(password.toCharArray(), salt, 310_000, 256)
+        val keyBytes = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+            .generateSecret(spec).encoded
+        spec.clearPassword()
+        return try {
+            javax.crypto.Cipher.getInstance("AES/GCM/NoPadding").run {
+                init(
+                    javax.crypto.Cipher.DECRYPT_MODE,
+                    javax.crypto.spec.SecretKeySpec(keyBytes, "AES"),
+                    javax.crypto.spec.GCMParameterSpec(128, iv),
+                )
+                updateAAD("4kings-tv-encrypted-backup:1".toByteArray(Charsets.UTF_8))
+                doFinal(ciphertext).toString(Charsets.UTF_8)
+            }
+        } finally {
+            keyBytes.fill(0)
+        }
+    }
+
     @Test fun settingsRoundTripAndOldBackupsPreserveSecurity() {
         val source = UserSettings(accent = AccentPreset.GOLD, bufferPreset = BufferPreset.WEAK_NETWORK,
             smartWeakNetworkMode = false, batterySaver = true, autoAudioOnlyOnUltraWeak = true,

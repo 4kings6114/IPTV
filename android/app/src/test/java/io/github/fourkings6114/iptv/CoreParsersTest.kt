@@ -102,7 +102,7 @@ class CoreParsersTest {
     }
 
     @Test
-    fun m3uParserPreservesExternalPlayerProtocolsWithoutEnablingInternalPlayback() {
+    fun m3uParserPreservesRtmpAndUdpForBuiltInAndExternalPlayback() {
         val entries = M3uParser.parseRaw(
             """
             #EXTM3U
@@ -112,9 +112,9 @@ class CoreParsersTest {
             https://cdn.example/live.m3u8
             #EXTINF:-1,RTSP camera
             rtsp://camera.example/live
-            #EXTINF:-1,RTMP stream for an external player
+            #EXTINF:-1,RTMP stream
             rtmp://cdn.example/live
-            #EXTINF:-1,UDP multicast for an external player
+            #EXTINF:-1,UDP multicast
             udp://239.0.0.1:1234
             #EXTINF:-1,Unsafe local file
             file:///etc/passwd
@@ -134,7 +134,7 @@ class CoreParsersTest {
         for (url in entries.takeLast(2).map { it.url }) {
             assertTrue(PlaybackProtocolSupport.supportsPlaylistEntry(url))
             assertTrue(StreamUrlHelper.isSafeExternalStreamUrl(url))
-            assertFalse(PlaybackProtocolSupport.supportsInternalPlayback(url))
+            assertTrue(PlaybackProtocolSupport.supportsInternalPlayback(url))
         }
     }
 

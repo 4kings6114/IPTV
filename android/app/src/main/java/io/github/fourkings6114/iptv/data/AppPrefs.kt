@@ -42,6 +42,42 @@ class AppPrefs(context: Context) {
     private fun loadWebDavUser(): String = loadSecretWithLegacyMigration(KEY_WEBDAV_USER)
     private fun loadWebDavPassword(): String = loadSecretWithLegacyMigration(KEY_WEBDAV_PASS)
 
+    /** Provider credentials are kept in Android Keystore-backed storage, never in source metadata. */
+    fun getProviderCredentials(sourceId: String): ProviderCredentials {
+        val key = providerCredentialKey(sourceId) ?: return ProviderCredentials()
+        val raw = secrets.getSecret(key)
+        if (raw.isBlank()) return ProviderCredentials()
+        return runCatching {
+            val obj = org.json.JSONObject(raw)
+            ProviderCredentials(
+                username = obj.optString("username", "").take(512),
+                password = obj.optString("password", "").take(512),
+                macAddress = obj.optString("mac_address", "").take(32),
+            )
+        }.getOrDefault(ProviderCredentials())
+    }
+
+    fun putProviderCredentials(sourceId: String, credentials: ProviderCredentials): Boolean {
+        val key = providerCredentialKey(sourceId) ?: return false
+        val fields = listOf(credentials.username, credentials.password, credentials.macAddress)
+        if (fields.any { it.length > 512 || it.any { ch -> ch.code < 32 || ch.code == 127 } }) return false
+        if (fields.all(String::isBlank)) return secrets.putSecret(key, "")
+        val json = org.json.JSONObject().apply {
+            put("username", credentials.username)
+            put("password", credentials.password)
+            put("mac_address", credentials.macAddress)
+        }.toString()
+        return secrets.putSecret(key, json)
+    }
+
+    fun clearProviderCredentials(sourceId: String) {
+        providerCredentialKey(sourceId)?.let { secrets.putSecret(it, "") }
+    }
+
+    private fun providerCredentialKey(sourceId: String): String? =
+        sourceId.trim().takeIf { it.matches(Regex("^[a-z0-9_-]{3,32}$")) }
+            ?.let { "${KEY_PROVIDER_CREDENTIAL_PREFIX}$it" }
+
     /** Legacy data stays in a non-backed-up file unless its Keystore write is confirmed. */
     private fun loadSecretWithLegacyMigration(key: String): String {
         val legacyPlain = legacyPrefs.getString(key, "").orEmpty()
@@ -291,6 +327,7 @@ class AppPrefs(context: Context) {
         private const val KEY_WEBDAV_USER = "webdav_user"
         private const val KEY_WEBDAV_PASS = "webdav_pass"
         private const val KEY_WEBDAV_LAST_SYNC = "webdav_last_sync_ms"
+        private const val KEY_PROVIDER_CREDENTIAL_PREFIX = "provider_credentials_v1_"
         private const val KEY_DSCP_VIDEO = "dscp_video_priority"
         private const val KEY_WIFI_PERF_LOCK = "wifi_perf_lock"
         private const val KEY_PAUSE_BG_PLAYBACK = "pause_bg_during_playback"

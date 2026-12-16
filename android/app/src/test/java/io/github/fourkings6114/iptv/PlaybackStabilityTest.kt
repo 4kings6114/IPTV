@@ -36,12 +36,23 @@ class PlaybackStabilityTest {
         assertFalse(PlaybackRecoveryPolicy.shouldReconnect(2001, null, true))
     }
 
-    @Test fun internalPlayerRejectsSchemesWithoutConfiguredMediaSources() {
-        for (url in listOf("http://example.org/live.m3u8", "https://example.org/live.m3u8", "rtsp://example.org/stream")) {
+    @Test fun timeshiftDoesNotMisclassifyRtmpAsEncryptedTransportStream() {
+        assertTrue(io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine.shouldSkipUri("rtmp://stream.example/live"))
+    }
+
+    @Test fun internalPlayerAcceptsConfiguredRtmpAndUdpDataSources() {
+        for (url in listOf(
+            "http://example.org/live.m3u8",
+            "https://example.org/live.m3u8",
+            "rtsp://example.org/stream",
+            "rtmp://example.org/live",
+            "udp://239.0.0.1:1234",
+        )) {
             assertNull(PlaybackProtocolSupport.unsupportedInternalScheme(url))
+            assertTrue(PlaybackProtocolSupport.supportsPlaylistEntry(url))
         }
-        assertEquals("rtmp", PlaybackProtocolSupport.unsupportedInternalScheme("rtmp://example.org/live"))
-        assertEquals("udp", PlaybackProtocolSupport.unsupportedInternalScheme("udp://239.0.0.1:1234"))
+        assertEquals("xtream-series", PlaybackProtocolSupport.unsupportedInternalScheme("xtream-series://src_abc/100"))
+        assertFalse(PlaybackProtocolSupport.supportsExternalPlayerHandoff("xtream-series://src_abc/100"))
         assertEquals("unknown", PlaybackProtocolSupport.unsupportedInternalScheme("not-a-url"))
     }
 

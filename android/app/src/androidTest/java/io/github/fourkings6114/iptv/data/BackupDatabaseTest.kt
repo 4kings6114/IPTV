@@ -42,6 +42,59 @@ class BackupDatabaseTest {
         }
     }
 
+    @Test fun schemasV1ThroughV6RemainImportable() {
+        val name = "legacy-schema-range-test.db"
+        context.deleteDatabase(name)
+        try {
+            LocalDatabase(context, name).use { db ->
+                for (schema in 1..6) {
+                    val backup = JSONObject()
+                        .put("schema", schema)
+                        .put("favorites", org.json.JSONArray().put("legacy-channel-$schema"))
+                        .toString()
+                    db.restoreTransaction { BackupJsonCodec.import(db, backup) }
+                    assertEquals(setOf("legacy-channel-$schema"), db.getFavoriteKeys())
+                }
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test fun providerCredentialsAreOnlyIncludedWhenEncryptedBackupIsRequested() {
+        val name = "encrypted-provider-export-test.db"
+        context.deleteDatabase(name)
+        try {
+            LocalDatabase(context, name).use { db ->
+                val source = CustomSource(
+                    id = "src_xtream01",
+                    name = "Xtream test",
+                    type = CustomSourceType.XTREAM,
+                    serverUrl = "https://provider.example:8080",
+                )
+                db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(listOf(source)).toString())
+                val credentials = mapOf(source.id to ProviderCredentials("alice", "portable-secret"))
+                val plaintext = BackupJsonCodec.export(db, "test", UserSettings())
+                assertFalse(JSONObject(plaintext).getJSONArray("custom_sources").toString().contains(source.id))
+                assertFalse(plaintext.contains("portable-secret"))
+
+                val providerJson = BackupJsonCodec.export(
+                    db = db,
+                    appVersion = "test",
+                    settings = UserSettings(),
+                    includeProviders = true,
+                    providerCredentials = credentials,
+                )
+                assertTrue(providerJson.contains("portable-secret"))
+                val encrypted = BackupEncryption.encrypt(providerJson, "correct horse battery staple")
+                assertFalse(encrypted.contains("portable-secret"))
+                assertEquals(providerJson, BackupEncryption.decryptIfEncrypted(encrypted, "correct horse battery staple"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
     @Test fun legacyBackupsRemainImportableButCredentialedSourcesAreFilteredOnNextExport() {
         val name = "legacy-backup-import-test.db"
         context.deleteDatabase(name)

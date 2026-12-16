@@ -181,6 +181,14 @@ class MainActivity : ComponentActivity() {
             var showDiagnosticsSheet by remember { mutableStateOf(false) }
             var showProfileDialog by remember { mutableStateOf(false) }
             var showWebDavDialog by remember { mutableStateOf(false) }
+            var showExportBackupPassphraseDialog by remember { mutableStateOf(false) }
+            var showImportBackupPassphraseDialog by remember { mutableStateOf(false) }
+            var pendingEncryptedBackup by remember { mutableStateOf<String?>(null) }
+            var exportBackupPassphrase by remember { mutableStateOf("") }
+            var seriesChannel by remember { mutableStateOf<Channel?>(null) }
+            var seriesEpisodes by remember { mutableStateOf<List<io.github.fourkings6114.iptv.data.XtreamEpisode>>(emptyList()) }
+            var seriesEpisodesLoading by remember { mutableStateOf(false) }
+            var seriesEpisodesError by remember { mutableStateOf<String?>(null) }
             var voiceTargetEpg by remember { mutableStateOf(false) }
             var pinUnlockTitle by remember { mutableStateOf<String?>(null) }
             var pendingUnlockedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -283,11 +291,19 @@ class MainActivity : ComponentActivity() {
                 if (uri != null) {
                     scope.launch {
                         val lang = vm.state.value.settings.language
+                        val password = exportBackupPassphrase
+                        exportBackupPassphrase = ""
                         runCatching {
-                            val json = vm.exportFavoritesJson()
+                            val json = vm.exportFavoritesJson(password)
                             val output = contentResolver.openOutputStream(uri)
                                 ?: throw java.io.IOException("Could not open backup destination")
                             output.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        }.onSuccess {
+                            Toast.makeText(
+                                this@MainActivity,
+                                trLang(lang, "نسخهٔ پشتیبان رمزگذاری‌شده ذخیره شد.", "Encrypted backup saved."),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
@@ -296,6 +312,8 @@ class MainActivity : ComponentActivity() {
                             ).show()
                         }
                     }
+                } else {
+                    exportBackupPassphrase = ""
                 }
             }
 
@@ -305,17 +323,31 @@ class MainActivity : ComponentActivity() {
                 if (uri != null) {
                     scope.launch {
                         val lang = vm.state.value.settings.language
-                        runCatching {
-                            contentResolver.openInputStream(uri)?.use { ins ->
-                                io.github.fourkings6114.iptv.data.WebDavSyncClient
-                                    .readBoundedBytes(
-                                        ins,
-                                        io.github.fourkings6114.iptv.data.BackupJsonCodec.MAX_BACKUP_BYTES,
-                                    )
-                                    .toString(Charsets.UTF_8)
+                        val loaded = withContext(Dispatchers.IO) {
+                            runCatching {
+                                contentResolver.openInputStream(uri)?.use { ins ->
+                                    val raw = io.github.fourkings6114.iptv.data.WebDavSyncClient
+                                        .readBoundedBytes(
+                                            ins,
+                                            io.github.fourkings6114.iptv.data.BackupJsonCodec.MAX_BACKUP_BYTES,
+                                        )
+                                        .toString(Charsets.UTF_8)
+                                    raw to io.github.fourkings6114.iptv.data.BackupEncryption.isEncrypted(raw)
+                                }
                             }
-                        }.onSuccess { raw ->
-                            if (!raw.isNullOrBlank()) vm.importFavoritesJson(raw)
+                        }
+                        loaded.onSuccess { backup ->
+                            if (backup != null) {
+                                val (raw, encrypted) = backup
+                                if (raw.isNotBlank()) {
+                                    if (encrypted) {
+                                        pendingEncryptedBackup = raw
+                                        showImportBackupPassphraseDialog = true
+                                    } else {
+                                        vm.importFavoritesJson(raw)
+                                    }
+                                }
+                            }
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
@@ -393,6 +425,14 @@ class MainActivity : ComponentActivity() {
                 return queue.filter { it.key == allowChannelKey || !state.isChannelLocked(it) }
             }
 
+            fun safeQueueForPlayback(queue: List<Channel>, selected: Channel): List<Channel> {
+                val candidates = safeQueueForParental((queue + selected).distinctBy { it.key }, selected.key)
+                    .map { if (it.key == selected.key) selected else it }
+                return candidates
+                    .filter { io.github.fourkings6114.iptv.data.ProviderStreamReference.parse(it.primarySource.url) == null }
+                    .ifEmpty { listOf(selected) }
+            }
+
             fun launchPlayerNow(
                 channel: Channel,
                 queue: List<Channel>,
@@ -410,8 +450,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         state.history.firstOrNull { it.channelKey == channel.key }?.lastMirrorIndex ?: 0
                     }
-                val filteredQueue = safeQueueForParental(queue, allowChannelKey = channel.key)
-                    .ifEmpty { listOf(channel) }
+                val filteredQueue = safeQueueForPlayback(queue, channel)
                 PlaybackSession.open(
                     packId = state.activePack.id,
                     epgPath = state.activePack.epgPath,
@@ -436,13 +475,49 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            fun openPlayerUnlocked(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+                val reference = io.github.fourkings6114.iptv.data.ProviderStreamReference
+                    .parse(channel.primarySource.url)
+                if (reference != null && reference.kind == io.github.fourkings6114.iptv.data.ProviderStreamReference.Kind.XTREAM_SERIES) {
+                    seriesChannel = channel
+                    seriesEpisodes = emptyList()
+                    seriesEpisodesError = null
+                    seriesEpisodesLoading = true
+                    vm.loadXtreamSeriesEpisodes(reference.sourceId, reference.mediaId) { result ->
+                        seriesEpisodesLoading = false
+                        result.onSuccess {
+                            seriesEpisodes = it
+                            seriesEpisodesError = null
+                        }.onFailure {
+                            seriesEpisodesError = it.message ?: trLang(state.settings.language, "دریافت قسمت‌ها ناموفق بود", "Could not load episodes")
+                        }
+                    }
+                    return
+                }
+                if (reference != null) {
+                    vm.prepareProviderPlayback(channel, queue) { result ->
+                        result.onSuccess { (resolvedChannel, resolvedQueue) ->
+                            launchPlayerNow(resolvedChannel, resolvedQueue, mirrorOverride)
+                        }.onFailure { error ->
+                            Toast.makeText(
+                                this@MainActivity,
+                                error.message ?: trLang(state.settings.language, "آماده‌سازی پخش ناموفق بود", "Could not prepare provider stream"),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
+                } else {
+                    launchPlayerNow(channel, queue, mirrorOverride)
+                }
+            }
+
             fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
                 if (state.isChannelLocked(channel)) {
                     pinErrorMsg = null
                     pinUnlockTitle = state.displayNameFor(channel)
-                    pendingUnlockedAction = { launchPlayerNow(channel, queue, mirrorOverride) }
+                    pendingUnlockedAction = { openPlayerUnlocked(channel, queue, mirrorOverride) }
                 } else {
-                    launchPlayerNow(channel, queue, mirrorOverride)
+                    openPlayerUnlocked(channel, queue, mirrorOverride)
                 }
             }
 
@@ -456,21 +531,27 @@ class MainActivity : ComponentActivity() {
             fun launchMultiViewNow(seedKey: String? = null, layoutCount: Int? = null) {
                 inlineChannel = null
                 val queue = safeQueueForParental(state.allChannels, allowChannelKey = seedKey)
-                if (queue.isNotEmpty()) {
-                    val seed = seedKey?.let { k -> queue.firstOrNull { it.key == k } } ?: queue.first()
-                    PlaybackSession.open(
-                        packId = state.activePack.id,
-                        epgPath = state.activePack.epgPath,
-                        queue = queue,
-                        channel = seed,
-                        nowNext = state.nowNext,
-                    )
-                }
+                    .filter { io.github.fourkings6114.iptv.data.ProviderStreamReference.parse(it.primarySource.url) == null }
+                if (queue.isEmpty()) return
+                val seed = seedKey?.let { k -> queue.firstOrNull { it.key == k } } ?: queue.first()
+                PlaybackSession.open(
+                    packId = state.activePack.id,
+                    epgPath = state.activePack.epgPath,
+                    queue = queue,
+                    channel = seed,
+                    nowNext = state.nowNext,
+                )
                 MultiViewActivity.launch(this@MainActivity, seedChannelKey = seedKey, layoutCount = layoutCount)
             }
 
             fun openMultiView(seedKey: String? = null, layoutCount: Int? = null) {
                 val seedCh = seedKey?.let { k -> state.allChannels.firstOrNull { it.key == k } }
+                if (seedCh != null && io.github.fourkings6114.iptv.data.ProviderStreamReference
+                        .parse(seedCh.primarySource.url) != null
+                ) {
+                    openPlayer(seedCh, state.allChannels)
+                    return
+                }
                 if (seedCh != null && state.isChannelLocked(seedCh)) {
                     requireParentalPin(state.displayNameFor(seedCh)) {
                         launchMultiViewNow(seedKey, layoutCount)
@@ -495,8 +576,7 @@ class MainActivity : ComponentActivity() {
                     FloatingPlayerService.requestOverlayPermission(this@MainActivity)
                     return
                 }
-                val safeQueue = safeQueueForParental(state.allChannels, allowChannelKey = channel.key)
-                    .ifEmpty { listOf(channel) }
+                val safeQueue = safeQueueForPlayback(state.allChannels, channel)
                 PlaybackSession.open(
                     packId = state.activePack.id,
                     epgPath = state.activePack.epgPath,
@@ -509,6 +589,12 @@ class MainActivity : ComponentActivity() {
             }
 
             fun openFloating(channel: Channel) {
+                if (io.github.fourkings6114.iptv.data.ProviderStreamReference
+                        .parse(channel.primarySource.url) != null
+                ) {
+                    openPlayer(channel, state.allChannels)
+                    return
+                }
                 if (state.isChannelLocked(channel)) {
                     requireParentalPin(state.displayNameFor(channel)) { launchFloatingNow(channel) }
                 } else {
@@ -531,6 +617,12 @@ class MainActivity : ComponentActivity() {
             }
 
             fun openExternalPlayer(channel: Channel) {
+                if (io.github.fourkings6114.iptv.data.ProviderStreamReference
+                        .parse(channel.primarySource.url) != null
+                ) {
+                    openPlayer(channel, state.allChannels)
+                    return
+                }
                 if (state.isChannelLocked(channel)) {
                     requireParentalPin(state.displayNameFor(channel)) { launchExternalPlayerNow(channel) }
                 } else {
@@ -744,6 +836,10 @@ class MainActivity : ComponentActivity() {
                                     onSelectInlineChannel = { ch ->
                                         if (ch == null) {
                                             inlineChannel = null
+                                        } else if (io.github.fourkings6114.iptv.data.ProviderStreamReference
+                                                .parse(ch.primarySource.url) != null
+                                        ) {
+                                            openPlayer(ch, state.filteredChannels.ifEmpty { state.allChannels })
                                         } else if (state.isChannelLocked(ch)) {
                                             requireParentalPin(state.displayNameFor(ch)) {
                                                 inlineChannel = ch
@@ -758,8 +854,14 @@ class MainActivity : ComponentActivity() {
                                         inlineChannel = null
                                         openPlayer(ch, q, mirrorOverride = mirrorIdx)
                                     },
-                                    onFloatingChannel = { ch -> launchFloatingNow(ch) },
-                                    onCastChannel = { ch -> castChannel = ch },
+                                    onFloatingChannel = { ch -> openFloating(ch) },
+                                    onCastChannel = { ch ->
+                                        if (io.github.fourkings6114.iptv.data.ProviderStreamReference.parse(ch.primarySource.url) != null) {
+                                            openPlayer(ch, state.allChannels)
+                                        } else {
+                                            castChannel = ch
+                                        }
+                                    },
                                     onBackHome = {
                                         inlineChannel = null
                                         activeTab = 0
@@ -899,7 +1001,7 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v6.json") },
+                                    onExportFavorites = { showExportBackupPassphraseDialog = true },
                                     onImportFavorites = {
                                         requireParentalPin(trLang(state.settings.language, "بازیابی نسخه پشتیبان", "Restore Backup")) {
                                             importLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -984,6 +1086,8 @@ class MainActivity : ComponentActivity() {
                                     onSetPreferredSubtitleLang = vm::setPreferredSubtitleLang,
                                     onSetSubtitleDelayMs = vm::setSubtitleDelayMs,
                                     onAddCustomUrlSource = vm::addCustomUrlSource,
+                                    onAddXtreamSource = vm::addXtreamSource,
+                                    onAddStalkerSource = vm::addStalkerSource,
                                     onImportCustomLocalFile = {
                                         importCustomM3uLauncher.launch(arrayOf("audio/x-mpegurl", "application/vnd.apple.mpegurl", "text/plain", "*/*"))
                                     },
@@ -1086,7 +1190,9 @@ class MainActivity : ComponentActivity() {
                             onOpenMultiView = { openMultiView(seedKey = ch.key) },
                             onOpenFloating = { openFloating(ch) },
                             onOpenCast = {
-                                if (state.isChannelLocked(ch)) {
+                                if (io.github.fourkings6114.iptv.data.ProviderStreamReference.parse(ch.primarySource.url) != null) {
+                                    openPlayer(ch, state.allChannels)
+                                } else if (state.isChannelLocked(ch)) {
                                     requireParentalPin(state.displayNameFor(ch)) { castChannel = ch }
                                 } else {
                                     castChannel = ch
@@ -1242,6 +1348,77 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    seriesChannel?.let { selectedSeries ->
+                        io.github.fourkings6114.iptv.ui.components.XtreamSeriesEpisodesDialog(
+                            title = selectedSeries.name,
+                            episodes = seriesEpisodes,
+                            isLoading = seriesEpisodesLoading,
+                            errorMessage = seriesEpisodesError,
+                            onSelectEpisode = { episode ->
+                                val parentRef = io.github.fourkings6114.iptv.data.ProviderStreamReference
+                                    .parse(selectedSeries.primarySource.url) ?: return@XtreamSeriesEpisodesDialog
+                                val episodeRef = io.github.fourkings6114.iptv.data.ProviderStreamReference(
+                                    kind = io.github.fourkings6114.iptv.data.ProviderStreamReference.Kind.XTREAM_STREAM,
+                                    sourceId = parentRef.sourceId,
+                                    mediaType = "series",
+                                    mediaId = episode.id,
+                                    extension = episode.extension,
+                                )
+                                val episodeChannel = selectedSeries.copy(
+                                    name = episode.displayTitle,
+                                    cleanName = episode.displayTitle,
+                                    number = episode.episodeNumber,
+                                    sources = listOf(selectedSeries.primarySource.copy(url = episodeRef.toUrl(), label = "Xtream episode")),
+                                )
+                                seriesChannel = null
+                                vm.prepareProviderPlayback(episodeChannel, listOf(episodeChannel)) { result ->
+                                    result.onSuccess { (resolvedChannel, resolvedQueue) ->
+                                        launchPlayerNow(resolvedChannel, resolvedQueue)
+                                    }.onFailure { error ->
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            error.message ?: trLang(state.settings.language, "آماده‌سازی قسمت ناموفق بود", "Could not prepare episode"),
+                                            Toast.LENGTH_LONG,
+                                        ).show()
+                                    }
+                                }
+                            },
+                            onDismiss = {
+                                seriesChannel = null
+                                seriesEpisodes = emptyList()
+                                seriesEpisodesError = null
+                            },
+                        )
+                    }
+
+                    if (showExportBackupPassphraseDialog) {
+                        io.github.fourkings6114.iptv.ui.components.BackupPassphraseDialog(
+                            confirmPassphrase = true,
+                            onConfirm = { password ->
+                                exportBackupPassphrase = password
+                                showExportBackupPassphraseDialog = false
+                                exportLauncher.launch("4kings-tv-library-backup-v7.json")
+                            },
+                            onDismiss = { showExportBackupPassphraseDialog = false },
+                        )
+                    }
+
+                    if (showImportBackupPassphraseDialog) {
+                        io.github.fourkings6114.iptv.ui.components.BackupPassphraseDialog(
+                            confirmPassphrase = false,
+                            onConfirm = { password ->
+                                val encryptedPayload = pendingEncryptedBackup.orEmpty()
+                                pendingEncryptedBackup = null
+                                showImportBackupPassphraseDialog = false
+                                vm.importFavoritesJson(encryptedPayload, password)
+                            },
+                            onDismiss = {
+                                pendingEncryptedBackup = null
+                                showImportBackupPassphraseDialog = false
+                            },
+                        )
+                    }
+
                     if (showWebDavDialog) {
                         io.github.fourkings6114.iptv.ui.components.WebDavSyncDialog(
                             initialUrl = state.settings.webdavUrl,
@@ -1250,9 +1427,9 @@ class MainActivity : ComponentActivity() {
                             isBusy = state.webdavBusy,
                             onSave = vm::saveWebDavSettings,
                             onUpload = vm::uploadBackupToWebDav,
-                            onDownload = { u, user, pass ->
+                            onDownload = { u, user, pass, backupPassphrase ->
                                 requireParentalPin(trLang(state.settings.language, "بازیابی بکاپ WebDAV", "Restore WebDAV Backup")) {
-                                    vm.downloadBackupFromWebDav(u, user, pass)
+                                    vm.downloadBackupFromWebDav(u, user, pass, backupPassphrase)
                                 }
                             },
                             onClearCredentials = vm::clearWebDavSettings,
