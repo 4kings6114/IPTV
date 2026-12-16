@@ -183,6 +183,7 @@ object ExoPlayerFactory {
             .setEnableDecoderFallback(true)
 
         val linkWeak = isWeakNetworkActive(context, app)
+        val meteredDataSaver = s.mobileDataSaver && isActiveNetworkMetered(context)
         val buf = when {
             lightweight && linkWeak -> BufferPreset.BALANCED
             lightweight -> BufferPreset.LOW_LATENCY
@@ -230,26 +231,25 @@ object ExoPlayerFactory {
         }
         val loadControl = loadControlBuilder.build()
 
-        // Conservative initial estimate on weak networks so ABR starts with a smooth lower rendition
-        // instead of stalling on the first 1080p segment.
+        val abrProfile = PlaybackResourcePolicy.adaptiveBitrateProfile(
+            linkWeak = linkWeak,
+            bufferPreset = buf,
+            smartWeakNetworkMode = s.smartWeakNetworkMode,
+            batterySaver = powerSave,
+            meteredDataSaver = meteredDataSaver,
+        )
+        // Start closer to a sustainable rendition when link quality or a saver setting calls for it.
         val bwBuilder = DefaultBandwidthMeter.Builder(context)
             .setResetOnNetworkTypeChange(true)
-        if (linkWeak || s.smartWeakNetworkMode) {
-            bwBuilder.setInitialBitrateEstimate(if (linkWeak) 900_000L else 1_800_000L)
-        }
+        abrProfile.initialBitrateEstimateBps?.let { bwBuilder.setInitialBitrateEstimate(it) }
         val bandwidthMeter = bwBuilder.build()
 
-        // Smart ABR track selector: fast downgrade & cautious upgrade on weak/high-jitter networks.
+        // Favor quick downshifts and hold quality longer in saver modes to reduce stalls and churn.
         val abrFactory = AdaptiveTrackSelection.Factory(
-            /* minDurationForQualityIncreaseMs = */ if (linkWeak || s.bufferPreset == BufferPreset.WEAK_NETWORK) 28_000 else 12_000,
-            /* maxDurationForQualityDecreaseMs = */ if (linkWeak || s.smartWeakNetworkMode) 5_000 else 18_000,
+            /* minDurationForQualityIncreaseMs = */ abrProfile.minDurationForQualityIncreaseMs,
+            /* maxDurationForQualityDecreaseMs = */ abrProfile.maxDurationForQualityDecreaseMs,
             /* minDurationToRetainAfterDiscardMs = */ 20_000,
-            /* bandwidthFraction = */ when {
-                linkWeak || buf == BufferPreset.WEAK_NETWORK -> 0.52f
-                buf == BufferPreset.ULTRA_STABLE || buf == BufferPreset.HIGH_STABILITY -> 0.62f
-                s.smartWeakNetworkMode -> 0.64f
-                else -> 0.72f
-            },
+            /* bandwidthFraction = */ abrProfile.bandwidthFraction,
         )
         val trackSelector = DefaultTrackSelector(context, abrFactory).apply {
             val baseCap = effectiveQualityCap(context, s)

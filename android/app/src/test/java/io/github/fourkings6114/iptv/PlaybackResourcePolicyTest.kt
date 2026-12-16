@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv
 
+import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.ui.player.PlaybackResourcePolicy
 import org.junit.Assert.assertEquals
@@ -86,5 +87,54 @@ class PlaybackResourcePolicyTest {
         assertEquals(MaxStreamQuality.P720, PlaybackResourcePolicy.thermalQualityCeiling(3))
         assertEquals(MaxStreamQuality.P480, PlaybackResourcePolicy.thermalQualityCeiling(4))
         assertEquals(MaxStreamQuality.P480, PlaybackResourcePolicy.thermalQualityCeiling(6))
+    }
+
+    @Test
+    fun adaptiveBitrateConservesDataAndBatteryWithoutChangingNormalDefaults() {
+        val meteredSaver = PlaybackResourcePolicy.adaptiveBitrateProfile(
+            linkWeak = false,
+            bufferPreset = BufferPreset.BALANCED,
+            smartWeakNetworkMode = false,
+            batterySaver = false,
+            meteredDataSaver = true,
+        )
+        assertEquals(28_000, meteredSaver.minDurationForQualityIncreaseMs)
+        assertEquals(5_000, meteredSaver.maxDurationForQualityDecreaseMs)
+        assertEquals(0.50f, meteredSaver.bandwidthFraction, 0f)
+        assertEquals(1_200_000L, meteredSaver.initialBitrateEstimateBps)
+
+        val batterySaver = PlaybackResourcePolicy.adaptiveBitrateProfile(
+            linkWeak = false,
+            bufferPreset = BufferPreset.HIGH_STABILITY,
+            smartWeakNetworkMode = false,
+            batterySaver = true,
+            meteredDataSaver = false,
+        )
+        assertEquals(0.56f, batterySaver.bandwidthFraction, 0f)
+        assertEquals(1_200_000L, batterySaver.initialBitrateEstimateBps)
+
+        val smartDefault = PlaybackResourcePolicy.adaptiveBitrateProfile(
+            linkWeak = false,
+            bufferPreset = BufferPreset.BALANCED,
+            smartWeakNetworkMode = true,
+            batterySaver = false,
+            meteredDataSaver = false,
+        )
+        assertEquals(12_000, smartDefault.minDurationForQualityIncreaseMs)
+        assertEquals(5_000, smartDefault.maxDurationForQualityDecreaseMs)
+        assertEquals(0.64f, smartDefault.bandwidthFraction, 0f)
+        assertEquals(1_800_000L, smartDefault.initialBitrateEstimateBps)
+
+        val normal = PlaybackResourcePolicy.adaptiveBitrateProfile(
+            linkWeak = false,
+            bufferPreset = BufferPreset.BALANCED,
+            smartWeakNetworkMode = false,
+            batterySaver = false,
+            meteredDataSaver = false,
+        )
+        assertEquals(12_000, normal.minDurationForQualityIncreaseMs)
+        assertEquals(18_000, normal.maxDurationForQualityDecreaseMs)
+        assertEquals(0.72f, normal.bandwidthFraction, 0f)
+        assertEquals(null, normal.initialBitrateEstimateBps)
     }
 }

@@ -3,6 +3,7 @@ package io.github.fourkings6114.iptv
 import io.github.fourkings6114.iptv.data.BoundedTextReader
 import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.ui.player.PlaybackRecoveryPolicy
+import io.github.fourkings6114.iptv.ui.player.PlaybackRetryBudget
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import org.junit.Assert.*
 import org.junit.Test
@@ -34,6 +35,20 @@ class PlaybackStabilityTest {
             assertFalse(PlaybackRecoveryPolicy.shouldReconnect(code, 503, false))
         }
         assertFalse(PlaybackRecoveryPolicy.shouldReconnect(2001, null, true))
+    }
+
+    @Test fun reconnectBudgetIsBoundedAndCanStartFreshForAnotherChannelOrManualRetry() {
+        val budget = PlaybackRetryBudget(maxAttempts = 2)
+        assertEquals(1, budget.nextAttempt())
+        assertEquals(2, budget.nextAttempt())
+        assertNull(budget.nextAttempt())
+
+        budget.reset()
+        assertEquals(1, budget.nextAttempt())
+        assertEquals(2, budget.maxAttempts)
+
+        val disabled = PlaybackRetryBudget(maxAttempts = 0)
+        assertNull(disabled.nextAttempt())
     }
 
     @Test fun timeshiftDoesNotMisclassifyRtmpAsEncryptedTransportStream() {

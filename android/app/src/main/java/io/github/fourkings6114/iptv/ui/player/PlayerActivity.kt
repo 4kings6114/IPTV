@@ -256,7 +256,7 @@ class PlayerActivity : ComponentActivity() {
     private var measuredBandwidthBps = -1L
     private var bandwidthMeasuredAtMs = 0L
     private var hasPlayedFirstFrame = false
-    private var reconnectAttemptCount = 0
+    private val reconnectBudget = PlaybackRetryBudget(maxAttempts = 12)
     private var waitingForReconnect = false
     private var audioOnlyHintShown = false
     private var triedMirrors = HashSet<Int>()
@@ -391,7 +391,7 @@ class PlayerActivity : ComponentActivity() {
                     }
                     if (state == Player.STATE_READY) {
                         hasPlayedFirstFrame = true
-                        reconnectAttemptCount = 0
+                        reconnectBudget.reset()
                         waitingForReconnect = false
                         reconnectJob?.cancel()
                         errorDiagnosisState.value = null
@@ -582,6 +582,7 @@ class PlayerActivity : ComponentActivity() {
                     onSaveChannelAudioLang = { code -> saveChannelTrackLang(active.key, isAudio = true, code = code) },
                     onSaveChannelSubLang = { code -> saveChannelTrackLang(active.key, isAudio = false, code = code) },
                     onPickChannel = { ch ->
+                        reconnectBudget.reset()
                         PlaybackSession.selectChannel(ch)
                         val startIdx = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty() && ch.sources.size > 1) {
                             io.github.fourkings6114.iptv.data.MirrorQosRanker.bestInitialMirrorIndex(ch.sources, hostQosByHost)
@@ -589,9 +590,11 @@ class PlayerActivity : ComponentActivity() {
                         playChannel(ch, startIdx)
                     },
                     onPickMirror = { idx ->
+                        reconnectBudget.reset()
                         playChannel(active, idx, resetTried = false)
                     },
                     onRetry = {
+                        reconnectBudget.reset()
                         playChannel(active, mirrorIdx, resetTried = true)
                     },
                     onToggleFavorite = { toggleFavorite(active.key) },
@@ -1006,6 +1009,8 @@ class PlayerActivity : ComponentActivity() {
         val lang = app.prefs.current.language
         if (!next) {
             weakNetAdvisor.reset()
+            reconnectBudget.reset()
+            waitingForReconnect = false
             syncWeakNetworkLevel(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
             stallWatchdogJob?.cancel()
             reconnectJob?.cancel()
@@ -1037,7 +1042,7 @@ class PlayerActivity : ComponentActivity() {
                         val ch = currentChannelState.value ?: return@runOnUiThread
                         waitingForReconnect = false
                         reconnectJob?.cancel()
-                        reconnectAttemptCount = 0
+                        reconnectBudget.reset()
                         statusToastState.value = trLang(
                             app.prefs.current.language,
                             "اینترنت متصل شد · ادامه خودکار پخش...",
@@ -1089,6 +1094,10 @@ class PlayerActivity : ComponentActivity() {
         if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
             catchupUrlOverride = null
             catchupTitleOverride = null
+            // Retry backoff belongs to a channel session, not the next channel in the queue.
+            reconnectBudget.reset()
+            reconnectJob?.cancel()
+            waitingForReconnect = false
         }
         val safeIdx = mirrorIndex.coerceIn(0, (channel.sources.size - 1).coerceAtLeast(0))
         if (resetTried) triedMirrors.clear()
@@ -1352,8 +1361,8 @@ class PlayerActivity : ComponentActivity() {
             null
         }
 
-        player.stop()
-        player.clearMediaItems()
+        // setMediaSource replaces the current playlist; avoid an extra stop/clear cycle on every
+        // channel zap, mirror failover, or reconnect so Media3 can retain its playback pipeline.
         player.setMediaSource(
             ExoPlayerFactory.createMediaSource(
                 app = app,
@@ -1412,8 +1421,10 @@ class PlayerActivity : ComponentActivity() {
         // 3) Smart Weak-Internet auto-reconnect for transient disconnects / timeouts / 5xx blips
         //    (never loops on permanent 401/403/404/410/451 geo-block or offline links).
         val canReconnect = PlaybackRecoveryPolicy.shouldReconnect(error.errorCode, diag.statusCode, diag.likelyGeoBlocked)
-        if (app.prefs.current.smartWeakNetworkMode && canReconnect && canAutoRecover() && reconnectAttemptCount < 12) {
-            reconnectAttemptCount++
+        val reconnectAttempt = if (
+            app.prefs.current.smartWeakNetworkMode && canReconnect && canAutoRecover()
+        ) reconnectBudget.nextAttempt() else null
+        if (reconnectAttempt != null) {
             waitingForReconnect = true
             val nextLevel = weakNetAdvisor.recordStall()
             val audioModeChanged = syncWeakNetworkLevel(nextLevel)
@@ -1424,14 +1435,14 @@ class PlayerActivity : ComponentActivity() {
                     "Very weak connection; switched to audio-only mode",
                 )
             }
-            val delayMs = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor.reconnectDelayMs(reconnectAttemptCount)
+            val delayMs = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor.reconnectDelayMs(reconnectAttempt)
             val delaySec = (delayMs / 1000L).coerceAtLeast(1L)
             isBufferingState.value = true
             errorDiagnosisState.value = null
             statusToastState.value = trLang(
                 lang,
-                "اتصال ضعیف شد · تلاش خودکار مجدد ($reconnectAttemptCount/12) تا ${delaySec}ث دیگر...",
-                "Weak connection · auto-reconnecting ($reconnectAttemptCount/12) in ${delaySec}s...",
+                "اتصال ضعیف شد · تلاش خودکار مجدد ($reconnectAttempt/${reconnectBudget.maxAttempts}) تا ${delaySec}ث دیگر...",
+                "Weak connection · auto-reconnecting ($reconnectAttempt/${reconnectBudget.maxAttempts}) in ${delaySec}s...",
             )
             reconnectJob?.cancel()
             reconnectJob = lifecycleScope.launch {

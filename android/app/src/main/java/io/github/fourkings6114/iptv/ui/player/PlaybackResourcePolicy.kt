@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.player
 
+import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
 
 /**
@@ -11,6 +12,47 @@ import io.github.fourkings6114.iptv.data.MaxStreamQuality
  */
 object PlaybackResourcePolicy {
     private const val MIB = 1024 * 1024
+
+    data class AdaptiveBitrateProfile(
+        val minDurationForQualityIncreaseMs: Int,
+        val maxDurationForQualityDecreaseMs: Int,
+        val bandwidthFraction: Float,
+        val initialBitrateEstimateBps: Long?,
+    )
+
+    /**
+     * Makes ABR more conservative only when the viewer opted into data/battery saving or the
+     * connection is weak. It avoids repeatedly upgrading quality on constrained links and starts
+     * closer to a rendition the connection can sustain.
+     */
+    fun adaptiveBitrateProfile(
+        linkWeak: Boolean,
+        bufferPreset: BufferPreset,
+        smartWeakNetworkMode: Boolean,
+        batterySaver: Boolean,
+        meteredDataSaver: Boolean,
+    ): AdaptiveBitrateProfile {
+        val weakPreset = linkWeak || bufferPreset == BufferPreset.WEAK_NETWORK
+        val conserving = batterySaver || meteredDataSaver
+        return AdaptiveBitrateProfile(
+            minDurationForQualityIncreaseMs = if (weakPreset || conserving) 28_000 else 12_000,
+            maxDurationForQualityDecreaseMs = if (linkWeak || smartWeakNetworkMode || conserving) 5_000 else 18_000,
+            bandwidthFraction = when {
+                weakPreset -> 0.52f
+                meteredDataSaver -> 0.50f
+                batterySaver -> 0.56f
+                bufferPreset == BufferPreset.ULTRA_STABLE || bufferPreset == BufferPreset.HIGH_STABILITY -> 0.62f
+                smartWeakNetworkMode -> 0.64f
+                else -> 0.72f
+            },
+            initialBitrateEstimateBps = when {
+                linkWeak -> 900_000L
+                meteredDataSaver || batterySaver -> 1_200_000L
+                smartWeakNetworkMode -> 1_800_000L
+                else -> null
+            },
+        )
+    }
 
     /** Caps Media3's allocator target to a fraction of the process heap. */
     fun capTargetBufferBytes(
