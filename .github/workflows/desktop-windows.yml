@@ -138,14 +138,18 @@ jobs:
           fi
           TAG="desktop-v${RELEASE_VERSION}"
           stage='check-existing-release'
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release $TAG already exists; refusing to overwrite a published version."
-            exit 1
-          fi
-          stage='check-existing-tag'
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
-            echo "::error::Git tag $TAG already exists; refusing to reuse it."
-            exit 1
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' > release-draft-state.txt 2>/dev/null; then
+            if [[ "$(cat release-draft-state.txt)" != 'true' ]]; then
+              echo "::error::Release $TAG already exists and is published; refusing to overwrite it."
+              exit 1
+            fi
+            echo "Reusing existing draft release $TAG."
+          else
+            stage='check-existing-tag'
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              echo "::error::Git tag $TAG already exists; refusing to reuse it."
+              exit 1
+            fi
           fi
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION (Windows)
@@ -159,8 +163,10 @@ jobs:
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF
-          stage='create-draft-release'
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --notes-file release-notes.md
+          if [[ ! -f release-draft-state.txt ]]; then
+            stage='create-draft-release'
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --notes-file release-notes.md
+          fi
           stage='upload-release-assets'
           gh release upload "$TAG" release-assets/*
           stage='publish-draft-release'
