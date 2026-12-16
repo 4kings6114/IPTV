@@ -112,6 +112,7 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       RELEASE_VERSION: ${{ needs.build-windows.outputs.version }}
     steps:
       - name: Download verified build artifact
