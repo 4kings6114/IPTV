@@ -1,5 +1,9 @@
 # 4Kings TV Desktop changelog
 
+## 1.9.0 — 2026-12-16
+
+- Added an optional playlist-change summary after refresh, showing added, removed, and quality/link-updated channel counts.
+
 ## 1.8.0 — 2026-12-16
 
 - Added desktop notifications for EPG reminders; clicking a notification returns to the related channel.

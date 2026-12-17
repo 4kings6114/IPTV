@@ -160,6 +160,7 @@ jobs:
           - Per-mirror playback timing, clearer HTTP/CORS diagnostics, and one-click retry.
           - Improved Persian/Arabic digit and channel-number search plus a favorites-only filter.
           - Validated schema-2 backups with preview and confirmation before import.
+          - On refresh, optionally summarizes added, removed, and quality/link-updated channels.
           - Windows multi-view removed; PiP and mini-player remain.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.

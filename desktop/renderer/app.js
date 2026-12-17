@@ -263,6 +263,8 @@
       lowDataMode: 'حالت کم‌مصرف',
       syncSettings: 'پلی‌لیست و همگام‌سازی',
       autoRefresh: 'رفرش خودکار',
+      playlistChangeNotifications: 'گزارش تغییرات پلی‌لیست',
+      playlistChangeNotificationsDesc: 'پس از دریافت پلی‌لیست تازه، تعداد کانال‌های افزوده، حذف‌شده و تغییرکرده را نشان بده.',
       lastSync: 'آخرین همگام‌سازی',
       repoSource: 'منبع پروژه',
       syncNow: 'همگام‌سازی الان',
@@ -468,6 +470,8 @@
       lowDataMode: 'Low data mode',
       syncSettings: 'Playlists & Sync',
       autoRefresh: 'Auto refresh',
+      playlistChangeNotifications: 'Playlist change summary',
+      playlistChangeNotificationsDesc: 'Show added, removed, and changed channel counts after a fresh playlist is fetched.',
       lastSync: 'Last sync',
       repoSource: 'Project source',
       syncNow: 'Sync now',
@@ -636,6 +640,7 @@
       resume: true,
       lowData: false,
       autoRefreshHours: 24,
+      notifyPlaylistChanges: true,
       showHidden: false,
       // Android-parity settings
       viewMode: 'list',          // list | grid | compact
@@ -1115,6 +1120,7 @@
     s.resume = s.resume !== false;
     s.lowData = !!s.lowData;
     s.autoRefreshHours = Number.isFinite(Number(s.autoRefreshHours)) ? Number(s.autoRefreshHours) : 6;
+    s.notifyPlaylistChanges = s.notifyPlaylistChanges !== false;
     s.showHidden = !!s.showHidden;
     // Android-parity
     s.viewMode = ['list','grid','compact'].includes(s.viewMode) ? s.viewMode : 'list';
@@ -1371,6 +1377,7 @@
     sv('settingPrefSub', s.preferredSubtitleLang || 'off');
     sc('settingKidsMode', !!s.kidsMode);
     sc('settingParentalEnabled', !!s.parentalEnabled);
+    sc('settingNotifyPlaylistChanges', s.notifyPlaylistChanges !== false);
     if (el.sortSelect) el.sortSelect.value = state.sortBy || 'default';
     if (el.viewModeSelect) el.viewModeSelect.value = s.viewMode || 'list';
     if (el.filterOnlyEpg) el.filterOnlyEpg.checked = !!s.onlyWithEpg;
@@ -1684,6 +1691,54 @@
     return normalizeText(name).replace(/\s+/g, ' ').trim();
   }
 
+  function playlistEntryIdentity(entry) {
+    const id = stableId(entry.originalTvgId || entry.tvgId);
+    if (id) return 'id:' + id;
+    const name = nameKey(entry.name || entry.tvgName);
+    return name ? `name:${entry.country || 'xx'}:${name}` : '';
+  }
+
+  function indexPlaylistEntries(text) {
+    const byIdentity = new Map();
+    for (const entry of parseM3u(text)) {
+      const identity = playlistEntryIdentity(entry);
+      if (!identity) continue;
+      const matches = byIdentity.get(identity) || [];
+      matches.push(entry);
+      byIdentity.set(identity, matches);
+    }
+    return byIdentity;
+  }
+
+  function comparePlaylistText(previousText, currentText) {
+    const previous = indexPlaylistEntries(previousText);
+    const current = indexPlaylistEntries(currentText);
+    let added = 0, removed = 0, updated = 0;
+    const identities = new Set([...previous.keys(), ...current.keys()]);
+    for (const identity of identities) {
+      const oldEntries = previous.get(identity) || [];
+      const newEntries = current.get(identity) || [];
+      added += Math.max(0, newEntries.length - oldEntries.length);
+      removed += Math.max(0, oldEntries.length - newEntries.length);
+      const shared = Math.min(oldEntries.length, newEntries.length);
+      for (let i = 0; i < shared; i++) {
+        if (oldEntries[i].url !== newEntries[i].url || oldEntries[i].quality !== newEntries[i].quality) updated++;
+      }
+    }
+    return { added, removed, updated };
+  }
+
+  function announcePlaylistChanges(summary) {
+    if (!summary || !state.settings.notifyPlaylistChanges || !(summary.added + summary.removed + summary.updated)) return;
+    const locale = state.lang === 'fa' ? 'fa-IR' : 'en-US';
+    const count = value => Number(value).toLocaleString(locale);
+    const message = state.lang === 'fa'
+      ? `تغییرات پلی‌لیست: ${count(summary.added)} افزوده، ${count(summary.removed)} حذف، ${count(summary.updated)} تغییر کیفیت/لینک`
+      : `Playlist changes: ${count(summary.added)} added, ${count(summary.removed)} removed, ${count(summary.updated)} quality/link updates`;
+    showToast(message, 'good');
+    logEvent('info', `Playlist changes detected: +${summary.added}, -${summary.removed}, updated ${summary.updated}`);
+  }
+
   function makeSource(entry, label, isBackup) {
     return {
       url: entry.url,
@@ -1966,6 +2021,7 @@
     const force = !!options.force;
     const cached = state.packCache.get(pack.id);
     const now = Date.now();
+    const previousText = force ? ((loadCachedPackText(pack.id) || {}).text || '') : '';
     if (!force && cached && (now - cached.ts) < 10 * 60 * 1000 && cached.channels.length > 0) {
       return cached.channels;
     }
@@ -1973,6 +2029,8 @@
     // Custom/local source
     if (pack._custom) {
       const channels = await loadCustomPack(pack);
+      const refreshedText = (loadCachedPackText(pack.id) || {}).text || '';
+      if (previousText && refreshedText) announcePlaylistChanges(comparePlaylistText(previousText, refreshedText));
       state.packCache.set(pack.id, { channels, ts: now });
       return channels;
     }
@@ -1995,6 +2053,7 @@
     const backupEntries = backupRes.status === 'fulfilled' && backupRes.value.text ? parseM3u(backupRes.value.text) : [];
 
     const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
+    if (previousText) announcePlaylistChanges(comparePlaylistText(previousText, primaryRes.value.text));
     state.packCache.set(pack.id, { channels, ts: now });
     saveCachedPackText(pack.id, primaryRes.value.text);
     return channels;
@@ -3817,7 +3876,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.8.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.9.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4252,9 +4311,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.8.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.9.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.8.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.9.0');
     }
   }
 
@@ -4264,7 +4323,7 @@
     const payload = {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.8.0',
+      appVersion: window._appVersion || '1.9.0',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -5264,6 +5323,7 @@
     bindSetting(el.settingResume, 'resume');
     bindSetting(el.settingLowData, 'lowData');
     bindSetting(el.settingAutoRefresh, 'autoRefreshHours', (v) => Number(v));
+    bindSetting(document.getElementById('settingNotifyPlaylistChanges'), 'notifyPlaylistChanges');
     if (el.settingShowHidden) {
       el.settingShowHidden.addEventListener('change', () => {
         state.settings.showHidden = !!el.settingShowHidden.checked;
@@ -5336,7 +5396,6 @@
       showToast(state.lang==='fa' ? 'در حال دریافت آخرین نسخه کانال‌ها از مخزن...' : 'Refreshing channels from repo...', 'good');
       try {
         state.packCache.clear();
-        clearPackTextCache();
         await refreshBuildMeta();
         if (state.nav === 'home' || state.nav === 'favorites' || state.nav === 'recent') await loadAndShowActivePack(true);
         renderSettings();
@@ -5390,6 +5449,7 @@
       if (el.settingShowHidden) state.settings.showHidden = !!el.settingShowHidden.checked;
       const sv = id => { const n=document.getElementById(id); return n ? n.value : undefined; };
       const sc = id => { const n=document.getElementById(id); return n ? !!n.checked : undefined; };
+      if (sc('settingNotifyPlaylistChanges') !== undefined) state.settings.notifyPlaylistChanges = sc('settingNotifyPlaylistChanges');
       if (sv('settingViewMode') !== undefined) state.settings.viewMode = sv('settingViewMode');
       if (sc('settingShowChNo') !== undefined) state.settings.showChannelNumbers = sc('settingShowChNo');
       if (sc('settingOnlyEpg') !== undefined) state.settings.onlyWithEpg = sc('settingOnlyEpg');
@@ -5664,7 +5724,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.8.0';
+    if (!window._appVersion) window._appVersion = '1.9.0';
 
     // Always-on-top initial state
     try {
