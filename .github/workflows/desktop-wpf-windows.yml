@@ -1,0 +1,176 @@
+name: Build WPF Windows
+
+on:
+  push:
+    branches: ["arena/59866359-iptv"]
+    paths:
+      - "desktop-wpf/**"
+      - ".github/workflows/desktop-wpf-windows.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (e.g. 0.2.0). Leave empty to use desktop-wpf/4KingsTvWpf/4KingsTvWpf.csproj version."
+        required: false
+        default: ""
+      publish_release:
+        description: "Upload EXE to GitHub Release (wpf-v<version>)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-wpf-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build WPF EXE
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ inputs.version }}".Trim()
+          if (-not $v) {
+            [xml]$csproj = Get-Content "desktop-wpf/4KingsTvWpf/4KingsTvWpf.csproj"
+            $v = $csproj.Project.PropertyGroup.Version
+            if ($v -is [System.Array]) { $v = $v | Where-Object { $_ } | Select-Object -First 1 }
+          }
+          if (-not $v) { $v = "0.0.0" }
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Resolved version: $v"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        shell: pwsh
+        working-directory: desktop-wpf/4KingsTvWpf
+        run: dotnet restore
+
+      - name: Build
+        shell: pwsh
+        working-directory: desktop-wpf/4KingsTvWpf
+        run: dotnet build -c Release --no-restore
+
+      - name: Publish (win-x64 self-contained folder)
+        shell: pwsh
+        working-directory: desktop-wpf/4KingsTvWpf
+        run: |
+          dotnet publish -c Release -r win-x64 --self-contained true `
+            /p:Version=$env:VERSION `
+            /p:DebugType=none `
+            /p:DebugSymbols=false `
+            /p:SatelliteResourceLanguages=en `
+            -o ../../out-wpf
+
+      - name: Trim publish size (safe)
+        shell: pwsh
+        run: |
+          if (Test-Path out-wpf) {
+            Get-ChildItem -Recurse out-wpf -Filter *.pdb -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+            $gui = Join-Path out-wpf 'libvlc\win-x64\plugins\gui'
+            if (Test-Path $gui) { Remove-Item -Recurse -Force $gui -ErrorAction SilentlyContinue; Write-Host "Removed VLC gui plugins" }
+          }
+
+      - name: List outputs
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path out-wpf) { Get-ChildItem -Recurse out-wpf | Select-Object FullName,Length } else { Write-Host "no out-wpf" }
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            Write-Host "Inno Setup not found, installing via choco..."
+            choco install innosetup --yes --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+
+          $iss = @(
+            '#define MyAppName "4Kings TV (WPF)"'
+            "#define MyAppVersion `"$env:VERSION`""
+            '#define MyAppPublisher "4Kings"'
+            '#define MyAppExeName "4KingsTV-WPF.exe"'
+            ''
+            '[Setup]'
+            'AppId={{A9E0A8D8-8E24-4B61-9E9A-4B1A6A000001}'
+            'AppName={#MyAppName}'
+            'AppVersion={#MyAppVersion}'
+            'AppPublisher={#MyAppPublisher}'
+            'DefaultDirName={autopf}\4Kings TV WPF'
+            'DefaultGroupName=4Kings TV'
+            'DisableProgramGroupPage=yes'
+            'OutputDir=out-release'
+            "OutputBaseFilename=4KingsTV-WPF-Setup-$env:VERSION"
+            'Compression=lzma'
+            'SolidCompression=yes'
+            'WizardStyle=modern'
+            'ArchitecturesInstallIn64BitMode=x64compatible'
+            'UninstallDisplayName={#MyAppName}'
+            ''
+            '[Languages]'
+            'Name: "english"; MessagesFile: "compiler:Default.isl"'
+            ''
+            '[Tasks]'
+            'Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked'
+            ''
+            '[Files]'
+            'Source: "out-wpf\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs'
+            ''
+            '[Icons]'
+            'Name: "{group}\4Kings TV (WPF)"; Filename: "{app}\{#MyAppExeName}"'
+            'Name: "{autodesktop}\4Kings TV (WPF)"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon'
+            ''
+            '[Run]'
+            'Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, ''&'', ''&&'')}}"; Flags: nowait postinstall skipifsilent'
+          ) -join "`r`n"
+
+          Set-Content -Path "installer.iss" -Value $iss -Encoding UTF8
+          & $iscc "installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup build failed with exit code $LASTEXITCODE" }
+
+      - name: Package release assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out-release | Out-Null
+          # Portable distribution is the ZIP (full publish folder). Do NOT ship a lone EXE:
+          # LibVLCSharp requires the libvlc/ native folder next to the app; single-file publish breaks it.
+          Compress-Archive -Path "out-wpf/*" -DestinationPath "out-release/4KingsTV-WPF-$env:VERSION-win-x64.zip" -Force
+          $hashes = Get-ChildItem out-release/* | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" }
+          $hashes | Set-Content -Path out-release/SHA256SUMS.txt -Encoding utf8
+          Get-Content out-release/SHA256SUMS.txt
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4KingsTV-WPF-Windows
+          path: out-release/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ github.event_name == 'push' || inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="wpf-v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, uploading assets..."
+          else
+            NOTES="4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled). v0.61.0: Persian/English UI (RTL for Persian), curated vertical categories (All/Persian TV/Persian Music/Persian Movies & Series/Persian News/English News & Others), keeps playback running when switching categories, faster mirror failover (short timeout when alternates exist), stronger anti-lag defaults (larger network cache + VLC reconnect/clock options), hidden custom source URL by default, and prior hang/crash/radio fixes."
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "$NOTES"
+          fi
+          gh release upload "$TAG" out-release/* --clobber
