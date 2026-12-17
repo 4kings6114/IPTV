@@ -190,7 +190,7 @@ dependencies {
 
     // Unit tests (JVM)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260814")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
 
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
