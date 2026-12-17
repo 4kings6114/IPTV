@@ -1,5 +1,17 @@
 # 4Kings TV Desktop changelog
 
+## 1.11.0 — 2026-12-16
+
+- Added a first-run setup wizard for language, starting playlist, and Resource Saver.
+- Added Electron process CPU/RAM telemetry with rolling samples and separate idle/playback CPU averages.
+- Added optional HLS adaptive quality adjustments based on dropped video frames, with gradual recovery and existing quality caps respected.
+- Replaced incremental channel accumulation with a viewport-windowed list in list/compact modes; grid mode retains chunked rendering.
+- Separated profile settings, language, volume, playback mode, playlists, favorites, history, and related channel data; backup import/export includes profile snapshots.
+- Clarified that Audio-only mode hides video but cannot turn a video stream into a true audio-only stream.
+- Made mirror health checks concurrent in batches with a shorter per-mirror timeout.
+- Added local XMLTV import and compressed disk cache, used as an offline EPG fallback; remote EPG results are cached too.
+- Added in-app Windows installer download progress and SHA-256 verification against the official release checksum file before explicit user-approved launch.
+
 ## 1.10.1 — 2026-12-16
 
 - Reduced HLS live/back-buffer defaults; removed misleading 15/30-minute “disk” modes that actually retained media in RAM.

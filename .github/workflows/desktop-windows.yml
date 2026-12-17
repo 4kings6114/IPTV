@@ -148,18 +148,16 @@ jobs:
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION (Windows)
 
-          - Expanded EPG guide with program search, filtered-channel scope, and now-playing filter.
-          - Desktop notifications for EPG reminders; clicking a reminder opens its channel.
-          - Per-mirror playback timing, clearer HTTP/CORS diagnostics, and one-click retry.
-          - Improved Persian/Arabic digit and channel-number search plus a favorites-only filter.
-          - Validated schema-2 backups with preview and confirmation before import.
-          - On refresh, optionally summarizes added, removed, and quality/link-updated channels.
-          - Windows multi-view removed; PiP and mini-player remain.
-          - Reduced hidden-window CPU activity and fixed a channel-list event-handler leak.
-          - Hardened Electron with web security, renderer sandboxing, and validated stream/artwork URLs.
-          - Improved contrast for settings controls and option menus in dark/light themes.
-          - Reduced HLS memory buffers; the former “disk timeshift” was actually RAM-only and is now capped.
-          - Resource Saver is enabled by default, limits HLS to 720p, and removes costly background blur.
+          - Added a first-run setup wizard for language, starting playlist, and Resource Saver.
+          - Added measured Electron CPU/RAM telemetry, recent usage chart, and idle/playback CPU averages.
+          - Added optional adaptive HLS quality driven by dropped frames and CPU/RAM pressure, respecting quality caps.
+          - Added viewport-windowed channel rendering for list and compact modes; grid view remains chunked.
+          - Added independent per-profile settings, language, volume, playback mode, playlists, favorites, and channel state; profile snapshots are included in backups.
+          - Clarified that Audio-only mode hides video but cannot convert a video stream into an audio-only stream.
+          - Mirror health checks now run concurrently in bounded batches with a shorter timeout.
+          - Added local XMLTV import and compressed cache fallback; successfully fetched remote EPG is also cached.
+          - Added in-app Windows installer download progress and SHA-256 verification against the release checksum file before explicit launch approval.
+          - Existing HLS memory safeguards, Resource Saver defaults, renderer security, and validated playlist backups remain.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF

@@ -3,6 +3,11 @@ const dns = require('dns');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const https = require('https');
+const crypto = require('crypto');
+const zlib = require('zlib');
+const { Transform } = require('stream');
+const { pipeline } = require('stream/promises');
 
 let mainWindow = null;
 let tray = null;
@@ -217,6 +222,194 @@ ipcMain.handle('save-text-file', async (_event, { defaultName, content, filters 
 });
 
 ipcMain.handle('get-app-version', () => app.getVersion());
+
+function isTrustedRenderer(event) {
+  return !!(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents && event.senderFrame === event.sender.mainFrame);
+}
+
+ipcMain.handle('get-resource-usage', (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
+  const metrics = app.getAppMetrics();
+  const processes = metrics.map((metric) => ({
+    type: metric.type,
+    cpuPercent: Number(metric.cpu && metric.cpu.percentCPUUsage) || 0,
+    workingSetMb: Math.max(0, Number(metric.memory && metric.memory.workingSetSize) || 0) / 1024,
+  }));
+  return {
+    ok: true,
+    cpuPercent: processes.reduce((sum, metric) => sum + metric.cpuPercent, 0),
+    workingSetMb: processes.reduce((sum, metric) => sum + metric.workingSetMb, 0),
+    processCount: processes.length,
+    rendererCount: processes.filter((metric) => metric.type === 'Tab').length,
+    gpuCount: processes.filter((metric) => metric.type === 'GPU').length,
+  };
+});
+
+function trustedReleaseAssetUrl(value, tag, expectedName) {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' && url.hostname === 'github.com' &&
+      url.pathname === `/4kings6114/IPTV/releases/download/${tag}/${expectedName}`;
+  } catch (_) { return false; }
+}
+
+function getTrustedResponse(url, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(url);
+    const allowedHosts = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
+    if (parsed.protocol !== 'https:' || !allowedHosts.has(parsed.hostname) || redirects > 5) {
+      reject(new Error('Rejected update download host or redirect.'));
+      return;
+    }
+    const request = https.get(parsed, { headers: { 'User-Agent': `4KingsTV/${app.getVersion()}`, Accept: 'application/octet-stream' } }, (response) => {
+      if ([301, 302, 303, 307, 308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        const nextUrl = new URL(response.headers.location, parsed).toString();
+        getTrustedResponse(nextUrl, redirects + 1).then(resolve, reject);
+        return;
+      }
+      resolve(response);
+    });
+    request.setTimeout(30000, () => request.destroy(new Error('Update download timed out.')));
+    request.on('error', reject);
+  });
+}
+
+async function downloadUpdateAsset(url, destination, maxBytes, onProgress) {
+  const response = await getTrustedResponse(url);
+  if (response.statusCode !== 200) {
+    response.resume();
+    throw new Error(`Update server returned HTTP ${response.statusCode || 0}.`);
+  }
+  const declaredLength = Number(response.headers['content-length'] || 0);
+  if (declaredLength > maxBytes) {
+    response.resume();
+    throw new Error('Update asset exceeds the allowed size.');
+  }
+  let received = 0;
+  const hash = crypto.createHash('sha256');
+  const meter = new Transform({
+    transform(chunk, _encoding, callback) {
+      received += chunk.length;
+      if (received > maxBytes) return callback(new Error('Update asset exceeds the allowed size.'));
+      hash.update(chunk);
+      if (onProgress) onProgress(received, declaredLength);
+      callback(null, chunk);
+    },
+  });
+  try {
+    await pipeline(response, meter, fs.createWriteStream(destination, { flags: 'wx' }));
+  } catch (error) {
+    try { fs.unlinkSync(destination); } catch (_) {}
+    throw error;
+  }
+  return { sha256: hash.digest('hex'), bytes: received };
+}
+
+async function downloadSmallUpdateAsset(url, maxBytes) {
+  const response = await getTrustedResponse(url);
+  if (response.statusCode !== 200) {
+    response.resume();
+    throw new Error(`Checksum server returned HTTP ${response.statusCode || 0}.`);
+  }
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of response) {
+    bytes += chunk.length;
+    if (bytes > maxBytes) throw new Error('Checksum file is unexpectedly large.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+ipcMain.handle('download-verified-update', async (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
+  const version = String(payload.version || '');
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return { ok: false, error: 'Invalid release version.' };
+  const tag = `desktop-v${version}`;
+  const installerName = `4KingsTV-Desktop-${version}-Setup.exe`;
+  const installerUrl = String(payload.installerUrl || '');
+  const checksumUrl = String(payload.checksumUrl || '');
+  if (!trustedReleaseAssetUrl(installerUrl, tag, installerName) || !trustedReleaseAssetUrl(checksumUrl, tag, 'SHA256SUMS.txt')) {
+    return { ok: false, error: 'Update assets are not from the official release.' };
+  }
+  const sender = event.sender;
+  const checksumText = await downloadSmallUpdateAsset(checksumUrl, 64 * 1024);
+  const escapedName = installerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const checksumMatch = checksumText.match(new RegExp(`^([a-f0-9]{64})\\s+${escapedName}\\s*$`, 'im'));
+  if (!checksumMatch) return { ok: false, error: 'Installer checksum is missing from SHA256SUMS.txt.' };
+
+  const downloadDir = path.join(app.getPath('temp'), '4KingsTV-updates');
+  fs.mkdirSync(downloadDir, { recursive: true });
+  const installerPath = path.join(downloadDir, installerName);
+  try { fs.unlinkSync(installerPath); } catch (_) {}
+  try {
+    const result = await downloadUpdateAsset(installerUrl, installerPath, 500 * 1024 * 1024, (received, total) => {
+      if (!sender.isDestroyed()) sender.send('update-download-progress', { received, total });
+    });
+    if (result.sha256.toLowerCase() !== checksumMatch[1].toLowerCase()) {
+      fs.unlinkSync(installerPath);
+      return { ok: false, error: 'SHA-256 verification failed; the installer was deleted.' };
+    }
+    const choice = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      buttons: ['Run verified installer', 'Cancel'],
+      defaultId: 0,
+      cancelId: 1,
+      title: '4Kings TV update verified',
+      message: `Version ${version} downloaded and its SHA-256 checksum matches.`,
+      detail: 'The Windows installer will open normally and may request administrator approval. No silent installation will occur.',
+    });
+    if (choice.response !== 0) return { ok: true, verified: true, cancelled: true };
+    const openError = await shell.openPath(installerPath);
+    if (openError) return { ok: false, error: openError };
+    return { ok: true, verified: true, launched: true };
+  } catch (error) {
+    try { fs.unlinkSync(installerPath); } catch (_) {}
+    return { ok: false, error: String(error && error.message || error) };
+  }
+});
+
+ipcMain.handle('open-epg-file', async (event) => {
+  if (!isTrustedRenderer(event)) return { canceled: true };
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Open XMLTV / EPG file',
+    properties: ['openFile'],
+    filters: [{ name: 'XMLTV files', extensions: ['xml', 'xmltv', 'gz'] }, { name: 'All files', extensions: ['*'] }],
+  });
+  if (result.canceled || !result.filePaths[0]) return { canceled: true };
+  const input = fs.readFileSync(result.filePaths[0]);
+  if (input.length > 30 * 1024 * 1024) throw new Error('EPG file exceeds 30 MB.');
+  const xmlBuffer = /\.gz$/i.test(result.filePaths[0]) ? zlib.gunzipSync(input, { maxOutputLength: 100 * 1024 * 1024 }) : input;
+  if (xmlBuffer.length > 100 * 1024 * 1024) throw new Error('Expanded EPG file exceeds 100 MB.');
+  const xml = xmlBuffer.toString('utf8');
+  if (!/<tv\b/i.test(xml)) throw new Error('Selected file is not valid XMLTV.');
+  return { canceled: false, name: path.basename(result.filePaths[0]), content: xml };
+});
+
+ipcMain.handle('get-cached-epg', (event) => {
+  if (!isTrustedRenderer(event)) return null;
+  const cachePath = path.join(app.getPath('userData'), 'epg-cache.xml.gz');
+  if (!fs.existsSync(cachePath)) return null;
+  const compressed = fs.readFileSync(cachePath);
+  if (compressed.length > 30 * 1024 * 1024) return null;
+  const xml = zlib.gunzipSync(compressed, { maxOutputLength: 100 * 1024 * 1024 }).toString('utf8');
+  return /<tv\b/i.test(xml) ? xml : null;
+});
+
+ipcMain.handle('cache-epg', (event, content) => {
+  if (!isTrustedRenderer(event) || typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > 100 * 1024 * 1024 || !/<tv\b/i.test(content)) return { ok: false };
+  const cachePath = path.join(app.getPath('userData'), 'epg-cache.xml.gz');
+  const tempPath = `${cachePath}.tmp`;
+  try {
+    fs.writeFileSync(tempPath, zlib.gzipSync(Buffer.from(content, 'utf8')));
+    fs.renameSync(tempPath, cachePath);
+    return { ok: true };
+  } catch (_) {
+    try { fs.unlinkSync(tempPath); } catch (_) {}
+    return { ok: false };
+  }
+});
 
 ipcMain.handle('open-external', async (_event, url) => {
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) {

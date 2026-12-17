@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https: http: 'unsafe-inline' 'unsafe-eval'; media-src * blob: data:; img-src * data: blob:; connect-src * data: blob:;" />
   <title>4Kings TV</title>
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./feature-polish.css" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -64,7 +65,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.10.1</span>
+          <span id="appVersion">v1.11.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -169,6 +170,7 @@
               </select>
               <input id="epgGuideSearch" class="setting-input epg-guide-search" type="search" autocomplete="off" placeholder="Search programmes or channels..." />
               <label class="mini-toggle"><input type="checkbox" id="epgGuideNowOnly"><span data-i18n="nowOnly">Now only</span></label>
+              <button class="btn-secondary btn-small" id="btnLoadLocalEpg" data-i18n="loadLocalEpg">بارگذاری XMLTV محلی</button>
             </div>
             <div class="epg-guide-list" id="epgGuideList"></div>
           </div>
@@ -205,7 +207,7 @@
                 <div class="audio-only-inner">
                   <div class="audio-only-icon">📻</div>
                   <div class="audio-only-title" id="audioOnlyTitle">Radio / Audio only</div>
-                  <div class="audio-only-sub" id="audioOnlySub">Video hidden — audio continues</div>
+                  <div class="audio-only-sub" id="audioOnlySub">Video is hidden; this does not convert the stream to audio-only.</div>
                 </div>
               </div>
               <div class="player-badges">
@@ -267,7 +269,7 @@
                     <option value="-1">Default</option>
                   </select>
                 </label>
-                <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Radio / Audio only mode">📻 <span data-i18n="radioMode">رادیو / فقط صدا</span></button>
+                <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Hides video only; does not convert a video stream to audio">📻 <span data-i18n="radioMode">رادیو / فقط صدا</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
               </div>
@@ -414,6 +416,11 @@
                   <option value="high">زیاد (پخش نرم‌تر)</option>
                 </select>
               </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingAdaptiveQuality" data-i18n="adaptiveQuality">کیفیت تطبیقی</label>
+                <label class="switch"><input type="checkbox" id="settingAdaptiveQuality" checked><span class="switch-ui"></span></label>
+              </div>
+              <p class="setting-note" data-i18n="adaptiveQualityDesc">در حالت خودکار، افت فریم را پایش می‌کند و کیفیت را تدریجی کم/زیاد می‌کند.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingAutoNextMirror" data-i18n="autoFailover">Failover خودکار</label>
                 <label class="switch"><input type="checkbox" id="settingAutoNextMirror" checked><span class="switch-ui"></span></label>
@@ -637,6 +644,7 @@
                   <div class="settings-subcard-title" data-i18n="profilesTitle">پروفایل‌ها</div>
                   <div class="settings-subcard-meta"><span id="profilesCount">1</span></div>
                 </div>
+                <p class="setting-note" data-i18n="profilesHint">هر پروفایل پلی‌لیست، علاقه‌مندی‌ها و تنظیمات مستقل دارد.</p>
                 <div class="setting-row">
                   <label class="setting-label" for="profileSelect" data-i18n="activeProfile">پروفایل فعال</label>
                   <select id="profileSelect" class="setting-input"></select>
@@ -685,8 +693,9 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.10.1</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.11.0</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
+                  <progress id="updateDownloadProgress" max="100" value="0" hidden aria-label="Update download progress"></progress>
                   <div class="update-latest" id="updateLatest"></div>
                 </div>
                 <div class="setting-actions">
@@ -706,6 +715,18 @@
                 <div class="kv-row"><span class="kv-k">آخرین خطا</span><span class="kv-v" id="diagLastError">—</span></div>
                 <div class="kv-row"><span class="kv-k">وضعیت پخش</span><span class="kv-v" id="diagPlayState">—</span></div>
               </div>
+              <section class="resource-usage-card" aria-labelledby="resourceUsageTitle">
+                <h3 id="resourceUsageTitle" data-i18n="resourceUsageTitle">مصرف منابع برنامه</h3>
+                <p class="resource-usage-hint" data-i18n="resourceUsageHint">اندازه‌گیری محلی فرایندهای همین برنامه؛ فقط هنگام بازبودن این صفحه تازه می‌شود.</p>
+                <div class="resource-usage-grid">
+                  <div><span data-i18n="resourceCpu">CPU برنامه</span><strong id="resourceCpuValue">—</strong></div>
+                  <div><span data-i18n="resourceRam">RAM برنامه</span><strong id="resourceRamValue">—</strong></div>
+                  <div><span data-i18n="resourceProcesses">فرایندها</span><strong id="resourceProcessValue">—</strong></div>
+                </div>
+                <div class="resource-average-row"><span data-i18n="resourceIdleLabel">میانگین بیکار</span><strong id="resourceIdleAverage">—</strong><span data-i18n="resourcePlaybackLabel">میانگین پخش</span><strong id="resourcePlaybackAverage">—</strong></div>
+                <div class="resource-chart" id="resourceUsageChart" role="img" aria-label="Recent CPU usage samples"></div>
+                <div class="muted-note" id="resourceUsageStatus" role="status" aria-live="polite">—</div>
+              </section>
               <div class="diag-log" id="diagLog">
                 <div class="muted-note">هنوز رویدادی ثبت نشده.</div>
               </div>
@@ -733,6 +754,26 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- First-run setup -->
+  <div class="modal onboarding-modal" id="onboardingModal" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <section class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <h2 class="modal-title" id="onboardingTitle" data-i18n="onboardingTitle">به 4Kings TV خوش آمدید</h2>
+      <p class="modal-sub" data-i18n="onboardingSubtitle">چند گزینهٔ شروع را انتخاب کنید؛ بعداً هم از تنظیمات قابل تغییرند.</p>
+      <label class="field"><span class="field-label" data-i18n="onboardingLanguage">زبان برنامه</span>
+        <select id="onboardingLanguage" class="field-input"><option value="fa">فارسی</option><option value="en">English</option></select>
+      </label>
+      <label class="field"><span class="field-label" data-i18n="onboardingPlaylist">پلی‌لیست آغازین</span>
+        <select id="onboardingPlaylist" class="field-input"></select>
+      </label>
+      <label class="onboarding-check"><input type="checkbox" id="onboardingResourceSaver" checked><span data-i18n="onboardingResourceSaver">حالت کم‌مصرف (کیفیت HLS حداکثر 720p)</span></label>
+      <div class="setting-actions">
+        <button class="btn-primary" id="btnOnboardingStart" data-i18n="onboardingStart">شروع تماشا</button>
+        <button class="btn-secondary" id="btnOnboardingSkip" data-i18n="onboardingSkip">فعلاً رد کردن</button>
+      </div>
+    </section>
   </div>
 
   <!-- Add URL modal -->

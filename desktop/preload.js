@@ -16,6 +16,17 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   openInVlc: (url) => ipcRenderer.invoke('open-in-vlc', url),
   setNetworkPreferences: (prefs) => ipcRenderer.invoke('set-network-preferences', prefs),
   setPlaybackActive: (active) => ipcRenderer.invoke('set-playback-active', active),
+  getResourceUsage: () => ipcRenderer.invoke('get-resource-usage'),
+  downloadVerifiedUpdate: (payload) => ipcRenderer.invoke('download-verified-update', payload),
+  onUpdateDownloadProgress: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, progress) => cb(progress);
+    ipcRenderer.on('update-download-progress', listener);
+    return () => ipcRenderer.removeListener('update-download-progress', listener);
+  },
+  openEpgFile: () => ipcRenderer.invoke('open-epg-file'),
+  getCachedEpg: () => ipcRenderer.invoke('get-cached-epg'),
+  cacheEpg: (content) => ipcRenderer.invoke('cache-epg', content),
   onTrayCommand: (cb) => {
     if (typeof cb !== 'function') return () => {};
     const listener = (_event, cmd) => cb(cmd);
