@@ -155,6 +155,9 @@ jobs:
           - Validated schema-2 backups with preview and confirmation before import.
           - On refresh, optionally summarizes added, removed, and quality/link-updated channels.
           - Windows multi-view removed; PiP and mini-player remain.
+          - Reduced hidden-window CPU activity and fixed a channel-list event-handler leak.
+          - Hardened Electron with web security, renderer sandboxing, and validated stream/artwork URLs.
+          - Improved contrast for settings navigation and controls.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF

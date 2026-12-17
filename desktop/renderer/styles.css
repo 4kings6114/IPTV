@@ -1365,10 +1365,28 @@ body.audio-only #audioOnlyOverlay { display: flex !important; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255,255,255,0.06);
-  font-size: 14px;
+  background: rgba(96,165,250,0.14);
+  color: #7dd3fc;
+  text-shadow: 0 0 12px rgba(56,189,248,0.5);
+  filter: drop-shadow(0 1px 3px rgba(56,189,248,0.25));
+  font-size: 15px;
   flex-shrink: 0;
 }
+.settings-nav-item.active .settings-nav-icon {
+  background: rgba(34,211,238,0.2);
+  color: #a5f3fc;
+  filter: drop-shadow(0 0 5px rgba(34,211,238,0.45));
+}
+.setting-row input[type="checkbox"] {
+  accent-color: #38bdf8;
+  filter: drop-shadow(0 0 3px rgba(56,189,248,0.35));
+}
+.settings-view .btn-icon,
+.settings-view .icon-btn,
+.settings-view button svg {
+  color: #93c5fd;
+}
+.settings-view button:hover svg { color: #67e8f9; }
 .settings-nav-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .settings-nav-title { font-size: 13px; font-weight: 800; color: #f1f5ff; }
 .settings-nav-desc { font-size: 11px; color: #97aac5; line-height: 1.5; }

@@ -1495,11 +1495,25 @@
     return String(s || '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
   }
 
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(String(value || '').trim());
+      if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname || url.username || url.password) return '';
+      return url.href;
+    } catch (_) {
+      return '';
+    }
+  }
+
   function sanitizeLogoUrl(url) {
-    const u = String(url || '').trim();
-    if (!u) return '';
-    if (!/^https?:\/\//i.test(u)) return '';
-    return u;
+    return safeHttpUrl(url);
+  }
+
+  function cssQuotedUrl(value) {
+    const safeUrl = safeHttpUrl(value);
+    if (!safeUrl) return '';
+    const escaped = safeUrl.replace(/[\\"\u0000-\u001f\u007f]/g, char => `\\${char.codePointAt(0).toString(16)} `);
+    return `url("${escaped}")`;
   }
 
   function parseAttributes(attrPart) {
@@ -2332,6 +2346,10 @@
   }
 
   function renderChannelList() {
+    if (el.channelList._onScrollMore) {
+      el.channelList.removeEventListener('scroll', el.channelList._onScrollMore);
+      el.channelList._onScrollMore = null;
+    }
     const items = state.filteredChannels;
     el.channelCount.textContent = `${items.length.toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US')} ${t('channelWord')}`;
 
@@ -2375,7 +2393,7 @@
     el.channelList.style.display = 'block';
 
     // Render in chunks to keep UI responsive for large playlists
-    const CHUNK = 200;
+    const CHUNK = 100;
     const total = items.length;
     const renderCount = Math.min(total, CHUNK);
     el.channelList.innerHTML = buildChannelItemsHtml(items, 0, renderCount);
@@ -2729,7 +2747,11 @@
     } catch(_) { if (epgEl) epgEl.textContent = 'EPG: —'; }
     if (img && fb) {
       if (channel.logoUrl) {
-        img.onload = () => { img.style.display='block'; fb.style.display='none'; if (bg) bg.style.backgroundImage = `url('${channel.logoUrl.replace(/'/g, "\\'")}')`; };
+        img.onload = () => {
+          img.style.display = 'block';
+          fb.style.display = 'none';
+          if (bg) bg.style.backgroundImage = cssQuotedUrl(img.src);
+        };
         img.onerror = () => { img.style.display='none'; fb.style.display='flex'; fb.textContent = channelInitial(channel.name); if (bg) bg.style.backgroundImage=''; };
         img.src = channel.logoUrl;
         fb.textContent = channelInitial(channel.name);
@@ -2911,7 +2933,13 @@
     el.video.removeAttribute('src');
     el.video.load();
 
-    const url = source.url;
+    const url = safeHttpUrl(source.url);
+    if (!url) {
+      logEvent('warn', 'Rejected unsupported or malformed stream URL.');
+      showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
+      finishPlaybackAttempt('failed', 'invalid stream URL');
+      return;
+    }
     const useHls = isHlsUrl(url);
 
     // Prefer hls.js for m3u8
@@ -3876,7 +3904,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.9.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.10.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4311,9 +4339,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.9.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.10.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.9.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.10.0');
     }
   }
 
@@ -4323,7 +4351,7 @@
     const payload = {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.9.0',
+      appVersion: window._appVersion || '1.10.0',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -5724,7 +5752,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.9.0';
+    if (!window._appVersion) window._appVersion = '1.10.0';
 
     // Always-on-top initial state
     try {
@@ -5773,6 +5801,7 @@
 
     // Playback stats updater
     setInterval(() => {
+      if (document.hidden || !isPlaybackActive()) return;
       if (hlsInstance) updatePlayStatsFromHls(hlsInstance);
       else if (el.video && !el.video.paused) {
         // native playback: update buffer only
@@ -5787,7 +5816,7 @@
         } catch(_){}
         renderPlayStats();
       }
-    }, 2000);
+    }, 5000);
 
     // Auto-refresh active playlist based on setting (checked every minute).
     const autoRefreshState = { last: Date.now() };

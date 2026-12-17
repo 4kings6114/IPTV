@@ -8,8 +8,8 @@ Desktop companion player for the 4Kings IPTV project.
 
 ## دانلود نسخهٔ آماده (Windows)
 
-- صفحهٔ انتشار: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.9.0
-- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.9.0/4KingsTV-Desktop-1.9.0-Setup.exe
+- صفحهٔ انتشار: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.10.0
+- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.10.0/4KingsTV-Desktop-1.10.0-Setup.exe
 
 فایل نصب‌شده یک اپ دسکتاپ واقعی (Electron + NSIS) است؛ مرورگر باز نمی‌کند.
 
@@ -44,4 +44,4 @@ npm ci
 npm run build:win
 ```
 
-خروجی در `desktop/dist/` ساخته می‌شود. این تغییرات فقط سورس را به‌روزرسانی می‌کنند؛ نسخه‌ای منتشر نشده است.
+خروجی در `desktop/dist/` ساخته می‌شود. برای انتشار نسخهٔ جدید، workflow ساخت Windows را اجرا کنید و انتشار را پس از موفقیت build تأیید کنید.

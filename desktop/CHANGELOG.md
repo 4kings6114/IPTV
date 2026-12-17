@@ -1,5 +1,12 @@
 # 4Kings TV Desktop changelog
 
+## 1.10.0 — 2026-12-16
+
+- Enabled Chromium web security and renderer sandboxing; stream and logo URLs are strictly validated.
+- Reduced hidden-window CPU use with background throttling and less frequent playback-stat updates.
+- Fixed CSS URL escaping for featured channel artwork and removed an accumulating channel-list scroll handler.
+- Improved contrast and visibility of settings navigation and controls.
+
 ## 1.9.0 — 2026-12-16
 
 - Added an optional playlist-change summary after refresh, showing added, removed, and quality/link-updated channel counts.
