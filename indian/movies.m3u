@@ -13,11 +13,11 @@ https://b-tr1.planetcast.in/asianet/master.m3u8
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:asianetmovies.smil/chunklist_b1928000.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-chno="107",B4U Bhojpuri (1080p)
 https://cdnb4u.wiseplayout.com/B4U_Bhojpuri/master.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1295" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-chno="108",B4U Kadak (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="B4U.KADAK.in" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-chno="108",B4U Kadak (576p)
 https://mumt06.tangotv.in/qYyB8fXVB4UKADAK/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="182" tvg-logo="https://dtil.tmsimg.com/assets/s140063_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UMovies.in" tvg-chno="109",B4U Movies (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="B4U.Movies.in" tvg-logo="https://dtil.tmsimg.com/assets/s140063_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UMovies.in" tvg-chno="109",B4U Movies (576p)
 https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="486" tvg-logo="https://dtil.tmsimg.com/assets/s142713_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="BhojpuriCinema.in" tvg-chno="110",Bhojpuri Cinema (720p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="BHOJPURI.CINEMA.in" tvg-logo="https://dtil.tmsimg.com/assets/s142713_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="BhojpuriCinema.in" tvg-chno="110",Bhojpuri Cinema (720p)
 https://live-bhojpuri.akamaized.net/liveabr/playlist.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Bollygold.in" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN4000600Q_20260805T003941SQUARE.png" tvg-country="in" tvg-language="hi" tvg-chno="111",Bollygold (1080p)
 https://jmp2.uk/stvp-IN4000600Q
@@ -27,7 +27,7 @@ https://streams2.sofast.tv/umaxx/v1/0196d96223231ea506ec2e7986613e/0196d96312d71
 https://lamhas.net/bollywoodmasala/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3384" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0032BVJ8.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="EpicBhojpuri.in" tvg-chno="114",Epic Bhojpuri Digital (1080p)
 https://cc-8hy4a26pz2uos.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-8hy4a26pz2uos/playlist.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1665" tvg-logo="https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVCinema.in" tvg-chno="115",ETV Cinema HD (1080p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ETV.CINEMA.in" tvg-logo="https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVCinema.in" tvg-chno="115",ETV Cinema HD (1080p)
 https://d19no2mbkwydgn.cloudfront.net/v1/9f4a4268999d4404bcc570f313620c28/airtAOW5A.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Goldmines.in" tvg-logo="https://dtil.tmsimg.com/assets/s143087_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="116",Goldmines (576p)
 https://mumt04.tangotv.in/m18aqlK4GOLDMINES/index.m3u8
@@ -57,7 +57,7 @@ https://cdn.pishow.tv/ott/live/1474/master.m3u8
 https://streams.tangotv.in/MANORANJANTV/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="MHOneMovies.in" tvg-country="in" tvg-language="hi" tvg-logo="https://4kings6114.github.io/IPTV/icons/indian-movies.png" tvg-chno="129",MH One Movies (576p)
 https://samitaorigin.tangotv.in/MHONEMOVIE/SAMITAORIGIN/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="151" tvg-logo="https://dtil.tmsimg.com/assets/s143554_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="en" x-original-tvg-id="MoviesNow.in" tvg-chno="130",Movies Now HD (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="MOVIES.NOW.in" tvg-logo="https://dtil.tmsimg.com/assets/s143554_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="en" x-original-tvg-id="MoviesNow.in" tvg-chno="130",Movies Now HD (576p)
 http://27.124.71.27/Movies_Now/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3336" tvg-logo="https://i.ibb.co/yF9MPTDK/blyflx.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="NHBollyFlix.in" tvg-chno="131",NH BollyFlix (1080p)
 https://cc-r5hupcym5oehh.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-r5hupcym5oehh/d47d1910-8862-4b83-a8a6-00ac11307859/0.m3u8
@@ -65,9 +65,9 @@ https://cc-r5hupcym5oehh.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73d
 https://d3arbp6l7f096k.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gv6wgpbb4mgwk/playlist.m3u8?ads.ads_cdn=cf&ads.app_domain=APP_DOMAIN&ads.cdn=cf
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="OscarMoviesBhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143638_ld_h9_ab.png?lock=720x540" tvg-country="in" tvg-language="bho" tvg-chno="133",Oscar Movies Bhojpuri (576p)
 https://mumt05.tangotv.in/87NeALx2OSCARMOVIESBHOJPURI/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="946" tvg-logo="https://dtil.tmsimg.com/assets/s143650_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="Pitaara.in" tvg-chno="134",Pitaara (1080p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Pitaara.in" tvg-logo="https://dtil.tmsimg.com/assets/s143650_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" tvg-chno="134",Pitaara (1080p)
 https://d2lk5u59tns74c.cloudfront.net/out/v1/500a6b45f5ae41dda445d912b59eaa09/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1633" tvg-logo="https://dtil.tmsimg.com/assets/s143686_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="PublicMovies.in" tvg-chno="135",Public Movies (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="PUBLIC.MOVIES.in" tvg-logo="https://dtil.tmsimg.com/assets/s143686_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="PublicMovies.in" tvg-chno="135",Public Movies (576p)
 https://mumt04.tangotv.in/m18aqlK4PUBLICMOVIES/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3471" tvg-logo="https://www.thegtcnetwork.com/punjabi-shorts.jpg" tvg-country="in" tvg-language="pan" x-original-tvg-id="PunjabiShorts.in" tvg-chno="136",Punjabi Shorts (1080p)
 https://gtc.ottlive.co.in/punjabshort/index.m3u8
@@ -75,7 +75,7 @@ https://gtc.ottlive.co.in/punjabshort/index.m3u8
 https://livestream.rajtv.tv/hlslive/Admin/px08241087/live/RajTV_Digital_plus/master_1.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ShemarooJosh.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00297P3E.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="138",Shemaroo Josh (576p)
 https://cdn.pishow.tv/ott/live/337/master.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1452" tvg-logo="https://dtil.tmsimg.com/assets/s143777_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mar" x-original-tvg-id="ShemarooMarathiBana.in" tvg-chno="139",Shemaroo Marathi Bana (720p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Shemaroo.MarathiBana.in" tvg-logo="https://dtil.tmsimg.com/assets/s143777_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mar" x-original-tvg-id="ShemarooMarathiBana.in" tvg-chno="139",Shemaroo Marathi Bana (720p)
 https://airtelapp.shemaroo.com/marathibana/smil:marathibanaadp.smil/playlist.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ShubhCinemaTV.in" tvg-logo="https://i.imgur.com/RQhorAG.png" tvg-country="in" tvg-language="hi" tvg-chno="140",Shubh Cinema TV (720p)
 https://d393sxaxig6bax.cloudfront.net/out/v1/589cf2cf44bf42bb941e817a2240d62e/index.m3u8
@@ -101,5 +101,5 @@ https://streams2.sofast.tv/ptnr-khabriya/title-TOLLY-TV-TEL_Khabriya/v1/master/6
 https://online.wayanadvision.in/hls/wvmovies.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3322" tvg-logo="https://i.imgur.com/kUg6WSk.jpeg" tvg-country="in" tvg-language="ben" x-original-tvg-id="ZBCinema.in" tvg-chno="151",ZB Cinema (1080p)
 https://server.zillarbarta.com/ZBCINEMA/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="488" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0022K5ZV.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="ZeeAction.in" tvg-chno="152",Zee Action (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ZEE.ACTION.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0022K5ZV.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="ZeeAction.in" tvg-chno="152",Zee Action (576p)
 http://103.175.73.12:8080/live/270/270_0.m3u8
