@@ -1801,13 +1801,18 @@
     return [PAGES_BASE + clean, RAW_BASE + clean];
   }
 
-  async function fetchTextWithFallback(relativePath, timeoutMs = 20000) {
+  async function fetchTextWithFallback(relativePath, timeoutMs = 20000, options = {}) {
     const urls = candidateUrls(relativePath);
     let lastErr = null;
     for (const url of urls) {
       try {
-        const text = await fetchText(url, timeoutMs);
-        if (text && text.trim().length > 0) return { text, url };
+        // Forced refreshes (including app startup) use a unique URL as well as
+        // fetch(cache: no-store), avoiding stale playlist copies in intermediaries.
+        const requestUrl = options.cacheBust
+          ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}`
+          : url;
+        const text = await fetchText(requestUrl, timeoutMs);
+        if (text && text.trim().length > 0) return { text, url: requestUrl };
       } catch (e) {
         lastErr = e;
       }
@@ -1972,10 +1977,11 @@
       return channels;
     }
 
+    const fetchOptions = { cacheBust: force };
     const [primaryRes, altRes, backupRes] = await Promise.allSettled([
-      fetchTextWithFallback(pack.path, 25000),
-      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, 25000) : Promise.resolve({ text: '' }),
-      pack.backupPath ? fetchTextWithFallback(pack.backupPath, 25000) : Promise.resolve({ text: '' }),
+      fetchTextWithFallback(pack.path, 25000, fetchOptions),
+      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, 25000, fetchOptions) : Promise.resolve({ text: '' }),
+      pack.backupPath ? fetchTextWithFallback(pack.backupPath, 25000, fetchOptions) : Promise.resolve({ text: '' }),
     ]);
 
     if (primaryRes.status !== 'fulfilled') {
@@ -5629,6 +5635,13 @@
     }
   }
 
+  function refreshActivePlaylistOnStartup() {
+    const pack = getActivePack();
+    loadPack(pack, { force: true })
+      .then(() => logEvent('info', 'Startup playlist refresh completed: ' + pack.id))
+      .catch(err => logEvent('warn', 'Startup playlist refresh failed: ' + pack.id + ' (' + ((err && err.message) || 'network error') + ')'));
+  }
+
   async function init() {
     loadPersisted();
     normalizeSettings();
@@ -5667,18 +5680,27 @@
     renderNav();
     renderPacks();
 
-    // Initial load
+    // Validate the persisted playlist before startup sync, regardless of the
+    // view restored at launch.
+    const exists = getAllPacks().some(p => p.id === state.activePackId);
+    if (!exists) state.activePackId = 'full';
+
+    // Initial load. Always bypass the in-memory playlist cache at startup so
+    // the selected repository playlist is fetched at its latest revision.
     if (state.nav === 'favorites') {
       showFavorites();
+      refreshBuildMeta();
+      refreshActivePlaylistOnStartup();
     } else if (state.nav === 'recent') {
       showRecent();
+      refreshBuildMeta();
+      refreshActivePlaylistOnStartup();
     } else if (state.nav === 'settings') {
       showSettings();
+      refreshBuildMeta();
+      refreshActivePlaylistOnStartup();
     } else {
-      // Make sure activePackId is valid
-      const exists = getAllPacks().some(p => p.id === state.activePackId);
-      if (!exists) state.activePackId = 'full';
-      await loadAndShowActivePack(false);
+      await loadAndShowActivePack(true);
     }
 
     // Periodic sync (like Android background refresh, but foreground-safe).
