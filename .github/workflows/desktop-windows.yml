@@ -145,20 +145,6 @@ jobs:
             exit 1
           fi
           TAG="desktop-v${RELEASE_VERSION}"
-          stage='check-existing-release'
-          if gh release view "$TAG" --json isDraft --jq '.isDraft' > release-draft-state.txt 2>/dev/null; then
-            if [[ "$(cat release-draft-state.txt)" != 'true' ]]; then
-              echo "::error::Release $TAG already exists and is published; refusing to overwrite it."
-              exit 1
-            fi
-            echo "Reusing existing draft release $TAG."
-          else
-            stage='check-existing-tag'
-            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
-              echo "::error::Git tag $TAG already exists; refusing to reuse it."
-              exit 1
-            fi
-          fi
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION (Windows)
 
@@ -172,15 +158,48 @@ jobs:
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF
-          if [[ ! -f release-draft-state.txt ]]; then
+
+          stage='find-existing-release'
+          release_line=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | [.id, .draft] | @tsv" | head -n 1 || true)
+          if [[ -n "$release_line" ]]; then
+            read -r RELEASE_ID IS_DRAFT <<< "$release_line"
+            if [[ "$IS_DRAFT" != 'true' ]]; then
+              echo "::error::Release $TAG already exists and is published; refusing to overwrite it."
+              exit 1
+            fi
+            echo "Reusing draft release $TAG (id $RELEASE_ID)."
+          else
+            stage='check-existing-tag'
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              echo "::error::Git tag $TAG already exists; refusing to reuse it."
+              exit 1
+            fi
             stage='create-draft-release'
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows)" --notes-file release-notes.md
+            RELEASE_ID=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+              -F tag_name="$TAG" \
+              -F target_commitish="$GITHUB_SHA" \
+              -F name="4Kings TV Desktop v${RELEASE_VERSION} (Windows)" \
+              -F body="$(cat release-notes.md)" \
+              -F draft=true -F prerelease=false --jq '.id')
           fi
+
+          stage='clear-prior-draft-assets'
+          prior_asset_ids=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?per_page=100" --jq '.[].id' || true)
+          while IFS= read -r asset_id; do
+            [[ -z "$asset_id" ]] || gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" >/dev/null
+          done <<< "$prior_asset_ids"
+
           stage='upload-release-assets'
-          if ! gh release upload "$TAG" release-assets/* 2>release-upload-error.txt; then
-            upload_error=$(tr '\n' ' ' < release-upload-error.txt)
-            echo "::error::Release asset upload failed: ${upload_error}"
-            exit 1
-          fi
+          upload_url=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.upload_url')
+          upload_url="${upload_url%%\{*}"
+          for asset in release-assets/*; do
+            asset_name=$(basename "$asset")
+            encoded_name=$(jq -rn --arg name "$asset_name" '$name | @uri')
+            gh api --method POST \
+              -H 'Content-Type: application/octet-stream' \
+              --input "$asset" \
+              "${upload_url}?name=${encoded_name}" >/dev/null
+          done
+
           stage='publish-draft-release'
-          gh release edit "$TAG" --draft=false
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false >/dev/null
