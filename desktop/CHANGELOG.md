@@ -1,5 +1,13 @@
 # 4Kings TV Desktop changelog
 
+## 1.10.1 — 2026-12-16
+
+- Reduced HLS live/back-buffer defaults; removed misleading 15/30-minute “disk” modes that actually retained media in RAM.
+- Enabled Resource Saver by default (including for existing installs), with a bounded buffer and a 720p HLS cap; users can turn it off or choose a higher quality.
+- Fixed dark/light settings selects, option menus, and accessible toggle controls for readable contrast.
+- Resource Saver disables costly glass blur and perpetual live-indicator animation.
+
+
 ## 1.10.0 — 2026-12-16
 
 - Enabled Chromium web security and renderer sandboxing; stream and logo URLs are strictly validated.

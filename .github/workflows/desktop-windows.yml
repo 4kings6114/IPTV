@@ -157,7 +157,9 @@ jobs:
           - Windows multi-view removed; PiP and mini-player remain.
           - Reduced hidden-window CPU activity and fixed a channel-list event-handler leak.
           - Hardened Electron with web security, renderer sandboxing, and validated stream/artwork URLs.
-          - Improved contrast for settings navigation and controls.
+          - Improved contrast for settings controls and option menus in dark/light themes.
+          - Reduced HLS memory buffers; the former “disk timeshift” was actually RAM-only and is now capped.
+          - Resource Saver is enabled by default, limits HLS to 720p, and removes costly background blur.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF

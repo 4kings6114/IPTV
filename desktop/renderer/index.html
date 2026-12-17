@@ -64,7 +64,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.10.0</span>
+          <span id="appVersion">v1.10.1</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -472,6 +472,7 @@
                 <label class="setting-label" for="settingBatterySaver" data-i18n="batterySaverMode">صرفه‌جویی باتری/منابع</label>
                 <label class="switch"><input type="checkbox" id="settingBatterySaver"><span class="switch-ui"></span></label>
               </div>
+              <p class="setting-note" data-i18n="batterySaverDesc">بافر پخش را کوچک می‌کند و کیفیت HLS را حداکثر روی 720p می‌گذارد؛ برای بازگشت به کیفیت کامل خاموشش کنید.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingAntiLag" data-i18n="antiLagMode">حالت هوشمند ضد لگ</label>
                 <label class="switch"><input type="checkbox" id="settingAntiLag"><span class="switch-ui"></span></label>
@@ -499,12 +500,11 @@
               <div class="setting-row">
                 <label class="setting-label" for="settingTimeshift" data-i18n="timeshiftMode">Timeshift</label>
                 <select id="settingTimeshift" class="setting-input">
-                  <option value="ram">RAM buffer (fast)</option>
-                  <option value="disk15">Extended buffer (~15 min)</option>
-                  <option value="disk30">Extended buffer (~30 min)</option>
-                  <option value="off">Off</option>
+                  <option value="off" selected data-i18n="timeshiftOffOption">خاموش (کمترین مصرف حافظه)</option>
+                  <option value="ram" data-i18n="timeshiftRamOption">بافر RAM (حداکثر ۶۰ ثانیه)</option>
                 </select>
               </div>
+              <p class="setting-note" data-i18n="timeshiftMemoryNote">بافر HLS در حافظهٔ RAM نگه‌داری می‌شود؛ حالت دیسک وجود ندارد. صرفه‌جویی منابع کیفیت HLS را حداکثر به 720p محدود می‌کند.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingPrefAudio" data-i18n="preferredAudioLang">زبان پیش‌فرض صدا</label>
                 <input id="settingPrefAudio" class="setting-input" type="text" placeholder="fa / en / ar">
@@ -685,7 +685,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.10.0</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.10.1</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <div class="update-latest" id="updateLatest"></div>
                 </div>

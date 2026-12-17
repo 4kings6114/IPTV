@@ -1810,3 +1810,114 @@ body { letter-spacing: 0.01em; }
 .toast { background: #1d2632; border: 1px solid rgba(255,255,255,0.08); }
 /* make the overall app feel less "purple glass" */
 .ambient { display: none !important; }
+
+/* High-contrast, keyboard-friendly settings controls (including native option menus). */
+.settings-view .setting-row { align-items: center; }
+.settings-view .setting-label { color: var(--text, #eef6ff); }
+.settings-view .setting-input {
+  width: min(100%, 280px);
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong, #315775);
+  border-radius: 10px;
+  background-color: var(--panel-2, #132a40);
+  color: var(--text, #eef6ff);
+  color-scheme: dark;
+  font: inherit;
+  line-height: 1.4;
+  outline: none;
+}
+.settings-view .setting-input:focus-visible {
+  border-color: var(--accent, #60a5fa);
+  box-shadow: 0 0 0 3px var(--accent-glow, rgba(96,165,250,0.2));
+}
+.settings-view select.setting-input option {
+  background-color: #102235;
+  color: #eef6ff;
+}
+:root[data-theme="light"] .settings-view .setting-input {
+  background-color: #fff;
+  color: #152235;
+  color-scheme: light;
+}
+:root[data-theme="light"] .settings-view select.setting-input option {
+  background-color: #fff;
+  color: #152235;
+}
+.settings-view .setting-note {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-inline-start: 3px solid var(--accent, #60a5fa);
+  border-radius: 8px;
+  background: rgba(96,165,250,0.08);
+  color: var(--muted, #aab4c3);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.settings-view .switch {
+  position: relative;
+  display: inline-flex;
+  width: 46px;
+  height: 26px;
+  flex: 0 0 46px;
+  align-items: center;
+  cursor: pointer;
+}
+.settings-view .switch input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  filter: none;
+  cursor: pointer;
+}
+.settings-view .switch-ui {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line-strong, #315775);
+  border-radius: 999px;
+  background: #25364a;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.settings-view .switch-ui::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #dbeafe;
+  content: "";
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+.settings-view .switch input:checked + .switch-ui {
+  border-color: var(--accent, #60a5fa);
+  background: var(--accent, #60a5fa);
+}
+.settings-view .switch input:checked + .switch-ui::before {
+  background: #fff;
+  transform: translateX(20px);
+}
+.settings-view .switch input:focus-visible + .switch-ui {
+  outline: 3px solid var(--accent-glow, rgba(96,165,250,0.3));
+  outline-offset: 2px;
+}
+:root[data-theme="light"] .settings-view .switch-ui { background: #e2e8f0; }
+:root[data-theme="light"] .settings-view .switch-ui::before { background: #fff; }
+
+/* In resource-saver mode avoid expensive glass blur and perpetual UI animation. */
+body.battery-saver .glass,
+body.battery-saver .settings-card,
+body.battery-saver .modal-backdrop,
+body.battery-saver .badge-live,
+body.battery-saver .badge-quality,
+body.battery-saver .badge-source,
+body.battery-saver .featured-hero-badge,
+body.battery-saver .featured-hero-meta span {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.battery-saver .live-dot { animation: none; box-shadow: none; }

@@ -312,7 +312,11 @@
       pauseBgDuringPlayback: 'محدودسازی دانلودهای داخلی حین پخش',
       smartMirrorQos: 'انتخاب خودکار سریع‌ترین میرور (QoS)',
       preferIpv4: 'ترجیح IPv4 در DNS',
-      timeshiftMode: 'حالت Timeshift (بافر RAM/Disk)',
+      timeshiftMode: 'بافر بازگشت پخش',
+      timeshiftRamOption: 'بافر RAM (تا ۶۰ ثانیه؛ حالت کم‌مصرف ۱۵ ثانیه)',
+      timeshiftOffOption: 'خاموش (کمترین مصرف حافظه)',
+      timeshiftMemoryNote: 'بافر HLS در حافظهٔ RAM نگه‌داری می‌شود؛ حالت دیسک وجود ندارد. حالت کم‌مصرف به‌طور پیش‌فرض روشن است و کیفیت HLS را حداکثر به 720p محدود می‌کند.',
+      batterySaverDesc: 'به‌طور پیش‌فرض روشن است: بافر پخش را کوچک و کیفیت HLS را حداکثر 720p می‌کند؛ برای کیفیت کامل خاموشش کنید.',
       refreshChannels: 'بروزرسانی شبکه‌ها از مخزن',
       showBuildChanges: 'نمایش تغییرات آخرین بیلد',
       buildChangesTitle: 'تغییرات آخرین بیلد',
@@ -519,7 +523,11 @@
       pauseBgDuringPlayback: 'Limit background downloads during playback',
       smartMirrorQos: 'Auto-pick fastest mirror (QoS)',
       preferIpv4: 'Prefer IPv4 in DNS',
-      timeshiftMode: 'Timeshift (RAM/Disk buffer)',
+      timeshiftMode: 'Playback rewind buffer',
+      timeshiftRamOption: 'RAM rewind buffer (up to 60 sec; 15 sec in saver mode)',
+      timeshiftOffOption: 'Off (lowest memory use)',
+      timeshiftMemoryNote: 'HLS keeps this back-buffer in RAM; it is not disk storage. Resource Saver is on by default and caps HLS at 720p.',
+      batterySaverDesc: 'On by default: reduces playback buffers and caps HLS at 720p. Turn it off to restore full quality.',
       refreshChannels: 'Refresh channels from repo',
       showBuildChanges: 'Show latest build changes',
       buildChangesTitle: 'Latest build changes',
@@ -651,7 +659,8 @@
       epgOffsetMinutes: 0,
       maxQuality: 'auto',        // auto | 1080 | 720 | 480 | 360
       weakNetworkMode: false,
-      batterySaver: false,
+      batterySaver: true,
+      resourcePolicyVersion: 2,
       preferredAudioLang: '',
       preferredSubtitleLang: 'off',
       subtitleSize: 'normal',    // small | normal | large
@@ -665,7 +674,7 @@
       pauseBgDuringPlayback: true,
       smartMirrorQos: true,
       preferIpv4: false,
-      timeshiftMode: 'ram', // off | disk15 | disk30 | ram
+      timeshiftMode: 'off', // off | ram (bounded MSE back-buffer; not disk storage)
     },
     sortBy: 'default',
     audioOnly: false,
@@ -1079,7 +1088,10 @@
         if (p.favorites && typeof p.favorites === 'object') state.favorites = p.favorites;
         if (Array.isArray(p.recent)) state.recent = p.recent.filter(Boolean).slice(0, 80);
         if (Number.isFinite(p.volume)) el.volumeRange.value = String(Math.max(0, Math.min(100, p.volume)));
-        if (p.settings && typeof p.settings === 'object') state.settings = { ...state.settings, ...p.settings };
+        if (p.settings && typeof p.settings === 'object') {
+          state.settings = { ...state.settings, ...p.settings };
+          if (Number(p.settings.resourcePolicyVersion || 0) < 2) state.settings.resourcePolicyVersion = 0;
+        }
         if (typeof p.sortBy === 'string') state.sortBy = p.sortBy;
         if (typeof p.favoritesOnly === 'boolean') state.favoritesOnly = p.favoritesOnly;
         if (p.lastPlayed && typeof p.lastPlayed === 'object') state.lastPlayed = p.lastPlayed;
@@ -1131,6 +1143,12 @@
     s.epgOffsetMinutes = Number.isFinite(Number(s.epgOffsetMinutes)) ? Math.max(-720, Math.min(720, Math.round(Number(s.epgOffsetMinutes)))) : 0;
     s.maxQuality = ['auto','1080','720','480','360'].includes(String(s.maxQuality)) ? String(s.maxQuality) : 'auto';
     s.weakNetworkMode = !!s.weakNetworkMode;
+    if (Number(s.resourcePolicyVersion || 0) < 2) {
+      // Apply safer defaults once for existing installs; users may still disable the saver.
+      s.batterySaver = true;
+      s.timeshiftMode = 'off';
+      s.resourcePolicyVersion = 2;
+    }
     s.batterySaver = !!s.batterySaver;
     s.preferredAudioLang = String(s.preferredAudioLang || '').trim().toLowerCase().slice(0, 12);
     s.preferredSubtitleLang = String(s.preferredSubtitleLang || 'off').trim().toLowerCase().slice(0, 12) || 'off';
@@ -1144,7 +1162,9 @@
     s.pauseBgDuringPlayback = s.pauseBgDuringPlayback !== false;
     s.smartMirrorQos = s.smartMirrorQos !== false;
     s.preferIpv4 = !!s.preferIpv4;
-    s.timeshiftMode = ['off','disk15','disk30','ram'].includes(String(s.timeshiftMode)) ? String(s.timeshiftMode) : 'ram';
+    // Older releases exposed 15/30-minute "disk" modes, but HLS.js only retained
+    // those segments in the MediaSource buffer (RAM). Migrate them to the safe default.
+    s.timeshiftMode = ['off', 'ram'].includes(String(s.timeshiftMode)) ? String(s.timeshiftMode) : 'off';
     if (s.antiLagMode) { s.weakNetworkMode = true; s.pauseBgDuringPlayback = true; s.smartMirrorQos = true; if (s.buffer === 'high') s.buffer = 'low'; }
     state.settings = s;
 
@@ -1372,7 +1392,7 @@
     sc('settingPauseBg', !!s.pauseBgDuringPlayback);
     sc('settingSmartMirrorQos', !!s.smartMirrorQos);
     sc('settingPreferIpv4', !!s.preferIpv4);
-    sv('settingTimeshift', s.timeshiftMode || 'ram');
+    sv('settingTimeshift', s.timeshiftMode || 'off');
     sv('settingPrefAudio', s.preferredAudioLang || '');
     sv('settingPrefSub', s.preferredSubtitleLang || 'off');
     sc('settingKidsMode', !!s.kidsMode);
@@ -1406,6 +1426,14 @@
     return 0;
   }
 
+  function getEffectiveMaxQualityHeight() {
+    const configured = getMaxQualityHeight();
+    if (state.settings && state.settings.batterySaver) return configured ? Math.min(configured, 720) : 720;
+    if (configured) return configured;
+    if (state.settings && state.settings.antiLagMode) return 1080;
+    return 0;
+  }
+
   function getHlsConfig() {
     let buf = (state.settings && state.settings.buffer) || 'medium';
     // Weak network / battery saver / low-data bias toward faster startup + lower resource use.
@@ -1415,9 +1443,9 @@
     if (weak) buf = 'low';
     if (antiLag) buf = 'low';
     const presets = {
-      low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
-      medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
-      high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
+      low:    { maxBufferLength: 8, maxMaxBufferLength: 16, liveSyncDurationCount: 2, backBufferLength: 15, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
+      medium: { maxBufferLength: 20, maxMaxBufferLength: 40, liveSyncDurationCount: 3, backBufferLength: 30, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
+      high:   { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 4, backBufferLength: 45, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
     };
     const p = { ...(presets[buf] || presets.medium) };
     if (weak) {
@@ -1440,17 +1468,19 @@
       p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 4000);
       p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 5000);
     }
-    // Timeshift (desktop-feasible): keep a larger back buffer for live seek-back.
-    const ts = String((state.settings && state.settings.timeshiftMode) || 'ram');
-    if (ts === 'ram') { p.backBufferLength = Math.max(p.backBufferLength, antiLag ? 30 : 90); }
-    else if (ts === 'disk15') { p.backBufferLength = Math.max(p.backBufferLength, 15 * 60); p.maxBufferLength = Math.max(p.maxBufferLength, 30); }
-    else if (ts === 'disk30') { p.backBufferLength = Math.max(p.backBufferLength, 30 * 60); p.maxBufferLength = Math.max(p.maxBufferLength, 45); }
-    // 'off' leaves defaults
-    const capHeight = getMaxQualityHeight();
-    const capByAntiLag = (antiLag && !capHeight) ? 1080 : 0;
-    const effectiveCap = capHeight || capByAntiLag;
+    if (saver) {
+      p.maxBufferLength = Math.min(p.maxBufferLength, 8);
+      p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 16);
+      p.backBufferLength = Math.min(p.backBufferLength, 15);
+    }
+    // HLS.js MediaSource back-buffer is held in memory; it is not a disk timeshift.
+    const ts = String((state.settings && state.settings.timeshiftMode) || 'off');
+    if (ts === 'ram') p.backBufferLength = 60;
+    else p.backBufferLength = Math.min(p.backBufferLength, 15);
+    if (saver) p.backBufferLength = Math.min(p.backBufferLength, 15);
+    const effectiveCap = getEffectiveMaxQualityHeight();
     return {
-      enableWorker: !saver,
+      enableWorker: true,
       lowLatencyMode: buf === 'low' || weak || antiLag,
       backBufferLength: p.backBufferLength,
       maxBufferLength: p.maxBufferLength,
@@ -3086,7 +3116,7 @@
 
   function applyMaxQualityCap(hls) {
     try {
-      const cap = getMaxQualityHeight();
+      const cap = getEffectiveMaxQualityHeight();
       if (!hls || !cap || !Array.isArray(hls.levels) || !hls.levels.length) return;
       // find highest level <= cap
       let maxIdx = -1;
@@ -3904,7 +3934,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.10.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.10.1');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4339,9 +4369,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.10.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.10.1');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.10.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.10.1');
     }
   }
 
@@ -4351,7 +4381,7 @@
     const payload = {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.10.0',
+      appVersion: window._appVersion || '1.10.1',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -5464,6 +5494,8 @@
     if (el.btnCheckUpdate) el.btnCheckUpdate.addEventListener('click', checkForUpdate);
     if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => openExternal((state.updateInfo && (state.updateInfo.downloadUrl || state.updateInfo.url)) || 'https://github.com/4kings6114/IPTV/releases/latest'));
     if (el.btnApplySettings) el.btnApplySettings.addEventListener('click', () => {
+      const previousPlaybackProfile = [state.settings.batterySaver, state.settings.buffer, state.settings.maxQuality, state.settings.timeshiftMode].join('|');
+      const wasPlaybackActive = isPlaybackActive();
       // Read current control values (in case)
       if (el.settingTheme) state.settings.theme = el.settingTheme.value;
       if (el.settingAccent) state.settings.accent = el.settingAccent.value;
@@ -5509,6 +5541,11 @@
       try { renderEpgGuide(); } catch(_) {}
       applyNetworkPreferencesToDesktop();
       applyAntiLagRuntime();
+      const nextPlaybackProfile = [state.settings.batterySaver, state.settings.buffer, state.settings.maxQuality, state.settings.timeshiftMode].join('|');
+      if (wasPlaybackActive && previousPlaybackProfile !== nextPlaybackProfile) {
+        const playingChannel = getChannelByKey(state.playing.channelKey);
+        if (playingChannel) playCurrentSource(playingChannel).catch(() => {});
+      }
       if (state.nav === 'settings') renderSettings();
       logEvent('info', 'Settings applied');
       showToast(state.lang === 'fa' ? 'تنظیمات اعمال شد' : 'Settings applied', 'good');
@@ -5752,7 +5789,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.10.0';
+    if (!window._appVersion) window._appVersion = '1.10.1';
 
     // Always-on-top initial state
     try {
