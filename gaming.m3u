@@ -23,15 +23,15 @@ https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/626192c51
 #EXTINF:-1 tvg-id="US240000434" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US240000434_20250812T003525SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1130",Team Liquid (1080p)
 https://d3qzt5cx2j8lfl.cloudfront.net/playlist.m3u8
 #EXTINF:-1 tvg-id="US18000206C" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US18000206C_20260804T045907SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1131",Triton Poker
-https://jmp2.uk/stvp-US18000206C
+https://jmp2.uk/rok-3b1bd759566ea4c0fe9d7d6eb354d23d.m3u8
 #EXTINF:-1 tvg-language="en" tvg-country="uk" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1132",Video Game Heroes (1080p)
 https://amg01076-amg01076c16-samsung-gb-4793.playouts.now.amagi.tv/playlist/amg01076-lightning-kcvideogameseng-samsunggb/playlist.m3u8
 #EXTINF:-1 tvg-id="GBBD2900001VD" tvg-name="World Poker Tour (UK)" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/98kLMjj.png" group-title="esport -poker" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="WorldPokerTour.us@UK" tvg-chno="1133",World Poker Tour [UK]
 https://amg00477-samsungelectron-worldpokertour-samsunguk-81igb.amagi.tv/playlist/amg00477-samsungelectron-worldpokertour-samsunguk/playlist.m3u8
-#EXTINF:-1 tvg-id="DEBD29000013S" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD29000013S_20250107T024440SQUARE.png" tvg-language="de" tvg-country="us" group-title="esport -poker" x-original-tvg-id="WorldPokerTour.us@Germany" tvg-chno="1134",World Poker Tour [Germany]
+#EXTINF:-1 tvg-id="USBD1700009P5" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1134",World Poker Tour [US]
+https://jmp2.uk/plu-5616f9c0ada51f8004c4b091.m3u8
+#EXTINF:-1 tvg-id="DEBD29000013S" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBD29000013S_20250107T024440SQUARE.png" tvg-language="de" tvg-country="us" group-title="esport -poker" x-original-tvg-id="WorldPokerTour.us@Germany" tvg-chno="1135",World Poker Tour [Germany]
 https://jmp2.uk/plu-5ad9b7aae738977e2c312132.m3u8
-#EXTINF:-1 tvg-id="USBD1700009P5" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD1700009P5_20250602T231543SQUARE.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1135",World Poker Tour [US] (1080p)
-https://amg00218-wptenterprisesi-worldpokertour-vizious-higoh.amagi.tv/playlist/amg00218-wptenterprisesi-worldpokertour-vizious/playlist.m3u8
 #EXTINF:-1 tvg-name="World Poker Tour Poland (1080p)" tvg-logo="https://i.imgur.com/98kLMjj.png" tvg-id="USBD1700009P5" tvg-chno="1136" tvg-country="us" group-title="esport -poker" tvg-language="en" x-original-tvg-id="WorldPokerTour.us",World Poker Tour [US] (1080p)
 https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/playlist.m3u8?ads.xumo_channelId=88883102
 #EXTINF:-1 tvg-name="World poker tour – Pluto TV" tvg-logo="https://i.imgur.com/AF1ON8u.png" group-title="esport -poker" tvg-id="608016e446d73500075ea7e0" tvg-chno="1137",World poker tour – Pluto TV
