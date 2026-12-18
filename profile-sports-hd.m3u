@@ -1,7 +1,7 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
 #EXTINF:-1 tvg-id="30AGolfKingdom.us@SD" tvg-name="30A Golf Kingdom" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Lv53nh4.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="900",30A Golf Kingdom (720p)
 https://30a-tv.com/feeds/720p/53.m3u8
-#EXTINF:-1 tvg-id="ASpor.tr@SD" tvg-logo="https://i.imgur.com/ZhkZzLf.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" tvg-chno="901",A Spor (1080p)
+#EXTINF:-1 tvg-id="A.SPOR.tr" tvg-logo="https://i.imgur.com/ZhkZzLf.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" x-original-tvg-id="ASpor.tr@SD" tvg-chno="901",A Spor (1080p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8
 #EXTINF:-1 tvg-id="ACC.Digital.Network.us2" tvg-name="ACC Digital Network" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/V6Kaqha.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="ACCDigitalNetwork.us@SD" tvg-chno="902",ACC Digital Network (1080p)
 https://raycom-accdn-firetv.amagi.tv/1080p-cc/index.m3u8
@@ -42,14 +42,14 @@ https://livestream.lumpentv.com.ar/hls/lumpen.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="CBSSportsGolazoNetwork.us@SD" tvg-logo="https://i.imgur.com/eMjutHS.png" tvg-country="us" tvg-language="en" tvg-chno="924",CBS Sports Golazo Network (720p)
 https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8
 #EXTINF:-1 tvg-id="ClaroSports.mx@SD" tvg-logo="https://i.imgur.com/n0kd17r.png" tvg-country="mx" tvg-language="es" group-title="ورزشی" tvg-chno="925",Claro Sports (1080p)
-http://168.196.127.137:6001/play/a08r/index.m3u8
+http://168.196.127.137:6001/play/a08r/29022386.m3u8
 #EXTINF:-1 tvg-id="CricketGold.au@SD" tvg-logo="https://resources.cricket-australia.pulselive.com/cricket-australia/photo/2025/07/25/836eddae-4329-4542-ad17-dcd37e9d951a/Cricket-Gold-1920x1080_noBG.png" tvg-country="au" tvg-language="en" group-title="ورزشی" tvg-chno="926",Cricket Gold (1080p)
 https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/d51d86c962e8d56d6435cf6257be1ba9/0.m3u8?ads.partner=yupptv
 #EXTINF:-1 tvg-id="CRTV.cl@SD" tvg-logo="https://i2.paste.pics/bf68b159547597c39574aec9dd7c626a.png" tvg-country="cl" tvg-language="es" group-title="ورزشی" tvg-chno="927",CRTV (720p)
 https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8
 #EXTINF:-1 tvg-id="CTSport.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/%C4%8CT_sport_logo.png/960px-%C4%8CT_sport_logo.png" tvg-country="cz" tvg-language="cs" group-title="ورزشی" tvg-chno="928",CT Sport (720p)
 http://88.212.15.50/live/test_ctsport_25p/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="DraftKingsNetwork.us@SD" tvg-logo="https://i.imgur.com/SFYhgrt.png" tvg-country="us" tvg-language="en" tvg-chno="929",DraftKings Network (1080p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="DraftKings.Network.us2" tvg-logo="https://i.imgur.com/SFYhgrt.png" tvg-country="us" tvg-language="en" x-original-tvg-id="DraftKingsNetwork.us@SD" tvg-chno="929",DraftKings Network (1080p)
 https://na.linear.zype.com/e0bd0e23-a958-4e43-8164-4f2fef8876a8/fd3614bd-90bf-4530-a277-65ae3a1720c8-zype/live.m3u8
 #EXTINF:-1 tvg-id="Equidia.fr" tvg-logo="https://i.imgur.com/QPpbRcZ.png" tvg-country="fr" tvg-language="fr" group-title="ورزشی" x-original-tvg-id="Equidia.fr@SD" tvg-chno="930",Equidia (1080p)
 https://equidia-live2-p32-cdn.hexaglobe.net/60551b8fd2f216fa82c19f629bb6bcf6/6b24fbcb/equidia/equidia-mobileapp-ios-1/eqdlivepri_fre.smil/slot09_1080p.m3u8
@@ -61,53 +61,53 @@ https://ert-ucdn.broadpeak-aas.com/bpk-tv/ERTSports2/default/index.mpd
 https://ert-ucdn.broadpeak-aas.com/bpk-tv/ERTSports3/default/index.mpd
 #EXTINF:-1 tvg-name="ERT Sports 4" tvg-logo="https://i.imgur.com/gebWmAB.png" tvg-id="ERTSports4.gr" tvg-chno="934" tvg-country="gr" group-title="ورزشی",ERT Sports 4
 https://ert-ucdn.broadpeak-aas.com/bpk-tv/ERTSports4/default/index.mpd
-#EXTINF:-1 tvg-id="ESPN.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/960px-ESPN_wordmark.svg.png" tvg-country="br" tvg-language="pt" group-title="ورزشی" x-original-tvg-id="ESPN.br@HD" tvg-chno="935",ESPN (720p)
-https://streaming.sattvgo.com.br/ESPN_HD/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="ESPN2.us@HD" tvg-logo="https://i.imgur.com/00tsvjE.png" tvg-country="us" tvg-language="en" tvg-chno="936",ESPN 2 HD (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="ESPN2.us@HD" tvg-logo="https://i.imgur.com/00tsvjE.png" tvg-country="us" tvg-language="en" tvg-chno="935",ESPN 2 HD (720p)
 http://85.237.89.160:9590/usa-s/ESPN-2-HD/index.m3u8
-#EXTINF:-1 tvg-id="ESPN.3.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/ESPN3_Logo.png/960px-ESPN3_Logo.png" tvg-country="br" tvg-language="pt" group-title="ورزشی" x-original-tvg-id="ESPN3.br@HD" tvg-chno="937",ESPN 3 (720p)
-https://streaming.sattvgo.com.br/ESPN3_HD/playlist.m3u8
-#EXTINF:-1 tvg-id="ESPN.4.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/ESPN_4_logo.svg/960px-ESPN_4_logo.svg.png" tvg-country="br" tvg-language="pt" group-title="ورزشی" x-original-tvg-id="ESPN4.br@HD" tvg-chno="938",ESPN 4 (720p)
-https://streaming.sattvgo.com.br/ESPN4_HD/playlist.m3u8
-#EXTINF:-1 tvg-id="ESPN6LatinAmerica.us@SD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/ESPN_6_logo.svg/960px-ESPN_6_logo.svg.png" tvg-country="us" tvg-language="es" group-title="ورزشی" tvg-chno="939",ESPN 6 Latin America (1080p)
-http://38.250.174.39:8199/play/a01a/index.m3u8
-#EXTINF:-1 tvg-id="ESPN8TheOcho.us@ESPN8TheOchoHD" tvg-name="ESPN8: The Ocho" tvg-country="us" tvg-language="en" tvg-logo="https://images.fubo.tv/channel-config-ui/station-logos/on-dark/espn_8_the_ocho_bw.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="941",ESPN8: The Ocho
+#EXTINF:-1 tvg-id="ESPN3LatinAmerica.us@South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/ESPN3_Logo.png/960px-ESPN3_Logo.png" tvg-country="us" tvg-language="es" group-title="ورزشی" tvg-chno="936",ESPN 3 Latin America (1080p)
+http://38.250.174.39:8199/play/a01l/73488124.m3u8
+#EXTINF:-1 tvg-id="ESPN6LatinAmerica.us@SD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/ESPN_6_logo.svg/960px-ESPN_6_logo.svg.png" tvg-country="us" tvg-language="es" group-title="ورزشی" tvg-chno="937",ESPN 6 Latin America (1080p)
+http://38.250.174.39:8199/play/a01a/44033484.m3u8
+#EXTINF:-1 group-title="ورزشی" tvg-id="ESPN.HD.us2" tvg-logo="https://imgx.fubo.tv/station_logos/espn-hd_c.png" tvg-country="us" tvg-language="en" x-original-tvg-id="ESPN.us@HD" tvg-chno="938",ESPN HD (720p)
+http://85.237.89.160:9590/usa-s/ESPN-HD/index.m3u8
+#EXTINF:-1 tvg-id="ESPN8TheOcho.us@ESPN8TheOchoHD" tvg-name="ESPN8: The Ocho" tvg-country="us" tvg-language="en" tvg-logo="https://images.fubo.tv/channel-config-ui/station-logos/on-dark/espn_8_the_ocho_bw.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="939",ESPN8: The Ocho
 https://d3b6q2ou5kp8ke.cloudfront.net/ESPNTheOcho.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="ESPNU.us@HD" tvg-logo="https://i.imgur.com/HiBrysh.png" tvg-country="us" tvg-language="en" tvg-chno="942",ESPNU HD (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="ESPNU.us@HD" tvg-logo="https://i.imgur.com/HiBrysh.png" tvg-country="us" tvg-language="en" tvg-chno="940",ESPNU HD (720p)
 http://85.237.89.160:9590/usa-s/ESPN-U-HD/index.m3u8
-#EXTINF:-1 tvg-id="Eurosport1.fr@Russia" tvg-logo="https://i.imgur.com/olQJgm7.png" tvg-country="fr" tvg-language="ru" group-title="ورزشی" tvg-chno="947",Eurosport 1 (1080p)
+#EXTINF:-1 tvg-id="Eurosport1.fr@Russia" tvg-logo="https://i.imgur.com/olQJgm7.png" tvg-country="fr" tvg-language="ru" group-title="ورزشی" tvg-chno="945",Eurosport 1 (1080p)
 https://s1.iptv-24.net/blocked/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="Eurosport2.fr@Russia" tvg-logo="https://i.imgur.com/f56dHgR.png" tvg-country="fr" tvg-language="ru" group-title="ورزشی" tvg-chno="956",Eurosport 2 (1080p)
+#EXTINF:-1 tvg-id="Eurosport2.fr@Russia" tvg-logo="https://i.imgur.com/f56dHgR.png" tvg-country="fr" tvg-language="ru" group-title="ورزشی" tvg-chno="954",Eurosport 2 (1080p)
 https://s7.iptv-24.net/1452/playlist.m3u8
-#EXTINF:-1 tvg-id="Eurosport4KCzechia.cz@UHD" tvg-logo="https://web02.antik.sk/assets/img/channels/645a85b97a8257d6702639d6e540fe5b.svg" tvg-country="cz" tvg-language="cs" group-title="ورزشی" tvg-chno="959",Eurosport 4K Czechia
+#EXTINF:-1 tvg-id="Eurosport4KCzechia.cz@UHD" tvg-logo="https://web02.antik.sk/assets/img/channels/645a85b97a8257d6702639d6e540fe5b.svg" tvg-country="cz" tvg-language="cs" group-title="ورزشی" tvg-chno="957",Eurosport 4K Czechia
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://88.212.15.50/live/esp_4k_atk/playlist.m3u8
-#EXTINF:-1 tvg-id="EurovisionSport.uk@Europe" tvg-logo="https://images.ctfassets.net/2b1dkanupt14/1A1Z8Gcn2NkbJRzTjxuj6h/2c14436cdc5b78e746a256e9f0c11a70/eurovision-icon.png" tvg-country="uk" tvg-language="en" group-title="ورزشی" tvg-chno="960",Eurovision Sport (1080p)
+#EXTINF:-1 tvg-id="EurovisionSport.uk@Europe" tvg-logo="https://images.ctfassets.net/2b1dkanupt14/1A1Z8Gcn2NkbJRzTjxuj6h/2c14436cdc5b78e746a256e9f0c11a70/eurovision-icon.png" tvg-country="uk" tvg-language="en" group-title="ورزشی" tvg-chno="958",Eurovision Sport (1080p)
 https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/a7b6166f-fac5-11f1-9eeb-125f7be221a6/122/1920x1080_8854560/index.m3u8
-#EXTINF:-1 tvg-id="F1Channel.ie@US" tvg-logo="https://i.imgur.com/cjXzWsI.png" tvg-country="ie" tvg-language="en" group-title="ورزشی" tvg-chno="961",F1 Channel (1080p)
+#EXTINF:-1 tvg-id="F1Channel.ie@US" tvg-logo="https://i.imgur.com/cjXzWsI.png" tvg-country="ie" tvg-language="en" group-title="ورزشی" tvg-chno="959",F1 Channel (1080p)
 https://amg12058-c15studio-amg12058c1-lg-us-5787.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="FBTV.tr@SD" tvg-logo="https://i.imgur.com/qBVqtYd.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" tvg-chno="963",FB TV (720p)
+#EXTINF:-1 tvg-id="FBTV.tr@SD" tvg-logo="https://i.imgur.com/qBVqtYd.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" tvg-chno="961",FB TV (720p)
 http://1hskrdto.rocketcdn.com/fenerbahcetv.smil/chunklist_b1696000_sltur.m3u8
-#EXTINF:-1 tvg-id="FIFAPlus.uk@French" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="fr" group-title="ورزشی" tvg-chno="964",FIFA+ (720p)
+#EXTINF:-1 tvg-id="FIFAPlus.uk@French" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="fr" group-title="ورزشی" tvg-chno="962",FIFA+ (720p)
 https://37b4c228.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/14e0a4fc-d0bf-4d24-b779-f57501be9521/2.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@German" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="de" tvg-chno="968",FIFA+ German (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@German" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="de" tvg-chno="966",FIFA+ German (720p)
 https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@HispanicAmerica" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="es" tvg-chno="969",FIFA+ Hispanic America (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@HispanicAmerica" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="es" tvg-chno="967",FIFA+ Hispanic America (720p)
 https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@Italy" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="it" tvg-chno="970",FIFA+ Italy (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@Italy" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="it" tvg-chno="968",FIFA+ Italy (720p)
 https://5d95f7d7.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@UnitedStates" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="en" tvg-chno="971",FIFA+ United States (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlus.uk@UnitedStates" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg" tvg-country="uk" tvg-language="en" tvg-chno="969",FIFA+ United States (720p)
 https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlusWomen.uk@English" tvg-logo="https://i.ibb.co/LhpwRm8V/GB3800009-F0-20251028-T010335-SQUARE.png" tvg-country="uk" tvg-language="en" tvg-chno="972",FIFA+ Women (720p)
+#EXTINF:-1 group-title="ورزشی" tvg-id="FIFAPlusWomen.uk@English" tvg-logo="https://i.ibb.co/LhpwRm8V/GB3800009-F0-20251028-T010335-SQUARE.png" tvg-country="uk" tvg-language="en" tvg-chno="970",FIFA+ Women (720p)
 https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8
-#EXTINF:-1 group-title="ورزشی" tvg-id="FightBox.nl@HD" tvg-logo="https://i.imgur.com/mRsnztA.png" tvg-country="nl" tvg-language="en" tvg-chno="974",FightBox HD
+#EXTINF:-1 group-title="ورزشی" tvg-id="FightBox.nl@HD" tvg-logo="https://i.imgur.com/mRsnztA.png" tvg-country="nl" tvg-language="en" tvg-chno="972",FightBox HD
 https://nosignal1.antenaplay.ro/hls/fightbox-hd/index.m3u8
-#EXTINF:-1 tvg-id="FloRacing.us@HD" tvg-name="FloRacing" tvg-country="us" tvg-language="en" tvg-logo="https://a.jsrdn.com/hls/22883/floracing-247/logo_20231219_225054_24.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="975",FloRacing (1080p)
+#EXTINF:-1 tvg-id="FloRacing.us@HD" tvg-name="FloRacing" tvg-country="us" tvg-language="en" tvg-logo="https://a.jsrdn.com/hls/22883/floracing-247/logo_20231219_225054_24.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="973",FloRacing (1080p)
 https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/1080p-cc/index.m3u8
-#EXTINF:-1 tvg-id="FONTV.ru@HD" tvg-country="ru" tvg-language="ru" group-title="ورزشی" tvg-chno="976",FON TV (1080p)
+#EXTINF:-1 tvg-id="FONTV.ru@HD" tvg-country="ru" tvg-language="ru" group-title="ورزشی" tvg-chno="974",FON TV (1080p)
 https://fonstreams.mediacdn.ru/stream/fontvclear/playlist.m3u8
-#EXTINF:-1 tvg-id="FOXCentral.mx@ElSalvador" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/FOX_wordmark.svg/960px-FOX_wordmark.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" tvg-country="mx" tvg-language="es" group-title="ورزشی" tvg-chno="977",FOX Central (1080p)
-http://186.33.57.100:8000/play/a2po/index.m3u8
+#EXTINF:-1 tvg-id="FOX.mx@HD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/FOX_wordmark.svg/960px-FOX_wordmark.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" tvg-country="mx" tvg-language="es" group-title="ورزشی" tvg-chno="975",FOX (1080p)
+http://186.33.57.100:8000/play/a1t9/65348038.m3u8
+#EXTINF:-1 tvg-id="FOXCentral.mx@Guatemala" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/FOX_wordmark.svg/960px-FOX_wordmark.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" tvg-country="mx" tvg-language="es" group-title="ورزشی" tvg-chno="976",FOX Central (1080p)
+http://186.33.57.100:8000/play/a2on/80585263.m3u8
 #EXTINF:-1 group-title="ورزشی" tvg-id="FoxSports1.us@HD" tvg-logo="https://i.imgur.com/O9BapV9.png" tvg-country="us" tvg-language="en" tvg-chno="979",Fox Sports 1 (720p)
 http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8
 #EXTINF:-1 tvg-id="FTFSports.us@SD" tvg-logo="https://i.imgur.com/yvUjOI3.png" tvg-country="us" tvg-language="en" group-title="ورزشی" tvg-chno="980",FTF Sports (720p)
@@ -149,6 +149,8 @@ https://srvx1.selftv.video/dmchannel/live/chunklist_w786770772.m3u8
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/mgg_tv/live.livx/playlist.m3u8?bitrate=5192000&audioId=1&videoId=4
 #EXTINF:-1 tvg-id="Milan.TV.it" tvg-logo="https://i.imgur.com/gAMQfUw.png" tvg-country="it" tvg-language="it" group-title="ورزشی" x-original-tvg-id="MilanTV.it@SD" tvg-chno="1003",Milan TV (720p)
 http://team-tv.co:81/milan/index.m3u8
+#EXTINF:-1 tvg-id="MMATVcom.ru@SD" tvg-name="MMA-TV.com" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/QhdxNsB.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1004",MMA-TV.com (1080p)
+https://streams2.sofast.tv/vglive-sk-462904/mma_3500k.m3u8
 #EXTINF:-1 tvg-name="Monster Jam (720p)" tvg-logo="https://provider-static.plex.tv/epg/cms/production/23824964-562b-4498-9eaa-d6262cb7e0c3/Monster_Jam_Logo_on_Transparent_1500x1000_Casey_Murawski.png" tvg-id="MonsterJam.us" tvg-chno="1005" tvg-country="us" group-title="ورزشی" tvg-language="en",Monster Jam (720p)
 https://jmp2.uk/plu-65bcc9c8d77d450008b34c6b.m3u8
 #EXTINF:-1 tvg-id="More.than.Sports.TV.de" tvg-logo="https://i.imgur.com/SLrjImc.png" tvg-country="de" tvg-language="de" group-title="ورزشی" x-original-tvg-id="MoreThanSportsTV.de@SD" tvg-chno="1008",More Than Sports TV (1080p)
@@ -256,8 +258,6 @@ https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlint
 https://mumbai-edge.smartplaytv.in/Tennis2/index.m3u8
 #EXTINF:-1 tvg-id="TivibuSpor.tr@SD" tvg-logo="https://i.imgur.com/qvrKQY3.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" tvg-chno="1073",Tivibu Spor (1080p)
 https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/tivibusporhd.m3u8
-#EXTINF:-1 tvg-id="TJKTV.tr@SD" tvg-logo="https://i.imgur.com/3zHdkYG.png" tvg-country="tr" tvg-language="tr" group-title="ورزشی" tvg-chno="1074",TJK TV (1080p)
-https://tjktv-live.tjk.org/tjktv.m3u8
 #EXTINF:-1 tvg-name="TNA Wrestling Channel (720p)" tvg-id="TNAWrestlingChannel.pl" tvg-chno="1075" tvg-country="pl" group-title="ورزشی" tvg-language="en" tvg-logo="https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/11e7c52e-a7fd-48f3-b4c4-9f25dd37c36b-width200-quality90.jpeg",TNA Wrestling Channel (720p)
 https://jmp2.uk/plu-59b722526996084038c01e1b.m3u8
 #EXTINF:-1 tvg-id="TNTSportsPremium.cl@ArgentinaHD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/TNT_Sports_Premium_%28Argentina%29.png/960px-TNT_Sports_Premium_%28Argentina%29.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" tvg-country="cl" tvg-language="es" group-title="ورزشی" tvg-chno="1076",TNT Sports Premium (1080p)
