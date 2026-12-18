@@ -1,0 +1,536 @@
+const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, Tray, nativeImage, powerSaveBlocker } = require('electron');
+const dns = require('dns');
+const path = require('path');
+const fs = require('fs');
+const { spawn } = require('child_process');
+const https = require('https');
+const crypto = require('crypto');
+const zlib = require('zlib');
+const { Transform } = require('stream');
+const { pipeline } = require('stream/promises');
+
+let mainWindow = null;
+let tray = null;
+let isQuitting = false;
+let activeStreamHeaders = {
+  byHost: {},
+  defaultUa: '',
+  defaultReferer: '',
+  defaultOrigin: '',
+};
+
+const MEDIA_EXT_RE = /\.(m3u8?|ts|m4s|mp4|mkv|aac|mp3|vtt|key)(\?|#|$)/i;
+
+function isMediaRequest(details) {
+  if (!details || !details.url) return false;
+  const url = details.url;
+  if (MEDIA_EXT_RE.test(url)) return true;
+  const type = details.resourceType;
+  return type === 'media' || type === 'xhr' || type === 'fetch' || type === 'other';
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname.toLowerCase(); } catch { return ''; }
+}
+
+function applyHeaderRules(details) {
+  const requestHeaders = { ...details.requestHeaders };
+  const host = hostOf(details.url);
+  const rule = activeStreamHeaders.byHost[host] || null;
+
+  const ua = (rule && rule.ua) || activeStreamHeaders.defaultUa;
+  const referer = (rule && rule.referer) || activeStreamHeaders.defaultReferer;
+  const origin = (rule && rule.origin) || activeStreamHeaders.defaultOrigin;
+
+  if (ua) requestHeaders['User-Agent'] = ua;
+  if (referer) {
+    requestHeaders['Referer'] = referer;
+    requestHeaders['Referrer'] = referer;
+  }
+  if (origin) requestHeaders['Origin'] = origin;
+
+  if (isMediaRequest(details)) {
+    if (!requestHeaders['Accept'] || requestHeaders['Accept'] === '*/*') {
+      requestHeaders['Accept'] = '*/*';
+    }
+  }
+
+  return { requestHeaders };
+}
+
+function installHeaderInterceptor() {
+  const ses = session.defaultSession;
+  if (!ses) return;
+  try { ses.webRequest.onBeforeSendHeaders(null); } catch (_) { /* noop */ }
+
+  const filter = { urls: ['*://*/*'] };
+  ses.webRequest.onBeforeSendHeaders(filter, (details, callback) => {
+    try {
+      callback(applyHeaderRules(details));
+    } catch (e) {
+      callback({ requestHeaders: details.requestHeaders });
+    }
+  });
+}
+
+function createTray() {
+  if (tray) return tray;
+  const iconPath = path.join(__dirname, 'assets', 'icon.png');
+  let img = nativeImage.createFromPath(iconPath);
+  if (img.isEmpty()) img = nativeImage.createEmpty();
+  tray = new Tray(img.resize({ width: 16, height: 16 }));
+  tray.setToolTip('4Kings TV');
+  const contextMenu = Menu.buildFromTemplate([
+    { label: 'Show 4Kings TV', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } } },
+    { label: 'Play/Pause', click: () => { if (mainWindow) mainWindow.webContents.send('tray-command', 'toggle-play'); } },
+    { label: 'Next channel', click: () => { if (mainWindow) mainWindow.webContents.send('tray-command', 'next'); } },
+    { label: 'Previous channel', click: () => { if (mainWindow) mainWindow.webContents.send('tray-command', 'prev'); } },
+    { type: 'separator' },
+    { label: 'Quit', click: () => { isQuitting = true; app.quit(); } },
+  ]);
+  tray.setContextMenu(contextMenu);
+  tray.on('double-click', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isVisible()) mainWindow.focus();
+    else mainWindow.show();
+  });
+  return tray;
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1500,
+    height: 940,
+    minWidth: 1100,
+    minHeight: 700,
+    backgroundColor: '#0a0a1a',
+    title: '4Kings TV',
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      backgroundThrottling: true,
+    },
+    show: false,
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    try { mainWindow.maximize(); } catch (_) {}
+    mainWindow.show();
+  });
+  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  mainWindow.on('close', () => {
+    // User requested: closing the window should fully exit the app.
+    isQuitting = true;
+  });
+
+  mainWindow.on('closed', () => { mainWindow = null; });
+}
+
+app.whenReady().then(() => {
+  try {
+    session.defaultSession.setUserAgent(
+      `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/${app.getVersion()}`
+    );
+  } catch (_) { /* noop */ }
+
+  // Permissions (voice search / fullscreen)
+  try {
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+      const allowed = ['media', 'microphone', 'audioCapture', 'fullscreen', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'];
+      callback(allowed.includes(permission));
+    });
+    session.defaultSession.setPermissionCheckHandler((_wc, permission) => {
+      const allowed = ['media', 'microphone', 'audioCapture', 'fullscreen', 'notifications', 'clipboard-read', 'clipboard-sanitized-write'];
+      return allowed.includes(permission);
+    });
+  } catch (_) {}
+
+  installHeaderInterceptor();
+  createWindow();
+  try { createTray(); } catch (_) { /* tray may fail in some envs */ }
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    else if (mainWindow) mainWindow.show();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+
+app.on('before-quit', () => { isQuitting = true; });
+
+ipcMain.handle('set-stream-headers', (_event, payload) => {
+  const next = { byHost: {}, defaultUa: '', defaultReferer: '', defaultOrigin: '' };
+  if (payload && Array.isArray(payload.rules)) {
+    for (const r of payload.rules) {
+      if (!r || !r.host) continue;
+      next.byHost[String(r.host).toLowerCase()] = {
+        ua: r.ua || '',
+        referer: r.referer || '',
+        origin: r.origin || '',
+      };
+    }
+  }
+  if (payload) {
+    next.defaultUa = payload.defaultUa || '';
+    next.defaultReferer = payload.defaultReferer || '';
+    next.defaultOrigin = payload.defaultOrigin || '';
+  }
+  activeStreamHeaders = next;
+  return { ok: true };
+});
+
+ipcMain.handle('open-m3u-file', async () => {
+  const owner = mainWindow || undefined;
+  const res = await dialog.showOpenDialog(owner, {
+    title: 'Open M3U Playlist / باز کردن پلی‌لیست M3U',
+    properties: ['openFile'],
+    filters: [
+      { name: 'M3U Playlist', extensions: ['m3u', 'm3u8', 'txt'] },
+      { name: 'All Files', extensions: ['*'] },
+    ],
+  });
+  if (res.canceled || !res.filePaths || !res.filePaths[0]) return { canceled: true };
+  const filePath = res.filePaths[0];
+  const content = fs.readFileSync(filePath, 'utf-8');
+  return { canceled: false, filePath, name: path.basename(filePath), content };
+});
+
+ipcMain.handle('save-text-file', async (_event, { defaultName, content, filters }) => {
+  const owner = mainWindow || undefined;
+  const res = await dialog.showSaveDialog(owner, {
+    title: 'Save file',
+    defaultPath: defaultName || 'export.json',
+    filters: filters || [{ name: 'JSON', extensions: ['json'] }, { name: 'M3U Playlist', extensions: ['m3u'] }],
+  });
+  if (res.canceled || !res.filePath) return { canceled: true };
+  fs.writeFileSync(res.filePath, content || '', 'utf-8');
+  return { canceled: false, filePath: res.filePath };
+});
+
+ipcMain.handle('get-app-version', () => app.getVersion());
+
+function isTrustedRenderer(event) {
+  return !!(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents && event.senderFrame === event.sender.mainFrame);
+}
+
+ipcMain.handle('get-resource-usage', (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
+  const metrics = app.getAppMetrics();
+  const processes = metrics.map((metric) => ({
+    type: metric.type,
+    cpuPercent: Number(metric.cpu && metric.cpu.percentCPUUsage) || 0,
+    workingSetMb: Math.max(0, Number(metric.memory && metric.memory.workingSetSize) || 0) / 1024,
+  }));
+  return {
+    ok: true,
+    cpuPercent: processes.reduce((sum, metric) => sum + metric.cpuPercent, 0),
+    workingSetMb: processes.reduce((sum, metric) => sum + metric.workingSetMb, 0),
+    processCount: processes.length,
+    rendererCount: processes.filter((metric) => metric.type === 'Tab').length,
+    gpuCount: processes.filter((metric) => metric.type === 'GPU').length,
+  };
+});
+
+function trustedReleaseAssetUrl(value, tag, expectedName) {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' && url.hostname === 'github.com' &&
+      url.pathname === `/4kings6114/IPTV/releases/download/${tag}/${expectedName}`;
+  } catch (_) { return false; }
+}
+
+function getTrustedResponse(url, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(url);
+    const allowedHosts = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
+    if (parsed.protocol !== 'https:' || !allowedHosts.has(parsed.hostname) || redirects > 5) {
+      reject(new Error('Rejected update download host or redirect.'));
+      return;
+    }
+    const request = https.get(parsed, { headers: { 'User-Agent': `4KingsTV/${app.getVersion()}`, Accept: 'application/octet-stream' } }, (response) => {
+      if ([301, 302, 303, 307, 308].includes(response.statusCode) && response.headers.location) {
+        response.resume();
+        const nextUrl = new URL(response.headers.location, parsed).toString();
+        getTrustedResponse(nextUrl, redirects + 1).then(resolve, reject);
+        return;
+      }
+      resolve(response);
+    });
+    request.setTimeout(30000, () => request.destroy(new Error('Update download timed out.')));
+    request.on('error', reject);
+  });
+}
+
+async function downloadUpdateAsset(url, destination, maxBytes, onProgress) {
+  const response = await getTrustedResponse(url);
+  if (response.statusCode !== 200) {
+    response.resume();
+    throw new Error(`Update server returned HTTP ${response.statusCode || 0}.`);
+  }
+  const declaredLength = Number(response.headers['content-length'] || 0);
+  if (declaredLength > maxBytes) {
+    response.resume();
+    throw new Error('Update asset exceeds the allowed size.');
+  }
+  let received = 0;
+  const hash = crypto.createHash('sha256');
+  const meter = new Transform({
+    transform(chunk, _encoding, callback) {
+      received += chunk.length;
+      if (received > maxBytes) return callback(new Error('Update asset exceeds the allowed size.'));
+      hash.update(chunk);
+      if (onProgress) onProgress(received, declaredLength);
+      callback(null, chunk);
+    },
+  });
+  try {
+    await pipeline(response, meter, fs.createWriteStream(destination, { flags: 'wx' }));
+  } catch (error) {
+    try { fs.unlinkSync(destination); } catch (_) {}
+    throw error;
+  }
+  return { sha256: hash.digest('hex'), bytes: received };
+}
+
+async function downloadSmallUpdateAsset(url, maxBytes) {
+  const response = await getTrustedResponse(url);
+  if (response.statusCode !== 200) {
+    response.resume();
+    throw new Error(`Checksum server returned HTTP ${response.statusCode || 0}.`);
+  }
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of response) {
+    bytes += chunk.length;
+    if (bytes > maxBytes) throw new Error('Checksum file is unexpectedly large.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+ipcMain.handle('download-verified-update', async (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
+  const version = String(payload.version || '');
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return { ok: false, error: 'Invalid release version.' };
+  const tag = `desktop-v${version}`;
+  const installerName = `4KingsTV-Desktop-${version}-Setup.exe`;
+  const installerUrl = String(payload.installerUrl || '');
+  const checksumUrl = String(payload.checksumUrl || '');
+  if (!trustedReleaseAssetUrl(installerUrl, tag, installerName) || !trustedReleaseAssetUrl(checksumUrl, tag, 'SHA256SUMS.txt')) {
+    return { ok: false, error: 'Update assets are not from the official release.' };
+  }
+  const sender = event.sender;
+  const checksumText = await downloadSmallUpdateAsset(checksumUrl, 64 * 1024);
+  const escapedName = installerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const checksumMatch = checksumText.match(new RegExp(`^([a-f0-9]{64})\\s+${escapedName}\\s*$`, 'im'));
+  if (!checksumMatch) return { ok: false, error: 'Installer checksum is missing from SHA256SUMS.txt.' };
+
+  const downloadDir = path.join(app.getPath('temp'), '4KingsTV-updates');
+  fs.mkdirSync(downloadDir, { recursive: true });
+  const installerPath = path.join(downloadDir, installerName);
+  try { fs.unlinkSync(installerPath); } catch (_) {}
+  try {
+    const result = await downloadUpdateAsset(installerUrl, installerPath, 500 * 1024 * 1024, (received, total) => {
+      if (!sender.isDestroyed()) sender.send('update-download-progress', { received, total });
+    });
+    if (result.sha256.toLowerCase() !== checksumMatch[1].toLowerCase()) {
+      fs.unlinkSync(installerPath);
+      return { ok: false, error: 'SHA-256 verification failed; the installer was deleted.' };
+    }
+    const choice = await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      buttons: ['Run verified installer', 'Cancel'],
+      defaultId: 0,
+      cancelId: 1,
+      title: '4Kings TV update verified',
+      message: `Version ${version} downloaded and its SHA-256 checksum matches.`,
+      detail: 'The Windows installer will open normally and may request administrator approval. No silent installation will occur.',
+    });
+    if (choice.response !== 0) return { ok: true, verified: true, cancelled: true };
+    const openError = await shell.openPath(installerPath);
+    if (openError) return { ok: false, error: openError };
+    return { ok: true, verified: true, launched: true };
+  } catch (error) {
+    try { fs.unlinkSync(installerPath); } catch (_) {}
+    return { ok: false, error: String(error && error.message || error) };
+  }
+});
+
+ipcMain.handle('open-epg-file', async (event) => {
+  if (!isTrustedRenderer(event)) return { canceled: true };
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Open XMLTV / EPG file',
+    properties: ['openFile'],
+    filters: [{ name: 'XMLTV files', extensions: ['xml', 'xmltv', 'gz'] }, { name: 'All files', extensions: ['*'] }],
+  });
+  if (result.canceled || !result.filePaths[0]) return { canceled: true };
+  const input = fs.readFileSync(result.filePaths[0]);
+  if (input.length > 30 * 1024 * 1024) throw new Error('EPG file exceeds 30 MB.');
+  const xmlBuffer = /\.gz$/i.test(result.filePaths[0]) ? zlib.gunzipSync(input, { maxOutputLength: 100 * 1024 * 1024 }) : input;
+  if (xmlBuffer.length > 100 * 1024 * 1024) throw new Error('Expanded EPG file exceeds 100 MB.');
+  const xml = xmlBuffer.toString('utf8');
+  if (!/<tv\b/i.test(xml)) throw new Error('Selected file is not valid XMLTV.');
+  return { canceled: false, name: path.basename(result.filePaths[0]), content: xml };
+});
+
+ipcMain.handle('get-cached-epg', (event) => {
+  if (!isTrustedRenderer(event)) return null;
+  const cachePath = path.join(app.getPath('userData'), 'epg-cache.xml.gz');
+  if (!fs.existsSync(cachePath)) return null;
+  const compressed = fs.readFileSync(cachePath);
+  if (compressed.length > 30 * 1024 * 1024) return null;
+  const xml = zlib.gunzipSync(compressed, { maxOutputLength: 100 * 1024 * 1024 }).toString('utf8');
+  return /<tv\b/i.test(xml) ? xml : null;
+});
+
+ipcMain.handle('cache-epg', (event, content) => {
+  if (!isTrustedRenderer(event) || typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > 100 * 1024 * 1024 || !/<tv\b/i.test(content)) return { ok: false };
+  const cachePath = path.join(app.getPath('userData'), 'epg-cache.xml.gz');
+  const tempPath = `${cachePath}.tmp`;
+  try {
+    fs.writeFileSync(tempPath, zlib.gzipSync(Buffer.from(content, 'utf8')));
+    fs.renameSync(tempPath, cachePath);
+    return { ok: true };
+  } catch (_) {
+    try { fs.unlinkSync(tempPath); } catch (_) {}
+    return { ok: false };
+  }
+});
+
+ipcMain.handle('open-external', async (_event, url) => {
+  if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+    await shell.openExternal(url);
+    return { ok: true };
+  }
+  return { ok: false };
+});
+
+ipcMain.handle('toggle-fullscreen', () => {
+  if (!mainWindow) return false;
+  const next = !mainWindow.isFullScreen();
+  mainWindow.setFullScreen(next);
+  return next;
+});
+
+ipcMain.handle('toggle-always-on-top', () => {
+  if (!mainWindow) return false;
+  const next = !mainWindow.isAlwaysOnTop();
+  mainWindow.setAlwaysOnTop(next, 'floating');
+  return next;
+});
+
+ipcMain.handle('get-always-on-top', () => {
+  if (!mainWindow) return false;
+  return mainWindow.isAlwaysOnTop();
+});
+
+ipcMain.handle('minimize-window', () => {
+  if (!mainWindow) return false;
+  mainWindow.minimize();
+  return true;
+});
+
+ipcMain.handle('hide-window', () => {
+  if (!mainWindow) return false;
+  mainWindow.hide();
+  return true;
+});
+
+ipcMain.handle('show-window', () => {
+  if (!mainWindow) return false;
+  mainWindow.show();
+  mainWindow.focus();
+  return true;
+});
+
+ipcMain.handle('quit-app', () => {
+  isQuitting = true;
+  app.quit();
+  return true;
+});
+
+
+let _powerSaveBlockerId = null;
+let _networkPrefs = { preferIpv4: false, wifiPerfLock: false, dscpWmm: true };
+
+function applyNetworkPreferences(prefs = {}) {
+  _networkPrefs = { ..._networkPrefs, ...(prefs || {}) };
+  try {
+    if (dns && typeof dns.setDefaultResultOrder === 'function') {
+      dns.setDefaultResultOrder(_networkPrefs.preferIpv4 ? 'ipv4first' : 'verbatim');
+    }
+  } catch (_) {}
+}
+
+function setPlaybackPowerLock(active) {
+  try {
+    const shouldBlock = !!active && !!_networkPrefs.wifiPerfLock;
+    if (shouldBlock) {
+      if (_powerSaveBlockerId === null || !powerSaveBlocker.isStarted(_powerSaveBlockerId)) {
+        _powerSaveBlockerId = powerSaveBlocker.start('prevent-app-suspension');
+      }
+    } else {
+      if (_powerSaveBlockerId !== null && powerSaveBlocker.isStarted(_powerSaveBlockerId)) {
+        powerSaveBlocker.stop(_powerSaveBlockerId);
+      }
+      _powerSaveBlockerId = null;
+    }
+  } catch (_) {}
+}
+
+ipcMain.handle('set-network-preferences', (_event, prefs) => {
+  applyNetworkPreferences(prefs || {});
+  if (prefs && Object.prototype.hasOwnProperty.call(prefs, 'playbackActive')) {
+    setPlaybackPowerLock(!!prefs.playbackActive);
+  }
+  return { ok: true, prefs: _networkPrefs };
+});
+
+ipcMain.handle('set-playback-active', (_event, active) => {
+  setPlaybackPowerLock(!!active);
+  return { ok: true, active: !!active, blocked: _powerSaveBlockerId !== null };
+});
+ipcMain.handle('open-in-vlc', async (_event, url) => {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
+  // Best-effort: try common VLC paths, else fall back to shell.openExternal
+  const candidates = process.platform === 'win32'
+    ? [
+        'C:\\Program Files\\VideoLAN\\VLC\\vlc.exe',
+        'C:\\Program Files (x86)\\VideoLAN\\VLC\\vlc.exe',
+      ]
+    : process.platform === 'darwin'
+      ? ['/Applications/VLC.app/Contents/MacOS/VLC']
+      : ['vlc', '/usr/bin/vlc', '/usr/bin/vlc-wrapper'];
+
+  for (const cmd of candidates) {
+    try {
+      if (cmd.includes('\\') || cmd.includes('/Applications')) {
+        if (!fs.existsSync(cmd)) continue;
+      }
+      const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
+      child.unref();
+      return { ok: true, cmd };
+    } catch (_) { /* try next */ }
+  }
+  // Fallback
+  try {
+    await shell.openExternal(url);
+    return { ok: true, fallback: true };
+  } catch (e) {
+    return { ok: false, error: String(e && e.message ? e.message : e) };
+  }
+});

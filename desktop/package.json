@@ -1,0 +1,57 @@
+{
+  "name": "4kings-tv-desktop",
+  "productName": "4Kings TV",
+  "version": "1.11.0",
+  "description": "4Kings TV Desktop - IPTV player for Windows (companion to the 4Kings Android app)",
+  "author": "4Kings6114",
+  "license": "GPL-3.0-only",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:win-portable": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3",
+    "electron-packager": "17.1.2"
+  },
+  "build": {
+    "appId": "io.github.fourkings6114.iptv.desktop",
+    "productName": "4Kings TV",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "4KingsTV-Desktop-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "4Kings TV",
+      "artifactName": "4KingsTV-Desktop-${version}-Setup.${ext}"
+    }
+  }
+}

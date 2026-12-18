@@ -1,0 +1,37 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('desktopAPI', {
+  setStreamHeaders: (payload) => ipcRenderer.invoke('set-stream-headers', payload),
+  openM3uFile: () => ipcRenderer.invoke('open-m3u-file'),
+  saveTextFile: (opts) => ipcRenderer.invoke('save-text-file', opts),
+  getAppVersion: () => ipcRenderer.invoke('get-app-version'),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  toggleFullscreen: () => ipcRenderer.invoke('toggle-fullscreen'),
+  toggleAlwaysOnTop: () => ipcRenderer.invoke('toggle-always-on-top'),
+  getAlwaysOnTop: () => ipcRenderer.invoke('get-always-on-top'),
+  minimizeWindow: () => ipcRenderer.invoke('minimize-window'),
+  hideWindow: () => ipcRenderer.invoke('hide-window'),
+  showWindow: () => ipcRenderer.invoke('show-window'),
+  quitApp: () => ipcRenderer.invoke('quit-app'),
+  openInVlc: (url) => ipcRenderer.invoke('open-in-vlc', url),
+  setNetworkPreferences: (prefs) => ipcRenderer.invoke('set-network-preferences', prefs),
+  setPlaybackActive: (active) => ipcRenderer.invoke('set-playback-active', active),
+  getResourceUsage: () => ipcRenderer.invoke('get-resource-usage'),
+  downloadVerifiedUpdate: (payload) => ipcRenderer.invoke('download-verified-update', payload),
+  onUpdateDownloadProgress: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, progress) => cb(progress);
+    ipcRenderer.on('update-download-progress', listener);
+    return () => ipcRenderer.removeListener('update-download-progress', listener);
+  },
+  openEpgFile: () => ipcRenderer.invoke('open-epg-file'),
+  getCachedEpg: () => ipcRenderer.invoke('get-cached-epg'),
+  cacheEpg: (content) => ipcRenderer.invoke('cache-epg', content),
+  onTrayCommand: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, cmd) => cb(cmd);
+    ipcRenderer.on('tray-command', listener);
+    return () => ipcRenderer.removeListener('tray-command', listener);
+  },
+  platform: process.platform,
+});
