@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 17
+# count: 18
 
 Andy Haryana (576p)
 https://mumt03.tangotv.in/Dsly5z3HANDYHARYANA/index.m3u8
@@ -43,13 +43,18 @@ last_success: unknown
 
 HMTV (576p)
 https://mumbai-edge.smartplaytv.in/HMTV/index.m3u8
-http_error: HTTP 404
+timeout: Request timed out
 last_success: 2026-12-09T22:14:14.074776+00:00
 
 Jalsha Movies (1080p)
 https://box.bbaria.net:8083/Jalsha_Movie/tracks-v1a1/mono.m3u8
 http_error: HTTP 404
 last_success: 2026-12-09T22:14:09.513840+00:00
+
+Kappa TV (576p)
+https://cdn.pishow.tv/ott/live/1123/master.m3u8
+http_error: Segment check failed: HTTP 404
+last_success: 2026-12-18T19:43:29.475359+00:00
 
 Peppers TV (576p)
 https://mumt07.tangotv.in/zHjX9OFlPEPPERS/index.m3u8
