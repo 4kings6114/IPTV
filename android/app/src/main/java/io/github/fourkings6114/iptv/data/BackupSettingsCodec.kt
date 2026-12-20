@@ -12,6 +12,7 @@ object BackupSettingsCodec {
         put("quality", s.maxStreamQuality.id)
         put("view", s.viewMode.id)
         put("sort", s.sort.id)
+        put("channel_filter_presets", ChannelFilterPresetCodec.toJsonArray(s.savedChannelFilterPresets))
         put("smart_weak_network", s.smartWeakNetworkMode)
         put("battery_saver", s.batterySaver)
         put("mobile_data_saver", s.mobileDataSaver)
@@ -29,6 +30,11 @@ object BackupSettingsCodec {
             maxStreamQuality = MaxStreamQuality.entries.firstOrNull { it.id == obj.optString("quality") } ?: current.maxStreamQuality,
             viewMode = ViewMode.entries.firstOrNull { it.id == obj.optString("view") } ?: current.viewMode,
             sort = ChannelSort.entries.firstOrNull { it.id == obj.optString("sort") } ?: current.sort,
+            savedChannelFilterPresets = if (obj.has("channel_filter_presets")) {
+                ChannelFilterPresetCodec.decode(obj.optJSONArray("channel_filter_presets"))
+            } else {
+                current.savedChannelFilterPresets
+            },
             smartWeakNetworkMode = obj.opt("smart_weak_network") as? Boolean ?: current.smartWeakNetworkMode,
             batterySaver = obj.opt("battery_saver") as? Boolean ?: current.batterySaver,
             mobileDataSaver = obj.opt("mobile_data_saver") as? Boolean ?: current.mobileDataSaver,

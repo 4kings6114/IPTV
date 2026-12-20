@@ -59,11 +59,17 @@ class RecordingReceiver : BroadcastReceiver() {
                         )
                     } else {
                         val showTitle = title.ifBlank { channel.cleanName }
+                        val qos = app.repository.getTopHostQos().associateBy { it.host }
+                        val sourceIndex = io.github.fourkings6114.iptv.data.RecordingSourceSelector.bestIndex(
+                            channel = channel,
+                            qosByHost = qos,
+                        )
+                        val selectedSource = channel.sources.getOrElse(sourceIndex) { channel.primarySource }
                         val startResult = runCatching {
                             StreamRecorderService.start(
                                 context = app,
                                 channel = channel,
-                                source = channel.primarySource,
+                                source = selectedSource,
                                 title = showTitle,
                                 maxMinutes = durationMin,
                             )

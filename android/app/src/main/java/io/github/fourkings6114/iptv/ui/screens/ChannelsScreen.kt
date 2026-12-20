@@ -24,7 +24,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -34,6 +36,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -41,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,15 +66,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.ChannelFilterPreset
+import io.github.fourkings6114.iptv.data.ChannelFilterPresetCodec
 import io.github.fourkings6114.iptv.data.ChannelSort
 import io.github.fourkings6114.iptv.data.LiveTopic
 import io.github.fourkings6114.iptv.data.PlaylistPack
 import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.ViewMode
 import io.github.fourkings6114.iptv.ui.MainUiState
+import io.github.fourkings6114.iptv.ui.ChannelRecommendation
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelCompactRow
 import io.github.fourkings6114.iptv.ui.components.ChannelGridCard
+import io.github.fourkings6114.iptv.ui.components.ChannelLogo
 import io.github.fourkings6114.iptv.ui.components.InlineLivePlayerCard
 import io.github.fourkings6114.iptv.ui.components.OledChannelListItem
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
@@ -97,11 +105,16 @@ fun ChannelsScreen(
     onSetCountry: (String?) -> Unit,
     onSetOnlyEpg: (Boolean) -> Unit,
     onSetOnlyBackup: (Boolean) -> Unit,
+    onSetOnlyCatchup: (Boolean) -> Unit,
+    onSaveFilterPreset: (String) -> Unit,
+    onApplyFilterPreset: (ChannelFilterPreset) -> Unit,
+    onDeleteFilterPreset: (String) -> Unit,
     onSetLiveTopic: (LiveTopic?) -> Unit,
     onToggleHideGeo: (Boolean) -> Unit,
     onClearFilters: () -> Unit,
     onVoiceSearch: (() -> Unit)? = null,
     inlineChannel: Channel? = null,
+    selectedChannelKey: String? = null,
     onSelectInlineChannel: (Channel?) -> Unit = {},
     onFullscreenInline: (Channel, List<Channel>, Int) -> Unit = { ch, q, _ -> onPlayChannel(ch, q) },
     onFloatingChannel: (Channel) -> Unit = {},
@@ -116,10 +129,17 @@ fun ChannelsScreen(
     val lang = LocalAppLanguage.current
     var showFilters by remember { mutableStateOf(false) }
     var showPackPicker by remember(initialPackPickerOpen) { mutableStateOf(initialPackPickerOpen) }
+    var showSavePresetDialog by remember { mutableStateOf(false) }
+    var presetName by remember { mutableStateOf("") }
     var searchExpanded by remember(initialSearchOpen) {
         mutableStateOf(initialSearchOpen || state.searchQuery.isNotBlank())
     }
     val useInline = state.settings.inlinePlayerEnabled
+    val recommendations = state.recommendedChannels
+    val showRecommendations = recommendations.isNotEmpty() &&
+        state.searchQuery.isBlank() && state.selectedGroup == null && state.selectedQuality == null &&
+        state.selectedCountry == null && state.selectedLiveTopic == null && !state.onlyWithBackup &&
+        !state.onlyWithCatchup && !state.settings.onlyWithEpg && !state.settings.hideGeoBlocked
 
     val handleRowClick: (Channel) -> Unit = { ch ->
         if (useInline) {
@@ -138,6 +158,7 @@ fun ChannelsScreen(
         state.selectedCountry,
         state.selectedLiveTopic,
         state.onlyWithBackup,
+        state.onlyWithCatchup,
         state.settings.onlyWithEpg,
         state.settings.hideGeoBlocked,
         state.settings.sort,
@@ -147,6 +168,7 @@ fun ChannelsScreen(
             state.selectedCountry != null,
             state.selectedLiveTopic != null,
             state.onlyWithBackup,
+            state.onlyWithCatchup,
             state.settings.onlyWithEpg,
             state.settings.hideGeoBlocked,
             state.settings.sort != ChannelSort.DEFAULT,
@@ -327,6 +349,14 @@ fun ChannelsScreen(
             }
         }
 
+        if (showRecommendations) {
+            PersonalizedRecommendationsRow(
+                state = state,
+                channels = recommendations,
+                onClick = handleRowClick,
+            )
+        }
+
         // Adaptive Body: 2-pane split on Tablet, single horizontal pill row + spacious list on Phone
         if (isTablet) {
             Row(modifier = Modifier.fillMaxSize()) {
@@ -375,7 +405,7 @@ fun ChannelsScreen(
                         state = state,
                         isTablet = true,
                         bottomPadding = bottomPadding,
-                        watchingKey = if (useInline) inlineChannel?.key else null,
+                        watchingKey = selectedChannelKey ?: if (useInline) inlineChannel?.key else null,
                         onRowClick = handleRowClick,
                         onToggleFavorite = onToggleFavorite,
                         onChannelMenu = onChannelMenu,
@@ -432,7 +462,7 @@ fun ChannelsScreen(
                 state = state,
                 isTablet = false,
                 bottomPadding = bottomPadding,
-                watchingKey = if (useInline) inlineChannel?.key else null,
+                watchingKey = selectedChannelKey ?: if (useInline) inlineChannel?.key else null,
                 onRowClick = handleRowClick,
                 onToggleFavorite = onToggleFavorite,
                 onChannelMenu = onChannelMenu,
@@ -466,6 +496,76 @@ fun ChannelsScreen(
                     )
                     TextButton(onClick = { onClearFilters() }) {
                         Text(tr("پاک کردن همه", "Reset all"), color = palette.accent)
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = tr("فیلترهای ذخیره‌شده", "Saved filter presets"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = palette.textSecondary,
+                        )
+                        TextButton(
+                            onClick = {
+                                presetName = ""
+                                showSavePresetDialog = true
+                            },
+                        ) {
+                            Text(tr("ذخیره این ترکیب", "Save current"), color = palette.accent)
+                        }
+                    }
+                    if (state.settings.savedChannelFilterPresets.isEmpty()) {
+                        Text(
+                            text = tr("ترکیب فیلتر دلخواهت را ذخیره کن تا بعداً با یک لمس باز شود.", "Save a filter combination to reapply it with one tap."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.textMuted,
+                        )
+                    } else {
+                        state.settings.savedChannelFilterPresets.forEach { preset ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(palette.card)
+                                    .border(0.7.dp, palette.stroke, RoundedCornerShape(12.dp)),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        onApplyFilterPreset(preset)
+                                        showFilters = false
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(
+                                        text = preset.name,
+                                        color = palette.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                IconButton(onClick = { onDeleteFilterPreset(preset.id) }) {
+                                    Icon(
+                                        Icons.Filled.Close,
+                                        contentDescription = tr("حذف فیلتر ذخیره‌شده", "Delete saved filter"),
+                                        tint = palette.textMuted,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                            }
+                        }
+                        if (state.settings.savedChannelFilterPresets.size >= ChannelFilterPresetCodec.MAX_PRESETS) {
+                            Text(
+                                text = tr("حداکثر ۸ فیلتر ذخیره می‌شود؛ برای افزودن، یکی را حذف کن.", "Up to 8 presets are saved; delete one to add another."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.textMuted,
+                            )
+                        }
                     }
                 }
 
@@ -537,6 +637,29 @@ fun ChannelsScreen(
                     Switch(
                         checked = state.onlyWithBackup,
                         onCheckedChange = onSetOnlyBackup,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(
+                            text = tr("فقط شبکه‌های دارای بازپخش", "Only channels with catch-up"),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.textPrimary,
+                        )
+                        Text(
+                            text = tr("برای برنامه‌های گذشته‌ای که سرویس پشتیبانی می‌کند", "For past programmes supported by the provider"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.textMuted,
+                        )
+                    }
+                    Switch(
+                        checked = state.onlyWithCatchup,
+                        onCheckedChange = onSetOnlyCatchup,
                     )
                 }
 
@@ -613,6 +736,41 @@ fun ChannelsScreen(
                 Spacer(Modifier.height(22.dp))
             }
         }
+    }
+
+    if (showSavePresetDialog) {
+        AlertDialog(
+            onDismissRequest = { showSavePresetDialog = false },
+            title = { Text(tr("ذخیره فیلتر", "Save filter preset")) },
+            text = {
+                OutlinedTextField(
+                    value = presetName,
+                    onValueChange = { presetName = it.take(40) },
+                    singleLine = true,
+                    label = { Text(tr("نام فیلتر", "Preset name")) },
+                    placeholder = { Text(tr("مثلاً ورزش HD", "e.g. HD Sports")) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = presetName.isNotBlank() && (
+                        state.settings.savedChannelFilterPresets.size < ChannelFilterPresetCodec.MAX_PRESETS ||
+                            state.settings.savedChannelFilterPresets.any { it.name.equals(presetName.trim(), ignoreCase = true) }
+                        ),
+                    onClick = {
+                        onSaveFilterPreset(presetName.trim())
+                        showSavePresetDialog = false
+                    },
+                ) {
+                    Text(tr("ذخیره", "Save"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSavePresetDialog = false }) {
+                    Text(tr("انصراف", "Cancel"))
+                }
+            },
+        )
     }
 
     // Pack Switcher Sheet
@@ -912,6 +1070,83 @@ private fun ChannelCountBar(
 }
 
 @Composable
+private fun PersonalizedRecommendationsRow(
+    state: MainUiState,
+    channels: List<ChannelRecommendation>,
+    onClick: (Channel) -> Unit,
+) {
+    val palette = LocalOledPalette.current
+    val lang = LocalAppLanguage.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 3.dp, bottom = 4.dp),
+    ) {
+        Text(
+            text = tr("پیشنهاد زنده برای شما", "Live picks for you"),
+            style = MaterialTheme.typography.titleSmall,
+            color = palette.textPrimary,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(channels, key = { it.channel.key }) { recommendation ->
+                val channel = recommendation.channel
+                val programme = recommendation.programme
+                Column(
+                    modifier = Modifier
+                        .width(178.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(palette.card)
+                        .border(0.75.dp, palette.stroke, RoundedCornerShape(14.dp))
+                        .clickable { onClick(channel) }
+                        .padding(10.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ChannelLogo(
+                            name = state.displayNameFor(channel),
+                            logoUrl = channel.logoUrl,
+                            size = 38.dp,
+                            cornerRadius = 10.dp,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = state.displayNameFor(channel),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = palette.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = if (lang == AppLanguage.FA) recommendation.reasonFa else recommendation.reasonEn,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.accent,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    programme?.title?.takeIf { it.isNotBlank() }?.let { title ->
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 7.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ChannelCollection(
     state: MainUiState,
     isTablet: Boolean,
@@ -922,20 +1157,44 @@ private fun ChannelCollection(
     onChannelMenu: (Channel) -> Unit,
 ) {
     val palette = LocalOledPalette.current
+    val listState = rememberLazyListState()
+    val compactListState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     if (state.filteredChannels.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize().padding(32.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = if (state.sync.isSyncing) {
-                    tr("در حال دریافت شبکه‌ها...", "Loading live channels...")
-                } else {
-                    tr("هیچ شبکه‌ای با این فیلتر پیدا نشد", "No channels match your filters")
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = palette.textMuted,
-            )
+        if (state.recommendedChannels.isNotEmpty()) {
+            LazyColumn(
+                contentPadding = PaddingValues(top = 8.dp, bottom = bottomPadding + 18.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                item { PersonalizedRecommendationsRow(state, state.recommendedChannels, onRowClick) }
+                item {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = tr("فهرست کانال‌ها خالی است", "No channels in this list"),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.textMuted,
+                        )
+                    }
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(32.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (state.sync.isSyncing) {
+                        tr("در حال دریافت شبکه‌ها...", "Loading live channels...")
+                    } else {
+                        tr("هیچ شبکه‌ای با این فیلتر پیدا نشد", "No channels match your filters")
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.textMuted,
+                )
+            }
         }
         return
     }
@@ -945,6 +1204,7 @@ private fun ChannelCollection(
             val cols = if (isTablet) GridCells.Adaptive(180.dp) else GridCells.Fixed(2)
             LazyVerticalGrid(
                 columns = cols,
+                state = gridState,
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -961,6 +1221,7 @@ private fun ChannelCollection(
                         isLocked = state.isChannelLocked(ch),
                         displayName = state.displayNameFor(ch),
                         health = state.healthFor(ch),
+                        isActive = watchingKey == ch.key,
                         onClick = { onRowClick(ch) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },
@@ -970,6 +1231,7 @@ private fun ChannelCollection(
         }
         ViewMode.COMPACT -> {
             LazyColumn(
+                state = compactListState,
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = bottomPadding + 18.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
                 modifier = Modifier.fillMaxSize(),
@@ -984,6 +1246,7 @@ private fun ChannelCollection(
                         isLocked = state.isChannelLocked(ch),
                         displayName = state.displayNameFor(ch),
                         health = state.healthFor(ch),
+                        isActive = watchingKey == ch.key,
                         onClick = { onRowClick(ch) },
                         onToggleFavorite = { onToggleFavorite(ch.key) },
                         onLongClick = { onChannelMenu(ch) },
@@ -993,6 +1256,7 @@ private fun ChannelCollection(
         }
         ViewMode.LIST -> {
             LazyColumn(
+                state = listState,
                 contentPadding = PaddingValues(top = 2.dp, bottom = bottomPadding + 18.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {

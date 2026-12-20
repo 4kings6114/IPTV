@@ -13,6 +13,7 @@ from .icons import write_icons
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
 from .project_epg import file_digest
+from .publication import write_manifest
 from .simple_export import export as export_simple
 from .site_extras import guide_programmes, stage_indian
 from .storage import atomic_write, compact_json_text, json_text, read_json
@@ -48,9 +49,6 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     ):
         raise ValueError("Pages snapshot and successful runtime/playlist counts disagree")
     destination.mkdir(parents=True, exist_ok=True)
-    manifest = read_json(root / "publication.json")
-    if manifest:
-        atomic_write(destination / "publication.json", compact_json_text(manifest))
     report = public_data(dict(snapshot))
     # Update telemetry every successful build, even when the meaningful static
     # snapshot and its original publication timestamp intentionally did not churn.
@@ -266,6 +264,14 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     if indian_stats.is_file() and not indian_stats.is_symlink():
         (destination / "indian").mkdir(parents=True, exist_ok=True)
         atomic_write(destination / "indian/build_stats.txt", indian_stats.read_text(encoding="utf-8"))
+    # Pages M3Us are privacy-filtered and re-rendered, so their byte digests differ
+    # from the source-checkout publication manifest. Publish manifests for the exact
+    # files clients will fetch, keeping main and Indian bundles independently versioned.
+    write_manifest(destination)
+    indian_playlist = destination / "indian" / "playlist.m3u"
+    if indian_playlist.is_file():
+        write_manifest(indian_playlist.parent)
+
     report["site"]["icons"] = write_icons(destination / "icons")
     from .logo_mirror import copy_logo_mirror
 

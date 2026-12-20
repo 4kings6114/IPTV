@@ -287,6 +287,44 @@ enum class WeakNetLevel(
     ULTRA_EMERGENCY(240, 450_000, "خیلی ضعیف · 240p", "Ultra Weak · 240p", suggestAudioOnly = true);
 }
 
+/** Detects sustained throughput risk against the currently selected stream before a rebuffer. */
+class PredictiveBandwidthAdvisor(
+    private val confirmationSamples: Int = 2,
+    private val sampleWindowMs: Long = 20_000L,
+) {
+    private val riskySamples = ArrayDeque<Long>()
+
+    fun reset() = riskySamples.clear()
+
+    fun observe(
+        availableBps: Long,
+        selectedStreamBps: Long,
+        nowMs: Long = System.currentTimeMillis(),
+    ): WeakNetLevel? {
+        if (availableBps <= 0L) return null
+        val cutoff = nowMs - sampleWindowMs
+        while (riskySamples.isNotEmpty() && riskySamples.first() < cutoff) riskySamples.removeFirst()
+
+        var risk = WeakNetworkAdvisor.classifyBandwidthBps(availableBps)
+        if (selectedStreamBps > 0L) {
+            val headroom = availableBps.toDouble() / selectedStreamBps.toDouble()
+            if (headroom < 1.20 && selectedStreamBps >= 2_800_000L) {
+                risk = maxOf(risk, WeakNetLevel.CONSERVATIVE)
+            } else if (headroom < 0.90 && selectedStreamBps >= 1_250_000L) {
+                risk = maxOf(risk, WeakNetLevel.SURVIVAL)
+            }
+        }
+        if (risk == WeakNetLevel.NORMAL) {
+            riskySamples.clear()
+            return null
+        }
+        riskySamples.addLast(nowMs)
+        val severeDrop = availableBps < 480_000L
+        if (severeDrop || riskySamples.size >= confirmationSamples.coerceAtLeast(1)) return risk
+        return null
+    }
+}
+
 /**
  * Optional handoff to audio-only during the most severe weak-network state. Remembers whether the
  * mode was enabled automatically so video is restored on recovery, without overriding a manual
@@ -369,6 +407,15 @@ class WeakNetworkAdvisor(
         }
         val byBw = classifyBandwidthBps(estimatedBitrateBps)
         currentLevel = maxOf(currentLevel, byStalls, byBw)
+        return currentLevel
+    }
+
+    /** Applies a pre-stall risk prediction without counting it as an observed buffering event. */
+    fun applyPrediction(predicted: WeakNetLevel, nowMs: Long = System.currentTimeMillis()): WeakNetLevel {
+        if (predicted > currentLevel) {
+            currentLevel = predicted
+            lastStallMs = nowMs
+        }
         return currentLevel
     }
 

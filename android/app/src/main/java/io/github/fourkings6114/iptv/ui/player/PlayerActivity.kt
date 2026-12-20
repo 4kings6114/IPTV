@@ -250,7 +250,9 @@ class PlayerActivity : ComponentActivity() {
     private var smoothRecoveryJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private val weakNetAdvisor = io.github.fourkings6114.iptv.data.WeakNetworkAdvisor()
+    private val predictiveBandwidthAdvisor = io.github.fourkings6114.iptv.data.PredictiveBandwidthAdvisor()
     private val weakNetAudioPolicy = io.github.fourkings6114.iptv.data.WeakNetworkAudioOnlyPolicy()
+    private var lastPredictiveMirrorSwitchAtMs = 0L
     private var thermalStatusMonitor: ThermalStatusMonitor? = null
     private var thermalQualityCap: MaxStreamQuality? = null
     private var measuredBandwidthBps = -1L
@@ -374,6 +376,31 @@ class PlayerActivity : ComponentActivity() {
                     if (totalLoadTimeMs > 0 && totalBytesLoaded > 0 && bitrateEstimate > 0) {
                         measuredBandwidthBps = bitrateEstimate
                         bandwidthMeasuredAtMs = android.os.SystemClock.elapsedRealtime()
+                        if (hasPlayedFirstFrame && app.prefs.current.smartWeakNetworkMode) {
+                            val player = exoPlayer
+                            val selectedBitrate = maxOf(
+                                player?.videoFormat?.bitrate ?: 0,
+                                player?.audioFormat?.bitrate ?: 0,
+                                telemetryState.value.bitrateBps,
+                            ).toLong()
+                            val prediction = predictiveBandwidthAdvisor.observe(
+                                availableBps = bitrateEstimate,
+                                selectedStreamBps = selectedBitrate,
+                            )
+                            if (prediction != null) {
+                                val previous = weakNetLevelState.value
+                                val next = weakNetAdvisor.applyPrediction(prediction)
+                                if (next > previous) {
+                                    syncWeakNetworkLevel(next)
+                                    statusToastState.value = trLang(
+                                        app.prefs.current.language,
+                                        "پیش‌بینی افت پهنای‌باند؛ کیفیت پیش از توقف پخش کاهش یافت (${next.labelFa})",
+                                        "Bandwidth drop predicted; quality lowered before playback stalls (${next.labelEn})",
+                                    )
+                                    tryPredictiveMirrorFailover()
+                                }
+                            }
+                        }
                     }
                 }
             })
@@ -912,6 +939,39 @@ class PlayerActivity : ComponentActivity() {
         return audioModeChanged
     }
 
+    /** Opportunistically switches to a demonstrably healthier mirror while playback is still smooth. */
+    private fun tryPredictiveMirrorFailover() {
+        val settings = app.prefs.current
+        val channel = currentChannelState.value ?: return
+        if (!settings.autoFailover || !settings.smartMirrorQos || hostQosByHost.isEmpty() ||
+            channel.sources.size < 2 || !hasPlayedFirstFrame || catchupUrlOverride != null
+        ) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastPredictiveMirrorSwitchAtMs > 0L && now - lastPredictiveMirrorSwitchAtMs < 120_000L) return
+        val currentIndex = currentMirrorIdxState.value
+        val currentSource = channel.sources.getOrNull(currentIndex) ?: return
+        val currentScore = io.github.fourkings6114.iptv.data.MirrorQosRanker.scoreHost(
+            hostQosByHost[io.github.fourkings6114.iptv.data.MirrorQosRanker.extractHost(currentSource.url)],
+            currentIndex,
+        )
+        val bestIndex = io.github.fourkings6114.iptv.data.MirrorQosRanker
+            .rankMirrorIndices(channel.sources, hostQosByHost)
+            .firstOrNull { it != currentIndex && it !in triedMirrors } ?: return
+        val bestSource = channel.sources[bestIndex]
+        val bestScore = io.github.fourkings6114.iptv.data.MirrorQosRanker.scoreHost(
+            hostQosByHost[io.github.fourkings6114.iptv.data.MirrorQosRanker.extractHost(bestSource.url)],
+            bestIndex,
+        )
+        if (bestScore < currentScore + 8.0) return
+        lastPredictiveMirrorSwitchAtMs = now
+        statusToastState.value = trLang(
+            settings.language,
+            "افت اتصال پیش‌بینی شد؛ در حال جابه‌جایی به آینهٔ سالم‌تر...",
+            "Connection drop predicted; switching to a healthier mirror...",
+        )
+        playChannel(channel, bestIndex, resetTried = false)
+    }
+
     private fun onMidPlaybackStall() {
         val prev = weakNetLevelState.value
         val estBps = freshBandwidthEstimate()
@@ -1096,6 +1156,7 @@ class PlayerActivity : ComponentActivity() {
 
         currentChannelState.value = channel
         currentMirrorIdxState.value = safeIdx
+        predictiveBandwidthAdvisor.reset()
         errorDiagnosisState.value = null
         isBufferingState.value = true
         telemetryState.value = CodecTelemetry()

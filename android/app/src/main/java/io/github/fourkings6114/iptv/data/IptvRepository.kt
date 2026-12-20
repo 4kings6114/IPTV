@@ -34,7 +34,15 @@ class IptvRepository(
     private val epgLocks = KeyedMutex()
     private val metadataMutex = Mutex()
     private val activeSyncs = java.util.concurrent.atomic.AtomicInteger(0)
-    // Metadata must not hold the user behind several independent 45s read timeouts.
+    // Playlist-only timeout clients speed up mirror fallback without changing EPG/player requests.
+    private val playlistClient = PlaylistHttpPolicy.playlistClient(httpClient)
+    private val playlistManifestClient = PlaylistHttpPolicy.manifestClient(httpClient)
+    private val repositoryPlaylistDownloader = PlaylistMirrorDownloader(
+        playlistClient = playlistClient,
+        manifestClient = playlistManifestClient,
+        userAgent = APP_USER_AGENT,
+    )
+    private val customPlaylistDownloader = CustomSourceDownloader(playlistClient)
     private val customSourceDownloader = CustomSourceDownloader(httpClient)
     private val metadataClient = httpClient.newBuilder()
         .connectTimeout(7, java.util.concurrent.TimeUnit.SECONDS)
@@ -111,6 +119,32 @@ class IptvRepository(
             } else {
                 found.map { it.copy(startMs = it.startMs + shift, stopMs = it.stopMs + shift) }
             }
+        }
+        out
+    }
+
+    /** Loads a bounded EPG time window and remaps XMLTV aliases back to playlist channel keys. */
+    suspend fun loadProgrammeWindow(
+        epgPath: String,
+        channels: List<Channel>,
+        windowStartMs: Long,
+        windowEndMs: Long,
+        offsetMinutes: Int,
+        limit: Int = 12_000,
+    ): Map<String, List<EpgProgramme>> = withContext(Dispatchers.IO) {
+        if (channels.isEmpty()) return@withContext emptyMap()
+        val shift = offsetMinutes * 60_000L
+        val byEpgId = db.getUpcomingProgrammesWindow(
+            epgScope = epgPath,
+            fromMs = windowStartMs,
+            toMs = windowEndMs,
+            offsetMs = shift,
+            limit = limit,
+        )
+        val out = HashMap<String, List<EpgProgramme>>(channels.size)
+        for (channel in channels) {
+            val found = channel.epgLookupKeys().firstNotNullOfOrNull { byEpgId[it] }
+            if (!found.isNullOrEmpty()) out[channel.key] = found
         }
         out
     }
@@ -202,6 +236,12 @@ class IptvRepository(
                             alternativeEntries = altEntries,
                             backupEntries = backupEntries,
                         )
+                        if (
+                            merged.isEmpty() || merged.size != primaryEntries.size ||
+                            merged.any { it.sources.isEmpty() }
+                        ) {
+                            throw IOException("Playlist failed channel materialization validation")
+                        }
                         db.replaceChannels(pack.id, merged)
                         db.putMeta("sync_pack_${pack.id}", now.toString())
                         if (customSrc != null) {
@@ -336,32 +376,7 @@ class IptvRepository(
     private fun fetchM3uEntriesWithFallback(
         relativePath: String,
         allowRawFallback: Boolean = true,
-    ): List<RawM3uEntry> {
-        var lastError: IOException? = null
-        for (url in RepoCatalog.candidateUrls(relativePath, allowRawFallback)) {
-            val req = Request.Builder()
-                .url(url)
-                .header("User-Agent", APP_USER_AGENT)
-                .build()
-            try {
-                httpClient.newCall(req).execute().use { resp ->
-                    if (resp.isSuccessful) {
-                        val body = resp.body
-                        if (body != null) {
-                            val entries = body.charStream().buffered(32 * 1024).use { reader ->
-                                M3uParser.parseRaw(reader)
-                            }
-                            if (entries.isNotEmpty()) return entries
-                        }
-                    }
-                    lastError = IOException("HTTP ${resp.code} ($relativePath)")
-                }
-            } catch (io: IOException) {
-                lastError = io
-            }
-        }
-        throw lastError ?: IOException("Failed to fetch $relativePath")
-    }
+    ): List<RawM3uEntry> = repositoryPlaylistDownloader.fetch(relativePath, allowRawFallback)
 
     private fun fetchTextWithFallback(
         relativePath: String,
@@ -494,8 +509,7 @@ class IptvRepository(
             }
             val bytes = m3uContent.toByteArray(Charsets.UTF_8)
             require(bytes.size <= CustomSourceStore.MAX_M3U_BYTES) { "M3U file exceeds 16 MiB limit" }
-            val entries = StringReader(m3uContent).buffered().use { M3uParser.parseRaw(it) }
-            require(entries.isNotEmpty()) { "No valid stream entries found in M3U file" }
+            val entries = StringReader(m3uContent).buffered().use { M3uParser.parseValidated(it) }
             val list = getCustomSourcesSync().toMutableList()
             require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
             val id = CustomSourceStore.newId()
@@ -518,6 +532,12 @@ class IptvRepository(
                 alternativeEntries = emptyList(),
                 backupEntries = emptyList(),
             )
+            if (
+                merged.isEmpty() || merged.size != entries.size ||
+                merged.any { it.sources.isEmpty() }
+            ) {
+                throw IOException("Imported playlist failed channel materialization validation")
+            }
             db.replaceChannels(src.packId, merged)
             db.putMeta("sync_pack_${src.packId}", now.toString())
             list.add(src.copy(channelCount = merged.size))
@@ -572,17 +592,19 @@ class IptvRepository(
             val file = CustomSourceStore.localM3uFile(baseDir, src.id)
             if (!file.isFile) throw IOException("Local M3U file missing")
             if (file.length() > CustomSourceStore.MAX_M3U_BYTES) throw IOException("Local M3U exceeds 16 MiB")
-            return file.bufferedReader(Charsets.UTF_8).use { M3uParser.parseRaw(it) }
+            return file.inputStream().use { VerifiedPlaylistParser.parse(it).entries }
         }
         if (!CustomSourceStore.isSafeRemoteSourceUrl(src.m3uUrl)) {
             throw IOException("Blocked unsafe custom M3U URL")
         }
-        return customSourceDownloader.execute(src.m3uUrl) { resp ->
+        return customPlaylistDownloader.execute(src.m3uUrl) { resp ->
             val body = resp.body ?: throw IOException("Empty body")
-            val text = body.byteStream().use { ins ->
-                CustomSourceStore.readBoundedUtf8(ins, CustomSourceStore.MAX_M3U_BYTES)
+            val reportedBytes = body.contentLength()
+            val downloaded = body.byteStream().use { input -> VerifiedPlaylistParser.parse(input) }
+            if (reportedBytes >= 0L && downloaded.bytes != reportedBytes) {
+                throw IOException("Custom playlist response length is incomplete")
             }
-            StringReader(text).buffered().use { M3uParser.parseRaw(it) }
+            downloaded.entries
         }
     }
 
@@ -703,6 +725,18 @@ class IptvRepository(
 
     suspend fun deleteScheduledRecording(id: String) =
         withContext(Dispatchers.IO) { db.deleteScheduledRecording(id) }
+
+    suspend fun getCatchupQueue(): List<CatchupQueueEntry> =
+        withContext(Dispatchers.IO) { db.getCatchupQueue() }
+
+    suspend fun saveCatchupQueueEntry(entry: CatchupQueueEntry) =
+        withContext(Dispatchers.IO) { db.upsertCatchupQueueEntry(entry) }
+
+    suspend fun updateCatchupQueueStatus(id: String, status: CatchupQueueStatus) =
+        withContext(Dispatchers.IO) { db.updateCatchupQueueStatus(id, status) }
+
+    suspend fun deleteCatchupQueueEntry(id: String) =
+        withContext(Dispatchers.IO) { db.deleteCatchupQueueEntry(id) }
 
     suspend fun recordWatch(channelKey: String, mirrorIndex: Int = 0) = withContext(Dispatchers.IO) {
         db.recordWatch(channelKey, mirrorIndex)

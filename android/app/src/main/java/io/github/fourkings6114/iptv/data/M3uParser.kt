@@ -1,6 +1,7 @@
 package io.github.fourkings6114.iptv.data
 
 import java.io.BufferedReader
+import IOException
 import java.io.Reader
 import java.io.StringReader
 import java.net.URLDecoder
@@ -34,25 +35,64 @@ data class RawM3uEntry(
 object M3uParser {
     private val attrRegex = Regex("""([a-zA-Z0-9_-]+)="([^"]*)"""")
     private val resRegex = Regex("""\b(2160p|1080p|720p|576p|480p|360p|4K|UHD|FHD|HD|SD)\b""", RegexOption.IGNORE_CASE)
+    private val durationRegex = Regex("-?\\d+(?:\\.\\d+)?")
 
     fun parseRaw(text: String): List<RawM3uEntry> = parseRaw(StringReader(text))
 
-    fun parseRaw(reader: Reader): List<RawM3uEntry> {
+    fun parseRaw(reader: Reader): List<RawM3uEntry> = parseRawInternal(reader, strict = false)
+
+    /** Strict mode is used for repository downloads before replacing the last-known-good cache. */
+    fun parseValidated(reader: Reader): List<RawM3uEntry> = parseRawInternal(reader, strict = true)
+
+    private fun parseRawInternal(reader: Reader, strict: Boolean): List<RawM3uEntry> {
         val buffered = if (reader is BufferedReader) reader else BufferedReader(reader, 16 * 1024)
         val entries = ArrayList<RawM3uEntry>(256)
+        var sawHeader = false
         var pendingExtinf: String? = null
         var ua = ""
         var referer = ""
         var origin = ""
 
         buffered.forEachLine { rawLine ->
-            val line = rawLine.trim()
-            if (line.isEmpty() || line.startsWith("#EXTM3U", ignoreCase = true)) {
+            val line = rawLine.removePrefix("\uFEFF").trim()
+            if (line.isEmpty()) return@forEachLine
+            if (strict && !sawHeader) {
+                if (!(line.equals("#EXTM3U", ignoreCase = true) ||
+                        line.startsWith("#EXTM3U ", ignoreCase = true) ||
+                        line.startsWith("#EXTM3U\t", ignoreCase = true))
+                ) {
+                    throw IOException("Playlist has no #EXTM3U header")
+                }
+                sawHeader = true
                 return@forEachLine
+            }
+            if (line.startsWith("#EXTM3U", ignoreCase = true)) {
+                if (strict) throw IOException("Playlist contains an unexpected header")
+                return@forEachLine
+            }
+            if (strict && line.startsWith("#EXTINF", ignoreCase = true) &&
+                !line.startsWith("#EXTINF:", ignoreCase = true)
+            ) {
+                throw IOException("Playlist contains malformed EXTINF metadata")
             }
             when {
                 line.startsWith("#EXTINF:", ignoreCase = true) -> {
-                    pendingExtinf = line.substring(8)
+                    if (strict && pendingExtinf != null) {
+                        throw IOException("Playlist entry is missing its stream URL")
+                    }
+                    val extinf = line.substring(8)
+                    if (strict) {
+                        val comma = findTitleCommaIndex(extinf)
+                        val duration = if (comma >= 0) {
+                            extinf.substring(0, comma).trim().takeWhile { !it.isWhitespace() }
+                        } else {
+                            ""
+                        }
+                        if (comma < 0 || !durationRegex.matches(duration)) {
+                            throw IOException("Playlist contains malformed EXTINF metadata")
+                        }
+                    }
+                    pendingExtinf = extinf
                     ua = ""
                     referer = ""
                     origin = ""
@@ -95,7 +135,9 @@ object M3uParser {
                 }
                 pendingExtinf != null -> {
                     val (cleanUrl, inlineUa, inlineRef, inlineOrigin) = splitPipeUrl(line)
-                    if (isAllowedStreamUrl(cleanUrl)) {
+                    if (!isAllowedStreamUrl(cleanUrl)) {
+                        if (strict) throw IOException("Playlist contains an unsupported stream URL")
+                    } else {
                         val ext = pendingExtinf!!
                         val splitIdx = findTitleCommaIndex(ext)
                         val attrPart = if (splitIdx >= 0) ext.substring(0, splitIdx) else ext
@@ -135,7 +177,15 @@ object M3uParser {
                     referer = ""
                     origin = ""
                 }
+                !line.startsWith("#") && strict -> {
+                    throw IOException("Playlist contains a stream URL without EXTINF metadata")
+                }
             }
+        }
+        if (strict) {
+            if (!sawHeader) throw IOException("Playlist has no #EXTM3U header")
+            if (pendingExtinf != null) throw IOException("Playlist entry is missing its stream URL")
+            if (entries.isEmpty()) throw IOException("Playlist contains no usable channels")
         }
         return entries
     }

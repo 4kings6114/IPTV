@@ -662,6 +662,7 @@ fun OledChannelListItem(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (channel.hasCatchup) CatchupBadge()
                     }
                     val subtitle = nowNext?.now?.title?.takeIf { it.isNotBlank() }?.let {
                         "${tr("در حال پخش", "Watching")} · $it"
@@ -735,6 +736,7 @@ fun OledChannelListItem(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (channel.hasCatchup) CatchupBadge()
                         if (isLocked) {
                             Icon(
                                 imageVector = AppIcons.Lock,
