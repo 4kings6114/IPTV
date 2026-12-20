@@ -802,14 +802,21 @@ class MetricsHistoryTests(unittest.TestCase):
             encoding="utf-8",
         )
 
+    def _record(self):
+        # Capture stdout so ::warning:: markers never leak into CI annotations.
+        from tools.metrics_history import record
+
+        with redirect_stdout(io.StringIO()):
+            return record(self.root)
+
     def test_record_appends_entry_with_derived_fields(self):
-        from tools.metrics_history import load_history, record
+        from tools.metrics_history import load_history
 
         (self.root / ".cache/iptv").mkdir(parents=True)
         (self.root / ".cache/iptv/last_run.json").write_text(
             json.dumps(self._run()), encoding="utf-8"
         )
-        self.assertEqual(record(self.root), [])
+        self.assertEqual(self._record(), [])
         history = load_history(self.root / ".cache/iptv/metrics-history.jsonl")
         self.assertEqual(len(history), 1)
         self.assertEqual(history[0]["channels"], 100)
@@ -818,32 +825,32 @@ class MetricsHistoryTests(unittest.TestCase):
         self.assertEqual(history[0]["duration"], 100.0)
 
     def test_failed_runs_are_not_recorded_and_alert_is_cleared(self):
-        from tools.metrics_history import load_history, record
+        from tools.metrics_history import load_history
 
         (self.root / ".cache/iptv").mkdir(parents=True)
         (self.root / ".cache/iptv/metrics-alert.txt").write_text("stale\n", encoding="utf-8")
         (self.root / ".cache/iptv/last_run.json").write_text(
             json.dumps(self._run(status="failed")), encoding="utf-8"
         )
-        record(self.root)
+        self._record()
         history = load_history(self.root / ".cache/iptv/metrics-history.jsonl")
         self.assertEqual(history, [])
         self.assertFalse((self.root / ".cache/iptv/metrics-alert.txt").exists())
 
     def test_duplicate_run_timestamp_is_recorded_once(self):
-        from tools.metrics_history import load_history, record
+        from tools.metrics_history import load_history
 
         (self.root / ".cache/iptv").mkdir(parents=True, exist_ok=True)
         (self.root / ".cache/iptv/last_run.json").write_text(
             json.dumps(self._run()), encoding="utf-8"
         )
-        record(self.root)
-        record(self.root)
+        self._record()
+        self._record()
         history = load_history(self.root / ".cache/iptv/metrics-history.jsonl")
         self.assertEqual(len(history), 1)
 
     def test_duration_regression_raises_a_warning(self):
-        from tools.metrics_history import entry_from_run, load_history, record
+        from tools.metrics_history import entry_from_run, load_history
 
         self._seed(
             [
@@ -862,14 +869,14 @@ class MetricsHistoryTests(unittest.TestCase):
                                  stage_seconds={"collect": 150.0})),
             encoding="utf-8",
         )
-        warnings = record(self.root)
+        warnings = self._record()
         self.assertEqual(len(warnings), 1)
         self.assertIn("150", warnings[0])
         self.assertTrue((self.root / ".cache/iptv/metrics-alert.txt").is_file())
         self.assertEqual(len(load_history(self.root / ".cache/iptv/metrics-history.jsonl")), 6)
 
     def test_epg_drop_beyond_ten_points_raises_a_warning(self):
-        from tools.metrics_history import entry_from_run, record
+        from tools.metrics_history import entry_from_run
 
         self._seed(
             [entry_from_run(self._run(generated_at="2026-12-19T12:00:00+00:00"))]
@@ -880,12 +887,12 @@ class MetricsHistoryTests(unittest.TestCase):
                                  epg={"enabled": True, "covered": 30})),
             encoding="utf-8",
         )
-        warnings = record(self.root)
+        warnings = self._record()
         self.assertEqual(len(warnings), 1)
         self.assertIn("EPG", warnings[0])
 
     def test_normal_variation_produces_no_warning(self):
-        from tools.metrics_history import entry_from_run, record
+        from tools.metrics_history import entry_from_run
 
         self._seed(
             [entry_from_run(self._run(generated_at="2026-12-19T12:00:00+00:00"))]
@@ -896,7 +903,7 @@ class MetricsHistoryTests(unittest.TestCase):
                                  epg={"enabled": True, "covered": 48})),
             encoding="utf-8",
         )
-        self.assertEqual(record(self.root), [])
+        self.assertEqual(self._record(), [])
         self.assertFalse((self.root / ".cache/iptv/metrics-alert.txt").exists())
 
     def test_digest_text_compares_both_windows(self):
