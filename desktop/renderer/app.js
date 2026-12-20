@@ -4401,14 +4401,23 @@
         const results = (state._mirrorHealthResults || []).concat(batch);
         state._mirrorHealthResults = results;
         const langFa = state.lang === 'fa';
-        el.healthLog.innerHTML = results.map(result => {
-          const ok = result.status === 'ok';
-          const label = result.status === 'ok' ? `HTTP ${result.code} · ${langFa?'قابل دسترس':'reachable'}`
+        const rows = document.createDocumentFragment();
+        for (const result of results) {
+          const row = document.createElement('div');
+          row.classList.add('health-row', result.status === 'ok' ? 'ok' : result.status === 'inconclusive' ? 'unknown' : 'bad');
+          const number = document.createElement('span');
+          number.textContent = `#${result.sourceIndex + 1}`;
+          const status = document.createElement('span');
+          status.textContent = result.status === 'ok' ? `HTTP ${result.code} · ${langFa ? 'قابل دسترس' : 'reachable'}`
             : result.status === 'http' ? `HTTP ${result.code}`
-            : result.status === 'timeout' ? (langFa?'پایان مهلت':'Timeout')
-            : (langFa?'CORS/شبکه؛ نتیجه قطعی نیست':'CORS/network; inconclusive');
-          return `<div class="health-row ${ok?'ok':result.status==='inconclusive'?'unknown':'bad'}"><span>#${result.sourceIndex+1}</span><span>${escapeHtml(label)}</span><span>${result.latencyMs}ms</span></div>`;
-        }).join('');
+            : result.status === 'timeout' ? (langFa ? 'پایان مهلت' : 'Timeout')
+            : (langFa ? 'CORS/شبکه؛ نتیجه قطعی نیست' : 'CORS/network; inconclusive');
+          const latency = document.createElement('span');
+          latency.textContent = `${result.latencyMs}ms`;
+          row.append(number, status, latency);
+          rows.appendChild(row);
+        }
+        el.healthLog.replaceChildren(rows);
       }
       const results = state._mirrorHealthResults || [];
       delete state._mirrorHealthResults;
