@@ -588,6 +588,17 @@ jobs:
           working-directory: android
           script: gradle :app:connectedStandardDebugAndroidTest :app:connectedFossDebugAndroidTest --console=plain --stacktrace
 
+      - name: Upload Android instrumentation test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-instrumented-test-reports-${{ github.run_id }}
+          path: |
+            android/app/build/reports/androidTests/connected/
+            android/app/build/outputs/androidTest-results/connected/
+          if-no-files-found: ignore
+          retention-days: 14
+
   release:
     name: Publish GitHub Release
     needs: [build, android-instrumented]
