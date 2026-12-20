@@ -335,4 +335,15 @@ object RepoCatalog {
             listOf(pagesBaseUrl + clean)
         }
     }
+
+    fun publicationManifestPathFor(relativePlaylistPath: String): String {
+        val clean = relativePlaylistPath.trimStart('/')
+        val directory = clean.substringBeforeLast('/', missingDelimiterValue = "")
+        return if (directory.isEmpty()) "publication.json" else "$directory/publication.json"
+    }
+
+    fun publicationManifestUrls(
+        relativePlaylistPath: String,
+        allowRawFallback: Boolean = true,
+    ): List<String> = candidateUrls(publicationManifestPathFor(relativePlaylistPath), allowRawFallback)
 }

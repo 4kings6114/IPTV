@@ -621,7 +621,7 @@ fun OledChannelListItem(
                         ambientColor = palette.accent,
                         spotColor = palette.accent,
                     )
-                    .tvFocusRing(shape)
+                    .tvFocusRingOnLeanback(shape)
                     .clip(shape)
                     .background(activeGradient)
                     .border(1.dp, Color(0x52BAE6FD), shape)
@@ -662,6 +662,7 @@ fun OledChannelListItem(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (channel.hasCatchup) CatchupBadge()
                     }
                     val subtitle = nowNext?.now?.title?.takeIf { it.isNotBlank() }?.let {
                         "${tr("در حال پخش", "Watching")} · $it"
@@ -700,7 +701,7 @@ fun OledChannelListItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 2.dp)
-                    .tvFocusRing(shape)
+                    .tvFocusRingOnLeanback(shape)
                     .clip(shape)
                     .combinedClickable(onClick = onClick, onLongClick = onMenuClick)
                     .padding(horizontal = 6.dp, vertical = 8.dp),
@@ -735,6 +736,7 @@ fun OledChannelListItem(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (channel.hasCatchup) CatchupBadge()
                         if (isLocked) {
                             Icon(
                                 imageVector = AppIcons.Lock,

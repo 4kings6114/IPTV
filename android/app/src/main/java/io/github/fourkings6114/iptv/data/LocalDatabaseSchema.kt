@@ -9,6 +9,7 @@ internal object LocalDatabaseSchema {
         createV2Tables(db)
         createV3Tables(db)
         createV4Tables(db)
+        createV5Tables(db)
     }
 
     internal fun createV1Tables(db: SQLiteDatabase) {
@@ -255,5 +256,25 @@ internal object LocalDatabaseSchema {
         )
     }
 
+    fun createV5Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS catchup_queue (
+                id TEXT PRIMARY KEY,
+                channel_key TEXT NOT NULL,
+                channel_name TEXT NOT NULL,
+                channel_logo TEXT NOT NULL DEFAULT '',
+                pack_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                start_ms INTEGER NOT NULL,
+                stop_ms INTEGER NOT NULL,
+                catchup_days INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'WAITING',
+                notify_when_ready INTEGER NOT NULL DEFAULT 1
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_catchup_queue_start ON catchup_queue (start_ms ASC)")
+    }
 
 }

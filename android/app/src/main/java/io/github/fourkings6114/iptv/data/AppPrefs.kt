@@ -63,6 +63,7 @@ class AppPrefs(context: Context) {
         activePackId = prefs.getString(KEY_PACK, "full") ?: "full",
         viewMode = ViewMode.fromId(prefs.getString(KEY_VIEW_MODE, ViewMode.LIST.id)),
         sort = ChannelSort.fromId(prefs.getString(KEY_SORT, ChannelSort.DEFAULT.id)),
+        savedChannelFilterPresets = ChannelFilterPresetCodec.decode(prefs.getString(KEY_CHANNEL_FILTER_PRESETS, null)),
         autoFailover = prefs.getBoolean(KEY_AUTO_FAILOVER, true),
         ffmpegMode = FfmpegMode.fromId(prefs.getString(KEY_FFMPEG_MODE, FfmpegMode.AUTO.id)),
         bufferPreset = BufferPreset.fromId(prefs.getString(KEY_BUFFER, BufferPreset.BALANCED.id)),
@@ -188,6 +189,7 @@ class AppPrefs(context: Context) {
             putString(KEY_PACK, next.activePackId)
             putString(KEY_VIEW_MODE, next.viewMode.id)
             putString(KEY_SORT, next.sort.id)
+            putString(KEY_CHANNEL_FILTER_PRESETS, ChannelFilterPresetCodec.encode(next.savedChannelFilterPresets))
             putBoolean(KEY_AUTO_FAILOVER, next.autoFailover)
             putString(KEY_FFMPEG_MODE, next.ffmpegMode.id)
             putString(KEY_BUFFER, next.bufferPreset.id)
@@ -257,6 +259,7 @@ class AppPrefs(context: Context) {
         private const val KEY_PACK = "active_pack"
         private const val KEY_VIEW_MODE = "view_mode"
         private const val KEY_SORT = "channel_sort"
+        private const val KEY_CHANNEL_FILTER_PRESETS = "channel_filter_presets"
         private const val KEY_AUTO_FAILOVER = "auto_failover"
         private const val KEY_FFMPEG_MODE = "ffmpeg_mode"
         private const val KEY_BUFFER = "buffer_preset"

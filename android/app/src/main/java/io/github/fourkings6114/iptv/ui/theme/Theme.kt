@@ -1,5 +1,7 @@
 package io.github.fourkings6114.iptv.ui.theme
 
+import android.app.ActivityManager
+import android.content.pm.PackageManager
 import android.os.PowerManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -60,6 +62,9 @@ data class OledPalette(
 val LocalOledPalette = staticCompositionLocalOf { OledPalette() }
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.FA }
 val LocalReducedMotion = staticCompositionLocalOf { false }
+val LocalLightweightUi = staticCompositionLocalOf { false }
+/** True on Android TV / Google TV, where D-pad focus feedback is useful. */
+val LocalLeanbackDevice = staticCompositionLocalOf { false }
 
 private val FourKingsTypography = Typography(
     displaySmall = TextStyle(
@@ -145,6 +150,14 @@ fun FourKingsTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val isLeanbackDevice = remember(context) {
+        runCatching { context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) }
+            .getOrDefault(false)
+    }
+    val isLowRamDevice = remember(context) {
+        runCatching { context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true }
+            .getOrDefault(false)
+    }
     val baseDensity = LocalDensity.current
     val scaledDensity = remember(baseDensity.density, baseDensity.fontScale, appFontScale) {
         val effFont = (baseDensity.fontScale * appFontScale.scale).coerceIn(0.78f, 1.85f)
@@ -154,6 +167,7 @@ fun FourKingsTheme(
         runCatching { context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }
             .getOrDefault(false)
     }
+    val lightweightUi = reducedMotion || osPowerSave || isLowRamDevice
     val primary = Color(accent.primaryHex)
     val secondary = Color(accent.secondaryHex)
     val palette = remember(primary, secondary) {
@@ -195,6 +209,8 @@ fun FourKingsTheme(
         LocalLayoutDirection provides layoutDir,
         LocalDensity provides scaledDensity,
         LocalReducedMotion provides (reducedMotion || osPowerSave),
+        LocalLightweightUi provides lightweightUi,
+        LocalLeanbackDevice provides isLeanbackDevice,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

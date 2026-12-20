@@ -10,7 +10,12 @@ import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.BuildSummary
 import io.github.fourkings6114.iptv.data.Channel
+import io.github.fourkings6114.iptv.data.ChannelFilterPreset
+import io.github.fourkings6114.iptv.data.ChannelFilterPresetCodec
 import io.github.fourkings6114.iptv.data.ChannelHealthRecord
+import io.github.fourkings6114.iptv.data.CatchupQueueEntry
+import io.github.fourkings6114.iptv.data.CatchupQueuePolicy
+import io.github.fourkings6114.iptv.data.CatchupQueueStatus
 import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.ChannelSort
 import io.github.fourkings6114.iptv.data.CustomSource
@@ -29,7 +34,9 @@ import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
 import io.github.fourkings6114.iptv.data.NetworkDiagnosticReport
 import io.github.fourkings6114.iptv.data.NetworkDiagnostics
+import io.github.fourkings6114.iptv.data.NaturalEpgSearch
 import io.github.fourkings6114.iptv.data.NowNext
+import io.github.fourkings6114.iptv.data.ProgrammeDuplicateEngine
 import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.data.PlaylistPack
 import io.github.fourkings6114.iptv.data.TimeshiftMode
@@ -40,6 +47,7 @@ import io.github.fourkings6114.iptv.data.ProgrammeReminder
 import io.github.fourkings6114.iptv.data.RecordingEntry
 import io.github.fourkings6114.iptv.data.RecordingUiState
 import io.github.fourkings6114.iptv.data.RepoCatalog
+import io.github.fourkings6114.iptv.data.ScheduledProgrammeIdentity
 import io.github.fourkings6114.iptv.data.ScheduledRecording
 import io.github.fourkings6114.iptv.data.SyncProgress
 import io.github.fourkings6114.iptv.data.SyncWorker
@@ -53,6 +61,7 @@ import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.player.PlaybackSession
 import io.github.fourkings6114.iptv.update.ApkUpdater
 import io.github.fourkings6114.iptv.widget.PinnedChannelsWidgetProvider
+import io.github.fourkings6114.iptv.catchup.CatchupQueueScheduler
 import androidx.core.net.toUri
 import java.io.File
 import java.util.UUID
@@ -78,6 +87,7 @@ data class MainUiState(
     val dataLoaded: Boolean = false,
     val allChannels: List<Channel> = emptyList(),
     val filteredChannels: List<Channel> = emptyList(),
+    val recommendedChannels: List<ChannelRecommendation> = emptyList(),
     val groups: List<GroupCount> = emptyList(),
     val allGroupNames: List<String> = emptyList(),
     val availableCountries: List<String> = emptyList(),
@@ -86,6 +96,7 @@ data class MainUiState(
     val selectedCountry: String? = null,
     val selectedLiveTopic: LiveTopic? = null,
     val onlyWithBackup: Boolean = false,
+    val onlyWithCatchup: Boolean = false,
     val searchQuery: String = "",
     val nowNext: Map<String, NowNext> = emptyMap(),
     val nowMs: Long = System.currentTimeMillis(),
@@ -98,6 +109,7 @@ data class MainUiState(
     val channelOverrides: Map<String, ChannelOverride> = emptyMap(),
     val recordings: List<RecordingEntry> = emptyList(),
     val scheduledRecordings: List<ScheduledRecording> = emptyList(),
+    val catchupQueue: List<CatchupQueueEntry> = emptyList(),
     val exactAlarmAccessGranted: Boolean = false,
     val recordingUi: RecordingUiState = RecordingUiState(),
     val parentalUnlocked: Boolean = false,
@@ -113,6 +125,7 @@ data class MainUiState(
     val epgSearch: String = "",
     val epgChannels: List<Channel> = emptyList(),
     val epgProgrammes: Map<String, List<EpgProgramme>> = emptyMap(),
+    val epgSearchResults: List<NaturalEpgSearch.Match> = emptyList(),
     val epgLoading: Boolean = false,
     val updateChecking: Boolean = false,
     val updateInfo: UpdateInfo? = null,
@@ -155,6 +168,10 @@ data class MainUiState(
     fun isFolderLocked(folder: FavoriteFolder): Boolean =
         settings.hasParentalPin && folder.isLocked && !parentalUnlocked
 
+    /** Local-only suggestions: channels the user watches or favorites that have a live EPG now. */
+    fun personalizedRecommendations(limit: Int = 8, checkpoint: () -> Unit = {}): List<ChannelRecommendation> =
+        RecommendationEngine.recommend(this, limit, checkpoint)
+
     val hasUpdateBadge: Boolean
         get() = (updateInfo?.isNewer == true) ||
             (settings.availableUpdateTag.isNotBlank() &&
@@ -179,6 +196,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val catalogFilter = CatalogFilterEngine()
     private var filterJob: Job? = null
+    private var recommendationJob: Job? = null
     private var epgGridJob: Job? = null
     private val appInForeground = MutableStateFlow(true)
     @Volatile private var lastEpgRefreshTickMs: Long = System.currentTimeMillis()
@@ -279,10 +297,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (current.activePack.id != st.activePack.id ||
             current.settings.epgOffsetMinutes != st.settings.epgOffsetMinutes) return
         PlaybackSession.updateNowNext(refreshed)
-        _state.update { it.copy(nowMs = now, nowNext = refreshed) }
+        val refreshedCatchupQueue = if (st.catchupQueue.isNotEmpty()) {
+            repo.getCatchupQueue().filter { it.packId == current.activePack.id }
+        } else st.catchupQueue
+        _state.update { it.copy(nowMs = now, nowNext = refreshed, catchupQueue = refreshedCatchupQueue) }
         if (current.settings.onlyWithEpg || current.selectedLiveTopic != null || current.searchQuery.isNotBlank()) {
             recomputeFiltered()
+        } else {
+            recomputeRecommendations()
         }
+        if (_state.value.epgSearch.isNotBlank()) refreshEpgGrid(debounceMs = 120L)
     }
 
     private suspend fun bootInitial() {
@@ -298,6 +322,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val overrides = repo.getChannelOverridesMap()
         val recordings = repo.getRecordings()
         val scheduled = repo.getScheduledRecordings()
+        val catchupQueue = repo.getCatchupQueue().filter { it.packId == pack.id }
         val exactAlarmsAllowed = RecordingScheduler.canScheduleExactAlarms(app)
         val nowForAlarms = System.currentTimeMillis()
         scheduled.filter { it.stopMs > nowForAlarms }.forEach { RecordingScheduler.schedule(app, it) }
@@ -331,6 +356,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 channelOverrides = overrides,
                 recordings = recordings,
                 scheduledRecordings = scheduled,
+                catchupQueue = catchupQueue,
                 exactAlarmAccessGranted = exactAlarmsAllowed,
                 history = hist,
                 reminders = rems,
@@ -366,6 +392,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val pack = withContext(Dispatchers.IO) { repo.resolvePackSync(packId) }
             prefs.update { it.copy(activePackId = pack.id) }
             val cached = repo.loadCachedChannels(pack.id)
+            val catchupQueue = repo.getCatchupQueue().filter { it.packId == pack.id }
             val nowNext = repo.loadNowNext(pack.epgPath, prefs.current.epgOffsetMinutes)
             val lastSync = repo.loadLastSyncMs(pack.id)
             val lastEpg = repo.loadLastEpgSyncMs(pack.epgPath)
@@ -374,6 +401,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(
                     activePack = pack,
                     allChannels = cached,
+                    catchupQueue = catchupQueue,
                     selectedGroup = null,
                     selectedQuality = null,
                     selectedCountry = null,
@@ -439,6 +467,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val overrides = repo.getChannelOverridesMap()
             val recordings = repo.getRecordings()
             val scheduled = repo.getScheduledRecordings()
+            val catchupQueue = repo.getCatchupQueue().filter { it.packId == _state.value.activePack.id }
             val exactAlarmsAllowed = RecordingScheduler.canScheduleExactAlarms(app)
             if (exactAlarmsAllowed != _state.value.exactAlarmAccessGranted) {
                 val now = System.currentTimeMillis()
@@ -460,6 +489,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     channelOverrides = overrides,
                     recordings = recordings,
                     scheduledRecordings = scheduled,
+                    catchupQueue = catchupQueue,
                     exactAlarmAccessGranted = exactAlarmsAllowed,
                     history = hist,
                     reminders = rems,
@@ -669,52 +699,170 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         StreamRecorderService.stop(app)
     }
 
+    private suspend fun loadProgrammeBroadcasts(
+        state: MainUiState,
+        programme: EpgProgramme,
+    ): List<ProgrammeDuplicateEngine.Broadcast> {
+        val channels = state.allChannels
+        if (channels.isEmpty()) return emptyList()
+        val from = programme.startMs - 90L * 60_000L
+        val to = programme.stopMs + 90L * 60_000L
+        val programmes = repo.loadProgrammeWindow(
+            epgPath = state.activePack.epgPath,
+            channels = channels,
+            windowStartMs = from,
+            windowEndMs = to,
+            offsetMinutes = state.settings.epgOffsetMinutes,
+            limit = 4_000,
+        )
+        val byKey = channels.associateBy { it.key }
+        return programmes.flatMap { (channelKey, channelProgrammes) ->
+            val candidateChannel = byKey[channelKey] ?: return@flatMap emptyList()
+            channelProgrammes.map { candidateProgramme ->
+                ProgrammeDuplicateEngine.Broadcast(candidateChannel, candidateProgramme)
+            }
+        }
+    }
+
     fun toggleScheduledRecording(channel: Channel, programme: EpgProgramme) {
         viewModelScope.launch {
-            val id = "rec_${channel.key}@${programme.startMs}"
-            val exists = _state.value.scheduledRecordings.any { it.id == id }
+            val state = _state.value
             val isFa = prefs.current.language == AppLanguage.FA
-            if (exists) {
-                RecordingScheduler.cancel(app, id)
-                repo.deleteScheduledRecording(id)
+            val existing = repo.getScheduledRecordings().firstOrNull {
+                ScheduledProgrammeIdentity.matches(it, programme)
+            }
+            if (existing != null) {
+                RecordingScheduler.cancel(app, existing.id)
+                repo.deleteScheduledRecording(existing.id)
                 _state.update {
                     it.copy(
                         scheduledRecordings = repo.getScheduledRecordings(),
                         bannerMessage = if (isFa) "ضبط زمان‌بندی‌شده لغو شد" else "Scheduled recording canceled",
                     )
                 }
-            } else {
-                val sr = ScheduledRecording(
-                    id = id,
-                    channelKey = channel.key,
-                    channelName = _state.value.displayNameFor(channel),
-                    channelLogo = channel.logoUrl,
-                    packId = _state.value.activePack.id,
-                    title = programme.title,
-                    startMs = programme.startMs,
-                    stopMs = programme.stopMs,
+                return@launch
+            }
+
+            val target = ProgrammeDuplicateEngine.Broadcast(channel, programme)
+            val nearby = loadProgrammeBroadcasts(state, programme)
+            val bestGroup = ProgrammeDuplicateEngine.bestBroadcast(
+                target = target,
+                candidates = nearby,
+                qosByHost = state.hostQos.associateBy { it.host },
+            )
+            val chosen = bestGroup.best
+            val id = ScheduledProgrammeIdentity.id(chosen.programme)
+            val scheduled = ScheduledRecording(
+                id = id,
+                channelKey = chosen.channel.key,
+                channelName = state.displayNameFor(chosen.channel),
+                channelLogo = chosen.channel.logoUrl,
+                packId = state.activePack.id,
+                title = chosen.programme.title,
+                startMs = chosen.programme.startMs,
+                stopMs = chosen.programme.stopMs,
+            )
+            repo.saveScheduledRecording(scheduled)
+            val precision = RecordingScheduler.schedule(app, scheduled)
+            if (precision == io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.FAILED) {
+                repo.deleteScheduledRecording(scheduled.id)
+            }
+            val duplicateMessageFa = if (bestGroup.broadcasts.size > 1) {
+                " · نسخهٔ بهتر روی ${chosen.channel.cleanName} انتخاب شد"
+            } else ""
+            val duplicateMessageEn = if (bestGroup.broadcasts.size > 1) {
+                " · best broadcast selected on ${chosen.channel.cleanName}"
+            } else ""
+            val message = when (precision) {
+                io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.EXACT ->
+                    if (isFa) "ضبط با آلارم دقیق زمان‌بندی شد$duplicateMessageFa"
+                    else "Recording scheduled with an exact alarm$duplicateMessageEn"
+                io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.BEST_EFFORT ->
+                    if (isFa) "زمان‌بندی ثبت شد؛ اندروید ممکن است شروع را عقب بیندازد. برای دقت بیشتر دسترسی آلارم دقیق را فعال کنید.$duplicateMessageFa"
+                    else "Scheduled best-effort; Android may delay the start. Grant exact-alarm access for better timing.$duplicateMessageEn"
+                io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.FAILED ->
+                    if (isFa) "ثبت آلارم ضبط ناموفق بود؛ تنظیمات آلارم را بررسی و دوباره تلاش کنید."
+                    else "Could not register the recording alarm. Check alarm access and try again."
+            }
+            _state.update {
+                it.copy(
+                    scheduledRecordings = repo.getScheduledRecordings(),
+                    bannerMessage = message,
                 )
-                repo.saveScheduledRecording(sr)
-                val precision = RecordingScheduler.schedule(app, sr)
-                if (precision == io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.FAILED) {
-                    repo.deleteScheduledRecording(sr.id)
-                }
-                val message = when (precision) {
-                    io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.EXACT ->
-                        if (isFa) "ضبط با آلارم دقیق زمان‌بندی شد" else "Recording scheduled with an exact alarm"
-                    io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.BEST_EFFORT ->
-                        if (isFa) "زمان‌بندی ثبت شد؛ اندروید ممکن است شروع را عقب بیندازد. برای دقت بیشتر دسترسی آلارم دقیق را فعال کنید."
-                        else "Scheduled best-effort; Android may delay the start. Grant exact-alarm access for better timing."
-                    io.github.fourkings6114.iptv.dvr.RecordingAlarmPolicy.Precision.FAILED ->
-                        if (isFa) "ثبت آلارم ضبط ناموفق بود؛ تنظیمات آلارم را بررسی و دوباره تلاش کنید."
-                        else "Could not register the recording alarm. Check alarm access and try again."
-                }
+            }
+        }
+    }
+
+    fun toggleCatchupQueue(channel: Channel, programme: EpgProgramme, notifyWhenReady: Boolean = true) {
+        viewModelScope.launch {
+            val state = _state.value
+            val existing = repo.getCatchupQueue().firstOrNull {
+                it.packId == state.activePack.id && CatchupQueuePolicy.matches(it, programme)
+            }
+            if (existing != null) {
+                CatchupQueueScheduler.cancel(app, existing.id)
+                repo.deleteCatchupQueueEntry(existing.id)
                 _state.update {
                     it.copy(
-                        scheduledRecordings = repo.getScheduledRecordings(),
-                        bannerMessage = message,
+                        catchupQueue = repo.getCatchupQueue().filter { it.packId == _state.value.activePack.id },
+                        bannerMessage = if (prefs.current.language == AppLanguage.FA) {
+                            "برنامه از صف بازپخش حذف شد"
+                        } else "Removed from the Catch-up queue",
                     )
                 }
+                return@launch
+            }
+
+            val target = ProgrammeDuplicateEngine.Broadcast(channel, programme)
+            val nearby = loadProgrammeBroadcasts(state, programme)
+            val bestGroup = ProgrammeDuplicateEngine.bestBroadcast(
+                target = target,
+                candidates = nearby,
+                qosByHost = state.hostQos.associateBy { it.host },
+                requireCatchup = true,
+            )
+            val chosen = bestGroup.best
+            if (!chosen.channel.hasCatchup) {
+                _state.update {
+                    it.copy(bannerMessage = if (prefs.current.language == AppLanguage.FA) {
+                        "برای این برنامه منبع بازپخش (Catch-up) پیدا نشد"
+                    } else "No Catch-up source was found for this programme")
+                }
+                return@launch
+            }
+            val queuedProgramme = chosen.programme
+            val entry = CatchupQueueEntry(
+                id = "${state.activePack.id}_${CatchupQueuePolicy.id(queuedProgramme)}",
+                channelKey = chosen.channel.key,
+                channelName = state.displayNameFor(chosen.channel),
+                channelLogo = chosen.channel.logoUrl,
+                packId = state.activePack.id,
+                title = queuedProgramme.title,
+                startMs = queuedProgramme.startMs,
+                stopMs = queuedProgramme.stopMs,
+                catchupDays = chosen.channel.catchupDays.coerceAtLeast(1),
+                status = CatchupQueueStatus.WAITING,
+                notifyWhenReady = notifyWhenReady,
+            )
+            repo.saveCatchupQueueEntry(entry)
+            CatchupQueueScheduler.schedule(app, entry)
+            _state.update {
+                it.copy(
+                    catchupQueue = repo.getCatchupQueue().filter { it.packId == _state.value.activePack.id },
+                    bannerMessage = if (prefs.current.language == AppLanguage.FA) {
+                        "به صف بازپخش افزوده شد؛ هنگام آماده‌شدن اعلان می‌گیری"
+                    } else "Added to Catch-up queue; you'll be notified when the replay is ready",
+                )
+            }
+        }
+    }
+
+    fun removeCatchupQueueEntry(id: String) {
+        viewModelScope.launch {
+            CatchupQueueScheduler.cancel(app, id)
+            repo.deleteCatchupQueueEntry(id)
+            _state.update { current ->
+                current.copy(catchupQueue = repo.getCatchupQueue().filter { entry -> entry.packId == current.activePack.id })
             }
         }
     }
@@ -869,6 +1017,75 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         recomputeFiltered()
     }
 
+    fun setOnlyWithCatchup(enabled: Boolean) {
+        _state.update { it.copy(onlyWithCatchup = enabled) }
+        recomputeFiltered()
+    }
+
+    fun saveChannelFilterPreset(name: String) {
+        val trimmedName = name.trim().take(40)
+        if (trimmedName.isBlank()) return
+        val st = _state.value
+        val settings = prefs.current
+        val preset = ChannelFilterPreset(
+            id = UUID.randomUUID().toString(),
+            name = trimmedName,
+            searchQuery = st.searchQuery.take(120),
+            selectedGroup = st.selectedGroup,
+            selectedQuality = st.selectedQuality,
+            selectedCountry = st.selectedCountry,
+            selectedLiveTopic = st.selectedLiveTopic,
+            onlyWithBackup = st.onlyWithBackup,
+            onlyWithEpg = settings.onlyWithEpg,
+            onlyWithCatchup = st.onlyWithCatchup,
+            hideGeoBlocked = settings.hideGeoBlocked,
+            sort = settings.sort,
+            viewMode = settings.viewMode,
+        )
+        prefs.update { settings ->
+            val existing = settings.savedChannelFilterPresets
+                .firstOrNull { it.name.equals(trimmedName, ignoreCase = true) }
+            if (existing == null && settings.savedChannelFilterPresets.size >= ChannelFilterPresetCodec.MAX_PRESETS) {
+                return@update settings
+            }
+            val replacement = preset.copy(id = existing?.id ?: preset.id)
+            val updated = settings.savedChannelFilterPresets
+                .filterNot { it.id == replacement.id || it.name.equals(trimmedName, ignoreCase = true) }
+                .plus(replacement)
+            settings.copy(savedChannelFilterPresets = updated)
+        }
+    }
+
+    fun applyChannelFilterPreset(preset: ChannelFilterPreset) {
+        prefs.update {
+            it.copy(
+                sort = preset.sort,
+                viewMode = preset.viewMode,
+                onlyWithEpg = preset.onlyWithEpg,
+                hideGeoBlocked = preset.hideGeoBlocked,
+            )
+        }
+        _state.update {
+            it.copy(
+                settings = prefs.current,
+                searchQuery = preset.searchQuery,
+                selectedGroup = preset.selectedGroup,
+                selectedQuality = preset.selectedQuality,
+                selectedCountry = preset.selectedCountry,
+                selectedLiveTopic = preset.selectedLiveTopic,
+                onlyWithBackup = preset.onlyWithBackup,
+                onlyWithCatchup = preset.onlyWithCatchup,
+            )
+        }
+        recomputeFiltered()
+    }
+
+    fun deleteChannelFilterPreset(presetId: String) {
+        prefs.update { settings ->
+            settings.copy(savedChannelFilterPresets = settings.savedChannelFilterPresets.filterNot { it.id == presetId })
+        }
+    }
+
     fun setOnlyWithEpg(enabled: Boolean) {
         prefs.update { it.copy(onlyWithEpg = enabled) }
     }
@@ -881,6 +1098,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 selectedCountry = null,
                 selectedLiveTopic = null,
                 onlyWithBackup = false,
+                onlyWithCatchup = false,
                 searchQuery = "",
             )
         }
@@ -895,6 +1113,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val updated = if (currentlyFav) _state.value.favorites - channelKey
             else _state.value.favorites + channelKey
             _state.update { it.copy(favorites = updated) }
+            recomputeFiltered()
         }
     }
 
@@ -903,6 +1122,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repo.recordWatch(channel.key, mirrorIdx)
             val hist = repo.getHistory()
             _state.update { it.copy(history = hist) }
+            recomputeFiltered()
         }
     }
 
@@ -910,6 +1130,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repo.clearHistory()
             _state.update { it.copy(history = emptyList()) }
+            recomputeFiltered()
         }
     }
 
@@ -941,25 +1162,71 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (debounceMs > 0L) delay(debounceMs)
             val st = _state.value
             val q = st.epgSearch.trim()
-            val search = io.github.fourkings6114.iptv.data.ChannelSearch.prepare(q)
+            val channelSearch = io.github.fourkings6114.iptv.data.ChannelSearch.prepare(q)
             val hidden = st.settings.hiddenGroups
-            val candidates = withContext(Dispatchers.Default) {
-                // Stop at the display limit rather than materializing every matching channel.
-                st.allChannels.asSequence().filter { ch ->
+            val searchableChannels = withContext(Dispatchers.Default) {
+                st.allChannels.asSequence().filter { channel ->
                     coroutineContext.ensureActive()
-                    if (ch.group in hidden) return@filter false
-                    val channelOverride = st.channelOverrides[ch.key]
-                    if (channelOverride?.hidden == true) return@filter false
-                    if (st.settings.kidsMode && !st.parentalUnlocked && !ParentalLock.isChannelKidsFriendly(ch)) {
+                    if (channel.group in hidden || st.channelOverrides[channel.key]?.hidden == true) return@filter false
+                    if (st.settings.kidsMode && !st.parentalUnlocked && !ParentalLock.isChannelKidsFriendly(channel)) {
                         return@filter false
                     }
-                    if (st.epgGroup != null && ch.group != st.epgGroup) return@filter false
-                    val nn = st.nowNextFor(ch) ?: return@filter false
-                    search.matches(ch.cleanName, ch.name, channelOverride?.customName.orEmpty(),
-                        ch.number?.toString().orEmpty(), nn.now?.title.orEmpty(), nn.next?.title.orEmpty())
-                }.take(160).toList()
+                    if (st.isChannelLocked(channel)) return@filter false
+                    st.epgGroup == null || channel.group == st.epgGroup
+                }.toList()
             }
-            _state.update { it.copy(epgLoading = true, epgChannels = candidates) }
+            val candidates = if (q.isBlank()) {
+                searchableChannels.filter { st.nowNextFor(it) != null }.take(160)
+            } else {
+                // Keep the existing channel/Now-Next filter as the guide context while the full
+                // programme search below resolves natural-language queries across the whole EPG.
+                searchableChannels.filter { channel ->
+                    val nn = st.nowNextFor(channel) ?: return@filter false
+                    channelSearch.matches(
+                        channel.cleanName,
+                        channel.name,
+                        st.channelOverrides[channel.key]?.customName.orEmpty(),
+                        channel.number?.toString().orEmpty(),
+                        nn.now?.title.orEmpty(),
+                        nn.next?.title.orEmpty(),
+                    )
+                }.take(160)
+            }
+            _state.update {
+                it.copy(
+                    epgLoading = true,
+                    epgChannels = candidates,
+                    epgSearchResults = emptyList(),
+                    epgProgrammes = if (q.isBlank()) it.epgProgrammes else emptyMap(),
+                )
+            }
+
+            if (q.isNotBlank()) {
+                val query = NaturalEpgSearch.parse(q, nowMs = st.nowMs)
+                val start = query.fromMs ?: (st.nowMs - 6L * 3_600_000L)
+                val end = query.toMs ?: (st.nowMs + 72L * 3_600_000L)
+                val programmes = repo.loadProgrammeWindow(
+                    epgPath = st.activePack.epgPath,
+                    channels = searchableChannels,
+                    windowStartMs = start,
+                    windowEndMs = end,
+                    offsetMinutes = st.settings.epgOffsetMinutes,
+                )
+                val searchResults = withContext(Dispatchers.Default) {
+                    val context = coroutineContext
+                    NaturalEpgSearch.search(
+                        query = query,
+                        channels = searchableChannels,
+                        programmesByChannelKey = programmes,
+                        nowMs = st.nowMs,
+                        qosByHost = st.hostQos.associateBy { it.host },
+                        maxResults = 120,
+                    ) { context.ensureActive() }
+                }
+                _state.update { it.copy(epgSearchResults = searchResults, epgLoading = false) }
+                return@launch
+            }
+
             val start = st.epgWindowStartMs
             val end = start + st.epgWindowHours * 3_600_000L
             val programmes = repo.loadTimelineProgrammes(
@@ -969,7 +1236,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 windowEndMs = end,
                 offsetMinutes = st.settings.epgOffsetMinutes,
             )
-            _state.update { it.copy(epgProgrammes = programmes, epgLoading = false) }
+            _state.update { it.copy(epgProgrammes = programmes, epgSearchResults = emptyList(), epgLoading = false) }
         }
     }
 
@@ -1542,6 +1809,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (_state.value.activePack.id != pack.id || prefs.current.epgOffsetMinutes != clamped) return@launch
             PlaybackSession.updateNowNext(nn)
             _state.update { it.copy(nowNext = nn) }
+            recomputeFiltered()
             refreshEpgGrid()
         }
     }
@@ -1562,8 +1830,48 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshEpgGrid()
     }
 
+    private fun recomputeRecommendations(debounceMs: Long = 180L) {
+        recommendationJob?.cancel()
+        val queued = _state.value
+        val hasActiveFilters = queued.searchQuery.isNotBlank() || queued.selectedGroup != null ||
+            queued.selectedQuality != null || queued.selectedCountry != null || queued.selectedLiveTopic != null ||
+            queued.onlyWithBackup || queued.onlyWithCatchup || queued.settings.onlyWithEpg || queued.settings.hideGeoBlocked
+        if (queued.allChannels.isEmpty() || (queued.favorites.isEmpty() && queued.history.isEmpty()) || hasActiveFilters) {
+            _state.update { if (it.recommendedChannels.isEmpty()) it else it.copy(recommendedChannels = emptyList()) }
+            return
+        }
+        recommendationJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
+            val snapshot = _state.value
+            val recommendations = withContext(Dispatchers.Default) {
+                val context = coroutineContext
+                snapshot.personalizedRecommendations(limit = 8) { context.ensureActive() }
+            }
+            _state.update { current ->
+                val snapshotStillCurrent = current.activePack.id == snapshot.activePack.id &&
+                    current.allChannels === snapshot.allChannels &&
+                    current.history === snapshot.history && current.favorites === snapshot.favorites &&
+                    current.nowNext === snapshot.nowNext && current.nowMs == snapshot.nowMs &&
+                    current.settings.hiddenGroups == snapshot.settings.hiddenGroups &&
+                    current.settings.lockedGroups == snapshot.settings.lockedGroups &&
+                    current.settings.parentalEnabled == snapshot.settings.parentalEnabled &&
+                    current.settings.hasParentalPin == snapshot.settings.hasParentalPin &&
+                    current.settings.kidsMode == snapshot.settings.kidsMode &&
+                    current.parentalUnlocked == snapshot.parentalUnlocked &&
+                    current.channelOverrides === snapshot.channelOverrides &&
+                    current.folders === snapshot.folders && current.folderChannelMap === snapshot.folderChannelMap &&
+                    current.searchQuery.isBlank() && current.selectedGroup == null && current.selectedQuality == null &&
+                    current.selectedCountry == null && current.selectedLiveTopic == null &&
+                    !current.onlyWithBackup && !current.onlyWithCatchup &&
+                    !current.settings.onlyWithEpg && !current.settings.hideGeoBlocked
+                if (snapshotStillCurrent) current.copy(recommendedChannels = recommendations) else current
+            }
+        }
+    }
+
     private fun recomputeFiltered(debounceMs: Long = 0L) {
         filterJob?.cancel()
+        recomputeRecommendations()
         filterJob = viewModelScope.launch {
             if (debounceMs > 0L) delay(debounceMs)
             val st = _state.value
