@@ -1,11 +1,12 @@
 OK: 100 channels
 Added: 0 | Removed: 0 | Unavailable links: 18
-URL changes: 0 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 9 | Cached successes: 160 | Dead backoff: 9
-Retained unverified: 0
-Channels with manual alternative: 42
-EPG: 52/100 covered (52.0%) | Missing: 48 | Rewritten IDs: 56
+URL changes: 10 | Quality up/down: 0/0 | Recovered: 0
+Checked now: 7 | Cached successes: 158 | Dead backoff: 13
+Retained unverified: 1
+Channels with manual alternative: 43
+EPG: 65/100 covered (65.0%) | Missing: 35 | Rewritten IDs: 58
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
+Playback (ffmpeg): 33/36 decoded | Timeout: 2 | Failed: 1 | Anomalies: silent=1
   فیلم هندی و بالیوود: 52
   موزیک هندی: 48
-Published: 2026-12-19T19:12:13.305614+00:00
+Published: 2026-12-20T09:18:12.856127+00:00
