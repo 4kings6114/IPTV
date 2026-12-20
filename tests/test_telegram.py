@@ -3,6 +3,7 @@ import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from iptv_builder.telegram import main, message_text, send_message
 from tests.helpers import Response
@@ -101,6 +102,56 @@ class TelegramTests(unittest.TestCase):
         opened.return_value = Response(b'{"ok": false}', "application/json")
         with self.assertRaises(RuntimeError):
             send_message("test-token", "test-chat", "message")
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_retries_transient_network_failure_then_succeeds(self, opened, napped):
+        opened.side_effect = [
+            URLError("temporary resolution failure"),
+            Response(b'{"ok": true}', "application/json"),
+        ]
+        send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 2)
+        napped.assert_called_once()
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_retries_rate_limit_then_succeeds(self, opened, napped):
+        opened.side_effect = [
+            HTTPError(
+                "https://api.telegram.org/x", 429, "Too Many Requests", {}, io.BytesIO(b"")
+            ),
+            Response(b'{"ok": true}', "application/json"),
+        ]
+        send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 2)
+        napped.assert_called_once()
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_gives_up_after_bounded_transient_attempts(self, opened, napped):
+        opened.side_effect = URLError("network down")
+        with self.assertRaises(URLError):
+            send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 3)
+        self.assertEqual(napped.call_count, 2)
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_never_retries_permanent_rejections(self, opened, napped):
+        opened.return_value = Response(b'{"ok": false}', "application/json")
+        with self.assertRaises(RuntimeError):
+            send_message("test-token", "test-chat", "hello")
+        opened.assert_called_once()
+        napped.assert_not_called()
+
+        opened.side_effect = HTTPError(
+            "https://api.telegram.org/x", 401, "Unauthorized", {}, io.BytesIO(b"")
+        )
+        with self.assertRaises(HTTPError):
+            send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 2)
+        napped.assert_not_called()
 
 
 class PublicationSummaryTests(unittest.TestCase):

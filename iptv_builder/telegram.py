@@ -3,12 +3,19 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 from .alerts import alert_plan
 from .network_safety import open_public_url
 from .storage import atomic_write, json_text, read_json
+
+# Transient Telegram/network conditions only: rate limits and server errors.
+_TRANSIENT_HTTP = {429, 500, 502, 503, 504}
+_TRANSIENT_ATTEMPTS = 3
+_TRANSIENT_BACKOFF = 2.0
 
 
 def _clean_name(value: object, limit: int = 120) -> str:
@@ -269,21 +276,40 @@ def indian_message_text(report: dict, repository: str, run_id: str) -> str:
     return "\n".join(lines)
 
 def send_message(token: str, chat_id: str, text: str) -> None:
+    """Send every chunk, retrying transient network failures with backoff.
+
+    Permanent rejections (HTTP 4xx other than 429, or ``ok: false``) raise
+    immediately; the caller already withholds delivery state so a later run
+    can send the summary again.
+    """
     chunks = utf16_chunks(text) or [""]
     for chunk in chunks:
         payload = json.dumps(
             {"chat_id": chat_id, "text": chunk, "disable_web_page_preview": True}
         ).encode("utf-8")
-        request = Request(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with open_public_url(request, timeout=20) as response:
-            result = json.loads(response.read(65536))
-        if result.get("ok") is not True:
-            raise RuntimeError("Telegram API did not accept the message")
+        for attempt in range(1, _TRANSIENT_ATTEMPTS + 1):
+            request = Request(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with open_public_url(request, timeout=20) as response:
+                    result = json.loads(response.read(65536))
+            except HTTPError as error:
+                if error.code in _TRANSIENT_HTTP and attempt < _TRANSIENT_ATTEMPTS:
+                    time.sleep(_TRANSIENT_BACKOFF * attempt)
+                    continue
+                raise
+            except (URLError, TimeoutError, OSError):
+                if attempt < _TRANSIENT_ATTEMPTS:
+                    time.sleep(_TRANSIENT_BACKOFF * attempt)
+                    continue
+                raise
+            if result.get("ok") is not True:
+                raise RuntimeError("Telegram API did not accept the message")
+            break
 
 
 def main() -> int:
