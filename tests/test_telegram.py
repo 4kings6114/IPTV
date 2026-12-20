@@ -136,6 +136,35 @@ class TelegramTests(unittest.TestCase):
         self.assertEqual(opened.call_count, 3)
         self.assertEqual(napped.call_count, 2)
 
+    def test_metrics_alert_reaches_the_notification_even_without_changes(self):
+        from pathlib import Path
+
+        env = {
+            "TG_TOKEN": "synthetic-token",
+            "TG_CHAT": "synthetic-chat",
+            "GITHUB_REPOSITORY": "owner/repo",
+            "GITHUB_RUN_ID": "77",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "BUILD_JOB_STATUS": "success",
+            "PLAYLIST_CHANGED": "false",
+        }
+        metrics = Path(".cache/iptv/metrics-alert.txt")
+        metrics.parent.mkdir(parents=True, exist_ok=True)
+        metrics.write_text("مدت build از 100s به 150s رسید.\n", encoding="utf-8")
+        self.addCleanup(metrics.unlink, missing_ok=True)
+        with (
+            patch.dict("os.environ", env, clear=True),
+            patch("iptv_builder.telegram.read_json", side_effect=[{}, {}]),
+            patch("iptv_builder.telegram.send_message") as sent,
+            patch("iptv_builder.telegram.atomic_write"),
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(main(), 0)
+        sent.assert_called_once()
+        text = sent.call_args.args[2]
+        self.assertIn("هشدار عملکرد", text)
+        self.assertIn("150s", text)
+
     @patch("iptv_builder.telegram.time.sleep")
     @patch("iptv_builder.telegram.open_public_url")
     def test_send_never_retries_permanent_rejections(self, opened, napped):
