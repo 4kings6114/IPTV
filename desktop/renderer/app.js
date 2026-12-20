@@ -692,6 +692,10 @@
     epgMappings: {},        // user-confirmed local channel key -> EPG key
     hiddenChannels: {},    // key -> true
     loading: false,
+    refreshing: false,
+    loadedPackId: null,
+    packLoadGeneration: 0,
+    playlistSync: null,
     loadingError: null,
     packCache: new Map(),  // packId -> {channels, ts}
     buildMeta: null,       // {generatedAt, channels, revision}
@@ -1154,33 +1158,116 @@
     }
   }
 
-  // Feature 5: persistent last-good playlist cache (capped)
-  function packCacheKey(packId) { return 'iptv-pack-cache:' + String(packId || ''); }
-  function saveCachedPackText(packId, text) {
-    try {
-      if (!packId || !text) return;
-      const s = String(text);
-      if (s.length > 1800000) return; // keep the repository's main playlist cacheable
-      localStorage.setItem(packCacheKey(packId), JSON.stringify({ ts: Date.now(), text: s }));
-    } catch (_) { /* quota/other */ }
+  // Persist the complete verified playlist bundle atomically in IndexedDB.
+  // localStorage remains a small-cache/legacy fallback for older installations.
+  function openPlaylistCacheDb() {
+    return new Promise(resolve => {
+      try {
+        if (!globalThis.indexedDB) return resolve(null);
+        const request = globalThis.indexedDB.open('4kings-tv-playlist-cache', 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('packs')) db.createObjectStore('packs');
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => resolve(null);
+        request.onblocked = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
   }
-  function loadCachedPackText(packId) {
+
+  function packCacheKey(packId) { return 'iptv-pack-cache:' + String(packId || ''); }
+
+  async function saveCachedPackText(packId, text, extras = {}) {
     try {
+      if (!packId || !text) return false;
+      const record = {
+        ts: Date.now(),
+        text: String(text),
+        alternativesText: String(extras.alternativesText || ''),
+        backupText: String(extras.backupText || ''),
+        revision: String(extras.revision || ''),
+        sourceHost: String(extras.sourceHost || ''),
+        verified: !!extras.verified,
+        verifiedCount: Number.isInteger(extras.verifiedCount) ? extras.verifiedCount : (extras.verified ? 1 : 0),
+        fileCount: Number.isInteger(extras.fileCount) ? extras.fileCount : 1,
+      };
+      const totalLength = record.text.length + record.alternativesText.length + record.backupText.length;
+      if (totalLength > 8000000) return false;
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        const saved = await new Promise(resolve => {
+          try {
+            const tx = db.transaction('packs', 'readwrite');
+            tx.objectStore('packs').put(record, String(packId));
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = tx.onabort = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+        db.close();
+        if (saved) return true;
+      }
+      // Keep old/unsupported environments usable, but only cache a small bundle.
+      if (totalLength <= 1800000) {
+        localStorage.setItem(packCacheKey(packId), JSON.stringify(record));
+        return true;
+      }
+    } catch (_) { /* storage quota or private browsing mode */ }
+    return false;
+  }
+
+  async function loadCachedPackText(packId) {
+    try {
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        const record = await new Promise(resolve => {
+          try {
+            const request = db.transaction('packs', 'readonly').objectStore('packs').get(String(packId));
+            request.onsuccess = () => resolve(request.result || null);
+            request.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+        db.close();
+        if (record && typeof record.text === 'string' && record.text.length > 0) return record;
+      }
+      // Migrate/read older localStorage cache entries transparently.
       const raw = localStorage.getItem(packCacheKey(packId));
       if (!raw) return null;
-      const p = JSON.parse(raw);
-      if (p && typeof p.text === 'string' && p.text.length > 0) return { ts: p.ts || 0, text: p.text };
-      return null;
-    } catch (_) { return null; }
+      const old = JSON.parse(raw);
+      if (old && typeof old.text === 'string' && old.text.length > 0) return {
+        ts: old.ts || 0,
+        text: old.text,
+        alternativesText: typeof old.alternativesText === 'string' ? old.alternativesText : '',
+        backupText: typeof old.backupText === 'string' ? old.backupText : '',
+        revision: typeof old.revision === 'string' ? old.revision : '',
+        sourceHost: typeof old.sourceHost === 'string' ? old.sourceHost : '',
+        verified: !!old.verified,
+        verifiedCount: Number.isInteger(old.verifiedCount) ? old.verifiedCount : (old.verified ? 1 : 0),
+        fileCount: Number.isInteger(old.fileCount) ? old.fileCount : 1,
+      };
+    } catch (_) { /* cache miss */ }
+    return null;
   }
-  function clearPackTextCache() {
+
+  async function clearPackTextCache() {
     try {
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        await new Promise(resolve => {
+          try {
+            const tx = db.transaction('packs', 'readwrite');
+            tx.objectStore('packs').clear();
+            tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+          } catch (_) { resolve(); }
+        });
+        db.close();
+      }
       const keys = [];
       for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('iptv-pack-cache:')) keys.push(k);
+        const key = localStorage.key(i);
+        if (key && key.startsWith('iptv-pack-cache:')) keys.push(key);
       }
-      keys.forEach(k => localStorage.removeItem(k));
+      keys.forEach(key => localStorage.removeItem(key));
     } catch (_) {}
   }
 
@@ -2371,21 +2458,97 @@
     }
   }
 
+  function summarizePlaylistLoadError(error) {
+    const raw = String(error && error.message || error || '').toLowerCase();
+    const fa = state.lang === 'fa';
+    if (/checksum|sha-256|integrity|publication manifest|does not match/.test(raw)) {
+      return fa ? 'اعتبارسنجی نسخهٔ مخزن موفق نبود؛ دادهٔ تازه استفاده نشد.' : 'Repository integrity validation failed; new data was not applied.';
+    }
+    if (/abort|timeout|timed out/.test(raw)) {
+      return fa ? 'پاسخ مخزن در مهلت تعیین‌شده نرسید.' : 'The repository did not respond before the timeout.';
+    }
+    if (/http \d{3}/.test(raw)) {
+      return fa ? 'مخزن پاسخ خطا داد؛ مسیر جایگزین هم بررسی شد.' : 'The repository returned an error; its fallback was also tried.';
+    }
+    if (/m3u|playlist|channel entries|empty/.test(raw)) {
+      return fa ? 'فایل دریافتی پلی‌لیست معتبر یا کامل نبود.' : 'The downloaded playlist was invalid or incomplete.';
+    }
+    return fa ? 'دریافت از مخزن ناموفق بود؛ اتصال را بررسی کنید.' : 'Could not refresh from the repository; check the connection.';
+  }
+
+  function playlistSourceLabel(host) {
+    if (host === '4kings6114.github.io') return state.lang === 'fa' ? 'GitHub Pages' : 'GitHub Pages';
+    if (host === 'raw.githubusercontent.com') return state.lang === 'fa' ? 'GitHub Raw' : 'GitHub Raw';
+    return host || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
+  }
+
+  function renderPlaylistSyncStatus() {
+    const box = document.getElementById('playlistConnectionStatus');
+    if (!box) return;
+    const fa = state.lang === 'fa';
+    const sync = state.playlistSync;
+    if (!sync) {
+      box.textContent = fa ? 'هنوز وضعیت همگام‌سازی ثبت نشده است.' : 'No playlist sync status recorded yet.';
+      box.className = 'diag-log playlist-sync-status';
+      return;
+    }
+    const labels = {
+      online: fa ? 'همگام‌سازی آنلاین موفق' : 'Online sync successful',
+      refreshing: fa ? 'در حال همگام‌سازی' : 'Sync in progress',
+      'local-cache': fa ? 'آفلاین — استفاده از کش محلی' : 'Offline — using local cache',
+      'stale-current': fa ? 'تازه‌سازی ناموفق — فهرست جاری حفظ شد' : 'Refresh failed — current playlist kept',
+      error: fa ? 'دریافت پلی‌لیست ناموفق' : 'Playlist download failed',
+      'custom-source': fa ? 'منبع دلخواه بارگذاری شد' : 'Custom source loaded',
+      'local-file': fa ? 'فایل محلی بارگذاری شد' : 'Local file loaded',
+    };
+    const lines = [labels[sync.kind] || (fa ? 'وضعیت همگام‌سازی' : 'Sync status')];
+    if (sync.sourceHost) lines.push((fa ? 'مسیر: ' : 'Endpoint: ') + playlistSourceLabel(sync.sourceHost));
+    if (sync.revision) lines.push((fa ? 'نسخهٔ مخزن: ' : 'Repository revision: ') + sync.revision.slice(0, 12));
+    if (Number.isInteger(sync.verifiedCount) && Number.isInteger(sync.fileCount)) {
+      lines.push(fa
+        ? `فایل‌های تأییدشده با SHA-256: ${sync.verifiedCount}/${sync.fileCount}`
+        : `Files verified by SHA-256: ${sync.verifiedCount}/${sync.fileCount}`);
+    }
+    if (Number.isInteger(sync.availableFiles) && Number.isInteger(sync.fileCount) && sync.availableFiles < sync.fileCount) {
+      lines.push(fa ? `فایل‌های دریافت‌شده: ${sync.availableFiles}/${sync.fileCount}؛ برخی لینک‌های جایگزین فعلاً در دسترس نیستند.`
+        : `Files received: ${sync.availableFiles}/${sync.fileCount}; some alternate playlists were unavailable.`);
+    }
+    if (sync.at) {
+      const when = new Date(sync.at);
+      if (!Number.isNaN(when.getTime())) lines.push((fa ? 'آخرین نسخهٔ بارگذاری‌شده: ' : 'Loaded at: ') + when.toLocaleString(fa ? 'fa-IR' : 'en-US'));
+    }
+    if (sync.refreshing) lines.push(fa ? 'در حال بررسی نسخهٔ تازه؛ فهرست فعلی و پخش دست‌نخورده می‌مانند.' : 'Checking for an update; the current list and playback stay in place.');
+    if (sync.error) lines.push((fa ? 'جزئیات: ' : 'Details: ') + sync.error);
+    box.textContent = lines.join('\n');
+    box.className = 'diag-log playlist-sync-status ' + (sync.kind === 'error' || sync.kind === 'stale-current' ? 'warn' : sync.kind === 'online' ? 'good' : '');
+  }
+
   async function loadPack(pack, options = {}) {
     const force = !!options.force;
+    const isCurrentLoad = () => options.generation == null || options.generation === state.packLoadGeneration;
     const cached = state.packCache.get(pack.id);
     const now = Date.now();
-    const previousText = force ? ((loadCachedPackText(pack.id) || {}).text || '') : '';
+    const previousCache = force ? await loadCachedPackText(pack.id) : null;
+    const previousText = previousCache && previousCache.text || '';
     if (!force && cached && (now - cached.ts) < 10 * 60 * 1000 && cached.channels.length > 0) {
+      if (isCurrentLoad()) {
+        state.playlistSync = cached.sync || state.playlistSync;
+        renderPlaylistSyncStatus();
+      }
       return cached.channels;
     }
 
     // Custom/local source
     if (pack._custom) {
       const channels = await loadCustomPack(pack);
-      const refreshedText = (loadCachedPackText(pack.id) || {}).text || '';
-      if (previousText && refreshedText) announcePlaylistChanges(comparePlaylistText(previousText, refreshedText));
-      state.packCache.set(pack.id, { channels, ts: now });
+      const refreshedCache = await loadCachedPackText(pack.id);
+      if (previousText && refreshedCache && refreshedCache.text) announcePlaylistChanges(comparePlaylistText(previousText, refreshedCache.text));
+      const sync = { kind: pack._local ? 'local-file' : 'custom-source', packId: pack.id, at: Date.now(), verifiedCount: 0, fileCount: 1 };
+      if (isCurrentLoad()) {
+        state.playlistSync = sync;
+        renderPlaylistSyncStatus();
+      }
+      state.packCache.set(pack.id, { channels, ts: now, sync });
       return channels;
     }
 
@@ -2406,27 +2569,55 @@
     const primaryMetadata = manifest && manifest.files && manifest.files[pack.path];
     if (primaryMetadata && primaryEntries.length !== primaryMetadata.channels) throw new Error('Parsed playlist count does not match publication manifest');
 
-    const altEntries = altRes.status === 'fulfilled' && altRes.value.text ? parseM3u(altRes.value.text) : [];
-    const backupEntries = backupRes.status === 'fulfilled' && backupRes.value.text ? parseM3u(backupRes.value.text) : [];
-
+    const altText = altRes.status === 'fulfilled' ? altRes.value.text : '';
+    const backupText = backupRes.status === 'fulfilled' ? backupRes.value.text : '';
+    const altEntries = altText ? parseM3u(altText) : [];
+    const backupEntries = backupText ? parseM3u(backupText) : [];
     const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
     if (previousText) announcePlaylistChanges(comparePlaylistText(previousText, primaryRes.value.text));
-    state.packCache.set(pack.id, { channels, ts: now });
-    saveCachedPackText(pack.id, primaryRes.value.text);
+
+    const fetchedPaths = [
+      { path: pack.path, ok: true },
+      ...(pack.alternativesPath ? [{ path: pack.alternativesPath, ok: !!altText }] : []),
+      ...(pack.backupPath ? [{ path: pack.backupPath, ok: !!backupText }] : []),
+    ];
+    const verifiedCount = fetchedPaths.filter(item => item.ok && manifest && manifest.files && manifest.files[item.path] && manifest.files[item.path].sha256).length;
+    let sourceHost = '';
+    try { sourceHost = new URL(primaryRes.value.url).hostname; } catch (_) {}
+    const sync = {
+      kind: 'online', packId: pack.id, at: Date.now(), sourceHost,
+      revision: manifest && manifest.revision || '',
+      verifiedCount, fileCount: fetchedPaths.length,
+      availableFiles: fetchedPaths.filter(item => item.ok).length,
+    };
+    if (isCurrentLoad()) {
+      state.playlistSync = sync;
+    }
+    state.packCache.set(pack.id, { channels, ts: now, sync });
+    await saveCachedPackText(pack.id, primaryRes.value.text, {
+      alternativesText: altText,
+      backupText,
+      revision: sync.revision,
+      sourceHost,
+      verified: !!primaryMetadata,
+      verifiedCount,
+      fileCount: fetchedPaths.length,
+    });
+    if (isCurrentLoad()) renderPlaylistSyncStatus();
     return channels;
   }
 
   async function loadCustomPack(pack) {
     if (pack._localContent) {
       const entries = parseM3u(pack._localContent);
-      saveCachedPackText(pack.id, pack._localContent);
+      await saveCachedPackText(pack.id, pack._localContent);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     if (pack._url) {
       const text = await fetchText(pack._url, 25000);
       const entries = parseM3u(text);
       if (entries.length === 0) throw new Error('Empty playlist');
-      saveCachedPackText(pack.id, text);
+      await saveCachedPackText(pack.id, text);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     return [];
@@ -3813,39 +4004,57 @@
 
   async function loadAndShowActivePack(force = false) {
     const pack = getActivePack();
+    const generation = ++state.packLoadGeneration;
+    const keepCurrentList = state.nav === 'home' && state.loadedPackId === pack.id && state.channels.length > 0;
     el.pageTitle.textContent = packTitle(pack);
     el.pageSubtitle.textContent = packSubtitle(pack);
-    state.loading = true;
+    state.loading = !keepCurrentList;
+    state.refreshing = keepCurrentList;
     state.loadingError = null;
-    state.lastLinkProbeDeadUrls = [];
-    state.channels = [];
-    state.filteredChannels = [];
-    state.groups = [];
+    if (!keepCurrentList) {
+      state.lastLinkProbeDeadUrls = [];
+      state.channels = [];
+      state.filteredChannels = [];
+      state.groups = [];
+    }
+    if (keepCurrentList && state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: true };
+    else state.playlistSync = { kind: 'refreshing', refreshing: false, packId: pack.id, attemptedAt: Date.now() };
+    renderPlaylistSyncStatus();
     renderGroups();
     renderChannelList();
 
-    // Refresh build metadata (sync with project playlist updates) in background.
+    // Refresh build metadata in the background; it does not replace the loaded catalog.
     refreshBuildMeta();
 
     try {
-      setStatus(t('loadingPlaylist'));
-      const channels = await loadPack(pack, { force });
+      setStatus(keepCurrentList
+        ? (state.lang === 'fa' ? 'در حال بررسی نسخهٔ تازه؛ فهرست فعلی حفظ شده است' : 'Checking for updates; keeping the current list')
+        : t('loadingPlaylist'));
+      const channels = await loadPack(pack, { force, generation });
+      if (generation !== state.packLoadGeneration) return;
+      // Prepare the replacement completely before swapping the visible catalog.
+      const groups = computeGroups(channels);
       state.channels = channels;
-      state.groups = computeGroups(channels);
+      state.groups = groups;
+      state.loadedPackId = pack.id;
       state.activeGroup = '__all__';
       applyFilter();
       state.loading = false;
+      state.refreshing = false;
       state.loadingError = null;
+      if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
+      renderPlaylistSyncStatus();
       renderGroups();
       renderChannelList();
       setStatus(t('ready'));
       updateSyncStatusLine();
       maybeShowPlaylistHealthReport();
 
-      // Auto-select/resume
+      // Update selection metadata without restarting a stream already in progress.
       if (state.filteredChannels.length > 0) {
-        let target = null;
-        if (state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
+        let target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
+        if (!target && state.playing.channelKey) target = state.filteredChannels.find(ch => ch.key === state.playing.channelKey);
+        if (!target && state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
           target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
         }
         if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
@@ -3853,51 +4062,94 @@
         selectChannel(target.key, false);
       }
     } catch (err) {
+      if (generation !== state.packLoadGeneration) return;
       console.error('Load pack failed', err);
+      const safeError = summarizePlaylistLoadError(err);
       state.loading = false;
-      state.loadingError = (err && err.message) ? err.message : String(err);
+      state.refreshing = false;
+      logEvent(keepCurrentList ? 'warn' : 'error', safeError);
+
+      if (keepCurrentList) {
+        state.loadingError = null;
+        state.playlistSync = { ...(state.playlistSync || {}), kind: 'stale-current', refreshing: false, attemptedAt: Date.now(), error: safeError };
+        renderPlaylistSyncStatus();
+        renderGroups();
+        renderChannelList();
+        setStatus(t('ready'));
+        showToast(safeError + (state.lang === 'fa' ? ' فهرست قبلی حفظ شد.' : ' The previous list was kept.'), 'warn');
+        return;
+      }
+
+      state.loadingError = safeError;
       state.channels = [];
       state.filteredChannels = [];
       state.groups = [];
       renderGroups();
       renderChannelList();
-      setStatus(t('error') + ': ' + (state.loadingError || ''));
-      logEvent('error', 'Playlist load failed: ' + (state.loadingError || err));
-      // Fallback to last-good cached text for this pack (feature 5)
-      const fallback = loadCachedPackText(pack.id);
+      setStatus(t('error') + ': ' + safeError);
+
+      // If startup loading failed, fall back to the last complete local bundle.
+      const fallback = await loadCachedPackText(pack.id);
       if (fallback) {
         try {
           countM3uEntries(fallback.text);
           const entries = parseM3u(fallback.text);
+          const parseCachedEntries = text => {
+            if (!text) return [];
+            try { countM3uEntries(text); return parseM3u(text); } catch (_) { return []; }
+          };
+          const alternatives = parseCachedEntries(fallback.alternativesText);
+          const backups = parseCachedEntries(fallback.backupText);
           if (entries.length > 0) {
-            state.channels = buildChannelsWithMirrors(pack.id, entries, [], []);
+            state.channels = buildChannelsWithMirrors(pack.id, entries, alternatives, backups);
             state.groups = computeGroups(state.channels);
+            state.loadedPackId = pack.id;
             state.activeGroup = '__all__';
             applyFilter();
             state.loading = false;
             state.loadingError = null;
+            const fileCount = [pack.path, pack.alternativesPath, pack.backupPath].filter(Boolean).length;
+            const availableFiles = 1 + (alternatives.length ? 1 : 0) + (backups.length ? 1 : 0);
+            const sync = {
+              kind: 'local-cache', packId: pack.id, at: fallback.ts || 0,
+              revision: fallback.revision || '', sourceHost: fallback.sourceHost || '',
+              verifiedCount: Number.isInteger(fallback.verifiedCount) ? fallback.verifiedCount : (fallback.verified ? 1 : 0),
+              fileCount: Number.isInteger(fallback.fileCount) ? fallback.fileCount : fileCount,
+              availableFiles, error: safeError,
+            };
+            state.playlistSync = sync;
+            state.packCache.set(pack.id, { channels: state.channels, ts: Date.now(), sync });
+            renderPlaylistSyncStatus();
             renderGroups();
             renderChannelList();
-            setStatus(t('ready') + (state.lang==='fa' ? ' (کش محلی)' : ' (local cache)'));
+            setStatus(t('ready') + (state.lang === 'fa' ? ' (کش محلی)' : ' (local cache)'));
             maybeShowPlaylistHealthReport();
-            logEvent('warn', 'Loaded playlist from local cache fallback: ' + pack.id);
-            // Auto-select/resume (same as success path)
+            logEvent('warn', 'Loaded last-good playlist bundle from local cache: ' + pack.id);
             if (state.filteredChannels.length > 0) {
-              let target = null;
-              if (state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
+              let target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
+              if (!target && state.playing.channelKey) target = state.filteredChannels.find(ch => ch.key === state.playing.channelKey);
+              if (!target && state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
                 target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
               }
               if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
               if (!target) target = state.filteredChannels[0];
               selectChannel(target.key, false);
             }
+            return;
           }
-        } catch (e2) { /* ignore */ }
+        } catch (_) { /* invalid cache; keep the useful error state */ }
       }
+      state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError, verifiedCount: 0, fileCount: 0 };
+      renderPlaylistSyncStatus();
     }
   }
 
   function showFavorites() {
+    state.packLoadGeneration++;
+    state.loadedPackId = null;
+    state.loading = false;
+    state.refreshing = false;
+    if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'favorites';
     state.activeGroup = '__all__';
     state.search = '';
@@ -3935,6 +4187,11 @@
   }
 
   function showRecent() {
+    state.packLoadGeneration++;
+    state.loadedPackId = null;
+    state.loading = false;
+    state.refreshing = false;
+    if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'recent';
     state.activeGroup = '__all__';
     state.search = '';
@@ -4385,6 +4642,10 @@
   // Settings / extra features
   // ---------------------------------------------------------------------------
   function showSettings() {
+    state.packLoadGeneration++;
+    state.loading = false;
+    state.refreshing = false;
+    if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'settings';
     renderNav();
     if (el.mainContent) el.mainContent.style.display = 'none';
@@ -4401,11 +4662,12 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.1');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
     }
+    renderPlaylistSyncStatus();
     renderCustomSourcesList();
     renderHiddenChannelsList();
     renderConfirmedEpgMappings();
@@ -5084,9 +5346,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.1');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.1');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.2');
     }
   }
 
@@ -5101,7 +5363,7 @@
     return {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.14.1',
+      appVersion: window._appVersion || '1.14.2',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -6476,9 +6738,27 @@
       try {
         state.packCache.clear();
         await refreshBuildMeta();
-        if (state.nav === 'home' || state.nav === 'favorites' || state.nav === 'recent') await loadAndShowActivePack(true);
+        if (state.nav === 'home') {
+          await loadAndShowActivePack(true);
+        } else {
+          const pack = getActivePack();
+          const generation = state.packLoadGeneration;
+          try { await loadPack(pack, { force: true, generation }); }
+          catch (error) {
+            if (generation === state.packLoadGeneration) {
+              state.playlistSync = { ...(state.playlistSync || {}), kind: 'error', packId: pack.id,
+                attemptedAt: Date.now(), error: summarizePlaylistLoadError(error), verifiedCount: 0, fileCount: 0 };
+              renderPlaylistSyncStatus();
+            }
+          }
+          if (generation !== state.packLoadGeneration) return;
+        }
         renderSettings();
-        showToast(state.lang==='fa' ? 'کانال‌ها بروزرسانی شد' : 'Channels refreshed', 'good');
+        if (state.playlistSync && ['online', 'custom-source', 'local-file'].includes(state.playlistSync.kind)) {
+          showToast(state.lang==='fa' ? 'کانال‌ها با موفقیت بروزرسانی شد' : 'Channels refreshed successfully', 'good');
+        } else {
+          showToast(state.lang==='fa' ? 'نسخهٔ تازه دریافت نشد؛ فهرست قبلی یا کش حفظ شد.' : 'No new online version was applied; the current or cached list was kept.', 'warn');
+        }
       } catch (e) {
         showToast(state.lang==='fa' ? 'بروزرسانی کانال‌ها ناموفق بود' : 'Channel refresh failed', 'error');
       }
@@ -6497,9 +6777,9 @@
       fetchEpg();
       showToast(state.lang==='fa'?'در حال دریافت EPG...':'Fetching EPG...', 'good');
     });
-    if (el.btnClearCache) el.btnClearCache.addEventListener('click', () => {
+    if (el.btnClearCache) el.btnClearCache.addEventListener('click', async () => {
       state.packCache.clear();
-      clearPackTextCache();
+      await clearPackTextCache();
       logEvent('info', 'Cache cleared');
       showToast(t('cacheCleared'), 'good');
     });
@@ -7216,9 +7496,16 @@
 
   function refreshActivePlaylistOnStartup() {
     const pack = getActivePack();
-    loadPack(pack, { force: true })
-      .then(() => logEvent('info', 'Startup playlist refresh completed: ' + pack.id))
-      .catch(err => logEvent('warn', 'Startup playlist refresh failed: ' + pack.id + ' (' + ((err && err.message) || 'network error') + ')'));
+    const generation = state.packLoadGeneration;
+    loadPack(pack, { force: true, generation })
+      .then(() => { renderPlaylistSyncStatus(); logEvent('info', 'Startup playlist refresh completed: ' + pack.id); })
+      .catch(err => {
+        if (generation !== state.packLoadGeneration) return;
+        const safeError = summarizePlaylistLoadError(err);
+        state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError, verifiedCount: 0, fileCount: 0 };
+        renderPlaylistSyncStatus();
+        logEvent('warn', 'Startup playlist refresh failed: ' + pack.id + ' (' + safeError + ')');
+      });
   }
 
   async function init() {
@@ -7243,7 +7530,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.14.1';
+    if (!window._appVersion) window._appVersion = '1.14.2';
 
     // Always-on-top initial state
     try {
@@ -7315,7 +7602,7 @@
       if (now - autoRefreshState.last < hrs * 60 * 60 * 1000) return;
       if (shouldPauseBackgroundWork()) { logEvent('info', 'Auto-refresh deferred (playback active / anti-lag).'); return; }
       autoRefreshState.last = now;
-      if (state.nav === 'home' && !state.loading) {
+      if (state.nav === 'home' && !state.loading && !state.refreshing) {
         loadAndShowActivePack(true).catch(() => {});
       } else {
         refreshBuildMeta();

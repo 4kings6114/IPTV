@@ -66,7 +66,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.14.1</span>
+          <span id="appVersion">v1.14.2</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -680,7 +680,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.14.1</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.14.2</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <progress id="updateDownloadProgress" max="100" value="0" hidden aria-label="Update download progress"></progress>
                   <div class="update-latest" id="updateLatest"></div>
@@ -744,6 +744,8 @@
                 <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
                 <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
               </div>
+              <h3 class="settings-subcard-title">وضعیت اتصال پلی‌لیست / Playlist connection status</h3>
+              <div class="diag-log playlist-sync-status" id="playlistConnectionStatus" role="status" aria-live="polite">—</div>
               <div class="setting-row playlist-change-tools">
                 <label class="setting-label" for="playlistChangeFilter">فیلتر تغییرات پلی‌لیست / Playlist changes</label>
                 <select class="setting-input" id="playlistChangeFilter">

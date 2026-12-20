@@ -57,8 +57,11 @@ test('repository playlists are fetched with a short timeout and checked against 
   assert.match(app, /MANIFEST_REQUEST_TIMEOUT_MS = 6000/);
   assert.match(app, /fetchPublicationManifest\(force\)/);
   assert.match(app, /fetchTextWithFallback\(pack\.path, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions\)/);
-  assert.match(app, /Loaded playlist from local cache fallback/);
-  assert.match(app, /s\.length > 1800000/);
+  assert.match(app, /Loaded last-good playlist bundle from local cache/);
+  assert.match(app, /totalLength > 8000000/);
+  assert.match(app, /function openPlaylistCacheDb\(/);
+  assert.match(app, /alternativesText/);
+  assert.match(app, /backupText/);
 
   const code = extractBlock('function countM3uEntries(', '\n  async function fetchPublicationManifest');
   const { webcrypto, createHash } = require('node:crypto');
@@ -80,6 +83,81 @@ test('repository playlists are fetched with a short timeout and checked against 
     ...manifest, files: { 'playlist.m3u': { ...manifest.files['playlist.m3u'], sha256: '0'.repeat(64) } },
   }), /checksum does not match/);
   await assert.rejects(() => context.validatePublishedPlaylist('#EXTM3U\n', 'playlist.m3u', null), /no complete channel entries/);
+});
+
+test('playlist refresh keeps the current list until a complete replacement is ready', () => {
+  const code = extractBlock('async function loadAndShowActivePack(', '\n  function showFavorites');
+  assert.match(code, /const keepCurrentList = state\.nav === 'home' && state\.loadedPackId === pack\.id/);
+  assert.match(code, /if \(!keepCurrentList\) \{[\s\S]*?state\.channels = \[\]/);
+  assert.match(code, /const groups = computeGroups\(channels\);[\s\S]*?state\.channels = channels;/);
+  assert.match(code, /kind: 'stale-current'/);
+  assert.match(code, /The previous list was kept/);
+  assert.match(code, /selectChannel\(target\.key, false\)/);
+  assert.doesNotMatch(code, /playChannelByKey\(/, 'refresh must never issue a playback command');
+});
+
+test('playlist connection status displays endpoint, revision, integrity and sanitized errors', () => {
+  assert.match(html, /id="playlistConnectionStatus"[^>]*aria-live="polite"/);
+  const code = extractBlock('function playlistSourceLabel(', '\n  async function loadPack');
+  const box = { textContent: '', className: '' };
+  const context = {
+    state: { lang: 'en', playlistSync: { kind: 'stale-current', sourceHost: 'raw.githubusercontent.com',
+      revision: '1234567890abcdef', verifiedCount: 2, fileCount: 3, at: Date.UTC(2026, 0, 1), error: 'checksum verification failed' } },
+    document: { getElementById: id => id === 'playlistConnectionStatus' ? box : null },
+  };
+  vm.runInNewContext(`${code}; this.renderPlaylistSyncStatus = renderPlaylistSyncStatus;`, context);
+  context.renderPlaylistSyncStatus();
+  assert.match(box.textContent, /GitHub Raw/);
+  assert.match(box.textContent, /1234567890ab/);
+  assert.match(box.textContent, /2\/3/);
+  assert.match(box.textContent, /checksum verification failed/);
+  assert.match(box.className, /warn/);
+  assert.doesNotMatch(box.textContent, /https?:\/\//, 'status must not expose stream/source URLs');
+});
+
+test('IndexedDB playlist cache stores and restores all verified mirror files', async () => {
+  const code = extractBlock('function openPlaylistCacheDb(', '\n  const PROFILE_SCOPED_FIELDS');
+  const records = new Map();
+  const stores = new Set();
+  const db = {
+    objectStoreNames: { contains: name => stores.has(name) },
+    createObjectStore(name) { stores.add(name); },
+    close() {},
+    transaction() {
+      const tx = {};
+      tx.objectStore = () => ({
+        put(value, key) { records.set(key, JSON.parse(JSON.stringify(value))); queueMicrotask(() => tx.oncomplete && tx.oncomplete()); },
+        get(key) { const req = {}; queueMicrotask(() => { req.result = records.get(key) || null; req.onsuccess && req.onsuccess(); }); return req; },
+        clear() { records.clear(); queueMicrotask(() => tx.oncomplete && tx.oncomplete()); },
+      });
+      return tx;
+    },
+  };
+  const indexedDB = { open() {
+    const request = {};
+    queueMicrotask(() => { request.result = db; request.onupgradeneeded && request.onupgradeneeded(); request.onsuccess && request.onsuccess(); });
+    return request;
+  } };
+  const local = new Map();
+  const localStorage = {
+    get length() { return local.size; },
+    key(index) { return Array.from(local.keys())[index] || null; },
+    getItem(key) { return local.get(key) || null; },
+    setItem(key,value) { local.set(key,String(value)); },
+    removeItem(key) { local.delete(key); },
+  };
+  const context = { indexedDB, localStorage };
+  vm.runInNewContext(`${code}; this.saveCachedPackText = saveCachedPackText; this.loadCachedPackText = loadCachedPackText; this.clearPackTextCache = clearPackTextCache;`, context);
+  await context.saveCachedPackText('full', '#EXTM3U\nprimary', {
+    alternativesText: '#EXTM3U\nalternatives', backupText: '#EXTM3U\nbackup', revision: 'rev-1', verified: true,
+  });
+  const restored = await context.loadCachedPackText('full');
+  assert.equal(restored.text, '#EXTM3U\nprimary');
+  assert.equal(restored.alternativesText, '#EXTM3U\nalternatives');
+  assert.equal(restored.backupText, '#EXTM3U\nbackup');
+  assert.equal(restored.revision, 'rev-1');
+  await context.clearPackTextCache();
+  assert.equal(await context.loadCachedPackText('full'), null);
 });
 
 test('recommendation feedback adjusts rank and explains the reason', () => {

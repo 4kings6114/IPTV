@@ -2027,3 +2027,7 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
 .smart-home-feedback { display: flex; gap: 4px; }
 .smart-home-feedback button { border: 0; background: transparent; color: var(--text-muted, #96a9bf); font-size: 9px; padding: 2px 5px; cursor: pointer; }
 .smart-home-feedback button:hover { color: var(--text, #eef3ff); }
+
+.playlist-sync-status { white-space: pre-wrap; direction: auto; text-align: start; }
+.playlist-sync-status.good { border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+.playlist-sync-status.warn { border-color: rgba(251, 191, 36, 0.38); color: #fde68a; }
