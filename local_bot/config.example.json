@@ -3,5 +3,8 @@
   "repository": "4kings6114/IPTV",
   "branch": "main",
   "owner_chat_id": null,
-  "poll_seconds": 300
+  "poll_seconds": 300,
+  "digest_hour": -1,
+  "quiet_start": -1,
+  "quiet_end": -1
 }

@@ -378,8 +378,19 @@ class LocalBotNewCommandsTests(unittest.TestCase):
                     "indian_catalog": [],
                 }
 
-            def dispatch_workflow(self, token, *, force_check=False, playback_checks=False):
-                self.dispatches.append((token, force_check, playback_checks))
+            def dispatch_workflow(
+                self,
+                token,
+                *,
+                force_check=False,
+                playback_checks=False,
+                mode="normal",
+                dry_run=False,
+                skip_indian=False,
+            ):
+                self.dispatches.append(
+                    (token, force_check, playback_checks, mode, dry_run, skip_indian)
+                )
                 return True
 
         def msg(text, uid=1, chat_id=42):
@@ -427,7 +438,7 @@ class LocalBotNewCommandsTests(unittest.TestCase):
             bot2 = Bot(cfg_on, Path(tmp), telegram=tg, github=gh)
             bot2.handle_update(msg("/trigger force"))
             self.assertEqual(len(gh.dispatches), 1)
-            self.assertEqual(gh.dispatches[0][1:], (True, False))
+            self.assertEqual(gh.dispatches[0][1:], (True, False, "normal", False, False))
             # Second call within cooldown is blocked
             bot2.handle_update(msg("/trigger"))
             self.assertEqual(len(gh.dispatches), 1)

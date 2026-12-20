@@ -146,6 +146,8 @@ MENU = {
         ["📊 آمار", "✅ وضعیت ساخت"],
         ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
         ["📶 پروفایل‌ها", "🔄 آخرین تغییرات"],
+        ["⭐ علاقه‌مندی‌ها", "🎲 شبکه تصادفی"],
+        ["📈 روند", "⚙️ تنظیمات"],
         ["🔁 اصلی + جایگزین دستی", "🌐 داشبورد"],
         ["⚙️ راهنما"],
     ],
@@ -687,36 +689,44 @@ def resolve_download(query):
     return DOWNLOAD_ALIASES.get(key, "")
 
 
-def _collect_now_matches(catalog, query="", now_epoch=None):
+def programme_at(row, now_epoch=None):
+    """Return (current, next) programme dicts for one catalog row."""
     import time as _time
     from datetime import datetime as _dt
 
     now = _time.time() if now_epoch is None else float(now_epoch)
+    progs = row.get("programmes") if isinstance(row, dict) else None
+    if not isinstance(progs, list) or not progs:
+        return None, None
+    current = nxt = None
+    for p in progs:
+        if not isinstance(p, dict):
+            continue
+        try:
+            st = _dt.fromisoformat(str(p.get("start", "")).replace("Z", "+00:00")).timestamp()
+            en = _dt.fromisoformat(str(p.get("stop", "")).replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            continue
+        if st <= now < en:
+            current = p
+        elif st > now and nxt is None:
+            nxt = p
+    return current, nxt
+
+
+def _collect_now_matches(catalog, query="", now_epoch=None):
     term = normalized(query) if query and query.strip() else ""
     matches = []
     for row in catalog or []:
         if not isinstance(row, dict):
             continue
-        progs = row.get("programmes")
-        if not isinstance(progs, list) or not progs:
+        if not row.get("programmes"):
             continue
         if term and term not in normalized(
             f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
         ):
             continue
-        current = nxt = None
-        for p in progs:
-            if not isinstance(p, dict):
-                continue
-            try:
-                st = _dt.fromisoformat(str(p.get("start", "")).replace("Z", "+00:00")).timestamp()
-                en = _dt.fromisoformat(str(p.get("stop", "")).replace("Z", "+00:00")).timestamp()
-            except ValueError:
-                continue
-            if st <= now < en:
-                current = p
-            elif st > now and nxt is None:
-                nxt = p
+        current, nxt = programme_at(row, now_epoch)
         if current or nxt:
             matches.append((row, current, nxt))
     return matches
@@ -845,19 +855,171 @@ def alerts_view(report):
     return "\n".join(lines)
 
 
+def favorites_view(items, status):
+    if not items:
+        return (
+            "⭐ علاقه‌مندی‌های شخصی خالی است.\n"
+            "با دکمهٔ «➕ افزودن» یا دستور /fav add <نام شبکه> اضافه کنید؛ "
+            "بات وضعیت سالم/خراب آن‌ها را پیگیری و خرابی را فوری اعلام می‌کند."
+        )
+    lines = [f"⭐ علاقه‌مندی‌های شما ({len(items)}):"]
+    for row in items:
+        name = clean(row.get("name", ""), 80)
+        group = clean(row.get("group", ""), 40)
+        st = status.get(row.get("identity", ""), "")
+        icon = "✅" if st in {"healthy", "ok"} else ("❌" if st else "•")
+        lines.append(f"{icon} {name}" + (f" — {group}" if group else ""))
+    lines.append("")
+    lines.append("وضعیت‌ها از آخرین گزارش خوانده می‌شود؛ خرابی/بازیابی فوری اعلام می‌شود.")
+    return "\n".join(lines)
+
+
+def watch_view(items):
+    if not items:
+        return (
+            "📺 یادآور برنامه فعال نیست.\n"
+            "با /watch <نام شبکه> شبکه‌ای را اضافه کنید تا شروع هر برنامهٔ زنده از EPG اعلام شود."
+        )
+    lines = [f"📺 یادآورهای فعال ({len(items)}):"]
+    for entry in items:
+        name = clean(entry.get("name", ""), 80)
+        title = clean(entry.get("title", ""), 80)
+        lines.append(f"• {name}" + (f" — آخرین برنامه: {title}" if title else ""))
+    lines.append("برای حذف: /watch off <نام>")
+    return "\n".join(lines)
+
+
+def settings_view(config):
+    quiet = (
+        f"{config.quiet_start}:00 تا {config.quiet_end}:00 (UTC)"
+        if config.quiet_start >= 0
+        else "غیرفعال"
+    )
+    lines = [
+        "⚙️ تنظیمات بات (با دکمه تغییر دهید)",
+        f"• فاصلهٔ بررسی انتشارها: {config.poll_seconds} ثانیه",
+        "• گزارش روزانهٔ شبکه‌های مهم: "
+        + (f"ساعت {config.daily_important_check_hour}:00 UTC" if config.daily_important_check_hour >= 0 else "غیرفعال"),
+        "• دیجست روزانه: "
+        + (f"ساعت {config.digest_hour}:00 UTC" if config.digest_hour >= 0 else "غیرفعال"),
+        f"• ساعات سکوت (بدون اعلان خودکار): {quiet}",
+        "• اجرای دستی workflow: " + ("فعال" if config.allow_workflow_dispatch else "غیرفعال"),
+        "",
+        "تغییرات در data/config.json ذخیره می‌شود.",
+    ]
+    return "\n".join(lines)
+
+
+def trend_view(entries):
+    if not entries:
+        return (
+            "📈 هنوز داده‌ای ثبت نشده است؛ با هر انتشار جدید یک ردیف اضافه می‌شود."
+        )
+    rows = entries[-10:]
+    lines = [f"📈 روند انتشارها ({len(entries)} مورد ثبت‌شده؛ نمایش {len(rows)} مورد اخیر):"]
+    for entry in rows:
+        sha = clean(entry.get("sha", ""), 8)
+        channels = entry.get("channels", 0)
+        delta = []
+        if entry.get("added") or entry.get("removed"):
+            delta.append(f"+{entry.get('added', 0)}/−{entry.get('removed', 0)}")
+        if entry.get("changed"):
+            delta.append(f"آدرس:{entry['changed']}")
+        epg = entry.get("epg")
+        parts = [f"{channels} کانال"]
+        if delta:
+            parts.append(" · ".join(delta))
+        if epg is not None:
+            parts.append(f"EPG {epg}٪")
+        if entry.get("dead"):
+            parts.append(f"بدون پخش {entry['dead']}")
+        lines.append(f"• {clean(entry.get('ts', ''), 16)} {sha} — {' · '.join(parts)}")
+    first, last = entries[0], entries[-1]
+    if first.get("channels") and last.get("channels") and first is not last:
+        diff = last["channels"] - first["channels"]
+        sign = "+" if diff >= 0 else "−"
+        lines.append(f"\nجمع‌بندی از ابتدا: {first['channels']} → {last['channels']} ({sign}{abs(diff)})")
+    return "\n".join(lines)
+
+
+def digest_view(report, favorites, trend):
+    lines = ["🗓 دیجست روزانهٔ بات"]
+    total = report.get("channels", 0) or 0 if isinstance(report, dict) else 0
+    if not isinstance(report, dict) or not report:
+        lines.append("گزارش هنوز دریافت نشده است.")
+        return "\n".join(lines)
+    change = []
+    if report.get("added") or report.get("removed"):
+        change.append(f"تغییر آخرین انتشار: +{report.get('added', 0)}/−{report.get('removed', 0)}")
+    lines.append(f"• کانال‌ها: {total}" + (f" ({change[0]})" if change else ""))
+    epg = report.get("epg") if isinstance(report.get("epg"), dict) else {}
+    if epg.get("enabled") and total:
+        covered = epg.get("covered", 0) or 0
+        lines.append(f"• پوشش EPG: {100.0 * covered / total:.1f}٪ ({covered}/{total})")
+    if report.get("unavailable_count"):
+        lines.append(f"• لینک‌های بدون پخش: {report['unavailable_count']}")
+    items = favorites.get("items") if isinstance(favorites, dict) else []
+    status = favorites.get("status") if isinstance(favorites, dict) else {}
+    if items:
+        broken = [
+            clean(row.get("name", ""), 40)
+            for row in items
+            if status.get(row.get("identity", "")) not in {"healthy", "ok", ""}
+        ]
+        if broken:
+            lines.append(f"• علاقه‌مندی‌های خراب: {len(broken)} — " + "، ".join(broken[:5]))
+        else:
+            lines.append(f"• علاقه‌مندی‌ها: همهٔ {len(items)} مورد سالم‌اند")
+    if trend and len(trend) >= 2:
+        first, last = trend[0], trend[-1]
+        if first.get("channels") and last.get("channels"):
+            diff = last["channels"] - first["channels"]
+            sign = "+" if diff >= 0 else "−"
+            lines.append(f"• روند کانال‌ها: {sign}{abs(diff)} از ابتدا")
+    return "\n".join(lines)
+
+
+def random_row(report, group=""):
+    """Pick a healthy catalog row, optionally filtered by group."""
+    catalog = report.get("channel_catalog") if isinstance(report, dict) else None
+    if not isinstance(catalog, list):
+        return None
+    rows = [
+        row
+        for row in catalog
+        if isinstance(row, dict) and row.get("name") and row.get("status") in {"healthy", "ok"}
+    ]
+    if not rows:
+        rows = [row for row in catalog if isinstance(row, dict) and row.get("name")]
+    if group:
+        term = normalized(group)
+        rows = [row for row in rows if term in normalized(str(row.get("group", "")))]
+    if not rows:
+        return None
+    import random as _random
+
+    return _random.choice(rows)
+
+
 HELP = (
     "راهنمای بات محلی IPTV\n"
     "/start — منو\n/links — لینک‌های M3U\n/search bbc — جستجوی شبکه\n"
-    "/probe [snap] <نام یا #شماره> — تست زنده ffmpeg (رزولوشن، FPS، کدک، سیاه/فریز/بی‌صدا + عکس لحظه‌ای)\n"
+    "/probe [snap] <نام، #شماره یا گروه> — تست زنده ffmpeg (رزولوشن، FPS، کدک، سیاه/فریز/بی‌صدا + عکس لحظه‌ای)؛ با نام گروه، تست گروهی\n"
     "/clip <نام یا #شماره> [ثانیه 5-15] — ضبط و ارسال کلیپ کوتاه تست MP4 (حداکثر ۱۲ مگابایت، حذف خودکار)\n"
     "/important [تعداد 1-24] — تست زنده شبکه‌های مهم (important_channels.json) و خلاصه سلامت\n"
-    "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json/en-groups (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)\n"
+    "/best <نام> — مقایسهٔ زندهٔ لینک اصلی و جایگزین‌های ثبت‌شده و اعلام بهترین\n"
+    "/get [نام] — ارسال مستقیم فایل M3U/DVR/lineup.json/en-groups (بدون آرگومان: دکمه‌های شیشه‌ای انتخاب)؛ /get personal پلی‌لیست شخصی\n"
     "/now [نام] — برنامهٔ الآن در پخش و بعدی با فیلتر گروه و صفحه‌بندی (EPG)\n"
-    "/alerts — وضعیت خرابی شبکه‌های مهم و هشدارهای ffmpeg\n"
+    "/alerts — وضعیت خرابی شبکه‌های مهم و هشدارهای ffmpeg (با دکمهٔ تست خودکار زیر پیام)\n"
+    "/fav [add|del <نام>] — علاقه‌مندی‌های شخصی؛ اعلام فوری خرابی/بازیابی آن‌ها + پلی‌لیست شخصی\n"
+    "/watch <نام> — یادآور شروع برنامهٔ زندهٔ آن شبکه از EPG (بدون آرگومان: فهرست)\n"
+    "/random [گروه] — پیشنهاد تصادفی یک کانال سالم\n"
+    "/trend — روند کانال‌ها، EPG و لینک‌های بدون پخش در انتشارهای اخیر\n"
+    "/settings — تنظیمات بات با دکمه (فاصلهٔ بررسی، دیجست، ساعات سکوت)\n"
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
-    "/status — آخرین وضعیت Update playlist\n"
+    "/status — آخرین وضعیت Update playlist + نتیجهٔ گیت و انتشار Pages\n"
     "/changes — فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شدهٔ آخرین انتشار\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
-    "/trigger [force|playback] — اجرای دستی ساخت (اختیاری؛ پیش‌فرض غیرفعال با allow_workflow_dispatch=false)\n"
+    "/trigger [force|playback|dry|indian|quick|full] — اجرای دستی ساخت با منوی دکمه (اختیاری؛ پیش‌فرض غیرفعال)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."
 )
