@@ -214,6 +214,7 @@ def iter_m3u_channels(m3u_text: str):
                     "name": clean(name, 120),
                     "group": clean(attrs.get("group-title", ""), 80),
                     "tvg_id": clean(attrs.get("tvg-id", ""), 80),
+                    "x_tvg_id": clean(attrs.get("x-original-tvg-id", ""), 80),
                     "chno": clean(attrs.get("tvg-chno", ""), 12),
                     "url": url,
                     "headers": headers,

@@ -6,9 +6,13 @@ import re
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_REPOSITORY = "4kings6114/IPTV"
+POLL_CYCLE = (300, 600, 900, 1200, 1800, 3600)
+HOUR_CYCLE = (-1, 9, 12, 17, 21)
+QUIET_ON = (22, 7)
 
 
 class ConfigurationError(ValueError):
@@ -25,6 +29,9 @@ class Config:
     allow_workflow_dispatch: bool = False
     github_token: str = field(default="", repr=False)
     daily_important_check_hour: int = -1
+    digest_hour: int = -1
+    quiet_start: int = -1
+    quiet_end: int = -1
 
     def __post_init__(self):
         if not re.fullmatch(r"\d{5,20}:[A-Za-z0-9_-]{20,200}", self.token):
@@ -60,6 +67,12 @@ class Config:
             raise ConfigurationError(
                 "daily_important_check_hour must be -1 (disabled) or 0..23 (UTC)."
             )
+        for name in ("digest_hour", "quiet_start", "quiet_end"):
+            value = getattr(self, name)
+            if type(value) is not int or not -1 <= value <= 23:
+                raise ConfigurationError(f"{name} must be -1 (disabled) or 0..23 (UTC).")
+        if self.quiet_start >= 0 and self.quiet_start == self.quiet_end:
+            raise ConfigurationError("quiet_start and quiet_end must differ when enabled.")
 
     def data(self):
         out = {
@@ -75,7 +88,23 @@ class Config:
             out["github_token"] = self.github_token
         if self.daily_important_check_hour >= 0:
             out["daily_important_check_hour"] = self.daily_important_check_hour
+        if self.digest_hour >= 0:
+            out["digest_hour"] = self.digest_hour
+        if self.quiet_start >= 0 and self.quiet_end >= 0:
+            out["quiet_start"] = self.quiet_start
+            out["quiet_end"] = self.quiet_end
         return out
+
+
+def quiet_active(config, now_utc=None):
+    """True when non-urgent automation pushes must be deferred."""
+    start, end = config.quiet_start, config.quiet_end
+    if start < 0 or end < 0 or start == end:
+        return False
+    hour = (now_utc or datetime.now(timezone.utc)).hour
+    if start < end:
+        return start <= hour < end
+    return hour >= start or hour < end
 
 
 def read_json(path: Path, default=None, maximum=8 * 1024 * 1024):
@@ -120,6 +149,9 @@ def load_config(path: Path) -> Config:
         "allow_workflow_dispatch",
         "github_token",
         "daily_important_check_hour",
+        "digest_hour",
+        "quiet_start",
+        "quiet_end",
     }:
         raise ConfigurationError("Unknown configuration key.")
     try:

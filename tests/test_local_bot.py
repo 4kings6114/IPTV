@@ -528,3 +528,390 @@ class LocalPackageTests(unittest.TestCase):
         )
         parsed = list(iter_m3u_channels(sample_m3u))
         self.assertEqual([c["name"] for c in parsed], ["Good Public"])
+
+
+M3U_SAMPLE = (
+    "#EXTM3U\n"
+    '#EXTINF:-1 tvg-id="BBC.uk" tvg-chno="1" group-title="فارسی",BBC فارسی\n'
+    "https://s.test/bbc\n"
+    '#EXTINF:-1 tvg-id="guide9" x-original-tvg-id="IRIB1.ir" tvg-chno="2" group-title="کودک",IRIB 1\n'
+    "https://s.test/irib1\n"
+)
+ALT_SAMPLE = (
+    "#EXTM3U\n"
+    '#EXTINF:-1 tvg-id="BBC.uk" group-title="فارسی",BBC فارسی\n'
+    "https://s.test/bbc\n"
+    '#EXTINF:-1 tvg-id="BBC.uk" group-title="فارسی",BBC فارسی [جایگزین]\n'
+    "https://alt.test/bbc\n"
+)
+
+
+class LocalEnhancementConfigTests(unittest.TestCase):
+    def test_new_hours_are_validated_and_round_trip(self):
+        token = TOKEN
+        with self.assertRaises(ConfigurationError):
+            Config(token, digest_hour=24)
+        with self.assertRaises(ConfigurationError):
+            Config(token, quiet_start=7, quiet_end=7)
+        with self.assertRaises(ConfigurationError):
+            Config(token, quiet_start=-2)
+        config = Config(token, digest_hour=21, quiet_start=22, quiet_end=7)
+        data = config.data()
+        self.assertEqual(data["digest_hour"], 21)
+        self.assertEqual((data["quiet_start"], data["quiet_end"]), (22, 7))
+
+    def test_quiet_active_wraps_midnight_and_ignores_disabled(self):
+        from datetime import datetime, timezone
+
+        from local_bot.iptv_bot.config import quiet_active
+
+        config = Config(TOKEN, quiet_start=22, quiet_end=7)
+        self.assertTrue(quiet_active(config, datetime(2026, 12, 20, 23, tzinfo=timezone.utc)))
+        self.assertTrue(quiet_active(config, datetime(2026, 12, 20, 6, tzinfo=timezone.utc)))
+        self.assertFalse(quiet_active(config, datetime(2026, 12, 20, 12, tzinfo=timezone.utc)))
+        off = Config(TOKEN)
+        self.assertFalse(quiet_active(off, datetime(2026, 12, 20, 23, tzinfo=timezone.utc)))
+
+
+class LocalEnhancementNetworkTests(unittest.TestCase):
+    def test_commits_with_messages_returns_clean_subjects(self):
+        rows = [
+            {"sha": SHA_A, "commit": {"message": 'Revert "Auto-update playlist 2026-12-20"\n\ndetails'}},
+            {"sha": SHA_B, "commit": {"message": "Auto-update playlist 2026-12-19"}},
+            {"sha": SHA_C},
+        ]
+        with patch("local_bot.iptv_bot.network.request_json", return_value=rows):
+            out = GitHub(Config(TOKEN)).commits(with_messages=True)
+        self.assertEqual(out[0]["subject"], 'Revert "Auto-update playlist 2026-12-20"')
+        self.assertEqual(out[1]["subject"], "Auto-update playlist 2026-12-19")
+        self.assertEqual(out[2]["subject"], "")
+        with patch("local_bot.iptv_bot.network.request_json", return_value=[{"sha": None}]):
+            with self.assertRaises(ServiceError):
+                GitHub(Config(TOKEN)).commits(with_messages=True)
+
+    def test_dispatch_workflow_sends_all_new_inputs(self):
+        config = Config(TOKEN, allow_workflow_dispatch=True)
+        with patch("local_bot.iptv_bot.network.request_bytes") as send:
+            GitHub(config).dispatch_workflow(
+                "token", force_check=True, playback_checks=False,
+                mode="full", dry_run=True, skip_indian=True,
+            )
+        payload = json.loads(send.call_args.kwargs["body"])
+        self.assertEqual(
+            payload["inputs"],
+            {
+                "mode": "full",
+                "force_check": True,
+                "playback_checks": False,
+                "dry_run": True,
+                "skip_indian": True,
+            },
+        )
+        with self.assertRaises(ServiceError):
+            GitHub(config).dispatch_workflow("token", mode="nope")
+
+    def test_run_jobs_and_bot_version_are_bounded_and_validated(self):
+        jobs_payload = {
+            "jobs": [
+                {
+                    "name": "update",
+                    "conclusion": "success",
+                    "steps": [{"name": "Preflight sources and decide whether to skip", "conclusion": "skipped"}],
+                },
+                {"name": "deploy-pages", "conclusion": None, "steps": []},
+            ]
+        }
+        with patch("local_bot.iptv_bot.network.request_json", return_value=jobs_payload):
+            jobs = GitHub(Config(TOKEN)).run_jobs(12)
+        self.assertEqual(jobs[0]["steps"][0]["conclusion"], "skipped")
+        with patch("local_bot.iptv_bot.network.request_json", return_value={"jobs": [{"name": 5}]}):
+            with self.assertRaises(ServiceError):
+                GitHub(Config(TOKEN)).run_jobs(12)
+        with self.assertRaises(ServiceError):
+            GitHub(Config(TOKEN)).run_jobs(0)
+        with patch("local_bot.iptv_bot.network.request_bytes", return_value=b"2.1.0\n"):
+            self.assertEqual(GitHub(Config(TOKEN)).bot_version(), "2.1.0")
+        with patch("local_bot.iptv_bot.network.request_bytes", return_value=b"bad version!!"):
+            with self.assertRaises(ServiceError):
+                GitHub(Config(TOKEN)).bot_version()
+
+
+class LocalEnhancementBotTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.telegram = Mock()
+        self.github = Mock()
+        self.github.latest_run.return_value = {
+            "id": 12,
+            "status": "completed",
+            "conclusion": "success",
+            "run_attempt": 1,
+        }
+        self.github.commits.return_value = [SHA_A]
+        self.github.report.return_value = published()
+        self.github.playlist_file.side_effect = lambda name, **kw: (
+            ALT_SAMPLE.encode() if name.endswith("alternatives.m3u") else M3U_SAMPLE.encode()
+        )
+        self.bot = Bot(
+            Config(TOKEN, owner_chat_id=42),
+            self.root,
+            self.telegram,
+            self.github,
+            pairing_code="local-code",
+        )
+        self.bot.report = compact_report(published())
+
+    def _msg(self, text, uid=1, chat_id=42):
+        return update(text, chat_id=chat_id, update_id=uid)
+
+    def _callback(self, data, uid=1, msg_id=7):
+        return {
+            "update_id": uid,
+            "callback_query": {
+                "id": "cb",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 42, "type": "private"}, "message_id": msg_id},
+                "data": data,
+            },
+        }
+
+    def test_favorite_add_prompt_remove_and_transition_push(self):
+        self.bot.handle_update(self._msg("/fav add BBC"))
+        self.assertIn("اضافه شد", self.telegram.send.call_args.args[1])
+        self.assertEqual(self.bot.favorites["items"][0]["identity"], "id:bbc.uk")
+        # list screen carries remove/add/test buttons
+        self.bot.handle_update(self._msg("/fav", 2))
+        keyboard = self.telegram.send.call_args.args[2]["inline_keyboard"]
+        self.assertTrue(any("fav:del:" in row[0]["callback_data"] for row in keyboard[:1]))
+        # plain-text prompt flow
+        self.bot.state["awaiting"] = "favorite"
+        self.bot.handle_update(self._msg("BBC", 3))
+        self.assertIn("اضافه شد", self.telegram.send.call_args.args[1])
+        self.assertEqual(len(self.bot.favorites["items"]), 1)
+        # next publication flips the favorite to dead -> urgent push
+        dead = published()
+        dead["channel_catalog"] = [
+            {"name": "BBC فارسی", "identity": "id:bbc.uk", "group": "فارسی", "status": "dead"}
+        ]
+        self.github.report.return_value = dead
+        self.bot.state["last_seen"] = SHA_A
+        self.github.commits.return_value = [SHA_B]
+        self.telegram.send.reset_mock()
+        self.bot.check_publications(0)
+        messages = [call.args[1] for call in self.telegram.send.call_args_list]
+        self.assertTrue(any("خراب شد" in text for text in messages))
+        self.assertEqual(self.bot.favorites["status"]["id:bbc.uk"], "dead")
+
+    def test_alert_probe_callback_uses_stored_target(self):
+        self.bot.report = compact_report(published())
+        self.bot.report["watched_failures"] = [{"name": "BBC فارسی", "status": "dead"}]
+        self.bot.handle_update(self._msg("/alerts"))
+        keyboard = self.telegram.send.call_args.args[2]["inline_keyboard"]
+        token = keyboard[0][0]["callback_data"].split(":", 1)[1]
+        with patch("local_bot.iptv_bot.app.probe_stream") as probe:
+            probe.return_value = ({"status": "failed"}, None)
+            self.bot.handle_update(self._callback(f"aprobe:{token}", uid=2))
+        self.assertTrue(probe.called)
+        self.assertTrue(self.telegram.answer_callback.called)
+
+    def test_personal_playlist_matches_builder_identities(self):
+        self.bot.handle_update(self._msg("/fav add BBC"))
+        # identity from x-original-tvg-id (guide id differs from tvg-id)
+        self.bot.favorites["items"].append(
+            {"identity": "id:irib1.ir", "name": "IRIB 1", "group": "کودک"}
+        )
+        self.bot._save_favorites()
+        self.bot.handle_update(self._msg("/get personal", 3))
+        name, data = self.telegram.send_document.call_args.args[1:3]
+        self.assertEqual(name, "personal.m3u")
+        text = data.decode("utf-8")
+        self.assertIn("https://s.test/bbc", text)
+        self.assertIn("https://s.test/irib1", text)  # matched via x-original-tvg-id
+        self.assertEqual(text.count("#EXTINF"), 2)
+
+    def test_group_probe_runs_when_no_channel_matches(self):
+        self.bot.handle_update(self._msg("/probe کودک"))
+        text = self.telegram.send.call_args.args[1]
+        self.assertIn("تست گروه", text)
+        self.assertIn("IRIB 1", text)
+
+    def test_best_compares_primary_and_alternative(self):
+        with patch("local_bot.iptv_bot.app.probe_stream") as probe:
+            probe.side_effect = [
+                ({"status": "decoded", "resolution": 720, "fps": 25, "anomalies": []}, None),
+                ({"status": "failed"}, None),
+            ]
+            self.bot.handle_update(self._msg("/best BBC"))
+        text = self.telegram.send.call_args.args[1]
+        self.assertIn("2 لینک", text)
+        self.assertIn("🏆", text)
+        self.assertEqual(probe.call_count, 2)
+
+    def test_trigger_menu_dispatches_new_workflow_inputs(self):
+        self.bot.config = replace(
+            self.bot.config, allow_workflow_dispatch=True, github_token="secret"
+        )
+        self.bot.handle_update(self._msg("/trigger"))
+        keyboard = self.telegram.send.call_args.args[2]["inline_keyboard"]
+        self.assertTrue(any("trg:run" == row[0]["callback_data"] for row in keyboard))
+        self.bot.handle_update(self._callback("trg:dry", uid=2))
+        self.bot.handle_update(self._callback("trg:indian", uid=3))
+        self.bot.handle_update(self._callback("trg:mode", uid=4))
+        self.bot.handle_update(self._callback("trg:run", uid=5))
+        kwargs = self.github.dispatch_workflow.call_args.kwargs
+        self.assertTrue(kwargs["dry_run"])
+        self.assertTrue(kwargs["skip_indian"])
+        self.assertEqual(kwargs["mode"], "full")
+
+    def test_trigger_text_arguments_keep_working(self):
+        self.bot.config = replace(
+            self.bot.config, allow_workflow_dispatch=True, github_token="secret"
+        )
+        self.bot.handle_update(self._msg("/trigger force dry quick"))
+        kwargs = self.github.dispatch_workflow.call_args.kwargs
+        self.assertTrue(kwargs["force_check"])
+        self.assertTrue(kwargs["dry_run"])
+        self.assertEqual(kwargs["mode"], "quick")
+
+    def test_settings_menu_cycles_and_persists_config(self):
+        self.bot.handle_update(self._msg("/settings"))
+        self.bot.handle_update(self._callback("set:poll", uid=2))
+        self.assertEqual(self.bot.config.poll_seconds, 600)
+        self.assertEqual(load_config(self.root / "config.json").poll_seconds, 600)
+        self.bot.handle_update(self._callback("set:quiet", uid=3))
+        self.assertEqual((self.bot.config.quiet_start, self.bot.config.quiet_end), (22, 7))
+        self.bot.handle_update(self._callback("set:dispatch", uid=4))
+        self.assertFalse(self.bot.config.allow_workflow_dispatch)
+
+    def test_trend_is_recorded_per_publication_and_rendered(self):
+        self.bot.state["last_seen"] = SHA_A
+        self.github.commits.return_value = [SHA_B]
+        self.bot.check_publications(0)
+        entries = self.bot._read_trend()
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["sha"], SHA_B[:7])
+        self.bot.handle_update(self._msg("/trend"))
+        self.assertIn("روند انتشارها", self.telegram.send.call_args.args[1])
+
+    def test_rollback_commit_adds_revert_note(self):
+        self.bot.state["last_seen"] = SHA_A
+        self.github.commits.return_value = [
+            {"sha": SHA_B, "subject": 'Revert "Auto-update playlist 2026-12-20"'},
+            {"sha": SHA_A, "subject": "Auto-update playlist 2026-12-20"},
+        ]
+        self.bot.check_publications(0)
+        messages = [call.args[1] for call in self.telegram.send.call_args_list]
+        self.assertTrue(any("بازگردانی" in text for text in messages))
+
+    def test_quiet_hours_defer_publication_and_flush_later(self):
+
+        from local_bot.iptv_bot.config import quiet_active  # noqa: F401
+
+        self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=23)
+        self.bot.state["last_seen"] = SHA_A
+        self.github.commits.return_value = [SHA_B, SHA_A]
+        self.bot.check_publications(0)
+        self.assertEqual(self.telegram.send.call_count, 0)
+        self.assertEqual(len(self.bot.state["deferred"]), 1)
+        self.bot.config = replace(self.bot.config, quiet_start=-1, quiet_end=-1)
+        self.bot.flush_deferred()
+        self.assertEqual(self.telegram.send.call_count, 1)
+        self.assertNotIn("deferred", self.bot.state)
+
+    def test_failed_run_alert_bypasses_quiet_hours(self):
+        self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=23)
+        self.github.commits.return_value = []
+        self.github.latest_run.return_value["conclusion"] = "failure"
+        self.bot.check_publications(0)
+        self.assertEqual(self.telegram.send.call_count, 1)
+
+    def test_daily_digest_sent_once_at_configured_hour(self):
+        from datetime import datetime, timezone
+
+        self.bot.config = replace(self.bot.config, digest_hour=15)
+        first = self.bot.check_digest(datetime(2026, 12, 20, 15, 5, tzinfo=timezone.utc))
+        second = self.bot.check_digest(datetime(2026, 12, 20, 15, 30, tzinfo=timezone.utc))
+        other_hour = self.bot.check_digest(datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc))
+        self.assertTrue(first)
+        self.assertFalse(second)
+        self.assertFalse(other_hour)
+        self.assertIn("دیجست روزانه", self.telegram.send.call_args.args[1])
+
+    def test_version_notice_is_sent_once_per_remote_version(self):
+        from datetime import datetime, timezone
+
+        self.github.bot_version.return_value = "9.9.9"
+        first = self.bot.check_version(datetime(2026, 12, 20, 10, tzinfo=timezone.utc))
+        self.assertTrue(first)
+        self.assertIn("9.9.9", self.telegram.send.call_args.args[1])
+        self.bot.state.pop("version_date")
+        self.bot.save()
+        again = self.bot.check_version(datetime(2026, 12, 21, 10, tzinfo=timezone.utc))
+        self.assertFalse(again)
+
+    def test_watch_reminder_fires_when_programme_starts(self):
+        import time as _time
+        from datetime import datetime, timezone
+
+        now = _time.time()
+        start = datetime.fromtimestamp(now - 60, timezone.utc).isoformat(timespec="seconds")
+        stop = datetime.fromtimestamp(now + 3600, timezone.utc).isoformat(timespec="seconds")
+        self.bot.handle_update(self._msg("/watch BBC"))
+        identity = self.bot.state["watch"].keys().__iter__().__next__()
+        self.bot.state["watch"][identity]["title"] = "برنامه قدیمی"
+        self.bot.pages_cache = [
+            {
+                "identity": identity,
+                "name": "BBC فارسی",
+                "programmes": [{"title": "فیلم تازه", "start": start, "stop": stop}],
+            }
+        ]
+        self.bot.pages_checked = _time.monotonic()
+        self.bot.check_watch_reminders()
+        text = self.telegram.send.call_args.args[1]
+        self.assertIn("الان پخش می‌شود", text)
+        self.assertIn("فیلم تازه", text)
+        # no repeat while the same programme keeps airing
+        self.telegram.send.reset_mock()
+        self.bot.check_watch_reminders()
+        self.telegram.send.assert_not_called()
+
+    def test_random_suggests_healthy_channel_with_actions(self):
+        self.bot.handle_update(self._msg("/random"))
+        text = self.telegram.send.call_args.args[1]
+        keyboard = self.telegram.send.call_args.args[2]["inline_keyboard"]
+        self.assertIn("پیشنهاد تصادفی", text)
+        self.assertTrue(any("rnd" == row[0]["callback_data"] for row in keyboard[-1:]))
+        self.bot.handle_update(self._callback("rnd", uid=2))
+        self.assertTrue(self.telegram.send.called)
+
+    def test_status_includes_gate_and_deploy_outcomes(self):
+        self.github.run_jobs.return_value = [
+            {
+                "name": "update",
+                "conclusion": "success",
+                "steps": [
+                    {"name": "Preflight sources and decide whether to skip", "conclusion": "success"}
+                ],
+            },
+            {"name": "deploy-pages", "conclusion": "success", "steps": []},
+        ]
+        self.bot.handle_update(self._msg("/status"))
+        text = self.telegram.send.call_args.args[1]
+        self.assertIn("گیت: عبور", text)
+        self.assertIn("انتشار Pages: انجام شد", text)
+
+    def test_invalid_favorites_file_stops_with_recovery_hint(self):
+        atomic_json(self.root / "favorites.json", {"items": "nope"})
+        with self.assertRaisesRegex(ConfigurationError, "favorites.json"):
+            Bot(self.bot.config, self.root, self.telegram, self.github)
+        self.assertTrue((self.root / "favorites.json").exists())
+
+    def test_local_version_file_ships_in_package(self):
+        from local_bot.iptv_bot.app import local_bot_version
+        from tools.package_local_bot import FILES
+
+        self.assertIn("VERSION", FILES)
+        self.assertRegex(local_bot_version(), r"^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$")

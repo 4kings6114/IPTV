@@ -14,6 +14,7 @@ FILES = (
     "START_HERE.txt",
     "README.fa.md",
     "config.example.json",
+    "VERSION",
     ".gitignore",
     "data/README.md",
     "iptv_bot/__init__.py",
