@@ -137,27 +137,6 @@
             <button class="btn-secondary btn-small" id="btnEpgGuide" data-i18n="epgGuide">EPG Guide</button>
             <button class="btn-secondary btn-small" id="btnNumberJump" data-i18n="numberJump">CH#</button>
           </div>
-          <div class="featured-hero" id="featuredHero">
-            <div class="featured-hero-bg" id="featuredHeroBg"></div>
-            <div class="featured-hero-overlay"></div>
-            <div class="featured-hero-content">
-              <div class="featured-hero-left">
-                <div class="featured-hero-badge"><span class="live-dot"></span><span id="featuredHeroBadge">LIVE • پخش زنده</span></div>
-                <div class="featured-hero-name" id="featuredHeroName">یک کانال انتخاب کنید</div>
-                <div class="featured-hero-sub" id="featuredHeroSub">برای نمایش اطلاعات و پخش، یک کانال را از لیست انتخاب کنید</div>
-                <div class="featured-hero-meta">
-                  <span id="featuredHeroGroup">گروه: —</span>
-                  <span id="featuredHeroQuality">کیفیت: —</span>
-                  <span id="featuredHeroEpg">EPG: —</span>
-                </div>
-              </div>
-              <div class="featured-hero-thumb" id="featuredHeroThumb">
-                <img id="featuredHeroImg" alt="" style="display:none;" />
-                <div class="featured-hero-thumb-fallback" id="featuredHeroFallback">4K</div>
-              </div>
-            </div>
-          </div>
-
           <div class="epg-guide-panel" id="epgGuidePanel" style="display:none;">
             <div class="epg-guide-head">
               <div class="settings-subcard-title" data-i18n="epgGuideTitle">EPG Guide</div>
@@ -216,8 +195,9 @@
                 <span class="badge-source" id="badgeSource" style="display:none;"></span>
               </div>
             </div>
+          </div>
 
-            <div class="player-controls">
+          <div class="player-controls glass">
               <div class="now-playing">
                 <div class="now-playing-logo" id="nowLogo">
                   <span id="nowLogoFallback">4K</span>
@@ -273,10 +253,11 @@
                 <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
               </div>
-            </div>
           </div>
 
-          <div class="player-details glass">
+          <details class="player-details-disclosure">
+            <summary class="player-details-summary"><span data-i18n="showChannelDetails">نمایش اطلاعات کانال و میرورها</span><span class="details-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="player-details glass">
             <div class="detail-card detail-card-compact">
               <div class="detail-header-row">
                 <div class="detail-title" data-i18n="channelInfo">اطلاعات کانال</div>
@@ -292,7 +273,8 @@
               <div class="mirrors-list" id="mirrorsList"></div>
               <div class="health-log" id="healthLog"></div>
             </div>
-          </div>
+            </div>
+          </details>
         </section>
       </div>
 

@@ -1921,3 +1921,74 @@ body.battery-saver .featured-hero-meta span {
   -webkit-backdrop-filter: none !important;
 }
 body.battery-saver .live-dot { animation: none; box-shadow: none; }
+
+/* Playback stage: give video priority and visually separate controls. */
+.player-panel {
+  gap: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+.player-shell {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #050608;
+  box-shadow: 0 14px 36px rgba(0,0,0,.22);
+}
+.player-video-wrap {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: min(72vh, calc(100vh - 170px));
+  min-height: 260px;
+  flex: 0 0 auto;
+  border-radius: 18px;
+  background: #000;
+}
+.player-controls.glass {
+  flex: 0 0 auto;
+  padding: 14px 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px;
+  background: #171e27;
+  box-shadow: 0 10px 26px rgba(0,0,0,.16);
+}
+.player-details-disclosure {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.player-details-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+  background: #171e27;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.player-details-summary::-webkit-details-marker { display: none; }
+.player-details-summary::marker { content: ""; }
+.player-details-summary:hover { color: #fff; background: #1d2632; }
+.details-chevron { transition: transform 160ms ease; font-size: 16px; }
+.player-details-disclosure[open] .details-chevron { transform: rotate(180deg); }
+.player-details-disclosure .player-details { margin-top: 8px; }
+@media (max-height: 760px) {
+  .player-video-wrap {
+    max-height: min(68vh, calc(100vh - 150px));
+    min-height: 210px;
+  }
+}
+@media (max-width: 860px) {
+  .player-panel { overflow: visible; }
+  .player-video-wrap {
+    max-height: min(68vh, calc(100vh - 180px));
+    min-height: min(56vw, 240px);
+  }
+  .player-controls.glass { padding: 12px; }
+}
