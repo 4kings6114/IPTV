@@ -160,6 +160,7 @@ jobs:
           - Includes local semantic EPG topic search, personalized programme recommendations, fuzzy Persian/English search, reminder conflict warnings, and troubleshooting guidance.
           - Includes password-encrypted portable backup transfer using PBKDF2-SHA-256 and AES-256-GCM; no cloud synchronization.
           - Includes the onboarding wizard, Electron CPU/RAM dashboard, adaptive HLS quality, windowed channel rendering, independent profiles, local XMLTV/cache support, and verified Windows updates.
+          - Repository playlists are checked against publication-manifest size, channel-count, and SHA-256 metadata; refreshes retain the visible list and playback until a complete replacement is ready, with full primary/alternate/backup offline caching and sync diagnostics.
           - Existing HLS memory safeguards, Resource Saver, renderer security, and validated backups remain.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.

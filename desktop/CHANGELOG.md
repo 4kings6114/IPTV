@@ -1,6 +1,6 @@
 # 4Kings TV Desktop changelog
 
-## 1.14.2 — Windows test candidate (not a public release)
+## 1.14.2 — Windows release
 
 - Improved repository playlist delivery with shorter bounded retries, schema-1 publication-manifest SHA-256/size/channel-count verification, strict last-good cache validation, and a cache size cap that includes the main playlist.
 - Made playlist refresh transactional: the displayed catalog and active stream stay in place until a verified replacement is ready; added endpoint/revision/integrity/cache status, complete IndexedDB caching for primary and alternate playlists, and concise actionable sync errors.
