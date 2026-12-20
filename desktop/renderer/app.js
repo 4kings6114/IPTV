@@ -13,6 +13,10 @@
   const RAW_BASE = 'https://raw.githubusercontent.com/4kings6114/IPTV/main/';
   const REPO_WEB = 'https://github.com/4kings6114/IPTV';
   const RELEASES_URL = REPO_WEB + '/releases';
+  const PLAYLIST_REQUEST_TIMEOUT_MS = 12000;
+  const MANIFEST_REQUEST_TIMEOUT_MS = 6000;
+  const MANIFEST_CACHE_TTL_MS = 5 * 60 * 1000;
+  let publicationManifestCache = { value: null, ts: 0 };
 
   const PackCategory = {
     MAIN: 'MAIN',
@@ -1156,7 +1160,7 @@
     try {
       if (!packId || !text) return;
       const s = String(text);
-      if (s.length > 1500000) return; // too big for localStorage
+      if (s.length > 1800000) return; // keep the repository's main playlist cacheable
       localStorage.setItem(packCacheKey(packId), JSON.stringify({ ts: Date.now(), text: s }));
     } catch (_) { /* quota/other */ }
   }
@@ -2140,18 +2144,84 @@
     return [PAGES_BASE + clean, RAW_BASE + clean];
   }
 
-  async function fetchTextWithFallback(relativePath, timeoutMs = 20000, options = {}) {
+  function countM3uEntries(text) {
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    const firstLine = lines.find(line => line.trim());
+    if (!firstLine) throw new Error('Playlist is empty');
+    if (!firstLine.trim().toUpperCase().startsWith('#EXTM3U')) throw new Error('Invalid M3U header');
+    let awaitingUrl = false;
+    let count = 0;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (line.toUpperCase().startsWith('#EXTINF:')) {
+        if (awaitingUrl) throw new Error('Playlist contains an incomplete entry');
+        awaitingUrl = true;
+      } else if (awaitingUrl && !line.startsWith('#')) {
+        count++;
+        awaitingUrl = false;
+      }
+    }
+    if (awaitingUrl || count === 0) throw new Error('Playlist has no complete channel entries');
+    return count;
+  }
+
+  async function validatePublishedPlaylist(text, relativePath, manifest) {
+    const channelCount = countM3uEntries(text);
+    const path = String(relativePath || '').replace(/^\/+/, '');
+    const record = manifest && manifest.files && manifest.files[path];
+    if (!record) return { channelCount, revision: manifest && manifest.revision || '' };
+    if (!Number.isInteger(record.bytes) || record.bytes < 1 || record.bytes > 20 * 1024 * 1024 ||
+        !Number.isInteger(record.channels) || record.channels < 1 ||
+        typeof record.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(record.sha256)) {
+      throw new Error('Invalid playlist integrity metadata: ' + path);
+    }
+    const encoded = new TextEncoder().encode(String(text));
+    if (encoded.byteLength !== record.bytes) throw new Error('Playlist size does not match publication manifest: ' + path);
+    if (!globalThis.crypto || !globalThis.crypto.subtle) throw new Error('SHA-256 verification is unavailable');
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', encoded);
+    const actualHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (actualHash !== record.sha256.toLowerCase()) throw new Error('Playlist checksum does not match publication manifest: ' + path);
+    if (channelCount !== record.channels) throw new Error('Playlist channel count does not match publication manifest: ' + path);
+    return { channelCount, revision: manifest.revision || '' };
+  }
+
+  async function fetchPublicationManifest(force = false) {
+    const cached = publicationManifestCache;
+    if (!force && cached.value && Date.now() - cached.ts < MANIFEST_CACHE_TTL_MS) return cached.value;
+    for (const url of candidateUrls('publication.json')) {
+      try {
+        const requestUrl = force ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}` : url;
+        const parsed = JSON.parse(await fetchText(requestUrl, MANIFEST_REQUEST_TIMEOUT_MS));
+        if (!parsed || parsed.schema_version !== 1 || typeof parsed.revision !== 'string' ||
+            !parsed.revision || !parsed.files || typeof parsed.files !== 'object' || Array.isArray(parsed.files)) {
+          throw new Error('Unsupported publication manifest');
+        }
+        publicationManifestCache = { value: parsed, ts: Date.now() };
+        return parsed;
+      } catch (_) { /* try the independent URL form */ }
+    }
+    // A previously verified manifest can still validate the local playlist if
+    // the metadata endpoints are temporarily unavailable.
+    if (cached.value) return cached.value;
+    return null;
+  }
+
+  async function fetchTextWithFallback(relativePath, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS, options = {}) {
     const urls = candidateUrls(relativePath);
     let lastErr = null;
     for (const url of urls) {
       try {
-        // Forced refreshes (including app startup) use a unique URL as well as
-        // fetch(cache: no-store), avoiding stale playlist copies in intermediaries.
+        // Forced refreshes use a unique URL in addition to cache:no-store.
         const requestUrl = options.cacheBust
           ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}`
           : url;
         const text = await fetchText(requestUrl, timeoutMs);
-        if (text && text.trim().length > 0) return { text, url: requestUrl };
+        if (!text || !text.trim()) throw new Error('Empty response for ' + relativePath);
+        if (/\.m3u$/i.test(String(relativePath || ''))) {
+          await validatePublishedPlaylist(text, relativePath, options.manifest || null);
+        }
+        return { text, url: requestUrl };
       } catch (e) {
         lastErr = e;
       }
@@ -2159,7 +2229,7 @@
     throw lastErr || new Error('Failed to fetch: ' + relativePath);
   }
 
-  async function fetchText(url, timeoutMs = 20000) {
+  async function fetchText(url, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -2319,11 +2389,12 @@
       return channels;
     }
 
-    const fetchOptions = { cacheBust: force };
+    const manifest = await fetchPublicationManifest(force);
+    const fetchOptions = { cacheBust: force, manifest };
     const [primaryRes, altRes, backupRes] = await Promise.allSettled([
-      fetchTextWithFallback(pack.path, 25000, fetchOptions),
-      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, 25000, fetchOptions) : Promise.resolve({ text: '' }),
-      pack.backupPath ? fetchTextWithFallback(pack.backupPath, 25000, fetchOptions) : Promise.resolve({ text: '' }),
+      fetchTextWithFallback(pack.path, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions),
+      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions) : Promise.resolve({ text: '' }),
+      pack.backupPath ? fetchTextWithFallback(pack.backupPath, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions) : Promise.resolve({ text: '' }),
     ]);
 
     if (primaryRes.status !== 'fulfilled') {
@@ -2332,6 +2403,8 @@
 
     const primaryEntries = parseM3u(primaryRes.value.text);
     if (primaryEntries.length === 0) throw new Error('Empty playlist');
+    const primaryMetadata = manifest && manifest.files && manifest.files[pack.path];
+    if (primaryMetadata && primaryEntries.length !== primaryMetadata.channels) throw new Error('Parsed playlist count does not match publication manifest');
 
     const altEntries = altRes.status === 'fulfilled' && altRes.value.text ? parseM3u(altRes.value.text) : [];
     const backupEntries = backupRes.status === 'fulfilled' && backupRes.value.text ? parseM3u(backupRes.value.text) : [];
@@ -3794,6 +3867,7 @@
       const fallback = loadCachedPackText(pack.id);
       if (fallback) {
         try {
+          countM3uEntries(fallback.text);
           const entries = parseM3u(fallback.text);
           if (entries.length > 0) {
             state.channels = buildChannelsWithMirrors(pack.id, entries, [], []);
@@ -4327,7 +4401,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.1');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -5010,9 +5084,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.1');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.1');
     }
   }
 
@@ -5027,7 +5101,7 @@
     return {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.14.0',
+      appVersion: window._appVersion || '1.14.1',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -7169,7 +7243,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.14.0';
+    if (!window._appVersion) window._appVersion = '1.14.1';
 
     // Always-on-top initial state
     try {

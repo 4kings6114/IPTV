@@ -1,7 +1,8 @@
 # 4Kings TV Desktop changelog
 
-## Unreleased
+## 1.14.1 — Windows test candidate (not a public release)
 
+- Improved repository playlist delivery with shorter bounded retries, schema-1 publication-manifest SHA-256/size/channel-count verification, strict last-good cache validation, and a cache size cap that includes the main playlist.
 - Recommendation votes now influence local programme ranking, and each personalized suggestion shows why it was selected.
 - Added selectable 7/30/90-day windows to the local mirror stability trend report.
 - Added a review/remove list for user-approved EPG mappings and filtered playlist change details for added, removed, or updated entries; stream URLs are never shown in the change list.

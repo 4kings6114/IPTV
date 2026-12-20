@@ -52,6 +52,36 @@ test('About external-link action invokes the desktop bridge', async () => {
   assert.deepEqual(calls, ['https://github.com/4kings6114/IPTV', 'https://github.com/4kings6114/IPTV/releases']);
 });
 
+test('repository playlists are fetched with a short timeout and checked against the publication manifest', async () => {
+  assert.match(app, /PLAYLIST_REQUEST_TIMEOUT_MS = 12000/);
+  assert.match(app, /MANIFEST_REQUEST_TIMEOUT_MS = 6000/);
+  assert.match(app, /fetchPublicationManifest\(force\)/);
+  assert.match(app, /fetchTextWithFallback\(pack\.path, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions\)/);
+  assert.match(app, /Loaded playlist from local cache fallback/);
+  assert.match(app, /s\.length > 1800000/);
+
+  const code = extractBlock('function countM3uEntries(', '\n  async function fetchPublicationManifest');
+  const { webcrypto, createHash } = require('node:crypto');
+  const { TextEncoder } = require('node:util');
+  const text = '#EXTM3U\n#EXTINF:-1,One\nhttps://example.invalid/one.m3u8\n';
+  const bytes = new TextEncoder().encode(text);
+  const context = { crypto: webcrypto, TextEncoder };
+  vm.runInNewContext(`${code}; this.validatePublishedPlaylist = validatePublishedPlaylist;`, context);
+  const manifest = { revision: 'test-revision', files: { 'playlist.m3u': {
+    bytes: bytes.byteLength,
+    channels: 1,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  } } };
+  const valid = await context.validatePublishedPlaylist(text, 'playlist.m3u', manifest);
+  assert.equal(valid.channelCount, 1);
+  assert.equal(valid.revision, 'test-revision');
+  await assert.rejects(() => context.validatePublishedPlaylist(text + ' ', 'playlist.m3u', manifest), /size does not match/);
+  await assert.rejects(() => context.validatePublishedPlaylist(text, 'playlist.m3u', {
+    ...manifest, files: { 'playlist.m3u': { ...manifest.files['playlist.m3u'], sha256: '0'.repeat(64) } },
+  }), /checksum does not match/);
+  await assert.rejects(() => context.validatePublishedPlaylist('#EXTM3U\n', 'playlist.m3u', null), /no complete channel entries/);
+});
+
 test('recommendation feedback adjusts rank and explains the reason', () => {
   assert.match(app, /feedbackBoost = vote === 'up' \? 55 : vote === 'down' \? -140/);
   assert.match(app, /Because you rated this suggestion helpful/);
