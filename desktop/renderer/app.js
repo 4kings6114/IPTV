@@ -270,7 +270,7 @@
       syncNow: 'همگام‌سازی الان',
       clearCache: 'پاک کردن کش',
       dataSettings: 'داده و بکاپ',
-      dataNote: 'پشتیبان JSON شامل علاقه‌مندی‌ها، تنظیمات، منابع و URL پلی‌لیست‌هاست؛ فایل را امن نگه دارید.',
+      dataNote: 'پشتیبان شامل تنظیمات و علاقه‌مندی‌هاست؛ تاریخچهٔ کانال‌های اخیر و عادت تماشا فقط با تأیید جداگانه افزوده می‌شود. URL پلی‌لیست ممکن است در فایل باشد؛ خروجی JSON رمزگذاری نشده است.',
       exportData: 'خروجی JSON',
       importData: 'ورود JSON',
       customSourcesCount: 'منابع سفارشی',
@@ -503,7 +503,7 @@
       syncNow: 'Sync now',
       clearCache: 'Clear cache',
       dataSettings: 'Data & Backup',
-      dataNote: 'JSON backups may include playlist URLs and custom source content; keep the file private.',
+      dataNote: 'Backups include settings and favorites; recent-channel history and viewing habits are added only after separate confirmation. Playlist URLs may be included. JSON exports are unencrypted.',
       exportData: 'Export JSON',
       importData: 'Import JSON',
       customSourcesCount: 'Custom sources',
@@ -678,6 +678,9 @@
     favorites: {},         // key -> { key, name, logoUrl, group, url, packId, sources, savedAt }
     recent: [],            // [{key,name,logoUrl,group,packId,sources,watchedAt}]
     watchHabits: {},        // local-only channel/hour counters for recommendations
+    recommendationFeedback: {}, // local channel/program votes
+    mirrorProfiles: {},     // local samples keyed by channel/source index; never contains URLs
+    epgMappings: {},        // user-confirmed local channel key -> EPG key
     hiddenChannels: {},    // key -> true
     loading: false,
     loadingError: null,
@@ -694,6 +697,7 @@
       lowData: false,
       autoRefreshHours: 24,
       notifyPlaylistChanges: true,
+      recommendationFeedbackEnabled: true,
       showHidden: false,
       // Android-parity settings
       viewMode: 'list',          // list | grid | compact
@@ -722,12 +726,15 @@
       preferIpv4: false,
       timeshiftMode: 'off', // off | ram (bounded MSE back-buffer; not disk storage)
       smartRecommendations: true,
+      periodicHealthReport: false,
     },
     sortBy: 'default',
     audioOnly: false,
     alwaysOnTop: false,
     lastPlayed: null,      // {packId, channelKey}
     updateInfo: null,
+    lastHealthReportAt: 0,
+    lastLinkProbeDeadUrls: [],
     logs: [],
     lastError: '',
     playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
@@ -865,6 +872,7 @@
     btnSyncNow: $('btnSyncNow'),
     btnClearCache: $('btnClearCache'),
     btnExportData: $('btnExportData'),
+    btnExportEncryptedData: $('btnExportEncryptedData'),
     btnImportData: $('btnImportData'),
     importDataFile: $('importDataFile'),
     btnCheckUpdate: $('btnCheckUpdate'),
@@ -958,6 +966,30 @@
       token.includes(term) || (term.length >= 4 && editDistanceWithin(term, token, term.length >= 8 ? 2 : 1))));
   }
 
+  const SEMANTIC_SEARCH_GROUPS = [
+    ['football','soccer','match','league','futbol','فوتبال','مسابقه','لیگ'],
+    ['sports','sport','athletics','ورزشی','ورزش'],
+    ['movie','film','cinema','feature','فیلم','سینما'],
+    ['news','breaking','current affairs','اخبار','خبر','خبری'],
+    ['documentary','docu','wildlife','history','مستند','حیات وحش','تاریخ'],
+    ['kids','children','cartoon','animation','کودک','کارتون','انیمیشن'],
+    ['music','song','concert','موسیقی','آهنگ','کنسرت'],
+    ['cooking','food','recipe','culinary','آشپزی','غذا','دستور پخت'],
+    ['series','drama','tv show','سریال','درام'],
+  ].map(group => group.map(term => normalizeSearchText(term)));
+
+  function semanticSearchMatches(query, haystack) {
+    const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+    if (!terms.length) return true;
+    const groups = terms.map(term => SEMANTIC_SEARCH_GROUPS.find(group => group.includes(term)));
+    if (!groups.some(Boolean)) return false;
+    return terms.every((term, index) => {
+      if (matchesFuzzySearch(term, haystack)) return true;
+      const aliases = groups[index];
+      return !!aliases && aliases.some(alias => haystack.includes(alias));
+    });
+  }
+
   function hashKey(str) {
     // Simple stable hash for channel identity (djb2-ish)
     let h = 5381;
@@ -974,6 +1006,19 @@
       clearTimeout(timer);
       timer = setTimeout(() => fn(...args), ms);
     };
+  }
+
+  function downloadBlob(content, filename, mime = 'application/octet-stream') {
+    const blob = new Blob([content], { type: mime });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = String(filename || 'download.bin').replace(/[\\/\u0000-\u001f]/g, '_');
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
   }
 
   function showToast(message, type = '') {
@@ -1171,6 +1216,9 @@
         favorites: state.favorites,
         recent: state.recent.slice(0, 80),
         watchHabits: state.watchHabits || {},
+        recommendationFeedback: state.recommendationFeedback || {},
+        mirrorProfiles: state.mirrorProfiles || {},
+        epgMappings: state.epgMappings || {},
         volume: Number(el.volumeRange.value),
         settings: state.settings,
         sortBy: state.sortBy,
@@ -1193,7 +1241,8 @@
         countryFilter: state.countryFilter || '__all__',
         qualityFilter: state.qualityFilter || '__all__',
         channelHealth: state.channelHealth || {},
-        playbackAttempts: (state.playbackAttempts || []).slice(-120).map(({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,detail}) => ({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,detail})),
+        lastHealthReportAt: state.lastHealthReportAt || 0,
+        playbackAttempts: (state.playbackAttempts || []).slice(-120).map(({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,bufferMode,bandwidthBps,detail}) => ({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,bufferMode,bandwidthBps,detail})),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) { /* ignore */ }
@@ -1210,9 +1259,10 @@
         if (Array.isArray(p.customSources)) state.customSources = p.customSources.filter(Boolean).slice(0, 50);
         if (p.favorites && typeof p.favorites === 'object') state.favorites = p.favorites;
         if (Array.isArray(p.recent)) state.recent = p.recent.filter(Boolean).slice(0, 80);
-        if (p.watchHabits && typeof p.watchHabits === 'object' && !Array.isArray(p.watchHabits)) {
-          state.watchHabits = Object.fromEntries(Object.entries(p.watchHabits).slice(0, 80).map(([key, hours]) => [key, Object.fromEntries(Object.entries(hours || {}).filter(([hour, count]) => /^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour) && Number.isFinite(Number(count))).map(([hour, count]) => [hour, Math.max(0, Math.min(20, Number(count)))]))]));
-        }
+        if (p.watchHabits && typeof p.watchHabits === 'object' && !Array.isArray(p.watchHabits)) state.watchHabits = sanitizeWatchHabits(p.watchHabits);
+        if (p.recommendationFeedback && typeof p.recommendationFeedback === 'object') state.recommendationFeedback = p.recommendationFeedback;
+        if (p.mirrorProfiles && typeof p.mirrorProfiles === 'object') state.mirrorProfiles = p.mirrorProfiles;
+        if (p.epgMappings && typeof p.epgMappings === 'object') state.epgMappings = p.epgMappings;
         if (Number.isFinite(p.volume)) el.volumeRange.value = String(Math.max(0, Math.min(100, p.volume)));
         if (p.settings && typeof p.settings === 'object') {
           state.settings = { ...state.settings, ...p.settings };
@@ -1239,10 +1289,14 @@
         if (typeof p.countryFilter === 'string') state.countryFilter = p.countryFilter;
         if (typeof p.qualityFilter === 'string') state.qualityFilter = p.qualityFilter;
         if (p.channelHealth && typeof p.channelHealth === 'object') state.channelHealth = p.channelHealth;
+        if (Number.isFinite(p.lastHealthReportAt)) state.lastHealthReportAt = p.lastHealthReportAt;
         if (Array.isArray(p.playbackAttempts)) state.playbackAttempts = p.playbackAttempts.slice(-120).filter(item => item && typeof item === 'object' && typeof item.channelKey === 'string' && Number.isInteger(Number(item.sourceIndex)) && ['trying','playing','failed','interrupted'].includes(item.status)).map(item => ({
           id: String(item.id || ''), channelKey: item.channelKey.slice(0,240), sourceIndex: Math.max(0, Math.min(50000, Number(item.sourceIndex))),
           sourceLabel: cleanBackupText(item.sourceLabel,120), status: item.status, startedAt: Number(item.startedAt) || 0,
-          endedAt: Number(item.endedAt) || 0, durationMs: Number(item.durationMs) || 0, detail: cleanBackupText(item.detail,100),
+          endedAt: Number(item.endedAt) || 0, durationMs: Number(item.durationMs) || 0,
+          bufferMode: ['low','medium','high'].includes(item.bufferMode) ? item.bufferMode : 'unknown',
+          bandwidthBps: Number.isFinite(Number(item.bandwidthBps)) ? Math.max(0, Number(item.bandwidthBps)) : null,
+          detail: cleanBackupText(item.detail,100),
         }));
       }
     } catch (_) { /* ignore */ }
@@ -1268,6 +1322,7 @@
     s.autoRefreshHours = Number.isFinite(Number(s.autoRefreshHours)) ? Number(s.autoRefreshHours) : 6;
     s.notifyPlaylistChanges = s.notifyPlaylistChanges !== false;
     s.smartRecommendations = s.smartRecommendations !== false;
+    s.periodicHealthReport = !!s.periodicHealthReport;
     s.showHidden = !!s.showHidden;
     // Android-parity
     s.viewMode = ['list','grid','compact'].includes(s.viewMode) ? s.viewMode : 'list';
@@ -1358,74 +1413,34 @@
     } catch(_) {}
   }
 
-  const _mirrorQoSCache = new Map(); // key: url -> { ok, ms, ts }
-  async function probeMirrorLatency(url, timeoutMs) {
-    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch(_) {} }, Math.max(500, timeoutMs || 1500));
-    try {
-      // Use GET (not HEAD) because many IPTV endpoints reject HEAD; abort quickly after response starts.
-      // no-cors gives an opaque response but still resolves on server response (latency measurable).
-      const res = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined, redirect: 'follow' });
-      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
-      try { ctl && ctl.abort(); } catch(_) {} // don't download the stream body
-      clearTimeout(timer);
-      // Opaque/no-cors responses have status 0 but mean the server responded.
-      const responded = !!res && (res.type === 'opaque' || res.ok || (res.status >= 200 && res.status < 600));
-      return { ok: responded, ms, status: res ? res.status : 0, type: res ? res.type : '' };
-    } catch (e) {
-      clearTimeout(timer);
-      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
-      // AbortError means our own timeout fired before headers arrived.
-      const aborted = String(e && e.name || '') === 'AbortError';
-      return { ok: false, ms, error: String(e && e.name || e), aborted };
-    }
-  }
   async function pickBestMirrorIndex(channel, candidates) {
     const sources = (candidates && candidates.length ? candidates : (channel && channel.sources)) || [];
-    if (sources.length <= 1) return 0;
-    if (!state.settings || !state.settings.smartMirrorQos) return 0;
-    const now = Date.now();
-    const results = [];
-    const probes = sources.map((s, i) => (async () => {
-      const url = s && s.url ? String(s.url) : '';
-      const cached = _mirrorQoSCache.get(url);
-      if (cached && (now - cached.ts) < 120000) {
-        const r = { i, ms: cached.ms, ok: cached.ok, cached: true };
-        results.push(r);
-        return r;
-      }
-      const r0 = await probeMirrorLatency(url, 1200);
-      const r = { i, ms: r0.ms, ok: r0.ok, cached: false };
-      _mirrorQoSCache.set(url, { ok: r.ok, ms: r.ms, ts: Date.now() });
-      results.push(r);
-      return r;
-    })());
-    // Collect for up to 1200ms total; use whatever finished.
-    await Promise.race([
-      Promise.all(probes.map(p => p.catch(() => null))),
-      new Promise(resolve => setTimeout(resolve, 1200)),
-    ]);
+    if (sources.length <= 1 || !state.settings || !state.settings.smartMirrorQos) return 0;
+    // Predict from local playback history and explicitly requested health checks only.
+    // Do not probe the network automatically during channel selection.
     const ranked = sources.map((source, index) => {
-      const probe = results.find(result => result && result.i === index);
       const history = (state.playbackAttempts || []).filter(attempt => attempt.channelKey === channel.key &&
         attempt.sourceIndex === index && ['playing','failed'].includes(attempt.status)).slice(-8);
       const successes = history.filter(attempt => attempt.status === 'playing');
       const failures = history.filter(attempt => attempt.status === 'failed');
-      const startupMs = successes.length ? successes.reduce((sum, attempt) => sum + (Number(attempt.durationMs) || 0), 0) / successes.length : 1600;
+      const currentBuffer = String(state.settings.buffer || 'medium');
+      const bufferSuccesses = successes.filter(attempt => attempt.bufferMode === currentBuffer);
+      const startupSamples = bufferSuccesses.length ? bufferSuccesses : successes;
+      const startupMs = startupSamples.length ? startupSamples.reduce((sum, attempt) => sum + (Number(attempt.durationMs) || 0), 0) / startupSamples.length : 1600;
       const failureRatio = history.length ? failures.length / history.length : 0;
-      const probeMs = probe ? (probe.ok ? Math.min(probe.ms, 5000) : 6500) : 2500;
-      // A responsive endpoint is useful, but observed successful starts and failed attempts
-      // matter more: a low-latency mirror that repeatedly fails should not win.
-      const score = probeMs * 0.40 + startupMs * 0.35 + failureRatio * 4500 + (!probe || !probe.ok ? 900 : 0);
-      return { index, score, probe, historyCount: history.length, failureRatio };
+      const bandwidthSamples = successes.map(attempt => Number(attempt.bandwidthBps)).filter(value => Number.isFinite(value) && value > 0);
+      const avgBandwidth = bandwidthSamples.length ? bandwidthSamples.reduce((sum,value)=>sum+value,0)/bandwidthSamples.length : 0;
+      const bandwidthPenalty = avgBandwidth ? Math.max(0, 500 - Math.min(500, avgBandwidth / 10000)) : 0;
+      const manual = state.channelHealth && state.channelHealth[channel.key];
+      const healthSample = manual && Date.now() - Number(manual.checkedAt || 0) < 24 * 3600000 &&
+        Array.isArray(manual.mirrors) ? manual.mirrors.find(item => item.sourceIndex === index) : null;
+      const latency = healthSample && healthSample.status === 'ok' ? Number(healthSample.latencyMs) || 1800 : 1800;
+      const score = latency * 0.4 + startupMs * 0.35 + bandwidthPenalty + failureRatio * 4500 + (history.length ? 0 : 500);
+      return { index, score, historyCount: history.length };
     }).sort((a,b) => a.score - b.score || a.index - b.index);
     const best = ranked[0];
-    if (best) {
-      logEvent('info', `QoS picked mirror ${best.index+1}/${sources.length} (score ${Math.round(best.score)}; ${best.historyCount} playback samples) for ${channel && channel.name || ''}`);
-      return best.index;
-    }
-    return 0;
+    if (best) logEvent('info', `Local QoS chose mirror ${best.index+1}/${sources.length} (${best.historyCount} playback samples; no network probe)`);
+    return best ? best.index : 0;
   }
 
   function applyAntiLagRuntime() {
@@ -1453,6 +1468,10 @@
     // Theme base
     const smartRecommendations = document.getElementById('settingSmartRecommendations');
     if (smartRecommendations) smartRecommendations.checked = s.smartRecommendations !== false;
+    const recommendationFeedback = document.getElementById('settingRecommendationFeedback');
+    if (recommendationFeedback) recommendationFeedback.checked = s.recommendationFeedbackEnabled !== false;
+    const periodicHealthReport = document.getElementById('settingPeriodicHealthReport');
+    if (periodicHealthReport) periodicHealthReport.checked = !!s.periodicHealthReport;
     root.dataset.theme = s.theme;
     root.dataset.accent = s.accent;
     body.classList.toggle('compact', !!s.compact);
@@ -2541,7 +2560,7 @@
     panel.style.display = visible ? '' : 'none';
     if (!visible) return;
     const fa = state.lang === 'fa';
-    const card = (channel, subtitle, icon = '▶') => channel ? `<button class="smart-home-card" type="button" data-smart-home-key="${escapeHtml(channel.key)}" title="${escapeHtml(channel.name || '')}"><span class="smart-home-icon">${icon}</span><span class="smart-home-copy"><strong>${escapeHtml(channelDisplayName(channel) || channel.name || (fa?'شبکه':'Channel'))}</strong><small>${escapeHtml(subtitle || channel.group || '')}</small></span></button>` : '';
+    const card = (channel, subtitle, icon = '▶') => channel ? `<div class="smart-home-card-wrap"><button class="smart-home-card" type="button" data-smart-home-key="${escapeHtml(channel.key)}" title="${escapeHtml(channel.name || '')}"><span class="smart-home-icon">${icon}</span><span class="smart-home-copy"><strong>${escapeHtml(channelDisplayName(channel) || channel.name || (fa?'شبکه':'Channel'))}</strong><small>${escapeHtml(subtitle || channel.group || '')}</small></span></button>${state.settings.recommendationFeedbackEnabled !== false ? `<div class="smart-home-feedback"><button type="button" data-rec-vote="up" data-rec-key="${escapeHtml(channel.key + '|' + String(subtitle || '').slice(-100))}" aria-label="${fa?'مفید بود':'Helpful'}">${fa?'مفید بود':'Helpful'}</button><button type="button" data-rec-vote="down" data-rec-key="${escapeHtml(channel.key + '|' + String(subtitle || '').slice(-100))}" aria-label="${fa?'مفید نبود':'Not helpful'}">${fa?'مفید نبود':'Not helpful'}</button></div>` : ''}</div>` : '';
     const sections = [];
     const favorites = Object.values(state.favorites || {}).sort((a,b) => (Number(b.savedAt)||0) - (Number(a.savedAt)||0)).slice(0,3);
     if (favorites.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'علاقه‌مندی‌ها':'Favorites'}</div><div class="smart-home-cards">${favorites.map(item => card(getChannelByKey(item.key), item.group || '', '★')).join('')}</div></div>`);
@@ -2549,7 +2568,11 @@
     if (recent.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'آخرین کانال‌ها':'Recently played'}</div><div class="smart-home-cards">${recent.map(item => card(getChannelByKey(item.key), item.group || '', '↺')).join('')}</div></div>`);
     if (state.epg && state.epg.loaded) {
       const now = Date.now() - epgOffsetMs();
-      const upcoming = [];
+      const upcoming = [], personalized = [];
+      const recentRank = new Map(recent.map((item,index) => [item.key,index]));
+      const groupAffinity = new Map();
+      [...favorites, ...recent].forEach(item => { const group = normalizeSearchText(item.group || ''); if (group) groupAffinity.set(group, (groupAffinity.get(group)||0) + 1); });
+      const hour = String(new Date().getHours());
       for (const channel of (state.channels || []).slice(0, 3000)) {
         const programs = getEpgListForChannel(channel) || [];
         let low = 0, high = programs.length;
@@ -2558,15 +2581,35 @@
           if (programs[middle].s <= now) low = middle + 1; else high = middle;
         }
         const next = programs[low];
-        if (next && next.s < now + 6*60*60*1000) upcoming.push({ channel, program: next });
+        if (!next || next.s >= now + 24*60*60*1000) continue;
+        const item = { channel, program: next };
+        if (next.s < now + 6*60*60*1000) upcoming.push(item);
+        const favoriteBoost = state.favorites[channel.key] ? 100 : 0;
+        const recentBoost = recentRank.has(channel.key) ? Math.max(10, 50 - recentRank.get(channel.key)*8) : 0;
+        const groupBoost = Math.min(30, (groupAffinity.get(normalizeSearchText(channel.group || '')) || 0) * 12);
+        const hourBoost = Math.min(24, (Number(state.watchHabits && state.watchHabits[channel.key] && state.watchHabits[channel.key][hour]) || 0) * 6);
+        const score = favoriteBoost + recentBoost + groupBoost + hourBoost;
+        if (score > 0) personalized.push({ ...item, score });
       }
       upcoming.sort((a,b) => a.program.s - b.program.s);
+      personalized.sort((a,b) => b.score - a.score || a.program.s - b.program.s);
+      if (personalized.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'برنامه‌هایی متناسب با سلیقهٔ شما':'Recommended programmes'}</div><div class="smart-home-cards">${personalized.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '✦')).join('')}</div></div>`);
       if (upcoming.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'به‌زودی روی آنتن':'Starting soon'}</div><div class="smart-home-cards">${upcoming.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '◷')).join('')}</div></div>`);
     }
     panel.innerHTML = sections.length ? `<div class="smart-home-title">${fa?'پیشنهادهای خانه':'For you'}</div>${sections.join('')}` : '';
     panel.querySelectorAll('[data-smart-home-key]').forEach(button => button.addEventListener('click', () => {
       const key = button.getAttribute('data-smart-home-key');
       if (key) playChannelByKey(key);
+    }));
+    panel.querySelectorAll('[data-rec-vote]').forEach(button => button.addEventListener('click', event => {
+      event.stopPropagation();
+      const key = button.getAttribute('data-rec-key');
+      if (!key) return;
+      state.recommendationFeedback[key] = { vote: button.getAttribute('data-rec-vote'), at: Date.now() };
+      const keys = Object.keys(state.recommendationFeedback);
+      if (keys.length > 300) delete state.recommendationFeedback[keys[0]];
+      persist();
+      button.textContent = fa ? 'ثبت شد' : 'Saved';
     }));
   }
 
@@ -3293,18 +3336,37 @@
     }
   }
 
-  function playbackTroubleshootingHint(reason) {
+  function playbackTroubleshootingHint(reason, channel = null) {
     const code = String(reason || '').toLowerCase();
-    if (state.lang === 'fa') {
-      if (code.includes('network') || code.includes('timeout')) return 'اتصال اینترنت/VPN و دسترس‌پذیری منبع را بررسی کنید؛ سپس آینهٔ دیگری را امتحان کنید.';
-      if (code.includes('media') || code.includes('decode')) return 'احتمال ناسازگاری کدک یا خرابی استریم وجود دارد؛ آینه یا کیفیت دیگری را امتحان کنید.';
-      if (code.includes('invalid')) return 'نشانی این منبع نامعتبر یا پشتیبانی‌نشده است؛ پلی‌لیست را بررسی کنید.';
-      return 'پخش با این آینه ناموفق بود؛ اینترنت را بررسی و آینهٔ دیگری را انتخاب کنید.';
+    const fa = state.lang === 'fa';
+    let hint;
+    if (fa) {
+      if (code.includes('network') || code.includes('timeout')) hint = 'اتصال اینترنت/VPN و دسترس‌پذیری منبع را بررسی کنید؛ سپس آینهٔ دیگری را امتحان کنید.';
+      else if (code.includes('media') || code.includes('decode')) hint = 'احتمال ناسازگاری کدک یا خرابی استریم وجود دارد؛ آینه یا کیفیت دیگری را امتحان کنید.';
+      else if (code.includes('invalid')) hint = 'نشانی این منبع نامعتبر یا پشتیبانی‌نشده است؛ پلی‌لیست را بررسی کنید.';
+      else hint = 'پخش با این آینه ناموفق بود؛ اینترنت را بررسی و آینهٔ دیگری را انتخاب کنید.';
+    } else {
+      if (code.includes('network') || code.includes('timeout')) hint = 'Check internet/VPN and stream availability, then try another mirror.';
+      else if (code.includes('media') || code.includes('decode')) hint = 'The stream may use an unsupported codec or be damaged; try another mirror or quality.';
+      else if (code.includes('invalid')) hint = 'This source URL is invalid or unsupported; check the playlist entry.';
+      else hint = 'Playback failed on this mirror; check the connection and try another mirror.';
     }
-    if (code.includes('network') || code.includes('timeout')) return 'Check internet/VPN and stream availability, then try another mirror.';
-    if (code.includes('media') || code.includes('decode')) return 'The stream may use an unsupported codec or be damaged; try another mirror or quality.';
-    if (code.includes('invalid')) return 'This source URL is invalid or unsupported; check the playlist entry.';
-    return 'Playback failed on this mirror; check the connection and try another mirror.';
+    const health = channel && state.channelHealth && state.channelHealth[channel.key];
+    const probes = health && Date.now() - Number(health.checkedAt || 0) < 30 * 60 * 1000 ? health.mirrors : null;
+    if (Array.isArray(probes) && probes.length > 1) {
+      const reachable = probes.filter(item => item.status === 'ok');
+      const definiteFails = probes.filter(item => item.status === 'http' || item.status === 'timeout');
+      if (reachable.length) hint += fa
+        ? ` آزمون قبلی آینهٔ شمارهٔ ${reachable[0].sourceIndex + 1} را پاسخ‌گو دید؛ آن را امتحان کنید (این آزمون موفقیت پخش را تضمین نمی‌کند).`
+        : ` A previous probe reached mirror #${reachable[0].sourceIndex + 1}; try it (a probe does not guarantee playable video).`;
+      else if (definiteFails.length === probes.length) hint += fa
+        ? ' هیچ آینه‌ای پاسخ نداده؛ شبکه/VPN یا اختلال هم‌زمان سرویس‌دهنده را بررسی کنید.'
+        : ' No mirror responded; check the local network/VPN or a provider-wide outage.';
+      else hint += fa
+        ? ' نتیجهٔ آزمون آینه‌ها قطعی نیست؛ CORS و محدودیت شبکه می‌توانند مانع بررسی شوند.'
+        : ' Mirror probe results are inconclusive; CORS and network restrictions can interfere.';
+    }
+    return hint;
   }
 
   function failoverToNextMirror(channel, reason) {
@@ -3316,7 +3378,7 @@
 
     if (!state.settings.autoFailover && reasonText !== 'manual') {
       setStatus(t('error') + ' [' + reasonText + ']');
-      showToast((state.lang==='fa' ? 'پخش ناموفق بود. ' : 'Playback failed. ') + playbackTroubleshootingHint(reasonText), 'error');
+      showToast((state.lang==='fa' ? 'پخش ناموفق بود. ' : 'Playback failed. ') + playbackTroubleshootingHint(reasonText, channel), 'error');
       logEvent('error', `Playback failed (${reasonText}) on mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
       return;
     }
@@ -3326,7 +3388,7 @@
     logEvent('warn', `Failover (${reasonText}) mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
 
     if (failedCount >= total) {
-      showToast((state.lang==='fa' ? 'همهٔ آینه‌ها ناموفق بودند. ' : 'All mirrors failed. ') + playbackTroubleshootingHint(reasonText), 'error');
+      showToast((state.lang==='fa' ? 'همهٔ آینه‌ها ناموفق بودند. ' : 'All mirrors failed. ') + playbackTroubleshootingHint(reasonText, channel), 'error');
       setStatus(t('error') + ': ' + t('allMirrorsFailed'));
       logEvent('error', `All mirrors failed for ${channel.name || channel.key}`);
       return;
@@ -3604,6 +3666,7 @@
     el.pageSubtitle.textContent = packSubtitle(pack);
     state.loading = true;
     state.loadingError = null;
+    state.lastLinkProbeDeadUrls = [];
     state.channels = [];
     state.filteredChannels = [];
     state.groups = [];
@@ -3626,6 +3689,7 @@
       renderChannelList();
       setStatus(t('ready'));
       updateSyncStatusLine();
+      maybeShowPlaylistHealthReport();
 
       // Auto-select/resume
       if (state.filteredChannels.length > 0) {
@@ -3663,6 +3727,7 @@
             renderGroups();
             renderChannelList();
             setStatus(t('ready') + (state.lang==='fa' ? ' (کش محلی)' : ' (local cache)'));
+            maybeShowPlaylistHealthReport();
             logEvent('warn', 'Loaded playlist from local cache fallback: ' + pack.id);
             // Auto-select/resume (same as success path)
             if (state.filteredChannels.length > 0) {
@@ -4175,7 +4240,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.12.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.13.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4396,7 +4461,7 @@
         const number = ch.number !== null && ch.number !== undefined && Number.isFinite(Number(ch.number)) ? String(ch.number) : (Number.isFinite(ch.sortOrder) ? String(ch.sortOrder + 1) : String((state.channels || []).indexOf(ch) + 1));
         const hayText = [channelDisplayName(ch), ch.name, ch.tvgName, ch.group, ch.tvgId, ch.originalTvgId, ch.country, ch.language, ch.quality, number].filter(Boolean).join(' ');
         const hay = normalizeSearchText(hayText);
-        return matchesFuzzySearch(q, hay) || matchesFuzzySearch(rawQ, normalizeText(hayText));
+        return matchesFuzzySearch(q, hay) || matchesFuzzySearch(rawQ, normalizeText(hayText)) || semanticSearchMatches(q, hay);
       });
     }
 
@@ -4432,6 +4497,27 @@
     return probe ? { kind: 'probe', ...probe } : null;
   }
 
+  function getMirrorLocalPrediction(channel, index) {
+    const samples = (state.playbackAttempts || []).filter(item => item.channelKey === channel.key && item.sourceIndex === index && ['playing','failed'].includes(item.status)).slice(-8);
+    const successful = samples.filter(item => item.status === 'playing');
+    const failureRatio = samples.length ? (samples.length - successful.length) / samples.length : null;
+    const startup = successful.length ? Math.round(successful.reduce((sum,item)=>sum+(Number(item.durationMs)||0),0)/successful.length) : null;
+    const bandwidth = successful.map(item=>Number(item.bandwidthBps)).filter(value=>Number.isFinite(value)&&value>0);
+    const avgBandwidth = bandwidth.length ? bandwidth.reduce((a,b)=>a+b,0)/bandwidth.length : null;
+    const health = state.channelHealth && state.channelHealth[channel.key];
+    const manual = health && Date.now() - Number(health.checkedAt || 0) < 24*3600000 && Array.isArray(health.mirrors)
+      ? health.mirrors.find(item=>item.sourceIndex===index && item.status==='ok') : null;
+    const fa = state.lang === 'fa';
+    const rating = samples.length < 2 ? (fa?'داده کم':'limited data')
+      : (failureRatio >= 0.5 || startup >= 8000 ? (fa?'ریسک بالاتر':'higher risk')
+        : (successful.length >= 2 && failureRatio < 0.25 && startup < 5000 ? (fa?'پایداری بهتر':'more stable') : (fa?'نامطمئن':'uncertain')));
+    const details = [startup != null ? `${startup} ms ${fa?'شروع':'start'}` : null,
+      avgBandwidth != null ? `${(avgBandwidth/1000000).toFixed(1)} Mbps` : null,
+      manual ? `${Math.round(manual.latencyMs)} ms ${fa?'تأخیر دستی':'manual latency'}` : null,
+      `${fa?'بافر':'buffer'} ${state.settings.buffer || 'medium'}`].filter(Boolean).join(' · ');
+    return `${fa?'پیش‌بینی محلی':'Local estimate'}: ${rating} (${samples.length} ${fa?'نمونه':'samples'}${details ? ' · '+details : ''})`;
+  }
+
   function renderMirrorsList(channel) {
     if (!el.mirrorsList) return;
     const sources = (channel && channel.sources) || [];
@@ -4459,7 +4545,7 @@
       }
       return `<button class="mirror-item ${active ? 'active' : ''}" data-mirror-index="${i}" title="${escapeHtml(status)}">
         <span class="mirror-num">${i+1}</span>
-        <span class="mirror-copy"><span class="mirror-label">${escapeHtml(source.label || ('Mirror ' + (i+1)))}</span><span class="mirror-status ${statusClass}">${escapeHtml(status)}</span></span>
+        <span class="mirror-copy"><span class="mirror-label">${escapeHtml(source.label || ('Mirror ' + (i+1)))}</span><span class="mirror-status ${statusClass}">${escapeHtml(status)}</span><span class="mirror-prediction">${escapeHtml(getMirrorLocalPrediction(channel, i))}</span></span>
         <span class="mirror-q">${escapeHtml(source.quality || '')}</span>
       </button>`;
     }).join('');
@@ -4493,6 +4579,7 @@
       status: 'trying',
       startedAt: Date.now(),
       startedPerf: performance.now(),
+      bufferMode: String(state.settings.buffer || 'medium'),
       detail: '',
     };
     state.playbackAttempts.push(attempt);
@@ -4509,6 +4596,16 @@
     attempt.detail = cleanBackupText(detail, 100);
     attempt.endedAt = Date.now();
     attempt.durationMs = Math.max(0, Math.round(performance.now() - attempt.startedPerf));
+    if (status === 'playing') {
+      const estimate = Number(hlsInstance && hlsInstance.bandwidthEstimate);
+      if (Number.isFinite(estimate) && estimate > 0) attempt.bandwidthBps = Math.round(estimate);
+    }
+    const profileKey = `${attempt.channelKey}:${attempt.sourceIndex}`;
+    const profile = state.mirrorProfiles[profileKey] || (state.mirrorProfiles[profileKey] = []);
+    profile.push({ at: attempt.endedAt, status, startupMs: attempt.durationMs, bufferMode: attempt.bufferMode || 'unknown', bandwidthBps: attempt.bandwidthBps || null });
+    if (profile.length > 30) profile.splice(0, profile.length - 30);
+    const profileKeys = Object.keys(state.mirrorProfiles);
+    if (profileKeys.length > 200) delete state.mirrorProfiles[profileKeys[0]];
     state.activePlaybackAttemptId = null;
     renderMirrorsList(getChannelByKey(attempt.channelKey));
     persist();
@@ -4623,12 +4720,13 @@
     }
   }
 
-  const adaptiveState = { lastDropped: null, lastChangeAt: 0, healthySince: 0, lastResourceCheck: 0, resourcePressure: false };
+  const adaptiveState = { lastDropped: null, lastChangeAt: 0, healthySince: 0, lastResourceCheck: 0, resourcePressure: false, lowBufferSince: 0, lastAdviceAt: 0 };
   async function tuneAdaptiveQuality() {
     const hls = hlsInstance;
     const video = el.video;
-    if (!state.settings.adaptiveQuality || !hls || !Array.isArray(hls.levels) || !hls.levels.length || !video || video.paused || !video.getVideoPlaybackQuality) return;
-    if (el.qualitySelect && el.qualitySelect.value !== 'auto') return;
+    if (!hls || !video || video.paused) return;
+    const hasPlaybackQuality = typeof video.getVideoPlaybackQuality === 'function';
+    const canTune = !!state.settings.adaptiveQuality && hasPlaybackQuality && Array.isArray(hls.levels) && hls.levels.length > 0 && (!el.qualitySelect || el.qualitySelect.value === 'auto');
     const now = Date.now();
     if (now - adaptiveState.lastResourceCheck > 15000 && window.desktopAPI && window.desktopAPI.getResourceUsage) {
       adaptiveState.lastResourceCheck = now;
@@ -4637,20 +4735,36 @@
         adaptiveState.resourcePressure = !!(usage && usage.ok && ((Number(usage.cpuPercent) || 0) >= 125 || ((Number(usage.workingSetMb) || 0) >= 1800)));
       } catch (_) { adaptiveState.resourcePressure = false; }
     }
-    const quality = video.getVideoPlaybackQuality();
-    const dropped = Number(quality.droppedVideoFrames) || 0;
-    const total = Number(quality.totalVideoFrames) || 0;
+    const quality = hasPlaybackQuality ? video.getVideoPlaybackQuality() : null;
+    const dropped = Number(quality && quality.droppedVideoFrames !== undefined ? quality.droppedVideoFrames : video.webkitDroppedFrameCount) || 0;
+    const total = Number(quality && quality.totalVideoFrames !== undefined ? quality.totalVideoFrames : video.webkitDecodedFrameCount) || 0;
     if (adaptiveState.lastDropped === null) { adaptiveState.lastDropped = dropped; return; }
     const delta = Math.max(0, dropped - adaptiveState.lastDropped);
     adaptiveState.lastDropped = dropped;
     const current = hls.currentLevel >= 0 ? hls.currentLevel : hls.nextAutoLevel;
-    const cap = getEffectiveMaxQualityHeight();
-    let highestAllowed = hls.levels.length - 1;
+    const cap = canTune ? getEffectiveMaxQualityHeight() : 0;
+    let highestAllowed = Array.isArray(hls.levels) && hls.levels.length ? hls.levels.length - 1 : 0;
     if (cap) {
       highestAllowed = 0;
       for (let i = 0; i < hls.levels.length; i++) if (Number(hls.levels[i].height || 0) <= cap) highestAllowed = i;
     }
     const framePressure = delta >= 8 || (adaptiveState.resourcePressure && delta >= 3);
+    const bufferedAhead = (() => { try { return video.buffered.length ? Math.max(0, video.buffered.end(video.buffered.length - 1) - video.currentTime) : 0; } catch (_) { return 0; } })();
+    const lowBuffer = !video.paused && ((bufferedAhead > 0 && bufferedAhead < 1.8) || (bufferedAhead === 0 && video.readyState < 3));
+    if (lowBuffer) { if (!adaptiveState.lowBufferSince) adaptiveState.lowBufferSince = now; }
+    else adaptiveState.lowBufferSince = 0;
+    const sustainedLowBuffer = lowBuffer && now - adaptiveState.lowBufferSince >= 5000;
+    if ((framePressure || sustainedLowBuffer) && now - adaptiveState.lastAdviceAt > 90000) {
+      adaptiveState.lastAdviceAt = now;
+      const advice = adaptiveState.resourcePressure
+        ? (state.lang === 'fa' ? 'افت کیفیت دیده شد؛ مصرف CPU/RAM بالاست. برنامه‌های سنگین را ببندید یا کیفیت را کم کنید.' : 'Playback quality is degrading and CPU/RAM pressure is high. Close heavy apps or lower quality.')
+        : (state.lang === 'fa'
+          ? (canTune ? 'بافر/افت فریم غیرعادی است؛ اگر کاهش خودکار کیفیت کافی نبود، آینهٔ دیگری را امتحان کنید.' : 'بافر/افت فریم غیرعادی است؛ کیفیت Auto یا پایین‌تر را انتخاب کنید و در صورت تکرار آینه را عوض کنید.')
+          : (canTune ? 'Buffering or dropped frames detected. If automatic quality reduction is not enough, try another mirror.' : 'Buffering or dropped frames detected. Switch to Auto or lower quality, then try another mirror if it continues.'));
+      showToast(advice, 'warn');
+      logEvent('warn', `Early playback degradation warning: buffer=${bufferedAhead.toFixed(1)}s, droppedDelta=${delta}, resourcePressure=${adaptiveState.resourcePressure}`);
+    }
+    if (!canTune) return;
     if (framePressure && current > 0 && now - adaptiveState.lastChangeAt > 15000) {
       hls.nextLevel = current - 1;
       adaptiveState.lastChangeAt = now;
@@ -4808,19 +4922,24 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.12.0');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.13.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.12.0');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.13.0');
     }
   }
 
-  function exportData() {
-    const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
-    if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
-    const payload = {
+  function buildBackupPayload(includeHistory = false) {
+    const profileData = JSON.parse(JSON.stringify(state.profileData || {}));
+    for (const snapshot of Object.values(profileData)) {
+      if (snapshot && typeof snapshot === 'object') {
+        delete snapshot.recent;
+        delete snapshot.watchHabits;
+      }
+    }
+    return {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.12.0',
+      appVersion: window._appVersion || '1.13.0',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -4829,7 +4948,7 @@
       favoritesOnly: !!state.favoritesOnly,
       volume: Number(el.volumeRange.value),
       favorites: state.favorites,
-      recent: state.recent,
+      ...(includeHistory ? { recent: state.recent, watchHabits: state.watchHabits || {} } : {}),
       customSources: state.customSources,
       lastPlayed: state.lastPlayed,
       audioOnly: !!state.audioOnly,
@@ -4844,10 +4963,19 @@
       keywordAlerts: state.keywordAlerts,
       profiles: state.profiles,
       activeProfileId: state.activeProfileId,
-      profileData: state.profileData,
+      profileData,
       countryFilter: state.countryFilter,
       qualityFilter: state.qualityFilter,
     };
+  }
+
+  function exportData() {
+    const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
+    if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
+    const includeHistory = window.confirm(state.lang === 'fa'
+      ? 'آیا می‌خواهید تاریخچهٔ کانال‌های اخیر و عادت‌های تماشا را هم در این فایل خروجی قرار دهید؟ پیش‌فرض خیر است.'
+      : 'Include recent-channel history and viewing habits in this export? Default is no.');
+    const payload = buildBackupPayload(includeHistory);
     let content;
     try { content = JSON.stringify(payload, null, 2); }
     catch (_) { showToast(state.lang==='fa' ? 'ساخت پشتیبان ناموفق بود' : 'Could not create backup', 'error'); return; }
@@ -4862,6 +4990,119 @@
     }
   }
 
+  let encryptedBackupResolver = null;
+  function requestEncryptedBackupPassphrase(confirmPassphrase = false) {
+    return new Promise(resolve => {
+      const modal = document.getElementById('encryptedBackupModal');
+      const input = document.getElementById('encryptedBackupPassword');
+      const confirm = document.getElementById('encryptedBackupConfirm');
+      const confirmRow = document.getElementById('encryptedConfirmRow');
+      if (!modal || !input || !confirm) { resolve(null); return; }
+      encryptedBackupResolver = resolve;
+      input.value = ''; confirm.value = '';
+      input.autocomplete = confirmPassphrase ? 'new-password' : 'current-password';
+      if (confirmRow) confirmRow.style.display = confirmPassphrase ? '' : 'none';
+      const fa = state.lang === 'fa';
+      document.getElementById('encryptedBackupTitle').textContent = confirmPassphrase ? (fa ? 'رمزگذاری پشتیبان' : 'Encrypt backup') : (fa ? 'بازکردن پشتیبان رمزگذاری‌شده' : 'Unlock encrypted backup');
+      document.getElementById('encryptedBackupSub').textContent = confirmPassphrase
+        ? (fa ? 'گذرواژه‌ای قوی با دست‌کم ۱۲ نویسه انتخاب و جداگانه منتقل کنید.' : 'Choose a strong passphrase of at least 12 characters and transfer it separately.')
+        : (fa ? 'گذرواژهٔ هنگام خروجی‌گرفتن را وارد کنید؛ در برنامه ذخیره نمی‌شود.' : 'Enter the export passphrase. It is never stored by the app.');
+      document.getElementById('encryptedPasswordLabel').textContent = fa ? 'گذرواژه' : 'Passphrase';
+      document.getElementById('encryptedConfirmLabel').textContent = fa ? 'تکرار گذرواژه' : 'Confirm passphrase';
+      modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+      setTimeout(() => input.focus(), 20);
+    });
+  }
+
+  function resolveEncryptedBackupPrompt(value) {
+    const modal = document.getElementById('encryptedBackupModal');
+    if (modal) { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); }
+    const input = document.getElementById('encryptedBackupPassword');
+    const confirm = document.getElementById('encryptedBackupConfirm');
+    if (input) input.value = '';
+    if (confirm) confirm.value = '';
+    const resolver = encryptedBackupResolver; encryptedBackupResolver = null;
+    if (resolver) resolver(value);
+  }
+
+  function confirmEncryptedBackupPrompt() {
+    const pass = String(document.getElementById('encryptedBackupPassword')?.value || '');
+    const confirmRow = document.getElementById('encryptedConfirmRow');
+    const confirm = String(document.getElementById('encryptedBackupConfirm')?.value || '');
+    const creating = !!(confirmRow && confirmRow.style.display !== 'none');
+    if (creating && pass.length < 12) { showToast(state.lang==='fa' ? 'گذرواژه باید دست‌کم ۱۲ نویسه باشد.' : 'Use a passphrase with at least 12 characters.', 'error'); return; }
+    if (creating && pass !== confirm) { showToast(state.lang==='fa' ? 'گذرواژه‌ها یکسان نیستند.' : 'Passphrases do not match.', 'error'); return; }
+    if (!pass) { showToast(state.lang==='fa' ? 'گذرواژه را وارد کنید.' : 'Enter a passphrase.', 'error'); return; }
+    resolveEncryptedBackupPrompt(pass);
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  }
+
+  function base64ToBytes(value, maxLength = 16 * 1024 * 1024) {
+    if (typeof value !== 'string' || value.length > maxLength || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw new Error('Invalid encrypted backup encoding');
+    const binary = atob(value);
+    return Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  }
+
+  async function deriveBackupKey(passphrase, salt, iterations) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('Secure encryption is unavailable in this runtime');
+    const material = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    return window.crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, material,
+      { name: 'AES-GCM', length: 256 }, false, ['encrypt','decrypt']);
+  }
+
+  async function encryptBackupPayload(payload, passphrase) {
+    const raw = JSON.stringify(payload);
+    if (raw.length > 10 * 1024 * 1024) throw new Error('Backup exceeds 10 MB');
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const iterations = 310000;
+    const key = await deriveBackupKey(passphrase, salt, iterations);
+    const aad = new TextEncoder().encode('4KingsTV encrypted backup v1');
+    const ciphertext = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, new TextEncoder().encode(raw));
+    return JSON.stringify({ format: '4kings-tv-encrypted-backup', version: 1, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA-256',
+      iterations, salt: bytesToBase64(salt), iv: bytesToBase64(iv), ciphertext: bytesToBase64(new Uint8Array(ciphertext)) }, null, 2);
+  }
+
+  async function decryptBackupEnvelope(envelope, passphrase) {
+    if (!isPlainRecord(envelope) || envelope.format !== '4kings-tv-encrypted-backup' || envelope.version !== 1 ||
+        envelope.cipher !== 'AES-256-GCM' || envelope.kdf !== 'PBKDF2-SHA-256') throw new Error('Unsupported encrypted backup format');
+    const iterations = Number(envelope.iterations);
+    if (!Number.isInteger(iterations) || iterations < 200000 || iterations > 1000000) throw new Error('Invalid encrypted backup work factor');
+    const salt = base64ToBytes(envelope.salt, 128); const iv = base64ToBytes(envelope.iv, 128);
+    const ciphertext = base64ToBytes(envelope.ciphertext, 14 * 1024 * 1024);
+    if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error('Invalid encrypted backup parameters');
+    const key = await deriveBackupKey(passphrase, salt, iterations);
+    const aad = new TextEncoder().encode('4KingsTV encrypted backup v1');
+    let plaintext;
+    try { plaintext = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, ciphertext); }
+    catch (_) { throw new Error('Wrong passphrase or damaged encrypted backup'); }
+    const decoded = new TextDecoder().decode(plaintext);
+    if (decoded.length > 10 * 1024 * 1024) throw new Error('Backup exceeds 10 MB');
+    try { return JSON.parse(decoded); } catch (_) { throw new Error('Decrypted backup payload is invalid'); }
+  }
+
+  async function exportEncryptedData() {
+    const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
+    if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
+    const passphrase = await requestEncryptedBackupPassphrase(true);
+    if (!passphrase) return;
+    try {
+      const includeHistory = window.confirm(state.lang === 'fa'
+        ? 'آیا می‌خواهید تاریخچهٔ کانال‌های اخیر و عادت‌های تماشا را هم در این پشتیبان رمزگذاری‌شده قرار دهید؟ پیش‌فرض خیر است.'
+        : 'Include recent-channel history and viewing habits in this encrypted backup? Default is no.');
+      const content = await encryptBackupPayload(buildBackupPayload(includeHistory), passphrase);
+      if (window.desktopAPI && window.desktopAPI.saveTextFile) {
+        const result = await window.desktopAPI.saveTextFile({ defaultName: '4kings-tv-portable-backup.4kenc', content, filters: [{ name: 'Encrypted backup', extensions: ['4kenc'] }] });
+        if (result && !result.canceled) showToast(state.lang === 'fa' ? 'پشتیبان رمزگذاری‌شده ذخیره شد.' : 'Encrypted backup saved.', 'good');
+      } else { downloadBlob(content, '4kings-tv-portable-backup.4kenc'); showToast(state.lang === 'fa' ? 'پشتیبان رمزگذاری‌شده دانلود شد.' : 'Encrypted backup downloaded.', 'good'); }
+    } catch (error) { showToast((state.lang === 'fa' ? 'رمزگذاری ناموفق بود: ' : 'Encryption failed: ') + String(error && error.message || error), 'error'); }
+  }
+
   function isPlainRecord(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
     const proto = Object.getPrototypeOf(value);
@@ -4870,6 +5111,20 @@
 
   function cleanBackupText(value, max = 300) {
     return typeof value === 'string' ? value.trim().slice(0, max) : '';
+  }
+
+  function sanitizeWatchHabits(value) {
+    const out = Object.create(null);
+    if (!isPlainRecord(value) || Object.keys(value).length > 200) return out;
+    for (const [key, hours] of Object.entries(value).slice(0,80)) {
+      if (!key || key.length > 240 || !isPlainRecord(hours)) continue;
+      const cleanHours = Object.create(null);
+      for (const [hour, count] of Object.entries(hours)) {
+        if (/^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour) && Number.isFinite(Number(count))) cleanHours[hour] = Math.max(0, Math.min(20, Number(count)));
+      }
+      out[key] = cleanHours;
+    }
+    return out;
   }
 
   function cleanBackupSources(value) {
@@ -4972,6 +5227,7 @@
       }
       clean.recent = Object.values(recentMap).slice(0,80);
     }
+    if (payload.watchHabits !== undefined) clean.watchHabits = sanitizeWatchHabits(payload.watchHabits);
     if (payload.customSources !== undefined) {
       if (!Array.isArray(payload.customSources) || payload.customSources.length > 50 || payload.customSources.some(source => !isPlainRecord(source))) throw new Error('Invalid custom playlists');
       const sourceIds = new Set();
@@ -5045,18 +5301,77 @@
     return clean;
   }
 
-  function backupPreviewText(data) {
+  function mergePortableBackup(incoming) {
+    const mergeByKey = (local, remote, keyField, max) => {
+      const map = new Map();
+      for (const item of [...(Array.isArray(local) ? local : []), ...(Array.isArray(remote) ? remote : [])]) {
+        const key = item && item[keyField]; if (key) map.set(key, { ...(map.get(key) || {}), ...item });
+      }
+      return [...map.values()].slice(-max);
+    };
+    const mergeMap = (local, remote) => ({ ...(local && typeof local === 'object' ? local : {}), ...(remote && typeof remote === 'object' ? remote : {}) });
+    const mergeHabits = (local, remote) => {
+      const out = Object.create(null);
+      for (const key of new Set([...Object.keys(local || {}), ...Object.keys(remote || {})])) {
+        out[key] = Object.create(null);
+        for (const hour of new Set([...Object.keys((local||{})[key] || {}), ...Object.keys((remote||{})[key] || {})]))
+          out[key][hour] = Math.max(Number((local||{})[key]?.[hour]) || 0, Number((remote||{})[key]?.[hour]) || 0);
+      }
+      return out;
+    };
+    const mergeAlerts = (local, remote) => [...new Map([...(local||[]), ...(remote||[])].map(value => [normalizeText(value), value])).values()].slice(0,50);
+    const result = { ...incoming };
+    result.favorites = mergeMap(state.favorites, incoming.favorites);
+    result.hiddenChannels = mergeMap(state.hiddenChannels, incoming.hiddenChannels);
+    result.channelRenames = mergeMap(state.channelRenames, incoming.channelRenames);
+    result.pinnedChannels = mergeMap(state.pinnedChannels, incoming.pinnedChannels);
+    result.lockedGroups = mergeMap(state.lockedGroups, incoming.lockedGroups);
+    result.lockedChannels = mergeMap(state.lockedChannels, incoming.lockedChannels);
+    result.watchHabits = mergeHabits(state.watchHabits, incoming.watchHabits);
+    result.recent = mergeByKey(state.recent, incoming.recent, 'key', 80).sort((a,b)=>(Number(b.watchedAt)||0)-(Number(a.watchedAt)||0)).slice(0,80);
+    result.reminders = mergeByKey(state.reminders, incoming.reminders, 'id', 200);
+    result.customSources = mergeByKey(state.customSources, incoming.customSources, 'id', 50);
+    result.keywordAlerts = mergeAlerts(state.keywordAlerts, incoming.keywordAlerts);
+    result.profiles = mergeByKey(state.profiles, incoming.profiles, 'id', 10);
+    const mergedSnapshots = { ...(state.profileData || {}) };
+    for (const [id, snapshot] of Object.entries(incoming.profileData || {})) {
+      const old = mergedSnapshots[id] || {};
+      mergedSnapshots[id] = { ...old, ...snapshot,
+        favorites: mergeMap(old.favorites, snapshot.favorites),
+        hiddenChannels: mergeMap(old.hiddenChannels, snapshot.hiddenChannels),
+        channelRenames: mergeMap(old.channelRenames, snapshot.channelRenames),
+        pinnedChannels: mergeMap(old.pinnedChannels, snapshot.pinnedChannels),
+        lockedGroups: mergeMap(old.lockedGroups, snapshot.lockedGroups),
+        lockedChannels: mergeMap(old.lockedChannels, snapshot.lockedChannels),
+        watchHabits: mergeHabits(old.watchHabits, snapshot.watchHabits),
+        recent: mergeByKey(old.recent, snapshot.recent, 'key', 80).sort((a,b)=>(Number(b.watchedAt)||0)-(Number(a.watchedAt)||0)).slice(0,80),
+        reminders: mergeByKey(old.reminders, snapshot.reminders, 'id', 200),
+        customSources: mergeByKey(old.customSources, snapshot.customSources, 'id', 50),
+        keywordAlerts: mergeAlerts(old.keywordAlerts, snapshot.keywordAlerts),
+      };
+    }
+    result.profileData = mergedSnapshots;
+    return result;
+  }
+
+  function backupPreviewText(data, encryptedPortable = false) {
     const count = value => Array.isArray(value) ? value.length : (value && typeof value === 'object' ? Object.keys(value).length : 0);
+    if (encryptedPortable) return state.lang === 'fa'
+      ? `این پشتیبان رمزگذاری‌شده با علاقه‌مندی‌ها، تاریخچه، یادآورها، عادت‌های تماشا و پروفایل‌های این دستگاه ادغام می‌شود؛ تنظیمات هم‌نام از فایل واردشده اولویت می‌گیرند. URL پلی‌لیست‌ها داخل فایل رمزگذاری شده‌اند. ادامه می‌دهید؟`
+      : `This encrypted portable backup will merge favorites, history, reminders, watch habits, and profiles; imported matching settings take precedence. Playlist URLs are encrypted in the file. Continue?`;
     return state.lang === 'fa'
-      ? `این فایل جایگزین داده‌های متناظر فعلی می‌شود. علاقه‌مندی: ${count(data.favorites)}، اخیر: ${count(data.recent)}، منابع سفارشی: ${count(data.customSources)}، یادآورها: ${count(data.reminders)}. فایل پشتیبان ممکن است شامل URL پلی‌لیست‌ها باشد. ادامه می‌دهید؟`
-      : `This backup replaces the matching data currently stored. Favorites: ${count(data.favorites)}, recent: ${count(data.recent)}, custom playlists: ${count(data.customSources)}, reminders: ${count(data.reminders)}. The backup may contain playlist URLs. Continue?`;
+      ? `این فایل جایگزین داده‌های متناظر فعلی می‌شود. علاقه‌مندی: ${count(data.favorites)}، تاریخچهٔ اخیر: ${count(data.recent)}، عادت تماشا: ${count(data.watchHabits)}؛ منابع سفارشی: ${count(data.customSources)}، یادآورها: ${count(data.reminders)}. با ادامه، تاریخچه و عادت‌های موجود در فایل هم وارد می‌شوند. فایل ممکن است URL پلی‌لیست داشته باشد. ادامه می‌دهید؟`
+      : `This backup replaces matching local data. Favorites: ${count(data.favorites)}, recent history: ${count(data.recent)}, viewing-habit records: ${count(data.watchHabits)}; custom playlists: ${count(data.customSources)}, reminders: ${count(data.reminders)}. Continuing also imports any included viewing history and habits. Playlist URLs may be present. Continue?`;
   }
 
   function backupImportErrorText(error) {
     const message = String(error && error.message ? error.message : 'Invalid backup');
     if (state.lang !== 'fa') return message;
+    if (/Wrong passphrase|damaged encrypted/i.test(message)) return 'گذرواژه اشتباه است یا فایل رمزگذاری‌شده آسیب دیده است.';
+    if (/Unsupported encrypted backup/i.test(message)) return 'قالب پشتیبان رمزگذاری‌شده پشتیبانی نمی‌شود.';
     if (/not a 4Kings TV Desktop backup/i.test(message)) return 'این فایل پشتیبان 4Kings TV Desktop نیست.';
     if (/Unsupported backup version/i.test(message)) return 'نسخهٔ فایل پشتیبان پشتیبانی نمی‌شود.';
+    if (/larger than the supported limit/i.test(message)) return 'حجم فایل پشتیبان بیشتر از حد مجاز است.';
     if (/larger than 10 MB/i.test(message)) return 'حجم فایل پشتیبان بیشتر از ۱۰ مگابایت است.';
     if (/Choose a JSON/i.test(message)) return 'یک فایل JSON انتخاب کنید.';
     if (/Invalid local playlist/i.test(message)) return 'یکی از پلی‌لیست‌های محلی در فایل پشتیبان نامعتبر یا بیش از حد بزرگ است.';
@@ -5068,18 +5383,27 @@
 
   async function importDataFile(file) {
     try {
-      if (!file || !/\.json$/i.test(file.name || '')) throw new Error('Choose a JSON backup file');
-      if (file.size > 10 * 1024 * 1024) throw new Error('Backup is larger than 10 MB');
-      const payload = JSON.parse(await file.text());
-      const data = validateBackupPayload(payload);
-      if (!window.confirm(backupPreviewText(data))) return;
+      if (!file || !/\.(json|4kenc)$/i.test(file.name || '')) throw new Error('Choose a JSON or encrypted backup file');
+      if (file.size > 15 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
+      const fileText = await file.text();
+      let payload = JSON.parse(fileText);
+      const encryptedPayload = !!(payload && payload.format === '4kings-tv-encrypted-backup');
+      if (!encryptedPayload && file.size > 10 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
+      if (encryptedPayload) {
+        const passphrase = await requestEncryptedBackupPassphrase(false);
+        if (!passphrase) return;
+        payload = await decryptBackupEnvelope(payload, passphrase);
+      }
+      let data = validateBackupPayload(payload);
+      if (!window.confirm(backupPreviewText(data, encryptedPayload))) return;
+      if (encryptedPayload) data = mergePortableBackup(data);
       if (data.lang) state.lang = data.lang;
       if (data.activePackId) state.activePackId = data.activePackId;
       if (data.settings) state.settings = { ...state.settings, ...data.settings };
       if (data.sortBy) state.sortBy = data.sortBy;
       if (typeof data.favoritesOnly === 'boolean') state.favoritesOnly = data.favoritesOnly;
       if (Number.isFinite(data.volume)) el.volumeRange.value = String(data.volume);
-      for (const field of ['favorites','recent','customSources','hiddenChannels','channelRenames','pinnedChannels','lockedGroups','lockedChannels','lastPlayed','audioOnly','parentalPinHash','parentalPinSalt','reminders','keywordAlerts','profiles','activeProfileId','profileData','countryFilter','qualityFilter']) {
+      for (const field of ['favorites','recent','watchHabits','customSources','hiddenChannels','channelRenames','pinnedChannels','lockedGroups','lockedChannels','lastPlayed','audioOnly','parentalPinHash','parentalPinSalt','reminders','keywordAlerts','profiles','activeProfileId','profileData','countryFilter','qualityFilter']) {
         if (Object.prototype.hasOwnProperty.call(data, field)) state[field] = data[field];
       }
       state.parentalUnlocked = false;
@@ -5332,6 +5656,8 @@
   }
   function getEpgListForChannel(channel) {
     if (!state.epg.loaded || !channel) return null;
+    const mapped = state.epgMappings && state.epgMappings[channel.key];
+    if (mapped && state.epg.map[epgNorm(mapped)]) return state.epg.map[epgNorm(mapped)];
     const candidates = [channel.tvgId, channel.originalTvgId, channel.name, channel.tvgName,
       epgSimplifyId(channel.tvgId), epgSimplifyId(channel.originalTvgId)];
     for (const key of candidates) {
@@ -5396,7 +5722,7 @@
         const hayText = [channelDisplayName(channel), channel.name, channel.tvgName,
           channel.group, channel.tvgId, program.t, program.d].filter(Boolean).join(' ');
         const hay = normalizeSearchText(hayText);
-        if (query && !matchesFuzzySearch(query, hay) && !matchesFuzzySearch(rawQuery, normalizeText(hayText))) continue;
+        if (query && !matchesFuzzySearch(query, hay) && !matchesFuzzySearch(rawQuery, normalizeText(hayText)) && !semanticSearchMatches(query, hay)) continue;
         results.push({ channel, program, isLive });
         added++;
         if (results.length >= 250) break;
@@ -6016,6 +6342,20 @@
       showToast(t('cacheCleared'), 'good');
     });
     if (el.btnExportData) el.btnExportData.addEventListener('click', exportData);
+    if (el.btnExportEncryptedData) el.btnExportEncryptedData.addEventListener('click', exportEncryptedData);
+    const encryptedContinue = document.getElementById('encryptedBackupContinue');
+    const encryptedCancel = document.getElementById('encryptedBackupCancel');
+    const encryptedBackdrop = document.getElementById('encryptedBackupBackdrop');
+    if (encryptedContinue) encryptedContinue.addEventListener('click', confirmEncryptedBackupPrompt);
+    if (encryptedCancel) encryptedCancel.addEventListener('click', () => resolveEncryptedBackupPrompt(null));
+    if (encryptedBackdrop) encryptedBackdrop.addEventListener('click', () => resolveEncryptedBackupPrompt(null));
+    ['encryptedBackupPassword','encryptedBackupConfirm'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') confirmEncryptedBackupPrompt();
+        if (event.key === 'Escape') resolveEncryptedBackupPrompt(null);
+      });
+    });
     if (el.btnImportData && el.importDataFile) {
       el.btnImportData.addEventListener('click', () => el.importDataFile.click());
       el.importDataFile.addEventListener('change', async (e) => {
@@ -6118,7 +6458,7 @@
     const byUrl = new Map();
     for (const channel of state.channels) for (const source of channel.sources || []) {
       const url = String(source && source.url || '').trim();
-      if (/^https?:\/\//i.test(url) && !byUrl.has(url)) byUrl.set(url, channelDisplayName(channel) || channel.name || '');
+      if (/^https?:\/\//i.test(url) && !byUrl.has(url)) byUrl.set(url, { channelKey: channel.key, channelName: channelDisplayName(channel) || channel.name || '' });
     }
     const candidates = [...byUrl.entries()].slice(0, 50);
     const omitted = Math.max(0, byUrl.size - candidates.length);
@@ -6132,7 +6472,8 @@
     const worker = async () => {
       while (cursor < candidates.length) {
         const index = cursor++;
-        const [url, channelName] = candidates[index];
+        const [url, channelInfo] = candidates[index];
+        const channelName = channelInfo.channelName;
         const controller = new AbortController();
         let timedOut = false;
         const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 2200);
@@ -6163,12 +6504,13 @@
           try { if (response.body) await response.body.cancel(); } catch (_) {}
         } catch (_) { status = timedOut ? 'timeout' : 'inconclusive'; }
         finally { clearTimeout(timer); }
-        results.push({ channelName, status, http });
+        results.push({ channelKey: channelInfo.channelKey, channelName, url, status, http });
         if (output) output.textContent = (state.lang === 'fa' ? `در حال آزمون ${results.length}/${candidates.length} لینک…` : `Testing ${results.length}/${candidates.length} links…`);
       }
     };
     try {
       await Promise.all(Array.from({ length: Math.min(5, candidates.length) }, worker));
+      state.lastLinkProbeDeadUrls = results.filter(item => item.status === 'broken').map(item => item.url);
       const count = status => results.filter(item => item.status === status).length;
       const fa = state.lang === 'fa';
       const lines = fa ? [
@@ -6192,19 +6534,55 @@
     } finally { if (button) button.disabled = false; }
   }
 
-  function auditCurrentPlaylist() {
-    const target = document.getElementById('playlistAuditResult');
-    const channels = Array.isArray(state.channels) ? state.channels : [];
+  function channelRepairIdentity(channel, displayName) {
+    const base = normalizeSearchText(displayName || channel.name || '').replace(/\b(4k|uhd|fhd|hd|sd|1080p|720p|live)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const group = normalizeSearchText(channel.group || '');
+    const tvgId = normalizeSearchText(channel.tvgId || channel.originalTvgId || '');
+    return base ? `name:${group}:${base}` : (tvgId ? `id:${tvgId}` : '');
+  }
+
+  function inferChannelGroup(channel) {
+    if (channel.group) return channel.group;
+    const name = normalizeText([channel.name, channel.tvgName].filter(Boolean).join(' '));
+    if (/(sport|football|soccer|basketball|ورزش|فوتبال|بسکتبال)/.test(name)) return state.lang === 'fa' ? 'ورزشی' : 'Sports';
+    if (/(news|خبر|اخبار)/.test(name)) return state.lang === 'fa' ? 'اخبار' : 'News';
+    if (/(movie|cinema|film|سینما|فیلم)/.test(name)) return state.lang === 'fa' ? 'فیلم' : 'Movies';
+    if (/(kids|children|cartoon|کودک|کارتون)/.test(name)) return state.lang === 'fa' ? 'کودک' : 'Kids';
+    if (/(music|radio|موسیقی|رادیو)/.test(name)) return state.lang === 'fa' ? 'موسیقی' : 'Music';
+    return state.lang === 'fa' ? 'سایر' : 'Other';
+  }
+
+  function playlistAuditSummary(channels = state.channels || []) {
     const seen = new Map();
     const duplicateExamples = [];
+    const equivalents = [];
+    const hiddenDuplicates = [];
+    const hiddenSeen = new Map();
+    const equivalentKeys = new Set();
+    const buckets = new Map();
     let duplicateCount = 0, missingName = 0, missingLink = 0, missingMetadata = 0, malformed = 0;
     for (let index = 0; index < channels.length; index++) {
       const ch = channels[index];
-      const name = normalizeSearchText(channelDisplayName(ch) || ch.name || '');
+      const display = channelDisplayName(ch) || ch.name || '';
+      const identifiers = [];
+      const tvg = stableId(ch.originalTvgId || ch.tvgId || '');
+      if (tvg) identifiers.push('id:' + tvg);
+      for (const source of ch.sources || []) {
+        const url = String(source && source.url || '').trim();
+        if (/^https?:\/\//i.test(url)) identifiers.push('src:' + url.toLowerCase());
+      }
+      for (const identity of identifiers) {
+        const prior = hiddenSeen.get(identity);
+        const isHidden = !!(state.hiddenChannels && state.hiddenChannels[ch.key]);
+        if (prior && (isHidden || prior.hidden) && hiddenDuplicates.length < 12) {
+          hiddenDuplicates.push(`${prior.name} ↔ ${display} (${identity.startsWith('id:') ? 'ID' : 'source'})`);
+        } else if (!prior) hiddenSeen.set(identity, { name: display, hidden: isHidden });
+      }
+      const name = normalizeSearchText(display);
       if (!name) missingName++;
       else if (seen.has(name)) {
         duplicateCount++;
-        if (duplicateExamples.length < 5) duplicateExamples.push(`${channelDisplayName(ch) || ch.name} (#${seen.get(name)+1}, #${index+1})`);
+        if (duplicateExamples.length < 5) duplicateExamples.push(`${display} (#${seen.get(name)+1}, #${index+1})`);
       } else seen.set(name, index);
       if (!ch.tvgId && !ch.tvgName && !ch.group && !ch.logoUrl) missingMetadata++;
       const sources = Array.isArray(ch.sources) ? ch.sources : [];
@@ -6213,29 +6591,222 @@
         try { const u = new URL(source.url); if (!['http:','https:','udp:','rtmp:','rtsp:'].includes(u.protocol)) malformed++; }
         catch (_) { malformed++; }
       }
+      const baseName = normalizeSearchText(display).replace(/\b(4k|uhd|fhd|hd|sd|1080p|720p|live)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      const tvgId = normalizeSearchText(ch.tvgId || ch.originalTvgId || '');
+      const group = normalizeSearchText(ch.group || '');
+      const bucketKey = tvgId ? `id:${tvgId}` : (baseName && group ? `name:${group}:${baseName}` : '');
+      if (bucketKey && buckets.has(bucketKey)) {
+        const other = buckets.get(bucketKey);
+        const pairKey = [other.name, display].sort().join('|');
+        if (other.name !== display && !equivalentKeys.has(pairKey) && equivalents.length < 8) {
+          equivalentKeys.add(pairKey);
+          equivalents.push(`${other.name} ↔ ${display}`);
+        }
+      } else if (bucketKey) buckets.set(bucketKey, { name: display, index });
     }
+    return { channels, duplicateCount, duplicateExamples, hiddenDuplicates, equivalents, missingName, missingLink, missingMetadata, malformed };
+  }
+
+  function auditCurrentPlaylist(options = {}) {
+    const target = document.getElementById('playlistAuditResult');
+    const report = playlistAuditSummary();
     const fa = state.lang === 'fa';
     const lines = fa ? [
-      `کانال‌ها: ${channels.length}`, `نام تکراری: ${duplicateCount}`, `نام ناقص: ${missingName}`,
-      `بدون لینک: ${missingLink}`, `اطلاعات ناقص (شناسه/نام EPG، گروه و لوگو همگی خالی): ${missingMetadata}`, `نشانی نامعتبر/طرح پشتیبانی‌نشده: ${malformed}`,
-      'بررسی لینک، فقط ساختار نشانی را می‌سنجد و برای پرهیز از درخواست ناخواسته به سرویس‌ها وصل نمی‌شود.'
+      `کانال‌ها: ${report.channels.length}`, `نام تکراری: ${report.duplicateCount}`, `نام ناقص: ${report.missingName}`,
+      `بدون لینک: ${report.missingLink}`, `اطلاعات ناقص (شناسه/نام EPG، گروه و لوگو همگی خالی): ${report.missingMetadata}`, `نشانی نامعتبر/طرح پشتیبانی‌نشده: ${report.malformed}`,
+      'بررسی ساختاری است و به لینک‌های پخش درخواست نمی‌فرستد.'
     ] : [
-      `Channels: ${channels.length}`, `Duplicate names: ${duplicateCount}`, `Missing names: ${missingName}`,
-      `No source URL: ${missingLink}`, `Sparse metadata (no EPG ID/name, group, or logo): ${missingMetadata}`, `Malformed/unsupported URLs: ${malformed}`,
-      'URL checks are structural only; no requests are sent to third-party streams.'
+      `Channels: ${report.channels.length}`, `Duplicate names: ${report.duplicateCount}`, `Missing names: ${report.missingName}`,
+      `No source URL: ${report.missingLink}`, `Sparse metadata (no EPG ID/name, group, or logo): ${report.missingMetadata}`, `Malformed/unsupported URLs: ${report.malformed}`,
+      'Structural checks only; no stream URLs are requested.'
     ];
-    if (duplicateExamples.length) lines.push((fa ? 'نمونهٔ تکراری: ' : 'Duplicate examples: ') + duplicateExamples.join(', '));
+    if (report.duplicateExamples.length) lines.push((fa ? 'نمونهٔ تکراری: ' : 'Duplicate examples: ') + report.duplicateExamples.join(', '));
+    if (report.hiddenDuplicates.length) lines.push((fa ? 'تکراری پنهان بر پایهٔ شناسه/منبع (فقط شناسایی؛ بدون ادغام): ' : 'Hidden duplicates by ID/source (identified only; never merged): ') + report.hiddenDuplicates.join(', '));
+    if (report.equivalents.length) lines.push((fa ? 'شبکه‌های احتمالاً هم‌ارز (پیشنهاد؛ ادغام خودکار نمی‌شود): ' : 'Possible equivalent channels (suggestions only): ') + report.equivalents.join(', '));
     if (target) target.textContent = lines.join(' · ');
-    logEvent('info', `Playlist audit: ${channels.length} channels, ${duplicateCount} duplicate names, ${missingLink} missing URLs, ${missingMetadata} sparse metadata rows, ${malformed} malformed URLs`);
-    showToast(fa ? 'بررسی پلی‌لیست انجام شد؛ جزئیات در عیب‌یابی.' : 'Playlist audit complete; details are in Diagnostics.', 'good');
+    logEvent('info', `Playlist audit: ${report.channels.length} channels, ${report.duplicateCount} duplicate names, ${report.missingLink} missing URLs, ${report.missingMetadata} sparse metadata rows, ${report.malformed} malformed URLs`);
+    if (!options.quiet) showToast(fa ? 'بررسی پلی‌لیست انجام شد؛ جزئیات در عیب‌یابی.' : 'Playlist audit complete; details are in Diagnostics.', 'good');
+    return report;
+  }
+
+  function suggestEpgMappings() {
+    const box = document.getElementById('epgMappingSuggestions');
+    const fa = state.lang === 'fa';
+    if (!state.epg || !state.epg.loaded || !Object.keys(state.epg.map || {}).length) {
+      if (box) box.textContent = fa ? 'ابتدا EPG را بارگذاری کنید؛ هیچ آزمون شبکه‌ای برای این پیشنهاد اجرا نمی‌شود.' : 'Load EPG first. This suggestion does not run any network tests.';
+      return;
+    }
+    const keys = Object.keys(state.epg.map);
+    const missing = (state.channels || []).filter(channel => !channel.tvgId && !channel.originalTvgId && !state.epgMappings[channel.key]);
+    const suggestions = [];
+    for (const channel of missing.slice(0, 100)) {
+      const name = epgNorm(channel.tvgName || channel.name || '');
+      if (!name) continue;
+      let best = null, bestScore = 0;
+      for (const key of keys) {
+        const normalized = epgNorm(key);
+        if (!normalized || normalized.length < 3) continue;
+        const score = normalized === name ? 1 : (normalized.includes(name) || name.includes(normalized) ? 0.82 : 0);
+        if (score > bestScore) { best = key; bestScore = score; }
+      }
+      if (best && bestScore >= 0.8) suggestions.push({ channel, key: best });
+    }
+    if (!box) return;
+    if (!suggestions.length) {
+      box.textContent = fa ? 'نگاشت پیشنهادی مطمئنی پیدا نشد؛ نگاشت خودکاری انجام نشد.' : 'No confident EPG mapping found. Nothing was mapped automatically.';
+      return;
+    }
+    box.innerHTML = `<strong>${fa ? 'پیشنهادها — هر مورد نیازمند تأیید جداگانه است:' : 'Suggestions — approve each item individually:'}</strong>` + suggestions.slice(0,20).map(({channel,key}) =>
+      `<div class="setting-row"><span>${escapeHtml(channelDisplayName(channel) || channel.name)} → ${escapeHtml(key)}</span><button type="button" class="btn-secondary" data-epg-confirm="${escapeHtml(channel.key)}" data-epg-key="${escapeHtml(key)}">${fa?'تأیید':'Approve'}</button></div>`).join('');
+    box.querySelectorAll('[data-epg-confirm]').forEach(button => button.addEventListener('click', () => {
+      const channelKey = button.getAttribute('data-epg-confirm');
+      const epgKey = button.getAttribute('data-epg-key');
+      if (!channelKey || !epgKey || !state.epg.map[epgNorm(epgKey)]) return;
+      state.epgMappings[channelKey] = epgKey;
+      persist();
+      button.disabled = true;
+      button.textContent = fa ? 'تأیید شد' : 'Approved';
+      updateChannelInfoPanel(getChannelByKey(channelKey));
+      renderEpgGuide();
+    }));
+  }
+
+  function renderMirrorStabilityReport() {
+    const box = document.getElementById('playlistAuditResult');
+    const fa = state.lang === 'fa';
+    const attempts = (state.playbackAttempts || []).filter(item => ['playing','failed'].includes(item.status));
+    const rows = [];
+    for (const channel of (state.channels || []).slice(0, 500)) {
+      (channel.sources || []).forEach((source, index) => {
+        const samples = attempts.filter(item => item.channelKey === channel.key && item.sourceIndex === index).slice(-8);
+        if (!samples.length) return;
+        const successes = samples.filter(item => item.status === 'playing');
+        const avgStart = successes.length ? Math.round(successes.reduce((sum,item) => sum + (Number(item.durationMs)||0),0) / successes.length) : null;
+        const bandwidth = samples.map(item => Number(item.bandwidthBps)).filter(value => Number.isFinite(value) && value > 0);
+        let trend = fa ? 'نمونهٔ روند کم' : 'few trend samples';
+        if (samples.length >= 4) {
+          const split = Math.floor(samples.length / 2);
+          const older = samples.slice(0, split), recent = samples.slice(split);
+          const rate = list => list.filter(item => item.status === 'playing').length / list.length;
+          const successDelta = rate(recent) - rate(older);
+          const meanStart = list => {
+            const values = list.filter(item => item.status === 'playing').map(item => Number(item.durationMs) || 0);
+            return values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+          };
+          const oldStart = meanStart(older), newStart = meanStart(recent);
+          trend = successDelta > 0.2 || (oldStart != null && newStart != null && newStart < oldStart * 0.8)
+            ? (fa ? 'روبه‌بهبود' : 'improving')
+            : successDelta < -0.2 || (oldStart != null && newStart != null && newStart > oldStart * 1.25)
+              ? (fa ? 'روبه‌افت' : 'declining') : (fa ? 'تقریباً باثبات' : 'roughly stable');
+        }
+        const health = state.channelHealth && state.channelHealth[channel.key];
+        const latency = health && Date.now() - Number(health.checkedAt || 0) < 24*3600000 && Array.isArray(health.mirrors)
+          ? health.mirrors.find(item => item.sourceIndex === index && item.status === 'ok') : null;
+        rows.push({ name: channelDisplayName(channel) || channel.name, index, success: successes.length, total: samples.length, avgStart,
+          bandwidth: bandwidth.length ? Math.round(bandwidth.reduce((a,b)=>a+b,0)/bandwidth.length) : null,
+          latency: latency ? Number(latency.latencyMs) : null, buffer: samples[samples.length-1].bufferMode || 'unknown', trend });
+      });
+    }
+    rows.sort((a,b) => (b.total - a.total) || (a.avgStart || 999999) - (b.avgStart || 999999));
+    const lines = rows.slice(0,12).map(row => `${row.name} #${row.index+1}: ${row.trend}, ${row.success}/${row.total} ${fa?'پخش موفق':'successful starts'}, ${row.avgStart == null ? '—' : row.avgStart+' ms '+(fa?'شروع':'startup')}, ${row.latency == null ? (fa?'تأخیر نامشخص':'latency unknown') : row.latency+' ms '+(fa?'تأخیر دستی':'manual latency')}, ${row.bandwidth == null ? (fa?'پهنای‌باند HLS در دسترس نیست':'HLS bandwidth estimate unavailable') : (row.bandwidth/1000000).toFixed(1)+' Mbps'}, ${fa?'بافر':'buffer'}=${row.buffer}`).join(' · ');
+    if (box) box.textContent = (lines || (fa ? 'هنوز نمونهٔ پخش محلی ثبت نشده است.' : 'No local playback samples yet.')) + (fa
+      ? ' روند تقریبی است: پهنای‌باند فقط اگر HLS گزارش کند؛ تأخیر فقط از آزمون سلامت دستی؛ زمان شروع جانشین تقریبی بافر است. CORS/فایروال می‌توانند نتیجه را نامشخص کنند؛ هیچ آزمون تازه‌ای اجرا نشد.'
+      : ' Estimates only: bandwidth appears only when HLS exposes it; latency comes only from manual health checks; startup time is a rough buffering proxy. CORS/firewalls can make results inconclusive. No new test was run.');
+  }
+
+  function maybeShowPlaylistHealthReport() {
+    if (!state.settings.periodicHealthReport) return;
+    const now = Date.now();
+    if (now - Number(state.lastHealthReportAt || 0) < 24 * 60 * 60 * 1000) return;
+    const report = auditCurrentPlaylist({ quiet: true });
+    state.lastHealthReportAt = now;
+    persist();
+    const summary = state.lang === 'fa'
+      ? `گزارش سلامت: ${report.channels.length} کانال، ${report.duplicateCount} نام تکراری، ${report.missingLink} بدون منبع. آزمون لینک شبکه‌ای همچنان دستی است.`
+      : `Playlist health: ${report.channels.length} channels, ${report.duplicateCount} duplicate names, ${report.missingLink} missing sources. Network link tests remain manual.`;
+    showToast(summary, 'good');
+  }
+
+  function m3uAttribute(value) {
+    return String(value || '').replace(/["\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+  }
+
+  function createCleanPlaylistCopy() {
+    const channels = state.channels || [];
+    if (!channels.length) { showToast(state.lang === 'fa' ? 'پلی‌لیستی بارگذاری نشده است.' : 'No playlist is loaded.', 'error'); return; }
+    const dead = new Set(state.lastLinkProbeDeadUrls || []);
+    const merged = new Map();
+    let duplicateRows = 0, repairedMetadata = 0, removedDead = 0, invalidRows = 0;
+    for (const channel of channels) {
+      const name = channelDisplayName(channel) || channel.name || '';
+      const identity = channelRepairIdentity(channel, name);
+      if (!identity) { invalidRows++; continue; }
+      const sources = (channel.sources || []).filter(source => {
+        const url = String(source && source.url || '').trim();
+        let parsedUrl = null;
+        try { parsedUrl = new URL(url); } catch (_) {}
+        if (!isAllowedStreamUrl(url) || !parsedUrl || !parsedUrl.hostname || /[\s\r\n]/.test(url)) { invalidRows++; return false; }
+        if (dead.has(url)) { removedDead++; return false; }
+        return true;
+      });
+      if (!sources.length) continue;
+      const existing = merged.get(identity);
+      if (existing) {
+        duplicateRows++;
+        const known = new Set(existing.sources.map(source => source.url));
+        existing.sources.push(...sources.filter(source => !known.has(source.url)));
+      } else {
+        const repairedName = name || `Channel ${merged.size + 1}`;
+        const group = inferChannelGroup(channel);
+        if (!channel.tvgName || !channel.group) repairedMetadata++;
+        merged.set(identity, { name: repairedName, tvgId: channel.tvgId || channel.originalTvgId || '',
+          tvgName: channel.tvgName || repairedName, group, logoUrl: safeHttpUrl(channel.logoUrl), sources: sources.slice() });
+      }
+    }
+    if (!merged.size) { showToast(state.lang === 'fa' ? 'کانال قابل‌ترمیمی پیدا نشد.' : 'No channels can be repaired.', 'error'); return; }
+    const fa = state.lang === 'fa';
+    const confirmed = window.confirm(fa
+      ? `نسخهٔ تازه ساخته شود؟\nتکراری‌های ادغام‌شده: ${duplicateRows}\nفرادادهٔ تکمیل‌شده: ${repairedMetadata}\nلینک‌های خرابِ تأییدشده و حذف‌شده: ${removedDead}\nردیف‌های نامعتبر: ${invalidRows}\nگروه‌های حدسی را بازبینی کنید؛ پلی‌لیست اصلی تغییر نمی‌کند.`
+      : `Create a separate cleaned copy?\nDuplicate rows merged: ${duplicateRows}\nMetadata fields filled: ${repairedMetadata}\nConfirmed dead links removed: ${removedDead}\nInvalid rows skipped: ${invalidRows}\nThe source playlist will not be modified.`);
+    if (!confirmed) return;
+    const lines = ['#EXTM3U'];
+    for (const channel of merged.values()) for (const source of channel.sources) {
+      const attrs = [`tvg-id="${m3uAttribute(channel.tvgId)}"`, `tvg-name="${m3uAttribute(channel.tvgName)}"`,
+        `group-title="${m3uAttribute(channel.group)}"`];
+      if (channel.logoUrl) attrs.push(`tvg-logo="${m3uAttribute(channel.logoUrl)}"`);
+      lines.push(`#EXTINF:-1 ${attrs.join(' ')},${m3uAttribute(channel.name)}`, String(source.url).trim());
+    }
+    downloadBlob(lines.join('\n') + '\n', '4kings-tv-cleaned-playlist.m3u');
+    logEvent('good', `Created cleaned playlist copy: ${merged.size} channel identities; source was not modified`);
+    showToast(fa ? 'نسخهٔ ترمیم‌شده دانلود شد؛ پلی‌لیست اصلی دست‌نخورده ماند.' : 'Clean copy downloaded; original playlist was left untouched.', 'good');
   }
 
   function bindEvents() {
     bindExtraFeatures();
     const auditButton = document.getElementById('btnPlaylistAudit');
     if (auditButton) auditButton.addEventListener('click', auditCurrentPlaylist);
+    const mirrorTrendButton = document.getElementById('btnMirrorTrendReport');
+    if (mirrorTrendButton) mirrorTrendButton.addEventListener('click', renderMirrorStabilityReport);
+    const epgSuggestionButton = document.getElementById('btnSuggestEpgMappings');
+    if (epgSuggestionButton) epgSuggestionButton.addEventListener('click', suggestEpgMappings);
+    const cleanPlaylistButton = document.getElementById('btnCreateCleanPlaylist');
+    if (cleanPlaylistButton) cleanPlaylistButton.addEventListener('click', createCleanPlaylistCopy);
     const linkProbeButton = document.getElementById('btnProbePlaylistLinks');
     if (linkProbeButton) linkProbeButton.addEventListener('click', probePlaylistLinks);
+    const periodicHealthReport = document.getElementById('settingPeriodicHealthReport');
+    if (periodicHealthReport) periodicHealthReport.addEventListener('change', () => {
+      state.settings.periodicHealthReport = periodicHealthReport.checked;
+      persist();
+      showToast(state.lang === 'fa' ? 'گزارش سلامت روزانه ذخیره شد' : 'Daily health report preference saved', 'good');
+    });
+    const recommendationFeedback = document.getElementById('settingRecommendationFeedback');
+    if (recommendationFeedback) recommendationFeedback.addEventListener('change', () => {
+      state.settings.recommendationFeedbackEnabled = recommendationFeedback.checked;
+      if (!recommendationFeedback.checked) state.recommendationFeedback = {};
+      persist();
+      renderChannelList();
+      showToast(state.lang === 'fa' ? 'تنظیم ذخیرهٔ بازخورد به‌روز شد' : 'Feedback storage preference saved', 'good');
+    });
     const smartRecommendations = document.getElementById('settingSmartRecommendations');
     if (smartRecommendations) smartRecommendations.addEventListener('change', () => {
       state.settings.smartRecommendations = smartRecommendations.checked;
@@ -6326,7 +6897,14 @@
     el.video.addEventListener('playing', () => { clearStartupWatchdog(); finishPlaybackAttempt('playing'); notifyPlaybackActive(true); });
     el.video.addEventListener('pause', () => { el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(isPlaybackActive()); });
     el.video.addEventListener('ended', () => { notifyPlaybackActive(isPlaybackActive()); });
-    el.video.addEventListener('waiting', () => { if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)'); });
+    el.video.addEventListener('waiting', () => {
+      if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)');
+      const now = Date.now();
+      if (!el.video.paused && now - (adaptiveState.lastAdviceAt || 0) > 90000) {
+        adaptiveState.lastAdviceAt = now;
+        showToast(state.lang === 'fa' ? 'بافر متوقف شد؛ اتصال را بررسی کنید و در صورت تکرار، کیفیت پایین‌تر یا آینهٔ دیگری را امتحان کنید.' : 'Playback stalled; check the connection, then try lower quality or another mirror if it repeats.', 'warn');
+      }
+    });
     el.video.addEventListener('volumechange', syncMuteButton);
     el.video.addEventListener('error', () => {
       // Native video error (non-hls or hls.js not active)
@@ -6459,7 +7037,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.12.0';
+    if (!window._appVersion) window._appVersion = '1.13.0';
 
     // Always-on-top initial state
     try {

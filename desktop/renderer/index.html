@@ -65,7 +65,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.12.0</span>
+          <span id="appVersion">v1.13.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -571,14 +571,16 @@
                 <p class="setting-note" data-i18n="dataNote">خروجی/ورودی علاقه‌مندی‌ها، تنظیمات و منابع سفارشی (JSON).</p>
                 <div class="setting-actions">
                   <button class="btn-secondary" id="btnExportData" data-i18n="exportData">خروجی JSON</button>
-                  <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON</button>
+                  <button class="btn-secondary" id="btnExportEncryptedData">خروجی رمزگذاری‌شده / Encrypted export</button>
+                  <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON / encrypted</button>
                 </div>
+                <p class="setting-note">برای انتقال بین دستگاه‌ها، فایل رمزگذاری‌شده را با گذرواژهٔ قوی صادر و جداگانه منتقل کنید. همگام‌سازی ابری خودکار نیست؛ گذرواژه روی دستگاه ذخیره نمی‌شود. / Encrypted portable transfer; no automatic cloud sync.</p>
                 <div class="setting-actions" style="margin-top:10px;">
                   <button class="btn-secondary" id="btnClearRecent" data-i18n="clearRecent">پاک کردن اخیر</button>
                   <button class="btn-secondary" id="btnClearFavorites" data-i18n="clearFavorites">پاک کردن علاقه‌مندی‌ها</button>
                   <button class="btn-secondary" id="btnUnhideAll" data-i18n="unhideAll">نمایش همهٔ کانال‌ها</button>
                 </div>
-                <input type="file" id="importDataFile" accept=".json,application/json" style="display:none" />
+                <input type="file" id="importDataFile" accept=".json,.4kenc,application/json" style="display:none" />
               </div>
 
               <div class="settings-subcard">
@@ -676,7 +678,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.12.0</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.13.0</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <progress id="updateDownloadProgress" max="100" value="0" hidden aria-label="Update download progress"></progress>
                   <div class="update-latest" id="updateLatest"></div>
@@ -714,18 +716,31 @@
                 <div class="muted-note">هنوز رویدادی ثبت نشده.</div>
               </div>
               <div class="setting-row">
+                <label class="setting-label" for="settingPeriodicHealthReport">گزارش سلامت روزانه هنگام بارگذاری پلی‌لیست / Daily local playlist report</label>
+                <label class="switch"><input type="checkbox" id="settingPeriodicHealthReport"><span class="switch-ui"></span></label>
+              </div>
+              <p class="setting-note">گزارش خودکار فقط ساختار و داده‌های پلی‌لیست را می‌سنجد؛ برای آزمون شبکه همچنان باید دکمهٔ آزمون لینک را بزنید. / Automatic report is structural only; link checks remain manual.</p>
+              <div class="setting-row">
                 <label class="setting-label" for="settingSmartRecommendations">پیشنهادهای شخصی (پردازش محلی) / Personal recommendations (local only)</label>
                 <label class="switch"><input type="checkbox" id="settingSmartRecommendations" checked><span class="switch-ui"></span></label>
               </div>
               <p class="setting-note">بر اساس علاقه‌مندی‌ها و آخرین کانال‌های همین دستگاه؛ قابل خاموش‌کردن است. / Uses favorites and recent channels on this device; can be turned off.</p>
+              <div class="setting-row">
+                <label class="setting-label" for="settingRecommendationFeedback">ذخیرهٔ بازخورد پیشنهادها روی همین دستگاه / Save recommendation feedback locally</label>
+                <label class="switch"><input type="checkbox" id="settingRecommendationFeedback" checked><span class="switch-ui"></span></label>
+              </div>
               <div class="setting-actions">
                 <button class="btn-secondary" id="btnPlaylistAudit">بررسی پلی‌لیست / Audit playlist</button>
+                <button class="btn-secondary" id="btnMirrorTrendReport">گزارش روند آینه‌ها / Mirror stability trends</button>
+                <button class="btn-secondary" id="btnSuggestEpgMappings">پیشنهاد نگاشت EPG / Suggest EPG mappings</button>
                 <button class="btn-secondary" id="btnProbePlaylistLinks">آزمون لینک‌ها / Test links</button>
+                <button class="btn-secondary" id="btnCreateCleanPlaylist">ساخت نسخهٔ ترمیم‌شده / Create clean copy</button>
                 <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
                 <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
               </div>
               <p class="setting-note">آزمون لینک فقط پس از کلیک شما، برای حداکثر ۵۰ نشانی HTTP(S) اجرا می‌شود؛ پاسخ‌ندادن ممکن است ناشی از محدودیت شبکه باشد. / Link checks run only after your click, for up to 50 HTTP(S) URLs; no response may be caused by network restrictions.</p>
               <div class="diag-log" id="playlistAuditResult" role="status" aria-live="polite"></div>
+              <div class="diag-log" id="epgMappingSuggestions" role="status" aria-live="polite"></div>
             </section>
 
             <!-- About -->
@@ -766,6 +781,20 @@
         <button class="btn-secondary" id="btnOnboardingSkip" data-i18n="onboardingSkip">فعلاً رد کردن</button>
       </div>
     </section>
+  </div>
+
+  <div class="modal" id="encryptedBackupModal" aria-hidden="true">
+    <div class="modal-backdrop" id="encryptedBackupBackdrop"></div>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="encryptedBackupTitle" aria-describedby="encryptedBackupSub">
+      <div class="modal-title" id="encryptedBackupTitle">پشتیبان رمزگذاری‌شده / Encrypted backup</div>
+      <div class="modal-sub" id="encryptedBackupSub">گذرواژهٔ قوی انتخاب کنید؛ گذرواژه را جداگانه نگه دارید.</div>
+      <label class="field"><span class="field-label" id="encryptedPasswordLabel">گذرواژه</span><input type="password" id="encryptedBackupPassword" class="field-input" autocomplete="new-password" /></label>
+      <label class="field" id="encryptedConfirmRow"><span class="field-label" id="encryptedConfirmLabel">تکرار گذرواژه</span><input type="password" id="encryptedBackupConfirm" class="field-input" autocomplete="new-password" /></label>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="encryptedBackupCancel">انصراف / Cancel</button>
+        <button class="btn-primary" id="encryptedBackupContinue">ادامه / Continue</button>
+      </div>
+    </div>
   </div>
 
   <!-- Add URL modal -->

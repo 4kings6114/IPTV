@@ -1,5 +1,18 @@
 # 4Kings TV Desktop changelog
 
+## 1.13.0 — 2026-12-16
+
+- Added local mirror quality estimates from playback startup/failure history, manually measured latency, available HLS bandwidth estimates, and buffer-mode history; mirror selection no longer launches automatic network probes. Reports explain CORS and inconclusive results.
+- Added local helpful/not-helpful feedback for home suggestions with a setting to disable feedback collection.
+- Added suggested EPG channel mappings for channels without IDs; each mapping requires individual user approval and no automatic mapping is applied.
+- Added hidden playlist duplicate detection by EPG ID or identical source URL; suggestions never merge channels.
+- Added a local mirror stability trend report with explicit limits on bandwidth/latency evidence and CORS.
+- Backup exports omit recent-channel history and viewing habits by default; a separate confirmation is required to include them, including in encrypted exports.
+- Added early buffering/dropped-frame warnings and richer mirror-versus-network troubleshooting.
+- Added a user-confirmed cleaned-playlist export, equivalent-channel suggestions, and optional daily structural health reports.
+- Added local semantic EPG topic search and taste-aware programme recommendations.
+- Added password-encrypted portable backup/sync using PBKDF2 and AES-GCM; import merges user data and no cloud service is involved.
+
 ## 1.12.0 — 2026-12-16
 
 - Added an opt-in playlist link tester with bounded concurrency, clear 404/410 and server-error reporting, and explicit inconclusive states for opaque/CORS/network results.

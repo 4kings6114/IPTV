@@ -1315,6 +1315,7 @@ body.audio-only #audioOnlyOverlay { display: flex !important; }
 .mirror-status.ok, .health-row.ok { color:#a7f3d0; }
 .mirror-status.bad, .health-row.bad { color:#fca5a5; }
 .mirror-status.trying { color:#fde68a; }
+.mirror-prediction { color:var(--text-muted, #96a9bf); font-size:9px; white-space:normal; line-height:1.35; }
 .mirror-status.unknown, .health-row.unknown { color:#cbd5e1; }
 .mirror-q { font-size:10px; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,0.08); color:#eef0ff; flex-shrink:0; }
 .mirror-q:empty { display:none; }
@@ -2022,3 +2023,7 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
 .smart-home-copy strong, .smart-home-copy small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .smart-home-copy strong { font-size: 11px; }
 .smart-home-copy small { color: var(--text-muted, #96a9bf); font-size: 9px; }
+.smart-home-card-wrap { display: grid; gap: 3px; flex: 0 0 auto; }
+.smart-home-feedback { display: flex; gap: 4px; }
+.smart-home-feedback button { border: 0; background: transparent; color: var(--text-muted, #96a9bf); font-size: 9px; padding: 2px 5px; cursor: pointer; }
+.smart-home-feedback button:hover { color: var(--text, #eef3ff); }
