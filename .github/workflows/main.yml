@@ -3,6 +3,8 @@ name: Update playlist
 on:
   schedule:
     - cron: "0 3,15 * * *"
+    # Extra weekend pass for sports/seasonal source churn (17:00 UTC).
+    - cron: "0 17 * * 5,6,0"
   workflow_dispatch:
     inputs:
       mode:
@@ -16,6 +18,14 @@ on:
         default: false
       playback_checks:
         description: Enable bounded ffmpeg playback samples
+        type: boolean
+        default: false
+      dry_run:
+        description: Run the full pipeline without committing or deploying
+        type: boolean
+        default: false
+      skip_indian:
+        description: Skip the separate Indian playlist build
         type: boolean
         default: false
 
@@ -43,6 +53,7 @@ jobs:
       published_sha: ${{ steps.commit.outputs.sha }}
       playlist_sha: ${{ steps.stage.outputs.playlist_sha }}
       indian_playlist_sha: ${{ steps.stage.outputs.indian_playlist_sha }}
+      changed: ${{ steps.commit.outputs.changed }}
 
     steps:
       - name: Checkout
@@ -100,11 +111,23 @@ jobs:
             fi
           fi
           echo "enabled=$playback_enabled" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      # Fail fast when every playlist source is gone, refresh input fingerprints,
+      # and skip the heavy build when nothing changed and health checks are fresh.
+      - name: Preflight sources and decide whether to skip
+        id: pipeline
+        if: steps.playback.outputs.mode != 'quick'
+        env:
+          BUILD_MODE: ${{ steps.playback.outputs.mode }}
+          FORCE_CHECK: ${{ inputs.force_check }}
+        run: python -m tools.pipeline_gate
 
       # The Indian build reads and writes only indian/**, so it can overlap the
       # main build instead of adding its full duration to every run.
       - name: Launch separate Indian playlist build
         id: indian-launch
+        if: inputs.skip_indian != true && steps.pipeline.outputs.skip != 'true'
         env:
           FORCE_CHECK: ${{ inputs.force_check }}
           PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
@@ -125,6 +148,7 @@ jobs:
 
       - name: Build playlist
         id: build
+        if: steps.pipeline.outputs.skip != 'true'
         env:
           FORCE_CHECK: ${{ inputs.force_check }}
           PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
@@ -145,6 +169,7 @@ jobs:
 
       - name: Await and verify separate Indian playlist
         id: indian
+        if: inputs.skip_indian != true && steps.pipeline.outputs.skip != 'true'
         continue-on-error: true
         env:
           INDIAN_PID: ${{ steps.indian-launch.outputs.pid }}
@@ -192,8 +217,28 @@ jobs:
         if: always()
         run: python -m tools.build_step_summary
 
+      - name: Record run metrics and regressions
+        if: steps.pipeline.outputs.skip != 'true'
+        continue-on-error: true
+        run: python -m tools.metrics_history record
+
+      - name: Weekly Telegram digest
+        if: success() && github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ "$(date -u +%u)" == "7" ]] && (( 10#$(date -u +%H) < 12 )); then
+            python -m tools.metrics_history digest
+          else
+            echo "Outside the weekly digest window."
+          fi
+
       - name: Commit and push generated files only
         id: commit
+        if: inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
           INDIAN_BUILD_OUTCOME: ${{ steps.indian.outcome }}
@@ -223,7 +268,7 @@ jobs:
           if ! git diff --cached --quiet -- . ':(exclude)indian/**'; then root_changed=true; fi
           if ! git diff --cached --quiet -- indian/; then indian_changed=true; fi
 
-          git commit -m "Auto-update playlist $(date -u +%F)"
+          git commit -m "Auto-update playlist $(date -u +%F)" -m "$(python -m tools.auto_commit_message)"
           # A concurrent human push after the check is safely rejected by Git.
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -284,7 +329,7 @@ jobs:
         run: python -m iptv_builder.telegram
 
       - name: Save source caches, link history and snapshots
-        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
+        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure' || steps.build.outcome == 'skipped')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -295,13 +340,14 @@ jobs:
 
   deploy-pages:
     needs: update
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.update.outputs.published_sha != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
       actions: read
+      contents: write
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -309,6 +355,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Kept shallow but with credentials: a failed live verification may need
+      # to revert the auto-update commit this run just published.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: true
       - name: Reject a deployment superseded by a main update
         env:
           EXPECTED_HEAD: ${{ needs.update.outputs.published_sha }}
@@ -361,3 +414,18 @@ jobs:
           }
           verify_live_playlist "playlist.m3u" "$EXPECTED_MAIN_SHA" /tmp/live-main-playlist.m3u
           verify_live_playlist "indian/playlist.m3u" "$EXPECTED_INDIAN_SHA" /tmp/live-indian-playlist.m3u
+
+      # Build success alone is not publication success: if the live checksums
+      # never matched, revert the auto-update commit so raw links and Pages
+      # keep serving the same last known-good state.
+      - name: Revert stale auto-update publication
+        if: failure() && steps.deployment.outcome != 'skipped' && needs.update.outputs.changed == 'true'
+        env:
+          EXPECTED_HEAD: ${{ needs.update.outputs.published_sha }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          git config user.name "playlist-bot"
+          git config user.email "playlist-bot@users.noreply.github.com"
+          python -m tools.revert_stale_publication

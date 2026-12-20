@@ -3,9 +3,11 @@
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -165,6 +167,94 @@ class UpdatePlaylistWorkflowContractTests(unittest.TestCase):
         self.assertIn("if: always()", self.workflow)
         self.assertIn("name: Upload build diagnostics", self.workflow)
         self.assertIn("retention-days: 14", self.workflow)
+
+    def test_dispatch_controls_dry_run_skip_indian_and_weekend_schedule(self):
+        self.assertIn('cron: "0 17 * * 5,6,0"', self.workflow)
+        self.assertIn("dry_run:", self.workflow)
+        self.assertIn("skip_indian:", self.workflow)
+        commit = self.workflow.split("- name: Commit and push generated files only", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn("if: inputs.dry_run != true", commit)
+        launch = self.workflow.split("- name: Launch separate Indian playlist build", 1)[1].split(
+            "- name:", 1
+        )[0]
+        await_block = self.workflow.split(
+            "- name: Await and verify separate Indian playlist", 1
+        )[1].split("- name:", 1)[0]
+        for block in (launch, await_block):
+            self.assertIn("inputs.skip_indian != true", block)
+            self.assertIn("steps.pipeline.outputs.skip != 'true'", block)
+        build = self.workflow.split("- name: Build playlist", 1)[1].split("- name:", 1)[0]
+        self.assertIn("steps.pipeline.outputs.skip != 'true'", build)
+        deploy = self.workflow.split("deploy-pages:", 1)[1]
+        self.assertIn("needs.update.outputs.published_sha != ''", deploy)
+        self.assertIn("changed: ${{ steps.commit.outputs.changed }}", self.workflow)
+
+    def test_pipeline_gate_runs_before_builds_and_exports_the_mode(self):
+        gate_at = self.workflow.index("- name: Preflight sources and decide whether to skip")
+        launch_at = self.workflow.index("- name: Launch separate Indian playlist build")
+        self.assertLess(gate_at, launch_at)
+        gate = self.workflow.split("- name: Preflight sources and decide whether to skip", 1)[
+            1
+        ].split("- name:", 1)[0]
+        self.assertIn("id: pipeline", gate)
+        self.assertIn("python -m tools.pipeline_gate", gate)
+        self.assertIn("steps.playback.outputs.mode != 'quick'", gate)
+        validate = self.workflow.split("- name: Validate mode and prepare bounded playback", 1)[
+            1
+        ].split("- name:", 1)[0]
+        self.assertIn('echo "mode=$mode" >> "$GITHUB_OUTPUT"', validate)
+        script = (ROOT / "tools/pipeline_gate.py").read_text(encoding="utf-8")
+        self.assertIn("::error::Refusing to build", script)
+        self.assertIn("source-fingerprint.json", script)
+        self.assertIn("health_hours", script)
+        self.assertIn('"skip"', script)
+
+    def test_metrics_digest_and_commit_stats_are_wired(self):
+        record = self.workflow.split("- name: Record run metrics and regressions", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn("python -m tools.metrics_history record", record)
+        self.assertIn("steps.pipeline.outputs.skip != 'true'", record)
+        self.assertIn("continue-on-error: true", record)
+        digest = self.workflow.split("- name: Weekly Telegram digest", 1)[1].split("- name:", 1)[0]
+        self.assertIn("github.event_name == 'schedule'", digest)
+        self.assertIn('date -u +%u', digest)
+        self.assertIn("metrics_history digest", digest)
+        self.assertIn("continue-on-error: true", digest)
+        commit = self.workflow.split("- name: Commit and push generated files only", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn("python -m tools.auto_commit_message", commit)
+        cache_save = self.workflow.split("- name: Save source caches", 1)[1].split("- name:", 1)[0]
+        self.assertIn("steps.build.outcome == 'skipped'", cache_save)
+
+    def test_failed_live_verification_reverts_only_this_runs_auto_update(self):
+        deploy = self.workflow.split("deploy-pages:", 1)[1]
+        self.assertIn("contents: write", deploy)
+        self.assertIn("fetch-depth: 2", deploy)
+        self.assertIn("persist-credentials: true", deploy)
+        revert = deploy.split("- name: Revert stale auto-update publication", 1)[1]
+        self.assertIn(
+            "failure() && steps.deployment.outcome != 'skipped' "
+            "&& needs.update.outputs.changed == 'true'",
+            revert,
+        )
+        self.assertIn("python -m tools.revert_stale_publication", revert)
+        self.assertIn("git config user.name", revert)
+        script = (ROOT / "tools/revert_stale_publication.py").read_text(encoding="utf-8")
+        self.assertIn("Auto-update playlist \\d{4}-\\d{2}-\\d{2}", script)
+        self.assertIn('"push", "origin", "HEAD:main"', script)
+        self.assertIn('"revert", "--no-edit"', script)
+        self.assertIn("EXPECTED_HEAD", script)
+
+    def test_readme_carries_status_badge_and_new_feature_docs(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("actions/workflows/main.yml/badge.svg", readme)
+        self.assertIn("pipeline_gate", readme)
+        self.assertIn("dry_run", readme)
+        self.assertIn("بازگردان خودکار", readme)
 
 
 class OfflineBuildModeMatrixTests(unittest.TestCase):
@@ -522,6 +612,379 @@ class PagesGuideStagingTests(unittest.TestCase):
         site = self.root / ".cache/pages-site"
         self.assertTrue((site / "epg/guide.xml.gz").is_file())
         self.assertFalse((site / "epg/coverage.json").exists())
+
+
+class PipelineGateTests(unittest.TestCase):
+    NOW = datetime(2026, 12, 20, 14, 0, tzinfo=timezone.utc)
+
+    def _decide(self, **overrides):
+        from tools.pipeline_gate import decide
+
+        defaults = {
+            "mode": "normal",
+            "force_check": False,
+            "probes": [{"url": "u", "state": "ok", "etag": '"1"', "last_modified": None}],
+            "local": {},
+            "previous": {"sources": {"u": {"etag": '"1"', "last_modified": None}}, "local": {}},
+            "last_run": {
+                "status": "published",
+                "mode": "normal",
+                "generated_at": "2026-12-20T12:00:00+00:00",
+            },
+            "health_hours": 6.0,
+            "now": self.NOW,
+        }
+        defaults.update(overrides)
+        return decide(**defaults)
+
+    def test_all_sources_dead_fails_fast(self):
+        action, reason = self._decide(
+            probes=[{"url": "a", "state": "dead"}, {"url": "b", "state": "dead"}]
+        )
+        self.assertEqual(action, "fail")
+        self.assertIn("4xx", reason)
+
+    def test_fresh_unchanged_inputs_skip(self):
+        action, reason = self._decide()
+        self.assertEqual(action, "skip")
+        self.assertIn("fresh", reason)
+
+    def test_force_full_and_quick_modes_never_skip(self):
+        self.assertEqual(self._decide(force_check=True)[0], "proceed")
+        self.assertEqual(self._decide(mode="full")[0], "proceed")
+        self.assertEqual(self._decide(mode="quick")[0], "proceed")
+
+    def test_changed_or_unverifiable_source_proceeds(self):
+        changed = self._decide(
+            previous={"sources": {"u": {"etag": '"old"', "last_modified": None}}, "local": {}}
+        )
+        self.assertEqual(changed[0], "proceed")
+        self.assertIn("changed", changed[1])
+        unknown = self._decide(
+            probes=[{"url": "u", "state": "unknown", "etag": None, "last_modified": None}]
+        )
+        self.assertEqual(unknown[0], "proceed")
+        no_validators = self._decide(
+            probes=[{"url": "u", "state": "ok", "etag": None, "last_modified": None}]
+        )
+        self.assertEqual(no_validators[0], "proceed")
+
+    def test_stale_or_unverified_previous_run_proceeds(self):
+        stale = self._decide(now=self.NOW + timedelta(hours=7))
+        self.assertEqual(stale[0], "proceed")
+        self.assertIn("due", stale[1])
+        failed = self._decide(last_run={"status": "failed", "mode": "normal",
+                                        "generated_at": "2026-12-20T13:50:00+00:00"})
+        self.assertEqual(failed[0], "proceed")
+        quick = self._decide(last_run={"status": "published", "mode": "quick",
+                                       "generated_at": "2026-12-20T13:50:00+00:00"})
+        self.assertEqual(quick[0], "proceed")
+
+    def test_local_change_and_missing_fingerprint_proceed(self):
+        local = self._decide(local={"config.json": "abc"})
+        self.assertEqual(local[0], "proceed")
+        self.assertIn("local input", local[1])
+        no_fingerprint = self._decide(previous={})
+        self.assertEqual(no_fingerprint[0], "proceed")
+
+    def test_partial_outage_neither_fails_nor_skips(self):
+        probes = [
+            {"url": "u", "state": "ok", "etag": '"1"', "last_modified": None},
+            {"url": "v", "state": "dead"},
+        ]
+        action, _ = self._decide(probes=probes)
+        self.assertEqual(action, "proceed")
+
+    def test_probe_classifies_reachable_throttled_and_missing_sources(self):
+        import io
+        from urllib.error import HTTPError, URLError
+
+        from tests.helpers import Response
+        from tools.pipeline_gate import probe
+
+        with patch(
+            "tools.pipeline_gate.open_public_url",
+            return_value=Response(b"", headers={"ETag": '"e1"'}),
+        ):
+            self.assertEqual(probe("https://ok.test/list.m3u")["state"], "ok")
+        with patch(
+            "tools.pipeline_gate.open_public_url",
+            side_effect=HTTPError("https://x.test", 404, "gone", {}, io.BytesIO()),
+        ):
+            self.assertEqual(probe("https://x.test/list.m3u")["state"], "dead")
+        with patch(
+            "tools.pipeline_gate.open_public_url",
+            side_effect=HTTPError("https://x.test", 429, "slow down", {}, io.BytesIO()),
+        ):
+            self.assertEqual(probe("https://x.test/list.m3u")["state"], "unknown")
+        with patch(
+            "tools.pipeline_gate.open_public_url", side_effect=URLError("offline")
+        ):
+            self.assertEqual(probe("https://x.test/list.m3u")["state"], "unknown")
+
+
+class AutoCommitMessageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def test_stats_line_reports_channels_urls_and_unavailable(self):
+        from tools.auto_commit_message import build_message
+
+        (self.root / "build_report.json").write_text(
+            json.dumps(
+                {
+                    "channels": 100,
+                    "added": 3,
+                    "removed": 1,
+                    "changed_urls": 2,
+                    "unavailable_links": [{"status": "timeout"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        message = build_message(self.root)
+        self.assertIn("main: 100 channels", message)
+        self.assertIn("+3/-1", message)
+        self.assertIn("url changes 2", message)
+        self.assertIn("unavailable 1", message)
+        self.assertNotIn("indian:", message)
+
+    def test_missing_report_degrades_to_placeholder(self):
+        from tools.auto_commit_message import build_message
+
+        self.assertEqual(build_message(self.root), "main: stats unavailable")
+
+    def test_indian_line_requires_a_successful_indian_build(self):
+        from tools.auto_commit_message import build_message
+
+        (self.root / "build_report.json").write_text(
+            json.dumps({"channels": 10}), encoding="utf-8"
+        )
+        (self.root / "indian").mkdir()
+        (self.root / "indian/build_report.json").write_text(
+            json.dumps({"channels": 40, "added": 2, "removed": 0}), encoding="utf-8"
+        )
+        with patch.dict(os.environ, {"INDIAN_BUILD_OUTCOME": "success"}):
+            message = build_message(self.root)
+        self.assertIn("indian: 40 channels", message)
+        with patch.dict(os.environ, {"INDIAN_BUILD_OUTCOME": "failure"}):
+            message = build_message(self.root)
+        self.assertNotIn("indian:", message)
+
+
+class MetricsHistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    @staticmethod
+    def _run(**overrides):
+        run = {
+            "status": "published",
+            "mode": "normal",
+            "generated_at": "2026-12-20T12:00:00+00:00",
+            "channels": 100,
+            "epg": {"enabled": True, "covered": 50},
+            "stage_seconds": {"collect": 100.0},
+            "unavailable_links": [{}, {}],
+        }
+        run.update(overrides)
+        return run
+
+    def _seed(self, entries):
+        path = self.root / ".cache/iptv/metrics-history.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "\n".join(json.dumps(item, ensure_ascii=False) for item in entries) + "\n",
+            encoding="utf-8",
+        )
+
+    def test_record_appends_entry_with_derived_fields(self):
+        from tools.metrics_history import load_history, record
+
+        (self.root / ".cache/iptv").mkdir(parents=True)
+        (self.root / ".cache/iptv/last_run.json").write_text(
+            json.dumps(self._run()), encoding="utf-8"
+        )
+        self.assertEqual(record(self.root), [])
+        history = load_history(self.root / ".cache/iptv/metrics-history.jsonl")
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["channels"], 100)
+        self.assertEqual(history[0]["epg_pct"], 50.0)
+        self.assertEqual(history[0]["unavailable"], 2)
+        self.assertEqual(history[0]["duration"], 100.0)
+
+    def test_failed_runs_are_not_recorded_and_alert_is_cleared(self):
+        from tools.metrics_history import load_history, record
+
+        (self.root / ".cache/iptv").mkdir(parents=True)
+        (self.root / ".cache/iptv/metrics-alert.txt").write_text("stale\n", encoding="utf-8")
+        (self.root / ".cache/iptv/last_run.json").write_text(
+            json.dumps(self._run(status="failed")), encoding="utf-8"
+        )
+        record(self.root)
+        history = load_history(self.root / ".cache/iptv/metrics-history.jsonl")
+        self.assertEqual(history, [])
+        self.assertFalse((self.root / ".cache/iptv/metrics-alert.txt").exists())
+
+    def test_duplicate_run_timestamp_is_recorded_once(self):
+        from tools.metrics_history import load_history, record
+
+        (self.root / ".cache/iptv").mkdir(parents=True, exist_ok=True)
+        (self.root / ".cache/iptv/last_run.json").write_text(
+            json.dumps(self._run()), encoding="utf-8"
+        )
+        record(self.root)
+        record(self.root)
+        history = load_history(self.root / ".cache/iptv/metrics-history.jsonl")
+        self.assertEqual(len(history), 1)
+
+    def test_duration_regression_raises_a_warning(self):
+        from tools.metrics_history import entry_from_run, load_history, record
+
+        self._seed(
+            [
+                entry_from_run(
+                    self._run(
+                        generated_at=f"2026-12-1{day}T12:00:00+00:00",
+                        stage_seconds={"collect": 100.0},
+                    )
+                )
+                for day in range(5)
+            ]
+        )
+        (self.root / ".cache/iptv").mkdir(parents=True, exist_ok=True)
+        (self.root / ".cache/iptv/last_run.json").write_text(
+            json.dumps(self._run(generated_at="2026-12-20T12:00:00+00:00",
+                                 stage_seconds={"collect": 150.0})),
+            encoding="utf-8",
+        )
+        warnings = record(self.root)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("150", warnings[0])
+        self.assertTrue((self.root / ".cache/iptv/metrics-alert.txt").is_file())
+        self.assertEqual(len(load_history(self.root / ".cache/iptv/metrics-history.jsonl")), 6)
+
+    def test_epg_drop_beyond_ten_points_raises_a_warning(self):
+        from tools.metrics_history import entry_from_run, record
+
+        self._seed(
+            [entry_from_run(self._run(generated_at="2026-12-19T12:00:00+00:00"))]
+        )  # 50%
+        (self.root / ".cache/iptv").mkdir(parents=True, exist_ok=True)
+        (self.root / ".cache/iptv/last_run.json").write_text(
+            json.dumps(self._run(generated_at="2026-12-20T12:00:00+00:00",
+                                 epg={"enabled": True, "covered": 30})),
+            encoding="utf-8",
+        )
+        warnings = record(self.root)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("EPG", warnings[0])
+
+    def test_normal_variation_produces_no_warning(self):
+        from tools.metrics_history import entry_from_run, record
+
+        self._seed(
+            [entry_from_run(self._run(generated_at="2026-12-19T12:00:00+00:00"))]
+        )
+        (self.root / ".cache/iptv").mkdir(parents=True, exist_ok=True)
+        (self.root / ".cache/iptv/last_run.json").write_text(
+            json.dumps(self._run(generated_at="2026-12-20T12:00:00+00:00",
+                                 epg={"enabled": True, "covered": 48})),
+            encoding="utf-8",
+        )
+        self.assertEqual(record(self.root), [])
+        self.assertFalse((self.root / ".cache/iptv/metrics-alert.txt").exists())
+
+    def test_digest_text_compares_both_windows(self):
+        from tools.metrics_history import digest_text
+
+        now = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+        history = [
+            self._run(generated_at=(now - timedelta(days=1)).isoformat(), channels=100),
+            self._run(generated_at=(now - timedelta(days=10)).isoformat(), channels=90),
+        ]
+        text = digest_text(history, now, "owner/repo", "7")
+        self.assertIn("دیجست هفتگی", text)
+        self.assertIn("اجراها: 1", text)
+        self.assertIn("میانگین کانال‌ها: 100", text)
+        self.assertIn("↑", text)
+        self.assertIn("https://github.com/owner/repo/actions/runs/7", text)
+
+
+class RevertPublicationTests(unittest.TestCase):
+    AUTO = "Auto-update playlist 2026-12-20"
+
+    def test_subject_matching_is_strict(self):
+        from tools.revert_stale_publication import subject_matches
+
+        self.assertTrue(subject_matches(self.AUTO))
+        self.assertFalse(subject_matches("Merge pull request #99 from x/y"))
+        self.assertFalse(subject_matches("Auto-update playlist"))
+        self.assertFalse(subject_matches(self.AUTO + " extra"))
+
+    def test_decide_action_priority(self):
+        from tools.revert_stale_publication import decide_action
+
+        self.assertEqual(decide_action("abc", "abc", self.AUTO), "revert")
+        self.assertEqual(decide_action("xyz", "abc", self.AUTO), "superseded")
+        self.assertEqual(decide_action("abc", "", self.AUTO), "superseded")
+        self.assertEqual(decide_action("abc", "abc", "manual fix"), "not-auto")
+
+    def _run_main(self, remote, expected, subject, fetch_rc=0):
+        from tools import revert_stale_publication as rev
+
+        calls = []
+
+        def fake_git(*args):
+            calls.append(args)
+            if args[0] == "fetch":
+                return subprocess.CompletedProcess(args, fetch_rc, "", "boom")
+            if args[:2] == ("rev-parse", "FETCH_HEAD"):
+                return subprocess.CompletedProcess(args, 0, remote + "\n", "")
+            if args[0] == "log":
+                return subprocess.CompletedProcess(args, 0, subject + "\n", "")
+            return subprocess.CompletedProcess(args, 0, "", "")
+
+        with (
+            patch.object(rev, "git", side_effect=fake_git),
+            patch.dict(os.environ, {"EXPECTED_HEAD": expected}, clear=True),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(io.StringIO()),
+        ):
+            result = rev.main()
+        return result, [args[0] for args in calls]
+
+    def test_superseded_main_is_left_untouched(self):
+        result, calls = self._run_main("xyz", "abc", self.AUTO)
+        self.assertEqual(result, 0)
+        self.assertEqual(calls, ["fetch", "rev-parse", "log"])
+
+    def test_non_auto_commit_is_never_reverted(self):
+        result, calls = self._run_main("abc", "abc", "manual fix")
+        self.assertEqual(result, 1)
+        self.assertNotIn("revert", calls)
+        self.assertNotIn("push", calls)
+
+    def test_matching_auto_update_is_reverted_and_pushed(self):
+        result, calls = self._run_main("abc", "abc", self.AUTO)
+        self.assertEqual(result, 0)
+        for expected in ("checkout", "revert", "push"):
+            self.assertIn(expected, calls)
+
+    def test_missing_expected_head_fails_closed(self):
+        from tools import revert_stale_publication as rev
+
+        with (
+            patch.object(rev, "git") as git,
+            patch.dict(os.environ, {}, clear=True),
+            redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(rev.main(), 1)
+        git.assert_not_called()
 
 
 if __name__ == "__main__":

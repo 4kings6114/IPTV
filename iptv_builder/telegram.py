@@ -358,7 +358,11 @@ def main() -> int:
         state.pop("indian_failure_active", None)
     elif previous.get("indian_failure_active"):
         state["indian_failure_active"] = True
-    if not events and not summary and not indian_summary and not indian_failure:
+    metrics_path = Path(".cache/iptv/metrics-alert.txt")
+    metrics_text = ""
+    if not failed and metrics_path.is_file():
+        metrics_text = metrics_path.read_text(encoding="utf-8").strip()
+    if not events and not summary and not indian_summary and not indian_failure and not metrics_text:
         atomic_write(state_path, json_text(state))
         print(
             "No unpublished change summary or new targeted incident; Telegram notification suppressed."
@@ -374,6 +378,8 @@ def main() -> int:
             "⚠️ بررسی پلی‌لیست هندی ناموفق بود؛ فایل قبلی حفظ شد.\n"
             + f"https://github.com/{repository}/actions/runs/{run_id}"
         )
+    if metrics_text:
+        parts.append("⚠️ هشدار عملکرد\n" + metrics_text)
     if events:
         text = "⚠️ هشدار هدفمند IPTV\n" + "\n".join(event["title"][:250] for event in events[:10])
         if len(events) > 10:
