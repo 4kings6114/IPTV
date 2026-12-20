@@ -125,6 +125,12 @@ def summary_report(report: dict) -> dict:
             "missing_by_country": top_missing_suffixes,
             "missing_by_group": top_missing_groups,
             "rewritten_ids": raw_epg.get("rewritten_ids", 0),
+            "name_matched": raw_epg.get("name_matched", 0)
+            if type(raw_epg.get("name_matched", 0)) is int
+            else 0,
+            "name_suggestions": len(raw_epg.get("name_suggestions"))
+            if isinstance(raw_epg.get("name_suggestions"), list)
+            else 0,
             "guides_total": len(guide_list),
             "guides_fresh": sum(g.get("status") == "fresh" for g in guide_list),
             "guides_cached": sum(g.get("status") == "cached" for g in guide_list),
