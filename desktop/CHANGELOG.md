@@ -1,5 +1,12 @@
 # 4Kings TV Desktop changelog
 
+## 1.11.1 — 2026-12-16
+
+- Enlarged the 16:9 playback stage and separated it visually from the controls.
+- Removed the featured-channel hero card to reduce initial-screen clutter.
+- Collapsed channel diagnostics behind an accessible disclosure, hidden on first view.
+- Rendered mirror health-check results with text nodes instead of HTML interpolation.
+
 ## 1.11.0 — 2026-12-16
 
 - Added a first-run setup wizard for language, starting playlist, and Resource Saver.

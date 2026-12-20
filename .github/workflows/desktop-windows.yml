@@ -148,16 +148,13 @@ jobs:
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION (Windows)
 
-          - Added a first-run setup wizard for language, starting playlist, and Resource Saver.
-          - Added measured Electron CPU/RAM telemetry, recent usage chart, and idle/playback CPU averages.
-          - Added optional adaptive HLS quality driven by dropped frames and CPU/RAM pressure, respecting quality caps.
-          - Added viewport-windowed channel rendering for list and compact modes; grid view remains chunked.
-          - Added independent per-profile settings, language, volume, playback mode, playlists, favorites, and channel state; profile snapshots are included in backups.
-          - Clarified that Audio-only mode hides video but cannot convert a video stream into an audio-only stream.
-          - Mirror health checks now run concurrently in bounded batches with a shorter timeout.
-          - Added local XMLTV import and compressed cache fallback; successfully fetched remote EPG is also cached.
-          - Added in-app Windows installer download progress and SHA-256 verification against the release checksum file before explicit launch approval.
-          - Existing HLS memory safeguards, Resource Saver defaults, renderer security, and validated playlist backups remain.
+          - Enlarged the 16:9 playback stage, separated it from the controls, removed the featured hero, and collapsed channel diagnostics by default.
+          - Fixed unsafe HTML interpolation in mirror health-check result rendering by using text nodes.
+          - Includes the v1.11.0 onboarding wizard, Electron CPU/RAM dashboard, and adaptive HLS quality using dropped frames/resource pressure.
+          - Includes windowed channel rendering in list/compact modes and independent profiles with backup snapshots.
+          - Includes local XMLTV import, compressed EPG cache fallback, and remote EPG caching.
+          - Includes in-app Windows update downloads with progress, SHA-256 verification, and explicit installer approval.
+          - Audio-only mode clearly explains its limitation; existing HLS memory safeguards, Resource Saver, renderer security, and validated backups remain.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.
           EOF
