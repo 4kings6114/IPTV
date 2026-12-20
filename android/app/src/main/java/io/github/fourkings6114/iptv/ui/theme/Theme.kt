@@ -1,5 +1,6 @@
 package io.github.fourkings6114.iptv.ui.theme
 
+import android.content.pm.PackageManager
 import android.os.PowerManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -60,6 +61,8 @@ data class OledPalette(
 val LocalOledPalette = staticCompositionLocalOf { OledPalette() }
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.FA }
 val LocalReducedMotion = staticCompositionLocalOf { false }
+/** True on Android TV / Google TV, where D-pad focus feedback is useful. */
+val LocalLeanbackDevice = staticCompositionLocalOf { false }
 
 private val FourKingsTypography = Typography(
     displaySmall = TextStyle(
@@ -145,6 +148,10 @@ fun FourKingsTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val isLeanbackDevice = remember(context) {
+        runCatching { context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) }
+            .getOrDefault(false)
+    }
     val baseDensity = LocalDensity.current
     val scaledDensity = remember(baseDensity.density, baseDensity.fontScale, appFontScale) {
         val effFont = (baseDensity.fontScale * appFontScale.scale).coerceIn(0.78f, 1.85f)
@@ -195,6 +202,7 @@ fun FourKingsTheme(
         LocalLayoutDirection provides layoutDir,
         LocalDensity provides scaledDensity,
         LocalReducedMotion provides (reducedMotion || osPowerSave),
+        LocalLeanbackDevice provides isLeanbackDevice,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

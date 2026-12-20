@@ -68,6 +68,7 @@ import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
+import io.github.fourkings6114.iptv.ui.theme.LocalLeanbackDevice
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import io.github.fourkings6114.iptv.ui.theme.LocalReducedMotion
 import kotlin.math.abs
@@ -337,6 +338,17 @@ fun Modifier.tvFocusRing(
         )
 }
 
+/** Avoid per-row focus layers on touch devices while retaining D-pad feedback on Android TV. */
+@Composable
+fun Modifier.tvFocusRingOnLeanback(
+    shape: Shape = RoundedCornerShape(16.dp),
+    scaleOnFocus: Float = 1.02f,
+): Modifier = if (LocalLeanbackDevice.current) {
+    tvFocusRing(shape, scaleOnFocus)
+} else {
+    this
+}
+
 @Composable
 fun ChannelHealthBadge(record: ChannelHealthRecord?) {
     if (record == null) return
@@ -535,7 +547,7 @@ fun ChannelCompactRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .tvFocusRing(shape, scaleOnFocus = 1.015f)
+            .tvFocusRingOnLeanback(shape, scaleOnFocus = 1.015f)
             .clip(shape)
             .background(palette.card)
             .border(0.6.dp, palette.stroke, shape)
@@ -616,7 +628,7 @@ fun ChannelGridCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .tvFocusRing(shape, scaleOnFocus = 1.03f)
+            .tvFocusRingOnLeanback(shape, scaleOnFocus = 1.03f)
             .clip(shape)
             .background(palette.card)
             .border(0.75.dp, if (isPinned) palette.gold.copy(alpha = 0.45f) else palette.stroke, shape)
