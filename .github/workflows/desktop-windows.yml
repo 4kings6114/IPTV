@@ -150,6 +150,10 @@ jobs:
 
           - Enlarged the 16:9 playback stage, separated it from the controls, removed the featured hero, and collapsed channel diagnostics by default.
           - Fixed unsafe HTML interpolation in mirror health-check result rendering by using text nodes.
+          - Adds opt-in playlist URL testing (bounded, user-triggered, with HTTP/CORS/network result distinctions) and reports missing metadata/duplicate channels.
+          - Mirror QoS combines latency with local playback success, startup, and failure history; personalized recommendations use on-device favorites, history, and time-of-day habits.
+          - Adds fuzzy Persian/English search, EPG reminder conflict warnings, playback troubleshooting guidance, and a compact home panel for favorites/recent/upcoming programmes.
+          - Adds bilingual update and EPG notifications; recommendation and watch-habit data stay local and personalization can be switched off.
           - Includes the v1.11.0 onboarding wizard, Electron CPU/RAM dashboard, and adaptive HLS quality using dropped frames/resource pressure.
           - Includes windowed channel rendering in list/compact modes and independent profiles with backup snapshots.
           - Includes local XMLTV import, compressed EPG cache fallback, and remote EPG caching.

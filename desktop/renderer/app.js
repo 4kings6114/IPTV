@@ -677,6 +677,7 @@
     },
     favorites: {},         // key -> { key, name, logoUrl, group, url, packId, sources, savedAt }
     recent: [],            // [{key,name,logoUrl,group,packId,sources,watchedAt}]
+    watchHabits: {},        // local-only channel/hour counters for recommendations
     hiddenChannels: {},    // key -> true
     loading: false,
     loadingError: null,
@@ -720,6 +721,7 @@
       smartMirrorQos: true,
       preferIpv4: false,
       timeshiftMode: 'off', // off | ram (bounded MSE back-buffer; not disk storage)
+      smartRecommendations: true,
     },
     sortBy: 'default',
     audioOnly: false,
@@ -919,6 +921,43 @@
       .trim();
   }
 
+  function normalizeSearchText(value) {
+    return normalizeText(value)
+      .replace(/\b(channel|channels)\b|شبکه|کانال|چنل/gu, 'channel')
+      .replace(/\b(television|tv)\b|تلویزیون|تلوزیون|سیما/gu, 'tv')
+      .replace(/\b(radio)\b|رادیو|راديو/gu, 'radio');
+  }
+
+  function editDistanceWithin(a, b, limit) {
+    const aa = Array.from(a), bb = Array.from(b);
+    if (Math.abs(aa.length - bb.length) > limit) return false;
+    let prev = Array.from({ length: bb.length + 1 }, (_, i) => i);
+    let prevPrev = null;
+    for (let i = 1; i <= aa.length; i++) {
+      const next = [i];
+      let rowMin = i;
+      for (let j = 1; j <= bb.length; j++) {
+        const transposition = prevPrev && i > 1 && j > 1 && aa[i-1] === bb[j-2] && aa[i-2] === bb[j-1]
+          ? prevPrev[j-2] + 1 : Number.POSITIVE_INFINITY;
+        next[j] = Math.min(next[j-1] + 1, prev[j] + 1, prev[j-1] + (aa[i-1] === bb[j-1] ? 0 : 1), transposition);
+        rowMin = Math.min(rowMin, next[j]);
+      }
+      if (rowMin > limit) return false;
+      prevPrev = prev;
+      prev = next;
+    }
+    return prev[bb.length] <= limit;
+  }
+
+  function matchesFuzzySearch(query, haystack) {
+    if (!query) return true;
+    if (haystack.includes(query)) return true;
+    const hayTokens = haystack.split(/\s+/).filter(Boolean);
+    const queryTokens = query.split(/\s+/).filter(Boolean);
+    return queryTokens.length > 0 && queryTokens.every(term => hayTokens.some(token =>
+      token.includes(term) || (term.length >= 4 && editDistanceWithin(term, token, term.length >= 8 ? 2 : 1))));
+  }
+
   function hashKey(str) {
     // Simple stable hash for channel identity (djb2-ish)
     let h = 5381;
@@ -1090,7 +1129,7 @@
   }
 
   const PROFILE_SCOPED_FIELDS = [
-    'lang', 'audioOnly', 'volume', 'activePackId', 'settings', 'customSources', 'favorites', 'recent', 'hiddenChannels',
+    'lang', 'audioOnly', 'volume', 'activePackId', 'settings', 'customSources', 'favorites', 'recent', 'watchHabits', 'hiddenChannels',
     'channelRenames', 'pinnedChannels', 'lockedGroups', 'lockedChannels',
     'parentalPinHash', 'parentalPinSalt', 'reminders', 'keywordAlerts', 'sortBy',
     'favoritesOnly', 'countryFilter', 'qualityFilter', 'lastPlayed',
@@ -1113,7 +1152,7 @@
       volume: 100,
       activePackId: 'full',
       settings: { ...state.settings, kidsMode: false, parentalEnabled: false, autoRefreshHours: 0 },
-      customSources: [], favorites: {}, recent: [], hiddenChannels: {}, channelRenames: {},
+      customSources: [], favorites: {}, recent: [], watchHabits: {}, hiddenChannels: {}, channelRenames: {},
       pinnedChannels: {}, lockedGroups: {}, lockedChannels: {}, parentalPinHash: '',
       parentalPinSalt: '', reminders: [], keywordAlerts: [], sortBy: 'default',
       favoritesOnly: false, countryFilter: '__all__', qualityFilter: '__all__',
@@ -1131,6 +1170,7 @@
         customSources: state.customSources,
         favorites: state.favorites,
         recent: state.recent.slice(0, 80),
+        watchHabits: state.watchHabits || {},
         volume: Number(el.volumeRange.value),
         settings: state.settings,
         sortBy: state.sortBy,
@@ -1153,6 +1193,7 @@
         countryFilter: state.countryFilter || '__all__',
         qualityFilter: state.qualityFilter || '__all__',
         channelHealth: state.channelHealth || {},
+        playbackAttempts: (state.playbackAttempts || []).slice(-120).map(({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,detail}) => ({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,detail})),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) { /* ignore */ }
@@ -1169,6 +1210,9 @@
         if (Array.isArray(p.customSources)) state.customSources = p.customSources.filter(Boolean).slice(0, 50);
         if (p.favorites && typeof p.favorites === 'object') state.favorites = p.favorites;
         if (Array.isArray(p.recent)) state.recent = p.recent.filter(Boolean).slice(0, 80);
+        if (p.watchHabits && typeof p.watchHabits === 'object' && !Array.isArray(p.watchHabits)) {
+          state.watchHabits = Object.fromEntries(Object.entries(p.watchHabits).slice(0, 80).map(([key, hours]) => [key, Object.fromEntries(Object.entries(hours || {}).filter(([hour, count]) => /^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour) && Number.isFinite(Number(count))).map(([hour, count]) => [hour, Math.max(0, Math.min(20, Number(count)))]))]));
+        }
         if (Number.isFinite(p.volume)) el.volumeRange.value = String(Math.max(0, Math.min(100, p.volume)));
         if (p.settings && typeof p.settings === 'object') {
           state.settings = { ...state.settings, ...p.settings };
@@ -1195,6 +1239,11 @@
         if (typeof p.countryFilter === 'string') state.countryFilter = p.countryFilter;
         if (typeof p.qualityFilter === 'string') state.qualityFilter = p.qualityFilter;
         if (p.channelHealth && typeof p.channelHealth === 'object') state.channelHealth = p.channelHealth;
+        if (Array.isArray(p.playbackAttempts)) state.playbackAttempts = p.playbackAttempts.slice(-120).filter(item => item && typeof item === 'object' && typeof item.channelKey === 'string' && Number.isInteger(Number(item.sourceIndex)) && ['trying','playing','failed','interrupted'].includes(item.status)).map(item => ({
+          id: String(item.id || ''), channelKey: item.channelKey.slice(0,240), sourceIndex: Math.max(0, Math.min(50000, Number(item.sourceIndex))),
+          sourceLabel: cleanBackupText(item.sourceLabel,120), status: item.status, startedAt: Number(item.startedAt) || 0,
+          endedAt: Number(item.endedAt) || 0, durationMs: Number(item.durationMs) || 0, detail: cleanBackupText(item.detail,100),
+        }));
       }
     } catch (_) { /* ignore */ }
   }
@@ -1218,6 +1267,7 @@
     s.lowData = !!s.lowData;
     s.autoRefreshHours = Number.isFinite(Number(s.autoRefreshHours)) ? Number(s.autoRefreshHours) : 6;
     s.notifyPlaylistChanges = s.notifyPlaylistChanges !== false;
+    s.smartRecommendations = s.smartRecommendations !== false;
     s.showHidden = !!s.showHidden;
     // Android-parity
     s.viewMode = ['list','grid','compact'].includes(s.viewMode) ? s.viewMode : 'list';
@@ -1356,13 +1406,24 @@
       Promise.all(probes.map(p => p.catch(() => null))),
       new Promise(resolve => setTimeout(resolve, 1200)),
     ]);
-    if (!results.length) return 0;
-    const ok = results.filter(x => x && x.ok).sort((a,b)=>a.ms-b.ms);
-    const any = results.filter(Boolean).sort((a,b)=>a.ms-b.ms);
-    const best = ok[0] || any[0];
-    if (best && best.ok) {
-      logEvent('info', `QoS picked mirror ${best.i+1}/${sources.length} (${Math.round(best.ms)}ms) for ${channel && channel.name || ''}`);
-      return best.i;
+    const ranked = sources.map((source, index) => {
+      const probe = results.find(result => result && result.i === index);
+      const history = (state.playbackAttempts || []).filter(attempt => attempt.channelKey === channel.key &&
+        attempt.sourceIndex === index && ['playing','failed'].includes(attempt.status)).slice(-8);
+      const successes = history.filter(attempt => attempt.status === 'playing');
+      const failures = history.filter(attempt => attempt.status === 'failed');
+      const startupMs = successes.length ? successes.reduce((sum, attempt) => sum + (Number(attempt.durationMs) || 0), 0) / successes.length : 1600;
+      const failureRatio = history.length ? failures.length / history.length : 0;
+      const probeMs = probe ? (probe.ok ? Math.min(probe.ms, 5000) : 6500) : 2500;
+      // A responsive endpoint is useful, but observed successful starts and failed attempts
+      // matter more: a low-latency mirror that repeatedly fails should not win.
+      const score = probeMs * 0.40 + startupMs * 0.35 + failureRatio * 4500 + (!probe || !probe.ok ? 900 : 0);
+      return { index, score, probe, historyCount: history.length, failureRatio };
+    }).sort((a,b) => a.score - b.score || a.index - b.index);
+    const best = ranked[0];
+    if (best) {
+      logEvent('info', `QoS picked mirror ${best.index+1}/${sources.length} (score ${Math.round(best.score)}; ${best.historyCount} playback samples) for ${channel && channel.name || ''}`);
+      return best.index;
     }
     return 0;
   }
@@ -1390,6 +1451,8 @@
     const body = document.body;
 
     // Theme base
+    const smartRecommendations = document.getElementById('settingSmartRecommendations');
+    if (smartRecommendations) smartRecommendations.checked = s.smartRecommendations !== false;
     root.dataset.theme = s.theme;
     root.dataset.accent = s.accent;
     body.classList.toggle('compact', !!s.compact);
@@ -2471,7 +2534,44 @@
     return s[0].toUpperCase();
   }
 
+  function renderSmartHome() {
+    const panel = document.getElementById('smartHomePanel');
+    if (!panel) return;
+    const visible = state.nav === 'home' && state.settings.smartRecommendations !== false && !state.loading && !state.loadingError;
+    panel.style.display = visible ? '' : 'none';
+    if (!visible) return;
+    const fa = state.lang === 'fa';
+    const card = (channel, subtitle, icon = '▶') => channel ? `<button class="smart-home-card" type="button" data-smart-home-key="${escapeHtml(channel.key)}" title="${escapeHtml(channel.name || '')}"><span class="smart-home-icon">${icon}</span><span class="smart-home-copy"><strong>${escapeHtml(channelDisplayName(channel) || channel.name || (fa?'شبکه':'Channel'))}</strong><small>${escapeHtml(subtitle || channel.group || '')}</small></span></button>` : '';
+    const sections = [];
+    const favorites = Object.values(state.favorites || {}).sort((a,b) => (Number(b.savedAt)||0) - (Number(a.savedAt)||0)).slice(0,3);
+    if (favorites.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'علاقه‌مندی‌ها':'Favorites'}</div><div class="smart-home-cards">${favorites.map(item => card(getChannelByKey(item.key), item.group || '', '★')).join('')}</div></div>`);
+    const recent = (state.recent || []).slice(0,3);
+    if (recent.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'آخرین کانال‌ها':'Recently played'}</div><div class="smart-home-cards">${recent.map(item => card(getChannelByKey(item.key), item.group || '', '↺')).join('')}</div></div>`);
+    if (state.epg && state.epg.loaded) {
+      const now = Date.now() - epgOffsetMs();
+      const upcoming = [];
+      for (const channel of (state.channels || []).slice(0, 3000)) {
+        const programs = getEpgListForChannel(channel) || [];
+        let low = 0, high = programs.length;
+        while (low < high) {
+          const middle = (low + high) >> 1;
+          if (programs[middle].s <= now) low = middle + 1; else high = middle;
+        }
+        const next = programs[low];
+        if (next && next.s < now + 6*60*60*1000) upcoming.push({ channel, program: next });
+      }
+      upcoming.sort((a,b) => a.program.s - b.program.s);
+      if (upcoming.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'به‌زودی روی آنتن':'Starting soon'}</div><div class="smart-home-cards">${upcoming.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '◷')).join('')}</div></div>`);
+    }
+    panel.innerHTML = sections.length ? `<div class="smart-home-title">${fa?'پیشنهادهای خانه':'For you'}</div>${sections.join('')}` : '';
+    panel.querySelectorAll('[data-smart-home-key]').forEach(button => button.addEventListener('click', () => {
+      const key = button.getAttribute('data-smart-home-key');
+      if (key) playChannelByKey(key);
+    }));
+  }
+
   function renderChannelList() {
+    renderSmartHome();
     if (el.channelList._onScrollMore) {
       el.channelList.removeEventListener('scroll', el.channelList._onScrollMore);
       el.channelList._onScrollMore = null;
@@ -2651,15 +2751,20 @@
     }
   }
 
+  function overlappingReminders(startMs, stopMs) {
+    return (state.reminders || []).filter(r => Number(r.startMs) < stopMs && Number(r.stopMs) > startMs);
+  }
+
   function addReminderForChannel(ch) {
     const nn = getNowNextForChannel(ch);
     const target = nn && (nn.next || nn.now);
     if (!target) { showToast(state.lang==='fa'?'EPG برای این کانال موجود نیست':'No EPG available for this channel', 'error'); return; }
     const id = ch.key + '|' + target.s;
     if ((state.reminders||[]).some(r => r.id === id)) { showToast(state.lang==='fa'?'یادآور قبلاً ثبت شده':'Reminder already exists', 'warn'); return; }
+    const overlaps = overlappingReminders(target.s, target.e);
     state.reminders.push({ id, channelKey: ch.key, channelName: channelDisplayName(ch), title: target.t, startMs: target.s, stopMs: target.e, packId: state.activePackId });
     persist(); renderRemindersList();
-    showToast(state.lang==='fa'?'یادآور ثبت شد':'Reminder saved', 'good');
+    showToast(overlaps.length ? (state.lang==='fa' ? `یادآور ثبت شد؛ هم‌زمان با ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'برنامه').join('، ')} است.` : `Reminder saved; overlaps ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'programme').join(', ')}.`) : (state.lang==='fa'?'یادآور ثبت شد':'Reminder saved'), overlaps.length ? 'warn' : 'good');
   }
 
   function bindChannelItemEvents(container, fromIndex = 0) {
@@ -3026,9 +3131,11 @@
       state.playing.sourceIndex = Math.max(0, Math.min((channel.sources||[]).length - 1, Number(opts.forceSourceIndex)));
     }
 
-    // Add to recent
+    // Keep playback habits on this device and in the active local profile only.
     pushRecent(channel);
+    recordLocalWatchHabit(channel);
     persist();
+    renderSmartHome();
 
     // Update URL bar state / header
     const initialSource = (channel.sources||[])[state.playing.sourceIndex] || channel.sources[0];
@@ -3186,6 +3293,20 @@
     }
   }
 
+  function playbackTroubleshootingHint(reason) {
+    const code = String(reason || '').toLowerCase();
+    if (state.lang === 'fa') {
+      if (code.includes('network') || code.includes('timeout')) return 'اتصال اینترنت/VPN و دسترس‌پذیری منبع را بررسی کنید؛ سپس آینهٔ دیگری را امتحان کنید.';
+      if (code.includes('media') || code.includes('decode')) return 'احتمال ناسازگاری کدک یا خرابی استریم وجود دارد؛ آینه یا کیفیت دیگری را امتحان کنید.';
+      if (code.includes('invalid')) return 'نشانی این منبع نامعتبر یا پشتیبانی‌نشده است؛ پلی‌لیست را بررسی کنید.';
+      return 'پخش با این آینه ناموفق بود؛ اینترنت را بررسی و آینهٔ دیگری را انتخاب کنید.';
+    }
+    if (code.includes('network') || code.includes('timeout')) return 'Check internet/VPN and stream availability, then try another mirror.';
+    if (code.includes('media') || code.includes('decode')) return 'The stream may use an unsupported codec or be damaged; try another mirror or quality.';
+    if (code.includes('invalid')) return 'This source URL is invalid or unsupported; check the playlist entry.';
+    return 'Playback failed on this mirror; check the connection and try another mirror.';
+  }
+
   function failoverToNextMirror(channel, reason) {
     if (!channel || !channel.sources || channel.sources.length === 0) return;
     const reasonText = reason ? String(reason) : 'unknown';
@@ -3195,7 +3316,7 @@
 
     if (!state.settings.autoFailover && reasonText !== 'manual') {
       setStatus(t('error') + ' [' + reasonText + ']');
-      showToast(t('error') + ' (' + reasonText + ')', 'error');
+      showToast((state.lang==='fa' ? 'پخش ناموفق بود. ' : 'Playback failed. ') + playbackTroubleshootingHint(reasonText), 'error');
       logEvent('error', `Playback failed (${reasonText}) on mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
       return;
     }
@@ -3205,7 +3326,7 @@
     logEvent('warn', `Failover (${reasonText}) mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
 
     if (failedCount >= total) {
-      showToast(t('allMirrorsFailed'), 'error');
+      showToast((state.lang==='fa' ? 'همهٔ آینه‌ها ناموفق بودند. ' : 'All mirrors failed. ') + playbackTroubleshootingHint(reasonText), 'error');
       setStatus(t('error') + ': ' + t('allMirrorsFailed'));
       logEvent('error', `All mirrors failed for ${channel.name || channel.key}`);
       return;
@@ -3427,6 +3548,17 @@
         el.btnFavorite.style.color = isFav ? '#fbbf24' : '';
       }
     }
+    renderSmartHome();
+  }
+
+  function recordLocalWatchHabit(channel) {
+    if (!channel || !channel.key) return;
+    const hour = String(new Date().getHours());
+    const map = state.watchHabits || (state.watchHabits = {});
+    const counts = map[channel.key] || (map[channel.key] = {});
+    counts[hour] = Math.min(20, (Number(counts[hour]) || 0) + 1);
+    const keys = Object.keys(map);
+    if (keys.length > 80) delete map[keys[0]];
   }
 
   function pushRecent(channel) {
@@ -4043,7 +4175,7 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.11.1');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.12.0');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -4165,6 +4297,15 @@
     if (sortBy === 'name') arr.sort(byName);
     else if (sortBy === 'group') arr.sort((a,b) => (a.group||'').localeCompare(b.group||'', state.lang==='fa'?'fa':'en') || byName(a,b));
     else if (sortBy === 'quality') arr.sort((a,b) => qRank(b.quality) - qRank(a.quality) || byName(a,b));
+    else if (sortBy === 'default' && state.nav === 'home' && state.settings.smartRecommendations !== false) {
+      // Personalization is entirely local: favorites and recent playback only.
+      const recentRank = new Map((state.recent || []).map((item, index) => [item.key, index]));
+      const hour = String(new Date().getHours());
+      const score = ch => (state.favorites && state.favorites[ch.key] ? 100 : 0) +
+        (recentRank.has(ch.key) ? Math.max(1, 60 - recentRank.get(ch.key)) : 0) +
+        Math.min(40, (Number(state.watchHabits && state.watchHabits[ch.key] && state.watchHabits[ch.key][hour]) || 0) * 8);
+      arr.sort((a,b) => score(b) - score(a) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    }
     return arr;
   }
 
@@ -4201,7 +4342,8 @@
   }
 
   function applyFilter() {
-    const q = normalizeText(state.search);
+    const q = normalizeSearchText(state.search);
+    const rawQ = normalizeText(state.search);
     const group = state.activeGroup;
     const country = state.countryFilter || '__all__';
     const quality = state.qualityFilter || '__all__';
@@ -4252,8 +4394,9 @@
     if (q) {
       list = list.filter(ch => {
         const number = ch.number !== null && ch.number !== undefined && Number.isFinite(Number(ch.number)) ? String(ch.number) : (Number.isFinite(ch.sortOrder) ? String(ch.sortOrder + 1) : String((state.channels || []).indexOf(ch) + 1));
-        const hay = normalizeText([channelDisplayName(ch), ch.name, ch.tvgName, ch.group, ch.tvgId, ch.originalTvgId, ch.country, ch.language, ch.quality, number].filter(Boolean).join(' '));
-        return hay.includes(q);
+        const hayText = [channelDisplayName(ch), ch.name, ch.tvgName, ch.group, ch.tvgId, ch.originalTvgId, ch.country, ch.language, ch.quality, number].filter(Boolean).join(' ');
+        const hay = normalizeSearchText(hayText);
+        return matchesFuzzySearch(q, hay) || matchesFuzzySearch(rawQ, normalizeText(hayText));
       });
     }
 
@@ -4368,6 +4511,7 @@
     attempt.durationMs = Math.max(0, Math.round(performance.now() - attempt.startedPerf));
     state.activePlaybackAttemptId = null;
     renderMirrorsList(getChannelByKey(attempt.channelKey));
+    persist();
   }
 
   async function healthCheckCurrentChannel() {
@@ -4428,6 +4572,12 @@
       const okCount = results.filter(x => x.status === 'ok').length;
       const inconclusiveCount = results.filter(x => x.status === 'inconclusive').length;
       logEvent('info', `Mirror health check: ${okCount}/${results.length} reachable; ${inconclusiveCount} inconclusive for ${channel.name || channel.key}`);
+      if (results.length && okCount === 0) showToast(state.lang === 'fa'
+        ? 'آینه‌ای پاسخ نداد؛ اینترنت/VPN و در دسترس بودن لینک را بررسی کنید. خطای CORS قطعی نیست.'
+        : 'No mirror responded; check internet/VPN and stream availability. CORS failures are inconclusive.', 'error');
+      else if (okCount > 0) showToast(state.lang === 'fa'
+        ? `${okCount} آینه پاسخ داد؛ آینهٔ قابل‌دسترس را انتخاب یا پخش مجدد کنید.`
+        : `${okCount} mirror(s) responded; select a reachable mirror or retry playback.`, 'good');
     } finally {
       delete state._mirrorHealthResults;
       if (button) button.disabled = false;
@@ -4603,6 +4753,10 @@
         el.updateStatus.textContent = t('updateUpToDate') + ' (' + (current.startsWith('v') ? current : 'v' + current) + ')';
       }
       if (el.updateLatest) el.updateLatest.textContent = name || tag;
+      if (cmp > 0 && state._lastUpdateNoticeTag !== tag) {
+        state._lastUpdateNoticeTag = tag;
+        showToast(state.lang === 'fa' ? `نسخهٔ تازه آماده است: ${tag} — برای جزئیات به بخش به‌روزرسانی بروید.` : `A new version is ready: ${tag}. Open Updates for details.`, 'notice-update');
+      }
       if (el.btnOpenUpdate) {
         el.btnOpenUpdate.style.display = 'inline-flex';
         el.btnOpenUpdate.disabled = cmp <= 0;
@@ -4654,9 +4808,9 @@
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.11.1');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.12.0');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.11.1');
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.12.0');
     }
   }
 
@@ -4666,7 +4820,7 @@
     const payload = {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.11.1',
+      appVersion: window._appVersion || '1.12.0',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -5150,9 +5304,13 @@
         window.desktopAPI.cacheEpg(xmlText).catch(() => {});
       }
       logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' keys, ' + progs.length + ' programmes (' + sourceUrl + ')');
+      if (sourceUrl !== 'local compressed cache') showToast(state.lang === 'fa'
+        ? `راهنمای برنامه‌ها به‌روز شد · ${progs.length.toLocaleString('fa-IR')} برنامه`
+        : `TV guide updated · ${progs.length.toLocaleString('en-US')} programmes`, 'notice-epg');
       // refresh current channel info
       const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
       if (cur) updateChannelInfoPanel(cur);
+      renderSmartHome();
     } catch (e) {
       logEvent('error', 'EPG parse failed: ' + (e && e.message ? e.message : e));
       const elEpg = document.getElementById('infoEpg');
@@ -5211,7 +5369,9 @@
       ? (selected ? [selected] : [])
       : (state.filteredChannels || state.channels || []).slice();
     if (!channels.length && scope === 'selected' && selected) channels = [selected];
-    const query = normalizeText(el.epgGuideSearch ? el.epgGuideSearch.value : '');
+    const queryText = el.epgGuideSearch ? el.epgGuideSearch.value : '';
+    const query = normalizeSearchText(queryText);
+    const rawQuery = normalizeText(queryText);
     const nowOnly = !!(el.epgGuideNowOnly && el.epgGuideNowOnly.checked);
     const shift = epgOffsetMs();
     const nowRaw = Date.now() - shift;
@@ -5233,9 +5393,10 @@
         const program = list[i];
         const isLive = program.s <= nowRaw && nowRaw < program.e;
         if (program.e < cutoff || (nowOnly && !isLive)) continue;
-        const hay = normalizeText([channelDisplayName(channel), channel.name, channel.tvgName,
-          channel.group, channel.tvgId, program.t, program.d].filter(Boolean).join(' '));
-        if (query && !hay.includes(query)) continue;
+        const hayText = [channelDisplayName(channel), channel.name, channel.tvgName,
+          channel.group, channel.tvgId, program.t, program.d].filter(Boolean).join(' ');
+        const hay = normalizeSearchText(hayText);
+        if (query && !matchesFuzzySearch(query, hay) && !matchesFuzzySearch(rawQuery, normalizeText(hayText))) continue;
         results.push({ channel, program, isLive });
         added++;
         if (results.length >= 250) break;
@@ -5272,11 +5433,14 @@
       const id = btn.getAttribute('data-epg-rem');
       const targetCh = getChannelByKey(btn.getAttribute('data-rem-ch'));
       if (!targetCh || (state.reminders||[]).some(r => r.id === id)) return;
+      const reminderStart = Number(btn.getAttribute('data-rem-s')||0);
+      const reminderStop = Number(btn.getAttribute('data-rem-e')||0);
+      const overlaps = overlappingReminders(reminderStart, reminderStop);
       state.reminders.push({ id, channelKey: targetCh.key, channelName: channelDisplayName(targetCh),
-        title: btn.getAttribute('data-rem-title')||'', startMs: Number(btn.getAttribute('data-rem-s')||0),
-        stopMs: Number(btn.getAttribute('data-rem-e')||0), packId: state.activePackId });
+        title: btn.getAttribute('data-rem-title')||'', startMs: reminderStart,
+        stopMs: reminderStop, packId: state.activePackId });
       persist(); renderRemindersList(); renderEpgGuide();
-      showToast(state.lang==='fa'?'یادآور ثبت شد':'Reminder saved', 'good');
+      showToast(overlaps.length ? (state.lang==='fa' ? `یادآور ثبت شد؛ هم‌زمان با ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'برنامه').join('، ')} است.` : `Reminder saved; overlaps ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'programme').join(', ')}.`) : (state.lang==='fa'?'یادآور ثبت شد':'Reminder saved'), overlaps.length ? 'warn' : 'good');
     }));
   }
 
@@ -5449,7 +5613,10 @@
     if (isPlaybackActive()) stopPlayback();
     const snapshot = state.profileData[nextId] || createEmptyProfileSnapshot();
     for (const field of PROFILE_SCOPED_FIELDS) {
-      if (!Object.prototype.hasOwnProperty.call(snapshot, field)) continue;
+      if (!Object.prototype.hasOwnProperty.call(snapshot, field)) {
+        if (field === 'watchHabits') state.watchHabits = {};
+        continue;
+      }
       if (field === 'volume') {
         const volume = Math.max(0, Math.min(100, Number(snapshot.volume) || 0));
         el.volumeRange.value = String(volume);
@@ -5941,8 +6108,141 @@
     }
   }
 
+  async function probePlaylistLinks() {
+    const button = document.getElementById('btnProbePlaylistLinks');
+    const output = document.getElementById('playlistAuditResult');
+    if (!Array.isArray(state.channels) || !state.channels.length) {
+      showToast(state.lang === 'fa' ? 'ابتدا پلی‌لیست را بارگذاری کنید.' : 'Load a playlist first.', 'error');
+      return;
+    }
+    const byUrl = new Map();
+    for (const channel of state.channels) for (const source of channel.sources || []) {
+      const url = String(source && source.url || '').trim();
+      if (/^https?:\/\//i.test(url) && !byUrl.has(url)) byUrl.set(url, channelDisplayName(channel) || channel.name || '');
+    }
+    const candidates = [...byUrl.entries()].slice(0, 50);
+    const omitted = Math.max(0, byUrl.size - candidates.length);
+    if (!candidates.length) {
+      showToast(state.lang === 'fa' ? 'لینک HTTP/HTTPS برای آزمون پیدا نشد.' : 'No HTTP/HTTPS links to test.', 'error');
+      return;
+    }
+    if (button) button.disabled = true;
+    const results = [];
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < candidates.length) {
+        const index = cursor++;
+        const [url, channelName] = candidates[index];
+        const controller = new AbortController();
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 2200);
+        let status = 'inconclusive', http = '';
+        const classifyResponse = response => {
+          if (response.type === 'opaque') return 'responded';
+          http = `HTTP ${response.status}`;
+          if (response.status === 404 || response.status === 410) return 'broken';
+          if (response.status >= 500) return 'server-error';
+          if (response.status >= 400) return 'access-restricted';
+          return 'responded';
+        };
+        try {
+          // Explicit user action only; request response headers, then cancel any stream body immediately.
+          let response;
+          try {
+            response = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store',
+              headers: { Range: 'bytes=0-0' }, signal: controller.signal, redirect: 'follow' });
+          } catch (corsOrNetworkError) {
+            if (timedOut || controller.signal.aborted) throw corsOrNetworkError;
+            // Some endpoints omit CORS headers. A no-cors retry can establish reachability,
+            // but the opaque status is intentionally never labelled dead/alive by HTTP code.
+            response = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store',
+              headers: { Range: 'bytes=0-0' }, signal: controller.signal, redirect: 'follow' });
+          }
+          status = classifyResponse(response);
+          try { controller.abort(); } catch (_) {}
+          try { if (response.body) await response.body.cancel(); } catch (_) {}
+        } catch (_) { status = timedOut ? 'timeout' : 'inconclusive'; }
+        finally { clearTimeout(timer); }
+        results.push({ channelName, status, http });
+        if (output) output.textContent = (state.lang === 'fa' ? `در حال آزمون ${results.length}/${candidates.length} لینک…` : `Testing ${results.length}/${candidates.length} links…`);
+      }
+    };
+    try {
+      await Promise.all(Array.from({ length: Math.min(5, candidates.length) }, worker));
+      const count = status => results.filter(item => item.status === status).length;
+      const fa = state.lang === 'fa';
+      const lines = fa ? [
+        `تعداد بررسی‌شده: ${results.length}`, `پاسخ‌گو (وضعیت HTTP پنهان): ${count('responded')}`,
+        `۴۰۴/۴۱۰: ${count('broken')}`, `محدود/نیازمند دسترسی: ${count('access-restricted')}`, `خطای سرور: ${count('server-error')}`,
+        `نامشخص/مهلت‌گذشته: ${count('inconclusive') + count('timeout')}`,
+        ...(omitted ? [`به‌دلیل محدودیت ایمنی بررسی‌نشده: ${omitted}`] : []),
+        'آزمون فقط با درخواست دستی شما انجام شد؛ پاسخ‌ندادن به‌تنهایی خرابی قطعی نیست (ممکن است محدودیت شبکه باشد).'
+      ] : [
+        `Tested: ${results.length}`, `Responded (HTTP status hidden): ${count('responded')}`,
+        `404/410: ${count('broken')}`, `Access-restricted: ${count('access-restricted')}`, `Server errors: ${count('server-error')}`,
+        `Inconclusive/timed out: ${count('inconclusive') + count('timeout')}`,
+        ...(omitted ? [`Not tested due to safety limit: ${omitted}`] : []),
+        'Runs only after your click. A non-response is not conclusive; network restrictions may be responsible.'
+      ];
+      const failures = results.filter(item => item.status === 'broken').slice(0, 5);
+      if (failures.length) lines.push((fa ? 'نمونهٔ خراب: ' : 'Broken examples: ') + failures.map(item => `${item.channelName} ${item.http}`).join(', '));
+      if (output) output.textContent = lines.join(' · ');
+      logEvent('info', `Link probe complete: ${results.length} tested, ${count('broken')} definitive broken responses; URLs stay local`);
+      showToast(fa ? 'آزمون لینک‌ها تمام شد؛ نتیجه در عیب‌یابی است.' : 'Link test finished; see Diagnostics for results.', 'good');
+    } finally { if (button) button.disabled = false; }
+  }
+
+  function auditCurrentPlaylist() {
+    const target = document.getElementById('playlistAuditResult');
+    const channels = Array.isArray(state.channels) ? state.channels : [];
+    const seen = new Map();
+    const duplicateExamples = [];
+    let duplicateCount = 0, missingName = 0, missingLink = 0, missingMetadata = 0, malformed = 0;
+    for (let index = 0; index < channels.length; index++) {
+      const ch = channels[index];
+      const name = normalizeSearchText(channelDisplayName(ch) || ch.name || '');
+      if (!name) missingName++;
+      else if (seen.has(name)) {
+        duplicateCount++;
+        if (duplicateExamples.length < 5) duplicateExamples.push(`${channelDisplayName(ch) || ch.name} (#${seen.get(name)+1}, #${index+1})`);
+      } else seen.set(name, index);
+      if (!ch.tvgId && !ch.tvgName && !ch.group && !ch.logoUrl) missingMetadata++;
+      const sources = Array.isArray(ch.sources) ? ch.sources : [];
+      if (!sources.length) missingLink++;
+      for (const source of sources) {
+        try { const u = new URL(source.url); if (!['http:','https:','udp:','rtmp:','rtsp:'].includes(u.protocol)) malformed++; }
+        catch (_) { malformed++; }
+      }
+    }
+    const fa = state.lang === 'fa';
+    const lines = fa ? [
+      `کانال‌ها: ${channels.length}`, `نام تکراری: ${duplicateCount}`, `نام ناقص: ${missingName}`,
+      `بدون لینک: ${missingLink}`, `اطلاعات ناقص (شناسه/نام EPG، گروه و لوگو همگی خالی): ${missingMetadata}`, `نشانی نامعتبر/طرح پشتیبانی‌نشده: ${malformed}`,
+      'بررسی لینک، فقط ساختار نشانی را می‌سنجد و برای پرهیز از درخواست ناخواسته به سرویس‌ها وصل نمی‌شود.'
+    ] : [
+      `Channels: ${channels.length}`, `Duplicate names: ${duplicateCount}`, `Missing names: ${missingName}`,
+      `No source URL: ${missingLink}`, `Sparse metadata (no EPG ID/name, group, or logo): ${missingMetadata}`, `Malformed/unsupported URLs: ${malformed}`,
+      'URL checks are structural only; no requests are sent to third-party streams.'
+    ];
+    if (duplicateExamples.length) lines.push((fa ? 'نمونهٔ تکراری: ' : 'Duplicate examples: ') + duplicateExamples.join(', '));
+    if (target) target.textContent = lines.join(' · ');
+    logEvent('info', `Playlist audit: ${channels.length} channels, ${duplicateCount} duplicate names, ${missingLink} missing URLs, ${missingMetadata} sparse metadata rows, ${malformed} malformed URLs`);
+    showToast(fa ? 'بررسی پلی‌لیست انجام شد؛ جزئیات در عیب‌یابی.' : 'Playlist audit complete; details are in Diagnostics.', 'good');
+  }
+
   function bindEvents() {
     bindExtraFeatures();
+    const auditButton = document.getElementById('btnPlaylistAudit');
+    if (auditButton) auditButton.addEventListener('click', auditCurrentPlaylist);
+    const linkProbeButton = document.getElementById('btnProbePlaylistLinks');
+    if (linkProbeButton) linkProbeButton.addEventListener('click', probePlaylistLinks);
+    const smartRecommendations = document.getElementById('settingSmartRecommendations');
+    if (smartRecommendations) smartRecommendations.addEventListener('change', () => {
+      state.settings.smartRecommendations = smartRecommendations.checked;
+      persist();
+      applyFilter(); renderGroups(); renderChannelList();
+      showToast(state.lang === 'fa' ? 'تنظیم پیشنهادهای محلی ذخیره شد' : 'Local recommendation setting saved', 'good');
+    });
 
     // Nav
     el.navHome.addEventListener('click', () => {
@@ -6159,7 +6459,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.11.1';
+    if (!window._appVersion) window._appVersion = '1.12.0';
 
     // Always-on-top initial state
     try {

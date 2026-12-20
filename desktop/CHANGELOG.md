@@ -1,5 +1,16 @@
 # 4Kings TV Desktop changelog
 
+## 1.12.0 — 2026-12-16
+
+- Added an opt-in playlist link tester with bounded concurrency, clear 404/410 and server-error reporting, and explicit inconclusive states for opaque/CORS/network results.
+- Improved mirror selection by combining endpoint responsiveness with locally stored successful-start and failure history; no stream URLs are stored in playback diagnostics.
+- Added local, per-profile time-of-day watch habits to recommendations, with a toggle to disable personalization.
+- Added Persian/English alias and typo-tolerant search for channels and EPG programmes.
+- Added EPG reminder overlap notices that name the conflicting programmes.
+- Added concise troubleshooting guidance for network, media, timeout, and invalid-source playback failures.
+- Added a compact personalized home panel for favorites, recent channels, and programmes starting in the next six hours.
+- Added bilingual update/EPG notices and playlist quality audit reporting.
+
 ## 1.11.1 — 2026-12-16
 
 - Enlarged the 16:9 playback stage and separated it visually from the controls.

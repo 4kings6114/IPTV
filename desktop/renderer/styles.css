@@ -895,6 +895,22 @@ html[dir="rtl"] .modal-actions { justify-content: flex-start; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.error { border-color: rgba(251,113,133,0.35); background: rgba(60, 24, 38, 0.94); }
 .toast.good { border-color: rgba(167,139,250,0.30); background: rgba(20, 52, 54, 0.94); }
+.toast.notice-update, .toast.notice-epg {
+  max-width: min(620px, calc(100vw - 32px));
+  padding: 14px 20px;
+  border-radius: 16px;
+  text-align: start;
+  background: linear-gradient(120deg, rgba(24, 38, 71, .97), rgba(25, 69, 75, .96));
+  border: 1px solid rgba(125, 211, 252, .42);
+  box-shadow: 0 18px 46px rgba(0,0,0,.38), 0 0 24px rgba(56,189,248,.12);
+}
+.toast.notice-update::before, .toast.notice-epg::before {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; margin-inline-end: 10px;
+  border-radius: 9px; background: rgba(125,211,252,.15); color: #a5f3fc; vertical-align: middle;
+  font-size: 16px; content: '✦';
+}
+.toast.notice-update::before { content: '↗'; }
+.toast.notice-epg::before { content: '▦'; }
 
 /* Select input (shared) */
 .select-input {
@@ -1992,3 +2008,17 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
   }
   .player-controls.glass { padding: 12px; }
 }
+
+/* Smart-home recommendations: compact, local-first rows that do not dominate the channel list. */
+.smart-home-panel { padding: 10px 14px 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.smart-home-title { color: var(--text-muted, #96a9bf); font-size: 11px; font-weight: 800; letter-spacing: .04em; margin: 0 0 7px; }
+.smart-home-group + .smart-home-group { margin-top: 8px; }
+.smart-home-heading { color: var(--text-muted, #96a9bf); font-size: 10px; font-weight: 700; margin: 0 0 5px; }
+.smart-home-cards { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: thin; padding: 1px 1px 4px; }
+.smart-home-card { min-width: 145px; max-width: 220px; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.09); border-radius: 11px; padding: 7px 9px; color: var(--text, #eef3ff); background: rgba(255,255,255,.035); text-align: start; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+.smart-home-card:hover { background: rgba(99,211,255,.09); border-color: rgba(99,211,255,.34); transform: translateY(-1px); }
+.smart-home-icon { color: #8fe3ff; font-size: 15px; flex: 0 0 auto; }
+.smart-home-copy { min-width: 0; display: grid; gap: 2px; }
+.smart-home-copy strong, .smart-home-copy small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.smart-home-copy strong { font-size: 11px; }
+.smart-home-copy small { color: var(--text-muted, #96a9bf); font-size: 9px; }

@@ -65,7 +65,7 @@
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
         <div class="sidebar-meta">
-          <span id="appVersion">v1.11.1</span>
+          <span id="appVersion">v1.12.0</span>
           <span class="dot">·</span>
           <span id="sidebarStatus" data-i18n="ready">آماده</span>
         </div>
@@ -137,6 +137,7 @@
             <button class="btn-secondary btn-small" id="btnEpgGuide" data-i18n="epgGuide">EPG Guide</button>
             <button class="btn-secondary btn-small" id="btnNumberJump" data-i18n="numberJump">CH#</button>
           </div>
+          <section id="smartHomePanel" class="smart-home-panel" aria-label="Smart home recommendations" style="display:none;"></section>
           <div class="epg-guide-panel" id="epgGuidePanel" style="display:none;">
             <div class="epg-guide-head">
               <div class="settings-subcard-title" data-i18n="epgGuideTitle">EPG Guide</div>
@@ -675,7 +676,7 @@
               </div>
               <div class="update-box">
                 <div class="update-meta">
-                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.11.1</strong></div>
+                  <div class="update-version"><span data-i18n="currentVersion">نسخه فعلی</span>: <strong id="settingsAppVersion">v1.12.0</strong></div>
                   <div class="update-status" id="updateStatus" data-i18n="updateNotChecked">هنوز بررسی نشده.</div>
                   <progress id="updateDownloadProgress" max="100" value="0" hidden aria-label="Update download progress"></progress>
                   <div class="update-latest" id="updateLatest"></div>
@@ -712,10 +713,19 @@
               <div class="diag-log" id="diagLog">
                 <div class="muted-note">هنوز رویدادی ثبت نشده.</div>
               </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingSmartRecommendations">پیشنهادهای شخصی (پردازش محلی) / Personal recommendations (local only)</label>
+                <label class="switch"><input type="checkbox" id="settingSmartRecommendations" checked><span class="switch-ui"></span></label>
+              </div>
+              <p class="setting-note">بر اساس علاقه‌مندی‌ها و آخرین کانال‌های همین دستگاه؛ قابل خاموش‌کردن است. / Uses favorites and recent channels on this device; can be turned off.</p>
               <div class="setting-actions">
+                <button class="btn-secondary" id="btnPlaylistAudit">بررسی پلی‌لیست / Audit playlist</button>
+                <button class="btn-secondary" id="btnProbePlaylistLinks">آزمون لینک‌ها / Test links</button>
                 <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
                 <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
               </div>
+              <p class="setting-note">آزمون لینک فقط پس از کلیک شما، برای حداکثر ۵۰ نشانی HTTP(S) اجرا می‌شود؛ پاسخ‌ندادن ممکن است ناشی از محدودیت شبکه باشد. / Link checks run only after your click, for up to 50 HTTP(S) URLs; no response may be caused by network restrictions.</p>
+              <div class="diag-log" id="playlistAuditResult" role="status" aria-live="polite"></div>
             </section>
 
             <!-- About -->
