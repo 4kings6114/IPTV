@@ -287,9 +287,10 @@ class ManualPlaylistAndWorkflowContractsTests(unittest.TestCase):
 
     def test_workflow_schedule_is_twice_daily_with_weekly_playback_and_indian_guide(self):
         wf = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
+        guide_script = (ROOT / "tools/stage_pages_guide.py").read_text(encoding="utf-8")
         self.assertIn('cron: "0 3,15 * * *"', wf)
         self.assertIn("weekly_playback=true", wf)
-        self.assertIn("indian-guide.xml.gz", wf)
+        self.assertIn("indian-guide.xml.gz", guide_script)
         self.assertIn("matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
 
     def test_dashboard_contains_ux_upgrades_without_unsafe_sinks(self):

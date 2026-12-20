@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -50,18 +51,22 @@ class UpdatePlaylistWorkflowContractTests(unittest.TestCase):
         self.assertIn('git fetch origin main', commit_block)
         self.assertIn('git rev-parse FETCH_HEAD', commit_block)
         self.assertIn('git push origin HEAD:main', commit_block)
-        self.assertIn("profile-[a-z0-9][a-z0-9-]{0,39}\\.m3u", commit_block)
-        self.assertIn('Path(name).is_file()', commit_block)
         self.assertNotRegex(commit_block, r"git\s+add\s+(?:\.|-A)\b")
         self.assertLess(
             commit_block.index("git fetch origin main"),
             commit_block.index("git push origin HEAD:main"),
         )
+        # The allowlist itself lives in a testable script, never inline YAML.
+        staging = (ROOT / "tools/stage_generated_files.py").read_text(encoding="utf-8")
+        self.assertIn("profile-[a-z0-9][a-z0-9-]{0,39}\\.m3u", staging)
+        self.assertIn('Path(name).is_file()', staging)
+        self.assertNotRegex(staging, r"git\s+add\s+(?:\.|-A)\b")
+        self.assertIn('"git", "add", "--"', staging)
 
     def test_indian_build_mirrors_modes_playback_validation_and_allowlisted_outputs(self):
-        indian_block = self.workflow.split("- name: Build and verify separate Indian playlist", 1)[1].split(
-            "- name: Restore independent guide", 1
-        )[0]
+        indian_block = self.workflow.split(
+            "- name: Launch separate Indian playlist build", 1
+        )[1].split("- name: Restore independent guide", 1)[0]
         self.assertIn("continue-on-error: true", indian_block)
         self.assertIn('BUILD_MODE: ${{ inputs.mode }}', indian_block)
         self.assertIn('PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}', indian_block)
@@ -71,15 +76,72 @@ class UpdatePlaylistWorkflowContractTests(unittest.TestCase):
         self.assertIn('verify_manifest(Path("indian"))', indian_block)
         self.assertNotIn("if: inputs.mode != 'quick'", indian_block)
 
-        commit_block = self.workflow.split(
-            "- name: Commit and push generated files only", 1
-        )[1].split("- name: Stage Pages", 1)[0]
+        staging = (ROOT / "tools/stage_generated_files.py").read_text(encoding="utf-8")
         for name in (
             '"movies.m3u"', '"music.m3u"', '"favorites.m3u"',
             '"build_summary.json"', '"publication.json"',
         ):
-            self.assertIn(name, commit_block)
-        self.assertIn('os.environ.get("INDIAN_BUILD_OUTCOME") == "success"', commit_block)
+            self.assertIn(name, staging)
+        self.assertIn('os.environ.get("INDIAN_BUILD_OUTCOME")', staging)
+        self.assertIn('indian_outcome == "success"', staging)
+
+    def test_indian_build_overlaps_the_main_build_with_a_bounded_wait(self):
+        self.assertLess(
+            self.workflow.index("- name: Launch separate Indian playlist build"),
+            self.workflow.index("- name: Build playlist"),
+        )
+        launch = self.workflow.split("- name: Launch separate Indian playlist build", 1)[
+            1
+        ].split("- name: Build playlist", 1)[0]
+        self.assertIn("id: indian-launch", launch)
+        self.assertIn('build_indian.py "${args[@]}" >indian-build.log 2>&1', launch)
+        self.assertIn('echo "$?" > .indian-build/exit-code', launch)
+        self.assertIn('echo "pid=$!" >> "$GITHUB_OUTPUT"', launch)
+        self.assertIn(") >/dev/null 2>&1 &", launch)
+
+        wait = self.workflow.split("- name: Await and verify separate Indian playlist", 1)[
+            1
+        ].split("- name: Restore independent guide", 1)[0]
+        self.assertIn("id: indian", wait)
+        self.assertIn("INDIAN_PID: ${{ steps.indian-launch.outputs.pid }}", wait)
+        self.assertIn('kill -0 "$INDIAN_PID"', wait)
+        self.assertIn("seq 1 100", wait)
+        self.assertIn("exit-code", wait)
+
+    def test_build_steps_surface_timeouts_and_failures_as_errors(self):
+        build_block = self.workflow.split("- name: Build playlist", 1)[1].split(
+            "- name: Await and verify", 1
+        )[0]
+        self.assertIn("rc=0", build_block)
+        self.assertIn("|| rc=$?", build_block)
+        self.assertIn('[[ "$rc" -eq 124 || "$rc" -eq 137 ]]', build_block)
+        self.assertIn('"::error::Main playlist build', build_block)
+        self.assertIn('exit "$rc"', build_block)
+
+        wait_block = self.workflow.split("- name: Await and verify separate Indian playlist", 1)[
+            1
+        ].split("- name: Restore independent guide", 1)[0]
+        self.assertIn('"::error::Indian playlist build', wait_block)
+        self.assertIn('[[ "$rc" -eq 124 || "$rc" -eq 137 ]]', wait_block)
+        self.assertIn("tail -n 100 indian-build.log", wait_block)
+
+    def test_inline_python_is_moved_to_importable_tools_scripts(self):
+        summary = (ROOT / "tools/build_step_summary.py").read_text(encoding="utf-8")
+        self.assertIn("GITHUB_STEP_SUMMARY", summary)
+        self.assertIn("stage_seconds", summary)
+        self.assertIn("health_rechecked", summary)
+        guide = (ROOT / "tools/stage_pages_guide.py").read_text(encoding="utf-8")
+        self.assertIn("indian-guide.xml.gz", guide)
+        self.assertIn("guide.xml.gz", guide)
+        self.assertIn("coverage.json", guide)
+        timing = self.workflow.split("- name: Timing and freshness summary", 1)[1]
+        self.assertIn("python -m tools.build_step_summary", timing)
+        self.assertNotIn("<<'PY'", timing.split("- name:", 1)[0])
+        guide_step = self.workflow.split(
+            "- name: Include last valid project guide in Pages", 1
+        )[1].split("- name:", 1)[0]
+        self.assertIn("python -m tools.stage_pages_guide", guide_step)
+        self.assertNotIn("<<'PY'", guide_step)
 
     def test_pages_deployment_is_gated_and_checks_both_live_playlist_digests(self):
         self.assertIn("needs: update", self.workflow)
@@ -272,6 +334,194 @@ class OfflineBuildModeMatrixTests(unittest.TestCase):
         self.assertFalse(result["health_rechecked"])
         self.assertEqual(after, before)
         self.assertEqual((self.root / "channels.m3u").read_bytes(), source_before)
+
+
+class StageGeneratedFilesTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def _write_report(self, managed):
+        (self.root / "build_report.json").write_text(
+            json.dumps({"personalization": {"managed_files": managed}}),
+            encoding="utf-8",
+        )
+
+    def test_allowlist_is_explicit_and_indian_requires_success(self):
+        from tools.stage_generated_files import INDIAN_NAMES, ROOT_NAMES, build_names
+
+        self._write_report(["profile-smart-tv.m3u"])
+        names = build_names(self.root, None)
+        self.assertEqual(names[: len(ROOT_NAMES)], list(ROOT_NAMES))
+        self.assertIn("profile-smart-tv.m3u", names)
+        self.assertNotIn("indian/playlist.m3u", names)
+        self.assertEqual(build_names(self.root, "failure"), names)
+        with_success = build_names(self.root, "success")
+        self.assertEqual(
+            with_success[-len(INDIAN_NAMES) :],
+            [f"indian/{name}" for name in INDIAN_NAMES],
+        )
+
+    def test_unsafe_profile_names_are_rejected(self):
+        from tools.stage_generated_files import build_names
+
+        for bad in ("../secret.m3u", "PROFILE.m3u", "profile-.m3u", "profile-x.m3u.bak"):
+            with self.subTest(name=bad):
+                self._write_report([bad])
+                with self.assertRaises(ValueError):
+                    build_names(self.root, None)
+
+    def test_missing_report_fails_with_actionable_error(self):
+        from tools import stage_generated_files
+
+        previous = Path.cwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, previous)
+        with redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(stage_generated_files.main(), 1)
+        self.assertIn("::error::Cannot stage generated files", errors.getvalue())
+
+    def test_main_stages_only_existing_allowlisted_files(self):
+        from tools import stage_generated_files
+
+        self._write_report(["profile-smart-tv.m3u"])
+        (self.root / "playlist.m3u").write_text("#EXTM3U\n", encoding="utf-8")
+        (self.root / "profile-smart-tv.m3u").write_text("#EXTM3U\n", encoding="utf-8")
+        (self.root / "manual.m3u").write_text("#EXTM3U\n", encoding="utf-8")
+        previous = Path.cwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, previous)
+        with (
+            patch("tools.stage_generated_files.subprocess.run") as run,
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(stage_generated_files.main(), 0)
+        run.assert_called_once()
+        staged = run.call_args.args[0]
+        self.assertEqual(staged[:3], ["git", "add", "--"])
+        self.assertIn("playlist.m3u", staged)
+        self.assertIn("profile-smart-tv.m3u", staged)
+        self.assertNotIn("manual.m3u", staged)
+        self.assertNotIn("build_report.json", staged)
+        self.assertNotIn("indian/playlist.m3u", staged)
+
+
+class BuildStepSummaryTests(unittest.TestCase):
+    def test_render_includes_status_mode_stages_and_quick_note(self):
+        from tools.build_step_summary import render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "last_run.json"
+            run.write_text(
+                json.dumps(
+                    {
+                        "status": "published",
+                        "mode": "normal",
+                        "stage_seconds": {"collect": 12, "probe": 34},
+                        "health_rechecked": False,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            text = render({"Main playlist": run})
+        self.assertIn("## Main playlist build diagnostics", text)
+        self.assertIn("Status: published | mode: normal", text)
+        self.assertIn("- collect: 12s", text)
+        self.assertIn("- probe: 34s", text)
+        self.assertIn("Quick mode", text)
+
+    def test_missing_run_file_renders_unknown_not_a_crash(self):
+        from tools.build_step_summary import render
+
+        text = render({"Indian playlist": Path("/nonexistent/last_run.json")})
+        self.assertIn("Status: unknown | mode: unknown", text)
+
+    def test_main_appends_to_step_summary_or_skips_without_it(self):
+        from tools import build_step_summary
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "summary.md"
+            with (
+                patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(target)}),
+                patch.object(build_step_summary, "RUNS", {}),
+            ):
+                self.assertEqual(build_step_summary.main(), 0)
+            self.assertTrue(target.exists())
+            with patch.dict("os.environ", {}, clear=True):
+                with redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(build_step_summary.main(), 0)
+            self.assertIn("skipping", out.getvalue())
+
+
+class PagesGuideStagingTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def _source(self):
+        source = self.root / ".cache/iptv/project-epg"
+        source.mkdir(parents=True)
+        return source
+
+    def test_missing_guide_warns_without_creating_site(self):
+        from tools.stage_pages_guide import stage
+
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertFalse(stage(self.root))
+        self.assertIn("No valid project EPG", out.getvalue())
+        self.assertFalse((self.root / ".cache/pages-site").exists())
+
+    def test_corrupt_guide_is_rejected_as_invalid(self):
+        from tools.stage_pages_guide import stage
+
+        self._source().joinpath("guide.xml.gz").write_bytes(b"not a gzip stream")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertFalse(stage(self.root))
+        self.assertIn("No valid project EPG", out.getvalue())
+
+    def test_matching_guide_coverage_and_indian_guide_are_staged(self):
+        import gzip
+
+        from iptv_builder.project_epg import file_digest
+        from tools.stage_pages_guide import stage
+
+        source = self._source()
+        (source / "guide.xml.gz").write_bytes(gzip.compress(b"<tv></tv>"))
+        (source / "indian-guide.xml.gz").write_bytes(gzip.compress(b"<tv></tv>"))
+        (source / "coverage.json").write_text(
+            json.dumps(
+                {
+                    "sha256": file_digest(source / "guide.xml.gz"),
+                    "indian_sha256": file_digest(source / "indian-guide.xml.gz"),
+                }
+            ),
+            encoding="utf-8",
+        )
+        with redirect_stdout(io.StringIO()):
+            self.assertTrue(stage(self.root))
+        site = self.root / ".cache/pages-site"
+        self.assertTrue((site / "epg/guide.xml.gz").is_file())
+        self.assertTrue((site / "epg/coverage.json").is_file())
+        self.assertTrue((site / "indian/guide.xml.gz").is_file())
+
+    def test_stale_coverage_report_is_omitted_but_guide_still_stages(self):
+        import gzip
+
+        from tools.stage_pages_guide import stage
+
+        source = self._source()
+        (source / "guide.xml.gz").write_bytes(gzip.compress(b"<tv></tv>"))
+        (source / "coverage.json").write_text(
+            json.dumps({"sha256": "stale-digest"}), encoding="utf-8"
+        )
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertTrue(stage(self.root))
+        self.assertIn("omitting report", out.getvalue())
+        site = self.root / ".cache/pages-site"
+        self.assertTrue((site / "epg/guide.xml.gz").is_file())
+        self.assertFalse((site / "epg/coverage.json").exists())
 
 
 if __name__ == "__main__":
