@@ -44,7 +44,7 @@ class CatalogFilterEngineTest {
         val now = 1_000_000L
         val favorite = channel("favorite", "Favorite", 1)
         val watched = channel("watched", "Watched", 2)
-        val unrelated = channel("unrelated", "Unrelated", 3)
+        val unrelated = channel("unrelated", "Unrelated", 3).copy(group = "General")
         val channels = listOf(favorite, watched, unrelated)
         val programme = EpgProgramme("test", now - 60_000L, now + 60_000L, "Live programme")
         val epg = channels.flatMap { channel ->
