@@ -199,6 +199,8 @@
       all: 'همه',
       channels: 'کانال',
       searchPlaceholder: 'جستجوی شبکه...',
+      showSmartHome: 'نمایش پیشنهادها',
+      hideSmartHome: 'بستن پیشنهادها',
       selectChannel: 'یک شبکه را انتخاب کنید',
       selectChannelSub: 'برای پخش، روی یکی از شبکه‌ها در فهرست کلیک کنید',
       notPlayedYet: 'هنوز شبکه‌ای پخش نشده',
@@ -210,7 +212,7 @@
       loadingFailedSub: 'اتصال اینترنت یا لینک را بررسی کنید و دوباره تلاش کنید.',
       retry: 'تلاش دوباره',
       aboutApp: 'درباره این برنامه',
-      aboutText: '4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید. این برنامه فقط پلیر است و محتوای استریم را میزبانی نمی‌کند.',
+      aboutText: '4Kings TV Desktop یک پخش‌کنندهٔ دسکتاپ برای پلی‌لیست‌های IPTV است؛ پلی‌لیست رسمی پروژه را بارگذاری می‌کند و می‌توانید فایل یا نشانی M3U دلخواه خود را نیز اضافه کنید. این برنامه مالک یا میزبان کانال‌ها و استریم‌ها نیست و دسترسی یا کیفیت سرویس‌های بیرونی را تضمین نمی‌کند. آزمون لینک فقط با درخواست شما اجرا می‌شود؛ محدودیت CORS یا شبکه ممکن است نتیجه را نامشخص کند. تنظیمات و پیشنهادها روی همین دستگاه نگهداری می‌شوند؛ خروجی JSON رمزگذاری‌نشده است و انتقال رمزگذاری‌شده نیاز به گذرواژهٔ جداگانه دارد. فقط از منابعی استفاده کنید که مجاز به دسترسی به آن‌ها هستید.',
       live: 'زنده',
       copyLink: 'کپی لینک',
       openInBrowser: 'باز کردن در مرورگر',
@@ -432,6 +434,8 @@
       all: 'All',
       channels: 'channels',
       searchPlaceholder: 'Search channels...',
+      showSmartHome: 'Show recommendations',
+      hideSmartHome: 'Hide recommendations',
       selectChannel: 'Select a channel',
       selectChannelSub: 'Click a channel from the list to start playback',
       notPlayedYet: 'No channel playing yet',
@@ -443,7 +447,7 @@
       loadingFailedSub: 'Check your connection or the URL and try again.',
       retry: 'Retry',
       aboutApp: 'About this app',
-      aboutText: '4Kings TV Desktop is the desktop player companion for the 4Kings IPTV project. It reads playlists from the official repository, and you can also add your own M3U file or URL. This app is a player only and does not host any stream content.',
+      aboutText: '4Kings TV Desktop is a desktop player for IPTV playlists. It can load the project playlist or an M3U file/URL you provide. The app does not own or host channels or streams and cannot guarantee third-party availability or quality. Link checks run only when you ask; CORS or network restrictions may make results inconclusive. Settings and recommendations stay on this device. JSON exports are unencrypted; encrypted portable transfer requires a separate passphrase. Use only sources you are authorized to access.',
       live: 'LIVE',
       copyLink: 'Copy link',
       openInBrowser: 'Open in browser',
@@ -661,6 +665,7 @@
   const state = {
     lang: 'fa',
     nav: 'home',           // home | favorites | recent | settings
+    smartHomeExpanded: false, // recommendations stay out of the first-load view until requested
     activePackId: 'full',
     customSources: [],     // [{id, name, url, path?}]
     channels: [],          // current loaded channels
@@ -735,6 +740,7 @@
     updateInfo: null,
     lastHealthReportAt: 0,
     lastLinkProbeDeadUrls: [],
+    lastPlaylistChanges: null,
     logs: [],
     lastError: '',
     playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
@@ -787,6 +793,7 @@
     epgGuidePanel: $('epgGuidePanel'),
     epgGuideList: $('epgGuideList'),
     btnNumberJump: $('btnNumberJump'),
+    btnToggleSmartHome: $('btnToggleSmartHome'),
     pageTitle: $('pageTitle'),
     pageSubtitle: $('pageSubtitle'),
     channelCount: $('channelCount'),
@@ -1936,22 +1943,41 @@
     const previous = indexPlaylistEntries(previousText);
     const current = indexPlaylistEntries(currentText);
     let added = 0, removed = 0, updated = 0;
+    const changes = [];
     const identities = new Set([...previous.keys(), ...current.keys()]);
     for (const identity of identities) {
       const oldEntries = previous.get(identity) || [];
       const newEntries = current.get(identity) || [];
-      added += Math.max(0, newEntries.length - oldEntries.length);
-      removed += Math.max(0, oldEntries.length - newEntries.length);
+      const addedCount = Math.max(0, newEntries.length - oldEntries.length);
+      const removedCount = Math.max(0, oldEntries.length - newEntries.length);
+      added += addedCount;
+      removed += removedCount;
+      for (let i = oldEntries.length; i < newEntries.length && changes.length < 200; i++) {
+        changes.push({ type: 'added', name: newEntries[i].name || newEntries[i].tvgName || 'Channel', detail: '' });
+      }
+      for (let i = newEntries.length; i < oldEntries.length && changes.length < 200; i++) {
+        changes.push({ type: 'removed', name: oldEntries[i].name || oldEntries[i].tvgName || 'Channel', detail: '' });
+      }
       const shared = Math.min(oldEntries.length, newEntries.length);
-      for (let i = 0; i < shared; i++) {
-        if (oldEntries[i].url !== newEntries[i].url || oldEntries[i].quality !== newEntries[i].quality) updated++;
+      for (let i = 0; i < shared && changes.length < 200; i++) {
+        const fields = [];
+        if (oldEntries[i].url !== newEntries[i].url) fields.push(state.lang === 'fa' ? 'منبع تغییر کرد' : 'source changed');
+        if (oldEntries[i].quality !== newEntries[i].quality) fields.push(state.lang === 'fa' ? 'کیفیت تغییر کرد' : 'quality changed');
+        if (oldEntries[i].name !== newEntries[i].name) fields.push(state.lang === 'fa' ? 'نام تغییر کرد' : 'name changed');
+        if (fields.length) {
+          updated++;
+          changes.push({ type: 'updated', name: newEntries[i].name || newEntries[i].tvgName || 'Channel', detail: fields.join(', ') });
+        }
       }
     }
-    return { added, removed, updated };
+    return { added, removed, updated, changes };
   }
 
   function announcePlaylistChanges(summary) {
-    if (!summary || !state.settings.notifyPlaylistChanges || !(summary.added + summary.removed + summary.updated)) return;
+    if (!summary) return;
+    state.lastPlaylistChanges = summary;
+    renderPlaylistChanges();
+    if (!state.settings.notifyPlaylistChanges || !(summary.added + summary.removed + summary.updated)) return;
     const locale = state.lang === 'fa' ? 'fa-IR' : 'en-US';
     const count = value => Number(value).toLocaleString(locale);
     const message = state.lang === 'fa'
@@ -1959,6 +1985,42 @@
       : `Playlist changes: ${count(summary.added)} added, ${count(summary.removed)} removed, ${count(summary.updated)} quality/link updates`;
     showToast(message, 'good');
     logEvent('info', `Playlist changes detected: +${summary.added}, -${summary.removed}, updated ${summary.updated}`);
+  }
+
+  function renderPlaylistChanges() {
+    const output = document.getElementById('playlistChangeReport');
+    if (!output) return;
+    const fa = state.lang === 'fa';
+    const summary = state.lastPlaylistChanges;
+    output.replaceChildren();
+    if (!summary) {
+      output.textContent = fa ? 'پس از تازه‌سازی پلی‌لیست، خلاصهٔ آخرین تغییرها اینجا نمایش داده می‌شود.' : 'Refresh a playlist to see its latest change summary here.';
+      return;
+    }
+    const select = document.getElementById('playlistChangeFilter');
+    const filter = select ? select.value : 'all';
+    const counts = document.createElement('p');
+    counts.className = 'muted-note';
+    counts.textContent = fa
+      ? `افزوده: ${summary.added} · حذف‌شده: ${summary.removed} · به‌روزشده: ${summary.updated}`
+      : `Added: ${summary.added} · Removed: ${summary.removed} · Updated: ${summary.updated}`;
+    output.appendChild(counts);
+    const rows = (summary.changes || []).filter(item => filter === 'all' || item.type === filter).slice(0, 100);
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'muted-note';
+      empty.textContent = fa ? 'موردی در این دسته نیست.' : 'No items in this category.';
+      output.appendChild(empty);
+      return;
+    }
+    for (const item of rows) {
+      const row = document.createElement('div');
+      row.className = `playlist-change-row ${item.type}`;
+      const label = item.type === 'added' ? (fa ? 'افزوده شد' : 'Added')
+        : item.type === 'removed' ? (fa ? 'حذف شد' : 'Removed') : (fa ? 'به‌روزرسانی' : 'Updated');
+      row.textContent = `${label}: ${item.name}${item.detail ? ` · ${item.detail}` : ''}`;
+      output.appendChild(row);
+    }
   }
 
   function makeSource(entry, label, isBackup) {
@@ -2556,11 +2618,16 @@
   function renderSmartHome() {
     const panel = document.getElementById('smartHomePanel');
     if (!panel) return;
-    const visible = state.nav === 'home' && state.settings.smartRecommendations !== false && !state.loading && !state.loadingError;
+    const visible = state.nav === 'home' && state.settings.smartRecommendations !== false && state.smartHomeExpanded && !state.loading && !state.loadingError;
     panel.style.display = visible ? '' : 'none';
+    if (el.btnToggleSmartHome) {
+      el.btnToggleSmartHome.textContent = t(visible ? 'hideSmartHome' : 'showSmartHome');
+      el.btnToggleSmartHome.setAttribute('aria-expanded', visible ? 'true' : 'false');
+      el.btnToggleSmartHome.disabled = state.settings.smartRecommendations === false || state.nav !== 'home';
+    }
     if (!visible) return;
     const fa = state.lang === 'fa';
-    const card = (channel, subtitle, icon = '▶') => channel ? `<div class="smart-home-card-wrap"><button class="smart-home-card" type="button" data-smart-home-key="${escapeHtml(channel.key)}" title="${escapeHtml(channel.name || '')}"><span class="smart-home-icon">${icon}</span><span class="smart-home-copy"><strong>${escapeHtml(channelDisplayName(channel) || channel.name || (fa?'شبکه':'Channel'))}</strong><small>${escapeHtml(subtitle || channel.group || '')}</small></span></button>${state.settings.recommendationFeedbackEnabled !== false ? `<div class="smart-home-feedback"><button type="button" data-rec-vote="up" data-rec-key="${escapeHtml(channel.key + '|' + String(subtitle || '').slice(-100))}" aria-label="${fa?'مفید بود':'Helpful'}">${fa?'مفید بود':'Helpful'}</button><button type="button" data-rec-vote="down" data-rec-key="${escapeHtml(channel.key + '|' + String(subtitle || '').slice(-100))}" aria-label="${fa?'مفید نبود':'Not helpful'}">${fa?'مفید نبود':'Not helpful'}</button></div>` : ''}</div>` : '';
+    const card = (channel, subtitle, icon = '▶', feedbackKey = '', explanation = '') => channel ? `<div class="smart-home-card-wrap"><button class="smart-home-card" type="button" data-smart-home-key="${escapeHtml(channel.key)}" title="${escapeHtml(channel.name || '')}"><span class="smart-home-icon">${icon}</span><span class="smart-home-copy"><strong>${escapeHtml(channelDisplayName(channel) || channel.name || (fa?'شبکه':'Channel'))}</strong><small>${escapeHtml(subtitle || channel.group || '')}</small>${explanation ? `<small class="smart-home-reason">${escapeHtml(explanation)}</small>` : ''}</span></button>${feedbackKey && state.settings.recommendationFeedbackEnabled !== false ? `<div class="smart-home-feedback"><button type="button" data-rec-vote="up" data-rec-key="${escapeHtml(feedbackKey)}" aria-label="${fa?'مفید بود':'Helpful'}">${fa?'مفید بود':'Helpful'}</button><button type="button" data-rec-vote="down" data-rec-key="${escapeHtml(feedbackKey)}" aria-label="${fa?'مفید نبود':'Not helpful'}">${fa?'مفید نبود':'Not helpful'}</button></div>` : ''}</div>` : '';
     const sections = [];
     const favorites = Object.values(state.favorites || {}).sort((a,b) => (Number(b.savedAt)||0) - (Number(a.savedAt)||0)).slice(0,3);
     if (favorites.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'علاقه‌مندی‌ها':'Favorites'}</div><div class="smart-home-cards">${favorites.map(item => card(getChannelByKey(item.key), item.group || '', '★')).join('')}</div></div>`);
@@ -2587,14 +2654,25 @@
         const favoriteBoost = state.favorites[channel.key] ? 100 : 0;
         const recentBoost = recentRank.has(channel.key) ? Math.max(10, 50 - recentRank.get(channel.key)*8) : 0;
         const groupBoost = Math.min(30, (groupAffinity.get(normalizeSearchText(channel.group || '')) || 0) * 12);
-        const hourBoost = Math.min(24, (Number(state.watchHabits && state.watchHabits[channel.key] && state.watchHabits[channel.key][hour]) || 0) * 6);
-        const score = favoriteBoost + recentBoost + groupBoost + hourBoost;
-        if (score > 0) personalized.push({ ...item, score });
+        const habitCount = Number(state.watchHabits && state.watchHabits[channel.key] && state.watchHabits[channel.key][hour]) || 0;
+        const hourBoost = Math.min(24, habitCount * 6);
+        const feedbackKey = `${channel.key}|program:${normalizeSearchText(next.t)}`;
+        const vote = state.recommendationFeedback && state.recommendationFeedback[feedbackKey] && state.recommendationFeedback[feedbackKey].vote;
+        const feedbackBoost = vote === 'up' ? 55 : vote === 'down' ? -140 : 0;
+        const score = favoriteBoost + recentBoost + groupBoost + hourBoost + feedbackBoost;
+        if (score > 0) {
+          const explanation = vote === 'up' ? (fa ? 'چون قبلاً این پیشنهاد را مفید دانستید' : 'Because you rated this suggestion helpful')
+            : favoriteBoost ? (fa ? 'بر پایهٔ کانال‌های محبوب شما' : 'Based on your favorite channels')
+              : recentBoost ? (fa ? 'بر پایهٔ تماشای اخیر شما' : 'Based on your recent viewing')
+                : groupBoost ? (fa ? `بر پایهٔ علاقه به گروه ${channel.group}` : `Based on interest in ${channel.group}`)
+                  : (fa ? 'بر پایهٔ الگوی تماشای محلی در این ساعت' : 'Based on your local viewing pattern at this hour');
+          personalized.push({ ...item, score, feedbackKey, explanation });
+        }
       }
       upcoming.sort((a,b) => a.program.s - b.program.s);
       personalized.sort((a,b) => b.score - a.score || a.program.s - b.program.s);
-      if (personalized.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'برنامه‌هایی متناسب با سلیقهٔ شما':'Recommended programmes'}</div><div class="smart-home-cards">${personalized.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '✦')).join('')}</div></div>`);
-      if (upcoming.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'به‌زودی روی آنتن':'Starting soon'}</div><div class="smart-home-cards">${upcoming.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '◷')).join('')}</div></div>`);
+      if (personalized.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'برنامه‌هایی متناسب با سلیقهٔ شما':'Recommended programmes'}</div><div class="smart-home-cards">${personalized.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '✦', item.feedbackKey, item.explanation)).join('')}</div></div>`);
+      if (upcoming.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'به‌زودی روی آنتن':'Starting soon'}</div><div class="smart-home-cards">${upcoming.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '◷', `${item.channel.key}|program:${normalizeSearchText(item.program.t)}`)).join('')}</div></div>`);
     }
     panel.innerHTML = sections.length ? `<div class="smart-home-title">${fa?'پیشنهادهای خانه':'For you'}</div>${sections.join('')}` : '';
     panel.querySelectorAll('[data-smart-home-key]').forEach(button => button.addEventListener('click', () => {
@@ -2609,7 +2687,7 @@
       const keys = Object.keys(state.recommendationFeedback);
       if (keys.length > 300) delete state.recommendationFeedback[keys[0]];
       persist();
-      button.textContent = fa ? 'ثبت شد' : 'Saved';
+      renderSmartHome();
     }));
   }
 
@@ -3876,6 +3954,15 @@
 
     // specific buttons/labels
     setText('btnApplySettings', 'اعمال تنظیمات', 'Apply settings');
+    setText('btnShowPlaylistChanges', 'نمایش آخرین تغییرها', 'Show playlist changes');
+    setOpt('playlistChangeFilter','all','همهٔ تغییرها','All changes');
+    setOpt('playlistChangeFilter','added','افزوده‌شده‌ها','Added');
+    setOpt('playlistChangeFilter','removed','حذف‌شده‌ها','Removed');
+    setOpt('playlistChangeFilter','updated','به‌روزشده‌ها','Updated');
+    setOpt('mirrorTrendPeriod','7','۷ روز اخیر','Last 7 days');
+    setOpt('mirrorTrendPeriod','30','۳۰ روز اخیر','Last 30 days');
+    setOpt('mirrorTrendPeriod','90','۹۰ روز اخیر','Last 90 days');
+    setOpt('mirrorTrendPeriod','all','همهٔ داده‌های ذخیره‌شده','All saved data');
     // settings inspector nav labels
     const si = (key, faText, enText) => { document.querySelectorAll(`[data-i18n="${key}"]`).forEach(n => { n.textContent = fa ? faText : enText; }); };
     si('settingsGroupGeneral','عمومی','GENERAL');
@@ -4247,6 +4334,7 @@
     }
     renderCustomSourcesList();
     renderHiddenChannelsList();
+    renderConfirmedEpgMappings();
     renderDiagLog();
     updateUpdateUI();
     try { renderProfilesUi(); renderKeywordAlertsUi(); renderParentalStatus(); renderRemindersList(); } catch(_) {}
@@ -6666,7 +6754,34 @@
       persist();
       button.disabled = true;
       button.textContent = fa ? 'تأیید شد' : 'Approved';
+      renderConfirmedEpgMappings();
       updateChannelInfoPanel(getChannelByKey(channelKey));
+      renderEpgGuide();
+    }));
+  }
+
+  function renderConfirmedEpgMappings() {
+    const box = document.getElementById('epgConfirmedMappings');
+    if (!box) return;
+    const entries = Object.entries(state.epgMappings || {});
+    const fa = state.lang === 'fa';
+    if (!entries.length) {
+      box.innerHTML = `<div class="muted-note">${fa ? 'هنوز نگاشتی تأیید نشده است.' : 'No approved mappings yet.'}</div>`;
+      return;
+    }
+    box.innerHTML = entries.slice(0, 200).map(([channelKey, epgKey]) => {
+      const channel = getChannelByKey(channelKey);
+      const label = channel ? channelDisplayName(channel) || channel.name : channelKey;
+      return `<div class="setting-row epg-mapping-row"><span>${escapeHtml(label)} → ${escapeHtml(epgKey)}</span><button class="btn-secondary btn-small" type="button" data-epg-remove="${escapeHtml(channelKey)}">${fa ? 'حذف نگاشت' : 'Remove mapping'}</button></div>`;
+    }).join('');
+    box.querySelectorAll('[data-epg-remove]').forEach(button => button.addEventListener('click', () => {
+      const key = button.getAttribute('data-epg-remove');
+      if (!key || !Object.prototype.hasOwnProperty.call(state.epgMappings, key)) return;
+      delete state.epgMappings[key];
+      persist();
+      renderConfirmedEpgMappings();
+      const channel = getChannelByKey(key);
+      if (channel) updateChannelInfoPanel(channel);
       renderEpgGuide();
     }));
   }
@@ -6674,7 +6789,12 @@
   function renderMirrorStabilityReport() {
     const box = document.getElementById('playlistAuditResult');
     const fa = state.lang === 'fa';
-    const attempts = (state.playbackAttempts || []).filter(item => ['playing','failed'].includes(item.status));
+    const periodSelect = document.getElementById('mirrorTrendPeriod');
+    const period = periodSelect ? periodSelect.value : '30';
+    const days = Number(period);
+    const cutoff = Number.isFinite(days) && days > 0 ? Date.now() - days * 24 * 60 * 60 * 1000 : 0;
+    const attempts = (state.playbackAttempts || []).filter(item => ['playing','failed'].includes(item.status) &&
+      (!cutoff || Number(item.endedAt || item.startedAt || 0) >= cutoff));
     const rows = [];
     for (const channel of (state.channels || []).slice(0, 500)) {
       (channel.sources || []).forEach((source, index) => {
@@ -6783,10 +6903,21 @@
 
   function bindEvents() {
     bindExtraFeatures();
+    if (el.btnToggleSmartHome) el.btnToggleSmartHome.addEventListener('click', () => {
+      if (state.settings.smartRecommendations === false) return;
+      state.smartHomeExpanded = !state.smartHomeExpanded;
+      renderSmartHome();
+    });
     const auditButton = document.getElementById('btnPlaylistAudit');
     if (auditButton) auditButton.addEventListener('click', auditCurrentPlaylist);
+    const playlistChangeFilter = document.getElementById('playlistChangeFilter');
+    if (playlistChangeFilter) playlistChangeFilter.addEventListener('change', renderPlaylistChanges);
+    const playlistChangeButton = document.getElementById('btnShowPlaylistChanges');
+    if (playlistChangeButton) playlistChangeButton.addEventListener('click', renderPlaylistChanges);
     const mirrorTrendButton = document.getElementById('btnMirrorTrendReport');
     if (mirrorTrendButton) mirrorTrendButton.addEventListener('click', renderMirrorStabilityReport);
+    const mirrorTrendPeriod = document.getElementById('mirrorTrendPeriod');
+    if (mirrorTrendPeriod) mirrorTrendPeriod.addEventListener('change', renderMirrorStabilityReport);
     const epgSuggestionButton = document.getElementById('btnSuggestEpgMappings');
     if (epgSuggestionButton) epgSuggestionButton.addEventListener('click', suggestEpgMappings);
     const cleanPlaylistButton = document.getElementById('btnCreateCleanPlaylist');
@@ -6810,6 +6941,7 @@
     const smartRecommendations = document.getElementById('settingSmartRecommendations');
     if (smartRecommendations) smartRecommendations.addEventListener('change', () => {
       state.settings.smartRecommendations = smartRecommendations.checked;
+      if (!smartRecommendations.checked) state.smartHomeExpanded = false;
       persist();
       applyFilter(); renderGroups(); renderChannelList();
       showToast(state.lang === 'fa' ? 'تنظیم پیشنهادهای محلی ذخیره شد' : 'Local recommendation setting saved', 'good');

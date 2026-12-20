@@ -7,6 +7,7 @@
   <title>4Kings TV</title>
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./feature-polish.css" />
+  <link rel="stylesheet" href="./compact-ui.css" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -136,6 +137,7 @@
             <label class="mini-toggle"><input type="checkbox" id="filterFavoritesOnly"><span data-i18n="favoritesOnly">Favorites</span></label>
             <button class="btn-secondary btn-small" id="btnEpgGuide" data-i18n="epgGuide">EPG Guide</button>
             <button class="btn-secondary btn-small" id="btnNumberJump" data-i18n="numberJump">CH#</button>
+            <button class="btn-secondary btn-small" id="btnToggleSmartHome" data-i18n="showSmartHome" aria-expanded="false" aria-controls="smartHomePanel">نمایش پیشنهادها</button>
           </div>
           <section id="smartHomePanel" class="smart-home-panel" aria-label="Smart home recommendations" style="display:none;"></section>
           <div class="epg-guide-panel" id="epgGuidePanel" style="display:none;">
@@ -729,6 +731,10 @@
                 <label class="setting-label" for="settingRecommendationFeedback">ذخیرهٔ بازخورد پیشنهادها روی همین دستگاه / Save recommendation feedback locally</label>
                 <label class="switch"><input type="checkbox" id="settingRecommendationFeedback" checked><span class="switch-ui"></span></label>
               </div>
+              <div class="setting-row">
+                <label class="setting-label" for="mirrorTrendPeriod">بازهٔ گزارش روند آینه‌ها / Mirror trend period</label>
+                <select class="setting-input" id="mirrorTrendPeriod"><option value="7">۷ روز / 7 days</option><option value="30" selected>۳۰ روز / 30 days</option><option value="90">۹۰ روز / 90 days</option><option value="all">همهٔ داده‌ها / All available</option></select>
+              </div>
               <div class="setting-actions">
                 <button class="btn-secondary" id="btnPlaylistAudit">بررسی پلی‌لیست / Audit playlist</button>
                 <button class="btn-secondary" id="btnMirrorTrendReport">گزارش روند آینه‌ها / Mirror stability trends</button>
@@ -738,9 +744,19 @@
                 <button class="btn-secondary" id="btnCopyDiag">کپی گزارش عیب‌یابی</button>
                 <button class="btn-secondary" id="btnClearDiag">پاک کردن لاگ</button>
               </div>
+              <div class="setting-row playlist-change-tools">
+                <label class="setting-label" for="playlistChangeFilter">فیلتر تغییرات پلی‌لیست / Playlist changes</label>
+                <select class="setting-input" id="playlistChangeFilter">
+                  <option value="all">همه / All</option><option value="added">افزوده / Added</option><option value="removed">حذف‌شده / Removed</option><option value="updated">به‌روزشده / Updated</option>
+                </select>
+                <button class="btn-secondary btn-small" id="btnShowPlaylistChanges">نمایش آخرین تغییرها / Show changes</button>
+              </div>
+              <div class="diag-log" id="playlistChangeReport" role="status" aria-live="polite">—</div>
               <p class="setting-note">آزمون لینک فقط پس از کلیک شما، برای حداکثر ۵۰ نشانی HTTP(S) اجرا می‌شود؛ پاسخ‌ندادن ممکن است ناشی از محدودیت شبکه باشد. / Link checks run only after your click, for up to 50 HTTP(S) URLs; no response may be caused by network restrictions.</p>
               <div class="diag-log" id="playlistAuditResult" role="status" aria-live="polite"></div>
               <div class="diag-log" id="epgMappingSuggestions" role="status" aria-live="polite"></div>
+              <h3 class="settings-subcard-title">نگاشت‌های تأییدشدهٔ EPG / Approved EPG mappings</h3>
+              <div class="custom-sources-list" id="epgConfirmedMappings"><div class="muted-note">—</div></div>
             </section>
 
             <!-- About -->
@@ -749,7 +765,7 @@
                 <h2 class="settings-panel-title" data-i18n="aboutApp">درباره این برنامه</h2>
                 <p class="settings-panel-sub">4Kings TV Desktop</p>
               </div>
-              <p class="setting-note" id="aboutText">
+              <p class="setting-note about-description" id="aboutText">
                 4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید.
               </p>
               <div class="detail-links">

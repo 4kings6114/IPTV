@@ -1,5 +1,13 @@
 # 4Kings TV Desktop changelog
 
+## Unreleased
+
+- Recommendation votes now influence local programme ranking, and each personalized suggestion shows why it was selected.
+- Added selectable 7/30/90-day windows to the local mirror stability trend report.
+- Added a review/remove list for user-approved EPG mappings and filtered playlist change details for added, removed, or updated entries; stream URLs are never shown in the change list.
+- Kept home recommendations collapsed until requested, compacted the header/player controls, removed the internal category-pill scrollbar, and expanded the About explanation.
+- Added Node-based UI/button smoke tests.
+
 ## 1.13.0 — 2026-12-16
 
 - Added local mirror quality estimates from playback startup/failure history, manually measured latency, available HLS bandwidth estimates, and buffer-mode history; mirror selection no longer launches automatic network probes. Reports explain CORS and inconclusive results.
