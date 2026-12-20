@@ -1,7 +1,7 @@
 package io.github.fourkings6114.iptv.data
 
 import java.io.BufferedReader
-import IOException
+import java.io.IOException
 import java.io.Reader
 import java.io.StringReader
 import java.net.URLDecoder
