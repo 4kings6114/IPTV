@@ -4,7 +4,20 @@
   "blocked_keywords": [],
   "stream_template": "",
   "extra_sources": [],
-  "alternative_sources": [],
+  "alternative_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/kilirushi/iptv/master/in.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AeonCoreX-Lab/streamx-iptv-data/main/playlists/india.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kilirushi/iptv/master/music.m3u",
+      "allow_unknown_country": true
+    }
+  ],
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/indian/guide.xml.gz",
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",

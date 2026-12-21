@@ -173,6 +173,63 @@ class ManualAlternativeTests(unittest.TestCase):
         entries, _ = self.choose([primary, same_host, other_host], results=results)
         self.assertEqual([item.url for item in entries], [primary.url, same_host.url])
 
+    def test_missing_alternative_reasons_are_attributed_in_report(self):
+        with_alt = channel(tvg_id="WithAlt.us", url="https://s.test/with-alt")
+        with_alt_second = channel(tvg_id="WithAlt.us", url="https://b.test/with-alt")
+        lonely = channel(tvg_id="Lonely.us", url="https://s.test/lonely")
+        sick = channel(tvg_id="Sick.us", url="https://s.test/sick")
+        sick_second = channel(tvg_id="Sick.us", url="https://b.test/sick")
+        doomed = channel(tvg_id="Doomed.us", url="https://s.test/doomed")
+        first = channel(tvg_id="First.us", url="https://s.test/first")
+        first_second = channel(tvg_id="First.us", url="https://c.test/first")
+        second = channel(tvg_id="Second.us", url="https://s.test/second")
+        # One endpoint shared by two identities: the first primary's alternate
+        # reserves it, so the second primary has a healthy candidate that is
+        # no longer selectable.
+        shared_second = channel(tvg_id="Second.us", url="https://c.test/first")
+        results = {
+            with_alt.probe_key: OK,
+            with_alt_second.probe_key: OK,
+            lonely.probe_key: OK,
+            sick.probe_key: OK,
+            sick_second.probe_key: BAD,
+            doomed.probe_key: BAD,
+            first.probe_key: OK,
+            first_second.probe_key: OK,
+            second.probe_key: OK,
+            shared_second.probe_key: OK,
+        }
+        entries, report = self.choose(
+            [
+                with_alt, with_alt_second, lonely, sick, sick_second, doomed,
+                first, first_second, second, shared_second,
+            ],
+            results=results,
+            primary=[with_alt, lonely, sick, doomed, first, second],
+        )
+        self.assertEqual(report["channels_with_alternative"], 2)
+        self.assertEqual(report["channels_without_alternative"], 4)
+        self.assertEqual(report["missing_primary_unhealthy"], 1)
+        self.assertEqual(report["missing_no_candidate"], 1)
+        self.assertEqual(report["missing_no_healthy_candidate"], 1)
+        self.assertEqual(report["missing_no_selectable_candidate"], 1)
+        self.assertEqual(
+            report["channels_without_alternative"],
+            sum(
+                report[key]
+                for key in (
+                    "missing_primary_unhealthy",
+                    "missing_no_candidate",
+                    "missing_no_healthy_candidate",
+                    "missing_no_selectable_candidate",
+                )
+            ),
+        )
+        self.assertEqual(len(entries), 8)
+        self.assertEqual(
+            [item.identity for item in entries].count(with_alt.identity), 2
+        )
+
 
 class AlternativeBuildTests(unittest.TestCase):
     def test_candidate_only_source_supplies_only_healthy_alternates_for_selected_channels(self):
@@ -249,6 +306,8 @@ class AlternativeBuildTests(unittest.TestCase):
             self.assertEqual(result["alternatives"]["candidate_channels"], 1)
             self.assertEqual(result["alternatives"]["candidate_links_checked"], 1)
             self.assertEqual(result["alternatives"]["candidate_links_healthy"], 1)
+            self.assertEqual(result["alternatives"]["channels_with_alternative"], 1)
+            self.assertEqual(result["alternatives"]["channels_without_alternative"], 0)
             self.assertEqual(len(batches), 2)
             checked = {item.probe_key for batch in batches for item in batch}
             self.assertIn(primary.probe_key, checked)
@@ -289,6 +348,8 @@ class AlternativeBuildTests(unittest.TestCase):
             self.assertEqual(result["channels"], 1)
             self.assertEqual(result["alternative_sources"][0]["status"], "failed")
             self.assertEqual(result["alternatives"]["candidate_channels"], 0)
+            self.assertEqual(result["alternatives"]["channels_without_alternative"], 1)
+            self.assertEqual(result["alternatives"]["missing_no_candidate"], 1)
             self.assertEqual(
                 [item.url for item in parse((root / "playlist.m3u").read_text())],
                 [primary.url],
