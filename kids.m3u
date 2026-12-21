@@ -150,7 +150,7 @@ http://138.121.15.230:9002/DISNEY-CHANNEL/index.m3u8
 http://edge02.cdn.omxx.net/live/se/se/disney/disney_channel/index.m3u8
 #EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@NorthHD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="ar" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3172",Disney Jr. Latin America [North HD] (1080p)
 http://181.78.14.26:4000/play/a073/index.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="DisneyJrLatinAmerica.ar@NorthHD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="ar" tvg-language="es" x-original-tvg-id="DisneyJrLatinAmerica.ar@North" tvg-chno="3173",Disney Jr. Latin America [North] (1080p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="DisneyJrLatinAmerica.ar@North" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="ar" tvg-language="es" tvg-chno="3173",Disney Jr. Latin America [North] (1080p)
 http://190.14.10.19:16000/play/a02d/index.m3u8
 #EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="ar" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3174",Disney Jr. Latin America [South] (1080p)
 https://cdnbarinas.tvzamora.com/disneyjr/index.m3u8
@@ -191,7 +191,7 @@ https://stmv1.srvif.com/gospelcartoon/gospelcartoon/playlist.m3u8
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/gulli/live.livx/playlist.m3u8
 #EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="GulliGirl.ru@SD" tvg-logo="https://i.imgur.com/lbViDuC.png" tvg-country="ru" tvg-language="ru" tvg-chno="3192",Gulli Girl (720p)
 https://stream8.cinerama.uz/1445/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="HappyKids.us@SD" tvg-logo="https://i.imgur.com/cPrUCFw.png" tvg-country="us" tvg-language="en" tvg-chno="3193",HappyKids (576p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="USBC44000072I" tvg-logo="https://i.imgur.com/cPrUCFw.png" tvg-country="us" tvg-language="en" x-original-tvg-id="HappyKids.us@SD" tvg-chno="3193",HappyKids (576p)
 https://mumbai-edge.smartplaytv.in/HappyKids/index.m3u8
 #EXTINF:-1 tvg-id="HasbroLegends.us@SD" tvg-logo="https://i.imgur.com/JDM9rEV.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3194",Hasbro Legends (1080p)
 https://amg02713-amg02713c11-amgplt0852.playout.now3.amagi.tv/ts-us-e2-n2/playlist/amg02713-amg02713c11-amgplt0852/playlist.m3u8
@@ -280,8 +280,8 @@ http://91.235.165.117:8001/play/a038/index.m3u8
 https://streamer-jv9.pages.dev/italy/nickjr.m3u
 #EXTINF:-1 tvg-id="Nick.Jr..HD.uk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.uk@SD" tvg-chno="3233",Nick Jr. [UK] (1080p)
 http://edge02.cdn.omxx.net/live/en/uk/unit/nick_jr/index.m3u8
-#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3234",Nick Jr. [East] (720p)
-http://212.5.144.156:8080/nickjr/index.m3u8
+#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3234",Nick Jr. [East] (1080p)
+http://edge02.cdn.omxx.net/live/en/us/unit/nick_jr/index.m3u8
 #EXTINF:-1 tvg-id="NickJrLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3235",Nick Jr. Latin America (1080p)
 https://cdnbarinas.tvzamora.com/nickjr/index.m3u8
 #EXTINF:-1 tvg-id="Nick.Jr..Too.uk" tvg-logo="https://i.imgur.com/Fa9Nqt9.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJrToo.uk@SD" tvg-chno="3236",Nick Jr. Too (540p)
@@ -380,7 +380,7 @@ http://85.237.89.70:9590/uk-s/Sky-Kids-HD/index.m3u8
 https://stream8.cinerama.uz/1425/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="Smotrim100Detskoe.ru@SD" tvg-logo="https://i.imgur.com/1hsNeTa.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3280",Smotrim 100% Detskoe (1080p)
 https://stream.smotrim.ru/hls2/fasttv05/playlist_3.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="608049aefa2b8ae93c2c3a63-639b8d803f4612cc150a5721" tvg-logo="https://img.static-ottera.com/prod/tg/linear_channel/thumbnails/widescreen/EJIyYyBMkbW5UntSCAkGp-uLla7Z8KWHvDjyEqoOf3k.jpg" tvg-country="us" tvg-language="en" x-original-tvg-id="SmurfTV.us@SD" tvg-chno="3281",Smurf TV (480p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="SmurfTV.us@SD" tvg-logo="https://img.static-ottera.com/prod/tg/linear_channel/thumbnails/widescreen/EJIyYyBMkbW5UntSCAkGp-uLla7Z8KWHvDjyEqoOf3k.jpg" tvg-country="us" tvg-language="en" tvg-chno="3281",Smurf TV (480p)
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=4065
 #EXTINF:-1 tvg-id="Solnce.ru@SD" tvg-logo="https://i.imgur.com/HCefxaK.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3282",Solnce (576p)
 https://tv.mediacdn.ru/live/solntse/playlist.m3u8
@@ -482,3 +482,5 @@ https://stmv6.voxtvhd.com.br/xtremacartoons/xtremacartoons/playlist.m3u8|Referer
 https://amg01796-amg01796c19-rakuten-gb-7486.playouts.now.amagi.tv/playlist/amg01796-fastmediafast-yugioh2en-rakutengb/playlist.m3u8
 #EXTINF:-1 tvg-name="Yu-Gi-Oh! – Pluto TV" tvg-logo="https://i.imgur.com/rmzSC1C.png" group-title="کارتون انگلیسی و سایر" tvg-id="63eb82e24e83e70008ab735f" tvg-chno="3329",Yu-Gi-Oh! – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/63eb82e24e83e70008ab735f/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="5966" tvg-logo="https://i.imgur.com/Ia3acCB.png" tvg-country="ru" tvg-language="bak" x-original-tvg-id="Tamyr.ru@SD" tvg-chno="3330",Тамыр (Уфа)
+https://bstonline.mediacdn.ru/cdn/tamyr/playlist.m3u8

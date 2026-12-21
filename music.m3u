@@ -584,7 +584,7 @@ https://59d39900ebfb8.streamlock.net/radiotelesentinel/radiotelesentinel/playlis
 https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8
 #EXTINF:-1 tvg-name="Radio Televisione Sarda" tvg-logo="https://hostux.pics/images/2026/09/11/20_radio_televisione_sarda1e0f712e2f44bb50.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2637",Radio Televisione Sarda
 https://stream.ejatv.com/memfs/dff807e1-b3b2-49f5-92d6-5b178be4eb6d.m3u8
-#EXTINF:-1 tvg-id="RadioTicinoChannel.it@SD" tvg-logo="https://i.imgur.com/aY715xZ.png" tvg-country="it" tvg-language="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2638",Radio Ticino Channel (1080p)
+#EXTINF:-1 tvg-id="RadioTicinoChannel.it@SD" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/aY715xZ.png" tvg-chno="2638",Radio Ticino Channel (1080p)
 https://radioticino.com/tv.m3u8
 #EXTINF:-1 tvg-name="Radio Tivù Azzurra" tvg-logo="https://hostux.pics/images/2026/09/11/21_radio_tivu_azzurra44ecaf55746f67ba.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2639",Radio Tivù Azzurra
 https://video.azotosolutions.com:9553/radiotivuazzurralive/radiotivuazzurralive/playlist.m3u8
@@ -821,7 +821,7 @@ https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/62e8cc10c
 https://2-fss-2.streamhoster.com/pl_118/206436-3189488-1/playlist.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="VisionTelevision.mx@SD" tvg-logo="https://i.imgur.com/HV5tgcM.png" tvg-country="mx" tvg-language="es" tvg-chno="2754",Visión Televisión (720p)
 https://cloudvideo.servers10.com:8081/8016/index.m3u8
-#EXTINF:-1 tvg-id="VIVARussia.ru@SD" tvg-logo="https://i.imgur.com/OFhQQCD.png" tvg-country="ru" tvg-language="ru" group-title="موزیک انگلیسی و سایر" tvg-chno="2755",VIVA Russia (1080p)
+#EXTINF:-1 tvg-id="414692" tvg-logo="https://i.imgur.com/OFhQQCD.png" tvg-country="ru" tvg-language="ru" group-title="موزیک انگلیسی و سایر" x-original-tvg-id="VIVARussia.ru@SD" tvg-chno="2755",VIVA Russia (1080p)
 https://183.giatvcdn.com/ssh101/ssh101/vivarussia/playlist.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="VolksmusikTV.de@SD" tvg-logo="https://i.imgur.com/EsWuCJ3.png" tvg-country="de" tvg-language="de" tvg-chno="2756",Volksmusik TV (1080p)
 https://vmtv.iptv-playoutcenter.de/vmtv/vmtv1/playlist.m3u8
@@ -987,7 +987,7 @@ https://lotus.stingray.com/manifest/ose-133ads-montreal/samsungtvplus/master.m3u
 https://lotus.stingray.com/manifest/ose-311ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Stingray.Jukebox.Oldies.ca2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="StingrayJukeboxOldies.ca" tvg-chno="2227",Stingray Jukebox Oldies (1080p)
 https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="MovieMusicbyStingray.ca" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png" tvg-country="ca" tvg-language="en" tvg-chno="2228",Stingray Movie Music (1080p)
+#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="US4700003DP" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="MovieMusicbyStingray.ca" tvg-chno="2228",Stingray Movie Music (1080p)
 https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA2900017MW_20250630T232945SQUARE.png" tvg-chno="2229",Stingray Nostalgie (1080p)
 https://lotus.stingray.com/manifest/ose-014ads-montreal/samsungtvplus/master.m3u8

@@ -1,5 +1,5 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
-#EXTINF:-1 tvg-logo="https://provider-static.plex.tv/epg/cms/production/628a1ec4-3547-46b1-ac1b-5efe28d38088/DungeonsAndDragonsAdventures_Logo_1500x1000_-_RSD.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-id="6a1610bebdf296985fd95603-653d9d28d3e2e30d889226be" tvg-chno="1159",Dungeons & Dragons Adventures (1080p)
+#EXTINF:-1 tvg-logo="https://provider-static.plex.tv/epg/cms/production/628a1ec4-3547-46b1-ac1b-5efe28d38088/DungeonsAndDragonsAdventures_Logo_1500x1000_-_RSD.png" tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-chno="1159",Dungeons & Dragons Adventures (1080p)
 https://amg00461-eone-amg00461c3-firetv-us-5211.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-language="en" tvg-country="us" group-title="esport -poker" tvg-logo="https://4kings6114.github.io/IPTV/icons/gaming.png" tvg-chno="1160",Esports Edge (1080p)
 https://linear-1005.frequency.stream/mt/vizio/1005/hls/master/playlist.m3u8
