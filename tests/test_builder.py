@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from iptv_builder.builder import (
     BuildError,
+    _attach_probe_referers,
     guard_output,
     run_build,
     select_channels,
@@ -151,6 +152,23 @@ class SelectionTests(unittest.TestCase):
             guard_output(settings(), 100, 69)
         guard_output(settings(), 100, 70)
         guard_output(settings(max_drop_ratio=1), 100, 1)
+
+    def test_probe_referer_fallback_is_attached_with_result_alias(self):
+        item = channel(url="https://s.test/live.m3u8")
+        result = ProbeResult("healthy", "recovered via Referer", referer="https://s.test/")
+        results = {item.probe_key: result}
+        attached = _attach_probe_referers([item], results)
+        self.assertEqual(attached[0].headers.get("referer"), "https://s.test/")
+        self.assertIn("#EXTVLCOPT:http-referrer=https://s.test/", attached[0].ext)
+        self.assertNotEqual(attached[0].probe_key, item.probe_key)
+        self.assertIs(results[attached[0].probe_key], result)
+        # Attaching twice must not duplicate the directive.
+        self.assertEqual(_attach_probe_referers(attached, results), attached)
+        # Channels without a required Referer are untouched.
+        plain = channel(url="https://s.test/other.m3u8")
+        self.assertEqual(
+            _attach_probe_referers([plain], {plain.probe_key: OK}), [plain]
+        )
 
     def test_selection_prefers_non_drm_live_and_https_tiebreak(self):
         drm = channel(name="Example (1080p)", url="https://a.test/drm")

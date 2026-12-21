@@ -98,6 +98,20 @@ class AdaptiveHealthTests(unittest.TestCase):
         self.assertEqual(failed["consecutive_failures"], 1)
         self.assertEqual(failed["last_success"], old[self.item.probe_key].get("last_success"))
 
+    def test_probe_referer_is_persisted_and_restored_from_history(self):
+        from iptv_builder.health import _cached_result
+
+        needed = ProbeResult("healthy", "Valid HLS", referer="https://s.test/")
+        history = update_history({self.item.probe_key: needed}, {}, self.now.isoformat())
+        entry = history[self.item.probe_key]
+        self.assertEqual(entry["referer"], "https://s.test/")
+        restored = _cached_result(entry, self.config, self.now)
+        self.assertIsNotNone(restored)
+        self.assertEqual(restored.referer, "https://s.test/")
+        # A later success without the fallback must drop the stored header.
+        plain = update_history({self.item.probe_key: OK}, history, self.now.isoformat())
+        self.assertNotIn("referer", plain[self.item.probe_key])
+
     def test_retry_after_is_bounded_and_invalid_values_are_ignored(self):
         self.assertEqual(retry_after("120", 3), 3)
         self.assertEqual(retry_after("-5", 3), 0)

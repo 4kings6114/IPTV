@@ -111,7 +111,7 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
         if type(successes) is not int or successes < 0:
             successes = 0
         checked_at = result.checked_at or now
-        history[key] = {
+        entry = {
             "status": result.status,
             "reason": result.reason,
             "checked_at": checked_at,
@@ -128,6 +128,10 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             # Attempts within one build count as one failed observation.
             "consecutive_failures": 0 if result.healthy else failures + 1,
         }
+        if result.referer:
+            # Persisted so a cache hit can re-attach the required Referer.
+            entry["referer"] = result.referer
+        history[key] = entry
     # Current requests first, then bounded recently absent alternatives.
     return dict(
         sorted(
@@ -136,6 +140,31 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             reverse=True,
         )[:25000]
     )
+
+
+def _attach_probe_referers(channels: list, results: dict) -> list:
+    """Publish the Referer a probe needed (restricted-retry fallback) on the entry.
+
+    Results stay keyed by the pre-attach probe_key; the new key is aliased so
+    later lookups (profiles, playback, reports) keep resolving to the same
+    ProbeResult.
+    """
+    attached = []
+    for channel in channels:
+        result = results.get(channel.probe_key)
+        referer = result.referer if result else ""
+        if not referer or "referer" in channel.headers or any(
+            char in referer for char in "\r\n"
+        ):
+            attached.append(channel)
+            continue
+        updated = replace(
+            channel,
+            ext=(*channel.ext, f"#EXTVLCOPT:http-referrer={referer}"),
+        )
+        results.setdefault(updated.probe_key, result)
+        attached.append(updated)
+    return attached
 
 
 def guard_output(settings: Settings, old_count: int, new_count: int) -> None:
@@ -440,6 +469,8 @@ def _build(
                 ),
             }
         )
+    final = _attach_probe_referers(final, results)
+    alternative_entries = _attach_probe_referers(alternative_entries, results)
     final = [
         safe
         for channel in ensure_logos(final)
