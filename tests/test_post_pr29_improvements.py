@@ -251,6 +251,28 @@ class SummaryReportAndVisibilityTests(unittest.TestCase):
         self.assertIn("بک‌آف مرده: 1137", msg)
         self.assertIn("پوشش EPG: 1850/4978 (37.2%) | بدون EPG: 3128", msg)
 
+    def test_stats_text_breaks_down_missing_alternatives(self):
+        report = self._sample_report(epg_enabled=False)
+        report["alternatives"] = {
+            "channels_with_alternative": 2,
+            "channels_without_alternative": 3,
+            "missing_no_candidate": 1,
+            "missing_no_healthy_candidate": 1,
+            "missing_no_selectable_candidate": 0,
+            "missing_primary_unhealthy": 1,
+        }
+        stats = builder._stats_text(report)
+        self.assertIn("Channels with manual alternative: 2", stats)
+        self.assertIn(
+            "Without alternative: 3 (no candidate: 1 | no healthy candidate: 1"
+            " | candidate taken: 0 | primary unhealthy: 1)",
+            stats,
+        )
+        # Without the breakdown keys (older report) only the total is printed.
+        report["alternatives"] = {"channels_with_alternative": 2}
+        stats = builder._stats_text(report)
+        self.assertNotIn("Without alternative:", stats)
+
 
 class ClassificationAndManualTests(unittest.TestCase):
     def test_movies_category_refined_by_specific_channel_name(self):

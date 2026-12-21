@@ -262,6 +262,15 @@ def _stats_text(report: dict) -> str:
         f"Retained unverified: {report['retained_unverified']}",
         f"Channels with manual alternative: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
     ]
+    alt = report.get("alternatives", {})
+    if isinstance(alt, dict) and "channels_without_alternative" in alt:
+        lines.append(
+            f"Without alternative: {alt.get('channels_without_alternative', 0)}"
+            f" (no candidate: {alt.get('missing_no_candidate', 0)}"
+            f" | no healthy candidate: {alt.get('missing_no_healthy_candidate', 0)}"
+            f" | candidate taken: {alt.get('missing_no_selectable_candidate', 0)}"
+            f" | primary unhealthy: {alt.get('missing_primary_unhealthy', 0)})"
+        )
     epg = report.get("epg", {})
     if isinstance(epg, dict) and epg.get("enabled"):
         total = max(1, report.get("channels", 0))
