@@ -165,8 +165,8 @@ class IntegrationTests(unittest.TestCase):
         self.assert_success(self.cli())
         final = parse((self.output / "playlist.m3u").read_text())
         self.assertEqual(len(final), 4)
-        self.assertIn(self.base + "/live.m3u8", [item.url for item in final])
-        self.assertNotIn(self.base + "/bad", [item.url for item in final])
+        self.assertIn(self.base + "/live.m3u8", [item.request_url for item in final])
+        self.assertNotIn(self.base + "/bad", [item.request_url for item in final])
         movies = parse((self.output / "movies.m3u").read_text())
         self.assertEqual([item.name for item in movies], ["Cinemax Hits (1080p)"])
         self.assertEqual(len(parse((self.output / "persian.m3u").read_text())), 1)
@@ -189,8 +189,10 @@ class IntegrationTests(unittest.TestCase):
         path = self.output / "playlist-alternatives.m3u"
         entries = parse(path.read_text())
         self.assertEqual(len(entries), 5)
-        index = next(i for i, item in enumerate(entries) if item.url == self.base + "/live.m3u8")
-        self.assertEqual(entries[index + 1].url, self.base + "/alternate.m3u8")
+        index = next(
+            i for i, item in enumerate(entries) if item.request_url == self.base + "/live.m3u8"
+        )
+        self.assertEqual(entries[index + 1].request_url, self.base + "/alternate.m3u8")
         self.assertIn("[جایگزین]", entries[index + 1].name)
         self.assertEqual(entries[index].identity, entries[index + 1].identity)
         self.assertEqual(self.runtime()["channels"], 4)
