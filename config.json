@@ -188,7 +188,60 @@
       "allow_unknown_country": true
     }
   ],
-  "alternative_sources": [],
+  "alternative_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/AeonCoreX-Lab/streamx-iptv-data/main/playlists/all_channels.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/eng/all.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/spa/all.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/por/all.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hirotomasato/msplayiptv/main/static/msplay.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iptv-ch/iptv-ch.github.io/master/webtv.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kilirushi/iptv/master/music.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/helenfernanda/gratis/main/iptvlegal.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MahoChan/JustForFun/main/iptv/streams/us_pluto.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/M3UPT.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dmandache/my-iptv-playlist/master/tv.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iprtl/R/master/InspirationFreeTv.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iprtl/R/master/Pluto.m3u",
+      "allow_unknown_country": true
+    }
+  ],
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
