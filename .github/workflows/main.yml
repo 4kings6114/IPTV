@@ -241,6 +241,10 @@ jobs:
             echo "Outside the weekly digest window."
           fi
 
+      - name: Archive dated playlist snapshot
+        if: inputs.dry_run != true
+        run: python -m tools.playlist_archive --source playlist.m3u --dir archive --keep 30
+
       - name: Commit and push generated files only
         id: commit
         if: inputs.dry_run != true

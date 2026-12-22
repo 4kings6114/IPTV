@@ -41,6 +41,7 @@ INDIAN_NAMES = (
     "publication.json",
 )
 PROFILE_NAME = re.compile(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u")
+ARCHIVE_NAME = re.compile(r"playlist-\d{8}-\d{4}\.m3u")
 
 
 def build_names(root: Path, indian_outcome: str | None) -> list[str]:
@@ -51,6 +52,11 @@ def build_names(root: Path, indian_outcome: str | None) -> list[str]:
         if not PROFILE_NAME.fullmatch(name):
             raise ValueError("Unsafe generated profile filename")
         names.append(name)
+    archive_dir = root / "archive"
+    if archive_dir.is_dir():
+        for path in sorted(archive_dir.iterdir()):
+            if path.is_file() and ARCHIVE_NAME.fullmatch(path.name):
+                names.append(f"archive/{path.name}")
     if indian_outcome == "success":
         names.extend(f"indian/{name}" for name in INDIAN_NAMES)
     return names
