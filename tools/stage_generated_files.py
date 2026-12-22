@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT_NAMES = (
     "playlist.m3u",
     "playlist-alternatives.m3u",
+    "playlist-stable.m3u",
     "playlist-backup.m3u",
     "build_stats.txt",
     "build_summary.json",
@@ -29,6 +30,7 @@ ROOT_NAMES = (
 INDIAN_NAMES = (
     "playlist.m3u",
     "playlist-alternatives.m3u",
+    "playlist-stable.m3u",
     "playlist-backup.m3u",
     "movies.m3u",
     "music.m3u",

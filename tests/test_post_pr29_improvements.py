@@ -251,6 +251,53 @@ class SummaryReportAndVisibilityTests(unittest.TestCase):
         self.assertIn("بک‌آف مرده: 1137", msg)
         self.assertIn("پوشش EPG: 1850/4978 (37.2%) | بدون EPG: 3128", msg)
 
+    def test_stats_text_surfaces_new_health_signals(self):
+        report = self._sample_report(epg_enabled=True)
+        report["quarantined"] = 3
+        report["at_risk"] = {
+            "count": 12,
+            "channels": [{"name": "Edge TV", "status": "restricted", "reason": "HTTP 403"}],
+        }
+        report["uptime"] = {"average": 97, "observed_channels": 4000, "days_min": 7}
+        report["stable"] = {"channels": 1200, "uptime_min": 90, "days_min": 7}
+        report["geo_probe"] = {
+            "checked": 600,
+            "geo_blocked": 140,
+            "blocked_everywhere": 420,
+        }
+        report["alternative_suggestions"] = {
+            "count": 2,
+            "suggestions": [{"name": "Star Plus", "suggested_url": "https://q.test/x"}],
+        }
+        report["epg"]["name_suggestions"] = [
+            {"name": "Zee TV", "candidates": ["guide.zee", "guide.zee2"]}
+        ]
+        stats = builder._stats_text(report)
+        self.assertIn("| Quarantined: 3", stats)
+        self.assertIn("At risk: 12 published links failing now", stats)
+        self.assertIn("Edge TV (restricted)", stats)
+        self.assertIn("Uptime: avg 97% over 4000 channels", stats)
+        self.assertIn("Stable list: 1200 channels", stats)
+        self.assertIn("Geo probe: 600 restricted links rechecked", stats)
+        self.assertIn("healthy from another region: 140", stats)
+        self.assertIn("Alternative suggestions: 2 cross-identity", stats)
+        self.assertIn("EPG suggestions: 1 pending manual aliases", stats)
+        # Without the new keys the classic lines stay byte-identical.
+        plain = builder._stats_text(self._sample_report(epg_enabled=True))
+        for absent in ("Quarantined:", "At risk:", "Uptime:", "Stable list:", "Geo probe:"):
+            self.assertNotIn(absent, plain)
+
+    def test_summary_carries_epg_suggestions_and_aliases(self):
+        report = self._sample_report(epg_enabled=True)
+        report["epg"]["name_suggestions"] = [
+            {"identity": "id:z.in", "name": "Zee", "id": "z.in", "candidates": ["guide.z"]}
+        ]
+        report["epg"]["aliases"] = {"old.in": "guide.old"}
+        summary = builder.summary_report(report)
+        self.assertEqual(len(summary["epg"]["suggestions"]), 1)
+        self.assertEqual(summary["epg"]["suggestions"][0]["name"], "Zee")
+        self.assertEqual(summary["epg"]["aliases"], {"old.in": "guide.old"})
+
     def test_stats_text_breaks_down_missing_alternatives(self):
         report = self._sample_report(epg_enabled=False)
         report["alternatives"] = {

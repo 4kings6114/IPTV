@@ -246,7 +246,7 @@ class HttpsOnlyProfileTests(unittest.TestCase):
 
     def test_repo_config_and_profiles_load_cleanly(self):
         cfg = load_settings(ROOT / "config.json")
-        self.assertEqual(cfg.health_cache.restricted_hours, 24)
+        self.assertEqual(cfg.health_cache.restricted_hours, 12)
         self.assertIn("hi", cfg.blocked_languages)
         self.assertIn("https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz", cfg.epg_urls)
         _favs, profs = load_personalization(cfg, ROOT)

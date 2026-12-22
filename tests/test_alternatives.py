@@ -9,7 +9,11 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from iptv_builder.alternatives import ALTERNATIVES_FILE, manual_alternatives
+from iptv_builder.alternatives import (
+    ALTERNATIVES_FILE,
+    manual_alternatives,
+    suggest_alternatives,
+)
 from iptv_builder.builder import BuildError, run_build, select_channels
 from iptv_builder.config import Source
 from iptv_builder.health import ProbeResult
@@ -398,3 +402,60 @@ class AlternativeBuildTests(unittest.TestCase):
                 self.assertTrue(
                     all((root / name).read_bytes() == data for name, data in before.items())
                 )
+
+
+class SuggestAlternativeTests(unittest.TestCase):
+    def suggest(self, primaries, pool, results, settings_=None):
+        urls = {item.request_url for item in primaries}
+        return suggest_alternatives(
+            primaries, results, pool, urls, settings_ or settings()
+        )
+
+    def test_same_name_under_another_identity_is_suggested(self):
+        primary = channel(name="Star Plus (1080p)", tvg_id="star.in", url="https://p.test/a")
+        alt = channel(name="Star Plus (720p)", tvg_id="starplus.in", url="https://q.test/b")
+        out = self.suggest([primary], [alt], {primary.probe_key: OK, alt.probe_key: OK})
+        self.assertEqual(out["count"], 1)
+        row = out["suggestions"][0]
+        self.assertEqual(row["suggested_url"], alt.request_url)
+        self.assertEqual(row["suggested_identity"], "id:starplus.in")
+        self.assertTrue(row["suggested_healthy"])
+
+    def test_country_conflict_and_same_identity_are_skipped(self):
+        primary = channel(name="Star Plus (1080p)", tvg_id="star.in", url="https://p.test/a")
+        foreign = channel(
+            name="Star Plus (720p)", tvg_id="other.in", url="https://q.test/b"
+        ).with_attribute("tvg-country", "us")
+        sibling = channel(name="Star Plus (720p)", tvg_id="star.in", url="https://s.test/c")
+        # A distinct same-identity URL means the identity is not a
+        # no-candidate gap, so nothing is suggested.
+        out = self.suggest(
+            [primary], [foreign, sibling], {primary.probe_key: OK, foreign.probe_key: OK}
+        )
+        self.assertEqual(out["count"], 0)
+        # A failing primary never earns a suggestion.
+        failing = self.suggest(
+            [primary], [foreign], {primary.probe_key: BAD, foreign.probe_key: OK}
+        )
+        self.assertEqual(failing["count"], 0)
+
+    def test_country_conflict_blocks_but_unknown_country_allows(self):
+        primary = channel(name="Star Plus (1080p)", tvg_id="star.in", url="https://p.test/a")
+        foreign = channel(
+            name="Star Plus (720p)", tvg_id="other.in", url="https://q.test/b"
+        ).with_attribute("tvg-country", "us")
+        # The primary has no declared country here, so the match is allowed;
+        # with both countries declared and different it must be skipped.
+        clash = self.suggest([primary], [foreign], {primary.probe_key: OK, foreign.probe_key: OK})
+        self.assertEqual(clash["count"], 1)
+        declared = channel(
+            name="Star Plus (1080p)", tvg_id="star.in", url="https://p.test/a"
+        ).with_attribute("tvg-country", "in")
+        vetoed = self.suggest(
+            [declared], [foreign], {declared.probe_key: OK, foreign.probe_key: OK}
+        )
+        self.assertEqual(vetoed["count"], 0)
+        zee = channel(name="Zee Cinema (1080p)", tvg_id="zee.in", url="https://p.test/z")
+        zee_alt = channel(name="Zee Cinema (576p)", tvg_id="zeecinema.in", url="https://q.test/z")
+        out = self.suggest([zee], [zee_alt], {zee.probe_key: OK, zee_alt.probe_key: OK})
+        self.assertEqual(out["count"], 1)

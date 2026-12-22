@@ -523,6 +523,7 @@ def validate_epg(
         "rewritten_ids": changed,
         "name_matched": name_matched,
         "name_suggestions": name_suggestions,
+        "aliases": dict(list(aliases.items())[:500]) if isinstance(aliases, dict) else {},
         "header_policy": "keep_unverified" if options.keep_unverified else "verified_only",
     }
     header_urls = settings.epg_urls if options.keep_unverified else tuple(usable_urls)

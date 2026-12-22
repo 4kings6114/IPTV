@@ -72,6 +72,10 @@ class PlaybackOptions:
     detect_anomalies: bool = True
     ffmpeg: str = "ffmpeg"
     ffprobe: str = "ffprobe"
+    # Consecutive hard decode failures before a channel leaves the playlist,
+    # and the per-run cap that keeps a bad night from emptying it.
+    quarantine_after: int = 3
+    quarantine_max: int = 40
 
 
 @dataclass(frozen=True)
@@ -180,9 +184,12 @@ def _load_options(name: str, data: dict):
         or options.timeout > 120
         or options.max_channels > 100
         or options.workers > 8
+        or options.quarantine_after > 10
+        or options.quarantine_max > 200
     ):
         raise ValueError(
-            "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, workers <= 8"
+            "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, "
+            "workers <= 8, quarantine_after <= 10, quarantine_max <= 200"
         )
     return options
 

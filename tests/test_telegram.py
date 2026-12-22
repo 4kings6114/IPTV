@@ -30,6 +30,32 @@ class TelegramTests(unittest.TestCase):
         self.assertIn("https://raw.githubusercontent.com/owner/repo/main/playlist.m3u", text)
         self.assertIn("منابع بازیابی‌شده از کش: 1", text)
 
+    def test_quarantine_and_at_risk_reach_the_summary(self):
+        text = message_text(
+            {
+                "channels": 20,
+                "added": 0,
+                "removed": 1,
+                "quarantined": 4,
+                "at_risk": {"count": 7, "channels": []},
+                "retained_unverified": 0,
+                "unavailable_links": [],
+            },
+            "owner/repo",
+            "123",
+            changed=True,
+        )
+        self.assertIn("قرنطینه پخش: 4", text)
+        self.assertIn("در خطر: 7 لینک منتشرشده", text)
+        plain = message_text(
+            {"channels": 20, "retained_unverified": 0, "unavailable_links": []},
+            "owner/repo",
+            "123",
+            changed=True,
+        )
+        self.assertNotIn("قرنطینه پخش", plain)
+        self.assertNotIn("در خطر", plain)
+
     def test_quick_notification_does_not_report_missing_checks_as_zero_failures(self):
         text = message_text(
             {"mode": "quick", "channels": 100}, "owner/repo", "123", changed=True

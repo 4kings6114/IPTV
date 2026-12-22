@@ -1,5 +1,7 @@
 {
-  "allowed_countries": ["in"],
+  "allowed_countries": [
+    "in"
+  ],
   "blocked_countries": [],
   "blocked_keywords": [],
   "stream_template": "",
@@ -81,8 +83,15 @@
     "dead_hours": 72,
     "dead_max_hours": 168,
     "dead_after_failures": 5,
-    "restricted_hours": 24
+    "restricted_hours": 12
   },
-  "host_limit": {"concurrent": 4, "interval": 0.1, "max_retry_after": 10},
-  "budget": {"max_seconds": 540, "max_http_bytes": 134217728}
+  "host_limit": {
+    "concurrent": 4,
+    "interval": 0.1,
+    "max_retry_after": 10
+  },
+  "budget": {
+    "max_seconds": 540,
+    "max_http_bytes": 134217728
+  }
 }
