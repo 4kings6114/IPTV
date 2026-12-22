@@ -1,34 +1,34 @@
-OK: 4915 channels
-Added: 0 | Removed: 15 | Unavailable links: 2977
-URL changes: 332 | Quality up/down: 43/38 | Recovered: 10
-Checked now: 5982 | Cached successes: 1345 | Dead backoff: 1923
-Retained unverified: 141
-Channels with manual alternative: 989
+OK: 4825 channels
+Added: 0 | Removed: 96 | Unavailable links: 2958
+URL changes: 237 | Quality up/down: 2/1 | Recovered: 51
+Checked now: 1229 | Cached successes: 6106 | Dead backoff: 1918
+Retained unverified: 37
+Channels with manual alternative: 992
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 3926 (no candidate: 3356 | no healthy candidate: 427 | candidate taken: 2 | primary unhealthy: 141)
+Without alternative: 3833 (no candidate: 3369 | no healthy candidate: 425 | candidate taken: 2 | primary unhealthy: 37)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 141 published links failing now — 10 Peach (restricted), 24 Horas [CL] (1080p) (http_error), ACTV (504p) [BE] (http_error)
-EPG: 2343/4915 covered (47.7%) | Missing: 2572 | Rewritten IDs: 664
+At risk: 37 published links failing now — Atrescine (http_error), Az Corazon (720p) (http_error), Beauty ON (http_error)
+EPG: 2281/4825 covered (47.3%) | Missing: 2544 | Rewritten IDs: 630
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
-Uptime: avg 95% over 4682 channels with ≥7 observed days
-Stable list: 4049 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 95% over 4596 channels with ≥7 observed days
+Stable list: 4071 channels (uptime ≥90% over ≥7 days)
   فارسی - تلویزیون: 110
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
   اخبار - فارسی: 23
-  اخبار انگلیسی و سایر زبان‌ها: 318
-  ورزشی: 254
+  اخبار انگلیسی و سایر زبان‌ها: 317
+  ورزشی: 242
   esport -poker: 18
-  موزیک انگلیسی و سایر: 402
-  موزیک راک و کلاسیک: 121
-  فیلم وسریال انگلیسی-سایر: 483
+  موزیک انگلیسی و سایر: 396
+  موزیک راک و کلاسیک: 120
+  فیلم وسریال انگلیسی-سایر: 468
   فیلم اکشن: 16
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2549
-  کارتون انگلیسی و سایر: 222
-  مستند وعلمی انگلیسی-سایر زبان ها: 190
-  سبک زندگی، آشپزی و سفر: 135
+  سرگرمی انگلیسی و سایر: 2516
+  کارتون انگلیسی و سایر: 213
+  مستند وعلمی انگلیسی-سایر زبان ها: 184
+  سبک زندگی، آشپزی و سفر: 128
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-22T16:19:42.967979+00:00
+Published: 2026-12-22T20:45:47.972882+00:00
