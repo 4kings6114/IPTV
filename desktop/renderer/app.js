@@ -357,6 +357,7 @@
       timeshiftMemoryNote: 'بافر HLS در حافظهٔ RAM نگه‌داری می‌شود؛ حالت دیسک وجود ندارد. حالت کم‌مصرف به‌طور پیش‌فرض روشن است و کیفیت HLS را حداکثر به 720p محدود می‌کند.',
       batterySaverDesc: 'به‌طور پیش‌فرض روشن است: بافر پخش را کوچک و کیفیت HLS را حداکثر 720p می‌کند؛ برای کیفیت کامل خاموشش کنید.',
       refreshChannels: 'بروزرسانی شبکه‌ها از مخزن',
+      testRepository: 'آزمون اتصال به مخزن',
       showBuildChanges: 'نمایش تغییرات آخرین بیلد',
       buildChangesTitle: 'تغییرات آخرین بیلد',
       radioMode: 'رادیو / فقط صدا',
@@ -603,6 +604,7 @@
       timeshiftMemoryNote: 'HLS keeps this back-buffer in RAM; it is not disk storage. Resource Saver is on by default and caps HLS at 720p.',
       batterySaverDesc: 'On by default: reduces playback buffers and caps HLS at 720p. Turn it off to restore full quality.',
       refreshChannels: 'Refresh channels from repo',
+      testRepository: 'Test repository connection',
       showBuildChanges: 'Show latest build changes',
       buildChangesTitle: 'Latest build changes',
       radioMode: 'Radio / Audio only',
@@ -720,6 +722,7 @@
     loadedPackId: null,
     packLoadGeneration: 0,
     playlistSync: null,
+    repositoryTest: null,
     loadingError: null,
     packCache: new Map(),  // packId -> {channels, ts}
     buildMeta: null,       // {generatedAt, channels, revision}
@@ -2340,6 +2343,129 @@
     return [PAGES_BASE + clean, RAW_BASE + clean];
   }
 
+  function repositoryRequestFromUrl(rawUrl) {
+    try {
+      const url = new URL(rawUrl);
+      let source = '';
+      let relativePath = '';
+      if (url.protocol !== 'https:' || url.username || url.password || url.hash) return null;
+      if (url.hostname === '4kings6114.github.io' && url.pathname.startsWith('/IPTV/')) {
+        source = 'pages';
+        relativePath = url.pathname.slice('/IPTV/'.length);
+      } else if (url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/4kings6114/IPTV/main/')) {
+        source = 'raw';
+        relativePath = url.pathname.slice('/4kings6114/IPTV/main/'.length);
+      } else return null;
+      if (!relativePath || relativePath.split('/').some(part => !part || part === '.' || part === '..' || !/^[A-Za-z0-9._-]+$/.test(part))) return null;
+      let cacheBust = '';
+      for (const [key, value] of url.searchParams) {
+        if (key !== '_refresh' || cacheBust || !/^\d{1,16}$/.test(value)) return null;
+        cacheBust = value;
+      }
+      return { source, path: relativePath, cacheBust };
+    } catch (_) { return null; }
+  }
+
+  function repositoryRequestTimeout(source, timeoutMs) {
+    // The Pages mirror is a quick first attempt; on a slow route Raw is tried
+    // after at most five seconds instead of waiting out both full timeouts.
+    return source === 'pages' ? Math.min(Number(timeoutMs) || PLAYLIST_REQUEST_TIMEOUT_MS, 5000) : timeoutMs;
+  }
+
+  function repositoryDiagnostic(stage, source, kind, statusCode, elapsedMs, errorCode = '') {
+    return {
+      stage: String(stage || 'repository').slice(0, 24),
+      source: source === 'raw' ? 'raw' : 'pages',
+      kind: String(kind || 'network').slice(0, 24),
+      statusCode: Number.isInteger(statusCode) ? statusCode : 0,
+      errorCode: /^[A-Z0-9_]{2,40}$/.test(String(errorCode || '')) ? String(errorCode) : '',
+      elapsedMs: Math.max(0, Math.min(120000, Math.round(Number(elapsedMs) || 0))),
+    };
+  }
+
+  function repositoryRequestError(diagnostic, message = 'Repository request failed') {
+    const error = new Error(message);
+    error.repositoryDiagnostic = diagnostic;
+    error.repositoryDiagnostics = [diagnostic];
+    return error;
+  }
+
+  async function fetchTextRequest(url, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS, stage = 'repository') {
+    const repoRequest = repositoryRequestFromUrl(url);
+    if (!repoRequest) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+        return { text: await res.text(), diagnostic: null };
+      } finally { clearTimeout(timer); }
+    }
+
+    timeoutMs = repositoryRequestTimeout(repoRequest.source, timeoutMs);
+    const startedAt = Date.now();
+    try {
+      let result;
+      if (window.desktopAPI && typeof window.desktopAPI.fetchRepositoryFile === 'function') {
+        result = await window.desktopAPI.fetchRepositoryFile({ ...repoRequest, timeoutMs });
+      } else {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, { signal: ctrl.signal, cache: 'no-store', redirect: 'follow' });
+          if (!response.ok) result = { ok: false, kind: 'http', statusCode: response.status };
+          else result = { ok: true, text: await response.text(), statusCode: response.status };
+        } finally { clearTimeout(timer); }
+      }
+      const diagnostic = repositoryDiagnostic(stage, repoRequest.source,
+        result && result.ok ? 'ok' : result && result.kind || 'network',
+        result && result.statusCode, result && result.elapsedMs || Date.now() - startedAt, result && result.errorCode);
+      if (!result || !result.ok || typeof result.text !== 'string') {
+        throw repositoryRequestError(diagnostic, 'Repository request did not complete');
+      }
+      return { text: result.text, diagnostic };
+    } catch (error) {
+      if (error && error.repositoryDiagnostic) throw error;
+      const message = String(error && error.name || '').toLowerCase() === 'aborterror' ? 'timeout' : 'network';
+      throw repositoryRequestError(repositoryDiagnostic(stage, repoRequest.source, message, 0, Date.now() - startedAt));
+    }
+  }
+
+  function compactRepositoryDiagnostics(items) {
+    const seen = new Set();
+    const result = [];
+    for (const item of Array.isArray(items) ? items : []) {
+      if (!item) continue;
+      const key = [item.stage, item.source, item.kind, item.statusCode || 0].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(item);
+    }
+    return result.slice(-12);
+  }
+
+  function formatRepositoryDiagnostic(item) {
+    const fa = state.lang === 'fa';
+    const source = item.source === 'raw' ? 'GitHub Raw' : 'GitHub Pages';
+    const stageNames = {
+      publication: fa ? 'فراداده' : 'manifest',
+      primary: fa ? 'فهرست اصلی' : 'main playlist',
+      alternate: fa ? 'فهرست جایگزین' : 'alternates',
+      backup: fa ? 'فهرست پشتیبان' : 'backup',
+      'build-summary': fa ? 'خلاصهٔ ساخت' : 'build summary',
+      'connection-test': fa ? 'آزمون اتصال' : 'connection test',
+    };
+    const kindNames = {
+      ok: fa ? 'موفق' : 'OK', http: fa ? `HTTP ${item.statusCode || 0}` : `HTTP ${item.statusCode || 0}`,
+      timeout: fa ? 'مهلت تمام شد' : 'timeout', dns: 'DNS', tls: 'TLS', network: fa ? 'خطای شبکه' : 'network error',
+      redirect: fa ? 'تغییر مسیر مسدود شد' : 'redirect blocked', 'too-large': fa ? 'فایل بیش‌ازحد بزرگ' : 'file too large',
+      integrity: fa ? 'تطبیق صحت ناموفق' : 'integrity mismatch', invalid: fa ? 'پاسخ نامعتبر' : 'invalid response',
+    };
+    const elapsed = `${Math.round(item.elapsedMs || 0)} ms`;
+    const code = /^[A-Z0-9_]{2,40}$/.test(String(item.errorCode || '')) ? ` (${item.errorCode})` : '';
+    return `${stageNames[item.stage] || item.stage} · ${source}: ${kindNames[item.kind] || item.kind}${code} · ${elapsed}`;
+  }
+
   function countM3uEntries(text) {
     const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
     const firstLine = lines.find(line => line.trim());
@@ -2382,20 +2508,31 @@
     return { channelCount, revision: manifest.revision || '' };
   }
 
-  async function fetchPublicationManifest(force = false) {
+  async function fetchPublicationManifest(force = false, diagnostics = []) {
     const cached = publicationManifestCache;
     if (!force && cached.value && Date.now() - cached.ts < MANIFEST_CACHE_TTL_MS) return cached.value;
     for (const url of candidateUrls('publication.json')) {
+      const requestUrl = force ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}` : url;
       try {
-        const requestUrl = force ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}` : url;
-        const parsed = JSON.parse(await fetchText(requestUrl, MANIFEST_REQUEST_TIMEOUT_MS));
+        const repoRequest = repositoryRequestFromUrl(requestUrl);
+        const request = await fetchTextRequest(requestUrl, repositoryRequestTimeout(repoRequest && repoRequest.source, MANIFEST_REQUEST_TIMEOUT_MS), 'publication');
+        if (request.diagnostic) diagnostics.push(request.diagnostic);
+        const parsed = JSON.parse(request.text);
         if (!parsed || parsed.schema_version !== 1 || typeof parsed.revision !== 'string' ||
             !parsed.revision || !parsed.files || typeof parsed.files !== 'object' || Array.isArray(parsed.files)) {
-          throw new Error('Unsupported publication manifest');
+          const invalid = repositoryDiagnostic('publication', repositoryRequestFromUrl(requestUrl)?.source, 'invalid', 200, request.diagnostic && request.diagnostic.elapsedMs);
+          diagnostics.push(invalid);
+          throw repositoryRequestError(invalid, 'Repository publication metadata is invalid');
         }
         publicationManifestCache = { value: parsed, ts: Date.now() };
         return parsed;
-      } catch (_) { /* try the independent URL form */ }
+      } catch (error) {
+        if (error && error.repositoryDiagnostic) diagnostics.push(...error.repositoryDiagnostics.filter(item => !diagnostics.includes(item)));
+        else {
+          const request = repositoryRequestFromUrl(requestUrl);
+          if (request) diagnostics.push(repositoryDiagnostic('publication', request.source, 'invalid', 0, 0));
+        }
+      }
     }
     // A previously verified manifest can still validate the local playlist if
     // the metadata endpoints are temporarily unavailable.
@@ -2405,40 +2542,46 @@
 
   async function fetchTextWithFallback(relativePath, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS, options = {}) {
     const urls = candidateUrls(relativePath);
+    const attempts = [];
     let lastErr = null;
+    const stage = options.stage || (/alternatives/i.test(relativePath) ? 'alternate' : /backup/i.test(relativePath) ? 'backup' : 'primary');
     for (const url of urls) {
+      const requestUrl = options.cacheBust
+        ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}`
+        : url;
       try {
-        // Forced refreshes use a unique URL in addition to cache:no-store.
-        const requestUrl = options.cacheBust
-          ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}`
-          : url;
-        const text = await fetchText(requestUrl, timeoutMs);
-        if (!text || !text.trim()) throw new Error('Empty response for ' + relativePath);
+        const repoRequest = repositoryRequestFromUrl(requestUrl);
+        const request = await fetchTextRequest(requestUrl, repositoryRequestTimeout(repoRequest && repoRequest.source, timeoutMs), stage);
+        if (request.diagnostic) attempts.push(request.diagnostic);
+        if (!request.text || !request.text.trim()) throw repositoryRequestError(
+          repositoryDiagnostic(stage, repositoryRequestFromUrl(requestUrl)?.source, 'invalid', 200, request.diagnostic && request.diagnostic.elapsedMs),
+          'Repository returned an empty file');
         if (/\.m3u$/i.test(String(relativePath || ''))) {
-          await validatePublishedPlaylist(text, relativePath, options.manifest || null);
+          try { await validatePublishedPlaylist(request.text, relativePath, options.manifest || null); }
+          catch (_) {
+            attempts.push(repositoryDiagnostic(stage, repositoryRequestFromUrl(requestUrl)?.source, 'integrity', 200, request.diagnostic && request.diagnostic.elapsedMs));
+            throw repositoryRequestError(attempts[attempts.length - 1], 'Repository playlist integrity validation failed');
+          }
         }
-        return { text, url: requestUrl };
-      } catch (e) {
-        lastErr = e;
+        if (Array.isArray(options.diagnostics)) options.diagnostics.push(...attempts);
+        return { text: request.text, url: requestUrl, diagnostics: attempts };
+      } catch (error) {
+        lastErr = error;
+        if (error && Array.isArray(error.repositoryDiagnostics)) attempts.push(...error.repositoryDiagnostics);
+        else {
+          const request = repositoryRequestFromUrl(requestUrl);
+          if (request) attempts.push(repositoryDiagnostic(stage, request.source, 'network', 0, 0));
+        }
       }
     }
-    throw lastErr || new Error('Failed to fetch: ' + relativePath);
+    const error = lastErr || new Error('Repository request failed');
+    error.repositoryDiagnostics = attempts.slice(-4);
+    if (Array.isArray(options.diagnostics)) options.diagnostics.push(...attempts);
+    throw error;
   }
 
   async function fetchText(url, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    try {
-      const res = await fetch(url, {
-        signal: ctrl.signal,
-        cache: 'no-store',
-        redirect: 'follow',
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-      return await res.text();
-    } finally {
-      clearTimeout(timer);
-    }
+    return (await fetchTextRequest(url, timeoutMs, 'repository')).text;
   }
 
   async function fetchBuildMeta() {
@@ -2569,20 +2712,27 @@
 
   function summarizePlaylistLoadError(error) {
     const raw = String(error && error.message || error || '').toLowerCase();
+    const diagnostics = error && Array.isArray(error.repositoryDiagnostics) ? error.repositoryDiagnostics : [];
+    const kinds = new Set(diagnostics.map(item => item.kind));
     const fa = state.lang === 'fa';
-    if (/checksum|sha-256|integrity|publication manifest|does not match/.test(raw)) {
-      return fa ? 'اعتبارسنجی نسخهٔ مخزن موفق نبود؛ دادهٔ تازه استفاده نشد.' : 'Repository integrity validation failed; new data was not applied.';
+    if (kinds.has('integrity') || /checksum|sha-256|integrity|publication manifest|does not match/.test(raw)) {
+      return fa ? 'اعتبارسنجی نسخهٔ مخزن موفق نبود؛ فایل تازه اعمال نشد.' : 'Repository integrity validation failed; new data was not applied.';
     }
-    if (/abort|timeout|timed out/.test(raw)) {
+    if (kinds.has('timeout') || /abort|timeout|timed out/.test(raw)) {
       return fa ? 'پاسخ مخزن در مهلت تعیین‌شده نرسید.' : 'The repository did not respond before the timeout.';
     }
-    if (/http \d{3}/.test(raw)) {
-      return fa ? 'مخزن پاسخ خطا داد؛ مسیر جایگزین هم بررسی شد.' : 'The repository returned an error; its fallback was also tried.';
+    if (kinds.has('dns')) return fa ? 'نام میزبان مخزن در DNS پیدا نشد؛ DNS یا فیلتر شبکه را بررسی کنید.' : 'The repository host could not be resolved; check DNS or network filtering.';
+    if (kinds.has('tls')) return fa ? 'اتصال امن TLS به مخزن برقرار نشد؛ ساعت سیستم و گواهی شبکه را بررسی کنید.' : 'A secure TLS connection to the repository failed; check system time and network certificates.';
+    if (kinds.has('http') || /http \d{3}/.test(raw)) {
+      const status = diagnostics.find(item => item.statusCode)?.statusCode;
+      return fa ? `مخزن پاسخ HTTP ${status || 'خطا'} داد؛ مسیر جایگزین هم بررسی شد.` : `The repository returned HTTP ${status || 'error'}; its fallback was also tried.`;
     }
-    if (/m3u|playlist|channel entries|empty/.test(raw)) {
+    if (kinds.has('network')) return fa ? 'ارتباط شبکه با مخزن برقرار نشد؛ پروکسی، فایروال یا اتصال را بررسی کنید.' : 'A network connection to the repository failed; check proxy, firewall, or connectivity.';
+    if (kinds.has('too-large')) return fa ? 'فایل مخزن از حد مجاز بزرگ‌تر بود؛ دریافت متوقف شد.' : 'The repository file exceeded the allowed size; download was stopped.';
+    if (/m3u|playlist|channel entries|empty/.test(raw) || kinds.has('invalid')) {
       return fa ? 'فایل دریافتی پلی‌لیست معتبر یا کامل نبود.' : 'The downloaded playlist was invalid or incomplete.';
     }
-    return fa ? 'دریافت از مخزن ناموفق بود؛ اتصال را بررسی کنید.' : 'Could not refresh from the repository; check the connection.';
+    return fa ? 'دریافت از مخزن ناموفق بود؛ جزئیات امن اتصال را در وضعیت همگام‌سازی ببینید.' : 'Could not refresh from the repository; see the safe sync diagnostics.';
   }
 
   function playlistSourceLabel(host) {
@@ -2593,16 +2743,34 @@
 
   function renderPlaylistSyncStatus() {
     const box = document.getElementById('playlistConnectionStatus');
-    if (!box) return;
+    const testBox = document.getElementById('repositoryTestResult');
     const fa = state.lang === 'fa';
     const sync = state.playlistSync;
+    if (testBox) {
+      if (!state.repositoryTest) {
+        testBox.textContent = fa ? 'آزمون فقط فرادادهٔ مخزن را می‌خواند؛ هیچ لینکی از کانال‌ها بررسی نمی‌شود.'
+          : 'The test reads repository metadata only; no channel or stream URLs are checked.';
+      } else {
+        const testLines = [state.repositoryTest.running
+          ? (fa ? 'آزمون اتصال مخزن در حال اجراست…' : 'Repository connection test is running…')
+          : (fa ? 'نتیجهٔ آخرین آزمون اتصال:' : 'Last repository test:')];
+        if (Array.isArray(state.repositoryTest.diagnostics)) state.repositoryTest.diagnostics.forEach(item => testLines.push(formatRepositoryDiagnostic(item)));
+        testBox.textContent = testLines.join('\n');
+      }
+      testBox.className = 'diag-log playlist-sync-status ' +
+        (state.repositoryTest && !state.repositoryTest.running && state.repositoryTest.diagnostics.some(item => item.kind !== 'ok') ? 'warn' : '');
+    }
+    if (!box) return;
+    const lines = [];
+    if (!sync) lines.push(fa ? 'هنوز وضعیت همگام‌سازی ثبت نشده است.' : 'No playlist sync status recorded yet.');
     if (!sync) {
-      box.textContent = fa ? 'هنوز وضعیت همگام‌سازی ثبت نشده است.' : 'No playlist sync status recorded yet.';
-      box.className = 'diag-log playlist-sync-status';
+      box.textContent = lines.join('\n');
+      box.className = 'diag-log playlist-sync-status ' + (state.repositoryTest && !state.repositoryTest.running && state.repositoryTest.diagnostics.some(item => item.kind !== 'ok') ? 'warn' : '');
       return;
     }
     const labels = {
       online: fa ? 'همگام‌سازی آنلاین موفق' : 'Online sync successful',
+      'online-degraded': fa ? 'فهرست اصلی دریافت شد؛ برخی آینه‌ها در دسترس نبودند' : 'Main playlist loaded; some mirrors were unavailable',
       refreshing: fa ? 'در حال همگام‌سازی' : 'Sync in progress',
       'local-cache': fa ? 'آفلاین — استفاده از کش محلی' : 'Offline — using local cache',
       'stale-current': fa ? 'تازه‌سازی ناموفق — فهرست جاری حفظ شد' : 'Refresh failed — current playlist kept',
@@ -2610,7 +2778,7 @@
       'custom-source': fa ? 'منبع دلخواه بارگذاری شد' : 'Custom source loaded',
       'local-file': fa ? 'فایل محلی بارگذاری شد' : 'Local file loaded',
     };
-    const lines = [labels[sync.kind] || (fa ? 'وضعیت همگام‌سازی' : 'Sync status')];
+    lines.push(labels[sync.kind] || (fa ? 'وضعیت همگام‌سازی' : 'Sync status'));
     if (sync.sourceHost) lines.push((fa ? 'مسیر: ' : 'Endpoint: ') + playlistSourceLabel(sync.sourceHost));
     if (sync.revision) lines.push((fa ? 'نسخهٔ مخزن: ' : 'Repository revision: ') + sync.revision.slice(0, 12));
     if (Number.isInteger(sync.verifiedCount) && Number.isInteger(sync.fileCount)) {
@@ -2627,9 +2795,16 @@
       if (!Number.isNaN(when.getTime())) lines.push((fa ? 'آخرین نسخهٔ بارگذاری‌شده: ' : 'Loaded at: ') + when.toLocaleString(fa ? 'fa-IR' : 'en-US'));
     }
     if (sync.refreshing) lines.push(fa ? 'در حال بررسی نسخهٔ تازه؛ فهرست فعلی و پخش دست‌نخورده می‌مانند.' : 'Checking for an update; the current list and playback stay in place.');
+    if (sync.mirrorsPending) lines.push(fa ? 'فهرست اصلی آماده است؛ دریافت آینه‌ها در پس‌زمینه ادامه دارد.' : 'Main list is ready; mirror files are still downloading in the background.');
     if (sync.error) lines.push((fa ? 'جزئیات: ' : 'Details: ') + sync.error);
+    if (Array.isArray(sync.diagnostics) && sync.diagnostics.length) {
+      lines.push(fa ? 'جزئیات امن درخواست‌ها:' : 'Safe request diagnostics:');
+      sync.diagnostics.slice(-8).forEach(item => lines.push(formatRepositoryDiagnostic(item)));
+    }
     box.textContent = lines.join('\n');
-    box.className = 'diag-log playlist-sync-status ' + (sync.kind === 'error' || sync.kind === 'stale-current' ? 'warn' : sync.kind === 'online' ? 'good' : '');
+    const warning = ['error', 'stale-current', 'online-degraded'].includes(sync.kind) ||
+      (state.repositoryTest && !state.repositoryTest.running && state.repositoryTest.diagnostics.some(item => item.kind !== 'ok'));
+    box.className = 'diag-log playlist-sync-status ' + (warning ? 'warn' : sync.kind === 'online' ? 'good' : '');
   }
 
   async function loadPack(pack, options = {}) {
@@ -2661,59 +2836,88 @@
       return channels;
     }
 
-    const manifest = await fetchPublicationManifest(force);
-    const fetchOptions = { cacheBust: force, manifest };
-    const [primaryRes, altRes, backupRes] = await Promise.allSettled([
-      fetchTextWithFallback(pack.path, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions),
-      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions) : Promise.resolve({ text: '' }),
-      pack.backupPath ? fetchTextWithFallback(pack.backupPath, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions) : Promise.resolve({ text: '' }),
-    ]);
-
-    if (primaryRes.status !== 'fulfilled') {
-      throw primaryRes.reason || new Error('Primary playlist fetch failed');
+    const diagnostics = [];
+    const manifest = await fetchPublicationManifest(force, diagnostics);
+    const fetchOptions = { cacheBust: force, manifest, diagnostics };
+    let primaryRes;
+    try {
+      primaryRes = await fetchTextWithFallback(pack.path, PLAYLIST_REQUEST_TIMEOUT_MS, { ...fetchOptions, stage: 'primary' });
+    } catch (error) {
+      error.repositoryDiagnostics = compactRepositoryDiagnostics([...diagnostics, ...(error.repositoryDiagnostics || [])]);
+      throw error;
     }
 
-    const primaryEntries = parseM3u(primaryRes.value.text);
+    const primaryEntries = parseM3u(primaryRes.text);
     if (primaryEntries.length === 0) throw new Error('Empty playlist');
     const primaryMetadata = manifest && manifest.files && manifest.files[pack.path];
     if (primaryMetadata && primaryEntries.length !== primaryMetadata.channels) throw new Error('Parsed playlist count does not match publication manifest');
 
-    const altText = altRes.status === 'fulfilled' ? altRes.value.text : '';
-    const backupText = backupRes.status === 'fulfilled' ? backupRes.value.text : '';
-    const altEntries = altText ? parseM3u(altText) : [];
-    const backupEntries = backupText ? parseM3u(backupText) : [];
-    const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
-    if (previousText) announcePlaylistChanges(comparePlaylistText(previousText, primaryRes.value.text));
-
-    const fetchedPaths = [
-      { path: pack.path, ok: true },
-      ...(pack.alternativesPath ? [{ path: pack.alternativesPath, ok: !!altText }] : []),
-      ...(pack.backupPath ? [{ path: pack.backupPath, ok: !!backupText }] : []),
-    ];
-    const verifiedCount = fetchedPaths.filter(item => item.ok && manifest && manifest.files && manifest.files[item.path] && manifest.files[item.path].sha256).length;
-    let sourceHost = '';
-    try { sourceHost = new URL(primaryRes.value.url).hostname; } catch (_) {}
-    const sync = {
+    const sourceHost = (() => { try { return new URL(primaryRes.url).hostname; } catch (_) { return ''; } })();
+    const baseChannels = buildChannelsWithMirrors(pack.id, primaryEntries, [], []);
+    const requestedFiles = [pack.path, pack.alternativesPath, pack.backupPath].filter(Boolean);
+    const initialSync = {
       kind: 'online', packId: pack.id, at: Date.now(), sourceHost,
       revision: manifest && manifest.revision || '',
-      verifiedCount, fileCount: fetchedPaths.length,
-      availableFiles: fetchedPaths.filter(item => item.ok).length,
+      verifiedCount: primaryMetadata && primaryMetadata.sha256 ? 1 : 0,
+      fileCount: requestedFiles.length, availableFiles: 1, mirrorsPending: true,
+      diagnostics: compactRepositoryDiagnostics(diagnostics),
     };
-    if (isCurrentLoad()) {
-      state.playlistSync = sync;
-    }
-    state.packCache.set(pack.id, { channels, ts: now, sync });
-    await saveCachedPackText(pack.id, primaryRes.value.text, {
-      alternativesText: altText,
-      backupText,
-      revision: sync.revision,
-      sourceHost,
-      verified: !!primaryMetadata,
-      verifiedCount,
-      fileCount: fetchedPaths.length,
+    if (isCurrentLoad()) state.playlistSync = initialSync;
+    state.packCache.set(pack.id, { channels: baseChannels, ts: now, sync: initialSync });
+    await saveCachedPackText(pack.id, primaryRes.text, {
+      alternativesText: '', backupText: '', revision: initialSync.revision, sourceHost,
+      verified: !!primaryMetadata, verifiedCount: initialSync.verifiedCount, fileCount: requestedFiles.length,
     });
     if (isCurrentLoad()) renderPlaylistSyncStatus();
-    return channels;
+    if (previousText) announcePlaylistChanges(comparePlaylistText(previousText, primaryRes.text));
+
+    // The verified primary list is usable now. Fetch the larger mirror bundles
+    // asynchronously so a slow optional endpoint cannot hold the first render.
+    Promise.allSettled([
+      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, PLAYLIST_REQUEST_TIMEOUT_MS,
+        { ...fetchOptions, stage: 'alternate' }) : Promise.resolve({ text: '' }),
+      pack.backupPath ? fetchTextWithFallback(pack.backupPath, PLAYLIST_REQUEST_TIMEOUT_MS,
+        { ...fetchOptions, stage: 'backup' }) : Promise.resolve({ text: '' }),
+    ]).then(async ([altRes, backupRes]) => {
+      const altText = altRes.status === 'fulfilled' ? altRes.value.text : '';
+      const backupText = backupRes.status === 'fulfilled' ? backupRes.value.text : '';
+      const altEntries = altText ? parseM3u(altText) : [];
+      const backupEntries = backupText ? parseM3u(backupText) : [];
+      const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
+      const fetched = [
+        { path: pack.path, ok: true },
+        ...(pack.alternativesPath ? [{ path: pack.alternativesPath, ok: !!altText }] : []),
+        ...(pack.backupPath ? [{ path: pack.backupPath, ok: !!backupText }] : []),
+      ];
+      const verifiedCount = fetched.filter(item => item.ok && manifest && manifest.files && manifest.files[item.path] && manifest.files[item.path].sha256).length;
+      const finalSync = {
+        ...initialSync,
+        at: Date.now(),
+        verifiedCount,
+        availableFiles: fetched.filter(item => item.ok).length,
+        mirrorsPending: false,
+        diagnostics: compactRepositoryDiagnostics(diagnostics),
+      };
+      if (fetched.some(item => !item.ok)) finalSync.kind = 'online-degraded';
+      state.packCache.set(pack.id, { channels, ts: now, sync: finalSync });
+      await saveCachedPackText(pack.id, primaryRes.text, {
+        alternativesText: altText, backupText, revision: finalSync.revision, sourceHost,
+        verified: !!primaryMetadata, verifiedCount, fileCount: requestedFiles.length,
+      });
+      if (isCurrentLoad()) {
+        state.playlistSync = finalSync;
+        renderPlaylistSyncStatus();
+        if (typeof options.onEnrichment === 'function') options.onEnrichment(channels, finalSync);
+      }
+    }).catch(error => {
+      if (isCurrentLoad()) {
+        state.playlistSync = { ...initialSync, mirrorsPending: false, kind: 'online-degraded',
+          diagnostics: compactRepositoryDiagnostics([...diagnostics, ...(error.repositoryDiagnostics || [])]) };
+        renderPlaylistSyncStatus();
+      }
+    });
+
+    return baseChannels;
   }
 
   async function loadCustomPack(pack) {
@@ -4372,11 +4576,26 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Refresh build metadata in the background; it does not replace the loaded catalog.
     refreshBuildMeta();
 
+    let firstRenderComplete = false;
+    let pendingEnrichedChannels = null;
+    const applyEnrichedChannels = channels => {
+      if (generation !== state.packLoadGeneration || state.nav !== 'home' || state.loadedPackId !== pack.id) return;
+      state.channels = channels;
+      state.groups = computeGroups(channels);
+      applyFilter();
+      renderGroups();
+      renderChannelList();
+      renderPlaylistSyncStatus();
+    };
+
     try {
       setStatus(keepCurrentList
         ? (state.lang === 'fa' ? 'در حال بررسی نسخهٔ تازه؛ فهرست فعلی حفظ شده است' : 'Checking for updates; keeping the current list')
         : t('loadingPlaylist'));
-      const channels = await loadPack(pack, { force, generation });
+      const channels = await loadPack(pack, { force, generation, onEnrichment: enriched => {
+        if (!firstRenderComplete) pendingEnrichedChannels = enriched;
+        else applyEnrichedChannels(enriched);
+      } });
       if (generation !== state.packLoadGeneration) return;
       // Prepare the replacement completely before swapping the visible catalog.
       const groups = computeGroups(channels);
@@ -4407,6 +4626,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (!target) target = state.filteredChannels[0];
         selectChannel(target.key, false);
       }
+      firstRenderComplete = true;
+      if (pendingEnrichedChannels) applyEnrichedChannels(pendingEnrichedChannels);
     } catch (err) {
       if (generation !== state.packLoadGeneration) return;
       console.error('Load pack failed', err);
@@ -4417,7 +4638,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
       if (keepCurrentList) {
         state.loadingError = null;
-        state.playlistSync = { ...(state.playlistSync || {}), kind: 'stale-current', refreshing: false, attemptedAt: Date.now(), error: safeError };
+        state.playlistSync = { ...(state.playlistSync || {}), kind: 'stale-current', refreshing: false, attemptedAt: Date.now(), error: safeError,
+          diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []) };
         renderPlaylistSyncStatus();
         renderGroups();
         renderChannelList();
@@ -4462,6 +4684,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
               verifiedCount: Number.isInteger(fallback.verifiedCount) ? fallback.verifiedCount : (fallback.verified ? 1 : 0),
               fileCount: Number.isInteger(fallback.fileCount) ? fallback.fileCount : fileCount,
               availableFiles, error: safeError,
+              diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []),
             };
             state.playlistSync = sync;
             state.packCache.set(pack.id, { channels: state.channels, ts: Date.now(), sync });
@@ -4485,7 +4708,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           }
         } catch (_) { /* invalid cache; keep the useful error state */ }
       }
-      state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError, verifiedCount: 0, fileCount: 0 };
+      state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError,
+        verifiedCount: 0, fileCount: 0, diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []) };
       renderPlaylistSyncStatus();
     }
   }
@@ -7178,6 +7402,38 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       showToast(state.lang==='fa' ? 'لاگ پاک شد' : 'Log cleared', 'good');
     });
 
+    async function testRepositoryConnection() {
+      const button = document.getElementById('btnTestRepository');
+      if (state.repositoryTest && state.repositoryTest.running) return;
+      if (button) button.disabled = true;
+      state.repositoryTest = { running: true, diagnostics: [] };
+      renderPlaylistSyncStatus();
+      const diagnostics = [];
+      const candidates = candidateUrls('publication.json');
+      for (const source of ['pages', 'raw']) {
+        const url = candidates.find(candidate => repositoryRequestFromUrl(candidate)?.source === source);
+        if (!url) continue;
+        try {
+          const request = await fetchTextRequest(`${url}?_refresh=${Date.now()}`, MANIFEST_REQUEST_TIMEOUT_MS, 'connection-test');
+          const parsed = JSON.parse(request.text);
+          if (!parsed || parsed.schema_version !== 1 || typeof parsed.revision !== 'string' || !parsed.files) {
+            diagnostics.push(repositoryDiagnostic('connection-test', source, 'invalid', 200, request.diagnostic && request.diagnostic.elapsedMs));
+          } else diagnostics.push(request.diagnostic || repositoryDiagnostic('connection-test', source, 'ok', 200, 0));
+        } catch (error) {
+          if (error && Array.isArray(error.repositoryDiagnostics)) diagnostics.push(...error.repositoryDiagnostics);
+          else diagnostics.push(repositoryDiagnostic('connection-test', source, 'network', 0, 0));
+        }
+      }
+      state.repositoryTest = { running: false, at: Date.now(), diagnostics: diagnostics.slice(-4) };
+      if (button) button.disabled = false;
+      renderPlaylistSyncStatus();
+      const succeeded = diagnostics.some(item => item.kind === 'ok');
+      logEvent(succeeded ? 'info' : 'warn', succeeded ? 'Repository metadata connection test completed' : 'Repository metadata connection test failed');
+      showToast(succeeded
+        ? (state.lang === 'fa' ? 'آزمون مخزن: دست‌کم یک مسیر پاسخ داد.' : 'Repository test: at least one endpoint responded.')
+        : (state.lang === 'fa' ? 'آزمون مخزن ناموفق بود؛ جزئیات در وضعیت اتصال است.' : 'Repository test failed; see connection status for details.'), succeeded ? 'good' : 'warn');
+    }
+
     async function refreshChannelsFromRepo() {
       showToast(state.lang==='fa' ? 'در حال دریافت آخرین نسخه کانال‌ها از مخزن...' : 'Refreshing channels from repo...', 'good');
       try {
@@ -7192,15 +7448,19 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           catch (error) {
             if (generation === state.packLoadGeneration) {
               state.playlistSync = { ...(state.playlistSync || {}), kind: 'error', packId: pack.id,
-                attemptedAt: Date.now(), error: summarizePlaylistLoadError(error), verifiedCount: 0, fileCount: 0 };
+                attemptedAt: Date.now(), error: summarizePlaylistLoadError(error), verifiedCount: 0, fileCount: 0,
+                diagnostics: compactRepositoryDiagnostics(error.repositoryDiagnostics || []) };
               renderPlaylistSyncStatus();
             }
           }
           if (generation !== state.packLoadGeneration) return;
         }
         renderSettings();
-        if (state.playlistSync && ['online', 'custom-source', 'local-file'].includes(state.playlistSync.kind)) {
-          showToast(state.lang==='fa' ? 'کانال‌ها با موفقیت بروزرسانی شد' : 'Channels refreshed successfully', 'good');
+        if (state.playlistSync && ['online', 'online-degraded', 'custom-source', 'local-file'].includes(state.playlistSync.kind)) {
+          const degraded = state.playlistSync.kind === 'online-degraded';
+          showToast(degraded
+            ? (state.lang === 'fa' ? 'فهرست اصلی به‌روز شد؛ بعضی آینه‌ها دریافت نشدند.' : 'Main playlist updated; some mirrors could not be fetched.')
+            : (state.lang==='fa' ? 'کانال‌ها با موفقیت بروزرسانی شد' : 'Channels refreshed successfully'), degraded ? 'warn' : 'good');
         } else {
           showToast(state.lang==='fa' ? 'نسخهٔ تازه دریافت نشد؛ فهرست قبلی یا کش حفظ شد.' : 'No new online version was applied; the current or cached list was kept.', 'warn');
         }
@@ -7214,6 +7474,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     });
     const btnRefreshChannels = document.getElementById('btnRefreshChannels');
     if (btnRefreshChannels) btnRefreshChannels.addEventListener('click', refreshChannelsFromRepo);
+    const btnTestRepository = document.getElementById('btnTestRepository');
+    if (btnTestRepository) btnTestRepository.addEventListener('click', testRepositoryConnection);
     const btnShowBuildChanges = document.getElementById('btnShowBuildChanges');
     if (btnShowBuildChanges) btnShowBuildChanges.addEventListener('click', showLatestBuildChanges);
     const btnRefreshEpg = document.getElementById('btnRefreshEpg');
@@ -7975,7 +8237,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       .catch(err => {
         if (generation !== state.packLoadGeneration) return;
         const safeError = summarizePlaylistLoadError(err);
-        state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError, verifiedCount: 0, fileCount: 0 };
+        state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError,
+        verifiedCount: 0, fileCount: 0, diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []) };
         renderPlaylistSyncStatus();
         logEvent('warn', 'Startup playlist refresh failed: ' + pack.id + ' (' + safeError + ')');
       });

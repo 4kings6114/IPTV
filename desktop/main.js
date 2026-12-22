@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, Tray, nativeImage, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, Tray, nativeImage, powerSaveBlocker, net } = require('electron');
 const dns = require('dns');
 const path = require('path');
 const fs = require('fs');
@@ -8,6 +8,8 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { Transform } = require('stream');
 const { pipeline } = require('stream/promises');
+const { createRepositoryFetcher } = require('./repository-fetch');
+const fetchRepositoryFile = createRepositoryFetcher({ fetchImpl: (url, options) => net.fetch(url, options) });
 
 let mainWindow = null;
 let tray = null;
@@ -312,6 +314,11 @@ ipcMain.handle('get-app-version', () => app.getVersion());
 function isTrustedRenderer(event) {
   return !!(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents && event.senderFrame === event.sender.mainFrame);
 }
+
+ipcMain.handle('fetch-repository-file', async (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer', elapsedMs: 0 };
+  return fetchRepositoryFile(payload);
+});
 
 function cleanStreamHeaderValue(value, maxLength = 2048) {
   return String(value || '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, maxLength).trim();

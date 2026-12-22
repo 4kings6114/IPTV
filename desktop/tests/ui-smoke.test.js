@@ -59,8 +59,11 @@ test('About external-link action invokes the desktop bridge', async () => {
 test('repository playlists are fetched with a short timeout and checked against the publication manifest', async () => {
   assert.match(app, /PLAYLIST_REQUEST_TIMEOUT_MS = 12000/);
   assert.match(app, /MANIFEST_REQUEST_TIMEOUT_MS = 6000/);
-  assert.match(app, /fetchPublicationManifest\(force\)/);
-  assert.match(app, /fetchTextWithFallback\(pack\.path, PLAYLIST_REQUEST_TIMEOUT_MS, fetchOptions\)/);
+  assert.match(app, /fetchPublicationManifest\(force, diagnostics\)/);
+  assert.match(app, /fetchTextWithFallback\(pack\.path, PLAYLIST_REQUEST_TIMEOUT_MS, \{ \.\.\.fetchOptions, stage: 'primary' \}\)/);
+  assert.match(app, /Main list is ready; mirror files are still downloading in the background/);
+  assert.match(app, /fetchRepositoryFile\(\{ \.\.\.repoRequest, timeoutMs \}\)/);
+  assert.match(html, /id="btnTestRepository"/);
   assert.match(app, /Loaded last-good playlist bundle from local cache/);
   assert.match(app, /totalLength > 8000000/);
   assert.match(app, /function openPlaylistCacheDb\(/);
@@ -87,6 +90,77 @@ test('repository playlists are fetched with a short timeout and checked against 
     ...manifest, files: { 'playlist.m3u': { ...manifest.files['playlist.m3u'], sha256: '0'.repeat(64) } },
   }), /checksum does not match/);
   await assert.rejects(() => context.validatePublishedPlaylist('#EXTM3U\n', 'playlist.m3u', null), /no complete channel entries/);
+});
+
+test('repository diagnostic button checks only publication metadata, never channel streams', () => {
+  const code = extractBlock('async function testRepositoryConnection()', '\n    async function refreshChannelsFromRepo');
+  assert.match(code, /candidateUrls\('publication\.json'\)/);
+  assert.match(code, /fetchTextRequest\(/);
+  assert.doesNotMatch(code, /\.m3u|playChannel|probePlaylist|playback/i);
+  assert.match(app, /The repository host could not be resolved/);
+  assert.match(app, /A secure TLS connection to the repository failed/);
+  assert.match(app, /Safe request diagnostics/);
+});
+
+test('repository diagnostics name the stage and response class without leaking full URLs', () => {
+  const code = extractBlock('function formatRepositoryDiagnostic(', '\n  function countM3uEntries');
+  const context = { state: { lang: 'en' } };
+  vm.runInNewContext(`${code}; this.formatRepositoryDiagnostic = formatRepositoryDiagnostic;`, context);
+  const line = context.formatRepositoryDiagnostic({ stage: 'primary', source: 'raw', kind: 'http', statusCode: 503, elapsedMs: 850 });
+  assert.match(line, /main playlist/);
+  assert.match(line, /GitHub Raw/);
+  assert.match(line, /HTTP 503/);
+  assert.match(line, /850 ms/);
+  assert.doesNotMatch(line, /https?:\/\//);
+});
+
+test('repository URL parser rejects arbitrary hosts and path traversal before using the trusted bridge', () => {
+  const code = extractBlock('function repositoryRequestFromUrl(', '\n  function repositoryDiagnostic');
+  const context = { URL };
+  vm.runInNewContext(`${code}; this.repositoryRequestFromUrl = repositoryRequestFromUrl;`, context);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.repositoryRequestFromUrl('https://4kings6114.github.io/IPTV/playlist.m3u'))),
+    { source: 'pages', path: 'playlist.m3u', cacheBust: '' });
+  assert.equal(context.repositoryRequestFromUrl('https://example.invalid/IPTV/playlist.m3u'), null);
+  assert.equal(context.repositoryRequestFromUrl('https://raw.githubusercontent.com/other/repo/main/playlist.m3u'), null);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.repositoryRequestFromUrl('https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u?_refresh=12345'))),
+    { source: 'raw', path: 'playlist.m3u', cacheBust: '12345' });
+  assert.equal(context.repositoryRequestFromUrl('https://4kings6114.github.io/IPTV/playlist.m3u?_refresh=oops'), null);
+  assert.equal(context.repositoryRequestFromUrl('https://4kings6114.github.io/IPTV/../private'), null);
+});
+
+test('repository files use the restricted main-process bridge instead of renderer fetch', async () => {
+  const code = extractBlock('function repositoryRequestFromUrl(', '\n  function compactRepositoryDiagnostics');
+  const calls = [];
+  const context = {
+    URL,
+    Date,
+    Math,
+    PLAYLIST_REQUEST_TIMEOUT_MS: 12000,
+    window: { desktopAPI: { fetchRepositoryFile: async payload => {
+      calls.push(payload);
+      return { ok: true, text: '{"schema_version":1}', statusCode: 200, elapsedMs: 4 };
+    } } },
+    fetch: async () => { throw new Error('renderer fetch should not be used for repository files'); },
+  };
+  vm.runInNewContext(`${code}; this.fetchTextRequest = fetchTextRequest;`, context);
+  const result = await context.fetchTextRequest('https://4kings6114.github.io/IPTV/publication.json?_refresh=123', 6000, 'connection-test');
+  assert.equal(result.text, '{"schema_version":1}');
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])),
+    { source: 'pages', path: 'publication.json', cacheBust: '123', timeoutMs: 5000 });
+  assert.equal(result.diagnostic.kind, 'ok');
+  assert.equal(result.diagnostic.elapsedMs, 4);
+});
+
+test('primary playlist is rendered before optional mirror downloads finish and enrichment does not restart playback', () => {
+  const code = extractBlock('async function loadAndShowActivePack(', '\n  function showFavorites');
+  assert.match(code, /firstRenderComplete/);
+  assert.match(code, /onEnrichment: enriched/);
+  assert.match(code, /if \(!firstRenderComplete\) pendingEnrichedChannels = enriched/);
+  assert.doesNotMatch(code, /function applyEnrichedChannels[\s\S]*?playChannelByKey\(/);
+  const loadPack = extractBlock('async function loadPack(', '\n  async function loadCustomPack');
+  assert.match(loadPack, /Promise\.allSettled\([\s\S]*?return baseChannels;/);
+  assert.doesNotMatch(loadPack, /await Promise\.allSettled\(/, 'optional mirror fetches must not block first render');
+  assert.match(loadPack, /alternativesText: '', backupText: ''/);
 });
 
 test('playlist refresh keeps the current list until a complete replacement is ready', () => {

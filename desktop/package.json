@@ -39,6 +39,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "repository-fetch.js",
       "renderer/**/*",
       "assets/**/*",
       "package.json"
