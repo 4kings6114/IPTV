@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./feature-polish.css" />
   <link rel="stylesheet" href="./compact-ui.css" />
+  <link rel="stylesheet" href="./libvlc.css" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -407,9 +408,10 @@
               </div>
               <p class="setting-note" data-i18n="adaptiveQualityDesc">در حالت خودکار، افت فریم را پایش می‌کند و کیفیت را تدریجی کم/زیاد می‌کند.</p>
               <div class="setting-row">
-                <label class="setting-label" for="settingAutoNextMirror" data-i18n="autoFailover">Failover خودکار</label>
+                <label class="setting-label" for="settingAutoNextMirror" data-i18n="autoFailover">بازیابی هوشمند پخش</label>
                 <label class="switch"><input type="checkbox" id="settingAutoNextMirror" checked><span class="switch-ui"></span></label>
               </div>
+              <p class="setting-note" id="libVlcRuntimeStatus" role="status" aria-live="polite">در حال بررسی موتور libVLC…</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingResume" data-i18n="resumeLast">ادامهٔ آخرین کانال</label>
                 <label class="switch"><input type="checkbox" id="settingResume" checked><span class="switch-ui"></span></label>
@@ -839,6 +841,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./hls.min.js"></script>
+  <script src="./playback-engine-policy.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

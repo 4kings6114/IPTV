@@ -42,3 +42,6 @@ key-proof-*/
 desktop/node_modules/
 desktop/dist/
 desktop/build-desktop.log
+# Locally staged VLC runtime binaries; preserve the packaging instructions only.
+desktop/vendor/vlc/**
+!desktop/vendor/vlc/README.txt

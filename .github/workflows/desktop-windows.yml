@@ -48,6 +48,14 @@ jobs:
         working-directory: desktop
         run: npm ci --no-audit --no-fund
 
+      - name: Download and verify VLC runtime payload
+        working-directory: desktop
+        run: npm run stage:vlc
+
+      - name: Rebuild embedded libVLC native bridge for Electron
+        working-directory: desktop
+        run: npm run rebuild:vlc
+
       - name: Run desktop UI smoke tests
         working-directory: desktop
         run: npm test
@@ -161,6 +169,7 @@ jobs:
           - Includes password-encrypted portable backup transfer using PBKDF2-SHA-256 and AES-256-GCM; no cloud synchronization.
           - Includes the onboarding wizard, Electron CPU/RAM dashboard, adaptive HLS quality, windowed channel rendering, independent profiles, local XMLTV/cache support, and verified Windows updates.
           - Repository playlists are checked against publication-manifest size, channel-count, and SHA-256 metadata; refreshes retain the visible list and playback until a complete replacement is ready, with full primary/alternate/backup offline caching and sync diagnostics.
+          - Adds embedded libVLC 3.0.24 x64 as a bounded smart fallback after eligible HLS.js failures; the official VideoLAN archive is SHA-256 verified and upstream notices are included. The current HLS.js/HTML5 player remains the default.
           - Existing HLS memory safeguards, Resource Saver, renderer security, and validated backups remain.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.

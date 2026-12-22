@@ -14,6 +14,21 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   showWindow: () => ipcRenderer.invoke('show-window'),
   quitApp: () => ipcRenderer.invoke('quit-app'),
   openInVlc: (url) => ipcRenderer.invoke('open-in-vlc', url),
+  getLibVlcStatus: () => ipcRenderer.invoke('get-libvlc-status'),
+  playLibVlc: (payload) => ipcRenderer.invoke('libvlc-play', payload),
+  controlLibVlc: (payload) => ipcRenderer.invoke('libvlc-control', payload),
+  onLibVlcPlaybackEvent: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, payload) => cb(payload);
+    ipcRenderer.on('libvlc-playback-event', listener);
+    return () => ipcRenderer.removeListener('libvlc-playback-event', listener);
+  },
+  onLibVlcStatus: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, status) => cb(status);
+    ipcRenderer.on('libvlc-engine-status', listener);
+    return () => ipcRenderer.removeListener('libvlc-engine-status', listener);
+  },
   setNetworkPreferences: (prefs) => ipcRenderer.invoke('set-network-preferences', prefs),
   setPlaybackActive: (active) => ipcRenderer.invoke('set-playback-active', active),
   getResourceUsage: () => ipcRenderer.invoke('get-resource-usage'),

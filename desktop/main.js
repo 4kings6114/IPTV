@@ -18,6 +18,9 @@ let activeStreamHeaders = {
   defaultReferer: '',
   defaultOrigin: '',
 };
+let libVlcPlayer = null;
+let libVlcStatus = { available: false, reason: 'not-initialized' };
+let libVlcIsPlaying = false;
 
 const MEDIA_EXT_RE = /\.(m3u8?|ts|m4s|mp4|mkv|aac|mp3|vtt|key)(\?|#|$)/i;
 
@@ -97,6 +100,75 @@ function createTray() {
   return tray;
 }
 
+function publishLibVlcStatus() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('libvlc-engine-status', { ...libVlcStatus, playing: libVlcIsPlaying });
+  }
+}
+
+function resolveLibVlcDirectory() {
+  const bundledDirectory = app.isPackaged
+    ? path.join(process.resourcesPath, 'vlc')
+    : path.join(__dirname, 'vendor', 'vlc');
+  const hasRuntime = (directory) => !!directory &&
+    fs.existsSync(path.join(directory, 'libvlc.dll')) &&
+    fs.existsSync(path.join(directory, 'plugins'));
+
+  if (hasRuntime(bundledDirectory)) return { directory: bundledDirectory, bundled: true };
+  // Development-only convenience. Packaged applications never depend on a separate VLC install.
+  if (!app.isPackaged) {
+    try {
+      const { probeDefaultVlcDir } = require('electron-vlc-player');
+      const detected = probeDefaultVlcDir();
+      if (hasRuntime(detected)) return { directory: detected, bundled: false };
+    } catch (_) { /* optional during development */ }
+  }
+  return null;
+}
+
+async function initializeLibVlcPlayer() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const runtime = resolveLibVlcDirectory();
+  if (!runtime) {
+    libVlcStatus = { available: false, reason: app.isPackaged ? 'runtime-not-bundled' : 'runtime-not-found' };
+    publishLibVlcStatus();
+    return;
+  }
+
+  try {
+    const { VlcPlayer } = require('electron-vlc-player');
+    const player = new VlcPlayer({
+      window: mainWindow,
+      container: '#playerVideoWrap',
+      vlcDir: runtime.directory,
+      controls: false,
+      autoAdvancePlaylist: false,
+      hardwareAcceleration: 'any',
+      locale: 'en',
+    });
+    await player.embed();
+    libVlcPlayer = player;
+    libVlcStatus = { available: true, bundled: runtime.bundled, reason: '' };
+    publishLibVlcStatus();
+
+    for (const eventName of ['playing', 'paused', 'stopped', 'buffering', 'error', 'endReached']) {
+      player.on(eventName, () => {
+        if (eventName === 'playing') libVlcIsPlaying = true;
+        if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('libvlc-playback-event', { event: eventName });
+        }
+      });
+    }
+  } catch (error) {
+    libVlcPlayer = null;
+    libVlcIsPlaying = false;
+    libVlcStatus = { available: false, reason: 'initialization-failed' };
+    publishLibVlcStatus();
+    console.warn('[libVLC] Embedded engine initialization failed:', String(error && error.message || error));
+  }
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1500,
@@ -123,6 +195,11 @@ function createWindow() {
     mainWindow.show();
   });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  mainWindow.webContents.once('did-finish-load', () => {
+    initializeLibVlcPlayer().catch((error) => {
+      console.warn('[libVLC] Initialization failed:', String(error && error.message || error));
+    });
+  });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
@@ -170,7 +247,12 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-app.on('before-quit', () => { isQuitting = true; });
+app.on('before-quit', () => {
+  isQuitting = true;
+  try { if (libVlcPlayer) libVlcPlayer.destroy(); } catch (_) { /* best effort */ }
+  libVlcPlayer = null;
+  libVlcIsPlaying = false;
+});
 
 ipcMain.handle('set-stream-headers', (_event, payload) => {
   const next = { byHost: {}, defaultUa: '', defaultReferer: '', defaultOrigin: '' };
@@ -226,6 +308,58 @@ ipcMain.handle('get-app-version', () => app.getVersion());
 function isTrustedRenderer(event) {
   return !!(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents && event.senderFrame === event.sender.mainFrame);
 }
+
+function cleanVlcHeader(value) {
+  return String(value || '').replace(/[\r\n\0]/g, '').slice(0, 512).trim();
+}
+
+ipcMain.handle('get-libvlc-status', (event) => {
+  if (!isTrustedRenderer(event)) return { available: false, reason: 'untrusted-renderer' };
+  return { ...libVlcStatus, playing: libVlcIsPlaying };
+});
+
+ipcMain.handle('libvlc-play', (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
+  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  const source = String(payload.url || '');
+  let parsed;
+  try { parsed = new URL(source); } catch (_) { return { ok: false, error: 'Invalid stream URL.' }; }
+  if (!['http:', 'https:'].includes(parsed.protocol)) return { ok: false, error: 'Unsupported stream URL.' };
+
+  const mediaOptions = [':network-caching=2500'];
+  const userAgent = cleanVlcHeader(payload.userAgent);
+  const referer = cleanVlcHeader(payload.referer);
+  if (userAgent) mediaOptions.push(`:http-user-agent=${userAgent}`);
+  if (referer) mediaOptions.push(`:http-referrer=${referer}`);
+  try {
+    libVlcIsPlaying = false;
+    libVlcPlayer.setSource(source, { mediaOptions });
+    return { ok: true };
+  } catch (_) {
+    return { ok: false, error: 'libVLC could not open this source.' };
+  }
+});
+
+ipcMain.handle('libvlc-control', (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
+  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  try {
+    switch (String(payload.action || '')) {
+      case 'play': libVlcPlayer.play(); break;
+      case 'pause': libVlcPlayer.pause(); break;
+      case 'toggle': libVlcPlayer.togglePause(); break;
+      case 'stop': libVlcPlayer.stop(); libVlcIsPlaying = false; break;
+      case 'set-volume': libVlcPlayer.setVolume(Math.max(0, Math.min(100, Math.round(Number(payload.value) || 0)))); break;
+      case 'set-mute': libVlcPlayer.setMute(!!payload.value); break;
+      case 'set-time-ms': libVlcPlayer.setTime(Math.max(0, Math.round(Number(payload.value) || 0))); break;
+      case 'seek-by-ms': libVlcPlayer.setTime(Math.max(0, libVlcPlayer.getTime() + Math.round(Number(payload.value) || 0))); break;
+      default: return { ok: false, error: 'Unsupported libVLC control.' };
+    }
+    return { ok: true };
+  } catch (_) {
+    return { ok: false, error: 'libVLC control failed.' };
+  }
+});
 
 ipcMain.handle('get-resource-usage', (event) => {
   if (!isTrustedRenderer(event)) return { ok: false };

@@ -50,12 +50,13 @@ Desktop companion player for the 4Kings IPTV project.
 - پشتیبان JSON نسخهٔ ۲ با اعتبارسنجی فایل، پیش‌نمایش و تأیید قبل از جایگزینی داده‌ها
 - پخش تک‌تصویری؛ قابلیت چندتصویری Windows حذف شده است. PiP و مینی‌پلیر مستقل باقی مانده‌اند.
 - افزودن M3U از URL یا فایل محلی، علاقه‌مندی‌ها، اخیر، باز کردن VLC، Tray و میانبرهای صفحه‌کلید
+- مسیریابی هوشمند خطا: پس از خطاهای مناسب HLS.js، همان منبع ابتدا با libVLC توکار امتحان می‌شود (اگر runtime موجود باشد)، سپس حداکثر یک‌بار با مسیر بومی HTML5؛ در صورت شکست به میرور بعدی می‌رود. فقط هنگام پخش درخواستی کاربر اجرا می‌شود و هیچ probe پس‌زمینه‌ای ندارد. برای بستهٔ Windows، runtime رسمی VLC 3.x باید در `desktop/vendor/vlc/` قرار داده و مجوز/هش آن پیش از انتشار بررسی شود؛ تا آن زمان libVLC در نصب‌کننده غیرفعال است و موتور فعلی دست‌نخورده می‌ماند.
 
 پشتیبان JSON می‌تواند URL پلی‌لیست‌ها و محتوای فایل‌های محلی را دربر بگیرد؛ فایل پشتیبان را خصوصی نگه دارید.
 
 ## ساخت از سورس (Development / Build)
 
-پیش‌نیاز: Node.js 20+ و npm.
+پیش‌نیاز: Node.js 20+ و npm. وابستگی پلیر توکار یک Native Module است؛ روی Windows، Visual Studio Build Tools با بخش C++ برای ساخت آن لازم است (`npm run rebuild:vlc`). runtime رسمی VLC 3.0.24 در Git نگهداری نمی‌شود؛ اسکریپت `npm run stage:vlc` آرشیو x64 را از VideoLAN دریافت و با SHA-256 پین‌شده بررسی می‌کند و سپس runtime و اعلان‌های مجوز را در `desktop/vendor/vlc/` آماده می‌سازد. به‌دلیل نیاز به PowerShell 7 و C++ Build Tools، ساخت کامل این مسیر روی Windows انجام می‌شود.
 
 ```bash
 cd desktop
@@ -66,10 +67,12 @@ npm run start
 
 ساخت بستهٔ ویندوز (NSIS):
 
-```bash
+```powershell
 cd desktop
 npm ci
+npm run stage:vlc
+npm run rebuild:vlc
 npm run build:win
 ```
 
-خروجی در `desktop/dist/` ساخته می‌شود. برای انتشار نسخهٔ جدید، workflow ساخت Windows را اجرا کنید و انتشار را پس از موفقیت build تأیید کنید.
+`stage:vlc` نسخهٔ VLC و SHA-256 را ثابت و بررسی می‌کند؛ فایل‌های بزرگ runtime محلی/موقت‌اند و در Git نگهداری نمی‌شوند. خروجی در `desktop/dist/` ساخته می‌شود. برای انتشار نسخهٔ جدید، workflow ساخت Windows را اجرا کنید و انتشار را پس از موفقیت build تأیید کنید.

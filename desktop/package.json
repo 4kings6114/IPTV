@@ -9,14 +9,24 @@
   "scripts": {
     "test": "node --test",
     "start": "electron .",
-    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --prune=true",
+    "stage:vlc": "pwsh -NoProfile -File scripts/stage-vlc-runtime.ps1",
+    "rebuild:vlc": "electron-rebuild -f -w electron-vlc-player",
+    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --extra-resource=vendor/vlc --prune=true",
     "build:win": "electron-builder --win nsis --x64 --publish never",
     "build:win-portable": "electron-builder --win portable --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-vlc-player": "1.0.2"
   },
   "devDependencies": {
     "electron": "31.7.7",
     "electron-builder": "24.13.3",
     "electron-packager": "17.1.2"
+  },
+  "overrides": {
+    "@electron/rebuild": {
+      "@electron/node-gyp": "10.2.0-electron.2"
+    }
   },
   "build": {
     "appId": "io.github.fourkings6114.iptv.desktop",
@@ -30,6 +40,13 @@
       "renderer/**/*",
       "assets/**/*",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/vlc",
+        "to": "vlc",
+        "filter": ["**/*"]
+      }
     ],
     "asar": true,
     "win": {
