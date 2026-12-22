@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -59,6 +60,8 @@ import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import java.lang.reflect.Constructor
 import java.lang.reflect.Proxy
+
+private const val LIBVLC_DIAGNOSTICS_TAG = "FourKingsLibVlc"
 
 private enum class LibVlcPlaybackStatus {
     LOADING,
@@ -152,10 +155,12 @@ class LibVlcPlayerActivity : ComponentActivity() {
         try {
             created.attach(host)
             controller = created
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.e(LIBVLC_DIAGNOSTICS_TAG, "LibVLC setup failed (${error.javaClass.simpleName}); stream details omitted")
             created.release()
             playbackStatus = LibVlcPlaybackStatus.ERROR
-        } catch (_: LinkageError) {
+        } catch (error: LinkageError) {
+            Log.e(LIBVLC_DIAGNOSTICS_TAG, "LibVLC native setup failed (${error.javaClass.simpleName}); stream details omitted")
             created.release()
             playbackStatus = LibVlcPlaybackStatus.ERROR
         }
@@ -660,6 +665,9 @@ private class ReflectiveLibVlcController(
 
     private fun setStatus(status: LibVlcPlaybackStatus) {
         latestStatus = status
+        if (status == LibVlcPlaybackStatus.ERROR) {
+            Log.e(LIBVLC_DIAGNOSTICS_TAG, "LibVLC reported a playback error; stream URL and headers omitted")
+        }
         onStatus(status)
     }
 
