@@ -107,7 +107,8 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
-      webSecurity: false,
+      // webSecurity intentionally left at its default (enabled): disabling it is
+      // strongly discouraged (CodeQL: Disabling Electron webSecurity).
       backgroundThrottling: false,
     },
     show: false,

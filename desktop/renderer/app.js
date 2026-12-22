@@ -2620,7 +2620,7 @@
     } catch(_) { if (epgEl) epgEl.textContent = 'EPG: —'; }
     if (img && fb) {
       if (channel.logoUrl) {
-        img.onload = () => { img.style.display='block'; fb.style.display='none'; if (bg) bg.style.backgroundImage = `url('${channel.logoUrl.replace(/'/g, "\\'")}')`; };
+        img.onload = () => { img.style.display='block'; fb.style.display='none'; if (bg) bg.style.backgroundImage = `url(${JSON.stringify(String(channel.logoUrl))})`; };
         img.onerror = () => { img.style.display='none'; fb.style.display='flex'; fb.textContent = channelInitial(channel.name); if (bg) bg.style.backgroundImage=''; };
         img.src = channel.logoUrl;
         fb.textContent = channelInitial(channel.name);
