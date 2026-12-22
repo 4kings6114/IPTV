@@ -2,7 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const policy = require('../renderer/playback-engine-policy');
+const { patchVlcNativeWindowsHeader } = require('../scripts/patch-vlc-native');
 
 const desktopRoot = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(desktopRoot, 'renderer/app.js'), 'utf8');
@@ -61,4 +63,23 @@ test('Windows build stages only the pinned official VLC runtime and verifies its
   assert.match(stageVlc, /Get-FileHash -Path \$archivePath -Algorithm SHA256/);
   assert.match(stageVlc, /VLC-RUNTIME-NOTICE\.txt/);
   assert.match(workflow, /Download and verify VLC runtime payload[\s\S]*?npm run stage:vlc/);
+});
+
+test('Windows native VLC rebuild applies an idempotent min/max header compatibility patch', t => {
+  assert.equal(packageJson.scripts['prerebuild:vlc'], 'node scripts/patch-vlc-native.js');
+  const addonRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'electron-vlc-player-fixture-'));
+  t.after(() => fs.rmSync(addonRoot, { recursive: true, force: true }));
+  const nativeRoot = path.join(addonRoot, 'src', 'native');
+  fs.mkdirSync(nativeRoot, { recursive: true });
+  fs.writeFileSync(path.join(addonRoot, 'package.json'), JSON.stringify({ version: '1.0.2' }));
+  const sourcePath = path.join(nativeRoot, 'embed_win.cc');
+  fs.writeFileSync(sourcePath, '#define WIN32_LEAN_AND_MEAN\r\n#include <windows.h>\r\nconst size_t copy_len = std::min(len, sizeof(uintptr_t));\r\n');
+
+  assert.equal(patchVlcNativeWindowsHeader(addonRoot), true);
+  const patched = fs.readFileSync(sourcePath, 'utf8');
+  assert.match(patched, /#define NOMINMAX\r\n#define WIN32_LEAN_AND_MEAN\r\n#include <windows\.h>/);
+  assert.equal(patchVlcNativeWindowsHeader(addonRoot), false);
+
+  fs.writeFileSync(path.join(addonRoot, 'package.json'), JSON.stringify({ version: '1.0.3' }));
+  assert.throws(() => patchVlcNativeWindowsHeader(addonRoot), /Review the Windows source patch before upgrading/);
 });

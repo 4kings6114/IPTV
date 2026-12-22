@@ -10,6 +10,7 @@
     "test": "node --test",
     "start": "electron .",
     "stage:vlc": "pwsh -NoProfile -File scripts/stage-vlc-runtime.ps1",
+    "prerebuild:vlc": "node scripts/patch-vlc-native.js",
     "rebuild:vlc": "electron-rebuild -f -w electron-vlc-player",
     "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --extra-resource=vendor/vlc --prune=true",
     "build:win": "electron-builder --win nsis --x64 --publish never",
