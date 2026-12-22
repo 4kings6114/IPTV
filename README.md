@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **سازندهٔ پلی‌لیست** (`build_playlist.py`, `iptv_builder/`) | دریافت فهرست‌های عمومی و ورودی‌های دستی، پاک‌سازی و دسته‌بندی کانال‌ها، بررسی سلامت لینک‌ها و ساخت خروجی‌ها | ورودی‌هایی مانند `config.json` و `manual.m3u`؛ خروجی‌های M3U، داده‌های EPG و گزارش‌ها |
 | **اپ Android — 4Kings TV** (`android/`) | پلیر بومی برای موبایل، تبلت و Android TV؛ می‌تواند از خروجی‌های پروژه و منابع دلخواه کاربر استفاده کند | M3U/M3U8 و XMLTV؛ جزئیات استفاده و قابلیت‌ها در [راهنمای فارسی اپ](android/README.fa.md) |
-| **اپ Windows — 4Kings TV Desktop** (`desktop/`) | پلیر دسکتاپ Windows x64؛ پلی‌لیست‌های مخزن یا منابع دلخواه را می‌خواند | نصب‌کننده و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.2)؛ راهنما در [desktop/README.md](desktop/README.md) |
+| **اپ Windows — 4Kings TV Desktop** (`desktop/`) | پلیر دسکتاپ Windows x64؛ پلی‌لیست‌های مخزن یا منابع دلخواه را می‌خواند | نصب‌کننده و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.3)؛ راهنما در [desktop/README.md](desktop/README.md) |
 | **GitHub Actions** (`.github/workflows/`) | زمان‌بندی ساخت و انتشار پلی‌لیست، اجرای تست‌های Python، ساخت/آزمون APK اندروید و ساخت نصاب Windows | workflowهای جداگانه برای پلی‌لیست، Android و Desktop؛ ساخت برنامه به معنی تضمین پخش همهٔ منابع نیست |
 | **بات محلی اختیاری** (`local_bot/`) | نمایش گزارش انتشارها روی رایانهٔ کاربر؛ فقط‌خواندنی و مستقل از ساخت | راهنما در [README بات محلی](local_bot/README.fa.md) |
 
@@ -18,10 +18,10 @@
 
 ## اپ دسکتاپ Windows: 4Kings TV Desktop
 
-نسخهٔ دسکتاپ **Windows x64** با Electron، پلی‌لیست‌های مخزن یا M3U دلخواه را می‌خواند؛ این برنامه فقط پلیر است و استریم ویدئویی را میزبانی نمی‌کند. نسخهٔ عمومی فعلی **1.14.2** است؛ نسخهٔ بعدی **1.14.3** شامل تنظیم هدرهای محدود به منبع، لوگوهای بهینه‌شده و موتور Electron به‌روز خواهد بود.
+نسخهٔ دسکتاپ **Windows x64** با Electron، پلی‌لیست‌های مخزن یا M3U دلخواه را می‌خواند؛ این برنامه فقط پلیر است و استریم ویدئویی را میزبانی نمی‌کند. نسخهٔ عمومی فعلی **1.14.3** شامل هدرهای قابل‌تنظیم و محدود به hostname منبع، لوگوی بهینه‌شده، نمایش کامل لوگوهای کانال، و Electron به‌روز است.
 
-- [دریافت نصب‌کنندهٔ پایدار فعلی Windows](https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.2/4KingsTV-Desktop-1.14.2-Setup.exe)
-- [صفحهٔ انتشار پایدار فعلی](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.2)؛ شامل ZIP نسخهٔ unpacked و `SHA256SUMS.txt` برای بررسی فایل‌هاست. پیوندهای 1.14.3 پس از موفقیت ساخت/بازبینی انتشار فعال می‌شوند.
+- [دریافت نصب‌کنندهٔ پایدار Windows](https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.3/4KingsTV-Desktop-1.14.3-Setup.exe)
+- [صفحهٔ انتشار و همهٔ فایل‌ها](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.3)؛ شامل ZIP نسخهٔ unpacked و `SHA256SUMS.txt` برای بررسی فایل‌هاست.
 - این پلیر پلی‌لیست‌های مخزن را از GitHub Pages با GitHub Raw به‌عنوان مسیر جایگزین دریافت می‌کند. خود ویدئو از میزبان استریم منبع دریافت می‌شود؛ سلامت لینک و دسترس‌پذیری منطقه‌ای تضمین نمی‌شود.
 - بررسی راه‌اندازی و نصب از [راهنمای Desktop](desktop/README.md) انجام می‌شود. جزئیات اپ موبایل در [راهنمای Android](android/README.fa.md) است؛ این دو برنامه مستقل‌اند.
 

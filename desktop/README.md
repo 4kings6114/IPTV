@@ -8,8 +8,8 @@ Desktop companion player for the 4Kings IPTV project.
 
 ## دانلود نسخهٔ آماده (Windows)
 
-- صفحهٔ انتشار نسخهٔ پایدار فعلی Windows x64: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.2
-- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.2/4KingsTV-Desktop-1.14.2-Setup.exe
+- صفحهٔ انتشار نسخهٔ پایدار فعلی Windows x64: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.3
+- دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.3/4KingsTV-Desktop-1.14.3-Setup.exe
 - فایل‌های همراه (ZIP نسخهٔ unpacked و `SHA256SUMS.txt`) نیز در همان صفحهٔ انتشار هستند.
 
 فایل نصب‌شده یک اپ دسکتاپ واقعی (Electron + NSIS) است؛ مرورگر باز نمی‌کند.

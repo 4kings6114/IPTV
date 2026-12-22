@@ -1,6 +1,6 @@
 # 4Kings TV Desktop changelog
 
-## 1.14.3 — Windows release candidate
+## 1.14.3 — Windows release
 
 - Updated Electron to 45.8.2 and the Windows build toolchain; removed the unused Electron Packager route and applied safe overrides for vulnerable build-time archive dependencies.
 - Reduced the shared brand/app PNG from 1024×1024 (783 KB) to 512×512 (207 KB) while preserving the existing Windows multi-resolution ICO.
