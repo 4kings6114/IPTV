@@ -7,12 +7,12 @@ https://samitaorigin.tangotv.in/ALLTIMEMOVIES/SAMITAORIGIN/index.m3u8
 http://103.175.73.12:8080/live/271/271_0.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AnmolCinema2.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00260Y9L.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="104" tvg-quality="SD",Anmol Cinema 2 (576p)
 http://103.175.73.12:8080/live/257/257_0.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AsianetCinema.in" tvg-logo="https://mena-img-cdn-lb.aws.playco.com/ev-livechannels-avod/AVODASIANETCINEMAY2025MML/AVODASIANETCINEMAY2025MML-title-logo-en.png" tvg-country="in" tvg-language="mal" tvg-chno="105" tvg-quality="FHD",Asianet Cinema (576p)
-https://b-tr1.planetcast.in/asianet/master.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AsianetCinema.in" tvg-logo="https://mena-img-cdn-lb.aws.playco.com/ev-livechannels-avod/AVODASIANETCINEMAY2025MML/AVODASIANETCINEMAY2025MML-title-logo-en.png" tvg-country="in" tvg-language="mal" tvg-chno="105",Asianet Cinema (576p)
+https://d2de7cj2i2iwkc.cloudfront.net/asianet/master.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ASIANET.MOVIES.in" tvg-logo="https://dtil.tmsimg.com/assets/s142677_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mal" x-original-tvg-id="AsianetMovies.in" tvg-chno="106" tvg-quality="SD",Asianet Movies (396p)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:asianetmovies.smil/chunklist_b1928000.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-chno="107",B4U Bhojpuri (1080p)
-https://p-tr1.planetcast.in/B4U_Bhojpuri/master.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-chno="107",B4U Bhojpuri (576p)
+https://streams.tangotv.in/B4UBHOJPURI/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1295" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-chno="108" tvg-quality="HD",B4U Kadak (576p)
 https://mumt06.tangotv.in/qYyB8fXVB4UKADAK/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="182" tvg-logo="https://dtil.tmsimg.com/assets/s140063_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UMovies.in" tvg-chno="109" tvg-quality="SD",B4U Movies (576p)

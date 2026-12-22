@@ -5,22 +5,22 @@ https://mumbai-edge.smartplaytv.in/7SMusic/index.m3u8
 https://cdn.pishow.tv/ott/live/1257/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="1871" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/7X_Music.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="7XMusic.in" tvg-chno="202",7X Music (1080p)
 https://7xshreeshyam.akamaized.net/7XPunjabi/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="440" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XJalwa.in" tvg-chno="203",9X Jalwa (1080p)
-https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="440" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XJalwa.in" tvg-name="9X Jalwa (576p) [جایگزین]" tvg-chno="203",9X Jalwa (576p) [جایگزین]
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="440" tvg-logo="https://i.imgur.com/qubgOi5.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XJalwa.in" tvg-chno="203",9X Jalwa (576p)
 https://fta.ektv.in/live/161/master.m3u8
+#EXTINF:-1 tvg-id="9XJalwa.in" tvg-logo="https://i.imgur.com/qubgOi5.png" group-title="موزیک هندی" tvg-country="in" tvg-language="hi" tvg-name="9X Jalwa [جایگزین]" tvg-chno="203",9X Jalwa [جایگزین]
+https://amg01281-9xmediapvtltd-9xjalwa-samsungin-goszf.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjalwa-samsungin/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="441" tvg-logo="https://dtil.tmsimg.com/assets/s90012_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mar" x-original-tvg-id="9XJhakaas.in" tvg-chno="204",9X Jhakaas (1080p)
 https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="441" tvg-logo="https://dtil.tmsimg.com/assets/s90012_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mar" x-original-tvg-id="9XJhakaas.in" tvg-name="9X Jhakaas (1080p) [جایگزین]" tvg-chno="204",9X Jhakaas (1080p) [جایگزین]
-https://wiselp.wiseplayout.com/9X_Jhakaas/master.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="441" tvg-logo="https://dtil.tmsimg.com/assets/s90012_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mar" x-original-tvg-id="9XJhakaas.in" tvg-name="9X Jhakaas (576p) [جایگزین]" tvg-chno="204",9X Jhakaas (576p) [جایگزین]
+https://cdn.pishow.tv/ott/live/6/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="732" tvg-logo="https://dtil.tmsimg.com/assets/s142504_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="9XTashan.in" tvg-chno="205",9X Tashan (1080p)
 https://amg01281-9xmediapvtltd-9xtashan-samsungin-xz1sd.amagi.tv/playlist/amg01281-9xmediapvtltd-9xtashan-samsungin/playlist.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="732" tvg-logo="https://dtil.tmsimg.com/assets/s142504_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="9XTashan.in" tvg-name="9X Tashan (1080p) [جایگزین]" tvg-chno="205",9X Tashan (1080p) [جایگزین]
-https://wiselp.wiseplayout.com/9X_Tashan/master.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="732" tvg-logo="https://dtil.tmsimg.com/assets/s142504_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="9XTashan.in" tvg-name="9X Tashan (576p) [جایگزین]" tvg-chno="205",9X Tashan (576p) [جایگزین]
+https://streams.tangotv.in/9XTASHAN/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="587" tvg-logo="https://dtil.tmsimg.com/assets/s77447_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XM.in" tvg-chno="206",9XM (576p)
 https://cc-706183qeo55ez.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-706183qeo55ez/DIYC/PMSL/9X/9XMusic_IN/9XMusic_IN.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="587" tvg-logo="https://dtil.tmsimg.com/assets/s77447_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XM.in" tvg-name="9XM (1080p) [جایگزین]" tvg-chno="206",9XM (1080p) [جایگزین]
-https://wiselp.wiseplayout.com/9XM/master.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="587" tvg-logo="https://dtil.tmsimg.com/assets/s77447_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="9XM.in" tvg-name="9XM (576p) [جایگزین]" tvg-chno="206",9XM (576p) [جایگزین]
+https://streams.tangotv.in/9XM/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3395" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/aryatvtamil.png" tvg-country="in" tvg-language="tam" x-original-tvg-id="AaryaaTV.in" tvg-chno="207",Aaryaa TV (1080p)
 https://stream.ottlive.co.in/aryatvtamil/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AlankarTV.in" tvg-logo="https://dtil.tmsimg.com/assets/s142630_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="ori" tvg-chno="101",Alankar TV (720p)
@@ -35,15 +35,15 @@ http://103.175.73.12:8080/live/271/271_0.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AnmolCinema2.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00260Y9L.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="104",Anmol Cinema 2 (576p)
 http://103.175.73.12:8080/live/257/257_0.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AsianetCinema.in" tvg-logo="https://mena-img-cdn-lb.aws.playco.com/ev-livechannels-avod/AVODASIANETCINEMAY2025MML/AVODASIANETCINEMAY2025MML-title-logo-en.png" tvg-country="in" tvg-language="mal" tvg-chno="105",Asianet Cinema (576p)
-https://b-tr1.planetcast.in/asianet/master.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AsianetCinema.in" tvg-logo="https://mena-img-cdn-lb.aws.playco.com/ev-livechannels-avod/AVODASIANETCINEMAY2025MML/AVODASIANETCINEMAY2025MML-title-logo-en.png" tvg-country="in" tvg-language="mal" tvg-name="Asianet Cinema (576p) [جایگزین]" tvg-chno="105",Asianet Cinema (576p) [جایگزین]
 https://d2de7cj2i2iwkc.cloudfront.net/asianet/master.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AsianetCinema.in" tvg-logo="https://mena-img-cdn-lb.aws.playco.com/ev-livechannels-avod/AVODASIANETCINEMAY2025MML/AVODASIANETCINEMAY2025MML-title-logo-en.png" tvg-country="in" tvg-language="mal" tvg-name="Asianet Cinema (576p) [جایگزین]" tvg-chno="105",Asianet Cinema (576p) [جایگزین]
+https://p-tr1.planetcast.in/asianet/master.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ASIANET.MOVIES.in" tvg-logo="https://dtil.tmsimg.com/assets/s142677_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="mal" x-original-tvg-id="AsianetMovies.in" tvg-chno="106",Asianet Movies (396p)
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:asianetmovies.smil/chunklist_b1928000.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-chno="107",B4U Bhojpuri (1080p)
-https://p-tr1.planetcast.in/B4U_Bhojpuri/master.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-name="B4U Bhojpuri (576p) [جایگزین]" tvg-chno="107",B4U Bhojpuri (576p) [جایگزین]
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-chno="107",B4U Bhojpuri (576p)
 https://streams.tangotv.in/B4UBHOJPURI/ORIGIN/index.m3u8
+#EXTINF:-1 tvg-id="B4UBhojpuri.in@SD" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" group-title="فیلم هندی و بالیوود" tvg-name="B4U Bhojpuri (576p) [جایگزین]" tvg-chno="107",B4U Bhojpuri (576p) [جایگزین]
+https://mumt05.tangotv.in/87NeALx2B4UBHOJPURI/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1295" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-chno="108",B4U Kadak (576p)
 https://mumt06.tangotv.in/qYyB8fXVB4UKADAK/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1295" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-name="B4U Kadak (576p) [جایگزین]" tvg-chno="108",B4U Kadak (576p) [جایگزین]
