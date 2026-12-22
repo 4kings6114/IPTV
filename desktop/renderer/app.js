@@ -3137,9 +3137,9 @@
     // Windowed rendering keeps only viewport rows plus a small overscan in the DOM.
     const rowHeight = state.settings.viewMode === 'compact' ? 60 : 96;
     const overscan = 8;
-    const viewport = Math.max(200, el.channelList.clientHeight || 600);
     let lastFirst = -1, lastLast = -1;
     const updateWindow = () => {
+      const viewport = Math.max(200, el.channelList.clientHeight || 600);
       const first = Math.max(0, Math.floor(el.channelList.scrollTop / rowHeight) - overscan);
       const count = Math.ceil(viewport / rowHeight) + overscan * 2;
       const last = Math.min(total, first + count);
@@ -3176,7 +3176,7 @@
     const geo = isGeoBlocked(ch);
     const hasBackup = Array.isArray(ch.sources) && ch.sources.length > 1;
     const name = channelDisplayName(ch);
-    const logo = ch.logoUrl ? `<img src="${escapeHtml(ch.logoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="channel-logo-fallback" style="display:none;">${escapeHtml(channelInitial(name))}</span>`
+    const logo = ch.logoUrl ? `<img src="${escapeHtml(ch.logoUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="channel-logo-fallback" style="display:none;">${escapeHtml(channelInitial(name))}</span>`
       : `<span class="channel-logo-fallback">${escapeHtml(channelInitial(name))}</span>`;
     const q = ch.quality ? `<span class="channel-quality ${qualityClass(ch.quality)}">${escapeHtml(ch.quality)}</span>` : '';
     const num = Number.isFinite(ch.number) ? String(ch.number) : (Number.isFinite(ch.sortOrder) ? String(ch.sortOrder + 1) : String(index + 1));
@@ -3674,6 +3674,7 @@
     } catch(_) { if (epgEl) epgEl.textContent = 'EPG: —'; }
     if (img && fb) {
       if (channel.logoUrl) {
+        img.decoding = 'async';
         img.onload = () => {
           img.style.display = 'block';
           fb.style.display = 'none';
@@ -7701,6 +7702,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function bindEvents() {
     bindExtraFeatures();
+    let channelListResizeFrame = 0;
+    window.addEventListener('resize', () => {
+      if (channelListResizeFrame) return;
+      channelListResizeFrame = window.requestAnimationFrame(() => {
+        channelListResizeFrame = 0;
+        if (typeof el.channelList._onScrollMore === 'function') el.channelList._onScrollMore();
+      });
+    }, { passive: true });
     if (el.btnToggleSmartHome) el.btnToggleSmartHome.addEventListener('click', () => {
       if (state.settings.smartRecommendations === false) return;
       state.smartHomeExpanded = !state.smartHomeExpanded;

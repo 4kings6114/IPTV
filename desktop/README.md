@@ -8,7 +8,7 @@ Desktop companion player for the 4Kings IPTV project.
 
 ## دانلود نسخهٔ آماده (Windows)
 
-- صفحهٔ انتشار نسخهٔ پایدار Windows x64: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.2
+- صفحهٔ انتشار نسخهٔ پایدار فعلی Windows x64: https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.2
 - دانلود مستقیم نصب‌کننده (Setup EXE): https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.2/4KingsTV-Desktop-1.14.2-Setup.exe
 - فایل‌های همراه (ZIP نسخهٔ unpacked و `SHA256SUMS.txt`) نیز در همان صفحهٔ انتشار هستند.
 
@@ -57,7 +57,7 @@ Desktop companion player for the 4Kings IPTV project.
 
 ## ساخت از سورس (Development / Build)
 
-پیش‌نیاز: Node.js 20+ و npm. وابستگی پلیر توکار یک Native Module است؛ روی Windows، Visual Studio Build Tools با بخش C++ برای ساخت آن لازم است (`npm run rebuild:vlc`). runtime رسمی VLC 3.0.24 در Git نگهداری نمی‌شود؛ اسکریپت `npm run stage:vlc` آرشیو x64 را از VideoLAN دریافت و با SHA-256 پین‌شده بررسی می‌کند و سپس runtime و اعلان‌های مجوز را در `desktop/vendor/vlc/` آماده می‌سازد. به‌دلیل نیاز به PowerShell 7 و C++ Build Tools، ساخت کامل این مسیر روی Windows انجام می‌شود.
+پیش‌نیاز: Node.js 22.12+ و npm. وابستگی پلیر توکار یک Native Module است؛ روی Windows، Visual Studio Build Tools با بخش C++ برای ساخت آن لازم است (`npm run rebuild:vlc`). runtime رسمی VLC 3.0.24 در Git نگهداری نمی‌شود؛ اسکریپت `npm run stage:vlc` آرشیو x64 را از VideoLAN دریافت و با SHA-256 پین‌شده بررسی می‌کند و سپس runtime و اعلان‌های مجوز را در `desktop/vendor/vlc/` آماده می‌سازد. به‌دلیل نیاز به PowerShell 7 و C++ Build Tools، ساخت کامل این مسیر روی Windows انجام می‌شود.
 
 ```bash
 cd desktop

@@ -40,7 +40,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 
@@ -192,6 +192,8 @@ jobs:
           - Includes the onboarding wizard, Electron CPU/RAM dashboard, adaptive HLS quality, windowed channel rendering, independent profiles, local XMLTV/cache support, and verified Windows updates.
           - Repository playlists are checked against publication-manifest size, channel-count, and SHA-256 metadata; refreshes retain the visible list and playback until a complete replacement is ready, with full primary/alternate/backup offline caching and sync diagnostics.
           - Adds embedded libVLC 3.0.24 x64 as a bounded smart fallback after eligible HLS.js failures; the official VideoLAN archive is SHA-256 verified and upstream notices are included. The current HLS.js/HTML5 player remains the default.
+          - Adds editable per-source User-Agent, Referer, and Origin settings; headers are host-scoped, stored locally without encryption, omitted from backups, and never sent to unrelated CDN hosts. libVLC cannot apply Origin.
+          - Updates the Chromium/Electron runtime and build toolchain, trims the brand icon asset, and preserves complete channel logos without cropping while deferring offscreen image decoding.
           - Existing HLS memory safeguards, Resource Saver, renderer security, and validated backups remain.
 
           Installer and unpacked ZIP are accompanied by SHA-256 checksums.

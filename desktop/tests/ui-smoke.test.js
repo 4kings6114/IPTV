@@ -9,6 +9,9 @@ const app = fs.readFileSync(path.join(root, 'renderer/app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'renderer/index.html'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'renderer/compact-ui.css'), 'utf8');
+const styles = fs.readFileSync(path.join(root, 'renderer/styles.css'), 'utf8');
+const appIcon = fs.readFileSync(path.join(root, 'assets/icon.png'));
+const windowsIcon = fs.readFileSync(path.join(root, 'assets/icon.ico'));
 
 function extractBlock(startMarker, endMarker) {
   const start = app.indexOf(startMarker);
@@ -237,6 +240,29 @@ test('playlist change comparison emits filtered, URL-free change rows', () => {
   assert.match(renderedRows, /Added: <b>Added<\/b>/, 'M3U text is rendered as plain text, not HTML');
   assert.doesNotMatch(renderedRows, /Removed:/);
   assert.doesNotMatch(rendered, /private\.invalid/);
+});
+
+test('brand and channel logos use efficient assets and preserve full logo artwork', () => {
+  assert.equal(appIcon.toString('ascii', 1, 4), 'PNG');
+  assert.equal(appIcon.readUInt32BE(16), 512);
+  assert.equal(appIcon.readUInt32BE(20), 512);
+  assert.ok(appIcon.length < 250_000, 'app icon stays small enough for quick UI and startup loading');
+  const iconCount = windowsIcon.readUInt16LE(4);
+  const iconSizes = Array.from({ length: iconCount }, (_, index) => {
+    const width = windowsIcon[6 + index * 16] || 256;
+    const height = windowsIcon[7 + index * 16] || 256;
+    return `${width}x${height}`;
+  });
+  for (const size of ['16x16', '32x32', '48x48', '64x64', '128x128', '256x256']) assert.ok(iconSizes.includes(size));
+  assert.match(styles, /\.channel-logo img\s*\{[^}]*object-fit:\s*contain;[^}]*padding:\s*4px/s);
+  assert.match(styles, /\.brand-icon img\s*\{[^}]*object-fit:\s*contain/s);
+  assert.match(app, /loading="lazy" decoding="async"/);
+  assert.match(html, /id="nowLogoImg"[^>]*decoding="async"/);
+});
+
+test('virtualized channel rows recalculate after window resize', () => {
+  assert.match(app, /const viewport = Math\.max\(200, el\.channelList\.clientHeight \|\| 600\);[\s\S]{0,160}const count = Math\.ceil\(viewport \/ rowHeight\)/);
+  assert.match(app, /window\.addEventListener\('resize',[\s\S]{0,260}channelListResizeFrame[\s\S]{0,260}_onScrollMore/);
 });
 
 test('category pills wrap without an internal scroll area; compact first-screen rules exist', () => {

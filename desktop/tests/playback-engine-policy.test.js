@@ -19,6 +19,16 @@ const parseInlineHeaders = new Function(`${headerParserSource}; return parseInli
 const safeUrlSource = app.slice(app.indexOf('function safeHttpUrl'), app.indexOf('function streamHeaderOverrideKey'));
 const safeHttpUrl = new Function(`${safeUrlSource}; return safeHttpUrl;`)();
 
+test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
+  assert.equal(packageJson.version, '1.14.3');
+  assert.equal(packageJson.devDependencies.electron, '45.8.2');
+  assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
+  assert.equal(packageJson.engines.node, '>=22.12.0');
+  assert.equal(packageJson.overrides.tar, '8.1.12');
+  assert.equal(packageJson.overrides['@electron/rebuild'], '4.2.1');
+  assert.equal(Object.hasOwn(packageJson.devDependencies, 'electron-packager'), false);
+});
+
 test('smart playback fallback retries the current HLS source with an alternate engine for eligible failures', () => {
   const base = { autoFailover: true, activeEngine: 'hls.js', isHls: true, alternativeAlreadyTried: false };
   for (const reason of ['startup-timeout', 'media', 'unsupported']) {

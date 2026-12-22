@@ -1,7 +1,7 @@
 {
   "name": "4kings-tv-desktop",
   "productName": "4Kings TV",
-  "version": "1.14.2",
+  "version": "1.14.3",
   "description": "4Kings TV Desktop - IPTV player for Windows (companion to the 4Kings Android app)",
   "author": "4Kings6114",
   "license": "GPL-3.0-only",
@@ -12,7 +12,6 @@
     "stage:vlc": "pwsh -NoProfile -File scripts/stage-vlc-runtime.ps1",
     "prerebuild:vlc": "node scripts/patch-vlc-native.js",
     "rebuild:vlc": "electron-rebuild -f -w electron-vlc-player",
-    "pack:win": "electron-packager . \"4Kings TV\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=assets/icon.ico --extra-resource=vendor/vlc --prune=true",
     "build:win": "electron-builder --win nsis --x64 --publish never",
     "build:win-portable": "electron-builder --win portable --x64 --publish never"
   },
@@ -20,14 +19,15 @@
     "electron-vlc-player": "1.0.2"
   },
   "devDependencies": {
-    "electron": "31.7.7",
-    "electron-builder": "24.13.3",
-    "electron-packager": "17.1.2"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
   },
   "overrides": {
-    "@electron/rebuild": {
-      "@electron/node-gyp": "10.2.0-electron.2"
-    }
+    "@electron/rebuild": "4.2.1",
+    "tar": "8.1.12",
+    "plist": "5.0.1",
+    "minimatch@^9.0.3": "11.0.21",
+    "minimatch@^10.2.5": "11.0.21"
   },
   "build": {
     "appId": "io.github.fourkings6114.iptv.desktop",
@@ -46,7 +46,9 @@
       {
         "from": "vendor/vlc",
         "to": "vlc",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "asar": true,
@@ -72,5 +74,8 @@
       "shortcutName": "4Kings TV",
       "artifactName": "4KingsTV-Desktop-${version}-Setup.${ext}"
     }
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

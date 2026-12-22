@@ -1,5 +1,13 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.3 — Windows release candidate
+
+- Updated Electron to 45.8.2 and the Windows build toolchain; removed the unused Electron Packager route and applied safe overrides for vulnerable build-time archive dependencies.
+- Reduced the shared brand/app PNG from 1024×1024 (783 KB) to 512×512 (207 KB) while preserving the existing Windows multi-resolution ICO.
+- Changed channel artwork to `object-fit: contain` so wide/tall station marks are not cropped; lazy image decoding now keeps logo work off the initial render path.
+- Includes source-scoped per-URL User-Agent, Referer and Origin settings with explicit host restrictions and a warning about local unencrypted storage and unsupported libVLC Origin.
+- Added policy checks for logo dimensions, asset size, rendering behavior, and stream-header isolation.
+
 ## 1.14.2 — Windows release
 
 - Improved repository playlist delivery with shorter bounded retries, schema-1 publication-manifest SHA-256/size/channel-count verification, strict last-good cache validation, and a cache size cap that includes the main playlist.
