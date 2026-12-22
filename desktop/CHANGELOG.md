@@ -1,5 +1,11 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.4 — Windows release
+
+- Added an explicit playback-engine preference and visible active-engine state, with bounded same-source fallback between supported engines for eligible media errors; no background stream probing is used.
+- Added scheme-checked native media URLs while preserving signed query bytes and ordering, plus regression coverage for unsafe URL schemes.
+- Added a versioned, bounded data-only import-adapter API for local M3U/XMLTV data and improved repository synchronization diagnostics and safety.
+
 ## 1.14.3 — Windows release
 
 - Updated Electron to 45.8.2 and the Windows build toolchain; removed the unused Electron Packager route and applied safe overrides for vulnerable build-time archive dependencies.

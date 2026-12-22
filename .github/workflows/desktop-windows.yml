@@ -139,7 +139,7 @@ jobs:
   publish-release:
     name: Publish Desktop Release
     needs: build-windows
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/arena/e053fa5c-iptv' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -192,6 +192,9 @@ jobs:
           - Includes the onboarding wizard, Electron CPU/RAM dashboard, adaptive HLS quality, windowed channel rendering, independent profiles, local XMLTV/cache support, and verified Windows updates.
           - Repository playlists are checked against publication-manifest size, channel-count, and SHA-256 metadata; refreshes retain the visible list and playback until a complete replacement is ready, with full primary/alternate/backup offline caching and sync diagnostics.
           - Adds embedded libVLC 3.0.24 x64 as a bounded smart fallback after eligible HLS.js failures; the official VideoLAN archive is SHA-256 verified and upstream notices are included. The current HLS.js/HTML5 player remains the default.
+          - Adds an explicit playback-engine preference and active-engine status, plus a bounded same-source retry on eligible media failures; there are no background stream probes.
+          - Validates native media URLs as parsed HTTP(S) targets while preserving signed query bytes and ordering.
+          - Adds a versioned, bounded data-only import-adapter API for local M3U/XMLTV data and hardened repository synchronization diagnostics.
           - Adds editable per-source User-Agent, Referer, and Origin settings; headers are host-scoped, stored locally without encryption, omitted from backups, and never sent to unrelated CDN hosts. libVLC cannot apply Origin.
           - Updates the Chromium/Electron runtime and build toolchain, trims the brand icon asset, and preserves complete channel logos without cropping while deferring offscreen image decoding.
           - Existing HLS memory safeguards, Resource Saver, renderer security, and validated backups remain.
