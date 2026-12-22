@@ -1,0 +1,4 @@
+/* Keep the Chromium video surface out of the way while the embedded native video child owns this region. */
+.player-video-wrap.libvlc-active > #video {
+  visibility: hidden !important;
+}

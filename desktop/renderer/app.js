@@ -13,6 +13,10 @@
   const RAW_BASE = 'https://raw.githubusercontent.com/4kings6114/IPTV/main/';
   const REPO_WEB = 'https://github.com/4kings6114/IPTV';
   const RELEASES_URL = REPO_WEB + '/releases';
+  const PLAYLIST_REQUEST_TIMEOUT_MS = 12000;
+  const MANIFEST_REQUEST_TIMEOUT_MS = 6000;
+  const MANIFEST_CACHE_TTL_MS = 5 * 60 * 1000;
+  let publicationManifestCache = { value: null, ts: 0 };
 
   const PackCategory = {
     MAIN: 'MAIN',
@@ -199,6 +203,8 @@
       all: 'همه',
       channels: 'کانال',
       searchPlaceholder: 'جستجوی شبکه...',
+      showSmartHome: 'نمایش پیشنهادها',
+      hideSmartHome: 'بستن پیشنهادها',
       selectChannel: 'یک شبکه را انتخاب کنید',
       selectChannelSub: 'برای پخش، روی یکی از شبکه‌ها در فهرست کلیک کنید',
       notPlayedYet: 'هنوز شبکه‌ای پخش نشده',
@@ -210,10 +216,21 @@
       loadingFailedSub: 'اتصال اینترنت یا لینک را بررسی کنید و دوباره تلاش کنید.',
       retry: 'تلاش دوباره',
       aboutApp: 'درباره این برنامه',
-      aboutText: '4Kings TV Desktop نسخهٔ دسکتاپ پلیر پروژهٔ 4Kings IPTV است. پلی‌لیست‌ها را از مخزن رسمی می‌خواند و می‌توانید فایل یا لینک M3U دلخواه خود را هم اضافه کنید. این برنامه فقط پلیر است و محتوای استریم را میزبانی نمی‌کند.',
+      aboutText: '4Kings TV Desktop یک پخش‌کنندهٔ دسکتاپ برای پلی‌لیست‌های IPTV است؛ پلی‌لیست رسمی پروژه را بارگذاری می‌کند و می‌توانید فایل یا نشانی M3U دلخواه خود را نیز اضافه کنید. این برنامه مالک یا میزبان کانال‌ها و استریم‌ها نیست و دسترسی یا کیفیت سرویس‌های بیرونی را تضمین نمی‌کند. آزمون لینک فقط با درخواست شما اجرا می‌شود؛ محدودیت CORS یا شبکه ممکن است نتیجه را نامشخص کند. تنظیمات و پیشنهادها روی همین دستگاه نگهداری می‌شوند؛ خروجی JSON رمزگذاری‌نشده است و انتقال رمزگذاری‌شده نیاز به گذرواژهٔ جداگانه دارد. فقط از منابعی استفاده کنید که مجاز به دسترسی به آن‌ها هستید.',
       live: 'زنده',
       copyLink: 'کپی لینک',
       openInBrowser: 'باز کردن در مرورگر',
+      streamHeaders: 'هدرهای پخش',
+      streamHeadersTitle: 'تنظیم هدرهای پخش',
+      streamHeadersSafety: 'تنظیم‌ها برای همین URL روی این دستگاه، بدون رمزگذاری ذخیره می‌شوند و در بکاپ نمی‌آیند. هدرها فقط به دامنه‌های URLهای منبع/آینه‌های همین کانال می‌روند؛ CDN با دامنهٔ دیگر عمداً هدر نمی‌گیرد. رمز، Cookie یا Authorization وارد نکنید. Origin در libVLC پشتیبانی نمی‌شود.',
+      headerUserAgent: 'User-Agent',
+      headerReferer: 'Referer',
+      headerOrigin: 'Origin',
+      headerReset: 'بازگشت به هدرهای پلی‌لیست',
+      headerSave: 'ذخیره',
+      headerSaved: 'هدرها ذخیره شدند؛ اگر پخش فعال باشد برای اعمال دوباره شروع می‌شود.',
+      headerInvalid: 'Referer یا Origin باید یک URL معتبر HTTP/HTTPS باشد.',
+      headerNoStream: 'ابتدا یک شبکه یا منبع پخش را انتخاب کنید.',
       addM3uTitle: 'افزودن لینک M3U',
       addM3uSub: 'یک لینک مستقیم به فایل .m3u یا .m3u8 وارد کنید.',
       nameOptional: 'نام (اختیاری)',
@@ -238,6 +255,8 @@
       tryingMirror: 'تلاش برای لینک جایگزین...',
       allMirrorsFailed: 'همه لینک‌های این شبکه ناموفق بودند',
       fileLoaded: 'فایل بارگذاری شد',
+      invalidPlaylistFile: 'این فایل پلی‌لیست M3U معتبر یا دارای کانال قابل‌قبول نیست.',
+      epgImportFailed: 'EPG جدید بارگذاری نشد؛ اطلاعات قبلی حفظ شد.',
       urlAdded: 'لینک اضافه شد',
       invalidUrl: 'لینک معتبر نیست',
       desktopPlayer: 'پلیر دسکتاپ',
@@ -257,18 +276,29 @@
       fontSize: 'اندازه فونت',
       compactMode: 'حالت فشرده',
       playbackSettings: 'پخش',
+      playbackEngine: 'موتور پخش',
+      playbackEngineDesc: 'انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.',
       bufferProfile: 'پروفایل بافر',
-      autoFailover: 'Failover خودکار',
+      autoFailover: 'بازیابی هوشمند پخش',
       resumeLast: 'ادامهٔ آخرین کانال',
       lowDataMode: 'حالت کم‌مصرف',
       syncSettings: 'پلی‌لیست و همگام‌سازی',
       autoRefresh: 'رفرش خودکار',
+      playlistChangeNotifications: 'گزارش تغییرات پلی‌لیست',
+      playlistChangeNotificationsDesc: 'پس از دریافت پلی‌لیست تازه، تعداد کانال‌های افزوده، حذف‌شده و تغییرکرده را نشان بده.',
       lastSync: 'آخرین همگام‌سازی',
       repoSource: 'منبع پروژه',
       syncNow: 'همگام‌سازی الان',
       clearCache: 'پاک کردن کش',
+      importAdapters: 'آداپترهای واردسازی',
+      importAdaptersNote: 'فقط manifest داده‌ای برای parserهای داخلی M3U/XMLTV؛ هیچ کدی اجرا نمی‌شود.',
+      addImportAdapter: 'افزودن manifest JSON',
+      adapterManifestEmpty: 'manifest سفارشی ثبت نشده است.',
+      adapterManifestInvalid: 'manifest نامعتبر است یا parser داخلی پشتیبانی نمی‌شود.',
+      adapterManifestAdded: 'manifest واردسازی ثبت شد.',
+      adapterManifestExists: 'این شناسهٔ manifest از قبل ثبت شده است.',
       dataSettings: 'داده و بکاپ',
-      dataNote: 'خروجی/ورودی علاقه‌مندی‌ها، تنظیمات و منابع سفارشی (JSON).',
+      dataNote: 'پشتیبان شامل تنظیمات و علاقه‌مندی‌هاست؛ تاریخچهٔ کانال‌های اخیر و عادت تماشا فقط با تأیید جداگانه افزوده می‌شود. URL پلی‌لیست ممکن است در فایل باشد؛ خروجی JSON رمزگذاری نشده است.',
       exportData: 'خروجی JSON',
       importData: 'ورود JSON',
       customSourcesCount: 'منابع سفارشی',
@@ -281,12 +311,25 @@
       updateAvailable: 'نسخهٔ جدید موجود است',
       updateUpToDate: 'نسخهٔ شما به‌روز است.',
       updateFailed: 'بررسی آپدیت ناموفق بود.',
+      downloadingUpdate: 'دانلود و بررسی checksum...',
+      updateVerified: 'بررسی SHA-256 موفق شد؛ تأیید اجرا در پنجرهٔ ویندوز.',
+      updateProgress: 'پیشرفت دانلود',
+      onboardingTitle: 'به 4Kings TV خوش آمدید',
+      onboardingSubtitle: 'چند گزینهٔ شروع را انتخاب کنید؛ بعداً هم از تنظیمات قابل تغییرند.',
+      onboardingLanguage: 'زبان برنامه',
+      onboardingPlaylist: 'پلی‌لیست آغازین',
+      onboardingResourceSaver: 'حالت کم‌مصرف (کیفیت HLS حداکثر 720p)',
+      onboardingStart: 'شروع تماشا',
+      onboardingSkip: 'فعلاً رد کردن',
+      loadLocalEpg: 'بارگذاری XMLTV محلی',
+      profilesHint: 'هر پروفایل پلی‌لیست، علاقه‌مندی‌ها و تنظیمات مستقل دارد.',
       quality: 'کیفیت',
       audioTrack: 'صدا',
       audioOnly: 'فقط صدا',
       alwaysOnTop: 'همیشه رو',
       miniPlayer: 'مینی',
       channelInfo: 'اطلاعات کانال',
+      showChannelDetails: 'نمایش اطلاعات کانال و میرورها',
       healthCheck: 'تست لینک‌ها',
       group: 'گروه',
       qualityLabel: 'کیفیت',
@@ -303,6 +346,15 @@
       imported: 'داده‌ها وارد شد',
       importFailed: 'ورود فایل ناموفق بود',
       diagnostics: 'عیب‌یابی',
+      resourceUsageTitle: 'مصرف منابع برنامه',
+      resourceUsageHint: 'اندازه‌گیری محلی فرایندهای همین برنامه؛ فقط هنگام بازبودن این صفحه تازه می‌شود.',
+      resourceCpu: 'CPU برنامه',
+      resourceRam: 'RAM برنامه',
+      resourceProcesses: 'فرایندها',
+      resourceIdleLabel: 'میانگین بیکار',
+      resourcePlaybackLabel: 'میانگین پخش',
+      adaptiveQuality: 'کیفیت تطبیقی',
+      adaptiveQualityDesc: 'در حالت Auto، افت فریم و فشار CPU/RAM را می‌سنجد و کیفیت را تدریجی تنظیم می‌کند.',
       viewMode: 'حالت نمایش',
       antiLagMode: 'حالت هوشمند ضد لگ',
       dscpWmm: 'اولویت ویدیو در Wi-Fi (DSCP/WMM)',
@@ -310,8 +362,13 @@
       pauseBgDuringPlayback: 'محدودسازی دانلودهای داخلی حین پخش',
       smartMirrorQos: 'انتخاب خودکار سریع‌ترین میرور (QoS)',
       preferIpv4: 'ترجیح IPv4 در DNS',
-      timeshiftMode: 'حالت Timeshift (بافر RAM/Disk)',
+      timeshiftMode: 'بافر بازگشت پخش',
+      timeshiftRamOption: 'بافر RAM (تا ۶۰ ثانیه؛ حالت کم‌مصرف ۱۵ ثانیه)',
+      timeshiftOffOption: 'خاموش (کمترین مصرف حافظه)',
+      timeshiftMemoryNote: 'بافر HLS در حافظهٔ RAM نگه‌داری می‌شود؛ حالت دیسک وجود ندارد. حالت کم‌مصرف به‌طور پیش‌فرض روشن است و کیفیت HLS را حداکثر به 720p محدود می‌کند.',
+      batterySaverDesc: 'به‌طور پیش‌فرض روشن است: بافر پخش را کوچک و کیفیت HLS را حداکثر 720p می‌کند؛ برای کیفیت کامل خاموشش کنید.',
       refreshChannels: 'بروزرسانی شبکه‌ها از مخزن',
+      testRepository: 'آزمون اتصال به مخزن',
       showBuildChanges: 'نمایش تغییرات آخرین بیلد',
       buildChangesTitle: 'تغییرات آخرین بیلد',
       radioMode: 'رادیو / فقط صدا',
@@ -349,6 +406,17 @@
       clearReminders: 'پاک کردن یادآورها',
       epgGuide: 'راهنمای EPG',
       epgGuideTitle: 'راهنمای برنامه (EPG)',
+      epgGuideScopeFiltered: 'کانال‌های فیلترشده',
+      epgGuideScopeSelected: 'فقط کانال انتخاب‌شده',
+      epgSearchPlaceholder: 'جستجو در برنامه یا کانال…',
+      nowOnly: 'فقط در حال پخش',
+      epgGuideNoResults: 'برنامه‌ای مطابق جستجو پیدا نشد.',
+      favoritesOnly: 'علاقه‌مندی‌ها',
+      enableNotifications: 'فعال‌سازی اعلان‌های دسکتاپ',
+      notificationsGranted: 'اعلان‌های دسکتاپ فعال‌اند.',
+      notificationsDenied: 'اعلان‌ها مسدود شده‌اند؛ دسترسی را در تنظیمات Windows فعال کنید.',
+      notificationsUnsupported: 'اعلان دسکتاپ در این سیستم پشتیبانی نمی‌شود.',
+      notificationsDefault: 'برای دریافت یادآورها، اعلان‌ها را فعال کنید.',
       numberJump: 'شماره کانال',
       close: 'بستن',
       settingsTitle: 'تنظیمات',
@@ -374,7 +442,6 @@
       previewHint: 'تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.',
       refreshEpg: 'بروزرسانی EPG',
       epgNow: 'EPG / الان',
-      closeMultiView: 'بستن چندتصویری',
       clearFavorites: 'پاک کردن علاقه‌مندی‌ها',
       clearRecent: 'پاک کردن اخیر',
       unhideAll: 'نمایش همهٔ کانال‌های پنهان',
@@ -394,6 +461,8 @@
       all: 'All',
       channels: 'channels',
       searchPlaceholder: 'Search channels...',
+      showSmartHome: 'Show recommendations',
+      hideSmartHome: 'Hide recommendations',
       selectChannel: 'Select a channel',
       selectChannelSub: 'Click a channel from the list to start playback',
       notPlayedYet: 'No channel playing yet',
@@ -405,10 +474,21 @@
       loadingFailedSub: 'Check your connection or the URL and try again.',
       retry: 'Retry',
       aboutApp: 'About this app',
-      aboutText: '4Kings TV Desktop is the desktop player companion for the 4Kings IPTV project. It reads playlists from the official repository, and you can also add your own M3U file or URL. This app is a player only and does not host any stream content.',
+      aboutText: '4Kings TV Desktop is a desktop player for IPTV playlists. It can load the project playlist or an M3U file/URL you provide. The app does not own or host channels or streams and cannot guarantee third-party availability or quality. Link checks run only when you ask; CORS or network restrictions may make results inconclusive. Settings and recommendations stay on this device. JSON exports are unencrypted; encrypted portable transfer requires a separate passphrase. Use only sources you are authorized to access.',
       live: 'LIVE',
       copyLink: 'Copy link',
       openInBrowser: 'Open in browser',
+      streamHeaders: 'Playback headers',
+      streamHeadersTitle: 'Playback header settings',
+      streamHeadersSafety: 'Settings are saved for this URL on this device without encryption and are not included in backups. Headers go only to this channel’s source/mirror hosts; a different CDN host deliberately receives none. Do not enter passwords, cookies, or Authorization values. Origin is not supported by libVLC.',
+      headerUserAgent: 'User-Agent',
+      headerReferer: 'Referer',
+      headerOrigin: 'Origin',
+      headerReset: 'Restore playlist headers',
+      headerSave: 'Save',
+      headerSaved: 'Headers saved. Active playback restarts to apply them.',
+      headerInvalid: 'Referer or Origin must be a valid HTTP/HTTPS URL.',
+      headerNoStream: 'Select a channel or playback source first.',
       addM3uTitle: 'Add M3U URL',
       addM3uSub: 'Enter a direct URL to an .m3u or .m3u8 playlist.',
       nameOptional: 'Name (optional)',
@@ -433,6 +513,8 @@
       tryingMirror: 'Trying next mirror...',
       allMirrorsFailed: 'All mirrors failed for this channel',
       fileLoaded: 'File loaded',
+      invalidPlaylistFile: 'This file is not a valid M3U playlist with supported channel entries.',
+      epgImportFailed: 'The new EPG was not loaded; previous guide data was kept.',
       urlAdded: 'URL added',
       invalidUrl: 'Invalid URL',
       desktopPlayer: 'Desktop player',
@@ -452,18 +534,29 @@
       fontSize: 'Font size',
       compactMode: 'Compact mode',
       playbackSettings: 'Playback',
+      playbackEngine: 'Playback engine',
+      playbackEngineDesc: 'Applied when playback starts; automatic mode uses bounded recovery and no background probes.',
       bufferProfile: 'Buffer profile',
-      autoFailover: 'Auto failover',
+      autoFailover: 'Smart playback recovery',
       resumeLast: 'Resume last channel',
       lowDataMode: 'Low data mode',
       syncSettings: 'Playlists & Sync',
       autoRefresh: 'Auto refresh',
+      playlistChangeNotifications: 'Playlist change summary',
+      playlistChangeNotificationsDesc: 'Show added, removed, and changed channel counts after a fresh playlist is fetched.',
       lastSync: 'Last sync',
       repoSource: 'Project source',
       syncNow: 'Sync now',
       clearCache: 'Clear cache',
+      importAdapters: 'Import adapters',
+      importAdaptersNote: 'Data-only manifests for built-in M3U/XMLTV parsers; no code is executed.',
+      addImportAdapter: 'Add JSON manifest',
+      adapterManifestEmpty: 'No custom manifests registered.',
+      adapterManifestInvalid: 'Invalid manifest or unsupported built-in parser.',
+      adapterManifestAdded: 'Import manifest registered.',
+      adapterManifestExists: 'That manifest ID is already registered.',
       dataSettings: 'Data & Backup',
-      dataNote: 'Export/import favorites, settings, and custom sources (JSON).',
+      dataNote: 'Backups include settings and favorites; recent-channel history and viewing habits are added only after separate confirmation. Playlist URLs may be included. JSON exports are unencrypted.',
       exportData: 'Export JSON',
       importData: 'Import JSON',
       customSourcesCount: 'Custom sources',
@@ -476,12 +569,25 @@
       updateAvailable: 'A new version is available',
       updateUpToDate: 'You are up to date.',
       updateFailed: 'Update check failed.',
+      downloadingUpdate: 'Downloading and verifying checksum...',
+      updateVerified: 'SHA-256 verified; approve the installer in the Windows prompt.',
+      updateProgress: 'Download progress',
+      onboardingTitle: 'Welcome to 4Kings TV',
+      onboardingSubtitle: 'Choose a few startup options. You can change them later in Settings.',
+      onboardingLanguage: 'App language',
+      onboardingPlaylist: 'Start with playlist',
+      onboardingResourceSaver: 'Resource Saver (HLS capped at 720p)',
+      onboardingStart: 'Start watching',
+      onboardingSkip: 'Skip for now',
+      loadLocalEpg: 'Load local XMLTV',
+      profilesHint: 'Each profile keeps its playlist, favorites, and settings separate.',
       quality: 'Quality',
       audioTrack: 'Audio',
       audioOnly: 'Audio only',
       alwaysOnTop: 'Always on top',
       miniPlayer: 'Mini',
       channelInfo: 'Channel info',
+      showChannelDetails: 'Show channel details and mirrors',
       healthCheck: 'Test links',
       group: 'Group',
       qualityLabel: 'Quality',
@@ -498,6 +604,15 @@
       imported: 'Data imported',
       importFailed: 'Import failed',
       diagnostics: 'Diagnostics',
+      resourceUsageTitle: 'Application resource use',
+      resourceUsageHint: 'Local process measurements; refreshes only while this panel is open.',
+      resourceCpu: 'App CPU',
+      resourceRam: 'App RAM',
+      resourceProcesses: 'Processes',
+      resourceIdleLabel: 'Idle average',
+      resourcePlaybackLabel: 'Playback average',
+      adaptiveQuality: 'Adaptive quality',
+      adaptiveQualityDesc: 'In Auto mode, watches dropped frames and CPU/RAM pressure, then adjusts quality gradually.',
       viewMode: 'View mode',
       antiLagMode: 'Smart anti-lag mode',
       dscpWmm: 'Video priority on Wi-Fi (DSCP/WMM)',
@@ -505,8 +620,13 @@
       pauseBgDuringPlayback: 'Limit background downloads during playback',
       smartMirrorQos: 'Auto-pick fastest mirror (QoS)',
       preferIpv4: 'Prefer IPv4 in DNS',
-      timeshiftMode: 'Timeshift (RAM/Disk buffer)',
+      timeshiftMode: 'Playback rewind buffer',
+      timeshiftRamOption: 'RAM rewind buffer (up to 60 sec; 15 sec in saver mode)',
+      timeshiftOffOption: 'Off (lowest memory use)',
+      timeshiftMemoryNote: 'HLS keeps this back-buffer in RAM; it is not disk storage. Resource Saver is on by default and caps HLS at 720p.',
+      batterySaverDesc: 'On by default: reduces playback buffers and caps HLS at 720p. Turn it off to restore full quality.',
       refreshChannels: 'Refresh channels from repo',
+      testRepository: 'Test repository connection',
       showBuildChanges: 'Show latest build changes',
       buildChangesTitle: 'Latest build changes',
       radioMode: 'Radio / Audio only',
@@ -544,6 +664,17 @@
       clearReminders: 'Clear reminders',
       epgGuide: 'EPG Guide',
       epgGuideTitle: 'Program Guide (EPG)',
+      epgGuideScopeFiltered: 'Filtered channels',
+      epgGuideScopeSelected: 'Selected channel only',
+      epgSearchPlaceholder: 'Search programmes or channels…',
+      nowOnly: 'Now only',
+      epgGuideNoResults: 'No programmes match this search.',
+      favoritesOnly: 'Favorites',
+      enableNotifications: 'Enable desktop notifications',
+      notificationsGranted: 'Desktop notifications are enabled.',
+      notificationsDenied: 'Notifications are blocked; enable access in Windows settings.',
+      notificationsUnsupported: 'Desktop notifications are not supported on this system.',
+      notificationsDefault: 'Enable notifications to receive reminders.',
       numberJump: 'CH#',
       close: 'Close',
       settingsTitle: 'Settings',
@@ -569,7 +700,6 @@
       previewHint: 'Apply theme/font/accent changes to affect the whole app.',
       refreshEpg: 'Refresh EPG',
       epgNow: 'EPG / Now',
-      closeMultiView: 'Close multi-view',
       clearFavorites: 'Clear favorites',
       clearRecent: 'Clear recent',
       unhideAll: 'Unhide all channels',
@@ -585,23 +715,36 @@
   const state = {
     lang: 'fa',
     nav: 'home',           // home | favorites | recent | settings
+    smartHomeExpanded: false, // recommendations stay out of the first-load view until requested
     activePackId: 'full',
     customSources: [],     // [{id, name, url, path?}]
+    streamHeaderOverrides: {}, // local per-stream overrides keyed by a stable URL fingerprint (not a security boundary)
     channels: [],          // current loaded channels
     filteredChannels: [],
     groups: [],
     activeGroup: '__all__',
     search: '',
+    favoritesOnly: false,
     selectedChannelKey: null,
     playing: {
       channelKey: null,
       sourceIndex: 0,
+      activeEngine: '',
       failedSources: new Set(),
     },
     favorites: {},         // key -> { key, name, logoUrl, group, url, packId, sources, savedAt }
     recent: [],            // [{key,name,logoUrl,group,packId,sources,watchedAt}]
+    watchHabits: {},        // local-only channel/hour counters for recommendations
+    recommendationFeedback: {}, // local channel/program votes
+    mirrorProfiles: {},     // local samples keyed by channel/source index; never contains URLs
+    epgMappings: {},        // user-confirmed local channel key -> EPG key
     hiddenChannels: {},    // key -> true
     loading: false,
+    refreshing: false,
+    loadedPackId: null,
+    packLoadGeneration: 0,
+    playlistSync: null,
+    repositoryTest: null,
     loadingError: null,
     packCache: new Map(),  // packId -> {channels, ts}
     buildMeta: null,       // {generatedAt, channels, revision}
@@ -615,6 +758,8 @@
       resume: true,
       lowData: false,
       autoRefreshHours: 24,
+      notifyPlaylistChanges: true,
+      recommendationFeedbackEnabled: true,
       showHidden: false,
       // Android-parity settings
       viewMode: 'list',          // list | grid | compact
@@ -625,7 +770,9 @@
       epgOffsetMinutes: 0,
       maxQuality: 'auto',        // auto | 1080 | 720 | 480 | 360
       weakNetworkMode: false,
-      batterySaver: false,
+      batterySaver: true,
+      adaptiveQuality: true,
+      resourcePolicyVersion: 2,
       preferredAudioLang: '',
       preferredSubtitleLang: 'off',
       subtitleSize: 'normal',    // small | normal | large
@@ -639,17 +786,23 @@
       pauseBgDuringPlayback: true,
       smartMirrorQos: true,
       preferIpv4: false,
-      timeshiftMode: 'ram', // off | disk15 | disk30 | ram
+      timeshiftMode: 'off', // off | ram (bounded MSE back-buffer; not disk storage)
+      smartRecommendations: true,
+      periodicHealthReport: false,
     },
     sortBy: 'default',
     audioOnly: false,
     alwaysOnTop: false,
     lastPlayed: null,      // {packId, channelKey}
     updateInfo: null,
+    lastHealthReportAt: 0,
+    lastLinkProbeDeadUrls: [],
+    lastPlaylistChanges: null,
     logs: [],
     lastError: '',
     playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
-    multiView: { enabled: false, count: 2, activeSlot: 0, slots: [null, null, null, null] },
+    playbackAttempts: [], // bounded per-session stream diagnostics; never stores stream URLs
+    activePlaybackAttemptId: null,
     // Android-parity state
     channelRenames: {},      // key -> custom name
     pinnedChannels: {},      // key -> true
@@ -662,6 +815,8 @@
     keywordAlerts: [],       // [string]
     profiles: [{ id: 'default', name: 'Default' }],
     activeProfileId: 'default',
+    profileData: {},
+    onboardingComplete: false,
     countryFilter: '__all__',
     qualityFilter: '__all__',
     channelHealth: {},       // key -> { status, latencyMs, checkedAt, code }
@@ -686,11 +841,16 @@
     filterOnlyEpg: $('filterOnlyEpg'),
     filterOnlyBackup: $('filterOnlyBackup'),
     filterHideGeo: $('filterHideGeo'),
+    filterFavoritesOnly: $('filterFavoritesOnly'),
+    epgGuideScope: $('epgGuideScope'),
+    epgGuideSearch: $('epgGuideSearch'),
+    epgGuideNowOnly: $('epgGuideNowOnly'),
     btnEpgGuide: $('btnEpgGuide'),
     btnCloseEpgGuide: $('btnCloseEpgGuide'),
     epgGuidePanel: $('epgGuidePanel'),
     epgGuideList: $('epgGuideList'),
     btnNumberJump: $('btnNumberJump'),
+    btnToggleSmartHome: $('btnToggleSmartHome'),
     pageTitle: $('pageTitle'),
     pageSubtitle: $('pageSubtitle'),
     channelCount: $('channelCount'),
@@ -723,6 +883,7 @@
     btnPiP: $('btnPiP'),
     btnFullscreen: $('btnFullscreen'),
     btnCopyLink: $('btnCopyLink'),
+    btnStreamHeaders: $('btnStreamHeaders'),
     btnOpenExternal: $('btnOpenExternal'),
     btnHideChannel: $('btnHideChannel'),
     btnPinChannel: $('btnPinChannel'),
@@ -766,6 +927,7 @@
     settingFontSize: $('settingFontSize'),
     settingCompact: $('settingCompact'),
     settingBuffer: $('settingBuffer'),
+    settingPlaybackEngine: $('settingPlaybackEngine'),
     settingAutoNextMirror: $('settingAutoNextMirror'),
     settingResume: $('settingResume'),
     settingLowData: $('settingLowData'),
@@ -776,6 +938,7 @@
     btnSyncNow: $('btnSyncNow'),
     btnClearCache: $('btnClearCache'),
     btnExportData: $('btnExportData'),
+    btnExportEncryptedData: $('btnExportEncryptedData'),
     btnImportData: $('btnImportData'),
     importDataFile: $('importDataFile'),
     btnCheckUpdate: $('btnCheckUpdate'),
@@ -802,6 +965,15 @@
     urlModalUrl: $('urlModalUrl'),
     urlModalCancel: $('urlModalCancel'),
     urlModalOk: $('urlModalOk'),
+    streamHeadersModal: $('streamHeadersModal'),
+    streamHeadersBackdrop: $('streamHeadersBackdrop'),
+    streamHeadersSource: $('streamHeadersSource'),
+    streamHeaderUserAgent: $('streamHeaderUserAgent'),
+    streamHeaderReferer: $('streamHeaderReferer'),
+    streamHeaderOrigin: $('streamHeaderOrigin'),
+    streamHeadersReset: $('streamHeadersReset'),
+    streamHeadersCancel: $('streamHeadersCancel'),
+    streamHeadersSave: $('streamHeadersSave'),
     aboutText: $('aboutText'),
     volumeRange: $('volumeRange'),
     pillAll: $('pillAll'),
@@ -827,8 +999,70 @@
       .replace(/[\u0643]/g, '\u06A9') // ك -> ک
       .replace(/[\u200C\u200F\u200E\u00A0]/g, ' ')
       .replace(/[\u064B-\u065F]/g, '') // diacritics
+      .replace(/[۰-۹٠-٩]/g, ch => String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch) % 10))
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
+  }
+
+  function normalizeSearchText(value) {
+    return normalizeText(value)
+      .replace(/\b(channel|channels)\b|شبکه|کانال|چنل/gu, 'channel')
+      .replace(/\b(television|tv)\b|تلویزیون|تلوزیون|سیما/gu, 'tv')
+      .replace(/\b(radio)\b|رادیو|راديو/gu, 'radio');
+  }
+
+  function editDistanceWithin(a, b, limit) {
+    const aa = Array.from(a), bb = Array.from(b);
+    if (Math.abs(aa.length - bb.length) > limit) return false;
+    let prev = Array.from({ length: bb.length + 1 }, (_, i) => i);
+    let prevPrev = null;
+    for (let i = 1; i <= aa.length; i++) {
+      const next = [i];
+      let rowMin = i;
+      for (let j = 1; j <= bb.length; j++) {
+        const transposition = prevPrev && i > 1 && j > 1 && aa[i-1] === bb[j-2] && aa[i-2] === bb[j-1]
+          ? prevPrev[j-2] + 1 : Number.POSITIVE_INFINITY;
+        next[j] = Math.min(next[j-1] + 1, prev[j] + 1, prev[j-1] + (aa[i-1] === bb[j-1] ? 0 : 1), transposition);
+        rowMin = Math.min(rowMin, next[j]);
+      }
+      if (rowMin > limit) return false;
+      prevPrev = prev;
+      prev = next;
+    }
+    return prev[bb.length] <= limit;
+  }
+
+  function matchesFuzzySearch(query, haystack) {
+    if (!query) return true;
+    if (haystack.includes(query)) return true;
+    const hayTokens = haystack.split(/\s+/).filter(Boolean);
+    const queryTokens = query.split(/\s+/).filter(Boolean);
+    return queryTokens.length > 0 && queryTokens.every(term => hayTokens.some(token =>
+      token.includes(term) || (term.length >= 4 && editDistanceWithin(term, token, term.length >= 8 ? 2 : 1))));
+  }
+
+  const SEMANTIC_SEARCH_GROUPS = [
+    ['football','soccer','match','league','futbol','فوتبال','مسابقه','لیگ'],
+    ['sports','sport','athletics','ورزشی','ورزش'],
+    ['movie','film','cinema','feature','فیلم','سینما'],
+    ['news','breaking','current affairs','اخبار','خبر','خبری'],
+    ['documentary','docu','wildlife','history','مستند','حیات وحش','تاریخ'],
+    ['kids','children','cartoon','animation','کودک','کارتون','انیمیشن'],
+    ['music','song','concert','موسیقی','آهنگ','کنسرت'],
+    ['cooking','food','recipe','culinary','آشپزی','غذا','دستور پخت'],
+    ['series','drama','tv show','سریال','درام'],
+  ].map(group => group.map(term => normalizeSearchText(term)));
+
+  function semanticSearchMatches(query, haystack) {
+    const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+    if (!terms.length) return true;
+    const groups = terms.map(term => SEMANTIC_SEARCH_GROUPS.find(group => group.includes(term)));
+    if (!groups.some(Boolean)) return false;
+    return terms.every((term, index) => {
+      if (matchesFuzzySearch(term, haystack)) return true;
+      const aliases = groups[index];
+      return !!aliases && aliases.some(alias => haystack.includes(alias));
+    });
   }
 
   function hashKey(str) {
@@ -847,6 +1081,19 @@
       clearTimeout(timer);
       timer = setTimeout(() => fn(...args), ms);
     };
+  }
+
+  function downloadBlob(content, filename, mime = 'application/octet-stream') {
+    const blob = new Blob([content], { type: mime });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = String(filename || 'download.bin').replace(/[\\/\u0000-\u001f]/g, '_');
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
   }
 
   function showToast(message, type = '') {
@@ -913,6 +1160,26 @@
     el.playStats.innerHTML = parts.join('');
   }
 
+  function setActivePlaybackEngine(engine) {
+    if (!state.playing) return;
+    state.playing.activeEngine = engine;
+    const status = document.getElementById('infoEngine');
+    if (!status) return;
+    if (status.dataset) status.dataset.engineState = ['hls.js', 'html5-native', 'libvlc'].includes(engine)
+      ? 'active'
+      : (['failed', 'libvlc-failed'].includes(engine) ? 'failed' : 'idle');
+    const fa = state.lang === 'fa';
+    const labels = {
+      'hls.js': 'HLS.js',
+      'html5-native': fa ? 'HTML5 بومی' : 'HTML5 native',
+      libvlc: fa ? 'libVLC توکار' : 'Embedded libVLC',
+      'libvlc-failed': fa ? 'libVLC ناموفق' : 'libVLC failed',
+      failed: fa ? 'پخش ناموفق' : 'Playback failed',
+      stopped: fa ? 'متوقف' : 'Stopped',
+    };
+    status.textContent = labels[engine] || (fa ? 'شروع نشده' : 'Not started');
+  }
+
   function updatePlayStatsFromHls(hls) {
     if (!hls) return;
     try {
@@ -971,48 +1238,170 @@
     }
   }
 
-  // Feature 5: persistent last-good playlist cache (capped)
-  function packCacheKey(packId) { return 'iptv-pack-cache:' + String(packId || ''); }
-  function saveCachedPackText(packId, text) {
-    try {
-      if (!packId || !text) return;
-      const s = String(text);
-      if (s.length > 1500000) return; // too big for localStorage
-      localStorage.setItem(packCacheKey(packId), JSON.stringify({ ts: Date.now(), text: s }));
-    } catch (_) { /* quota/other */ }
+  // Persist the complete verified playlist bundle atomically in IndexedDB.
+  // localStorage remains a small-cache/legacy fallback for older installations.
+  function openPlaylistCacheDb() {
+    return new Promise(resolve => {
+      try {
+        if (!globalThis.indexedDB) return resolve(null);
+        const request = globalThis.indexedDB.open('4kings-tv-playlist-cache', 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('packs')) db.createObjectStore('packs');
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => resolve(null);
+        request.onblocked = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
   }
-  function loadCachedPackText(packId) {
+
+  function packCacheKey(packId) { return 'iptv-pack-cache:' + String(packId || ''); }
+
+  async function saveCachedPackText(packId, text, extras = {}) {
     try {
+      if (!packId || !text) return false;
+      const record = {
+        ts: Date.now(),
+        text: String(text),
+        alternativesText: String(extras.alternativesText || ''),
+        backupText: String(extras.backupText || ''),
+        revision: String(extras.revision || ''),
+        sourceHost: String(extras.sourceHost || ''),
+        verified: !!extras.verified,
+        verifiedCount: Number.isInteger(extras.verifiedCount) ? extras.verifiedCount : (extras.verified ? 1 : 0),
+        fileCount: Number.isInteger(extras.fileCount) ? extras.fileCount : 1,
+      };
+      const totalLength = record.text.length + record.alternativesText.length + record.backupText.length;
+      if (totalLength > 8000000) return false;
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        const saved = await new Promise(resolve => {
+          try {
+            const tx = db.transaction('packs', 'readwrite');
+            tx.objectStore('packs').put(record, String(packId));
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = tx.onabort = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+        db.close();
+        if (saved) return true;
+      }
+      // Keep old/unsupported environments usable, but only cache a small bundle.
+      if (totalLength <= 1800000) {
+        localStorage.setItem(packCacheKey(packId), JSON.stringify(record));
+        return true;
+      }
+    } catch (_) { /* storage quota or private browsing mode */ }
+    return false;
+  }
+
+  async function loadCachedPackText(packId) {
+    try {
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        const record = await new Promise(resolve => {
+          try {
+            const request = db.transaction('packs', 'readonly').objectStore('packs').get(String(packId));
+            request.onsuccess = () => resolve(request.result || null);
+            request.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+        db.close();
+        if (record && typeof record.text === 'string' && record.text.length > 0) return record;
+      }
+      // Migrate/read older localStorage cache entries transparently.
       const raw = localStorage.getItem(packCacheKey(packId));
       if (!raw) return null;
-      const p = JSON.parse(raw);
-      if (p && typeof p.text === 'string' && p.text.length > 0) return { ts: p.ts || 0, text: p.text };
-      return null;
-    } catch (_) { return null; }
+      const old = JSON.parse(raw);
+      if (old && typeof old.text === 'string' && old.text.length > 0) return {
+        ts: old.ts || 0,
+        text: old.text,
+        alternativesText: typeof old.alternativesText === 'string' ? old.alternativesText : '',
+        backupText: typeof old.backupText === 'string' ? old.backupText : '',
+        revision: typeof old.revision === 'string' ? old.revision : '',
+        sourceHost: typeof old.sourceHost === 'string' ? old.sourceHost : '',
+        verified: !!old.verified,
+        verifiedCount: Number.isInteger(old.verifiedCount) ? old.verifiedCount : (old.verified ? 1 : 0),
+        fileCount: Number.isInteger(old.fileCount) ? old.fileCount : 1,
+      };
+    } catch (_) { /* cache miss */ }
+    return null;
   }
-  function clearPackTextCache() {
+
+  async function clearPackTextCache() {
     try {
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        await new Promise(resolve => {
+          try {
+            const tx = db.transaction('packs', 'readwrite');
+            tx.objectStore('packs').clear();
+            tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+          } catch (_) { resolve(); }
+        });
+        db.close();
+      }
       const keys = [];
       for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('iptv-pack-cache:')) keys.push(k);
+        const key = localStorage.key(i);
+        if (key && key.startsWith('iptv-pack-cache:')) keys.push(key);
       }
-      keys.forEach(k => localStorage.removeItem(k));
+      keys.forEach(key => localStorage.removeItem(key));
     } catch (_) {}
+  }
+
+  const PROFILE_SCOPED_FIELDS = [
+    'lang', 'audioOnly', 'volume', 'activePackId', 'settings', 'customSources', 'favorites', 'recent', 'watchHabits', 'hiddenChannels',
+    'channelRenames', 'pinnedChannels', 'lockedGroups', 'lockedChannels',
+    'parentalPinHash', 'parentalPinSalt', 'reminders', 'keywordAlerts', 'sortBy',
+    'favoritesOnly', 'countryFilter', 'qualityFilter', 'lastPlayed',
+  ];
+
+  function captureProfileSnapshot() {
+    const snapshot = {};
+    for (const key of PROFILE_SCOPED_FIELDS) {
+      if (key === 'settings') snapshot[key] = { ...state.settings };
+      else if (key === 'volume') snapshot[key] = Math.max(0, Math.min(100, Number(el.volumeRange && el.volumeRange.value) || 0));
+      else snapshot[key] = state[key];
+    }
+    return snapshot;
+  }
+
+  function createEmptyProfileSnapshot() {
+    return {
+      lang: state.lang,
+      audioOnly: false,
+      volume: 100,
+      activePackId: 'full',
+      settings: { ...state.settings, kidsMode: false, parentalEnabled: false, autoRefreshHours: 0 },
+      customSources: [], favorites: {}, recent: [], watchHabits: {}, hiddenChannels: {}, channelRenames: {},
+      pinnedChannels: {}, lockedGroups: {}, lockedChannels: {}, parentalPinHash: '',
+      parentalPinSalt: '', reminders: [], keywordAlerts: [], sortBy: 'default',
+      favoritesOnly: false, countryFilter: '__all__', qualityFilter: '__all__',
+      lastPlayed: null,
+    };
   }
 
   function persist() {
     try {
+      if (state.profileData && state.activeProfileId) state.profileData[state.activeProfileId] = captureProfileSnapshot();
       const payload = {
         v: 2,
         lang: state.lang,
         activePackId: state.activePackId,
         customSources: state.customSources,
+        streamHeaderOverrides: state.streamHeaderOverrides || {},
         favorites: state.favorites,
         recent: state.recent.slice(0, 80),
+        watchHabits: state.watchHabits || {},
+        recommendationFeedback: state.recommendationFeedback || {},
+        mirrorProfiles: state.mirrorProfiles || {},
+        epgMappings: state.epgMappings || {},
         volume: Number(el.volumeRange.value),
         settings: state.settings,
         sortBy: state.sortBy,
+        favoritesOnly: !!state.favoritesOnly,
         lastPlayed: state.lastPlayed,
         audioOnly: state.audioOnly,
         hiddenChannels: state.hiddenChannels,
@@ -1026,9 +1415,13 @@
         keywordAlerts: (state.keywordAlerts || []).slice(0, 50),
         profiles: (state.profiles || [{id:'default',name:'Default'}]).slice(0, 10),
         activeProfileId: state.activeProfileId || 'default',
+        profileData: state.profileData || {},
+        onboardingComplete: !!state.onboardingComplete,
         countryFilter: state.countryFilter || '__all__',
         qualityFilter: state.qualityFilter || '__all__',
         channelHealth: state.channelHealth || {},
+        lastHealthReportAt: state.lastHealthReportAt || 0,
+        playbackAttempts: (state.playbackAttempts || []).slice(-120).map(({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,bufferMode,bandwidthBps,detail}) => ({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,bufferMode,bandwidthBps,detail})),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) { /* ignore */ }
@@ -1043,11 +1436,20 @@
         if (p.lang === 'fa' || p.lang === 'en') state.lang = p.lang;
         if (typeof p.activePackId === 'string') state.activePackId = p.activePackId;
         if (Array.isArray(p.customSources)) state.customSources = p.customSources.filter(Boolean).slice(0, 50);
+        if (p.streamHeaderOverrides && typeof p.streamHeaderOverrides === 'object') state.streamHeaderOverrides = sanitizeStreamHeaderOverrides(p.streamHeaderOverrides);
         if (p.favorites && typeof p.favorites === 'object') state.favorites = p.favorites;
         if (Array.isArray(p.recent)) state.recent = p.recent.filter(Boolean).slice(0, 80);
+        if (p.watchHabits && typeof p.watchHabits === 'object' && !Array.isArray(p.watchHabits)) state.watchHabits = sanitizeWatchHabits(p.watchHabits);
+        if (p.recommendationFeedback && typeof p.recommendationFeedback === 'object') state.recommendationFeedback = p.recommendationFeedback;
+        if (p.mirrorProfiles && typeof p.mirrorProfiles === 'object') state.mirrorProfiles = p.mirrorProfiles;
+        if (p.epgMappings && typeof p.epgMappings === 'object') state.epgMappings = p.epgMappings;
         if (Number.isFinite(p.volume)) el.volumeRange.value = String(Math.max(0, Math.min(100, p.volume)));
-        if (p.settings && typeof p.settings === 'object') state.settings = { ...state.settings, ...p.settings };
+        if (p.settings && typeof p.settings === 'object') {
+          state.settings = { ...state.settings, ...p.settings };
+          if (Number(p.settings.resourcePolicyVersion || 0) < 2) state.settings.resourcePolicyVersion = 0;
+        }
         if (typeof p.sortBy === 'string') state.sortBy = p.sortBy;
+        if (typeof p.favoritesOnly === 'boolean') state.favoritesOnly = p.favoritesOnly;
         if (p.lastPlayed && typeof p.lastPlayed === 'object') state.lastPlayed = p.lastPlayed;
         if (typeof p.audioOnly === 'boolean') state.audioOnly = p.audioOnly;
         if (p.hiddenChannels && typeof p.hiddenChannels === 'object') state.hiddenChannels = p.hiddenChannels;
@@ -1061,9 +1463,21 @@
         if (Array.isArray(p.keywordAlerts)) state.keywordAlerts = p.keywordAlerts.filter(x => typeof x === 'string').slice(0, 50);
         if (Array.isArray(p.profiles) && p.profiles.length) state.profiles = p.profiles.slice(0, 10);
         if (typeof p.activeProfileId === 'string') state.activeProfileId = p.activeProfileId;
+        if (p.profileData && typeof p.profileData === 'object' && !Array.isArray(p.profileData)) state.profileData = p.profileData;
+        if (typeof p.onboardingComplete === 'boolean') state.onboardingComplete = p.onboardingComplete;
+        else state.onboardingComplete = true; // Don't interrupt returning users on upgrade.
         if (typeof p.countryFilter === 'string') state.countryFilter = p.countryFilter;
         if (typeof p.qualityFilter === 'string') state.qualityFilter = p.qualityFilter;
         if (p.channelHealth && typeof p.channelHealth === 'object') state.channelHealth = p.channelHealth;
+        if (Number.isFinite(p.lastHealthReportAt)) state.lastHealthReportAt = p.lastHealthReportAt;
+        if (Array.isArray(p.playbackAttempts)) state.playbackAttempts = p.playbackAttempts.slice(-120).filter(item => item && typeof item === 'object' && typeof item.channelKey === 'string' && Number.isInteger(Number(item.sourceIndex)) && ['trying','playing','failed','interrupted'].includes(item.status)).map(item => ({
+          id: String(item.id || ''), channelKey: item.channelKey.slice(0,240), sourceIndex: Math.max(0, Math.min(50000, Number(item.sourceIndex))),
+          sourceLabel: cleanBackupText(item.sourceLabel,120), status: item.status, startedAt: Number(item.startedAt) || 0,
+          endedAt: Number(item.endedAt) || 0, durationMs: Number(item.durationMs) || 0,
+          bufferMode: ['low','medium','high'].includes(item.bufferMode) ? item.bufferMode : 'unknown',
+          bandwidthBps: Number.isFinite(Number(item.bandwidthBps)) ? Math.max(0, Number(item.bandwidthBps)) : null,
+          detail: cleanBackupText(item.detail,100),
+        }));
       }
     } catch (_) { /* ignore */ }
   }
@@ -1081,11 +1495,30 @@
     const fs = fontMap[String(s.fontSize)] || String(s.fontSize || '15');
     s.fontSize = allowedFont.includes(fs) ? fs : '15';
     s.buffer = bufMap[s.buffer] || 'medium';
+    s.playbackEngine = window.PlaybackEnginePolicy
+      ? window.PlaybackEnginePolicy.normalizeEnginePreference(s.playbackEngine)
+      : (['auto', 'libvlc', 'browser'].includes(String(s.playbackEngine || '')) ? String(s.playbackEngine) : 'auto');
+    const importManifests = [];
+    const manifestIds = new Set();
+    if (Array.isArray(s.importAdapterManifests) && window.ImportAdapterAPI) {
+      for (const candidate of s.importAdapterManifests.slice(0, 20)) {
+        try {
+          const manifest = window.ImportAdapterAPI.validateManifest(candidate);
+          if (manifestIds.has(manifest.id)) continue;
+          manifestIds.add(manifest.id);
+          importManifests.push(manifest);
+        } catch (_) { /* ignore invalid persisted manifests */ }
+      }
+    }
+    s.importAdapterManifests = importManifests;
     s.compact = !!s.compact;
     s.autoFailover = s.autoFailover !== false;
     s.resume = s.resume !== false;
     s.lowData = !!s.lowData;
     s.autoRefreshHours = Number.isFinite(Number(s.autoRefreshHours)) ? Number(s.autoRefreshHours) : 6;
+    s.notifyPlaylistChanges = s.notifyPlaylistChanges !== false;
+    s.smartRecommendations = s.smartRecommendations !== false;
+    s.periodicHealthReport = !!s.periodicHealthReport;
     s.showHidden = !!s.showHidden;
     // Android-parity
     s.viewMode = ['list','grid','compact'].includes(s.viewMode) ? s.viewMode : 'list';
@@ -1096,7 +1529,14 @@
     s.epgOffsetMinutes = Number.isFinite(Number(s.epgOffsetMinutes)) ? Math.max(-720, Math.min(720, Math.round(Number(s.epgOffsetMinutes)))) : 0;
     s.maxQuality = ['auto','1080','720','480','360'].includes(String(s.maxQuality)) ? String(s.maxQuality) : 'auto';
     s.weakNetworkMode = !!s.weakNetworkMode;
+    if (Number(s.resourcePolicyVersion || 0) < 2) {
+      // Apply safer defaults once for existing installs; users may still disable the saver.
+      s.batterySaver = true;
+      s.timeshiftMode = 'off';
+      s.resourcePolicyVersion = 2;
+    }
     s.batterySaver = !!s.batterySaver;
+    s.adaptiveQuality = s.adaptiveQuality !== false;
     s.preferredAudioLang = String(s.preferredAudioLang || '').trim().toLowerCase().slice(0, 12);
     s.preferredSubtitleLang = String(s.preferredSubtitleLang || 'off').trim().toLowerCase().slice(0, 12) || 'off';
     s.subtitleSize = ['small','normal','large'].includes(s.subtitleSize) ? s.subtitleSize : 'normal';
@@ -1109,7 +1549,9 @@
     s.pauseBgDuringPlayback = s.pauseBgDuringPlayback !== false;
     s.smartMirrorQos = s.smartMirrorQos !== false;
     s.preferIpv4 = !!s.preferIpv4;
-    s.timeshiftMode = ['off','disk15','disk30','ram'].includes(String(s.timeshiftMode)) ? String(s.timeshiftMode) : 'ram';
+    // Older releases exposed 15/30-minute "disk" modes, but HLS.js only retained
+    // those segments in the MediaSource buffer (RAM). Migrate them to the safe default.
+    s.timeshiftMode = ['off', 'ram'].includes(String(s.timeshiftMode)) ? String(s.timeshiftMode) : 'off';
     if (s.antiLagMode) { s.weakNetworkMode = true; s.pauseBgDuringPlayback = true; s.smartMirrorQos = true; if (s.buffer === 'high') s.buffer = 'low'; }
     state.settings = s;
 
@@ -1122,16 +1564,31 @@
     state.keywordAlerts = Array.isArray(state.keywordAlerts) ? state.keywordAlerts.slice(0, 50) : [];
     state.profiles = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : [{id:'default',name:'Default'}];
     state.activeProfileId = state.activeProfileId || 'default';
+    if (!state.profiles.some(profile => profile.id === state.activeProfileId)) state.activeProfileId = state.profiles[0].id;
+    const knownProfileIds = new Set(state.profiles.map(profile => profile.id));
+    const safeProfileData = Object.create(null);
+    if (state.profileData && typeof state.profileData === 'object' && !Array.isArray(state.profileData)) {
+      for (const [id, data] of Object.entries(state.profileData).slice(0, 10)) {
+        if (knownProfileIds.has(id) && data && typeof data === 'object' && !Array.isArray(data)) safeProfileData[id] = data;
+      }
+    }
+    state.profileData = safeProfileData;
     state.countryFilter = state.countryFilter || '__all__';
     state.qualityFilter = state.qualityFilter || '__all__';
     state.channelHealth = state.channelHealth && typeof state.channelHealth === 'object' ? state.channelHealth : {};
+    // Drop legacy multi-view state from older desktop builds.
+    delete state.multiView;
   }
 
+  let libVlcAvailable = false;
+  let libVlcRuntimeBundled = false;
+  let libVlcStatusReason = 'not-initialized';
+  let libVlcIsPlaying = false;
+  let libVlcMuted = false;
+
   function isPlaybackActive() {
+    if (state.playing && state.playing.activeEngine === 'libvlc') return !!libVlcIsPlaying;
     try {
-      if (state.multiView && state.multiView.enabled) {
-        for (let i=0;i<4;i++) { const v=document.getElementById('mvVideo'+i); if (v && !v.paused && !v.ended) return true; }
-      }
       const v = el && el.video;
       return !!(v && !v.paused && !v.ended);
     } catch(_) { return false; }
@@ -1159,63 +1616,34 @@
     } catch(_) {}
   }
 
-  const _mirrorQoSCache = new Map(); // key: url -> { ok, ms, ts }
-  async function probeMirrorLatency(url, timeoutMs) {
-    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch(_) {} }, Math.max(500, timeoutMs || 1500));
-    try {
-      // Use GET (not HEAD) because many IPTV endpoints reject HEAD; abort quickly after response starts.
-      // no-cors gives an opaque response but still resolves on server response (latency measurable).
-      const res = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined, redirect: 'follow' });
-      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
-      try { ctl && ctl.abort(); } catch(_) {} // don't download the stream body
-      clearTimeout(timer);
-      // Opaque/no-cors responses have status 0 but mean the server responded.
-      const responded = !!res && (res.type === 'opaque' || res.ok || (res.status >= 200 && res.status < 600));
-      return { ok: responded, ms, status: res ? res.status : 0, type: res ? res.type : '' };
-    } catch (e) {
-      clearTimeout(timer);
-      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
-      // AbortError means our own timeout fired before headers arrived.
-      const aborted = String(e && e.name || '') === 'AbortError';
-      return { ok: false, ms, error: String(e && e.name || e), aborted };
-    }
-  }
   async function pickBestMirrorIndex(channel, candidates) {
     const sources = (candidates && candidates.length ? candidates : (channel && channel.sources)) || [];
-    if (sources.length <= 1) return 0;
-    if (!state.settings || !state.settings.smartMirrorQos) return 0;
-    const now = Date.now();
-    const results = [];
-    const probes = sources.map((s, i) => (async () => {
-      const url = s && s.url ? String(s.url) : '';
-      const cached = _mirrorQoSCache.get(url);
-      if (cached && (now - cached.ts) < 120000) {
-        const r = { i, ms: cached.ms, ok: cached.ok, cached: true };
-        results.push(r);
-        return r;
-      }
-      const r0 = await probeMirrorLatency(url, 1200);
-      const r = { i, ms: r0.ms, ok: r0.ok, cached: false };
-      _mirrorQoSCache.set(url, { ok: r.ok, ms: r.ms, ts: Date.now() });
-      results.push(r);
-      return r;
-    })());
-    // Collect for up to 1200ms total; use whatever finished.
-    await Promise.race([
-      Promise.all(probes.map(p => p.catch(() => null))),
-      new Promise(resolve => setTimeout(resolve, 1200)),
-    ]);
-    if (!results.length) return 0;
-    const ok = results.filter(x => x && x.ok).sort((a,b)=>a.ms-b.ms);
-    const any = results.filter(Boolean).sort((a,b)=>a.ms-b.ms);
-    const best = ok[0] || any[0];
-    if (best && best.ok) {
-      logEvent('info', `QoS picked mirror ${best.i+1}/${sources.length} (${Math.round(best.ms)}ms) for ${channel && channel.name || ''}`);
-      return best.i;
-    }
-    return 0;
+    if (sources.length <= 1 || !state.settings || !state.settings.smartMirrorQos) return 0;
+    // Predict from local playback history and explicitly requested health checks only.
+    // Do not probe the network automatically during channel selection.
+    const ranked = sources.map((source, index) => {
+      const history = (state.playbackAttempts || []).filter(attempt => attempt.channelKey === channel.key &&
+        attempt.sourceIndex === index && ['playing','failed'].includes(attempt.status)).slice(-8);
+      const successes = history.filter(attempt => attempt.status === 'playing');
+      const failures = history.filter(attempt => attempt.status === 'failed');
+      const currentBuffer = String(state.settings.buffer || 'medium');
+      const bufferSuccesses = successes.filter(attempt => attempt.bufferMode === currentBuffer);
+      const startupSamples = bufferSuccesses.length ? bufferSuccesses : successes;
+      const startupMs = startupSamples.length ? startupSamples.reduce((sum, attempt) => sum + (Number(attempt.durationMs) || 0), 0) / startupSamples.length : 1600;
+      const failureRatio = history.length ? failures.length / history.length : 0;
+      const bandwidthSamples = successes.map(attempt => Number(attempt.bandwidthBps)).filter(value => Number.isFinite(value) && value > 0);
+      const avgBandwidth = bandwidthSamples.length ? bandwidthSamples.reduce((sum,value)=>sum+value,0)/bandwidthSamples.length : 0;
+      const bandwidthPenalty = avgBandwidth ? Math.max(0, 500 - Math.min(500, avgBandwidth / 10000)) : 0;
+      const manual = state.channelHealth && state.channelHealth[channel.key];
+      const healthSample = manual && Date.now() - Number(manual.checkedAt || 0) < 24 * 3600000 &&
+        Array.isArray(manual.mirrors) ? manual.mirrors.find(item => item.sourceIndex === index) : null;
+      const latency = healthSample && healthSample.status === 'ok' ? Number(healthSample.latencyMs) || 1800 : 1800;
+      const score = latency * 0.4 + startupMs * 0.35 + bandwidthPenalty + failureRatio * 4500 + (history.length ? 0 : 500);
+      return { index, score, historyCount: history.length };
+    }).sort((a,b) => a.score - b.score || a.index - b.index);
+    const best = ranked[0];
+    if (best) logEvent('info', `Local QoS chose mirror ${best.index+1}/${sources.length} (${best.historyCount} playback samples; no network probe)`);
+    return best ? best.index : 0;
   }
 
   function applyAntiLagRuntime() {
@@ -1241,6 +1669,12 @@
     const body = document.body;
 
     // Theme base
+    const smartRecommendations = document.getElementById('settingSmartRecommendations');
+    if (smartRecommendations) smartRecommendations.checked = s.smartRecommendations !== false;
+    const recommendationFeedback = document.getElementById('settingRecommendationFeedback');
+    if (recommendationFeedback) recommendationFeedback.checked = s.recommendationFeedbackEnabled !== false;
+    const periodicHealthReport = document.getElementById('settingPeriodicHealthReport');
+    if (periodicHealthReport) periodicHealthReport.checked = !!s.periodicHealthReport;
     root.dataset.theme = s.theme;
     root.dataset.accent = s.accent;
     body.classList.toggle('compact', !!s.compact);
@@ -1316,6 +1750,7 @@
     if (el.settingFontSize) el.settingFontSize.value = s.fontSize;
     if (el.settingCompact) el.settingCompact.checked = !!s.compact;
     if (el.settingBuffer) el.settingBuffer.value = s.buffer;
+    if (el.settingPlaybackEngine) el.settingPlaybackEngine.value = s.playbackEngine || 'auto';
     if (el.settingAutoNextMirror) el.settingAutoNextMirror.checked = !!s.autoFailover;
     if (el.settingResume) el.settingResume.checked = !!s.resume;
     if (el.settingLowData) el.settingLowData.checked = !!s.lowData;
@@ -1332,22 +1767,25 @@
     sv('settingMaxQuality', s.maxQuality || 'auto');
     sc('settingWeakNetwork', !!s.weakNetworkMode);
     sc('settingBatterySaver', !!s.batterySaver);
+    sc('settingAdaptiveQuality', s.adaptiveQuality !== false);
     sc('settingAntiLag', !!s.antiLagMode);
     sc('settingDscpWmm', !!s.dscpWmm);
     sc('settingWifiPerfLock', !!s.wifiPerfLock);
     sc('settingPauseBg', !!s.pauseBgDuringPlayback);
     sc('settingSmartMirrorQos', !!s.smartMirrorQos);
     sc('settingPreferIpv4', !!s.preferIpv4);
-    sv('settingTimeshift', s.timeshiftMode || 'ram');
+    sv('settingTimeshift', s.timeshiftMode || 'off');
     sv('settingPrefAudio', s.preferredAudioLang || '');
     sv('settingPrefSub', s.preferredSubtitleLang || 'off');
     sc('settingKidsMode', !!s.kidsMode);
     sc('settingParentalEnabled', !!s.parentalEnabled);
+    sc('settingNotifyPlaylistChanges', s.notifyPlaylistChanges !== false);
     if (el.sortSelect) el.sortSelect.value = state.sortBy || 'default';
     if (el.viewModeSelect) el.viewModeSelect.value = s.viewMode || 'list';
     if (el.filterOnlyEpg) el.filterOnlyEpg.checked = !!s.onlyWithEpg;
     if (el.filterOnlyBackup) el.filterOnlyBackup.checked = !!s.onlyWithBackup;
     if (el.filterHideGeo) el.filterHideGeo.checked = !!s.hideGeoBlocked;
+    if (el.filterFavoritesOnly) el.filterFavoritesOnly.checked = !!state.favoritesOnly;
     if (el.countryFilterSelect) el.countryFilterSelect.value = state.countryFilter || '__all__';
     if (el.qualityFilterSelect) el.qualityFilterSelect.value = state.qualityFilter || '__all__';
     if (el.btnAudioOnly) el.btnAudioOnly.classList.toggle('active', !!state.audioOnly);
@@ -1370,6 +1808,14 @@
     return 0;
   }
 
+  function getEffectiveMaxQualityHeight() {
+    const configured = getMaxQualityHeight();
+    if (state.settings && state.settings.batterySaver) return configured ? Math.min(configured, 720) : 720;
+    if (configured) return configured;
+    if (state.settings && state.settings.antiLagMode) return 1080;
+    return 0;
+  }
+
   function getHlsConfig() {
     let buf = (state.settings && state.settings.buffer) || 'medium';
     // Weak network / battery saver / low-data bias toward faster startup + lower resource use.
@@ -1379,9 +1825,9 @@
     if (weak) buf = 'low';
     if (antiLag) buf = 'low';
     const presets = {
-      low:    { maxBufferLength: 10, maxMaxBufferLength: 20, liveSyncDurationCount: 2, backBufferLength: 20, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
-      medium: { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 3, backBufferLength: 60, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
-      high:   { maxBufferLength: 60, maxMaxBufferLength: 120, liveSyncDurationCount: 4, backBufferLength: 120, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
+      low:    { maxBufferLength: 8, maxMaxBufferLength: 16, liveSyncDurationCount: 2, backBufferLength: 15, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
+      medium: { maxBufferLength: 20, maxMaxBufferLength: 40, liveSyncDurationCount: 3, backBufferLength: 30, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
+      high:   { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 4, backBufferLength: 45, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
     };
     const p = { ...(presets[buf] || presets.medium) };
     if (weak) {
@@ -1404,17 +1850,19 @@
       p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 4000);
       p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 5000);
     }
-    // Timeshift (desktop-feasible): keep a larger back buffer for live seek-back.
-    const ts = String((state.settings && state.settings.timeshiftMode) || 'ram');
-    if (ts === 'ram') { p.backBufferLength = Math.max(p.backBufferLength, antiLag ? 30 : 90); }
-    else if (ts === 'disk15') { p.backBufferLength = Math.max(p.backBufferLength, 15 * 60); p.maxBufferLength = Math.max(p.maxBufferLength, 30); }
-    else if (ts === 'disk30') { p.backBufferLength = Math.max(p.backBufferLength, 30 * 60); p.maxBufferLength = Math.max(p.maxBufferLength, 45); }
-    // 'off' leaves defaults
-    const capHeight = getMaxQualityHeight();
-    const capByAntiLag = (antiLag && !capHeight) ? 1080 : 0;
-    const effectiveCap = capHeight || capByAntiLag;
+    if (saver) {
+      p.maxBufferLength = Math.min(p.maxBufferLength, 8);
+      p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 16);
+      p.backBufferLength = Math.min(p.backBufferLength, 15);
+    }
+    // HLS.js MediaSource back-buffer is held in memory; it is not a disk timeshift.
+    const ts = String((state.settings && state.settings.timeshiftMode) || 'off');
+    if (ts === 'ram') p.backBufferLength = 60;
+    else p.backBufferLength = Math.min(p.backBufferLength, 15);
+    if (saver) p.backBufferLength = Math.min(p.backBufferLength, 15);
+    const effectiveCap = getEffectiveMaxQualityHeight();
     return {
-      enableWorker: !saver,
+      enableWorker: true,
       lowLatencyMode: buf === 'low' || weak || antiLag,
       backBufferLength: p.backBufferLength,
       maxBufferLength: p.maxBufferLength,
@@ -1459,11 +1907,100 @@
     return String(s || '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
   }
 
+  function safeHttpUrl(value) {
+    const raw = String(value || '').trim();
+    if (!raw || /[\s\u0000-\u001f\u007f]/.test(raw)) return '';
+    try {
+      const url = new URL(raw);
+      if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname || url.username || url.password) return '';
+      // Validate with URL but keep the playlist's original query bytes/order intact (signed URLs).
+      return raw;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function safeMediaSourceUrl(value) {
+    const safeUrl = safeHttpUrl(value);
+    if (!safeUrl) return '';
+    try {
+      const parsed = new URL(safeUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      // Use a parsed, scheme-checked URL for the native media element sink.
+      return parsed.href;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function streamHeaderOverrideKey(source) {
+    const bytes = new TextEncoder().encode(String(source && source.url || ''));
+    let hash = 14695981039346656037n;
+    for (const byte of bytes) {
+      hash ^= BigInt(byte);
+      hash = BigInt.asUintN(64, hash * 1099511628211n);
+    }
+    return `url64-${hash.toString(16).padStart(16, '0')}`;
+  }
+
+  function cleanStreamHeaderValue(value, maxLength) {
+    return String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, maxLength);
+  }
+
+  function normalizeStreamHeaderUrl(value, originOnly = false) {
+    const raw = cleanStreamHeaderValue(value, 2048);
+    if (!raw) return '';
+    if (/\s/.test(raw)) return null;
+    try {
+      const url = new URL(raw);
+      if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+      return originOnly ? url.origin : raw;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getEffectiveStreamHeaders(source) {
+    const base = {
+      userAgent: cleanStreamHeaderValue(source && source.userAgent, 512),
+      referer: cleanStreamHeaderValue(source && source.referer, 2048),
+      origin: cleanStreamHeaderValue(source && source.origin, 1024),
+    };
+    const override = state.streamHeaderOverrides[streamHeaderOverrideKey(source)];
+    if (!override) return base;
+    return {
+      userAgent: override.userAgent,
+      referer: override.referer,
+      origin: override.origin,
+    };
+  }
+
+  function sanitizeStreamHeaderOverrides(value) {
+    const out = Object.create(null);
+    if (!isPlainRecord(value)) return out;
+    for (const [key, entry] of Object.entries(value).slice(0, 500)) {
+      if (!/^url64-[a-f0-9]{16}$/.test(key) || !isPlainRecord(entry)) continue;
+      const referer = normalizeStreamHeaderUrl(entry.referer);
+      const origin = normalizeStreamHeaderUrl(entry.origin, true);
+      if (referer === null || origin === null) continue;
+      out[key] = {
+        userAgent: cleanStreamHeaderValue(entry.userAgent, 512),
+        referer,
+        origin,
+      };
+    }
+    return out;
+  }
+
   function sanitizeLogoUrl(url) {
-    const u = String(url || '').trim();
-    if (!u) return '';
-    if (!/^https?:\/\//i.test(u)) return '';
-    return u;
+    return safeHttpUrl(url);
+  }
+
+  function cssQuotedUrl(value) {
+    const safeUrl = safeHttpUrl(value);
+    if (!safeUrl) return '';
+    const escaped = safeUrl.replace(/[\\"\u0000-\u001f\u007f]/g, char => `\\${char.codePointAt(0).toString(16)} `);
+    return `url("${escaped}")`;
   }
 
   function parseAttributes(attrPart) {
@@ -1490,15 +2027,19 @@
   }
 
   function parseInlineHeaders(value) {
-    // "User-Agent=foo&Referer=bar" or "User-Agent=foo|Referer=bar"
+    // Split only at recognized header names so '&' in a Referer query is preserved.
+    const input = String(value || '');
+    const matcher = /(?:^|[&|])\s*(user-agent|referer|referrer|origin)\s*=/ig;
+    const matches = [...input.matchAll(matcher)];
     const out = [];
-    const parts = String(value || '').split(/[&|]/);
-    for (const part of parts) {
-      const eq = part.indexOf('=');
-      if (eq <= 0) continue;
-      const k = part.slice(0, eq).trim();
-      const v = part.slice(eq + 1).trim();
-      if (k && v) out.push([k, decodeURIComponentSafe(v)]);
+    for (let i = 0; i < matches.length; i++) {
+      const match = matches[i];
+      const valueStart = match.index + match[0].length;
+      const valueEnd = i + 1 < matches.length ? matches[i + 1].index : input.length;
+      const key = match[1];
+      const rawValue = input.slice(valueStart, valueEnd).trim();
+      const decodedValue = decodeURIComponentSafe(rawValue);
+      if (decodedValue) out.push([key, decodedValue]);
     }
     return out;
   }
@@ -1529,9 +2070,12 @@
   }
 
   function parseM3u(text) {
-    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    const input = String(text || '');
+    if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertTextInput('m3u', input);
+    const lines = input.replace(/^\uFEFF/, '').split(/\r?\n/);
     const entries = [];
     let pendingExtinf = null;
+    let playlistEpgUrl = '';
     let ua = '';
     let referer = '';
     let origin = '';
@@ -1544,10 +2088,7 @@
         try {
           const attrs = parseAttributes(line.slice(7));
           const epgUrl = (attrs['url-tvg'] || attrs['x-tvg-url'] || attrs['tvg-url'] || '').trim();
-          if (epgUrl && /^https?:\/\//i.test(epgUrl)) {
-            state._pendingEpgUrl = epgUrl;
-            if (state.epg) state.epg.playlistUrl = epgUrl;
-          }
+          if (epgUrl && /^https?:\/\//i.test(epgUrl)) playlistEpgUrl = epgUrl;
         } catch (_) {}
         continue;
       }
@@ -1611,6 +2152,7 @@
           const attrs = parseAttributes(attrPart);
           const title = stripBidi(rawTitle || attrs['tvg-name'] || 'Channel');
           const tvgId = String(attrs['tvg-id'] || '').trim();
+          const tvgName = stripBidi(String(attrs['tvg-name'] || '').trim());
           const originalTvgId = String(attrs['x-original-tvg-id'] || '').trim();
           const group = stripBidi(attrs['group-title'] || '') || 'Other';
           const logoUrl = sanitizeLogoUrl(String(attrs['tvg-logo'] || '').trim());
@@ -1619,10 +2161,12 @@
           const country = String(attrs['tvg-country'] || '').trim().toLowerCase();
           const language = String(attrs['tvg-language'] || '').trim().toLowerCase();
 
+          if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('m3u', entries.length + 1);
           entries.push({
             name: title,
             group,
             tvgId,
+            tvgName,
             originalTvgId,
             logoUrl,
             country,
@@ -1639,6 +2183,11 @@
         ua = ''; referer = ''; origin = '';
       }
     }
+    // Commit playlist-level metadata only after the complete input passed parser limits.
+    if (playlistEpgUrl && entries.length > 0) {
+      state._pendingEpgUrl = playlistEpgUrl;
+      if (state.epg) state.epg.playlistUrl = playlistEpgUrl;
+    }
     return entries;
   }
 
@@ -1651,6 +2200,109 @@
 
   function nameKey(name) {
     return normalizeText(name).replace(/\s+/g, ' ').trim();
+  }
+
+  function playlistEntryIdentity(entry) {
+    const id = stableId(entry.originalTvgId || entry.tvgId);
+    if (id) return 'id:' + id;
+    const name = nameKey(entry.name || entry.tvgName);
+    return name ? `name:${entry.country || 'xx'}:${name}` : '';
+  }
+
+  function indexPlaylistEntries(text) {
+    const byIdentity = new Map();
+    for (const entry of parseM3u(text)) {
+      const identity = playlistEntryIdentity(entry);
+      if (!identity) continue;
+      const matches = byIdentity.get(identity) || [];
+      matches.push(entry);
+      byIdentity.set(identity, matches);
+    }
+    return byIdentity;
+  }
+
+  function comparePlaylistText(previousText, currentText) {
+    const previous = indexPlaylistEntries(previousText);
+    const current = indexPlaylistEntries(currentText);
+    let added = 0, removed = 0, updated = 0;
+    const changes = [];
+    const identities = new Set([...previous.keys(), ...current.keys()]);
+    for (const identity of identities) {
+      const oldEntries = previous.get(identity) || [];
+      const newEntries = current.get(identity) || [];
+      const addedCount = Math.max(0, newEntries.length - oldEntries.length);
+      const removedCount = Math.max(0, oldEntries.length - newEntries.length);
+      added += addedCount;
+      removed += removedCount;
+      for (let i = oldEntries.length; i < newEntries.length && changes.length < 200; i++) {
+        changes.push({ type: 'added', name: newEntries[i].name || newEntries[i].tvgName || 'Channel', detail: '' });
+      }
+      for (let i = newEntries.length; i < oldEntries.length && changes.length < 200; i++) {
+        changes.push({ type: 'removed', name: oldEntries[i].name || oldEntries[i].tvgName || 'Channel', detail: '' });
+      }
+      const shared = Math.min(oldEntries.length, newEntries.length);
+      for (let i = 0; i < shared && changes.length < 200; i++) {
+        const fields = [];
+        if (oldEntries[i].url !== newEntries[i].url) fields.push(state.lang === 'fa' ? 'منبع تغییر کرد' : 'source changed');
+        if (oldEntries[i].quality !== newEntries[i].quality) fields.push(state.lang === 'fa' ? 'کیفیت تغییر کرد' : 'quality changed');
+        if (oldEntries[i].name !== newEntries[i].name) fields.push(state.lang === 'fa' ? 'نام تغییر کرد' : 'name changed');
+        if (fields.length) {
+          updated++;
+          changes.push({ type: 'updated', name: newEntries[i].name || newEntries[i].tvgName || 'Channel', detail: fields.join(', ') });
+        }
+      }
+    }
+    return { added, removed, updated, changes };
+  }
+
+  function announcePlaylistChanges(summary) {
+    if (!summary) return;
+    state.lastPlaylistChanges = summary;
+    renderPlaylistChanges();
+    if (!state.settings.notifyPlaylistChanges || !(summary.added + summary.removed + summary.updated)) return;
+    const locale = state.lang === 'fa' ? 'fa-IR' : 'en-US';
+    const count = value => Number(value).toLocaleString(locale);
+    const message = state.lang === 'fa'
+      ? `تغییرات پلی‌لیست: ${count(summary.added)} افزوده، ${count(summary.removed)} حذف، ${count(summary.updated)} تغییر کیفیت/لینک`
+      : `Playlist changes: ${count(summary.added)} added, ${count(summary.removed)} removed, ${count(summary.updated)} quality/link updates`;
+    showToast(message, 'good');
+    logEvent('info', `Playlist changes detected: +${summary.added}, -${summary.removed}, updated ${summary.updated}`);
+  }
+
+  function renderPlaylistChanges() {
+    const output = document.getElementById('playlistChangeReport');
+    if (!output) return;
+    const fa = state.lang === 'fa';
+    const summary = state.lastPlaylistChanges;
+    output.replaceChildren();
+    if (!summary) {
+      output.textContent = fa ? 'پس از تازه‌سازی پلی‌لیست، خلاصهٔ آخرین تغییرها اینجا نمایش داده می‌شود.' : 'Refresh a playlist to see its latest change summary here.';
+      return;
+    }
+    const select = document.getElementById('playlistChangeFilter');
+    const filter = select ? select.value : 'all';
+    const counts = document.createElement('p');
+    counts.className = 'muted-note';
+    counts.textContent = fa
+      ? `افزوده: ${summary.added} · حذف‌شده: ${summary.removed} · به‌روزشده: ${summary.updated}`
+      : `Added: ${summary.added} · Removed: ${summary.removed} · Updated: ${summary.updated}`;
+    output.appendChild(counts);
+    const rows = (summary.changes || []).filter(item => filter === 'all' || item.type === filter).slice(0, 100);
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'muted-note';
+      empty.textContent = fa ? 'موردی در این دسته نیست.' : 'No items in this category.';
+      output.appendChild(empty);
+      return;
+    }
+    for (const item of rows) {
+      const row = document.createElement('div');
+      row.className = `playlist-change-row ${item.type}`;
+      const label = item.type === 'added' ? (fa ? 'افزوده شد' : 'Added')
+        : item.type === 'removed' ? (fa ? 'حذف شد' : 'Removed') : (fa ? 'به‌روزرسانی' : 'Updated');
+      row.textContent = `${label}: ${item.name}${item.detail ? ` · ${item.detail}` : ''}`;
+      output.appendChild(row);
+    }
   }
 
   function makeSource(entry, label, isBackup) {
@@ -1695,6 +2347,7 @@
         name: entry.name,
         group: entry.group || 'Other',
         tvgId: entry.tvgId || '',
+        tvgName: entry.tvgName || '',
         originalTvgId: entry.originalTvgId || '',
         logoUrl: entry.logoUrl || '',
         country: entry.country || '',
@@ -1769,34 +2422,245 @@
     return [PAGES_BASE + clean, RAW_BASE + clean];
   }
 
-  async function fetchTextWithFallback(relativePath, timeoutMs = 20000) {
-    const urls = candidateUrls(relativePath);
-    let lastErr = null;
-    for (const url of urls) {
-      try {
-        const text = await fetchText(url, timeoutMs);
-        if (text && text.trim().length > 0) return { text, url };
-      } catch (e) {
-        lastErr = e;
+  function repositoryRequestFromUrl(rawUrl) {
+    try {
+      const url = new URL(rawUrl);
+      let source = '';
+      let relativePath = '';
+      if (url.protocol !== 'https:' || url.username || url.password || url.hash) return null;
+      if (url.hostname === '4kings6114.github.io' && url.pathname.startsWith('/IPTV/')) {
+        source = 'pages';
+        relativePath = url.pathname.slice('/IPTV/'.length);
+      } else if (url.hostname === 'raw.githubusercontent.com' && url.pathname.startsWith('/4kings6114/IPTV/main/')) {
+        source = 'raw';
+        relativePath = url.pathname.slice('/4kings6114/IPTV/main/'.length);
+      } else return null;
+      if (!relativePath || relativePath.split('/').some(part => !part || part === '.' || part === '..' || !/^[A-Za-z0-9._-]+$/.test(part))) return null;
+      let cacheBust = '';
+      for (const [key, value] of url.searchParams) {
+        if (key !== '_refresh' || cacheBust || !/^\d{1,16}$/.test(value)) return null;
+        cacheBust = value;
       }
-    }
-    throw lastErr || new Error('Failed to fetch: ' + relativePath);
+      return { source, path: relativePath, cacheBust };
+    } catch (_) { return null; }
   }
 
-  async function fetchText(url, timeoutMs = 20000) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    try {
-      const res = await fetch(url, {
-        signal: ctrl.signal,
-        cache: 'no-store',
-        redirect: 'follow',
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-      return await res.text();
-    } finally {
-      clearTimeout(timer);
+  function repositoryRequestTimeout(source, timeoutMs) {
+    // The Pages mirror is a quick first attempt; on a slow route Raw is tried
+    // after at most five seconds instead of waiting out both full timeouts.
+    return source === 'pages' ? Math.min(Number(timeoutMs) || PLAYLIST_REQUEST_TIMEOUT_MS, 5000) : timeoutMs;
+  }
+
+  function repositoryDiagnostic(stage, source, kind, statusCode, elapsedMs, errorCode = '') {
+    return {
+      stage: String(stage || 'repository').slice(0, 24),
+      source: source === 'raw' ? 'raw' : 'pages',
+      kind: String(kind || 'network').slice(0, 24),
+      statusCode: Number.isInteger(statusCode) ? statusCode : 0,
+      errorCode: /^[A-Z0-9_]{2,40}$/.test(String(errorCode || '')) ? String(errorCode) : '',
+      elapsedMs: Math.max(0, Math.min(120000, Math.round(Number(elapsedMs) || 0))),
+    };
+  }
+
+  function repositoryRequestError(diagnostic, message = 'Repository request failed') {
+    const error = new Error(message);
+    error.repositoryDiagnostic = diagnostic;
+    error.repositoryDiagnostics = [diagnostic];
+    return error;
+  }
+
+  async function fetchTextRequest(url, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS, stage = 'repository') {
+    const repoRequest = repositoryRequestFromUrl(url);
+    if (!repoRequest) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+        return { text: await res.text(), diagnostic: null };
+      } finally { clearTimeout(timer); }
     }
+
+    timeoutMs = repositoryRequestTimeout(repoRequest.source, timeoutMs);
+    const startedAt = Date.now();
+    try {
+      let result;
+      if (window.desktopAPI && typeof window.desktopAPI.fetchRepositoryFile === 'function') {
+        result = await window.desktopAPI.fetchRepositoryFile({ ...repoRequest, timeoutMs });
+      } else {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, { signal: ctrl.signal, cache: 'no-store', redirect: 'follow' });
+          if (!response.ok) result = { ok: false, kind: 'http', statusCode: response.status };
+          else result = { ok: true, text: await response.text(), statusCode: response.status };
+        } finally { clearTimeout(timer); }
+      }
+      const diagnostic = repositoryDiagnostic(stage, repoRequest.source,
+        result && result.ok ? 'ok' : result && result.kind || 'network',
+        result && result.statusCode, result && result.elapsedMs || Date.now() - startedAt, result && result.errorCode);
+      if (!result || !result.ok || typeof result.text !== 'string') {
+        throw repositoryRequestError(diagnostic, 'Repository request did not complete');
+      }
+      return { text: result.text, diagnostic };
+    } catch (error) {
+      if (error && error.repositoryDiagnostic) throw error;
+      const message = String(error && error.name || '').toLowerCase() === 'aborterror' ? 'timeout' : 'network';
+      throw repositoryRequestError(repositoryDiagnostic(stage, repoRequest.source, message, 0, Date.now() - startedAt));
+    }
+  }
+
+  function compactRepositoryDiagnostics(items) {
+    const seen = new Set();
+    const result = [];
+    for (const item of Array.isArray(items) ? items : []) {
+      if (!item) continue;
+      const key = [item.stage, item.source, item.kind, item.statusCode || 0].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(item);
+    }
+    return result.slice(-12);
+  }
+
+  function formatRepositoryDiagnostic(item) {
+    const fa = state.lang === 'fa';
+    const source = item.source === 'raw' ? 'GitHub Raw' : 'GitHub Pages';
+    const stageNames = {
+      publication: fa ? 'فراداده' : 'manifest',
+      primary: fa ? 'فهرست اصلی' : 'main playlist',
+      alternate: fa ? 'فهرست جایگزین' : 'alternates',
+      backup: fa ? 'فهرست پشتیبان' : 'backup',
+      'build-summary': fa ? 'خلاصهٔ ساخت' : 'build summary',
+      'connection-test': fa ? 'آزمون اتصال' : 'connection test',
+    };
+    const kindNames = {
+      ok: fa ? 'موفق' : 'OK', http: fa ? `HTTP ${item.statusCode || 0}` : `HTTP ${item.statusCode || 0}`,
+      timeout: fa ? 'مهلت تمام شد' : 'timeout', dns: 'DNS', tls: 'TLS', network: fa ? 'خطای شبکه' : 'network error',
+      redirect: fa ? 'تغییر مسیر مسدود شد' : 'redirect blocked', 'too-large': fa ? 'فایل بیش‌ازحد بزرگ' : 'file too large',
+      integrity: fa ? 'تطبیق صحت ناموفق' : 'integrity mismatch', invalid: fa ? 'پاسخ نامعتبر' : 'invalid response',
+    };
+    const elapsed = `${Math.round(item.elapsedMs || 0)} ms`;
+    const code = /^[A-Z0-9_]{2,40}$/.test(String(item.errorCode || '')) ? ` (${item.errorCode})` : '';
+    return `${stageNames[item.stage] || item.stage} · ${source}: ${kindNames[item.kind] || item.kind}${code} · ${elapsed}`;
+  }
+
+  function countM3uEntries(text) {
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    const firstLine = lines.find(line => line.trim());
+    if (!firstLine) throw new Error('Playlist is empty');
+    if (!firstLine.trim().toUpperCase().startsWith('#EXTM3U')) throw new Error('Invalid M3U header');
+    let awaitingUrl = false;
+    let count = 0;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (line.toUpperCase().startsWith('#EXTINF:')) {
+        if (awaitingUrl) throw new Error('Playlist contains an incomplete entry');
+        awaitingUrl = true;
+      } else if (awaitingUrl && !line.startsWith('#')) {
+        count++;
+        awaitingUrl = false;
+      }
+    }
+    if (awaitingUrl || count === 0) throw new Error('Playlist has no complete channel entries');
+    return count;
+  }
+
+  async function validatePublishedPlaylist(text, relativePath, manifest) {
+    const channelCount = countM3uEntries(text);
+    const path = String(relativePath || '').replace(/^\/+/, '');
+    const record = manifest && manifest.files && manifest.files[path];
+    if (!record) return { channelCount, revision: manifest && manifest.revision || '' };
+    if (!Number.isInteger(record.bytes) || record.bytes < 1 || record.bytes > 20 * 1024 * 1024 ||
+        !Number.isInteger(record.channels) || record.channels < 1 ||
+        typeof record.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(record.sha256)) {
+      throw new Error('Invalid playlist integrity metadata: ' + path);
+    }
+    const encoded = new TextEncoder().encode(String(text));
+    if (encoded.byteLength !== record.bytes) throw new Error('Playlist size does not match publication manifest: ' + path);
+    if (!globalThis.crypto || !globalThis.crypto.subtle) throw new Error('SHA-256 verification is unavailable');
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', encoded);
+    const actualHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (actualHash !== record.sha256.toLowerCase()) throw new Error('Playlist checksum does not match publication manifest: ' + path);
+    if (channelCount !== record.channels) throw new Error('Playlist channel count does not match publication manifest: ' + path);
+    return { channelCount, revision: manifest.revision || '' };
+  }
+
+  async function fetchPublicationManifest(force = false, diagnostics = []) {
+    const cached = publicationManifestCache;
+    if (!force && cached.value && Date.now() - cached.ts < MANIFEST_CACHE_TTL_MS) return cached.value;
+    for (const url of candidateUrls('publication.json')) {
+      const requestUrl = force ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}` : url;
+      try {
+        const repoRequest = repositoryRequestFromUrl(requestUrl);
+        const request = await fetchTextRequest(requestUrl, repositoryRequestTimeout(repoRequest && repoRequest.source, MANIFEST_REQUEST_TIMEOUT_MS), 'publication');
+        if (request.diagnostic) diagnostics.push(request.diagnostic);
+        const parsed = JSON.parse(request.text);
+        if (!parsed || parsed.schema_version !== 1 || typeof parsed.revision !== 'string' ||
+            !parsed.revision || !parsed.files || typeof parsed.files !== 'object' || Array.isArray(parsed.files)) {
+          const invalid = repositoryDiagnostic('publication', repositoryRequestFromUrl(requestUrl)?.source, 'invalid', 200, request.diagnostic && request.diagnostic.elapsedMs);
+          diagnostics.push(invalid);
+          throw repositoryRequestError(invalid, 'Repository publication metadata is invalid');
+        }
+        publicationManifestCache = { value: parsed, ts: Date.now() };
+        return parsed;
+      } catch (error) {
+        if (error && error.repositoryDiagnostic) diagnostics.push(...error.repositoryDiagnostics.filter(item => !diagnostics.includes(item)));
+        else {
+          const request = repositoryRequestFromUrl(requestUrl);
+          if (request) diagnostics.push(repositoryDiagnostic('publication', request.source, 'invalid', 0, 0));
+        }
+      }
+    }
+    // A previously verified manifest can still validate the local playlist if
+    // the metadata endpoints are temporarily unavailable.
+    if (cached.value) return cached.value;
+    return null;
+  }
+
+  async function fetchTextWithFallback(relativePath, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS, options = {}) {
+    const urls = candidateUrls(relativePath);
+    const attempts = [];
+    let lastErr = null;
+    const stage = options.stage || (/alternatives/i.test(relativePath) ? 'alternate' : /backup/i.test(relativePath) ? 'backup' : 'primary');
+    for (const url of urls) {
+      const requestUrl = options.cacheBust
+        ? `${url}${url.includes('?') ? '&' : '?'}_refresh=${Date.now()}`
+        : url;
+      try {
+        const repoRequest = repositoryRequestFromUrl(requestUrl);
+        const request = await fetchTextRequest(requestUrl, repositoryRequestTimeout(repoRequest && repoRequest.source, timeoutMs), stage);
+        if (request.diagnostic) attempts.push(request.diagnostic);
+        if (!request.text || !request.text.trim()) throw repositoryRequestError(
+          repositoryDiagnostic(stage, repositoryRequestFromUrl(requestUrl)?.source, 'invalid', 200, request.diagnostic && request.diagnostic.elapsedMs),
+          'Repository returned an empty file');
+        if (/\.m3u$/i.test(String(relativePath || ''))) {
+          try { await validatePublishedPlaylist(request.text, relativePath, options.manifest || null); }
+          catch (_) {
+            attempts.push(repositoryDiagnostic(stage, repositoryRequestFromUrl(requestUrl)?.source, 'integrity', 200, request.diagnostic && request.diagnostic.elapsedMs));
+            throw repositoryRequestError(attempts[attempts.length - 1], 'Repository playlist integrity validation failed');
+          }
+        }
+        if (Array.isArray(options.diagnostics)) options.diagnostics.push(...attempts);
+        return { text: request.text, url: requestUrl, diagnostics: attempts };
+      } catch (error) {
+        lastErr = error;
+        if (error && Array.isArray(error.repositoryDiagnostics)) attempts.push(...error.repositoryDiagnostics);
+        else {
+          const request = repositoryRequestFromUrl(requestUrl);
+          if (request) attempts.push(repositoryDiagnostic(stage, request.source, 'network', 0, 0));
+        }
+      }
+    }
+    const error = lastErr || new Error('Repository request failed');
+    error.repositoryDiagnostics = attempts.slice(-4);
+    if (Array.isArray(options.diagnostics)) options.diagnostics.push(...attempts);
+    throw error;
+  }
+
+  async function fetchText(url, timeoutMs = PLAYLIST_REQUEST_TIMEOUT_MS) {
+    return (await fetchTextRequest(url, timeoutMs, 'repository')).text;
   }
 
   async function fetchBuildMeta() {
@@ -1925,54 +2789,227 @@
     }
   }
 
+  function summarizePlaylistLoadError(error) {
+    const raw = String(error && error.message || error || '').toLowerCase();
+    const diagnostics = error && Array.isArray(error.repositoryDiagnostics) ? error.repositoryDiagnostics : [];
+    const kinds = new Set(diagnostics.map(item => item.kind));
+    const fa = state.lang === 'fa';
+    if (kinds.has('integrity') || /checksum|sha-256|integrity|publication manifest|does not match/.test(raw)) {
+      return fa ? 'اعتبارسنجی نسخهٔ مخزن موفق نبود؛ فایل تازه اعمال نشد.' : 'Repository integrity validation failed; new data was not applied.';
+    }
+    if (kinds.has('timeout') || /abort|timeout|timed out/.test(raw)) {
+      return fa ? 'پاسخ مخزن در مهلت تعیین‌شده نرسید.' : 'The repository did not respond before the timeout.';
+    }
+    if (kinds.has('dns')) return fa ? 'نام میزبان مخزن در DNS پیدا نشد؛ DNS یا فیلتر شبکه را بررسی کنید.' : 'The repository host could not be resolved; check DNS or network filtering.';
+    if (kinds.has('tls')) return fa ? 'اتصال امن TLS به مخزن برقرار نشد؛ ساعت سیستم و گواهی شبکه را بررسی کنید.' : 'A secure TLS connection to the repository failed; check system time and network certificates.';
+    if (kinds.has('http') || /http \d{3}/.test(raw)) {
+      const status = diagnostics.find(item => item.statusCode)?.statusCode;
+      return fa ? `مخزن پاسخ HTTP ${status || 'خطا'} داد؛ مسیر جایگزین هم بررسی شد.` : `The repository returned HTTP ${status || 'error'}; its fallback was also tried.`;
+    }
+    if (kinds.has('network')) return fa ? 'ارتباط شبکه با مخزن برقرار نشد؛ پروکسی، فایروال یا اتصال را بررسی کنید.' : 'A network connection to the repository failed; check proxy, firewall, or connectivity.';
+    if (kinds.has('too-large')) return fa ? 'فایل مخزن از حد مجاز بزرگ‌تر بود؛ دریافت متوقف شد.' : 'The repository file exceeded the allowed size; download was stopped.';
+    if (/m3u|playlist|channel entries|empty/.test(raw) || kinds.has('invalid')) {
+      return fa ? 'فایل دریافتی پلی‌لیست معتبر یا کامل نبود.' : 'The downloaded playlist was invalid or incomplete.';
+    }
+    return fa ? 'دریافت از مخزن ناموفق بود؛ جزئیات امن اتصال را در وضعیت همگام‌سازی ببینید.' : 'Could not refresh from the repository; see the safe sync diagnostics.';
+  }
+
+  function playlistSourceLabel(host) {
+    if (host === '4kings6114.github.io') return state.lang === 'fa' ? 'GitHub Pages' : 'GitHub Pages';
+    if (host === 'raw.githubusercontent.com') return state.lang === 'fa' ? 'GitHub Raw' : 'GitHub Raw';
+    return host || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
+  }
+
+  function renderPlaylistSyncStatus() {
+    const box = document.getElementById('playlistConnectionStatus');
+    const testBox = document.getElementById('repositoryTestResult');
+    const fa = state.lang === 'fa';
+    const sync = state.playlistSync;
+    if (testBox) {
+      if (!state.repositoryTest) {
+        testBox.textContent = fa ? 'آزمون فقط فرادادهٔ مخزن را می‌خواند؛ هیچ لینکی از کانال‌ها بررسی نمی‌شود.'
+          : 'The test reads repository metadata only; no channel or stream URLs are checked.';
+      } else {
+        const testLines = [state.repositoryTest.running
+          ? (fa ? 'آزمون اتصال مخزن در حال اجراست…' : 'Repository connection test is running…')
+          : (fa ? 'نتیجهٔ آخرین آزمون اتصال:' : 'Last repository test:')];
+        if (Array.isArray(state.repositoryTest.diagnostics)) state.repositoryTest.diagnostics.forEach(item => testLines.push(formatRepositoryDiagnostic(item)));
+        testBox.textContent = testLines.join('\n');
+      }
+      testBox.className = 'diag-log playlist-sync-status ' +
+        (state.repositoryTest && !state.repositoryTest.running && state.repositoryTest.diagnostics.some(item => item.kind !== 'ok') ? 'warn' : '');
+    }
+    if (!box) return;
+    const lines = [];
+    if (!sync) lines.push(fa ? 'هنوز وضعیت همگام‌سازی ثبت نشده است.' : 'No playlist sync status recorded yet.');
+    if (!sync) {
+      box.textContent = lines.join('\n');
+      box.className = 'diag-log playlist-sync-status ' + (state.repositoryTest && !state.repositoryTest.running && state.repositoryTest.diagnostics.some(item => item.kind !== 'ok') ? 'warn' : '');
+      return;
+    }
+    const labels = {
+      online: fa ? 'همگام‌سازی آنلاین موفق' : 'Online sync successful',
+      'online-degraded': fa ? 'فهرست اصلی دریافت شد؛ برخی آینه‌ها در دسترس نبودند' : 'Main playlist loaded; some mirrors were unavailable',
+      refreshing: fa ? 'در حال همگام‌سازی' : 'Sync in progress',
+      'local-cache': fa ? 'آفلاین — استفاده از کش محلی' : 'Offline — using local cache',
+      'stale-current': fa ? 'تازه‌سازی ناموفق — فهرست جاری حفظ شد' : 'Refresh failed — current playlist kept',
+      error: fa ? 'دریافت پلی‌لیست ناموفق' : 'Playlist download failed',
+      'custom-source': fa ? 'منبع دلخواه بارگذاری شد' : 'Custom source loaded',
+      'local-file': fa ? 'فایل محلی بارگذاری شد' : 'Local file loaded',
+    };
+    lines.push(labels[sync.kind] || (fa ? 'وضعیت همگام‌سازی' : 'Sync status'));
+    if (sync.sourceHost) lines.push((fa ? 'مسیر: ' : 'Endpoint: ') + playlistSourceLabel(sync.sourceHost));
+    if (sync.revision) lines.push((fa ? 'نسخهٔ مخزن: ' : 'Repository revision: ') + sync.revision.slice(0, 12));
+    if (Number.isInteger(sync.verifiedCount) && Number.isInteger(sync.fileCount)) {
+      lines.push(fa
+        ? `فایل‌های تأییدشده با SHA-256: ${sync.verifiedCount}/${sync.fileCount}`
+        : `Files verified by SHA-256: ${sync.verifiedCount}/${sync.fileCount}`);
+    }
+    if (Number.isInteger(sync.availableFiles) && Number.isInteger(sync.fileCount) && sync.availableFiles < sync.fileCount) {
+      lines.push(fa ? `فایل‌های دریافت‌شده: ${sync.availableFiles}/${sync.fileCount}؛ برخی لینک‌های جایگزین فعلاً در دسترس نیستند.`
+        : `Files received: ${sync.availableFiles}/${sync.fileCount}; some alternate playlists were unavailable.`);
+    }
+    if (sync.at) {
+      const when = new Date(sync.at);
+      if (!Number.isNaN(when.getTime())) lines.push((fa ? 'آخرین نسخهٔ بارگذاری‌شده: ' : 'Loaded at: ') + when.toLocaleString(fa ? 'fa-IR' : 'en-US'));
+    }
+    if (sync.refreshing) lines.push(fa ? 'در حال بررسی نسخهٔ تازه؛ فهرست فعلی و پخش دست‌نخورده می‌مانند.' : 'Checking for an update; the current list and playback stay in place.');
+    if (sync.mirrorsPending) lines.push(fa ? 'فهرست اصلی آماده است؛ دریافت آینه‌ها در پس‌زمینه ادامه دارد.' : 'Main list is ready; mirror files are still downloading in the background.');
+    if (sync.error) lines.push((fa ? 'جزئیات: ' : 'Details: ') + sync.error);
+    if (Array.isArray(sync.diagnostics) && sync.diagnostics.length) {
+      lines.push(fa ? 'جزئیات امن درخواست‌ها:' : 'Safe request diagnostics:');
+      sync.diagnostics.slice(-8).forEach(item => lines.push(formatRepositoryDiagnostic(item)));
+    }
+    box.textContent = lines.join('\n');
+    const warning = ['error', 'stale-current', 'online-degraded'].includes(sync.kind) ||
+      (state.repositoryTest && !state.repositoryTest.running && state.repositoryTest.diagnostics.some(item => item.kind !== 'ok'));
+    box.className = 'diag-log playlist-sync-status ' + (warning ? 'warn' : sync.kind === 'online' ? 'good' : '');
+  }
+
   async function loadPack(pack, options = {}) {
     const force = !!options.force;
+    const isCurrentLoad = () => options.generation == null || options.generation === state.packLoadGeneration;
     const cached = state.packCache.get(pack.id);
     const now = Date.now();
+    const previousCache = force ? await loadCachedPackText(pack.id) : null;
+    const previousText = previousCache && previousCache.text || '';
     if (!force && cached && (now - cached.ts) < 10 * 60 * 1000 && cached.channels.length > 0) {
+      if (isCurrentLoad()) {
+        state.playlistSync = cached.sync || state.playlistSync;
+        renderPlaylistSyncStatus();
+      }
       return cached.channels;
     }
 
     // Custom/local source
     if (pack._custom) {
       const channels = await loadCustomPack(pack);
-      state.packCache.set(pack.id, { channels, ts: now });
+      const refreshedCache = await loadCachedPackText(pack.id);
+      if (previousText && refreshedCache && refreshedCache.text) announcePlaylistChanges(comparePlaylistText(previousText, refreshedCache.text));
+      const sync = { kind: pack._local ? 'local-file' : 'custom-source', packId: pack.id, at: Date.now(), verifiedCount: 0, fileCount: 1 };
+      if (isCurrentLoad()) {
+        state.playlistSync = sync;
+        renderPlaylistSyncStatus();
+      }
+      state.packCache.set(pack.id, { channels, ts: now, sync });
       return channels;
     }
 
-    const [primaryRes, altRes, backupRes] = await Promise.allSettled([
-      fetchTextWithFallback(pack.path, 25000),
-      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, 25000) : Promise.resolve({ text: '' }),
-      pack.backupPath ? fetchTextWithFallback(pack.backupPath, 25000) : Promise.resolve({ text: '' }),
-    ]);
-
-    if (primaryRes.status !== 'fulfilled') {
-      throw primaryRes.reason || new Error('Primary playlist fetch failed');
+    const diagnostics = [];
+    const manifest = await fetchPublicationManifest(force, diagnostics);
+    const fetchOptions = { cacheBust: force, manifest, diagnostics };
+    let primaryRes;
+    try {
+      primaryRes = await fetchTextWithFallback(pack.path, PLAYLIST_REQUEST_TIMEOUT_MS, { ...fetchOptions, stage: 'primary' });
+    } catch (error) {
+      error.repositoryDiagnostics = compactRepositoryDiagnostics([...diagnostics, ...(error.repositoryDiagnostics || [])]);
+      throw error;
     }
 
-    const primaryEntries = parseM3u(primaryRes.value.text);
+    const primaryEntries = parseM3u(primaryRes.text);
     if (primaryEntries.length === 0) throw new Error('Empty playlist');
+    const primaryMetadata = manifest && manifest.files && manifest.files[pack.path];
+    if (primaryMetadata && primaryEntries.length !== primaryMetadata.channels) throw new Error('Parsed playlist count does not match publication manifest');
 
-    const altEntries = altRes.status === 'fulfilled' && altRes.value.text ? parseM3u(altRes.value.text) : [];
-    const backupEntries = backupRes.status === 'fulfilled' && backupRes.value.text ? parseM3u(backupRes.value.text) : [];
+    const sourceHost = (() => { try { return new URL(primaryRes.url).hostname; } catch (_) { return ''; } })();
+    const baseChannels = buildChannelsWithMirrors(pack.id, primaryEntries, [], []);
+    const requestedFiles = [pack.path, pack.alternativesPath, pack.backupPath].filter(Boolean);
+    const initialSync = {
+      kind: 'online', packId: pack.id, at: Date.now(), sourceHost,
+      revision: manifest && manifest.revision || '',
+      verifiedCount: primaryMetadata && primaryMetadata.sha256 ? 1 : 0,
+      fileCount: requestedFiles.length, availableFiles: 1, mirrorsPending: true,
+      diagnostics: compactRepositoryDiagnostics(diagnostics),
+    };
+    if (isCurrentLoad()) state.playlistSync = initialSync;
+    state.packCache.set(pack.id, { channels: baseChannels, ts: now, sync: initialSync });
+    await saveCachedPackText(pack.id, primaryRes.text, {
+      alternativesText: '', backupText: '', revision: initialSync.revision, sourceHost,
+      verified: !!primaryMetadata, verifiedCount: initialSync.verifiedCount, fileCount: requestedFiles.length,
+    });
+    if (isCurrentLoad()) renderPlaylistSyncStatus();
+    if (previousText) announcePlaylistChanges(comparePlaylistText(previousText, primaryRes.text));
 
-    const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
-    state.packCache.set(pack.id, { channels, ts: now });
-    saveCachedPackText(pack.id, primaryRes.value.text);
-    return channels;
+    // The verified primary list is usable now. Fetch the larger mirror bundles
+    // asynchronously so a slow optional endpoint cannot hold the first render.
+    Promise.allSettled([
+      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, PLAYLIST_REQUEST_TIMEOUT_MS,
+        { ...fetchOptions, stage: 'alternate' }) : Promise.resolve({ text: '' }),
+      pack.backupPath ? fetchTextWithFallback(pack.backupPath, PLAYLIST_REQUEST_TIMEOUT_MS,
+        { ...fetchOptions, stage: 'backup' }) : Promise.resolve({ text: '' }),
+    ]).then(async ([altRes, backupRes]) => {
+      const altText = altRes.status === 'fulfilled' ? altRes.value.text : '';
+      const backupText = backupRes.status === 'fulfilled' ? backupRes.value.text : '';
+      const altEntries = altText ? parseM3u(altText) : [];
+      const backupEntries = backupText ? parseM3u(backupText) : [];
+      const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
+      const fetched = [
+        { path: pack.path, ok: true },
+        ...(pack.alternativesPath ? [{ path: pack.alternativesPath, ok: !!altText }] : []),
+        ...(pack.backupPath ? [{ path: pack.backupPath, ok: !!backupText }] : []),
+      ];
+      const verifiedCount = fetched.filter(item => item.ok && manifest && manifest.files && manifest.files[item.path] && manifest.files[item.path].sha256).length;
+      const finalSync = {
+        ...initialSync,
+        at: Date.now(),
+        verifiedCount,
+        availableFiles: fetched.filter(item => item.ok).length,
+        mirrorsPending: false,
+        diagnostics: compactRepositoryDiagnostics(diagnostics),
+      };
+      if (fetched.some(item => !item.ok)) finalSync.kind = 'online-degraded';
+      state.packCache.set(pack.id, { channels, ts: now, sync: finalSync });
+      await saveCachedPackText(pack.id, primaryRes.text, {
+        alternativesText: altText, backupText, revision: finalSync.revision, sourceHost,
+        verified: !!primaryMetadata, verifiedCount, fileCount: requestedFiles.length,
+      });
+      if (isCurrentLoad()) {
+        state.playlistSync = finalSync;
+        renderPlaylistSyncStatus();
+        if (typeof options.onEnrichment === 'function') options.onEnrichment(channels, finalSync);
+      }
+    }).catch(error => {
+      if (isCurrentLoad()) {
+        state.playlistSync = { ...initialSync, mirrorsPending: false, kind: 'online-degraded',
+          diagnostics: compactRepositoryDiagnostics([...diagnostics, ...(error.repositoryDiagnostics || [])]) };
+        renderPlaylistSyncStatus();
+      }
+    });
+
+    return baseChannels;
   }
 
   async function loadCustomPack(pack) {
     if (pack._localContent) {
       const entries = parseM3u(pack._localContent);
-      saveCachedPackText(pack.id, pack._localContent);
+      await saveCachedPackText(pack.id, pack._localContent);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     if (pack._url) {
       const text = await fetchText(pack._url, 25000);
       const entries = parseM3u(text);
       if (entries.length === 0) throw new Error('Empty playlist');
-      saveCachedPackText(pack.id, text);
+      await saveCachedPackText(pack.id, text);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     return [];
@@ -2234,7 +3271,88 @@
     return s[0].toUpperCase();
   }
 
+  function renderSmartHome() {
+    const panel = document.getElementById('smartHomePanel');
+    if (!panel) return;
+    const visible = state.nav === 'home' && state.settings.smartRecommendations !== false && state.smartHomeExpanded && !state.loading && !state.loadingError;
+    panel.style.display = visible ? '' : 'none';
+    if (el.btnToggleSmartHome) {
+      el.btnToggleSmartHome.textContent = t(visible ? 'hideSmartHome' : 'showSmartHome');
+      el.btnToggleSmartHome.setAttribute('aria-expanded', visible ? 'true' : 'false');
+      el.btnToggleSmartHome.disabled = state.settings.smartRecommendations === false || state.nav !== 'home';
+    }
+    if (!visible) return;
+    const fa = state.lang === 'fa';
+    const card = (channel, subtitle, icon = '▶', feedbackKey = '', explanation = '') => channel ? `<div class="smart-home-card-wrap"><button class="smart-home-card" type="button" data-smart-home-key="${escapeHtml(channel.key)}" title="${escapeHtml(channel.name || '')}"><span class="smart-home-icon">${icon}</span><span class="smart-home-copy"><strong>${escapeHtml(channelDisplayName(channel) || channel.name || (fa?'شبکه':'Channel'))}</strong><small>${escapeHtml(subtitle || channel.group || '')}</small>${explanation ? `<small class="smart-home-reason">${escapeHtml(explanation)}</small>` : ''}</span></button>${feedbackKey && state.settings.recommendationFeedbackEnabled !== false ? `<div class="smart-home-feedback"><button type="button" data-rec-vote="up" data-rec-key="${escapeHtml(feedbackKey)}" aria-label="${fa?'مفید بود':'Helpful'}">${fa?'مفید بود':'Helpful'}</button><button type="button" data-rec-vote="down" data-rec-key="${escapeHtml(feedbackKey)}" aria-label="${fa?'مفید نبود':'Not helpful'}">${fa?'مفید نبود':'Not helpful'}</button></div>` : ''}</div>` : '';
+    const sections = [];
+    const favorites = Object.values(state.favorites || {}).sort((a,b) => (Number(b.savedAt)||0) - (Number(a.savedAt)||0)).slice(0,3);
+    if (favorites.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'علاقه‌مندی‌ها':'Favorites'}</div><div class="smart-home-cards">${favorites.map(item => card(getChannelByKey(item.key), item.group || '', '★')).join('')}</div></div>`);
+    const recent = (state.recent || []).slice(0,3);
+    if (recent.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'آخرین کانال‌ها':'Recently played'}</div><div class="smart-home-cards">${recent.map(item => card(getChannelByKey(item.key), item.group || '', '↺')).join('')}</div></div>`);
+    if (state.epg && state.epg.loaded) {
+      const now = Date.now() - epgOffsetMs();
+      const upcoming = [], personalized = [];
+      const recentRank = new Map(recent.map((item,index) => [item.key,index]));
+      const groupAffinity = new Map();
+      [...favorites, ...recent].forEach(item => { const group = normalizeSearchText(item.group || ''); if (group) groupAffinity.set(group, (groupAffinity.get(group)||0) + 1); });
+      const hour = String(new Date().getHours());
+      for (const channel of (state.channels || []).slice(0, 3000)) {
+        const programs = getEpgListForChannel(channel) || [];
+        let low = 0, high = programs.length;
+        while (low < high) {
+          const middle = (low + high) >> 1;
+          if (programs[middle].s <= now) low = middle + 1; else high = middle;
+        }
+        const next = programs[low];
+        if (!next || next.s >= now + 24*60*60*1000) continue;
+        const item = { channel, program: next };
+        if (next.s < now + 6*60*60*1000) upcoming.push(item);
+        const favoriteBoost = state.favorites[channel.key] ? 100 : 0;
+        const recentBoost = recentRank.has(channel.key) ? Math.max(10, 50 - recentRank.get(channel.key)*8) : 0;
+        const groupBoost = Math.min(30, (groupAffinity.get(normalizeSearchText(channel.group || '')) || 0) * 12);
+        const habitCount = Number(state.watchHabits && state.watchHabits[channel.key] && state.watchHabits[channel.key][hour]) || 0;
+        const hourBoost = Math.min(24, habitCount * 6);
+        const feedbackKey = `${channel.key}|program:${normalizeSearchText(next.t)}`;
+        const vote = state.recommendationFeedback && state.recommendationFeedback[feedbackKey] && state.recommendationFeedback[feedbackKey].vote;
+        const feedbackBoost = vote === 'up' ? 55 : vote === 'down' ? -140 : 0;
+        const score = favoriteBoost + recentBoost + groupBoost + hourBoost + feedbackBoost;
+        if (score > 0) {
+          const explanation = vote === 'up' ? (fa ? 'چون قبلاً این پیشنهاد را مفید دانستید' : 'Because you rated this suggestion helpful')
+            : favoriteBoost ? (fa ? 'بر پایهٔ کانال‌های محبوب شما' : 'Based on your favorite channels')
+              : recentBoost ? (fa ? 'بر پایهٔ تماشای اخیر شما' : 'Based on your recent viewing')
+                : groupBoost ? (fa ? `بر پایهٔ علاقه به گروه ${channel.group}` : `Based on interest in ${channel.group}`)
+                  : (fa ? 'بر پایهٔ الگوی تماشای محلی در این ساعت' : 'Based on your local viewing pattern at this hour');
+          personalized.push({ ...item, score, feedbackKey, explanation });
+        }
+      }
+      upcoming.sort((a,b) => a.program.s - b.program.s);
+      personalized.sort((a,b) => b.score - a.score || a.program.s - b.program.s);
+      if (personalized.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'برنامه‌هایی متناسب با سلیقهٔ شما':'Recommended programmes'}</div><div class="smart-home-cards">${personalized.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '✦', item.feedbackKey, item.explanation)).join('')}</div></div>`);
+      if (upcoming.length) sections.push(`<div class="smart-home-group"><div class="smart-home-heading">${fa?'به‌زودی روی آنتن':'Starting soon'}</div><div class="smart-home-cards">${upcoming.slice(0,3).map(item => card(item.channel, `${new Date(item.program.s + epgOffsetMs()).toLocaleTimeString(fa?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'})} · ${item.program.t}`, '◷', `${item.channel.key}|program:${normalizeSearchText(item.program.t)}`)).join('')}</div></div>`);
+    }
+    panel.innerHTML = sections.length ? `<div class="smart-home-title">${fa?'پیشنهادهای خانه':'For you'}</div>${sections.join('')}` : '';
+    panel.querySelectorAll('[data-smart-home-key]').forEach(button => button.addEventListener('click', () => {
+      const key = button.getAttribute('data-smart-home-key');
+      if (key) playChannelByKey(key);
+    }));
+    panel.querySelectorAll('[data-rec-vote]').forEach(button => button.addEventListener('click', event => {
+      event.stopPropagation();
+      const key = button.getAttribute('data-rec-key');
+      if (!key) return;
+      state.recommendationFeedback[key] = { vote: button.getAttribute('data-rec-vote'), at: Date.now() };
+      const keys = Object.keys(state.recommendationFeedback);
+      if (keys.length > 300) delete state.recommendationFeedback[keys[0]];
+      persist();
+      renderSmartHome();
+    }));
+  }
+
   function renderChannelList() {
+    renderSmartHome();
+    if (el.channelList._onScrollMore) {
+      el.channelList.removeEventListener('scroll', el.channelList._onScrollMore);
+      el.channelList._onScrollMore = null;
+    }
     const items = state.filteredChannels;
     el.channelCount.textContent = `${items.length.toLocaleString(state.lang === 'fa' ? 'fa-IR' : 'en-US')} ${t('channelWord')}`;
 
@@ -2277,37 +3395,50 @@
     el.loadingState.style.display = 'none';
     el.channelList.style.display = 'block';
 
-    // Render in chunks to keep UI responsive for large playlists
-    const CHUNK = 200;
     const total = items.length;
-    const renderCount = Math.min(total, CHUNK);
-    el.channelList.innerHTML = buildChannelItemsHtml(items, 0, renderCount);
-
-    bindChannelItemEvents(el.channelList);
-
-    // If there are more, progressively render on scroll / idle
-    if (total > CHUNK) {
-      let rendered = renderCount;
-      const onScroll = () => {
-        if (rendered >= total) return;
-        const nearBottom = el.channelList.scrollTop + el.channelList.clientHeight >= el.channelList.scrollHeight - 600;
-        if (!nearBottom) return;
-        const next = Math.min(total, rendered + CHUNK);
-        const frag = document.createElement('div');
-        frag.innerHTML = buildChannelItemsHtml(items, rendered, next);
-        // Move children
-        while (frag.firstChild) {
-          const node = frag.firstChild;
-          el.channelList.appendChild(node);
-        }
-        bindChannelItemEvents(el.channelList, rendered);
-        rendered = next;
-      };
-      el.channelList._onScrollMore = onScroll;
-      el.channelList.addEventListener('scroll', onScroll);
-      // Also render more if the list is short / no scroll
-      setTimeout(() => { onScroll(); }, 50);
+    const virtualize = state.settings.viewMode !== 'grid';
+    el.channelList.classList.toggle('virtualized-list', virtualize);
+    if (!virtualize) {
+      const CHUNK = 100;
+      let rendered = Math.min(total, CHUNK);
+      el.channelList.innerHTML = buildChannelItemsHtml(items, 0, rendered);
+      bindChannelItemEvents(el.channelList);
+      if (total > rendered) {
+        const onScroll = () => {
+          if (rendered >= total || el.channelList.scrollTop + el.channelList.clientHeight < el.channelList.scrollHeight - 600) return;
+          const next = Math.min(total, rendered + CHUNK);
+          const frag = document.createElement('div'); frag.innerHTML = buildChannelItemsHtml(items, rendered, next);
+          while (frag.firstChild) el.channelList.appendChild(frag.firstChild);
+          bindChannelItemEvents(el.channelList, rendered); rendered = next;
+        };
+        el.channelList._onScrollMore = onScroll;
+        el.channelList.addEventListener('scroll', onScroll);
+        setTimeout(onScroll, 50);
+      }
+      return;
     }
+    // Windowed rendering keeps only viewport rows plus a small overscan in the DOM.
+    const rowHeight = state.settings.viewMode === 'compact' ? 60 : 96;
+    const overscan = 8;
+    let lastFirst = -1, lastLast = -1;
+    const updateWindow = () => {
+      const viewport = Math.max(200, el.channelList.clientHeight || 600);
+      const first = Math.max(0, Math.floor(el.channelList.scrollTop / rowHeight) - overscan);
+      const count = Math.ceil(viewport / rowHeight) + overscan * 2;
+      const last = Math.min(total, first + count);
+      if (first === lastFirst && last === lastLast) return;
+      lastFirst = first; lastLast = last;
+      const top = document.createElement('div'); top.className = 'virtual-spacer'; top.style.height = `${first * rowHeight}px`;
+      const bottom = document.createElement('div'); bottom.className = 'virtual-spacer'; bottom.style.height = `${Math.max(0, (total - last) * rowHeight)}px`;
+      el.channelList.replaceChildren(top);
+      const fragment = document.createElement('div'); fragment.innerHTML = buildChannelItemsHtml(items, first, last);
+      while (fragment.firstChild) el.channelList.appendChild(fragment.firstChild);
+      el.channelList.appendChild(bottom);
+      bindChannelItemEvents(el.channelList, 0, true);
+    };
+    el.channelList._onScrollMore = updateWindow;
+    updateWindow();
+    el.channelList.addEventListener('scroll', updateWindow, { passive: true });
   }
 
   function buildChannelItemsHtml(items, start, end) {
@@ -2328,10 +3459,10 @@
     const geo = isGeoBlocked(ch);
     const hasBackup = Array.isArray(ch.sources) && ch.sources.length > 1;
     const name = channelDisplayName(ch);
-    const logo = ch.logoUrl ? `<img src="${escapeHtml(ch.logoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="channel-logo-fallback" style="display:none;">${escapeHtml(channelInitial(name))}</span>`
+    const logo = ch.logoUrl ? `<img src="${escapeHtml(ch.logoUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="channel-logo-fallback" style="display:none;">${escapeHtml(channelInitial(name))}</span>`
       : `<span class="channel-logo-fallback">${escapeHtml(channelInitial(name))}</span>`;
     const q = ch.quality ? `<span class="channel-quality ${qualityClass(ch.quality)}">${escapeHtml(ch.quality)}</span>` : '';
-    const num = Number.isFinite(ch.number) ? String(ch.number) : String(index + 1);
+    const num = Number.isFinite(ch.number) ? String(ch.number) : (Number.isFinite(ch.sortOrder) ? String(ch.sortOrder + 1) : String(index + 1));
     const showNum = state.settings.showChannelNumbers !== false;
     const groupLabel = displayGroupName(ch.group || '');
     const metaGroup = escapeHtml(groupLabel);
@@ -2397,15 +3528,20 @@
     }
   }
 
+  function overlappingReminders(startMs, stopMs) {
+    return (state.reminders || []).filter(r => Number(r.startMs) < stopMs && Number(r.stopMs) > startMs);
+  }
+
   function addReminderForChannel(ch) {
     const nn = getNowNextForChannel(ch);
     const target = nn && (nn.next || nn.now);
     if (!target) { showToast(state.lang==='fa'?'EPG برای این کانال موجود نیست':'No EPG available for this channel', 'error'); return; }
     const id = ch.key + '|' + target.s;
     if ((state.reminders||[]).some(r => r.id === id)) { showToast(state.lang==='fa'?'یادآور قبلاً ثبت شده':'Reminder already exists', 'warn'); return; }
+    const overlaps = overlappingReminders(target.s, target.e);
     state.reminders.push({ id, channelKey: ch.key, channelName: channelDisplayName(ch), title: target.t, startMs: target.s, stopMs: target.e, packId: state.activePackId });
     persist(); renderRemindersList();
-    showToast(state.lang==='fa'?'یادآور ثبت شد':'Reminder saved', 'good');
+    showToast(overlaps.length ? (state.lang==='fa' ? `یادآور ثبت شد؛ هم‌زمان با ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'برنامه').join('، ')} است.` : `Reminder saved; overlaps ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'programme').join(', ')}.`) : (state.lang==='fa'?'یادآور ثبت شد':'Reminder saved'), overlaps.length ? 'warn' : 'good');
   }
 
   function bindChannelItemEvents(container, fromIndex = 0) {
@@ -2475,6 +3611,12 @@
         packId: fav.packId || '',
         name: fav.name || 'Channel',
         group: fav.group || '',
+        tvgId: fav.tvgId || '',
+        tvgName: fav.tvgName || '',
+        originalTvgId: fav.originalTvgId || '',
+        country: fav.country || '',
+        language: fav.language || '',
+        number: Number.isFinite(fav.number) ? fav.number : null,
         logoUrl: fav.logoUrl || '',
         quality: fav.quality || '',
         sources: fav.sources,
@@ -2489,6 +3631,12 @@
         packId: rec.packId || '',
         name: rec.name || 'Channel',
         group: rec.group || '',
+        tvgId: rec.tvgId || '',
+        tvgName: rec.tvgName || '',
+        originalTvgId: rec.originalTvgId || '',
+        country: rec.country || '',
+        language: rec.language || '',
+        number: Number.isFinite(rec.number) ? rec.number : null,
         logoUrl: rec.logoUrl || '',
         quality: rec.quality || '',
         sources: rec.sources,
@@ -2508,6 +3656,12 @@
   // Playback
   // ---------------------------------------------------------------------------
   let hlsInstance = null;
+  let playbackRequestId = 0;
+  let libVlcStartupWatchdog = null;
+  let libVlcFallbackSources = new Set();
+  // One HLS.js -> native HTMLVideoElement fallback per mirror for each channel request.
+  // These are actual playback retries following a user-initiated play, never background probes.
+  let nativeFallbackSources = new Set();
 
   let startupWatchdog = null;
   let startupWatchdogToken = 0;
@@ -2527,6 +3681,7 @@
       // If already playing, don't failover
       if (!el.video.paused && el.video.currentTime > 0.2) return;
       logEvent('warn', `Startup timeout (${ms}ms) on mirror ${sourceIndex + 1}/${(cur.sources||[]).length} for ${cur.name || ''}`);
+      if (hlsInstance && tryAlternativePlaybackFallback(cur, sourceIndex, 'startup-timeout')) return;
       try { if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; } } catch(_){}
       failoverToNextMirror(cur, 'timeout');
     }, ms);
@@ -2545,6 +3700,206 @@
     return u.includes('.m3u8') || u.includes('.m3u') || u.includes('format=m3u8') || u.includes('output=m3u8');
   }
 
+  function clearLibVlcStartupWatchdog() {
+    if (libVlcStartupWatchdog) { clearTimeout(libVlcStartupWatchdog); libVlcStartupWatchdog = null; }
+  }
+
+  function setLibVlcSurfaceActive(active) {
+    const host = document.getElementById('playerVideoWrap');
+    if (host) host.classList.toggle('libvlc-active', !!active);
+  }
+
+  function handleLibVlcPlaybackEvent(payload = {}) {
+    const eventName = String(payload.event || '');
+    if (eventName === 'playing') {
+      libVlcIsPlaying = true;
+      clearLibVlcStartupWatchdog();
+      if (state.playing.activeEngine === 'libvlc') {
+        el.btnPlayPause.textContent = '⏸';
+        finishPlaybackAttempt('playing');
+        notifyPlaybackActive(true);
+      }
+      return;
+    }
+    if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
+    if (state.playing.activeEngine === 'libvlc') {
+      if (eventName === 'paused') { el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(false); }
+      if (eventName === 'error' || eventName === 'endReached') {
+        clearLibVlcStartupWatchdog();
+        const channel = getChannelByKey(state.playing.channelKey);
+        if (eventName === 'error' && channel && tryNativePlaybackFallback(channel, state.playing.sourceIndex, 'unsupported')) return;
+        if (channel) failoverToNextMirror(channel, eventName === 'error' ? 'libvlc-error' : 'ended');
+        else { stopEmbeddedLibVlc(); setActivePlaybackEngine('libvlc-failed'); }
+      }
+    }
+  }
+
+  function updateEmbeddedEngineStatus(status = {}) {
+    libVlcAvailable = !!status.available;
+    libVlcIsPlaying = !!status.playing;
+    libVlcRuntimeBundled = !!status.bundled;
+    libVlcStatusReason = String(status.reason || '');
+    const node = document.getElementById('libVlcRuntimeStatus');
+    if (!node) return;
+    const fa = state.lang === 'fa';
+    if (libVlcAvailable) {
+      node.textContent = libVlcRuntimeBundled
+        ? (fa ? 'موتور libVLC توکار آماده است.' : 'Embedded libVLC engine is ready.')
+        : (fa ? 'libVLC برای اجرای توسعه پیدا شد؛ در بستهٔ نهایی باید runtime توزیع‌شده همراه برنامه باشد.' : 'A development libVLC runtime was found; packaged builds need the redistributable runtime bundled.');
+      node.classList.toggle('good', libVlcRuntimeBundled);
+      node.classList.toggle('warn', !libVlcRuntimeBundled);
+    } else {
+      node.textContent = libVlcStatusReason === 'initialization-failed'
+        ? (fa ? 'راه‌اندازی libVLC ممکن نشد؛ موتور فعلی همچنان فعال است.' : 'libVLC could not initialize; the current player remains available.')
+        : (fa ? 'runtime libVLC در بسته موجود نیست؛ موتور فعلی بدون تغییر کار می‌کند.' : 'The libVLC runtime is not bundled; the current player remains unchanged.');
+      node.classList.remove('good');
+      node.classList.add('warn');
+    }
+  }
+
+  function connectEmbeddedEngineEvents() {
+    const api = window.desktopAPI;
+    if (!api) return;
+    if (api.onLibVlcPlaybackEvent) api.onLibVlcPlaybackEvent(handleLibVlcPlaybackEvent);
+    if (api.onLibVlcStatus) api.onLibVlcStatus(updateEmbeddedEngineStatus);
+    if (api.getLibVlcStatus) api.getLibVlcStatus()
+      .then(updateEmbeddedEngineStatus)
+      .catch(() => updateEmbeddedEngineStatus({ available: false, reason: 'status-unavailable' }));
+  }
+
+  function stopEmbeddedLibVlc() {
+    clearLibVlcStartupWatchdog();
+    let stopped = Promise.resolve({ ok: false });
+    if (window.desktopAPI && window.desktopAPI.controlLibVlc) {
+      stopped = window.desktopAPI.controlLibVlc({ action: 'stop' }).catch(() => ({ ok: false }));
+    }
+    libVlcIsPlaying = false;
+    setLibVlcSurfaceActive(false);
+    return stopped;
+  }
+
+  function armLibVlcStartupWatchdog(channel, sourceIndex, requestId, ms = 16000) {
+    clearLibVlcStartupWatchdog();
+    libVlcStartupWatchdog = setTimeout(() => {
+      libVlcStartupWatchdog = null;
+      if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc' ||
+          state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex || libVlcIsPlaying) return;
+      logEvent('warn', `libVLC startup timeout on mirror ${sourceIndex + 1}`);
+      if (tryNativePlaybackFallback(channel, sourceIndex, 'startup-timeout')) return;
+      stopEmbeddedLibVlc();
+      setActivePlaybackEngine('libvlc-failed');
+      failoverToNextMirror(channel, 'libvlc-timeout');
+    }, ms);
+  }
+
+  function isCurrentLibVlcAttempt(channel, sourceIndex, requestId) {
+    return !!channel && requestId === playbackRequestId &&
+      state.playing.activeEngine === 'libvlc' &&
+      state.playing.channelKey === channel.key &&
+      state.playing.sourceIndex === sourceIndex;
+  }
+
+  function startEmbeddedLibVlc(channel, sourceIndex, url, requestId) {
+    if (!libVlcAvailable || !window.desktopAPI || !window.desktopAPI.playLibVlc) return false;
+    const source = (channel.sources || [])[sourceIndex];
+    if (!source || !url) return false;
+    libVlcMuted = !!el.video.muted;
+    setActivePlaybackEngine('libvlc');
+    setLibVlcSurfaceActive(true);
+    armLibVlcStartupWatchdog(channel, sourceIndex, requestId);
+    const headers = getEffectiveStreamHeaders(source);
+    window.desktopAPI.playLibVlc({ url, userAgent: headers.userAgent, referer: headers.referer })
+      .then(result => {
+        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId)) return;
+        if (!result || !result.ok) {
+          clearLibVlcStartupWatchdog();
+          if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
+          return;
+        }
+        window.desktopAPI.controlLibVlc({ action: 'set-volume', value: Number(el.volumeRange.value) || 0 }).catch(() => {});
+        window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted }).catch(() => {});
+      })
+      .catch(error => {
+        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId)) return;
+        console.warn('Embedded libVLC start failed:', error);
+        clearLibVlcStartupWatchdog();
+        if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
+      });
+    return true;
+  }
+
+  function tryLibVlcPlaybackFallback(channel, sourceIndex, reason) {
+    if (!libVlcAvailable || !window.desktopAPI || !window.desktopAPI.playLibVlc ||
+        !channel || state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return false;
+    const source = (channel.sources || [])[sourceIndex];
+    const url = source && safeHttpUrl(source.url);
+    const policy = window.PlaybackEnginePolicy;
+    const shouldTry = policy && policy.shouldAttemptAlternativeEngine({
+      autoFailover: !!(state.settings && state.settings.autoFailover),
+      activeEngine: state.playing.activeEngine,
+      isHls: isHlsUrl(url),
+      alternativeAlreadyTried: libVlcFallbackSources.has(sourceIndex),
+      reason,
+    });
+    if (!shouldTry || !source || !url) return false;
+
+    libVlcFallbackSources.add(sourceIndex);
+    const requestId = playbackRequestId;
+    clearStartupWatchdog();
+    finishPlaybackAttempt('failed', `HLS.js ${reason}; trying embedded libVLC`);
+    beginPlaybackAttempt(channel, sourceIndex);
+    try { if (hlsInstance) hlsInstance.destroy(); } catch (_) { /* best effort */ }
+    hlsInstance = null;
+    try { el.video.pause(); el.video.removeAttribute('src'); el.video.load(); } catch (_) {}
+    libVlcIsPlaying = false;
+    const fa = state.lang === 'fa';
+    showToast(fa ? 'HLS.js ناموفق بود؛ در حال امتحان libVLC داخل برنامه…' : 'HLS.js failed; trying the embedded libVLC engine…', 'warn');
+    logEvent('warn', `Engine fallback: HLS.js -> embedded libVLC on mirror ${sourceIndex + 1} (${reason})`);
+    return startEmbeddedLibVlc(channel, sourceIndex, url, requestId);
+  }
+
+  function tryAlternativePlaybackFallback(channel, sourceIndex, reason) {
+    return tryLibVlcPlaybackFallback(channel, sourceIndex, reason) ||
+      tryNativePlaybackFallback(channel, sourceIndex, reason);
+  }
+
+  function tryNativePlaybackFallback(channel, sourceIndex, reason) {
+    if (!channel || state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return false;
+    const source = channel && (channel.sources || [])[sourceIndex];
+    const url = source && safeHttpUrl(source.url);
+    const policy = window.PlaybackEnginePolicy;
+    const shouldTry = policy && policy.shouldAttemptAlternativeEngine({
+      autoFailover: !!(state.settings && state.settings.autoFailover),
+      activeEngine: state.playing.activeEngine,
+      isHls: isHlsUrl(url),
+      alternativeAlreadyTried: nativeFallbackSources.has(sourceIndex),
+      reason,
+    });
+    if (!shouldTry || !source || !url) return false;
+
+    nativeFallbackSources.add(sourceIndex);
+    const previousEngine = state.playing.activeEngine;
+    const requestId = playbackRequestId;
+    clearStartupWatchdog();
+    finishPlaybackAttempt('failed', `${previousEngine} ${reason}; trying native playback`);
+    const stopPromise = previousEngine === 'libvlc' ? stopEmbeddedLibVlc() : Promise.resolve();
+    try { if (hlsInstance) hlsInstance.destroy(); } catch (_) { /* best effort */ }
+    hlsInstance = null;
+    setActivePlaybackEngine('html5-native');
+    const fa = state.lang === 'fa';
+    logEvent('warn', `Engine fallback: ${previousEngine} -> native HTML video on mirror ${sourceIndex + 1} (${reason}); no background probe`);
+    showToast(fa ? 'تغییر خودکار موتور پخش؛ همان منبع با پخش بومی امتحان می‌شود.' : 'Switching playback engine; retrying this source with native playback.', 'warn');
+    Promise.resolve(stopPromise).then(() => {
+      if (requestId !== playbackRequestId || state.playing.channelKey !== channel.key) return;
+      return playCurrentSource(channel, { forceNativeFallback: true, playbackRequestId: requestId });
+    }).catch(error => {
+      if (requestId !== playbackRequestId || state.playing.channelKey !== channel.key) return;
+      console.warn('Native playback fallback failed:', error);
+      failoverToNextMirror(channel, 'native-fallback-error');
+    });
+    return true;
+  }
+
   function getSourceLabel(source, index, total) {
     const base = source.label || `${t('source')} ${index + 1}`;
     return `${base} (${index + 1}/${total})`;
@@ -2552,32 +3907,25 @@
 
   async function applyStreamHeadersForChannel(channel, source) {
     if (!window.desktopAPI || !window.desktopAPI.setStreamHeaders) return;
-    const rules = [];
-    // Apply same headers for all source hosts in this channel (helps on redirects/mirrors)
-    for (const s of (channel.sources || [])) {
-      try {
-        const host = new URL(s.url).hostname.toLowerCase();
-        if (!host) continue;
-        if (s.userAgent || s.referer || s.origin) {
-          rules.push({ host, ua: s.userAgent || '', referer: s.referer || '', origin: s.origin || '' });
-        }
-      } catch (_) { /* ignore */ }
-    }
-    // Ensure current source host is included
+    const byHost = Object.create(null);
+    // Put the selected host first so its rule is never truncated by the IPC cap.
     try {
       const host = new URL(source.url).hostname.toLowerCase();
-      if (host && !rules.some(r => r.host === host)) {
-        rules.push({ host, ua: source.userAgent || '', referer: source.referer || '', origin: source.origin || '' });
-      }
+      const headers = getEffectiveStreamHeaders(source);
+      if (host) byHost[host] = { host, ua: headers.userAgent, referer: headers.referer, origin: headers.origin };
     } catch (_) { /* ignore */ }
+    // Keep one explicit rule per channel host; empty values clear playlist headers.
+    for (const item of (channel.sources || [])) {
+      try {
+        const host = new URL(item.url).hostname.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(byHost, host)) continue;
+        const headers = getEffectiveStreamHeaders(item);
+        byHost[host] = { host, ua: headers.userAgent, referer: headers.referer, origin: headers.origin };
+      } catch (_) { /* ignore */ }
+    }
 
     try {
-      await window.desktopAPI.setStreamHeaders({
-        rules,
-        defaultUa: source.userAgent || '',
-        defaultReferer: source.referer || '',
-        defaultOrigin: source.origin || '',
-      });
+      await window.desktopAPI.setStreamHeaders({ rules: Object.values(byHost) });
     } catch (_) { /* ignore */ }
   }
 
@@ -2620,7 +3968,12 @@
     } catch(_) { if (epgEl) epgEl.textContent = 'EPG: —'; }
     if (img && fb) {
       if (channel.logoUrl) {
-        img.onload = () => { img.style.display='block'; fb.style.display='none'; if (bg) bg.style.backgroundImage = `url(${JSON.stringify(String(channel.logoUrl))})`; };
+        img.decoding = 'async';
+        img.onload = () => {
+          img.style.display = 'block';
+          fb.style.display = 'none';
+          if (bg) bg.style.backgroundImage = cssQuotedUrl(img.src);
+        };
         img.onerror = () => { img.style.display='none'; fb.style.display='flex'; fb.textContent = channelInitial(channel.name); if (bg) bg.style.backgroundImage=''; };
         img.src = channel.logoUrl;
         fb.textContent = channelInitial(channel.name);
@@ -2733,22 +4086,21 @@
       return;
     }
 
-    // Multi-view routing
-    if (state.multiView && state.multiView.enabled) {
-      state.selectedChannelKey = key;
-      markChannelSelected(key);
-      await playChannelInSlot(state.multiView.activeSlot, channel);
-      pushRecent(channel);
-      persist();
-      return;
-    }
-
+    const requestId = ++playbackRequestId;
+    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'کانال عوض شد' : 'channel changed');
+    clearStartupWatchdog();
+    destroyHls();
+    try { el.video.pause(); el.video.removeAttribute('src'); el.video.load(); } catch (_) {}
     state.selectedChannelKey = key;
     markChannelSelected(key);
 
     // reset failover state when switching channel (unless retry requested)
     state.playing.channelKey = key;
     state.playing.failedSources = new Set();
+    nativeFallbackSources = new Set();
+    libVlcFallbackSources = new Set();
+    setActivePlaybackEngine('');
     state.playing.sourceIndex = 0;
     state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
     renderPlayStats();
@@ -2757,6 +4109,7 @@
     if (state.settings && state.settings.smartMirrorQos && (channel.sources||[]).length > 1 && !opts.forceSourceIndex) {
       try {
         const bestIdx = await pickBestMirrorIndex(channel, channel.sources);
+        if (requestId !== playbackRequestId) return;
         if (Number.isFinite(bestIdx) && bestIdx >= 0 && bestIdx < (channel.sources||[]).length) {
           state.playing.sourceIndex = bestIdx;
         }
@@ -2765,22 +4118,26 @@
       state.playing.sourceIndex = Math.max(0, Math.min((channel.sources||[]).length - 1, Number(opts.forceSourceIndex)));
     }
 
-    // Add to recent
+    // Keep playback habits on this device and in the active local profile only.
     pushRecent(channel);
+    recordLocalWatchHabit(channel);
     persist();
+    renderSmartHome();
 
     // Update URL bar state / header
     const initialSource = (channel.sources||[])[state.playing.sourceIndex] || channel.sources[0];
     updateNowPlayingUI(channel, initialSource, state.playing.sourceIndex || 0);
     logEvent('info', `Play request: ${channel.name || ''}`);
 
-    await playCurrentSource(channel, { forceRestart: !!opts.forceRestart });
+    await playCurrentSource(channel, { forceRestart: !!opts.forceRestart, playbackRequestId: requestId });
   }
 
   async function playCurrentSource(channel, opts = {}) {
     if (!channel) return;
+    const requestId = Number.isInteger(opts.playbackRequestId) ? opts.playbackRequestId : playbackRequestId;
     const sources = channel.sources || [];
     if (sources.length === 0) {
+      setActivePlaybackEngine('failed');
       showToast(t('noStream'), 'error');
       return;
     }
@@ -2793,6 +4150,7 @@
       guard++;
     }
     if (guard >= sources.length) {
+      setActivePlaybackEngine('failed');
       showToast(t('allMirrorsFailed'), 'error');
       setStatus(t('error'));
       return;
@@ -2802,19 +4160,47 @@
 
     updateNowPlayingUI(channel, source, idx);
     setStatus(t('playing') + ': ' + channel.name);
+    beginPlaybackAttempt(channel, idx);
 
     await applyStreamHeadersForChannel(channel, source);
+    if (requestId !== playbackRequestId || state.playing.channelKey !== channel.key || state.playing.sourceIndex !== idx) return;
+    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
 
     destroyHls();
     el.video.pause();
     el.video.removeAttribute('src');
     el.video.load();
 
-    const url = source.url;
+    const url = safeHttpUrl(source.url);
+    if (!url) {
+      logEvent('warn', 'Rejected unsupported or malformed stream URL.');
+      showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
+      setActivePlaybackEngine('failed');
+      finishPlaybackAttempt('failed', 'invalid stream URL');
+      return;
+    }
     const useHls = isHlsUrl(url);
+    const hlsSupported = !!(useHls && window.Hls && window.Hls.isSupported());
+    const enginePolicy = window.PlaybackEnginePolicy;
+    const preferredEngine = state.settings && state.settings.playbackEngine || 'auto';
+    const initialEngine = enginePolicy
+      ? enginePolicy.selectInitialEngine({
+          preference: preferredEngine,
+          forceNativeFallback: !!opts.forceNativeFallback,
+          isHls: useHls,
+          hlsSupported,
+          libVlcAvailable: !!libVlcAvailable,
+        })
+      : (opts.forceNativeFallback ? 'html5-native' : (hlsSupported ? 'hls.js' : 'html5-native'));
+    setActivePlaybackEngine(initialEngine);
 
-    // Prefer hls.js for m3u8
-    if (useHls && window.Hls && window.Hls.isSupported()) {
+    if (initialEngine === 'libvlc') {
+      if (startEmbeddedLibVlc(channel, idx, url, requestId)) return;
+      setActivePlaybackEngine(hlsSupported ? 'hls.js' : 'html5-native');
+    }
+
+    // Prefer hls.js for m3u8 unless the user selected browser playback or recovery already retried natively.
+    if (state.playing.activeEngine === 'hls.js' && hlsSupported) {
       const hlsConfig = getHlsConfig();
       const hls = new window.Hls({
         ...hlsConfig,
@@ -2852,27 +4238,32 @@
       hls.on(window.Hls.Events.FRAG_BUFFERED, () => { updatePlayStatsFromHls(hls); });
 
       hls.on(window.Hls.Events.ERROR, (_event, data) => {
-        if (!data) return;
+        if (hlsInstance !== hls || !data) return;
         if (data.fatal) {
           switch (data.type) {
-            case window.Hls.ErrorTypes.NETWORK_ERROR:
-              console.warn('[HLS] fatal network error', data);
+            case window.Hls.ErrorTypes.NETWORK_ERROR: {
+              const responseCode = Number(data.response && (data.response.code || data.response.status)) || 0;
+              const failureReason = [401, 403, 404, 410, 429].includes(responseCode) ? `http-${responseCode}` : 'network';
+              console.warn('[HLS] fatal network error', { responseCode, details: data.details });
               clearStartupWatchdog();
               hls.destroy();
               if (hlsInstance === hls) hlsInstance = null;
-              failoverToNextMirror(channel, 'network');
+              failoverToNextMirror(channel, failureReason);
               break;
+            }
             case window.Hls.ErrorTypes.MEDIA_ERROR:
               mediaErrorRecoveryAttempts++;
               if (mediaErrorRecoveryAttempts <= 1) {
                 console.warn('[HLS] media error, trying recover', data);
                 try { hls.recoverMediaError(); } catch (_) {
-                  clearStartupWatchdog();
-                  hls.destroy();
-                  if (hlsInstance === hls) hlsInstance = null;
-                  failoverToNextMirror(channel, 'media');
+if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
+                    clearStartupWatchdog();
+                    hls.destroy();
+                    if (hlsInstance === hls) hlsInstance = null;
+                    failoverToNextMirror(channel, 'media');
+                  }
                 }
-              } else {
+              } else if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
                 clearStartupWatchdog();
                 hls.destroy();
                 if (hlsInstance === hls) hlsInstance = null;
@@ -2881,10 +4272,12 @@
               break;
             default:
               console.warn('[HLS] fatal error', data);
-              clearStartupWatchdog();
-              hls.destroy();
-              if (hlsInstance === hls) hlsInstance = null;
-              failoverToNextMirror(channel, 'other');
+              if (!tryAlternativePlaybackFallback(channel, idx, 'unsupported')) {
+                clearStartupWatchdog();
+                hls.destroy();
+                if (hlsInstance === hls) hlsInstance = null;
+                failoverToNextMirror(channel, 'other');
+              }
               break;
           }
         } else {
@@ -2900,7 +4293,15 @@
     }
 
     // Native / direct playback (mp4, etc., or Safari-like native HLS if any)
-    el.video.src = url;
+    const mediaUrl = safeMediaSourceUrl(url);
+    if (!mediaUrl) {
+      logEvent('warn', 'Rejected unsupported or malformed native media URL.');
+      showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
+      setActivePlaybackEngine('failed');
+      finishPlaybackAttempt('failed', 'invalid stream URL');
+      return;
+    }
+    el.video.src = mediaUrl;
     el.video.load();
     armStartupWatchdog(channel, idx, ((state.settings&&state.settings.buffer)==='high'?12000:((state.settings&&state.settings.buffer)==='low'?6000:8000)));
     try {
@@ -2918,15 +4319,57 @@
     }
   }
 
+  function playbackTroubleshootingHint(reason, channel = null) {
+    const code = String(reason || '').toLowerCase();
+    const fa = state.lang === 'fa';
+    let hint;
+    if (fa) {
+      if (code.includes('http-401') || code.includes('http-403')) hint = 'سرور دسترسی را نپذیرفت (401/403). اعتبار لینک و هدرهای موردنیاز ارائه‌دهنده را بررسی کنید؛ فقط از مقادیر مجاز ارائه‌دهنده استفاده کنید.';
+      else if (code.includes('http-404') || code.includes('http-410')) hint = 'سرور این نشانی را پیدا نکرد (404/410)؛ احتمالاً لینک حذف یا منقضی شده است.';
+      else if (code.includes('http-429')) hint = 'سرور درخواست‌های زیادی دریافت کرده است (429)؛ کمی بعد دوباره امتحان کنید.';
+      else if (code.includes('network') || code.includes('timeout')) hint = 'اتصال اینترنت/VPN و دسترس‌پذیری منبع را بررسی کنید؛ سپس آینهٔ دیگری را امتحان کنید.';
+      else if (code.includes('media') || code.includes('decode')) hint = 'احتمال ناسازگاری کدک یا خرابی استریم وجود دارد؛ آینه یا کیفیت دیگری را امتحان کنید.';
+      else if (code.includes('invalid')) hint = 'نشانی این منبع نامعتبر یا پشتیبانی‌نشده است؛ پلی‌لیست را بررسی کنید.';
+      else hint = 'پخش با این آینه ناموفق بود؛ اینترنت را بررسی و آینهٔ دیگری را انتخاب کنید.';
+    } else {
+      if (code.includes('http-401') || code.includes('http-403')) hint = 'The server denied access (401/403). Check the link and provider-required headers using values from your provider.';
+      else if (code.includes('http-404') || code.includes('http-410')) hint = 'The server could not find this URL (404/410); it may be removed or expired.';
+      else if (code.includes('http-429')) hint = 'The server is rate-limiting requests (429); wait before trying again.';
+      else if (code.includes('network') || code.includes('timeout')) hint = 'Check internet/VPN and stream availability, then try another mirror.';
+      else if (code.includes('media') || code.includes('decode')) hint = 'The stream may use an unsupported codec or be damaged; try another mirror or quality.';
+      else if (code.includes('invalid')) hint = 'This source URL is invalid or unsupported; check the playlist entry.';
+      else hint = 'Playback failed on this mirror; check the connection and try another mirror.';
+    }
+    const health = channel && state.channelHealth && state.channelHealth[channel.key];
+    const probes = health && Date.now() - Number(health.checkedAt || 0) < 30 * 60 * 1000 ? health.mirrors : null;
+    if (Array.isArray(probes) && probes.length > 1) {
+      const reachable = probes.filter(item => item.status === 'ok');
+      const definiteFails = probes.filter(item => item.status === 'http' || item.status === 'timeout');
+      if (reachable.length) hint += fa
+        ? ` آزمون قبلی آینهٔ شمارهٔ ${reachable[0].sourceIndex + 1} را پاسخ‌گو دید؛ آن را امتحان کنید (این آزمون موفقیت پخش را تضمین نمی‌کند).`
+        : ` A previous probe reached mirror #${reachable[0].sourceIndex + 1}; try it (a probe does not guarantee playable video).`;
+      else if (definiteFails.length === probes.length) hint += fa
+        ? ' هیچ آینه‌ای پاسخ نداده؛ شبکه/VPN یا اختلال هم‌زمان سرویس‌دهنده را بررسی کنید.'
+        : ' No mirror responded; check the local network/VPN or a provider-wide outage.';
+      else hint += fa
+        ? ' نتیجهٔ آزمون آینه‌ها قطعی نیست؛ CORS و محدودیت شبکه می‌توانند مانع بررسی شوند.'
+        : ' Mirror probe results are inconclusive; CORS and network restrictions can interfere.';
+    }
+    return hint;
+  }
+
   function failoverToNextMirror(channel, reason) {
-    if (!channel || !channel.sources || channel.sources.length === 0) return;
+    if (!channel || state.playing.channelKey !== channel.key || !channel.sources || channel.sources.length === 0) return;
     const reasonText = reason ? String(reason) : 'unknown';
     const total = channel.sources.length;
     const current = state.playing.sourceIndex;
+    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    finishPlaybackAttempt(reasonText === 'manual' ? 'interrupted' : 'failed', reasonText === 'manual' ? (state.lang==='fa'?'تعویض دستی':'manual switch') : reasonText);
 
     if (!state.settings.autoFailover && reasonText !== 'manual') {
+      setActivePlaybackEngine('failed');
       setStatus(t('error') + ' [' + reasonText + ']');
-      showToast(t('error') + ' (' + reasonText + ')', 'error');
+      showToast((state.lang==='fa' ? 'پخش ناموفق بود. ' : 'Playback failed. ') + playbackTroubleshootingHint(reasonText, channel), 'error');
       logEvent('error', `Playback failed (${reasonText}) on mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
       return;
     }
@@ -2936,7 +4379,8 @@
     logEvent('warn', `Failover (${reasonText}) mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
 
     if (failedCount >= total) {
-      showToast(t('allMirrorsFailed'), 'error');
+      setActivePlaybackEngine('failed');
+      showToast((state.lang==='fa' ? 'همهٔ آینه‌ها ناموفق بودند. ' : 'All mirrors failed. ') + playbackTroubleshootingHint(reasonText, channel), 'error');
       setStatus(t('error') + ': ' + t('allMirrorsFailed'));
       logEvent('error', `All mirrors failed for ${channel.name || channel.key}`);
       return;
@@ -2956,7 +4400,7 @@
 
   function applyMaxQualityCap(hls) {
     try {
-      const cap = getMaxQualityHeight();
+      const cap = getEffectiveMaxQualityHeight();
       if (!hls || !cap || !Array.isArray(hls.levels) || !hls.levels.length) return;
       // find highest level <= cap
       let maxIdx = -1;
@@ -3042,6 +4486,11 @@
   }
 
   function stopPlayback() {
+    playbackRequestId++;
+    try { if (window.desktopAPI && window.desktopAPI.setStreamHeaders) window.desktopAPI.setStreamHeaders({ rules: [] }).catch(() => {}); } catch (_) {}
+    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    setActivePlaybackEngine('stopped');
+    finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'پخش متوقف شد' : 'stopped by user');
     clearStartupWatchdog();
     destroyHls();
     try { el.video.pause(); } catch (_) {}
@@ -3057,6 +4506,13 @@
   }
 
   function toggleMute() {
+    if (state.playing.activeEngine === 'libvlc') {
+      libVlcMuted = !libVlcMuted;
+      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted }).catch(() => {});
+      syncMuteButton();
+      persist();
+      return;
+    }
     el.video.muted = !el.video.muted;
     syncMuteButton();
     persist();
@@ -3068,6 +4524,10 @@
   }
 
   function togglePlayPause() {
+    if (state.playing.activeEngine === 'libvlc') {
+      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'toggle' }).catch(() => {});
+      return;
+    }
     if (!state.playing.channelKey) {
       // play selected or first
       const key = state.selectedChannelKey || (state.filteredChannels[0] && state.filteredChannels[0].key);
@@ -3100,8 +4560,11 @@
     // If all mirrors failed, reset and retry from current
     if (state.playing.failedSources && state.playing.failedSources.size >= (ch.sources || []).length) {
       state.playing.failedSources = new Set();
+      nativeFallbackSources = new Set();
+      libVlcFallbackSources = new Set();
+      const requestId = ++playbackRequestId;
       logEvent('info', 'Manual retry: reset failed mirrors for ' + (ch.name || ''));
-      playCurrentSource(ch);
+      playCurrentSource(ch, { playbackRequestId: requestId });
       return;
     }
     // Try next mirror
@@ -3121,6 +4584,12 @@
       state.favorites[key] = {
         key: ch.key,
         name: ch.name,
+        tvgId: ch.tvgId || '',
+        tvgName: ch.tvgName || '',
+        originalTvgId: ch.originalTvgId || '',
+        country: ch.country || '',
+        language: ch.language || '',
+        number: Number.isFinite(ch.number) ? ch.number : null,
         logoUrl: ch.logoUrl || '',
         group: ch.group || '',
         quality: ch.quality || '',
@@ -3135,6 +4604,8 @@
     // update visible favorite buttons
     if (state.nav === 'favorites') {
       refreshCurrentView();
+    } else if (state.favoritesOnly) {
+      applyFilter(); renderGroups(); renderChannelList();
     } else {
       // Update the specific item button and the now-playing fav button
       el.channelList.querySelectorAll(`[data-fav-key="${CSS.escape(key)}"]`).forEach(btn => {
@@ -3149,6 +4620,17 @@
         el.btnFavorite.style.color = isFav ? '#fbbf24' : '';
       }
     }
+    renderSmartHome();
+  }
+
+  function recordLocalWatchHabit(channel) {
+    if (!channel || !channel.key) return;
+    const hour = String(new Date().getHours());
+    const map = state.watchHabits || (state.watchHabits = {});
+    const counts = map[channel.key] || (map[channel.key] = {});
+    counts[hour] = Math.min(20, (Number(counts[hour]) || 0) + 1);
+    const keys = Object.keys(map);
+    if (keys.length > 80) delete map[keys[0]];
   }
 
   function pushRecent(channel) {
@@ -3156,6 +4638,12 @@
     const entry = {
       key: channel.key,
       name: channel.name,
+      tvgId: channel.tvgId || '',
+      tvgName: channel.tvgName || '',
+      originalTvgId: channel.originalTvgId || '',
+      country: channel.country || '',
+      language: channel.language || '',
+      number: Number.isFinite(channel.number) ? channel.number : null,
       logoUrl: channel.logoUrl || '',
       group: channel.group || '',
       quality: channel.quality || '',
@@ -3184,87 +4672,172 @@
 
   async function loadAndShowActivePack(force = false) {
     const pack = getActivePack();
+    const generation = ++state.packLoadGeneration;
+    const keepCurrentList = state.nav === 'home' && state.loadedPackId === pack.id && state.channels.length > 0;
     el.pageTitle.textContent = packTitle(pack);
     el.pageSubtitle.textContent = packSubtitle(pack);
-    state.loading = true;
+    state.loading = !keepCurrentList;
+    state.refreshing = keepCurrentList;
     state.loadingError = null;
-    state.channels = [];
-    state.filteredChannels = [];
-    state.groups = [];
+    if (!keepCurrentList) {
+      state.lastLinkProbeDeadUrls = [];
+      state.channels = [];
+      state.filteredChannels = [];
+      state.groups = [];
+    }
+    if (keepCurrentList && state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: true };
+    else state.playlistSync = { kind: 'refreshing', refreshing: false, packId: pack.id, attemptedAt: Date.now() };
+    renderPlaylistSyncStatus();
     renderGroups();
     renderChannelList();
 
-    // Refresh build metadata (sync with project playlist updates) in background.
+    // Refresh build metadata in the background; it does not replace the loaded catalog.
     refreshBuildMeta();
 
-    try {
-      setStatus(t('loadingPlaylist'));
-      const channels = await loadPack(pack, { force });
+    let firstRenderComplete = false;
+    let pendingEnrichedChannels = null;
+    const applyEnrichedChannels = channels => {
+      if (generation !== state.packLoadGeneration || state.nav !== 'home' || state.loadedPackId !== pack.id) return;
       state.channels = channels;
       state.groups = computeGroups(channels);
+      applyFilter();
+      renderGroups();
+      renderChannelList();
+      renderPlaylistSyncStatus();
+    };
+
+    try {
+      setStatus(keepCurrentList
+        ? (state.lang === 'fa' ? 'در حال بررسی نسخهٔ تازه؛ فهرست فعلی حفظ شده است' : 'Checking for updates; keeping the current list')
+        : t('loadingPlaylist'));
+      const channels = await loadPack(pack, { force, generation, onEnrichment: enriched => {
+        if (!firstRenderComplete) pendingEnrichedChannels = enriched;
+        else applyEnrichedChannels(enriched);
+      } });
+      if (generation !== state.packLoadGeneration) return;
+      // Prepare the replacement completely before swapping the visible catalog.
+      const groups = computeGroups(channels);
+      state.channels = channels;
+      state.groups = groups;
+      state.loadedPackId = pack.id;
       state.activeGroup = '__all__';
       applyFilter();
       state.loading = false;
+      state.refreshing = false;
       state.loadingError = null;
+      if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
+      renderPlaylistSyncStatus();
       renderGroups();
       renderChannelList();
       setStatus(t('ready'));
       updateSyncStatusLine();
+      maybeShowPlaylistHealthReport();
 
-      // Auto-select/resume
+      // Update selection metadata without restarting a stream already in progress.
       if (state.filteredChannels.length > 0) {
-        let target = null;
-        if (state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
+        let target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
+        if (!target && state.playing.channelKey) target = state.filteredChannels.find(ch => ch.key === state.playing.channelKey);
+        if (!target && state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
           target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
         }
         if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
         if (!target) target = state.filteredChannels[0];
         selectChannel(target.key, false);
       }
+      firstRenderComplete = true;
+      if (pendingEnrichedChannels) applyEnrichedChannels(pendingEnrichedChannels);
     } catch (err) {
+      if (generation !== state.packLoadGeneration) return;
       console.error('Load pack failed', err);
+      const safeError = summarizePlaylistLoadError(err);
       state.loading = false;
-      state.loadingError = (err && err.message) ? err.message : String(err);
+      state.refreshing = false;
+      logEvent(keepCurrentList ? 'warn' : 'error', safeError);
+
+      if (keepCurrentList) {
+        state.loadingError = null;
+        state.playlistSync = { ...(state.playlistSync || {}), kind: 'stale-current', refreshing: false, attemptedAt: Date.now(), error: safeError,
+          diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []) };
+        renderPlaylistSyncStatus();
+        renderGroups();
+        renderChannelList();
+        setStatus(t('ready'));
+        showToast(safeError + (state.lang === 'fa' ? ' فهرست قبلی حفظ شد.' : ' The previous list was kept.'), 'warn');
+        return;
+      }
+
+      state.loadingError = safeError;
       state.channels = [];
       state.filteredChannels = [];
       state.groups = [];
       renderGroups();
       renderChannelList();
-      setStatus(t('error') + ': ' + (state.loadingError || ''));
-      logEvent('error', 'Playlist load failed: ' + (state.loadingError || err));
-      // Fallback to last-good cached text for this pack (feature 5)
-      const fallback = loadCachedPackText(pack.id);
+      setStatus(t('error') + ': ' + safeError);
+
+      // If startup loading failed, fall back to the last complete local bundle.
+      const fallback = await loadCachedPackText(pack.id);
       if (fallback) {
         try {
+          countM3uEntries(fallback.text);
           const entries = parseM3u(fallback.text);
+          const parseCachedEntries = text => {
+            if (!text) return [];
+            try { countM3uEntries(text); return parseM3u(text); } catch (_) { return []; }
+          };
+          const alternatives = parseCachedEntries(fallback.alternativesText);
+          const backups = parseCachedEntries(fallback.backupText);
           if (entries.length > 0) {
-            state.channels = buildChannelsWithMirrors(pack.id, entries, [], []);
+            state.channels = buildChannelsWithMirrors(pack.id, entries, alternatives, backups);
             state.groups = computeGroups(state.channels);
+            state.loadedPackId = pack.id;
             state.activeGroup = '__all__';
             applyFilter();
             state.loading = false;
             state.loadingError = null;
+            const fileCount = [pack.path, pack.alternativesPath, pack.backupPath].filter(Boolean).length;
+            const availableFiles = 1 + (alternatives.length ? 1 : 0) + (backups.length ? 1 : 0);
+            const sync = {
+              kind: 'local-cache', packId: pack.id, at: fallback.ts || 0,
+              revision: fallback.revision || '', sourceHost: fallback.sourceHost || '',
+              verifiedCount: Number.isInteger(fallback.verifiedCount) ? fallback.verifiedCount : (fallback.verified ? 1 : 0),
+              fileCount: Number.isInteger(fallback.fileCount) ? fallback.fileCount : fileCount,
+              availableFiles, error: safeError,
+              diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []),
+            };
+            state.playlistSync = sync;
+            state.packCache.set(pack.id, { channels: state.channels, ts: Date.now(), sync });
+            renderPlaylistSyncStatus();
             renderGroups();
             renderChannelList();
-            setStatus(t('ready') + (state.lang==='fa' ? ' (کش محلی)' : ' (local cache)'));
-            logEvent('warn', 'Loaded playlist from local cache fallback: ' + pack.id);
-            // Auto-select/resume (same as success path)
+            setStatus(t('ready') + (state.lang === 'fa' ? ' (کش محلی)' : ' (local cache)'));
+            maybeShowPlaylistHealthReport();
+            logEvent('warn', 'Loaded last-good playlist bundle from local cache: ' + pack.id);
             if (state.filteredChannels.length > 0) {
-              let target = null;
-              if (state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
+              let target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
+              if (!target && state.playing.channelKey) target = state.filteredChannels.find(ch => ch.key === state.playing.channelKey);
+              if (!target && state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
                 target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
               }
               if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
               if (!target) target = state.filteredChannels[0];
               selectChannel(target.key, false);
             }
+            return;
           }
-        } catch (e2) { /* ignore */ }
+        } catch (_) { /* invalid cache; keep the useful error state */ }
       }
+      state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError,
+        verifiedCount: 0, fileCount: 0, diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []) };
+      renderPlaylistSyncStatus();
     }
   }
 
   function showFavorites() {
+    state.packLoadGeneration++;
+    state.loadedPackId = null;
+    state.loading = false;
+    state.refreshing = false;
+    if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'favorites';
     state.activeGroup = '__all__';
     state.search = '';
@@ -3280,10 +4853,14 @@
       .map(f => ({
         key: f.key,
         packId: f.packId || '',
-        number: null,
         name: f.name,
         group: f.group || t('favorites'),
-        tvgId: '',
+        tvgId: f.tvgId || '',
+        tvgName: f.tvgName || '',
+        originalTvgId: f.originalTvgId || '',
+        country: f.country || '',
+        language: f.language || '',
+        number: Number.isFinite(f.number) ? f.number : null,
         logoUrl: f.logoUrl || '',
         quality: f.quality || '',
         sources: f.sources || [],
@@ -3298,6 +4875,11 @@
   }
 
   function showRecent() {
+    state.packLoadGeneration++;
+    state.loadedPackId = null;
+    state.loading = false;
+    state.refreshing = false;
+    if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'recent';
     state.activeGroup = '__all__';
     state.search = '';
@@ -3311,10 +4893,14 @@
     const items = state.recent.map(r => ({
       key: r.key,
       packId: r.packId || '',
-      number: null,
       name: r.name,
       group: r.group || t('recent'),
-      tvgId: '',
+      tvgId: r.tvgId || '',
+      tvgName: r.tvgName || '',
+      originalTvgId: r.originalTvgId || '',
+      country: r.country || '',
+      language: r.language || '',
+      number: Number.isFinite(r.number) ? r.number : null,
       logoUrl: r.logoUrl || '',
       quality: r.quality || '',
       sources: r.sources || [],
@@ -3363,7 +4949,8 @@
       ['settingFontSize', 'اندازه فونت', 'Font size', 'برای خوانایی بهتر.', 'For better readability.'],
       ['settingCompact', 'حالت فشرده', 'Compact mode', 'فاصله‌ها کمتر، آیتم‌های بیشتر.', 'Tighter spacing, more items.'],
       ['settingBuffer', 'پروفایل بافر', 'Buffer profile', 'برای اینترنت ضعیف مقدار کمتر/متوسط مناسب‌تر است.', 'For weak internet, low/medium is better.'],
-      ['settingAutoNextMirror', 'جابجایی خودکار به میرور بعدی', 'Auto failover to next mirror', 'در صورت خطا میرور بعدی امتحان شود.', 'Try next mirror on error.'],
+      ['settingPlaybackEngine', 'موتور پخش', 'Playback engine', 'انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.', 'Applied when playback starts; automatic mode uses bounded recovery and no background probes.'],
+      ['settingAutoNextMirror', 'بازیابی هوشمند پخش', 'Smart playback recovery', 'پس از خطای مناسب HLS.js، همان منبع ابتدا با libVLC توکار (اگر runtime موجود باشد) و سپس حداکثر یک‌بار با پخش بومی امتحان می‌شود؛ بعد میرور بعدی. هیچ probe پس‌زمینه‌ای اجرا نمی‌شود.', 'On eligible HLS.js errors, retry the same source with embedded libVLC when its runtime is available, then native playback at most once; after that try the next mirror. No background probes are run.'],
       ['settingResume', 'ادامه آخرین کانال', 'Resume last channel', 'بعد از باز کردن برنامه، آخرین کانال انتخاب شود.', 'Select the last channel when app opens.'],
       ['settingLowData', 'حالت کم‌مصرف', 'Low-data mode', 'بارگذاری سبک‌تر و بافر محافظه‌کارانه.', 'Lighter loading and conservative buffer.'],
       ['settingAutoRefresh', 'بازخوانی خودکار پلی‌لیست', 'Auto-refresh playlist', 'پلی‌لیست فعال به‌صورت دوره‌ای تازه شود.', 'Periodically refresh the active playlist.'],
@@ -3387,6 +4974,15 @@
 
     // specific buttons/labels
     setText('btnApplySettings', 'اعمال تنظیمات', 'Apply settings');
+    setText('btnShowPlaylistChanges', 'نمایش آخرین تغییرها', 'Show playlist changes');
+    setOpt('playlistChangeFilter','all','همهٔ تغییرها','All changes');
+    setOpt('playlistChangeFilter','added','افزوده‌شده‌ها','Added');
+    setOpt('playlistChangeFilter','removed','حذف‌شده‌ها','Removed');
+    setOpt('playlistChangeFilter','updated','به‌روزشده‌ها','Updated');
+    setOpt('mirrorTrendPeriod','7','۷ روز اخیر','Last 7 days');
+    setOpt('mirrorTrendPeriod','30','۳۰ روز اخیر','Last 30 days');
+    setOpt('mirrorTrendPeriod','90','۹۰ روز اخیر','Last 90 days');
+    setOpt('mirrorTrendPeriod','all','همهٔ داده‌های ذخیره‌شده','All saved data');
     // settings inspector nav labels
     const si = (key, faText, enText) => { document.querySelectorAll(`[data-i18n="${key}"]`).forEach(n => { n.textContent = fa ? faText : enText; }); };
     si('settingsGroupGeneral','عمومی','GENERAL');
@@ -3408,9 +5004,6 @@
     si('updatePanelSub','نسخهٔ فعلی را بررسی کنید و نسخهٔ جدید را دانلود کنید.','Check the current version and download updates.');
     si('preview','پیش‌نمایش','Preview');
     si('previewHint','تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.','Apply theme/font/accent changes to affect the whole app.');
-    setText('btnMvClose', 'بستن', 'Close');
-    const mvLabel = document.querySelector('[data-i18n="multiView"]'); if (mvLabel) mvLabel.textContent = fa ? 'چندتصویری' : 'Multi-view';
-    const mvHint = document.getElementById('multiViewHint'); if (mvHint && state.multiView && state.multiView.enabled) renderMultiViewLabels();
     const st = document.querySelector('[data-i18n="settingsTitle"]'); if (st) st.textContent = fa ? 'تنظیمات' : 'Settings';
     const ss = document.querySelector('[data-i18n="settingsSub"]'); if (ss) ss.textContent = fa ? 'تغییرات را بررسی کنید و با دکمهٔ اعمال ذخیره/اعمال کنید.' : 'Review changes and click Apply to save them.';
     setText('btnSyncNow', 'همگام‌سازی اکنون', 'Sync now');
@@ -3453,6 +5046,10 @@
     setOpt('settingFontSize','18','18','18');
     setOpt('settingFontSize','20','20 (بزرگ)','20 (Large)');
     setOpt('settingFontSize','22','22 (خیلی بزرگ)','22 (XL)');
+    // Explicit playback engine preference; unavailable libVLC safely resolves to browser playback.
+    setOpt('settingPlaybackEngine','auto','خودکار (پیشنهادی)','Automatic (recommended)');
+    setOpt('settingPlaybackEngine','libvlc','libVLC توکار (در صورت نصب)','Embedded libVLC (when available)');
+    setOpt('settingPlaybackEngine','browser','مرورگر (HLS.js / HTML5)','Browser (HLS.js / HTML5)');
     // buffer profile (support both old and new values)
     setOpt('settingBuffer','low','کم (پایداری بیشتر)','Low (more stable)');
     setOpt('settingBuffer','medium','متعادل (پیش‌فرض)','Medium (default)');
@@ -3469,6 +5066,8 @@
     setOpt('sortSelect','group','گروه','Group');
     setOpt('sortSelect','quality','کیفیت','Quality');
     setOpt('qualitySelect','auto','Auto quality','Auto quality');
+    setOpt('epgGuideScope','filtered',t('epgGuideScopeFiltered'),t('epgGuideScopeFiltered'));
+    setOpt('epgGuideScope','selected',t('epgGuideScopeSelected'),t('epgGuideScopeSelected'));
 
     // Static labels in settings cards (last sync row)
     document.querySelectorAll('.setting-label').forEach(n => {
@@ -3511,6 +5110,8 @@
 
     el.langLabel.textContent = isFa ? 'EN' : 'FA';
     el.searchInput.placeholder = t('searchPlaceholder');
+    if (el.epgGuideSearch) el.epgGuideSearch.placeholder = t('epgSearchPlaceholder');
+    updateNotificationPermissionUi();
     el.brandSub.textContent = t('desktopPlayer');
     el.aboutText.textContent = t('aboutText');
     el.btnCopyLink.textContent = t('copyLink');
@@ -3565,6 +5166,7 @@
     // Reload active pack labels inside list? source labels change language; re-render list is cheap enough
     // but don't refetch. Just rerender.
     renderChannelList();
+    setActivePlaybackEngine(state.playing.activeEngine || '');
   }
 
   function toggleLanguage() {
@@ -3609,6 +5211,92 @@
     selectPack(id);
   }
 
+  function getHeaderEditorContext() {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    const channel = getChannelByKey(channelKey);
+    if (!channel || !Array.isArray(channel.sources) || !channel.sources.length) return null;
+    const sourceIndex = state.playing.channelKey === channel.key
+      ? Math.max(0, Math.min(channel.sources.length - 1, Number(state.playing.sourceIndex) || 0))
+      : 0;
+    const source = channel.sources[sourceIndex];
+    return source && safeHttpUrl(source.url) ? { channel, source, sourceIndex, key: streamHeaderOverrideKey(source) } : null;
+  }
+
+  function openStreamHeadersModal() {
+    const context = getHeaderEditorContext();
+    if (!context) { showToast(t('headerNoStream'), 'warn'); return; }
+    const headers = getEffectiveStreamHeaders(context.source);
+    let host = '';
+    try { host = new URL(context.source.url).hostname; } catch (_) {}
+    el.streamHeadersSource.textContent = `${channelDisplayName(context.channel)} · ${host} · ${t('source')} ${context.sourceIndex + 1}/${context.channel.sources.length}`;
+    el.streamHeaderUserAgent.value = headers.userAgent;
+    el.streamHeaderReferer.value = headers.referer;
+    el.streamHeaderOrigin.value = headers.origin;
+    el.streamHeadersModal.dataset.channelKey = context.channel.key;
+    el.streamHeadersModal.dataset.sourceIndex = String(context.sourceIndex);
+    el.streamHeadersModal.dataset.sourceKey = context.key;
+    el.streamHeadersModal.classList.add('show');
+    el.streamHeadersModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => el.streamHeaderUserAgent.focus(), 50);
+  }
+
+  function closeStreamHeadersModal() {
+    el.streamHeadersModal.classList.remove('show');
+    el.streamHeadersModal.setAttribute('aria-hidden', 'true');
+    delete el.streamHeadersModal.dataset.channelKey;
+    delete el.streamHeadersModal.dataset.sourceIndex;
+    delete el.streamHeadersModal.dataset.sourceKey;
+  }
+
+  function getHeaderEditorSource() {
+    const channel = getChannelByKey(el.streamHeadersModal.dataset.channelKey);
+    const sourceIndex = Number(el.streamHeadersModal.dataset.sourceIndex);
+    const source = channel && channel.sources && channel.sources[sourceIndex];
+    if (!source || streamHeaderOverrideKey(source) !== el.streamHeadersModal.dataset.sourceKey) return null;
+    return { channel, source, sourceIndex, key: el.streamHeadersModal.dataset.sourceKey };
+  }
+
+  function restartSourceAfterHeaderChange(channel, sourceIndex) {
+    if (state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return;
+    state.playing.failedSources.delete(sourceIndex);
+    nativeFallbackSources = new Set();
+    libVlcFallbackSources = new Set();
+    const requestId = ++playbackRequestId;
+    playCurrentSource(channel, { playbackRequestId: requestId });
+  }
+
+  function saveStreamHeaders() {
+    const context = getHeaderEditorSource();
+    if (!context) { closeStreamHeadersModal(); return; }
+    const referer = normalizeStreamHeaderUrl(el.streamHeaderReferer.value);
+    const origin = normalizeStreamHeaderUrl(el.streamHeaderOrigin.value, true);
+    if (referer === null || origin === null) { showToast(t('headerInvalid'), 'error'); return; }
+    const headers = {
+      userAgent: cleanStreamHeaderValue(el.streamHeaderUserAgent.value, 512),
+      referer,
+      origin,
+    };
+    state.streamHeaderOverrides[context.key] = headers;
+    const overrideKeys = Object.keys(state.streamHeaderOverrides);
+    while (overrideKeys.length > 500) delete state.streamHeaderOverrides[overrideKeys.shift()];
+    persist();
+    closeStreamHeadersModal();
+    renderMirrorsList(context.channel);
+    showToast(t('headerSaved'), 'good');
+    restartSourceAfterHeaderChange(context.channel, context.sourceIndex);
+  }
+
+  function resetStreamHeaders() {
+    const context = getHeaderEditorSource();
+    if (!context) { closeStreamHeadersModal(); return; }
+    delete state.streamHeaderOverrides[context.key];
+    persist();
+    closeStreamHeadersModal();
+    renderMirrorsList(context.channel);
+    showToast(state.lang === 'fa' ? 'هدرهای پلی‌لیست بازیابی شدند.' : 'Playlist headers restored.', 'good');
+    restartSourceAfterHeaderChange(context.channel, context.sourceIndex);
+  }
+
   // ---------------------------------------------------------------------------
   // File open
   // ---------------------------------------------------------------------------
@@ -3616,12 +5304,16 @@
     // Electron path
     if (window.desktopAPI && window.desktopAPI.openM3uFile) {
       try {
-        const res = await window.desktopAPI.openM3uFile();
+        const res = await window.desktopAPI.openM3uFile(getRegisteredImportExtensions('m3u'));
         if (!res || res.canceled) return;
         const name = res.name || 'Local M3U';
         const content = res.content || '';
         if (!content.trim()) {
           showToast('Empty file', 'error');
+          return;
+        }
+        if (!parseM3u(content).length) {
+          showToast(t('invalidPlaylistFile'), 'error');
           return;
         }
         const id = 'local_' + hashKey((res.filePath || name) + '|' + Date.now());
@@ -3642,12 +5334,13 @@
     try {
       const input = document.createElement('input');
       input.type = 'file';
-      input.accept = '.m3u,.m3u8,.txt,text/plain';
+      input.accept = getRegisteredImportExtensions('m3u').map(ext => '.' + ext).join(',') + ',text/plain';
       input.onchange = async () => {
         const file = input.files && input.files[0];
         if (!file) return;
         const content = await file.text();
         if (!content.trim()) { showToast('Empty file', 'error'); return; }
+        if (!parseM3u(content).length) { showToast(t('invalidPlaylistFile'), 'error'); return; }
         const name = file.name || 'Local M3U';
         const id = 'local_' + hashKey(name + '|' + Date.now());
         const src = { id, name, url: '', content, _local: true };
@@ -3716,6 +5409,10 @@
   }
 
   async function togglePiP() {
+    if (state.playing.activeEngine === 'libvlc') {
+      showToast(state.lang === 'fa' ? 'تصویر در تصویر برای موتور libVLC در این نسخه در دسترس نیست.' : 'Picture-in-Picture is not available for libVLC yet.', 'warn');
+      return;
+    }
     try {
       if (document.pictureInPictureElement) {
         await document.exitPictureInPicture();
@@ -3734,6 +5431,10 @@
   // Settings / extra features
   // ---------------------------------------------------------------------------
   function showSettings() {
+    state.packLoadGeneration++;
+    state.loading = false;
+    state.refreshing = false;
+    if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'settings';
     renderNav();
     if (el.mainContent) el.mainContent.style.display = 'none';
@@ -3750,13 +5451,17 @@
 
   function renderSettings() {
     applySettingsToUI();
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.1');
+    updateEmbeddedEngineStatus({ available: libVlcAvailable, bundled: libVlcRuntimeBundled, reason: libVlcStatusReason });
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
     }
+    renderPlaylistSyncStatus();
     renderCustomSourcesList();
+    renderImportAdapterManifests();
     renderHiddenChannelsList();
+    renderConfirmedEpgMappings();
     renderDiagLog();
     updateUpdateUI();
     try { renderProfilesUi(); renderKeywordAlertsUi(); renderParentalStatus(); renderRemindersList(); } catch(_) {}
@@ -3864,6 +5569,77 @@
     });
   }
 
+  function renderImportAdapterManifests() {
+    const list = document.getElementById('importAdapterManifestList');
+    const count = document.getElementById('importAdapterCount');
+    if (!list) return;
+    const manifests = (state.settings && state.settings.importAdapterManifests) || [];
+    if (count) count.textContent = String(manifests.length);
+    list.replaceChildren();
+    if (!manifests.length) {
+      const empty = document.createElement('div');
+      empty.className = 'muted-note';
+      empty.textContent = t('adapterManifestEmpty');
+      list.appendChild(empty);
+      return;
+    }
+    for (const manifest of manifests) {
+      const row = document.createElement('div');
+      row.className = 'custom-source-row';
+      const main = document.createElement('div');
+      main.className = 'custom-source-main';
+      const title = document.createElement('div');
+      title.className = 'custom-source-name';
+      title.textContent = manifest.name;
+      const details = document.createElement('div');
+      details.className = 'custom-source-url';
+      details.textContent = `${manifest.id} · ${manifest.parser.toUpperCase()} · ${manifest.extensions.map(ext => '.' + ext).join(', ')}`;
+      main.append(title, details);
+      const actions = document.createElement('div');
+      actions.className = 'hidden-item-actions';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn-secondary btn-small';
+      remove.textContent = state.lang === 'fa' ? 'حذف' : 'Remove';
+      remove.addEventListener('click', () => {
+        state.settings.importAdapterManifests = manifests.filter(item => item.id !== manifest.id);
+        persist();
+        renderImportAdapterManifests();
+      });
+      actions.appendChild(remove);
+      row.append(main, actions);
+      list.appendChild(row);
+    }
+  }
+
+  function getRegisteredImportExtensions(parser) {
+    const defaults = parser === 'm3u' ? ['m3u', 'm3u8', 'txt'] : ['xml', 'xmltv', 'gz'];
+    const extensions = new Set(defaults);
+    for (const manifest of (state.settings && state.settings.importAdapterManifests) || []) {
+      if (manifest.parser === parser) for (const ext of manifest.extensions) extensions.add(ext);
+    }
+    return [...extensions].slice(0, 20);
+  }
+
+  async function importAdapterManifestFile(file) {
+    try {
+      if (!file || !/\.json$/i.test(file.name || '') || file.size > 32 * 1024) throw new Error('Invalid manifest file');
+      const manifest = window.ImportAdapterAPI.validateManifest(JSON.parse(await file.text()));
+      const manifests = (state.settings.importAdapterManifests || []).slice();
+      if (manifests.length >= 20) throw new Error('Manifest limit reached');
+      if (manifests.some(item => item.id === manifest.id)) throw new Error('Duplicate manifest ID');
+      const summary = `${manifest.name} · ${manifest.parser.toUpperCase()} · ${manifest.extensions.map(ext => '.' + ext).join(', ')}`;
+      if (!window.confirm((state.lang === 'fa' ? 'این تنظیم فقط از parser داخلی استفاده می‌کند و هیچ کدی اجرا نمی‌شود. ثبت شود؟\n' : 'This data-only profile uses a built-in parser and executes no code. Register it?\n') + summary)) return;
+      state.settings.importAdapterManifests = [...manifests, manifest];
+      persist();
+      renderImportAdapterManifests();
+      showToast(t('adapterManifestAdded'), 'good');
+    } catch (error) {
+      const duplicate = /Duplicate manifest ID/.test(String(error && error.message));
+      showToast(duplicate ? t('adapterManifestExists') : t('adapterManifestInvalid'), 'error');
+    }
+  }
+
   function applySort(list) {
     const sortBy = state.sortBy || 'default';
     const arr = list.slice();
@@ -3872,6 +5648,15 @@
     if (sortBy === 'name') arr.sort(byName);
     else if (sortBy === 'group') arr.sort((a,b) => (a.group||'').localeCompare(b.group||'', state.lang==='fa'?'fa':'en') || byName(a,b));
     else if (sortBy === 'quality') arr.sort((a,b) => qRank(b.quality) - qRank(a.quality) || byName(a,b));
+    else if (sortBy === 'default' && state.nav === 'home' && state.settings.smartRecommendations !== false) {
+      // Personalization is entirely local: favorites and recent playback only.
+      const recentRank = new Map((state.recent || []).map((item, index) => [item.key, index]));
+      const hour = String(new Date().getHours());
+      const score = ch => (state.favorites && state.favorites[ch.key] ? 100 : 0) +
+        (recentRank.has(ch.key) ? Math.max(1, 60 - recentRank.get(ch.key)) : 0) +
+        Math.min(40, (Number(state.watchHabits && state.watchHabits[ch.key] && state.watchHabits[ch.key][hour]) || 0) * 8);
+      arr.sort((a,b) => score(b) - score(a) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    }
     return arr;
   }
 
@@ -3908,7 +5693,8 @@
   }
 
   function applyFilter() {
-    const q = normalizeText(state.search);
+    const q = normalizeSearchText(state.search);
+    const rawQ = normalizeText(state.search);
     const group = state.activeGroup;
     const country = state.countryFilter || '__all__';
     const quality = state.qualityFilter || '__all__';
@@ -3952,11 +5738,16 @@
     if (state.settings.hideGeoBlocked) {
       list = list.filter(ch => !isGeoBlocked(ch));
     }
+    if (state.favoritesOnly) {
+      list = list.filter(ch => !!state.favorites[ch.key]);
+    }
 
     if (q) {
       list = list.filter(ch => {
-        const hay = normalizeText((channelDisplayName(ch) || '') + ' ' + (ch.name || '') + ' ' + (ch.group || '') + ' ' + (ch.tvgId || '') + ' ' + (ch.country || ''));
-        return hay.includes(q);
+        const number = ch.number !== null && ch.number !== undefined && Number.isFinite(Number(ch.number)) ? String(ch.number) : (Number.isFinite(ch.sortOrder) ? String(ch.sortOrder + 1) : String((state.channels || []).indexOf(ch) + 1));
+        const hayText = [channelDisplayName(ch), ch.name, ch.tvgName, ch.group, ch.tvgId, ch.originalTvgId, ch.country, ch.language, ch.quality, number].filter(Boolean).join(' ');
+        const hay = normalizeSearchText(hayText);
+        return matchesFuzzySearch(q, hay) || matchesFuzzySearch(rawQ, normalizeText(hayText)) || semanticSearchMatches(q, hay);
       });
     }
 
@@ -3984,16 +5775,64 @@
     if (!state.epg.loaded && !state.epg.loading) fetchEpg();
   }
 
+  function getMirrorDiagnostics(channelKey, index) {
+    const attempt = [...(state.playbackAttempts || [])].reverse().find(x => x.channelKey === channelKey && x.sourceIndex === index);
+    const health = state.channelHealth && state.channelHealth[channelKey];
+    const probe = health && Array.isArray(health.mirrors) ? health.mirrors.find(x => x.sourceIndex === index) : null;
+    if (attempt && (!probe || Math.max(attempt.startedAt || 0, attempt.endedAt || 0) >= (health.checkedAt || 0))) return { kind: 'playback', ...attempt };
+    return probe ? { kind: 'probe', ...probe } : null;
+  }
+
+  function getMirrorLocalPrediction(channel, index) {
+    const samples = (state.playbackAttempts || []).filter(item => item.channelKey === channel.key && item.sourceIndex === index && ['playing','failed'].includes(item.status)).slice(-8);
+    const successful = samples.filter(item => item.status === 'playing');
+    const failureRatio = samples.length ? (samples.length - successful.length) / samples.length : null;
+    const startup = successful.length ? Math.round(successful.reduce((sum,item)=>sum+(Number(item.durationMs)||0),0)/successful.length) : null;
+    const bandwidth = successful.map(item=>Number(item.bandwidthBps)).filter(value=>Number.isFinite(value)&&value>0);
+    const avgBandwidth = bandwidth.length ? bandwidth.reduce((a,b)=>a+b,0)/bandwidth.length : null;
+    const health = state.channelHealth && state.channelHealth[channel.key];
+    const manual = health && Date.now() - Number(health.checkedAt || 0) < 24*3600000 && Array.isArray(health.mirrors)
+      ? health.mirrors.find(item=>item.sourceIndex===index && item.status==='ok') : null;
+    const fa = state.lang === 'fa';
+    const rating = samples.length < 2 ? (fa?'داده کم':'limited data')
+      : (failureRatio >= 0.5 || startup >= 8000 ? (fa?'ریسک بالاتر':'higher risk')
+        : (successful.length >= 2 && failureRatio < 0.25 && startup < 5000 ? (fa?'پایداری بهتر':'more stable') : (fa?'نامطمئن':'uncertain')));
+    const details = [startup != null ? `${startup} ms ${fa?'شروع':'start'}` : null,
+      avgBandwidth != null ? `${(avgBandwidth/1000000).toFixed(1)} Mbps` : null,
+      manual ? `${Math.round(manual.latencyMs)} ms ${fa?'تأخیر دستی':'manual latency'}` : null,
+      `${fa?'بافر':'buffer'} ${state.settings.buffer || 'medium'}`].filter(Boolean).join(' · ');
+    return `${fa?'پیش‌بینی محلی':'Local estimate'}: ${rating} (${samples.length} ${fa?'نمونه':'samples'}${details ? ' · '+details : ''})`;
+  }
+
   function renderMirrorsList(channel) {
     if (!el.mirrorsList) return;
     const sources = (channel && channel.sources) || [];
     if (!sources.length) { el.mirrorsList.innerHTML = ''; return; }
-    el.mirrorsList.innerHTML = sources.map((s, i) => {
-      const active = (state.playing.channelKey === channel.key && state.playing.sourceIndex === i);
-      return `<button class="mirror-item ${active ? 'active' : ''}" data-mirror-index="${i}">
+    el.mirrorsList.innerHTML = sources.map((source, i) => {
+      const active = state.playing.channelKey === channel.key && state.playing.sourceIndex === i;
+      const diag = getMirrorDiagnostics(channel.key, i);
+      let status = state.lang === 'fa' ? 'هنوز تست نشده' : 'Not tested';
+      let statusClass = 'unknown';
+      if (diag) {
+        if (diag.kind === 'playback') {
+          const ms = Number.isFinite(diag.durationMs) ? `${diag.durationMs}ms` : '';
+          status = diag.status === 'playing'
+            ? `${state.lang==='fa'?'پخش موفق':'Playing'} ${ms}`
+            : diag.status === 'trying'
+              ? (state.lang==='fa'?'در حال تلاش':'Trying')
+              : diag.status === 'interrupted'
+                ? `${state.lang==='fa'?'متوقف شد':'Stopped'}${diag.detail ? ' · ' + diag.detail : ''} ${ms}`
+                : `${state.lang==='fa'?'خطا':'Failed'}${diag.detail ? ' · ' + diag.detail : ''} ${ms}`;
+          statusClass = diag.status === 'playing' ? 'ok' : (diag.status === 'trying' ? 'trying' : diag.status === 'interrupted' ? 'unknown' : 'bad');
+        } else {
+          status = `${diag.label || (state.lang==='fa'?'تست':'Probe')}: ${diag.status}${Number.isFinite(diag.latencyMs)?` · ${diag.latencyMs}ms`:''}`;
+          statusClass = diag.kind === 'probe' && diag.status === 'ok' ? 'ok' : (diag.status === 'inconclusive' ? 'unknown' : 'bad');
+        }
+      }
+      return `<button class="mirror-item ${active ? 'active' : ''}" data-mirror-index="${i}" title="${escapeHtml(status)}">
         <span class="mirror-num">${i+1}</span>
-        <span class="mirror-label">${escapeHtml(s.label || ('Mirror ' + (i+1)))}</span>
-        <span class="mirror-q">${escapeHtml(s.quality || '')}</span>
+        <span class="mirror-copy"><span class="mirror-label">${escapeHtml(source.label || ('Mirror ' + (i+1)))}</span><span class="mirror-status ${statusClass}">${escapeHtml(status)}</span><span class="mirror-prediction">${escapeHtml(getMirrorLocalPrediction(channel, i))}</span></span>
+        <span class="mirror-q">${escapeHtml(source.quality || '')}</span>
       </button>`;
     }).join('');
     el.mirrorsList.querySelectorAll('[data-mirror-index]').forEach(btn => {
@@ -4004,34 +5843,268 @@
         state.playing.channelKey = ch.key;
         state.playing.sourceIndex = idx;
         state.playing.failedSources = new Set();
-        playCurrentSource(ch);
+        nativeFallbackSources = new Set();
+        libVlcFallbackSources = new Set();
+        const requestId = ++playbackRequestId;
+        finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'تعویض دستی آینه' : 'manual mirror selection');
+        playCurrentSource(ch, { playbackRequestId: requestId });
       });
     });
   }
 
-  async function healthCheckCurrentChannel() {
-    const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
-    if (!ch || !el.healthLog) return;
-    el.healthLog.innerHTML = `<div class="muted-note">${escapeHtml(state.lang === 'fa' ? 'در حال تست...' : 'Testing...')}</div>`;
-    const lines = [];
-    for (let i = 0; i < ch.sources.length; i++) {
-      const s = ch.sources[i];
-      const t0 = performance.now();
-      let status = 'FAIL';
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 7000);
-        const res = await fetch(s.url, { method: 'GET', signal: ctrl.signal, cache: 'no-store' });
-        clearTimeout(timer);
-        status = res.ok ? `OK ${res.status}` : `HTTP ${res.status}`;
-        try { res.body && res.body.cancel && res.body.cancel(); } catch(_) {}
-      } catch (e) {
-        status = (e && e.name === 'AbortError') ? 'TIMEOUT' : 'ERROR';
-      }
-      const ms = Math.round(performance.now() - t0);
-      lines.push(`<div class="health-row ${status.startsWith('OK') ? 'ok' : 'bad'}"><span>#${i+1}</span><span>${escapeHtml(status)}</span><span>${ms}ms</span><span class="health-url">${escapeHtml(s.url.slice(0, 70))}</span></div>`);
-      el.healthLog.innerHTML = lines.join('');
+  function beginPlaybackAttempt(channel, sourceIndex) {
+    const previous = (state.playbackAttempts || []).find(x => x.id === state.activePlaybackAttemptId);
+    if (previous && previous.status === 'trying') {
+      previous.status = 'interrupted';
+      previous.detail = state.lang === 'fa' ? 'تلاش جدید' : 'superseded';
+      previous.endedAt = Date.now();
+      previous.durationMs = Math.max(0, Math.round(performance.now() - previous.startedPerf));
     }
+    const source = (channel.sources || [])[sourceIndex] || {};
+    const attempt = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
+      channelKey: channel.key,
+      sourceIndex,
+      sourceLabel: cleanBackupText(source.label, 120) || `Mirror ${sourceIndex+1}`,
+      status: 'trying',
+      startedAt: Date.now(),
+      startedPerf: performance.now(),
+      bufferMode: String(state.settings.buffer || 'medium'),
+      detail: '',
+    };
+    state.playbackAttempts.push(attempt);
+    state.playbackAttempts = state.playbackAttempts.slice(-120);
+    state.activePlaybackAttemptId = attempt.id;
+    renderMirrorsList(channel);
+    return attempt;
+  }
+
+  function finishPlaybackAttempt(status, detail = '') {
+    const attempt = (state.playbackAttempts || []).find(x => x.id === state.activePlaybackAttemptId);
+    if (!attempt || attempt.status !== 'trying') return;
+    attempt.status = status;
+    attempt.detail = cleanBackupText(detail, 100);
+    attempt.endedAt = Date.now();
+    attempt.durationMs = Math.max(0, Math.round(performance.now() - attempt.startedPerf));
+    if (status === 'playing') {
+      const estimate = Number(hlsInstance && hlsInstance.bandwidthEstimate);
+      if (Number.isFinite(estimate) && estimate > 0) attempt.bandwidthBps = Math.round(estimate);
+    }
+    const profileKey = `${attempt.channelKey}:${attempt.sourceIndex}`;
+    const profile = state.mirrorProfiles[profileKey] || (state.mirrorProfiles[profileKey] = []);
+    profile.push({ at: attempt.endedAt, status, startupMs: attempt.durationMs, bufferMode: attempt.bufferMode || 'unknown', bandwidthBps: attempt.bandwidthBps || null });
+    if (profile.length > 30) profile.splice(0, profile.length - 30);
+    const profileKeys = Object.keys(state.mirrorProfiles);
+    if (profileKeys.length > 200) delete state.mirrorProfiles[profileKeys[0]];
+    state.activePlaybackAttemptId = null;
+    renderMirrorsList(getChannelByKey(attempt.channelKey));
+    persist();
+  }
+
+  async function healthCheckCurrentChannel() {
+    const channel = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
+    if (!channel || !el.healthLog) return;
+    const button = el.btnHealthCheck;
+    if (button) button.disabled = true;
+    const sources = Array.isArray(channel.sources) ? channel.sources : [];
+    el.healthLog.innerHTML = `<div class="muted-note">${escapeHtml(state.lang === 'fa' ? 'در حال تست آینه‌ها…' : 'Testing mirrors…')}</div>`;
+    try {
+      const checkOne = async (source, i) => {
+        const started = performance.now();
+        let status = 'inconclusive', code = null;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2200);
+        try {
+          const response = await fetch(source.url, { method: 'GET', signal: controller.signal, cache: 'no-store', mode: 'cors' });
+          code = response.status;
+          status = response.ok ? 'ok' : 'http';
+          try { if (response.body && response.body.cancel) await response.body.cancel(); } catch (_) {}
+        } catch (error) {
+          status = error && error.name === 'AbortError' ? 'timeout' : 'inconclusive';
+        } finally { clearTimeout(timer); }
+        return { sourceIndex: i, label: cleanBackupText(source.label,120) || `Mirror ${i+1}`, status, code,
+          latencyMs: Math.max(0, Math.round(performance.now() - started)), checkedAt: Date.now() };
+      };
+      // Probe in small concurrent batches: finish much sooner than the former serial 7s-per-mirror check.
+      for (let start = 0; start < sources.length; start += 5) {
+        const batch = await Promise.all(sources.slice(start, start + 5).map((source, offset) => checkOne(source, start + offset)));
+        batch.sort((a,b) => a.sourceIndex - b.sourceIndex);
+        const results = (state._mirrorHealthResults || []).concat(batch);
+        state._mirrorHealthResults = results;
+        const langFa = state.lang === 'fa';
+        const rows = document.createDocumentFragment();
+        for (const result of results) {
+          const row = document.createElement('div');
+          row.classList.add('health-row', result.status === 'ok' ? 'ok' : result.status === 'inconclusive' ? 'unknown' : 'bad');
+          const number = document.createElement('span');
+          number.textContent = `#${result.sourceIndex + 1}`;
+          const status = document.createElement('span');
+          status.textContent = result.status === 'ok' ? `HTTP ${result.code} · ${langFa ? 'قابل دسترس' : 'reachable'}`
+            : result.status === 'http' ? `HTTP ${result.code}`
+            : result.status === 'timeout' ? (langFa ? 'پایان مهلت' : 'Timeout')
+            : (langFa ? 'CORS/شبکه؛ نتیجه قطعی نیست' : 'CORS/network; inconclusive');
+          const latency = document.createElement('span');
+          latency.textContent = `${result.latencyMs}ms`;
+          row.append(number, status, latency);
+          rows.appendChild(row);
+        }
+        el.healthLog.replaceChildren(rows);
+      }
+      const results = state._mirrorHealthResults || [];
+      delete state._mirrorHealthResults;
+      const previous = state.channelHealth[channel.key] || {};
+      state.channelHealth[channel.key] = { ...previous, checkedAt: Date.now(), mirrors: results };
+      persist();
+      renderMirrorsList(channel);
+      const okCount = results.filter(x => x.status === 'ok').length;
+      const inconclusiveCount = results.filter(x => x.status === 'inconclusive').length;
+      logEvent('info', `Mirror health check: ${okCount}/${results.length} reachable; ${inconclusiveCount} inconclusive for ${channel.name || channel.key}`);
+      if (results.length && okCount === 0) showToast(state.lang === 'fa'
+        ? 'آینه‌ای پاسخ نداد؛ اینترنت/VPN و در دسترس بودن لینک را بررسی کنید. خطای CORS قطعی نیست.'
+        : 'No mirror responded; check internet/VPN and stream availability. CORS failures are inconclusive.', 'error');
+      else if (okCount > 0) showToast(state.lang === 'fa'
+        ? `${okCount} آینه پاسخ داد؛ آینهٔ قابل‌دسترس را انتخاب یا پخش مجدد کنید.`
+        : `${okCount} mirror(s) responded; select a reachable mirror or retry playback.`, 'good');
+    } finally {
+      delete state._mirrorHealthResults;
+      if (button) button.disabled = false;
+    }
+  }
+
+  const resourceSamples = [];
+  async function sampleResourceUsage() {
+    const card = document.querySelector('.resource-usage-card');
+    if (!card || !card.getClientRects().length || !window.desktopAPI || !window.desktopAPI.getResourceUsage) return;
+    const status = document.getElementById('resourceUsageStatus');
+    try {
+      const usage = await window.desktopAPI.getResourceUsage();
+      if (!usage || !usage.ok) throw new Error('Resource metrics unavailable');
+      const sample = { at: Date.now(), cpu: Math.max(0, Number(usage.cpuPercent) || 0), ram: Math.max(0, Number(usage.workingSetMb) || 0), playback: isPlaybackActive() };
+      resourceSamples.push(sample);
+      if (resourceSamples.length > 60) resourceSamples.shift();
+      const cpuEl = document.getElementById('resourceCpuValue');
+      const ramEl = document.getElementById('resourceRamValue');
+      const processEl = document.getElementById('resourceProcessValue');
+      if (cpuEl) cpuEl.textContent = `${sample.cpu.toFixed(1)}%`;
+      if (ramEl) ramEl.textContent = `${sample.ram.toFixed(0)} MB`;
+      if (processEl) processEl.textContent = String(usage.processCount || 0);
+      for (const [id, playback] of [['resourceIdleAverage', false], ['resourcePlaybackAverage', true]]) {
+        const list = resourceSamples.filter(x => x.playback === playback);
+        const avg = list.length ? list.reduce((sum, x) => sum + x.cpu, 0) / list.length : null;
+        const node = document.getElementById(id);
+        if (node) node.textContent = avg === null ? '—' : `${avg.toFixed(1)}%`;
+      }
+      const chart = document.getElementById('resourceUsageChart');
+      if (chart) {
+        chart.replaceChildren(...resourceSamples.slice(-30).map(x => {
+          const bar = document.createElement('span');
+          bar.className = 'resource-chart-bar';
+          bar.style.height = `${Math.max(3, Math.min(100, x.cpu))}%`;
+          bar.title = `${x.cpu.toFixed(1)}% CPU · ${x.ram.toFixed(0)} MB RAM`;
+          return bar;
+        }));
+      }
+      if (status) status.textContent = state.lang === 'fa' ? 'دادهٔ زندهٔ Electron · نمونه‌برداری هر ۵ ثانیه' : 'Live Electron metrics · sampled every 5 seconds';
+    } catch (error) {
+      if (status) status.textContent = state.lang === 'fa' ? 'اندازه‌گیری منابع در دسترس نیست.' : 'Resource metrics unavailable.';
+    }
+  }
+
+  const adaptiveState = { lastDropped: null, lastChangeAt: 0, healthySince: 0, lastResourceCheck: 0, resourcePressure: false, lowBufferSince: 0, lastAdviceAt: 0 };
+  async function tuneAdaptiveQuality() {
+    const hls = hlsInstance;
+    const video = el.video;
+    if (!hls || !video || video.paused) return;
+    const hasPlaybackQuality = typeof video.getVideoPlaybackQuality === 'function';
+    const canTune = !!state.settings.adaptiveQuality && hasPlaybackQuality && Array.isArray(hls.levels) && hls.levels.length > 0 && (!el.qualitySelect || el.qualitySelect.value === 'auto');
+    const now = Date.now();
+    if (now - adaptiveState.lastResourceCheck > 15000 && window.desktopAPI && window.desktopAPI.getResourceUsage) {
+      adaptiveState.lastResourceCheck = now;
+      try {
+        const usage = await window.desktopAPI.getResourceUsage();
+        adaptiveState.resourcePressure = !!(usage && usage.ok && ((Number(usage.cpuPercent) || 0) >= 125 || ((Number(usage.workingSetMb) || 0) >= 1800)));
+      } catch (_) { adaptiveState.resourcePressure = false; }
+    }
+    const quality = hasPlaybackQuality ? video.getVideoPlaybackQuality() : null;
+    const dropped = Number(quality && quality.droppedVideoFrames !== undefined ? quality.droppedVideoFrames : video.webkitDroppedFrameCount) || 0;
+    const total = Number(quality && quality.totalVideoFrames !== undefined ? quality.totalVideoFrames : video.webkitDecodedFrameCount) || 0;
+    if (adaptiveState.lastDropped === null) { adaptiveState.lastDropped = dropped; return; }
+    const delta = Math.max(0, dropped - adaptiveState.lastDropped);
+    adaptiveState.lastDropped = dropped;
+    const current = hls.currentLevel >= 0 ? hls.currentLevel : hls.nextAutoLevel;
+    const cap = canTune ? getEffectiveMaxQualityHeight() : 0;
+    let highestAllowed = Array.isArray(hls.levels) && hls.levels.length ? hls.levels.length - 1 : 0;
+    if (cap) {
+      highestAllowed = 0;
+      for (let i = 0; i < hls.levels.length; i++) if (Number(hls.levels[i].height || 0) <= cap) highestAllowed = i;
+    }
+    const framePressure = delta >= 8 || (adaptiveState.resourcePressure && delta >= 3);
+    const bufferedAhead = (() => { try { return video.buffered.length ? Math.max(0, video.buffered.end(video.buffered.length - 1) - video.currentTime) : 0; } catch (_) { return 0; } })();
+    const lowBuffer = !video.paused && ((bufferedAhead > 0 && bufferedAhead < 1.8) || (bufferedAhead === 0 && video.readyState < 3));
+    if (lowBuffer) { if (!adaptiveState.lowBufferSince) adaptiveState.lowBufferSince = now; }
+    else adaptiveState.lowBufferSince = 0;
+    const sustainedLowBuffer = lowBuffer && now - adaptiveState.lowBufferSince >= 5000;
+    if ((framePressure || sustainedLowBuffer) && now - adaptiveState.lastAdviceAt > 90000) {
+      adaptiveState.lastAdviceAt = now;
+      const advice = adaptiveState.resourcePressure
+        ? (state.lang === 'fa' ? 'افت کیفیت دیده شد؛ مصرف CPU/RAM بالاست. برنامه‌های سنگین را ببندید یا کیفیت را کم کنید.' : 'Playback quality is degrading and CPU/RAM pressure is high. Close heavy apps or lower quality.')
+        : (state.lang === 'fa'
+          ? (canTune ? 'بافر/افت فریم غیرعادی است؛ اگر کاهش خودکار کیفیت کافی نبود، آینهٔ دیگری را امتحان کنید.' : 'بافر/افت فریم غیرعادی است؛ کیفیت Auto یا پایین‌تر را انتخاب کنید و در صورت تکرار آینه را عوض کنید.')
+          : (canTune ? 'Buffering or dropped frames detected. If automatic quality reduction is not enough, try another mirror.' : 'Buffering or dropped frames detected. Switch to Auto or lower quality, then try another mirror if it continues.'));
+      showToast(advice, 'warn');
+      logEvent('warn', `Early playback degradation warning: buffer=${bufferedAhead.toFixed(1)}s, droppedDelta=${delta}, resourcePressure=${adaptiveState.resourcePressure}`);
+    }
+    if (!canTune) return;
+    if (framePressure && current > 0 && now - adaptiveState.lastChangeAt > 15000) {
+      hls.nextLevel = current - 1;
+      adaptiveState.lastChangeAt = now;
+      adaptiveState.healthySince = 0;
+      logEvent('warn', `Adaptive quality lowered after ${delta} dropped frames.`);
+    } else if (total > 0 && delta <= 1 && now - adaptiveState.lastChangeAt > 60000) {
+      if (!adaptiveState.healthySince) adaptiveState.healthySince = now;
+      if (current >= 0 && current < highestAllowed && now - adaptiveState.healthySince > 60000) {
+        hls.nextLevel = current + 1;
+        adaptiveState.lastChangeAt = now;
+        adaptiveState.healthySince = now;
+        logEvent('info', 'Adaptive quality cautiously raised after stable playback.');
+      }
+    } else if (delta > 1) adaptiveState.healthySince = 0;
+  }
+
+  function initializeOnboarding() {
+    const modal = document.getElementById('onboardingModal');
+    const packSelect = document.getElementById('onboardingPlaylist');
+    const langSelect = document.getElementById('onboardingLanguage');
+    const saveMode = document.getElementById('onboardingResourceSaver');
+    if (!modal || state.onboardingComplete) return;
+    if (langSelect) langSelect.value = state.lang;
+    if (packSelect) {
+      packSelect.innerHTML = getAllPacks().map(pack => `<option value="${escapeHtml(pack.id)}">${escapeHtml(state.lang === 'fa' ? pack.titleFa : pack.titleEn)}</option>`).join('');
+      packSelect.value = state.activePackId;
+    }
+    const finish = async (skip) => {
+      if (!skip) {
+        const language = langSelect && langSelect.value;
+        if (language === 'fa' || language === 'en') state.lang = language;
+        if (packSelect && getAllPacks().some(pack => pack.id === packSelect.value)) state.activePackId = packSelect.value;
+        if (saveMode) {
+          state.settings.batterySaver = !!saveMode.checked;
+          if (saveMode.checked) state.settings.maxQuality = '720';
+        }
+      }
+      state.onboardingComplete = true;
+      modal.setAttribute('aria-hidden', 'true');
+      modal.style.display = 'none';
+      applyLanguage(); applySettingsToUI(); persist();
+      renderPacks();
+      await loadAndShowActivePack(true);
+    };
+    const start = document.getElementById('btnOnboardingStart');
+    const skip = document.getElementById('btnOnboardingSkip');
+    if (start) start.onclick = () => finish(false);
+    if (skip) skip.onclick = () => finish(true);
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
   }
 
   function compareVersions(a, b) {
@@ -4068,9 +6141,13 @@
       const url = latest.html_url || 'https://github.com/4kings6114/IPTV/releases';
       const name = latest.name || tag;
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
-      const setup = assets.find(a => /setup.*\.exe$/i.test(a.name||'')) || assets.find(a => /\.exe$/i.test(a.name||''));
+      const version = tag.replace(/^desktop-v/i, '');
+      const expectedInstaller = `4KingsTV-Desktop-${version}-Setup.exe`;
+      const setup = assets.find(a => a && a.name === expectedInstaller);
+      const checksums = assets.find(a => a && a.name === 'SHA256SUMS.txt');
       const downloadUrl = setup ? setup.browser_download_url : url;
-      state.updateInfo = { tag, url, name, downloadUrl };
+      const checksumUrl = checksums ? checksums.browser_download_url : '';
+      state.updateInfo = { tag, version, url, name, downloadUrl, checksumUrl, verifiedDownloadAvailable: !!(setup && checksums) };
 
       const current = String(window._appVersion || '1.4.0');
       const cmp = compareVersions(tag, current);
@@ -4080,7 +6157,14 @@
         el.updateStatus.textContent = t('updateUpToDate') + ' (' + (current.startsWith('v') ? current : 'v' + current) + ')';
       }
       if (el.updateLatest) el.updateLatest.textContent = name || tag;
-      if (el.btnOpenUpdate) el.btnOpenUpdate.style.display = 'inline-flex';
+      if (cmp > 0 && state._lastUpdateNoticeTag !== tag) {
+        state._lastUpdateNoticeTag = tag;
+        showToast(state.lang === 'fa' ? `نسخهٔ تازه آماده است: ${tag} — برای جزئیات به بخش به‌روزرسانی بروید.` : `A new version is ready: ${tag}. Open Updates for details.`, 'notice-update');
+      }
+      if (el.btnOpenUpdate) {
+        el.btnOpenUpdate.style.display = 'inline-flex';
+        el.btnOpenUpdate.disabled = cmp <= 0;
+      }
     } catch (e) {
       console.warn('update check failed', e);
       logEvent('error', 'Update check failed: ' + (e && e.message ? e.message : e));
@@ -4089,28 +6173,103 @@
     }
   }
 
-  function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.7.1');
-    if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.7.1');
+  async function downloadAndInstallUpdate() {
+    const update = state.updateInfo;
+    if (!update || !update.verifiedDownloadAvailable || !window.desktopAPI || !window.desktopAPI.downloadVerifiedUpdate) return;
+    const progressEl = document.getElementById('updateDownloadProgress');
+    if (progressEl) { progressEl.hidden = false; progressEl.value = 0; }
+    if (el.btnOpenUpdate) el.btnOpenUpdate.disabled = true;
+    if (el.updateStatus) el.updateStatus.textContent = t('downloadingUpdate');
+    let removeProgressListener = () => {};
+    try {
+      if (window.desktopAPI.onUpdateDownloadProgress) {
+        removeProgressListener = window.desktopAPI.onUpdateDownloadProgress(({ received, total }) => {
+          if (progressEl && total > 0) progressEl.value = Math.min(100, Math.round(received * 100 / total));
+          if (el.updateStatus && total > 0) {
+            el.updateStatus.textContent = `${t('downloadingUpdate')} ${Math.round(received * 100 / total)}%`;
+          }
+        });
+      }
+      const result = await window.desktopAPI.downloadVerifiedUpdate({
+        version: update.version,
+        installerUrl: update.downloadUrl,
+        checksumUrl: update.checksumUrl,
+      });
+      if (!result || !result.ok) throw new Error((result && result.error) || 'Verified update failed');
+      if (el.updateStatus) {
+        el.updateStatus.textContent = result.cancelled
+          ? t('updateVerified')
+          : (state.lang === 'fa' ? 'نصب‌کنندهٔ تأییدشده اجرا شد؛ پس از نصب برنامه را دوباره باز کنید.' : 'Verified installer launched; reopen the app after installation.');
+      }
+      if (progressEl) progressEl.value = 100;
+    } catch (error) {
+      if (el.updateStatus) el.updateStatus.textContent = `${t('updateFailed')} ${String(error && error.message || error)}`;
+      logEvent('error', 'Verified update failed: ' + String(error && error.message || error));
+    } finally {
+      removeProgressListener();
+      if (el.btnOpenUpdate) el.btnOpenUpdate.disabled = false;
     }
   }
 
-  function exportData() {
-    const payload = {
-      schema: 1,
+  function updateUpdateUI() {
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
+    if (el.updateStatus && !state.updateInfo) {
+      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.2');
+    }
+  }
+
+  function buildBackupPayload(includeHistory = false) {
+    const profileData = JSON.parse(JSON.stringify(state.profileData || {}));
+    for (const snapshot of Object.values(profileData)) {
+      if (snapshot && typeof snapshot === 'object') {
+        delete snapshot.recent;
+        delete snapshot.watchHabits;
+      }
+    }
+    return {
+      schema: 2,
       app: '4KingsTV-Desktop',
+      appVersion: window._appVersion || '1.14.2',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
       settings: state.settings,
       sortBy: state.sortBy,
+      favoritesOnly: !!state.favoritesOnly,
+      volume: Number(el.volumeRange.value),
       favorites: state.favorites,
-      recent: state.recent,
+      ...(includeHistory ? { recent: state.recent, watchHabits: state.watchHabits || {} } : {}),
       customSources: state.customSources,
       lastPlayed: state.lastPlayed,
+      audioOnly: !!state.audioOnly,
+      hiddenChannels: state.hiddenChannels,
+      channelRenames: state.channelRenames,
+      pinnedChannels: state.pinnedChannels,
+      lockedGroups: state.lockedGroups,
+      lockedChannels: state.lockedChannels,
+      parentalPinHash: state.parentalPinHash,
+      parentalPinSalt: state.parentalPinSalt,
+      reminders: state.reminders,
+      keywordAlerts: state.keywordAlerts,
+      profiles: state.profiles,
+      activeProfileId: state.activeProfileId,
+      profileData,
+      countryFilter: state.countryFilter,
+      qualityFilter: state.qualityFilter,
     };
-    const content = JSON.stringify(payload, null, 2);
+  }
+
+  function exportData() {
+    const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
+    if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
+    const includeHistory = window.confirm(state.lang === 'fa'
+      ? 'آیا می‌خواهید تاریخچهٔ کانال‌های اخیر و عادت‌های تماشا را هم در این فایل خروجی قرار دهید؟ پیش‌فرض خیر است.'
+      : 'Include recent-channel history and viewing habits in this export? Default is no.');
+    const payload = buildBackupPayload(includeHistory);
+    let content;
+    try { content = JSON.stringify(payload, null, 2); }
+    catch (_) { showToast(state.lang==='fa' ? 'ساخت پشتیبان ناموفق بود' : 'Could not create backup', 'error'); return; }
+    if (content.length > 10 * 1024 * 1024) { showToast(state.lang==='fa' ? 'حجم پشتیبان از ۱۰ مگابایت بیشتر است' : 'Backup exceeds 10 MB', 'error'); return; }
     if (window.desktopAPI && window.desktopAPI.saveTextFile) {
       window.desktopAPI.saveTextFile({ defaultName: '4kings-tv-desktop-backup.json', content, filters: [{ name: 'JSON', extensions: ['json'] }] })
         .then((res) => { if (res && !res.canceled) showToast(t('exported'), 'good'); })
@@ -4121,38 +6280,445 @@
     }
   }
 
-  function downloadBlob(content, filename) {
-    const blob = new Blob([content], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  let encryptedBackupResolver = null;
+  function requestEncryptedBackupPassphrase(confirmPassphrase = false) {
+    return new Promise(resolve => {
+      const modal = document.getElementById('encryptedBackupModal');
+      const input = document.getElementById('encryptedBackupPassword');
+      const confirm = document.getElementById('encryptedBackupConfirm');
+      const confirmRow = document.getElementById('encryptedConfirmRow');
+      if (!modal || !input || !confirm) { resolve(null); return; }
+      encryptedBackupResolver = resolve;
+      input.value = ''; confirm.value = '';
+      input.autocomplete = confirmPassphrase ? 'new-password' : 'current-password';
+      if (confirmRow) confirmRow.style.display = confirmPassphrase ? '' : 'none';
+      const fa = state.lang === 'fa';
+      document.getElementById('encryptedBackupTitle').textContent = confirmPassphrase ? (fa ? 'رمزگذاری پشتیبان' : 'Encrypt backup') : (fa ? 'بازکردن پشتیبان رمزگذاری‌شده' : 'Unlock encrypted backup');
+      document.getElementById('encryptedBackupSub').textContent = confirmPassphrase
+        ? (fa ? 'گذرواژه‌ای قوی با دست‌کم ۱۲ نویسه انتخاب و جداگانه منتقل کنید.' : 'Choose a strong passphrase of at least 12 characters and transfer it separately.')
+        : (fa ? 'گذرواژهٔ هنگام خروجی‌گرفتن را وارد کنید؛ در برنامه ذخیره نمی‌شود.' : 'Enter the export passphrase. It is never stored by the app.');
+      document.getElementById('encryptedPasswordLabel').textContent = fa ? 'گذرواژه' : 'Passphrase';
+      document.getElementById('encryptedConfirmLabel').textContent = fa ? 'تکرار گذرواژه' : 'Confirm passphrase';
+      modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+      setTimeout(() => input.focus(), 20);
+    });
+  }
+
+  function resolveEncryptedBackupPrompt(value) {
+    const modal = document.getElementById('encryptedBackupModal');
+    if (modal) { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); }
+    const input = document.getElementById('encryptedBackupPassword');
+    const confirm = document.getElementById('encryptedBackupConfirm');
+    if (input) input.value = '';
+    if (confirm) confirm.value = '';
+    const resolver = encryptedBackupResolver; encryptedBackupResolver = null;
+    if (resolver) resolver(value);
+  }
+
+  function confirmEncryptedBackupPrompt() {
+    const pass = String(document.getElementById('encryptedBackupPassword')?.value || '');
+    const confirmRow = document.getElementById('encryptedConfirmRow');
+    const confirm = String(document.getElementById('encryptedBackupConfirm')?.value || '');
+    const creating = !!(confirmRow && confirmRow.style.display !== 'none');
+    if (creating && pass.length < 12) { showToast(state.lang==='fa' ? 'گذرواژه باید دست‌کم ۱۲ نویسه باشد.' : 'Use a passphrase with at least 12 characters.', 'error'); return; }
+    if (creating && pass !== confirm) { showToast(state.lang==='fa' ? 'گذرواژه‌ها یکسان نیستند.' : 'Passphrases do not match.', 'error'); return; }
+    if (!pass) { showToast(state.lang==='fa' ? 'گذرواژه را وارد کنید.' : 'Enter a passphrase.', 'error'); return; }
+    resolveEncryptedBackupPrompt(pass);
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  }
+
+  function base64ToBytes(value, maxLength = 16 * 1024 * 1024) {
+    if (typeof value !== 'string' || value.length > maxLength || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw new Error('Invalid encrypted backup encoding');
+    const binary = atob(value);
+    return Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  }
+
+  async function deriveBackupKey(passphrase, salt, iterations) {
+    if (!window.crypto || !window.crypto.subtle) throw new Error('Secure encryption is unavailable in this runtime');
+    const material = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    return window.crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, material,
+      { name: 'AES-GCM', length: 256 }, false, ['encrypt','decrypt']);
+  }
+
+  async function encryptBackupPayload(payload, passphrase) {
+    const raw = JSON.stringify(payload);
+    if (raw.length > 10 * 1024 * 1024) throw new Error('Backup exceeds 10 MB');
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const iterations = 310000;
+    const key = await deriveBackupKey(passphrase, salt, iterations);
+    const aad = new TextEncoder().encode('4KingsTV encrypted backup v1');
+    const ciphertext = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, new TextEncoder().encode(raw));
+    return JSON.stringify({ format: '4kings-tv-encrypted-backup', version: 1, cipher: 'AES-256-GCM', kdf: 'PBKDF2-SHA-256',
+      iterations, salt: bytesToBase64(salt), iv: bytesToBase64(iv), ciphertext: bytesToBase64(new Uint8Array(ciphertext)) }, null, 2);
+  }
+
+  async function decryptBackupEnvelope(envelope, passphrase) {
+    if (!isPlainRecord(envelope) || envelope.format !== '4kings-tv-encrypted-backup' || envelope.version !== 1 ||
+        envelope.cipher !== 'AES-256-GCM' || envelope.kdf !== 'PBKDF2-SHA-256') throw new Error('Unsupported encrypted backup format');
+    const iterations = Number(envelope.iterations);
+    if (!Number.isInteger(iterations) || iterations < 200000 || iterations > 1000000) throw new Error('Invalid encrypted backup work factor');
+    const salt = base64ToBytes(envelope.salt, 128); const iv = base64ToBytes(envelope.iv, 128);
+    const ciphertext = base64ToBytes(envelope.ciphertext, 14 * 1024 * 1024);
+    if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error('Invalid encrypted backup parameters');
+    const key = await deriveBackupKey(passphrase, salt, iterations);
+    const aad = new TextEncoder().encode('4KingsTV encrypted backup v1');
+    let plaintext;
+    try { plaintext = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, ciphertext); }
+    catch (_) { throw new Error('Wrong passphrase or damaged encrypted backup'); }
+    const decoded = new TextDecoder().decode(plaintext);
+    if (decoded.length > 10 * 1024 * 1024) throw new Error('Backup exceeds 10 MB');
+    try { return JSON.parse(decoded); } catch (_) { throw new Error('Decrypted backup payload is invalid'); }
+  }
+
+  async function exportEncryptedData() {
+    const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
+    if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
+    const passphrase = await requestEncryptedBackupPassphrase(true);
+    if (!passphrase) return;
+    try {
+      const includeHistory = window.confirm(state.lang === 'fa'
+        ? 'آیا می‌خواهید تاریخچهٔ کانال‌های اخیر و عادت‌های تماشا را هم در این پشتیبان رمزگذاری‌شده قرار دهید؟ پیش‌فرض خیر است.'
+        : 'Include recent-channel history and viewing habits in this encrypted backup? Default is no.');
+      const content = await encryptBackupPayload(buildBackupPayload(includeHistory), passphrase);
+      if (window.desktopAPI && window.desktopAPI.saveTextFile) {
+        const result = await window.desktopAPI.saveTextFile({ defaultName: '4kings-tv-portable-backup.4kenc', content, filters: [{ name: 'Encrypted backup', extensions: ['4kenc'] }] });
+        if (result && !result.canceled) showToast(state.lang === 'fa' ? 'پشتیبان رمزگذاری‌شده ذخیره شد.' : 'Encrypted backup saved.', 'good');
+      } else { downloadBlob(content, '4kings-tv-portable-backup.4kenc'); showToast(state.lang === 'fa' ? 'پشتیبان رمزگذاری‌شده دانلود شد.' : 'Encrypted backup downloaded.', 'good'); }
+    } catch (error) { showToast((state.lang === 'fa' ? 'رمزگذاری ناموفق بود: ' : 'Encryption failed: ') + String(error && error.message || error), 'error'); }
+  }
+
+  function isPlainRecord(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const proto = Object.getPrototypeOf(value);
+    return proto === Object.prototype || proto === null;
+  }
+
+  function cleanBackupText(value, max = 300) {
+    return typeof value === 'string' ? value.trim().slice(0, max) : '';
+  }
+
+  function sanitizeWatchHabits(value) {
+    const out = Object.create(null);
+    if (!isPlainRecord(value) || Object.keys(value).length > 200) return out;
+    for (const [key, hours] of Object.entries(value).slice(0,80)) {
+      if (!key || key.length > 240 || !isPlainRecord(hours)) continue;
+      const cleanHours = Object.create(null);
+      for (const [hour, count] of Object.entries(hours)) {
+        if (/^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour) && Number.isFinite(Number(count))) cleanHours[hour] = Math.max(0, Math.min(20, Number(count)));
+      }
+      out[key] = cleanHours;
+    }
+    return out;
+  }
+
+  function cleanBackupSources(value) {
+    if (!Array.isArray(value)) return [];
+    return value.slice(0, 8).filter(source => isPlainRecord(source) && isAllowedStreamUrl(source.url)).map(source => ({
+      url: cleanBackupText(source.url, 4096),
+      label: cleanBackupText(source.label, 120),
+      quality: cleanBackupText(source.quality, 30),
+      userAgent: cleanBackupText(source.userAgent, 512),
+      referer: cleanBackupText(source.referer, 1024),
+      origin: cleanBackupText(source.origin, 1024),
+    }));
+  }
+
+  function cleanBackupChannelMap(value, kind) {
+    if (!isPlainRecord(value) || Object.keys(value).length > 20000) throw new Error('Invalid channel map');
+    const out = Object.create(null);
+    for (const [key, entry] of Object.entries(value)) {
+      const safeKey = cleanBackupText(key, 240);
+      if (!safeKey || ['__proto__','prototype','constructor'].includes(safeKey)) continue;
+      if (kind === 'flags') {
+        if (entry === true) out[safeKey] = true;
+        continue;
+      }
+      if (kind === 'names') {
+        const name = cleanBackupText(entry, 160);
+        if (name) out[safeKey] = name;
+        continue;
+      }
+      if (!isPlainRecord(entry)) continue;
+      const sources = cleanBackupSources(entry.sources);
+      if (!sources.length) continue;
+      out[safeKey] = {
+        key: safeKey,
+        name: cleanBackupText(entry.name, 200) || 'Channel',
+        tvgId: cleanBackupText(entry.tvgId, 240),
+        tvgName: cleanBackupText(entry.tvgName, 200),
+        originalTvgId: cleanBackupText(entry.originalTvgId, 240),
+        country: cleanBackupText(entry.country, 40),
+        language: cleanBackupText(entry.language, 40),
+        number: Number.isFinite(Number(entry.number)) && entry.number !== null ? Number(entry.number) : null,
+        logoUrl: /^https?:\/\//i.test(entry.logoUrl || '') ? cleanBackupText(entry.logoUrl, 2048) : '',
+        group: cleanBackupText(entry.group, 160),
+        quality: cleanBackupText(entry.quality, 30),
+        packId: cleanBackupText(entry.packId, 100),
+        sources,
+        ...(Number.isFinite(Number(entry.savedAt)) ? { savedAt: Number(entry.savedAt) } : {}),
+        ...(Number.isFinite(Number(entry.watchedAt)) ? { watchedAt: Number(entry.watchedAt) } : {}),
+      };
+    }
+    return out;
+  }
+
+  function validateBackupPayload(payload) {
+    if (!isPlainRecord(payload)) throw new Error('Backup must be a JSON object');
+    if (payload.app !== '4KingsTV-Desktop') throw new Error('This file is not a 4Kings TV Desktop backup');
+    const schema = payload.schema === undefined ? 1 : Number(payload.schema);
+    if (![1,2].includes(schema)) throw new Error('Unsupported backup version');
+    const clean = { schema };
+    if (payload.lang !== undefined) {
+      if (!['fa','en'].includes(payload.lang)) throw new Error('Invalid language setting');
+      clean.lang = payload.lang;
+    }
+    if (payload.activePackId !== undefined) clean.activePackId = cleanBackupText(payload.activePackId, 100) || 'full';
+    if (payload.sortBy !== undefined) {
+      if (!['default','name','group','quality'].includes(payload.sortBy)) throw new Error('Invalid sort setting');
+      clean.sortBy = payload.sortBy;
+    }
+    if (payload.favoritesOnly !== undefined) {
+      if (typeof payload.favoritesOnly !== 'boolean') throw new Error('Invalid favorite filter');
+      clean.favoritesOnly = payload.favoritesOnly;
+    }
+    if (payload.volume !== undefined) {
+      const volume = Number(payload.volume);
+      if (!Number.isFinite(volume)) throw new Error('Invalid volume');
+      clean.volume = Math.max(0, Math.min(100, volume));
+    }
+    if (payload.settings !== undefined) {
+      if (!isPlainRecord(payload.settings)) throw new Error('Invalid settings');
+      const settings = {};
+      for (const [key, value] of Object.entries(payload.settings)) {
+        if (!Object.prototype.hasOwnProperty.call(state.settings, key)) continue;
+        if (key === 'importAdapterManifests') {
+          if (!window.ImportAdapterAPI) continue;
+          settings[key] = window.ImportAdapterAPI.normalizeManifests(value);
+          continue;
+        }
+        const expected = state.settings[key];
+        if (typeof value !== typeof expected) continue;
+        if (typeof value === 'string') settings[key] = value.slice(0, 100);
+        else if (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))) settings[key] = value;
+      }
+      clean.settings = settings;
+    }
+    if (payload.favorites !== undefined) clean.favorites = cleanBackupChannelMap(payload.favorites, 'channels');
+    if (payload.recent !== undefined) {
+      if (!Array.isArray(payload.recent) || payload.recent.length > 1000) throw new Error('Invalid recent channels');
+      const recentMap = Object.create(null);
+      for (const item of payload.recent.slice(0,80)) {
+        if (!isPlainRecord(item)) continue;
+        const key = cleanBackupText(item.key, 240);
+        const sources = cleanBackupSources(item.sources);
+        if (!key || !sources.length) continue;
+        recentMap[key] = { key, name: cleanBackupText(item.name,200) || 'Channel', tvgId: cleanBackupText(item.tvgId,240), tvgName: cleanBackupText(item.tvgName,200), originalTvgId: cleanBackupText(item.originalTvgId,240), country: cleanBackupText(item.country,40), language: cleanBackupText(item.language,40), number: Number.isFinite(Number(item.number)) && item.number !== null ? Number(item.number) : null, group: cleanBackupText(item.group,160), logoUrl: /^https?:\/\//i.test(item.logoUrl||'') ? cleanBackupText(item.logoUrl,2048) : '', quality: cleanBackupText(item.quality,30), packId: cleanBackupText(item.packId,100), sources, watchedAt: Number.isFinite(Number(item.watchedAt)) ? Number(item.watchedAt) : 0 };
+      }
+      clean.recent = Object.values(recentMap).slice(0,80);
+    }
+    if (payload.watchHabits !== undefined) clean.watchHabits = sanitizeWatchHabits(payload.watchHabits);
+    if (payload.customSources !== undefined) {
+      if (!Array.isArray(payload.customSources) || payload.customSources.length > 50 || payload.customSources.some(source => !isPlainRecord(source))) throw new Error('Invalid custom playlists');
+      const sourceIds = new Set();
+      clean.customSources = payload.customSources.map((source, index) => {
+        const url = cleanBackupText(source.url, 4096);
+        const content = typeof source.content === 'string' ? source.content : '';
+        if (url && !/^https?:\/\//i.test(url)) throw new Error(`Invalid playlist URL at item ${index+1}`);
+        if (!url && (!content.trim() || content.length > 4 * 1024 * 1024)) throw new Error(`Invalid local playlist at item ${index+1}`);
+        let id = cleanBackupText(source.id,100);
+        if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id) || sourceIds.has(id)) id = `imported_${index}`;
+        while (sourceIds.has(id)) id += `_${index}`;
+        sourceIds.add(id);
+        return { id, name: cleanBackupText(source.name,120) || 'Imported playlist', ...(url ? {url, _local:false} : {url:'', content, _local:true}) };
+      });
+    }
+    for (const [field, kind] of [['hiddenChannels','flags'],['pinnedChannels','flags'],['lockedGroups','flags'],['lockedChannels','flags'],['channelRenames','names']]) {
+      if (payload[field] !== undefined) clean[field] = cleanBackupChannelMap(payload[field], kind);
+    }
+    if (payload.lastPlayed !== undefined) {
+      if (payload.lastPlayed === null) clean.lastPlayed = null;
+      else if (isPlainRecord(payload.lastPlayed)) clean.lastPlayed = {
+        channelKey: cleanBackupText(payload.lastPlayed.channelKey,240),
+        packId: cleanBackupText(payload.lastPlayed.packId,100),
+        name: cleanBackupText(payload.lastPlayed.name,200),
+      };
+      else throw new Error('Invalid last-played entry');
+    }
+    if (payload.audioOnly !== undefined) {
+      if (typeof payload.audioOnly !== 'boolean') throw new Error('Invalid player setting');
+      clean.audioOnly = payload.audioOnly;
+    }
+    if (payload.parentalPinHash !== undefined || payload.parentalPinSalt !== undefined) {
+      const hash = cleanBackupText(payload.parentalPinHash,64);
+      const salt = cleanBackupText(payload.parentalPinSalt,100);
+      if ((hash && !/^[a-f0-9]{64}$/i.test(hash)) || (!!hash !== !!salt)) throw new Error('Invalid parental PIN backup');
+      clean.parentalPinHash = hash; clean.parentalPinSalt = salt;
+    }
+    if (payload.reminders !== undefined) {
+      if (!Array.isArray(payload.reminders) || payload.reminders.length > 1000) throw new Error('Invalid reminders');
+      clean.reminders = payload.reminders.slice(0,200).filter(isPlainRecord).map(r => ({
+        id: cleanBackupText(r.id,300), channelKey: cleanBackupText(r.channelKey,240),
+        channelName: cleanBackupText(r.channelName,200), title: cleanBackupText(r.title,300),
+        startMs: Number(r.startMs), stopMs: Number(r.stopMs), packId: cleanBackupText(r.packId,100),
+        ...(r._fired === true ? {_fired:true} : {}),
+      })).filter(r => r.id && r.channelKey && Number.isFinite(r.startMs) && Number.isFinite(r.stopMs));
+    }
+    if (payload.keywordAlerts !== undefined) {
+      if (!Array.isArray(payload.keywordAlerts) || payload.keywordAlerts.length > 200) throw new Error('Invalid keyword alerts');
+      clean.keywordAlerts = payload.keywordAlerts.slice(0,50).filter(x => typeof x === 'string').map(x => x.trim().slice(0,100)).filter(Boolean);
+    }
+    if (payload.profiles !== undefined) {
+      if (!Array.isArray(payload.profiles) || payload.profiles.length > 50) throw new Error('Invalid profiles');
+      clean.profiles = payload.profiles.slice(0,10).filter(isPlainRecord).map((x,i) => ({id:cleanBackupText(x.id,100)||`profile_${i}`,name:cleanBackupText(x.name,100)||'Profile'}));
+      if (!clean.profiles.length) clean.profiles = [{id:'default',name:'Default'}];
+    }
+    if (payload.activeProfileId !== undefined) clean.activeProfileId = cleanBackupText(payload.activeProfileId,100) || 'default';
+    if (payload.profileData !== undefined) {
+      if (!isPlainRecord(payload.profileData) || Object.keys(payload.profileData).length > 10) throw new Error('Invalid profile data');
+      const allowedIds = new Set((clean.profiles || state.profiles).map(profile => profile.id));
+      clean.profileData = Object.create(null);
+      for (const [id, snapshot] of Object.entries(payload.profileData)) {
+        if (!allowedIds.has(id) || !isPlainRecord(snapshot)) continue;
+        const validated = validateBackupPayload({ ...snapshot, app: '4KingsTV-Desktop', schema: 2 });
+        delete validated.schema;
+        clean.profileData[id] = validated;
+      }
+    }
+    for (const field of ['countryFilter','qualityFilter']) {
+      if (payload[field] !== undefined) clean[field] = cleanBackupText(payload[field],40) || '__all__';
+    }
+    return clean;
+  }
+
+  function mergePortableBackup(incoming) {
+    const mergeByKey = (local, remote, keyField, max) => {
+      const map = new Map();
+      for (const item of [...(Array.isArray(local) ? local : []), ...(Array.isArray(remote) ? remote : [])]) {
+        const key = item && item[keyField]; if (key) map.set(key, { ...(map.get(key) || {}), ...item });
+      }
+      return [...map.values()].slice(-max);
+    };
+    const mergeMap = (local, remote) => ({ ...(local && typeof local === 'object' ? local : {}), ...(remote && typeof remote === 'object' ? remote : {}) });
+    const mergeHabits = (local, remote) => {
+      const out = Object.create(null);
+      for (const key of new Set([...Object.keys(local || {}), ...Object.keys(remote || {})])) {
+        out[key] = Object.create(null);
+        for (const hour of new Set([...Object.keys((local||{})[key] || {}), ...Object.keys((remote||{})[key] || {})]))
+          out[key][hour] = Math.max(Number((local||{})[key]?.[hour]) || 0, Number((remote||{})[key]?.[hour]) || 0);
+      }
+      return out;
+    };
+    const mergeAlerts = (local, remote) => [...new Map([...(local||[]), ...(remote||[])].map(value => [normalizeText(value), value])).values()].slice(0,50);
+    const result = { ...incoming };
+    result.favorites = mergeMap(state.favorites, incoming.favorites);
+    result.hiddenChannels = mergeMap(state.hiddenChannels, incoming.hiddenChannels);
+    result.channelRenames = mergeMap(state.channelRenames, incoming.channelRenames);
+    result.pinnedChannels = mergeMap(state.pinnedChannels, incoming.pinnedChannels);
+    result.lockedGroups = mergeMap(state.lockedGroups, incoming.lockedGroups);
+    result.lockedChannels = mergeMap(state.lockedChannels, incoming.lockedChannels);
+    result.watchHabits = mergeHabits(state.watchHabits, incoming.watchHabits);
+    result.recent = mergeByKey(state.recent, incoming.recent, 'key', 80).sort((a,b)=>(Number(b.watchedAt)||0)-(Number(a.watchedAt)||0)).slice(0,80);
+    result.reminders = mergeByKey(state.reminders, incoming.reminders, 'id', 200);
+    result.customSources = mergeByKey(state.customSources, incoming.customSources, 'id', 50);
+    result.keywordAlerts = mergeAlerts(state.keywordAlerts, incoming.keywordAlerts);
+    result.profiles = mergeByKey(state.profiles, incoming.profiles, 'id', 10);
+    const mergedSnapshots = { ...(state.profileData || {}) };
+    for (const [id, snapshot] of Object.entries(incoming.profileData || {})) {
+      const old = mergedSnapshots[id] || {};
+      mergedSnapshots[id] = { ...old, ...snapshot,
+        favorites: mergeMap(old.favorites, snapshot.favorites),
+        hiddenChannels: mergeMap(old.hiddenChannels, snapshot.hiddenChannels),
+        channelRenames: mergeMap(old.channelRenames, snapshot.channelRenames),
+        pinnedChannels: mergeMap(old.pinnedChannels, snapshot.pinnedChannels),
+        lockedGroups: mergeMap(old.lockedGroups, snapshot.lockedGroups),
+        lockedChannels: mergeMap(old.lockedChannels, snapshot.lockedChannels),
+        watchHabits: mergeHabits(old.watchHabits, snapshot.watchHabits),
+        recent: mergeByKey(old.recent, snapshot.recent, 'key', 80).sort((a,b)=>(Number(b.watchedAt)||0)-(Number(a.watchedAt)||0)).slice(0,80),
+        reminders: mergeByKey(old.reminders, snapshot.reminders, 'id', 200),
+        customSources: mergeByKey(old.customSources, snapshot.customSources, 'id', 50),
+        keywordAlerts: mergeAlerts(old.keywordAlerts, snapshot.keywordAlerts),
+      };
+    }
+    result.profileData = mergedSnapshots;
+    return result;
+  }
+
+  function backupPreviewText(data, encryptedPortable = false) {
+    const count = value => Array.isArray(value) ? value.length : (value && typeof value === 'object' ? Object.keys(value).length : 0);
+    if (encryptedPortable) return state.lang === 'fa'
+      ? `این پشتیبان رمزگذاری‌شده با علاقه‌مندی‌ها، تاریخچه، یادآورها، عادت‌های تماشا و پروفایل‌های این دستگاه ادغام می‌شود؛ تنظیمات هم‌نام از فایل واردشده اولویت می‌گیرند. URL پلی‌لیست‌ها داخل فایل رمزگذاری شده‌اند. ادامه می‌دهید؟`
+      : `This encrypted portable backup will merge favorites, history, reminders, watch habits, and profiles; imported matching settings take precedence. Playlist URLs are encrypted in the file. Continue?`;
+    const importedManifests = count(data.settings && data.settings.importAdapterManifests);
+    return state.lang === 'fa'
+      ? `این فایل جایگزین داده‌های متناظر فعلی می‌شود. علاقه‌مندی: ${count(data.favorites)}، تاریخچهٔ اخیر: ${count(data.recent)}، عادت تماشا: ${count(data.watchHabits)}؛ منابع سفارشی: ${count(data.customSources)}، یادآورها: ${count(data.reminders)}، manifestهای واردسازی: ${importedManifests}. با ادامه، تاریخچه و عادت‌های موجود در فایل هم وارد می‌شوند. فایل ممکن است URL پلی‌لیست داشته باشد. ادامه می‌دهید؟`
+      : `This backup replaces matching local data. Favorites: ${count(data.favorites)}, recent history: ${count(data.recent)}, viewing-habit records: ${count(data.watchHabits)}; custom playlists: ${count(data.customSources)}, reminders: ${count(data.reminders)}, import manifests: ${importedManifests}. Continuing also imports any included viewing history and habits. Playlist URLs may be present. Continue?`;
+  }
+
+  function backupImportErrorText(error) {
+    const message = String(error && error.message ? error.message : 'Invalid backup');
+    if (state.lang !== 'fa') return message;
+    if (/Wrong passphrase|damaged encrypted/i.test(message)) return 'گذرواژه اشتباه است یا فایل رمزگذاری‌شده آسیب دیده است.';
+    if (/Unsupported encrypted backup/i.test(message)) return 'قالب پشتیبان رمزگذاری‌شده پشتیبانی نمی‌شود.';
+    if (/not a 4Kings TV Desktop backup/i.test(message)) return 'این فایل پشتیبان 4Kings TV Desktop نیست.';
+    if (/Unsupported backup version/i.test(message)) return 'نسخهٔ فایل پشتیبان پشتیبانی نمی‌شود.';
+    if (/larger than the supported limit/i.test(message)) return 'حجم فایل پشتیبان بیشتر از حد مجاز است.';
+    if (/larger than 10 MB/i.test(message)) return 'حجم فایل پشتیبان بیشتر از ۱۰ مگابایت است.';
+    if (/Choose a JSON/i.test(message)) return 'یک فایل JSON انتخاب کنید.';
+    if (/Invalid local playlist/i.test(message)) return 'یکی از پلی‌لیست‌های محلی در فایل پشتیبان نامعتبر یا بیش از حد بزرگ است.';
+    if (/Invalid playlist URL/i.test(message)) return 'آدرس یکی از پلی‌لیست‌ها نامعتبر است.';
+    if (/Invalid parental PIN/i.test(message)) return 'بخش PIN والدین در پشتیبان نامعتبر است.';
+    if (/Invalid|Missing|must be|larger than|Unsupported/i.test(message)) return 'ساختار فایل پشتیبان معتبر نیست؛ فایل اصلی تغییری نکرد.';
+    return 'خواندن فایل پشتیبان ناموفق بود؛ فایل اصلی تغییری نکرد.';
   }
 
   async function importDataFile(file) {
     try {
-      const text = await file.text();
-      const p = JSON.parse(text);
-      if (!p || typeof p !== 'object') throw new Error('Invalid file');
-      if (p.favorites && typeof p.favorites === 'object') state.favorites = p.favorites;
-      if (Array.isArray(p.recent)) state.recent = p.recent;
-      if (Array.isArray(p.customSources)) state.customSources = p.customSources;
-      if (p.settings && typeof p.settings === 'object') state.settings = { ...state.settings, ...p.settings };
-      if (typeof p.activePackId === 'string') state.activePackId = p.activePackId;
-      if (p.lang === 'fa' || p.lang === 'en') state.lang = p.lang;
-      if (typeof p.sortBy === 'string') state.sortBy = p.sortBy;
-      if (p.lastPlayed) state.lastPlayed = p.lastPlayed;
+      if (!file || !/\.(json|4kenc)$/i.test(file.name || '')) throw new Error('Choose a JSON or encrypted backup file');
+      if (file.size > 15 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
+      const fileText = await file.text();
+      let payload = JSON.parse(fileText);
+      const encryptedPayload = !!(payload && payload.format === '4kings-tv-encrypted-backup');
+      if (!encryptedPayload && file.size > 10 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
+      if (encryptedPayload) {
+        const passphrase = await requestEncryptedBackupPassphrase(false);
+        if (!passphrase) return;
+        payload = await decryptBackupEnvelope(payload, passphrase);
+      }
+      let data = validateBackupPayload(payload);
+      if (!window.confirm(backupPreviewText(data, encryptedPayload))) return;
+      if (encryptedPayload) data = mergePortableBackup(data);
+      if (data.lang) state.lang = data.lang;
+      if (data.activePackId) state.activePackId = data.activePackId;
+      if (data.settings) state.settings = { ...state.settings, ...data.settings };
+      if (data.sortBy) state.sortBy = data.sortBy;
+      if (typeof data.favoritesOnly === 'boolean') state.favoritesOnly = data.favoritesOnly;
+      if (Number.isFinite(data.volume)) el.volumeRange.value = String(data.volume);
+      for (const field of ['favorites','recent','watchHabits','customSources','hiddenChannels','channelRenames','pinnedChannels','lockedGroups','lockedChannels','lastPlayed','audioOnly','parentalPinHash','parentalPinSalt','reminders','keywordAlerts','profiles','activeProfileId','profileData','countryFilter','qualityFilter']) {
+        if (Object.prototype.hasOwnProperty.call(data, field)) state[field] = data[field];
+      }
+      state.parentalUnlocked = false;
+      normalizeSettings();
       persist();
       applySettingsToUI();
       applyLanguage();
       renderPacks();
       renderCustomSourcesList();
+      renderImportAdapterManifests();
+      renderProfilesUi();
+      renderKeywordAlertsUi();
+      renderParentalStatus();
+      renderRemindersList();
+      applyFilter(); renderGroups(); renderChannelList();
       showToast(t('imported'), 'good');
     } catch (e) {
-      console.error(e);
-      showToast(t('importFailed'), 'error');
+      console.error('Backup import rejected:', e && e.message ? e.message : e);
+      showToast(backupImportErrorText(e), 'error');
     }
   }
 
@@ -4162,27 +6728,22 @@
     const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
     if (tEl) tEl.textContent = state.lang === 'fa' ? 'رادیو / فقط صدا' : 'Radio / Audio only';
     if (sEl) {
-      if (state.multiView && state.multiView.enabled) {
-        const active = getChannelByKey((state.multiView.slots||[])[state.multiView.activeSlot]);
-        const name = active ? channelDisplayName(active) : '';
-        sEl.textContent = state.lang === 'fa'
-          ? (name ? `ویدیو پنهان شد — در حال پخش صدا: ${name}` : 'ویدیو پنهان شد — صدای اسلات فعال پخش می‌شود')
-          : (name ? `Video hidden — audio playing: ${name}` : 'Video hidden — active slot audio continues');
-      } else {
-        const name = ch ? channelDisplayName(ch) : '';
-        sEl.textContent = state.lang === 'fa'
-          ? (name ? `ویدیو پنهان شد — صدا در حال پخش: ${name}` : 'ویدیو پنهان شد — صدا ادامه دارد')
-          : (name ? `Video hidden — audio playing: ${name}` : 'Video hidden — audio continues');
-      }
+      const name = ch ? channelDisplayName(ch) : '';
+      sEl.textContent = state.lang === 'fa'
+        ? (name ? `تصویر پنهان است — این حالت استریم را به صدای خالص تبدیل نمی‌کند (${name})` : 'تصویر پنهان است؛ برنامه نمی‌تواند استریم ویدیویی را به صدای خالص تبدیل کند.')
+        : (name ? `Video is hidden — this does not convert the stream to audio-only (${name})` : 'Video is hidden; the app cannot convert a video stream to a true audio-only stream.');
     }
   }
 
   function toggleAudioOnly() {
+    if (state.playing.activeEngine === 'libvlc') {
+      showToast(state.lang === 'fa' ? 'حالت فقط‌صدا با موتور libVLC هنوز پشتیبانی نمی‌شود.' : 'Audio-only mode is not supported with libVLC yet.', 'warn');
+      return;
+    }
     state.audioOnly = !state.audioOnly;
     document.body.classList.toggle('audio-only', state.audioOnly);
     if (el.btnAudioOnly) el.btnAudioOnly.classList.toggle('active', state.audioOnly);
     syncAudioOnlyOverlay();
-    if (state.multiView && state.multiView.enabled) renderMultiViewLabels();
     persist();
   }
 
@@ -4220,8 +6781,6 @@
     else if (cmd === 'prev') playRelative(-1);
   }
 
-  const mvHls = [null, null, null, null];
-
   // ---------------- EPG (lightweight) ----------------
   state.epg = { loaded:false, loading:false, lastFetch:0, map:{}, playlistUrl: state._pendingEpgUrl || '' }; // map: normalized id/name -> [{s,e,t}]
   function epgNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'').trim(); }
@@ -4243,67 +6802,74 @@
     const d = new Date(iso);
     return isNaN(d.getTime()) ? null : d;
   }
-  async function fetchEpg() {
-    if (state.epg.loading) return;
-    if (state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return;
+  function isValidXmltvText(xml) {
+    try {
+      const doc = new DOMParser().parseFromString(String(xml || ''), 'text/xml');
+      return doc.getElementsByTagName('parsererror').length === 0 && doc.getElementsByTagName('tv').length > 0;
+    } catch (_) { return false; }
+  }
+
+  async function fetchEpg(preloadedXml = '', preloadedSource = '', skipCache = false) {
+    if (state.epg.loading) return false;
+    const hasProvidedXml = typeof preloadedXml === 'string' && preloadedXml.length > 0;
+    if (!hasProvidedXml && state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return true;
     state.epg.loading = true;
-    // update visible status
     try { const elEpg = document.getElementById('infoEpg'); if (elEpg && !state.epg.loaded) elEpg.textContent = (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...'); } catch(_){}
     logEvent('info', 'EPG fetch started');
-    const baseUrls = [
-      'https://4kings6114.github.io/IPTV/epg/guide.xml.gz',
-      'https://4kings6114.github.io/IPTV/epg/guide.xml',
-      'https://4kings6114.github.io/IPTV/epg.xml.gz',
-      'https://4kings6114.github.io/IPTV/epg.xml',
-      'https://4kings6114.github.io/IPTV/xmltv.xml.gz',
-      'https://4kings6114.github.io/IPTV/xmltv.xml',
-      'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml.gz',
-      'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml',
-      'https://raw.githubusercontent.com/4kings6114/IPTV/gh-pages/epg/guide.xml.gz',
-      'https://raw.githubusercontent.com/4kings6114/IPTV/gh-pages/epg/guide.xml',
-      'https://4kings6114.github.io/IPTV/indian/guide.xml.gz',
-    ];
-    const playlistEpg = (state.epg && state.epg.playlistUrl) ? String(state.epg.playlistUrl).trim() : '';
-    const urls = [];
-    if (playlistEpg) {
-      urls.push(playlistEpg);
-      if (playlistEpg.endsWith('.gz')) urls.push(playlistEpg.slice(0, -3));
-      else urls.push(playlistEpg + '.gz');
-    }
-    for (const u of baseUrls) { if (!urls.includes(u)) urls.push(u); }
-    let xmlText = '';
-    let sourceUrl = '';
-    for (const url of urls) {
+    let xmlText = hasProvidedXml ? preloadedXml : '';
+    let sourceUrl = preloadedSource || '';
+    if (!xmlText && !skipCache && !state.epg.loaded && window.desktopAPI && window.desktopAPI.getCachedEpg) {
       try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) continue;
-        if (url.endsWith('.gz')) {
-          if (typeof DecompressionStream !== 'undefined' && res.body) {
-            const ds = new DecompressionStream('gzip');
-            const decompressed = res.body.pipeThrough(ds);
-            xmlText = await new Response(decompressed).text();
-          } else {
-            // no built-in decompression support
-            continue;
-          }
-        } else {
-          xmlText = await res.text();
+        const cachedXml = await window.desktopAPI.getCachedEpg();
+        if (typeof cachedXml === 'string' && isValidXmltvText(cachedXml)) {
+          xmlText = cachedXml;
+          sourceUrl = 'local compressed cache';
         }
-        if (xmlText && xmlText.includes('<tv')) { sourceUrl = url; logEvent('good', 'EPG loaded: ' + url); break; }
-        xmlText = '';
-      } catch (e) {
-        // try next
+      } catch (_) {}
+    }
+    if (!xmlText) {
+      const playlistEpg = (state.epg && state.epg.playlistUrl) ? String(state.epg.playlistUrl).trim() : '';
+      const urls = [];
+      if (playlistEpg) {
+        urls.push(playlistEpg);
+        if (/\.gz$/i.test(playlistEpg)) urls.push(playlistEpg.replace(/\.gz$/i, ''));
+        else if (/\.xml?$/i.test(playlistEpg)) urls.push(playlistEpg + '.gz');
+      }
+      urls.push(
+        'https://4kings6114.github.io/IPTV/epg/guide.xml.gz',
+        'https://4kings6114.github.io/IPTV/epg/guide.xml',
+        'https://raw.githubusercontent.com/4kings6114/IPTV/main/epg/guide.xml.gz'
+      );
+      const candidates = [...new Set(urls)].slice(0, 5);
+      for (const url of candidates) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        try {
+          const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+          if (!res.ok) continue;
+          if (url.endsWith('.gz')) {
+            if (typeof DecompressionStream === 'undefined' || !res.body) continue;
+            const decompressed = res.body.pipeThrough(new DecompressionStream('gzip'));
+            xmlText = await new Response(decompressed).text();
+          } else xmlText = await res.text();
+          if (xmlText && isValidXmltvText(xmlText)) { sourceUrl = url; break; }
+          xmlText = '';
+        } catch (_) {
+          xmlText = '';
+        } finally { clearTimeout(timeout); }
       }
     }
     if (!xmlText) {
       state.epg.loading = false;
       logEvent('warn', 'EPG not available (no fetch/decompress source)');
       const elEpg = document.getElementById('infoEpg');
-      if (elEpg) elEpg.textContent = state.lang==='fa' ? 'EPG در دسترس نیست' : 'EPG not available';
-      return;
+      if (elEpg && !state.epg.loaded) elEpg.textContent = state.lang==='fa' ? 'EPG در دسترس نیست' : 'EPG not available';
+      return false;
     }
     try {
+      if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertTextInput('xmltv', xmlText);
       const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      if (doc.getElementsByTagName('parsererror').length || !doc.getElementsByTagName('tv').length) throw new Error('Invalid XMLTV document');
       const map = {};
       const add = (key, item) => {
         const k = epgNorm(key);
@@ -4338,6 +6904,7 @@
       }
 
       const progs = Array.from(doc.getElementsByTagName('programme'));
+      if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('xmltv', progs.length);
       for (const p of progs) {
         const ch = p.getAttribute('channel') || '';
         const start = parseEpgDate(p.getAttribute('start'));
@@ -4360,16 +6927,26 @@
       state.epg.map = map;
       state.epg.loaded = true;
       state.epg.lastFetch = Date.now();
+      if (window.desktopAPI && window.desktopAPI.cacheEpg && sourceUrl !== 'local compressed cache') {
+        window.desktopAPI.cacheEpg(xmlText).catch(() => {});
+      }
       logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' keys, ' + progs.length + ' programmes (' + sourceUrl + ')');
+      if (sourceUrl !== 'local compressed cache') showToast(state.lang === 'fa'
+        ? `راهنمای برنامه‌ها به‌روز شد · ${progs.length.toLocaleString('fa-IR')} برنامه`
+        : `TV guide updated · ${progs.length.toLocaleString('en-US')} programmes`, 'notice-epg');
       // refresh current channel info
       const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
       if (cur) updateChannelInfoPanel(cur);
+      renderSmartHome();
+      return true;
     } catch (e) {
       logEvent('error', 'EPG parse failed: ' + (e && e.message ? e.message : e));
       const elEpg = document.getElementById('infoEpg');
-      if (elEpg) elEpg.textContent = state.lang==='fa' ? 'خطا در خواندن EPG' : 'EPG parse error';
+      if (elEpg && !state.epg.loaded) elEpg.textContent = state.lang==='fa' ? 'خطا در خواندن EPG' : 'EPG parse error';
+      return false;
     } finally {
       state.epg.loading = false;
+      if (el.epgGuidePanel && el.epgGuidePanel.style.display !== 'none' && state.epg.loaded) renderEpgGuide();
     }
   }
 
@@ -4382,24 +6959,22 @@
     if (!sh) return it;
     return { ...it, s: it.s + sh, e: it.e + sh, _rawS: it.s, _rawE: it.e };
   }
-  function getNowNextForChannel(channel) {
+  function getEpgListForChannel(channel) {
     if (!state.epg.loaded || !channel) return null;
-    const candidates = [];
-    const push = (v) => { if (v) candidates.push(String(v)); };
-    push(channel.tvgId);
-    push(channel.originalTvgId);
-    push(channel.name);
-    // also simplified ids
-    push(epgSimplifyId(channel.tvgId));
-    push(epgSimplifyId(channel.originalTvgId));
-    // try without spaces/punctuation variants already handled by epgNorm
-    let list = null;
-    for (const k of candidates) {
-      const norm = epgNorm(k);
-      if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; }
+    const mapped = state.epgMappings && state.epgMappings[channel.key];
+    if (mapped && state.epg.map[epgNorm(mapped)]) return state.epg.map[epgNorm(mapped)];
+    const candidates = [channel.tvgId, channel.originalTvgId, channel.name, channel.tvgName,
+      epgSimplifyId(channel.tvgId), epgSimplifyId(channel.originalTvgId)];
+    for (const key of candidates) {
+      const norm = epgNorm(key);
+      if (norm && state.epg.map[norm]) return state.epg.map[norm];
     }
+    return null;
+  }
+
+  function getNowNextForChannel(channel) {
+    const list = getEpgListForChannel(channel);
     if (!list) return null;
-    // Match Android convention: compare in raw EPG space (now - offset), then shift displayed times by +offset.
     const shift = epgOffsetMs();
     const nowRaw = Date.now() - shift;
     let nowItem = null, nextItem = null;
@@ -4415,49 +6990,88 @@
     const box = el.epgGuideList || document.getElementById('epgGuideList');
     if (!box) return;
     if (!state.epg || !state.epg.loaded) {
-      box.innerHTML = `<div class="muted-note">${escapeHtml(state.epg && state.epg.loading ? (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...') : (state.lang==='fa'?'EPG بارگذاری نشده. از تنظیمات/همگام‌سازی Refresh EPG را بزنید.':'EPG not loaded. Use Refresh EPG.'))}</div>`;
+      box.innerHTML = `<div class="muted-note">${escapeHtml(state.epg && state.epg.loading ? (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...') : (state.lang==='fa'?'EPG بارگذاری نشده؛ در حال دریافت…':'EPG not loaded; fetching…'))}</div>`;
       if (state.epg && !state.epg.loaded && !state.epg.loading) fetchEpg().catch(()=>{});
       return;
     }
-    const ch = getChannelByKey(state.selectedChannelKey || state.playing.channelKey) || (state.filteredChannels||[])[0];
-    if (!ch) { box.innerHTML = `<div class="muted-note">${escapeHtml(state.lang==='fa'?'کانالی انتخاب نشده.':'No channel selected.')}</div>`; return; }
-    // show now/next and upcoming from the same list
-    const keys = [];
-    const push = (v)=>{ if(v) keys.push(String(v)); };
-    push(ch.tvgId); push(ch.originalTvgId); push(ch.name); push(epgSimplifyId(ch.tvgId)); push(epgSimplifyId(ch.originalTvgId));
-    let list = null;
-    for (const k of keys) { const norm = epgNorm(k); if (norm && state.epg.map[norm]) { list = state.epg.map[norm]; break; } }
-    if (!list || !list.length) { box.innerHTML = `<div class="muted-note">${escapeHtml(channelDisplayName(ch))}: ${escapeHtml(state.lang==='fa'?'برنامه‌ای پیدا نشد.':'No EPG programs found for this channel.')}</div>`; return; }
-    // Match Android convention: compare in raw EPG space (now - offset), display shifted times (+offset).
+    const scope = el.epgGuideScope ? el.epgGuideScope.value : 'filtered';
+    const selected = getChannelByKey(state.selectedChannelKey || state.playing.channelKey);
+    let channels = scope === 'selected'
+      ? (selected ? [selected] : [])
+      : (state.filteredChannels || state.channels || []).slice();
+    if (!channels.length && scope === 'selected' && selected) channels = [selected];
+    const queryText = el.epgGuideSearch ? el.epgGuideSearch.value : '';
+    const query = normalizeSearchText(queryText);
+    const rawQuery = normalizeText(queryText);
+    const nowOnly = !!(el.epgGuideNowOnly && el.epgGuideNowOnly.checked);
     const shift = epgOffsetMs();
     const nowRaw = Date.now() - shift;
-    const upcoming = list.filter(it => it.e >= nowRaw - 30*60000).slice(0, 30);
-    const fmt = (ms) => new Date(ms).toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'});
-    const fmtD = (ms) => new Date(ms).toLocaleDateString(state.lang==='fa'?'fa-IR':'en-US',{month:'short',day:'numeric'});
-    box.innerHTML = `<div class="muted-note" style="margin-bottom:8px;">${escapeHtml(channelDisplayName(ch))}</div>` + upcoming.map(it => {
-      const live = it.s <= nowRaw && nowRaw < it.e;
-      const dispS = it.s + shift;
-      const dispE = it.e + shift;
-      const rid = ch.key + '|' + it.s;
-      const hasRem = (state.reminders||[]).some(r=>r.id===rid);
-      return `<div class="epg-guide-item ${live?'epg-guide-now':''}">
+    const cutoff = nowRaw - 30 * 60000;
+    const results = [];
+
+    for (const channel of channels) {
+      const list = getEpgListForChannel(channel);
+      if (!list || !list.length) continue;
+      let lo = 0, hi = list.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (list[mid].e < cutoff) lo = mid + 1; else hi = mid;
+      }
+      let added = 0;
+      const perChannelLimit = scope === 'selected' ? 30 : 3;
+      const scanLimit = scope === 'selected' ? 240 : 60;
+      for (let i = lo; i < list.length && i - lo < scanLimit && added < perChannelLimit; i++) {
+        const program = list[i];
+        const isLive = program.s <= nowRaw && nowRaw < program.e;
+        if (program.e < cutoff || (nowOnly && !isLive)) continue;
+        const hayText = [channelDisplayName(channel), channel.name, channel.tvgName,
+          channel.group, channel.tvgId, program.t, program.d].filter(Boolean).join(' ');
+        const hay = normalizeSearchText(hayText);
+        if (query && !matchesFuzzySearch(query, hay) && !matchesFuzzySearch(rawQuery, normalizeText(hayText)) && !semanticSearchMatches(query, hay)) continue;
+        results.push({ channel, program, isLive });
+        added++;
+        if (results.length >= 250) break;
+      }
+      if (results.length >= 250) break;
+    }
+    results.sort((a,b) => a.program.s - b.program.s || channelDisplayName(a.channel).localeCompare(channelDisplayName(b.channel), state.lang));
+    const shown = results.slice(0, 120);
+    if (!shown.length) {
+      box.innerHTML = `<div class="muted-note">${escapeHtml(t('epgGuideNoResults'))}</div>`;
+      return;
+    }
+    const fmt = ms => new Date(ms).toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'});
+    const fmtD = ms => new Date(ms).toLocaleDateString(state.lang==='fa'?'fa-IR':'en-US',{month:'short',day:'numeric'});
+    const rows = shown.map(({channel,program,it,isLive}) => {
+      const dispS = program.s + shift;
+      const dispE = program.e + shift;
+      const rid = channel.key + '|' + program.s;
+      const hasRem = (state.reminders || []).some(r => r.id === rid);
+      return `<div class="epg-guide-item ${isLive?'epg-guide-now':''}">
         <div class="epg-guide-time">${escapeHtml(fmtD(dispS))} ${escapeHtml(fmt(dispS))}-${escapeHtml(fmt(dispE))}</div>
-        <div style="flex:1;min-width:0;">
-          <div class="epg-guide-title">${escapeHtml(it.t || '')}</div>
-          ${it.d ? `<div class="epg-guide-sub">${escapeHtml(it.d.slice(0,140))}</div>` : ''}
+        <div class="epg-guide-copy">
+          <div class="epg-guide-channel">${escapeHtml(channelDisplayName(channel))}${isLive ? ` <span class="epg-live-tag">${escapeHtml(state.lang==='fa'?'اکنون':'LIVE')}</span>` : ''}</div>
+          <div class="epg-guide-title">${escapeHtml(program.t || '')}</div>
+          ${program.d ? `<div class="epg-guide-sub">${escapeHtml(program.d.slice(0,140))}</div>` : ''}
         </div>
-        <button class="btn-secondary btn-small" data-epg-rem="${escapeHtml(rid)}" data-rem-ch="${escapeHtml(ch.key)}" data-rem-s="${dispS}" data-rem-e="${dispE}" data-rem-title="${escapeHtml(it.t||'')}">${escapeHtml(hasRem ? (state.lang==='fa'?'✓':'✓') : (state.lang==='fa'?'یادآور':'Remind'))}</button>
+        <button class="btn-secondary btn-small" data-epg-rem="${escapeHtml(rid)}" data-rem-ch="${escapeHtml(channel.key)}" data-rem-s="${dispS}" data-rem-e="${dispE}" data-rem-title="${escapeHtml(program.t||'')}" ${hasRem?'disabled':''}>${escapeHtml(hasRem ? '✓' : (state.lang==='fa'?'یادآور':'Remind'))}</button>
       </div>`;
     }).join('');
+    const countNote = results.length > shown.length
+      ? `<div class="muted-note epg-guide-count">${state.lang==='fa' ? `نمایش ${shown.length} مورد نخست از ${results.length}` : `Showing first ${shown.length} of ${results.length} matches`}</div>` : '';
+    box.innerHTML = countNote + rows;
     box.querySelectorAll('[data-epg-rem]').forEach(btn => btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-epg-rem');
-      const chKey = btn.getAttribute('data-rem-ch');
-      const targetCh = getChannelByKey(chKey);
-      if (!targetCh) return;
-      if ((state.reminders||[]).some(r=>r.id===id)) { showToast(state.lang==='fa'?'یادآور وجود دارد':'Reminder exists', 'warn'); return; }
-      state.reminders.push({ id, channelKey: targetCh.key, channelName: channelDisplayName(targetCh), title: btn.getAttribute('data-rem-title')||'', startMs: Number(btn.getAttribute('data-rem-s')||0), stopMs: Number(btn.getAttribute('data-rem-e')||0), packId: state.activePackId });
+      const targetCh = getChannelByKey(btn.getAttribute('data-rem-ch'));
+      if (!targetCh || (state.reminders||[]).some(r => r.id === id)) return;
+      const reminderStart = Number(btn.getAttribute('data-rem-s')||0);
+      const reminderStop = Number(btn.getAttribute('data-rem-e')||0);
+      const overlaps = overlappingReminders(reminderStart, reminderStop);
+      state.reminders.push({ id, channelKey: targetCh.key, channelName: channelDisplayName(targetCh),
+        title: btn.getAttribute('data-rem-title')||'', startMs: reminderStart,
+        stopMs: reminderStop, packId: state.activePackId });
       persist(); renderRemindersList(); renderEpgGuide();
-      showToast(state.lang==='fa'?'یادآور ثبت شد':'Reminder saved', 'good');
+      showToast(overlaps.length ? (state.lang==='fa' ? `یادآور ثبت شد؛ هم‌زمان با ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'برنامه').join('، ')} است.` : `Reminder saved; overlaps ${overlaps.slice(0,2).map(r=>r.title || r.channelName || 'programme').join(', ')}.`) : (state.lang==='fa'?'یادآور ثبت شد':'Reminder saved'), overlaps.length ? 'warn' : 'good');
     }));
   }
 
@@ -4475,234 +7089,6 @@
     if (nn.now) parts.push((state.lang==='fa'?'اکنون: ':'Now: ') + nn.now.t + ' (' + fmt(nn.now.s) + '-' + fmt(nn.now.e) + ')');
     if (nn.next) parts.push((state.lang==='fa'?'بعدی: ':'Next: ') + nn.next.t + ' (' + fmt(nn.next.s) + ')');
     elEpg.textContent = parts.join(' | ');
-  }
-
-  function getMvEls() {
-    return {
-      grid: document.getElementById('multiViewGrid'),
-      bar: document.getElementById('multiViewBar'),
-      hint: document.getElementById('multiViewHint'),
-      btn: el.btnMultiView || document.getElementById('btnMultiView'),
-      btn2: document.getElementById('btnMv2'),
-      btn4: document.getElementById('btnMv4'),
-      btnClose: document.getElementById('btnMvClose'),
-      wrap: document.getElementById('playerVideoWrap'),
-    };
-  }
-
-  function destroyMvSlot(i) {
-    try { if (typeof _clearMvStartup === 'function') _clearMvStartup(i); } catch(_) {}
-    try { if (mvHls[i]) { mvHls[i].destroy(); } } catch (_) {}
-    mvHls[i] = null;
-    const v = document.getElementById('mvVideo' + i);
-    if (v) { try { v.pause(); } catch(_) {} v.removeAttribute('src'); v.load(); }
-  }
-
-  function destroyAllMv() {
-    for (let i=0;i<4;i++) destroyMvSlot(i);
-  }
-
-  function setMultiViewEnabled(enabled, count) {
-    const mv = state.multiView;
-    const wasEnabled = !!mv.enabled;
-    mv.enabled = !!enabled;
-    if (count === 2 || count === 4) mv.count = count;
-    if (mv.activeSlot >= mv.count) mv.activeSlot = 0;
-    const els = getMvEls();
-    if (els.grid) els.grid.style.display = mv.enabled ? 'grid' : 'none';
-    if (els.bar) els.bar.style.display = mv.enabled ? 'flex' : 'none';
-    if (els.wrap) els.wrap.style.display = mv.enabled ? 'none' : '';
-    if (els.btn) els.btn.classList.toggle('active', mv.enabled);
-    // show/hide slots
-    for (let i=0;i<4;i++) {
-      const cell = document.querySelector(`.mv-cell[data-mv-slot="${i}"]`);
-      if (cell) cell.style.display = (mv.enabled && i < mv.count) ? '' : 'none';
-      if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
-    }
-        if (!mv.enabled) {
-      destroyAllMv();
-      // Return to single-player view; keep main video paused to avoid surprise audio.
-      try { if (el.video) el.video.muted = el.video.muted; } catch(_) {}
-      notifyPlaybackActive(isPlaybackActive());
-    } else {
-      // Avoid dual-audio/resource conflict: pause main player while multi-view is active.
-      try { clearStartupWatchdog(); } catch(_) {}
-      try { if (el.video) { el.video.pause(); } } catch(_) {}
-      try { destroyHls(); } catch(_) {}
-      // Keep the UI state but stop actual main playback.
-      renderMultiViewLabels();
-      notifyPlaybackActive(isPlaybackActive());
-    }
-  }
-
-  function applyMultiViewAudio() {
-    const mv = state.multiView;
-    const vol = Math.max(0, Math.min(100, Number(el.volumeRange ? el.volumeRange.value : 100))) / 100;
-    const mainMuted = !!(el.video && (el.video.muted || vol === 0));
-    for (let i=0;i<4;i++) {
-      const v = document.getElementById('mvVideo' + i);
-      if (!v) continue;
-      const isActive = !!(mv.enabled && i === mv.activeSlot);
-      const shouldUnmute = isActive && !mainMuted;
-      try { v.muted = !shouldUnmute; } catch(_) {}
-      try { v.volume = shouldUnmute ? vol : 0; } catch(_) {}
-      // Keep non-active slots quiet to avoid mixed audio.
-      if (!isActive) { try { v.muted = true; v.volume = 0; } catch(_) {} }
-    }
-  }
-
-  function renderMultiViewLabels() {
-    const mv = state.multiView;
-    for (let i=0;i<4;i++) {
-      const label = document.getElementById('mvLabel' + i);
-      const key = mv.slots[i];
-      const ch = key ? getChannelByKey(key) : null;
-      if (label) label.textContent = ch ? channelDisplayName(ch) : (state.lang==='fa' ? `اسلات ${i+1}` : `Slot ${i+1}`);
-      const cell = document.querySelector(`.mv-cell[data-mv-slot="${i}"]`);
-      if (cell) cell.classList.toggle('active-slot', i === mv.activeSlot);
-    }
-    const hint = document.getElementById('multiViewHint');
-    if (hint) {
-      const base = state.lang === 'fa'
-        ? `حالت چندتصویری ${mv.count} تایی — روی یک کادر کلیک کنید تا صدا/انتخاب فعال شود، سپس کانال را انتخاب کنید.`
-        : `Multi-view ${mv.count} — click a slot to focus audio/select it, then pick a channel.`;
-      const ao = (state.audioOnly && mv.enabled)
-        ? (state.lang === 'fa' ? ' (حالت رادیو/فقط صدا: تصویر پنهان، صدا فعال)' : ' (Radio/Audio-only: video hidden, audio active)')
-        : '';
-      hint.textContent = base + ao;
-    }
-    applyMultiViewAudio();
-    try { syncAudioOnlyOverlay(); } catch(_) {}
-    try { const _ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey); updateFeaturedHero(_ch); } catch(_) {}
-  }
-
-  const _mvStartupTimers = [null,null,null,null];
-  const _mvFailoverState = [null,null,null,null]; // { channelKey, sourceIndex, failed:Set }
-  function _clearMvStartup(slotIndex) {
-    if (_mvStartupTimers[slotIndex]) { clearTimeout(_mvStartupTimers[slotIndex]); _mvStartupTimers[slotIndex] = null; }
-  }
-  function _armMvStartup(slotIndex, channel, sourceIndex) {
-    _clearMvStartup(slotIndex);
-    const ms = ((state.settings&&state.settings.buffer)==='high'?12000:((state.settings&&state.settings.buffer)==='low'?6000:8000));
-    const token = (channel ? channel.key : '') + '|' + sourceIndex + '|' + Date.now();
-    _mvStartupTimers[slotIndex] = setTimeout(() => {
-      _mvStartupTimers[slotIndex] = null;
-      const v = document.getElementById('mvVideo' + slotIndex);
-      const cur = getChannelByKey((state.multiView && state.multiView.slots) ? state.multiView.slots[slotIndex] : '');
-      if (!cur || !channel || cur.key !== channel.key) return;
-      if (v && !v.paused && v.currentTime > 0.2) return;
-      logEvent('warn', `Multi-view slot ${slotIndex+1} startup timeout, trying next mirror`);
-      try { _failoverMvSlot(slotIndex, channel, sourceIndex, 'timeout'); } catch(_) {}
-    }, ms);
-  }
-  function _failoverMvSlot(slotIndex, channel, fromIndex, reason) {
-    if (!state.settings.autoFailover && reason !== 'manual') return;
-    const sources = (channel && channel.sources) || [];
-    if (!sources.length) return;
-    const st = _mvFailoverState[slotIndex] && _mvFailoverState[slotIndex].channelKey === channel.key
-      ? _mvFailoverState[slotIndex]
-      : { channelKey: channel.key, sourceIndex: fromIndex, failed: new Set() };
-    st.failed.add(fromIndex);
-    let next = (fromIndex + 1) % sources.length;
-    let guard = 0;
-    while (guard < sources.length && st.failed.has(next)) { next = (next + 1) % sources.length; guard++; }
-    _mvFailoverState[slotIndex] = st;
-    if (guard >= sources.length || st.failed.size >= sources.length) {
-      logEvent('error', `Multi-view slot ${slotIndex+1}: all mirrors failed`);
-      return;
-    }
-    st.sourceIndex = next;
-    logEvent('warn', `Multi-view slot ${slotIndex+1} failover (${reason}) -> mirror ${next+1}/${sources.length}`);
-    playChannelInSlot(slotIndex, channel, next, st.failed).catch(()=>{});
-  }
-
-  async function playChannelInSlot(slotIndex, channel, sourceIndex, failedSet) {
-    if (!channel) return;
-    const mv = state.multiView;
-    if (slotIndex < 0 || slotIndex >= 4) return;
-    mv.slots[slotIndex] = channel.key;
-    renderMultiViewLabels();
-
-    destroyMvSlot(slotIndex);
-    _clearMvStartup(slotIndex);
-    const video = document.getElementById('mvVideo' + slotIndex);
-    if (!video) return;
-    const sources = channel.sources || [];
-    if (!sources.length) return;
-    const failed = failedSet instanceof Set ? failedSet : new Set();
-    let idx = Number.isFinite(sourceIndex) ? sourceIndex : 0;
-    let guard = 0;
-    while (guard < sources.length && failed.has(idx)) { idx = (idx + 1) % sources.length; guard++; }
-    if (guard >= sources.length) return;
-    _mvFailoverState[slotIndex] = { channelKey: channel.key, sourceIndex: idx, failed };
-    const source = sources[idx];
-    if (!source) return;
-
-    // apply headers for this source
-    try { await applyStreamHeadersForChannel(channel, source); } catch(_) {}
-
-    const url = source.url;
-    const useHls = isHlsUrl(url);
-    if (useHls && window.Hls && window.Hls.isSupported()) {
-      const hlsConfig = getHlsConfig();
-      const hls = new window.Hls({ ...hlsConfig, xhrSetup: function(xhr){ xhr.withCredentials = false; } });
-      mvHls[slotIndex] = hls;
-      let recovered = 0;
-      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url));
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => { _clearMvStartup(slotIndex); applyMultiViewAudio(); const p=video.play(); if(p&&p.catch) p.catch(()=>{}); notifyPlaybackActive(true); });
-      hls.on(window.Hls.Events.ERROR, (_e, data) => {
-        if (!data || !data.fatal) return;
-        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-          _clearMvStartup(slotIndex);
-          try { hls.destroy(); } catch(_) {}
-          if (mvHls[slotIndex] === hls) mvHls[slotIndex] = null;
-          _failoverMvSlot(slotIndex, channel, idx, 'network');
-          return;
-        }
-        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && recovered < 1) {
-          recovered++; try { hls.recoverMediaError(); } catch(_) {}
-          return;
-        }
-        _clearMvStartup(slotIndex);
-        try { hls.destroy(); } catch(_) {}
-        if (mvHls[slotIndex] === hls) mvHls[slotIndex] = null;
-        logEvent('error', 'Multi-view slot '+(slotIndex+1)+' error: '+(data.type||''));
-        _failoverMvSlot(slotIndex, channel, idx, 'media');
-      });
-      hls.attachMedia(video);
-      _armMvStartup(slotIndex, channel, idx);
-    } else {
-      video.src = url;
-      applyMultiViewAudio();
-      video.addEventListener('loadedmetadata', () => { _clearMvStartup(slotIndex); applyMultiViewAudio(); notifyPlaybackActive(true); }, { once: true });
-      video.addEventListener('error', () => { _clearMvStartup(slotIndex); _failoverMvSlot(slotIndex, channel, idx, 'video-error'); }, { once: true });
-      video.load();
-      _armMvStartup(slotIndex, channel, idx);
-      const p = video.play();
-      if (p && p.catch) p.catch(()=>{});
-    }
-  }
-
-  function bindMultiView() {
-    const els = getMvEls();
-    if (els.btn) els.btn.addEventListener('click', () => {
-      if (state.multiView.enabled) { setMultiViewEnabled(false, state.multiView.count); }
-      else { setMultiViewEnabled(true, state.multiView.count || 2); }
-    });
-    if (els.btn2) els.btn2.addEventListener('click', () => setMultiViewEnabled(true, 2));
-    if (els.btn4) els.btn4.addEventListener('click', () => setMultiViewEnabled(true, 4));
-    if (els.btnClose) els.btnClose.addEventListener('click', () => setMultiViewEnabled(false, state.multiView.count));
-    document.querySelectorAll('.mv-cell').forEach(cell => {
-      cell.addEventListener('click', () => {
-        const idx = Number(cell.getAttribute('data-mv-slot'));
-        if (!Number.isFinite(idx)) return;
-        state.multiView.activeSlot = idx;
-        renderMultiViewLabels();
-        applyMultiViewAudio();
-        const v = document.getElementById('mvVideo' + idx);
-        if (v) { try { const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } catch(_){} }
-      });
-    });
   }
 
   function bindSettingsInspector() {
@@ -4734,14 +7120,68 @@
     }));
   }
 
-  function notifyDesktop(title, body) {
+  function updateNotificationPermissionUi() {
+    const status = document.getElementById('notificationPermissionStatus');
+    const button = document.getElementById('btnEnableNotifications');
+    if (!status) return;
+    if (!('Notification' in window)) {
+      status.textContent = t('notificationsUnsupported');
+      if (button) button.disabled = true;
+      return;
+    }
+    const permission = Notification.permission;
+    status.textContent = permission === 'granted' ? t('notificationsGranted')
+      : permission === 'denied' ? t('notificationsDenied') : t('notificationsDefault');
+    if (button) {
+      button.disabled = permission === 'granted';
+      button.textContent = permission === 'granted' ? t('notificationsGranted') : t('enableNotifications');
+    }
+  }
+
+  async function requestDesktopNotificationPermission() {
+    if (!('Notification' in window)) {
+      updateNotificationPermissionUi();
+      showToast(t('notificationsUnsupported'), 'warn');
+      return false;
+    }
     try {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'granted') { new Notification(title, { body }); return; }
-      if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then(p => { if (p === 'granted') new Notification(title, { body }); }).catch(()=>{});
+      const permission = Notification.permission === 'default'
+        ? await Notification.requestPermission() : Notification.permission;
+      updateNotificationPermissionUi();
+      if (permission === 'granted') {
+        showToast(state.lang === 'fa' ? 'اعلان‌های دسکتاپ فعال شد' : 'Desktop notifications enabled', 'good');
+        return true;
       }
-    } catch (_) {}
+      showToast(t('notificationsDenied'), 'warn');
+      return false;
+    } catch (error) {
+      logEvent('warn', 'Notification permission request failed: ' + (error && error.message ? error.message : 'unknown'));
+      updateNotificationPermissionUi();
+      return false;
+    }
+  }
+
+  function notifyDesktop(title, body, reminder) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') {
+      updateNotificationPermissionUi();
+      return false;
+    }
+    try {
+      const notification = new Notification(title, { body, icon: '../assets/icon.png' });
+      notification.onclick = async () => {
+        try { if (window.desktopAPI && window.desktopAPI.showWindow) await window.desktopAPI.showWindow(); } catch (_) {}
+        window.focus();
+        if (reminder && reminder.channelKey) {
+          if (reminder.packId && reminder.packId !== state.activePackId) await selectPack(reminder.packId);
+          if (getChannelByKey(reminder.channelKey)) playChannelByKey(reminder.channelKey);
+        }
+        notification.close();
+      };
+      return true;
+    } catch (error) {
+      logEvent('warn', 'Desktop notification failed: ' + (error && error.message ? error.message : 'unknown'));
+      return false;
+    }
   }
 
   function checkRemindersDue() {
@@ -4751,9 +7191,11 @@
       if (r._fired) continue;
       const start = Number(r.startMs || 0);
       if (!start) continue;
-      if (now >= start - 30000 && now <= start + 60000) {
+      const stop = Number(r.stopMs || start + 60000);
+      // Fire shortly before start, or once the app wakes while the programme is still on.
+      if (now >= start - 30000 && now <= Math.max(start + 60000, stop)) {
         r._fired = true; changed = true;
-        notifyDesktop('4Kings TV', `${r.channelName || ''}: ${r.title || ''}`);
+        notifyDesktop('4Kings TV', `${r.channelName || ''}: ${r.title || ''}`, r);
         showToast((state.lang==='fa'?'یادآور: ':'Reminder: ') + (r.title||r.channelName||''), 'good');
         logEvent('info', 'Reminder fired: ' + (r.title||'') + ' / ' + (r.channelName||''));
       }
@@ -4794,6 +7236,42 @@
     if (!sel) return;
     sel.innerHTML = (state.profiles||[]).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name||p.id)}</option>`).join('');
     sel.value = state.activeProfileId || 'default';
+  }
+
+  async function switchActiveProfile(nextId) {
+    if (!state.profiles.some(profile => profile.id === nextId) || nextId === state.activeProfileId) return;
+    state.profileData[state.activeProfileId] = captureProfileSnapshot();
+    if (isPlaybackActive()) stopPlayback();
+    const snapshot = state.profileData[nextId] || createEmptyProfileSnapshot();
+    for (const field of PROFILE_SCOPED_FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(snapshot, field)) {
+        if (field === 'watchHabits') state.watchHabits = {};
+        continue;
+      }
+      if (field === 'volume') {
+        const volume = Math.max(0, Math.min(100, Number(snapshot.volume) || 0));
+        el.volumeRange.value = String(volume);
+        el.video.volume = volume / 100;
+        syncMuteButton();
+      } else state[field] = snapshot[field];
+    }
+    state.activeProfileId = nextId;
+    state.parentalUnlocked = false;
+    normalizeSettings();
+    applySettingsToUI();
+    applyLanguage();
+    applyNetworkPreferencesToDesktop();
+    persist();
+    renderProfilesUi();
+    renderPacks();
+    applyFilter();
+    renderGroups();
+    renderChannelList();
+    renderKeywordAlertsUi();
+    renderRemindersList();
+    renderParentalStatus();
+    if (state.nav === 'home') await loadAndShowActivePack(true);
+    showToast(state.lang === 'fa' ? 'پروفایل و داده‌های آن فعال شد' : 'Profile data loaded', 'good');
   }
 
   function renderKeywordAlertsUi() {
@@ -4887,8 +7365,35 @@
     if (el.filterOnlyEpg) el.filterOnlyEpg.addEventListener('change', syncFilterChecks);
     if (el.filterOnlyBackup) el.filterOnlyBackup.addEventListener('change', syncFilterChecks);
     if (el.filterHideGeo) el.filterHideGeo.addEventListener('change', syncFilterChecks);
+    if (el.filterFavoritesOnly) el.filterFavoritesOnly.addEventListener('change', () => {
+      state.favoritesOnly = !!el.filterFavoritesOnly.checked;
+      persist(); applyFilter(); renderGroups(); renderChannelList();
+    });
 
-    if (el.btnEpgGuide) el.btnEpgGuide.addEventListener('click', () => { renderEpgGuide(); if (el.epgGuidePanel) el.epgGuidePanel.style.display = 'block'; });
+    if (el.btnEpgGuide) el.btnEpgGuide.addEventListener('click', () => { if (el.epgGuidePanel) el.epgGuidePanel.style.display = 'block'; renderEpgGuide(); });
+    const btnLoadLocalEpg = document.getElementById('btnLoadLocalEpg');
+    if (btnLoadLocalEpg) btnLoadLocalEpg.addEventListener('click', async () => {
+      if (!window.desktopAPI || !window.desktopAPI.openEpgFile) return;
+      if (state.epg && state.epg.loading) {
+        showToast(state.lang === 'fa' ? 'لطفاً تا پایان دریافت EPG صبر کنید' : 'Wait for the current EPG load to finish', 'warn');
+        return;
+      }
+      btnLoadLocalEpg.disabled = true;
+      try {
+        const result = await window.desktopAPI.openEpgFile(getRegisteredImportExtensions('xmltv'));
+        if (result && !result.canceled && result.content) {
+          const loaded = await fetchEpg(result.content, result.name || 'local XMLTV', true);
+          showToast(loaded
+            ? (state.lang === 'fa' ? 'EPG محلی بارگذاری شد' : 'Local EPG loaded')
+            : t('epgImportFailed'), loaded ? 'good' : 'error');
+        }
+      } catch (error) {
+        showToast((state.lang === 'fa' ? 'خطای EPG: ' : 'EPG error: ') + String(error && error.message || error), 'error');
+      } finally { btnLoadLocalEpg.disabled = false; }
+    });
+    if (el.epgGuideScope) el.epgGuideScope.addEventListener('change', renderEpgGuide);
+    if (el.epgGuideSearch) el.epgGuideSearch.addEventListener('input', debounce(renderEpgGuide, 180));
+    if (el.epgGuideNowOnly) el.epgGuideNowOnly.addEventListener('change', renderEpgGuide);
     if (el.btnCloseEpgGuide) el.btnCloseEpgGuide.addEventListener('click', () => { if (el.epgGuidePanel) el.epgGuidePanel.style.display = 'none'; });
     if (el.btnNumberJump) el.btnNumberJump.addEventListener('click', () => {
       const v = window.prompt(state.lang==='fa'?'شماره کانال:':'Channel number:', state.numberJumpBuffer || '');
@@ -4930,21 +7435,29 @@
     const btnRenameProfile = document.getElementById('btnRenameProfile');
     const btnDeleteProfile = document.getElementById('btnDeleteProfile');
     const profileSelect = document.getElementById('profileSelect');
-    if (profileSelect) profileSelect.addEventListener('change', () => { state.activeProfileId = profileSelect.value; persist(); renderProfilesUi(); showToast(state.lang==='fa'?'پروفایل فعال شد':'Profile activated', 'good'); });
+    if (profileSelect) profileSelect.addEventListener('change', () => { switchActiveProfile(profileSelect.value).catch(() => {}); });
     if (btnAddProfile) btnAddProfile.addEventListener('click', () => {
+      if ((state.profiles || []).length >= 10) { showToast(state.lang === 'fa' ? 'حداکثر ۱۰ پروفایل مجاز است' : 'Up to 10 profiles are supported', 'warn'); return; }
       const name = window.prompt(state.lang==='fa'?'نام پروفایل:':'Profile name:', 'Profile ' + ((state.profiles||[]).length+1));
       if (!name) return;
       const id = 'p_' + Date.now().toString(36);
-      state.profiles.push({id, name: name.trim()}); state.activeProfileId = id; persist(); renderProfilesUi();
+      state.profiles.push({id, name: name.trim()});
+      state.profileData[id] = createEmptyProfileSnapshot();
+      persist(); renderProfilesUi();
+      switchActiveProfile(id).catch(() => {});
     });
     if (btnRenameProfile) btnRenameProfile.addEventListener('click', () => {
       const p = (state.profiles||[]).find(x=>x.id===state.activeProfileId); if(!p) return;
       const name = window.prompt(state.lang==='fa'?'نام جدید:':'New name:', p.name); if(name===null) return; p.name = String(name).trim()||p.name; persist(); renderProfilesUi();
     });
-    if (btnDeleteProfile) btnDeleteProfile.addEventListener('click', () => {
+    if (btnDeleteProfile) btnDeleteProfile.addEventListener('click', async () => {
       if ((state.profiles||[]).length <= 1) return;
-      state.profiles = (state.profiles||[]).filter(x=>x.id!==state.activeProfileId);
-      state.activeProfileId = (state.profiles[0]||{id:'default'}).id; persist(); renderProfilesUi();
+      const removedId = state.activeProfileId;
+      const nextId = state.profiles.find(profile => profile.id !== removedId).id;
+      await switchActiveProfile(nextId);
+      state.profiles = state.profiles.filter(profile => profile.id !== removedId);
+      delete state.profileData[removedId];
+      persist(); renderProfilesUi();
     });
 
     const btnSaveKeywords = document.getElementById('btnSaveKeywords');
@@ -4955,6 +7468,8 @@
       persist(); renderKeywordAlertsUi(); scanKeywordAlerts();
       showToast(state.lang==='fa'?'کلیدواژه‌ها ذخیره شد':'Keywords saved', 'good');
     });
+    const btnEnableNotifications = document.getElementById('btnEnableNotifications');
+    if (btnEnableNotifications) btnEnableNotifications.addEventListener('click', requestDesktopNotificationPermission);
     const btnClearReminders = document.getElementById('btnClearReminders');
     if (btnClearReminders) btnClearReminders.addEventListener('click', () => { state.reminders = []; persist(); renderRemindersList(); });
 
@@ -4979,7 +7494,6 @@
   }
 
   function bindExtraFeatures() {
-    bindMultiView();
     bindSettingsInspector();
     bindAndroidParityFeatures();
     if (el.navSettings) el.navSettings.addEventListener('click', showSettings);
@@ -5028,10 +7542,14 @@
     bindSetting(el.settingFontSize, 'fontSize');
     bindSetting(el.settingCompact, 'compact');
     bindSetting(el.settingBuffer, 'buffer');
+    bindSetting(el.settingPlaybackEngine, 'playbackEngine', value => window.PlaybackEnginePolicy
+      ? window.PlaybackEnginePolicy.normalizeEnginePreference(value)
+      : (['auto', 'libvlc', 'browser'].includes(String(value)) ? String(value) : 'auto'));
     bindSetting(el.settingAutoNextMirror, 'autoFailover');
     bindSetting(el.settingResume, 'resume');
     bindSetting(el.settingLowData, 'lowData');
     bindSetting(el.settingAutoRefresh, 'autoRefreshHours', (v) => Number(v));
+    bindSetting(document.getElementById('settingNotifyPlaylistChanges'), 'notifyPlaylistChanges');
     if (el.settingShowHidden) {
       el.settingShowHidden.addEventListener('change', () => {
         state.settings.showHidden = !!el.settingShowHidden.checked;
@@ -5100,15 +7618,68 @@
       showToast(state.lang==='fa' ? 'لاگ پاک شد' : 'Log cleared', 'good');
     });
 
+    async function testRepositoryConnection() {
+      const button = document.getElementById('btnTestRepository');
+      if (state.repositoryTest && state.repositoryTest.running) return;
+      if (button) button.disabled = true;
+      state.repositoryTest = { running: true, diagnostics: [] };
+      renderPlaylistSyncStatus();
+      const diagnostics = [];
+      const candidates = candidateUrls('publication.json');
+      for (const source of ['pages', 'raw']) {
+        const url = candidates.find(candidate => repositoryRequestFromUrl(candidate)?.source === source);
+        if (!url) continue;
+        try {
+          const request = await fetchTextRequest(`${url}?_refresh=${Date.now()}`, MANIFEST_REQUEST_TIMEOUT_MS, 'connection-test');
+          const parsed = JSON.parse(request.text);
+          if (!parsed || parsed.schema_version !== 1 || typeof parsed.revision !== 'string' || !parsed.files) {
+            diagnostics.push(repositoryDiagnostic('connection-test', source, 'invalid', 200, request.diagnostic && request.diagnostic.elapsedMs));
+          } else diagnostics.push(request.diagnostic || repositoryDiagnostic('connection-test', source, 'ok', 200, 0));
+        } catch (error) {
+          if (error && Array.isArray(error.repositoryDiagnostics)) diagnostics.push(...error.repositoryDiagnostics);
+          else diagnostics.push(repositoryDiagnostic('connection-test', source, 'network', 0, 0));
+        }
+      }
+      state.repositoryTest = { running: false, at: Date.now(), diagnostics: diagnostics.slice(-4) };
+      if (button) button.disabled = false;
+      renderPlaylistSyncStatus();
+      const succeeded = diagnostics.some(item => item.kind === 'ok');
+      logEvent(succeeded ? 'info' : 'warn', succeeded ? 'Repository metadata connection test completed' : 'Repository metadata connection test failed');
+      showToast(succeeded
+        ? (state.lang === 'fa' ? 'آزمون مخزن: دست‌کم یک مسیر پاسخ داد.' : 'Repository test: at least one endpoint responded.')
+        : (state.lang === 'fa' ? 'آزمون مخزن ناموفق بود؛ جزئیات در وضعیت اتصال است.' : 'Repository test failed; see connection status for details.'), succeeded ? 'good' : 'warn');
+    }
+
     async function refreshChannelsFromRepo() {
       showToast(state.lang==='fa' ? 'در حال دریافت آخرین نسخه کانال‌ها از مخزن...' : 'Refreshing channels from repo...', 'good');
       try {
         state.packCache.clear();
-        clearPackTextCache();
         await refreshBuildMeta();
-        if (state.nav === 'home' || state.nav === 'favorites' || state.nav === 'recent') await loadAndShowActivePack(true);
+        if (state.nav === 'home') {
+          await loadAndShowActivePack(true);
+        } else {
+          const pack = getActivePack();
+          const generation = state.packLoadGeneration;
+          try { await loadPack(pack, { force: true, generation }); }
+          catch (error) {
+            if (generation === state.packLoadGeneration) {
+              state.playlistSync = { ...(state.playlistSync || {}), kind: 'error', packId: pack.id,
+                attemptedAt: Date.now(), error: summarizePlaylistLoadError(error), verifiedCount: 0, fileCount: 0,
+                diagnostics: compactRepositoryDiagnostics(error.repositoryDiagnostics || []) };
+              renderPlaylistSyncStatus();
+            }
+          }
+          if (generation !== state.packLoadGeneration) return;
+        }
         renderSettings();
-        showToast(state.lang==='fa' ? 'کانال‌ها بروزرسانی شد' : 'Channels refreshed', 'good');
+        if (state.playlistSync && ['online', 'online-degraded', 'custom-source', 'local-file'].includes(state.playlistSync.kind)) {
+          const degraded = state.playlistSync.kind === 'online-degraded';
+          showToast(degraded
+            ? (state.lang === 'fa' ? 'فهرست اصلی به‌روز شد؛ بعضی آینه‌ها دریافت نشدند.' : 'Main playlist updated; some mirrors could not be fetched.')
+            : (state.lang==='fa' ? 'کانال‌ها با موفقیت بروزرسانی شد' : 'Channels refreshed successfully'), degraded ? 'warn' : 'good');
+        } else {
+          showToast(state.lang==='fa' ? 'نسخهٔ تازه دریافت نشد؛ فهرست قبلی یا کش حفظ شد.' : 'No new online version was applied; the current or cached list was kept.', 'warn');
+        }
       } catch (e) {
         showToast(state.lang==='fa' ? 'بروزرسانی کانال‌ها ناموفق بود' : 'Channel refresh failed', 'error');
       }
@@ -5119,6 +7690,8 @@
     });
     const btnRefreshChannels = document.getElementById('btnRefreshChannels');
     if (btnRefreshChannels) btnRefreshChannels.addEventListener('click', refreshChannelsFromRepo);
+    const btnTestRepository = document.getElementById('btnTestRepository');
+    if (btnTestRepository) btnTestRepository.addEventListener('click', testRepositoryConnection);
     const btnShowBuildChanges = document.getElementById('btnShowBuildChanges');
     if (btnShowBuildChanges) btnShowBuildChanges.addEventListener('click', showLatestBuildChanges);
     const btnRefreshEpg = document.getElementById('btnRefreshEpg');
@@ -5127,13 +7700,27 @@
       fetchEpg();
       showToast(state.lang==='fa'?'در حال دریافت EPG...':'Fetching EPG...', 'good');
     });
-    if (el.btnClearCache) el.btnClearCache.addEventListener('click', () => {
+    if (el.btnClearCache) el.btnClearCache.addEventListener('click', async () => {
       state.packCache.clear();
-      clearPackTextCache();
+      await clearPackTextCache();
       logEvent('info', 'Cache cleared');
       showToast(t('cacheCleared'), 'good');
     });
     if (el.btnExportData) el.btnExportData.addEventListener('click', exportData);
+    if (el.btnExportEncryptedData) el.btnExportEncryptedData.addEventListener('click', exportEncryptedData);
+    const encryptedContinue = document.getElementById('encryptedBackupContinue');
+    const encryptedCancel = document.getElementById('encryptedBackupCancel');
+    const encryptedBackdrop = document.getElementById('encryptedBackupBackdrop');
+    if (encryptedContinue) encryptedContinue.addEventListener('click', confirmEncryptedBackupPrompt);
+    if (encryptedCancel) encryptedCancel.addEventListener('click', () => resolveEncryptedBackupPrompt(null));
+    if (encryptedBackdrop) encryptedBackdrop.addEventListener('click', () => resolveEncryptedBackupPrompt(null));
+    ['encryptedBackupPassword','encryptedBackupConfirm'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') confirmEncryptedBackupPrompt();
+        if (event.key === 'Escape') resolveEncryptedBackupPrompt(null);
+      });
+    });
     if (el.btnImportData && el.importDataFile) {
       el.btnImportData.addEventListener('click', () => el.importDataFile.click());
       el.importDataFile.addEventListener('change', async (e) => {
@@ -5142,14 +7729,32 @@
         e.target.value = '';
       });
     }
+    const importManifestButton = document.getElementById('btnImportAdapterManifest');
+    const importManifestInput = document.getElementById('importAdapterManifestFile');
+    if (importManifestButton && importManifestInput) {
+      importManifestButton.addEventListener('click', () => importManifestInput.click());
+      importManifestInput.addEventListener('change', async event => {
+        const file = event.target.files && event.target.files[0];
+        if (file) await importAdapterManifestFile(file);
+        event.target.value = '';
+      });
+    }
     if (el.btnCheckUpdate) el.btnCheckUpdate.addEventListener('click', checkForUpdate);
-    if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => openExternal((state.updateInfo && (state.updateInfo.downloadUrl || state.updateInfo.url)) || 'https://github.com/4kings6114/IPTV/releases/latest'));
+    if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => {
+      if (state.updateInfo && state.updateInfo.verifiedDownloadAvailable) downloadAndInstallUpdate();
+      else openExternal((state.updateInfo && state.updateInfo.url) || 'https://github.com/4kings6114/IPTV/releases/latest');
+    });
     if (el.btnApplySettings) el.btnApplySettings.addEventListener('click', () => {
+      const previousPlaybackProfile = [state.settings.batterySaver, state.settings.buffer, state.settings.maxQuality, state.settings.timeshiftMode].join('|');
+      const wasPlaybackActive = isPlaybackActive();
       // Read current control values (in case)
       if (el.settingTheme) state.settings.theme = el.settingTheme.value;
       if (el.settingAccent) state.settings.accent = el.settingAccent.value;
       if (el.settingFontSize) state.settings.fontSize = el.settingFontSize.value;
       if (el.settingBuffer) state.settings.buffer = el.settingBuffer.value;
+      if (el.settingPlaybackEngine) state.settings.playbackEngine = window.PlaybackEnginePolicy
+        ? window.PlaybackEnginePolicy.normalizeEnginePreference(el.settingPlaybackEngine.value)
+        : (['auto', 'libvlc', 'browser'].includes(el.settingPlaybackEngine.value) ? el.settingPlaybackEngine.value : 'auto');
       if (el.settingAutoRefresh) state.settings.autoRefreshHours = Number(el.settingAutoRefresh.value);
       if (el.settingCompact) state.settings.compact = !!el.settingCompact.checked;
       if (el.settingAutoNextMirror) state.settings.autoFailover = !!el.settingAutoNextMirror.checked;
@@ -5158,6 +7763,7 @@
       if (el.settingShowHidden) state.settings.showHidden = !!el.settingShowHidden.checked;
       const sv = id => { const n=document.getElementById(id); return n ? n.value : undefined; };
       const sc = id => { const n=document.getElementById(id); return n ? !!n.checked : undefined; };
+      if (sc('settingNotifyPlaylistChanges') !== undefined) state.settings.notifyPlaylistChanges = sc('settingNotifyPlaylistChanges');
       if (sv('settingViewMode') !== undefined) state.settings.viewMode = sv('settingViewMode');
       if (sc('settingShowChNo') !== undefined) state.settings.showChannelNumbers = sc('settingShowChNo');
       if (sc('settingOnlyEpg') !== undefined) state.settings.onlyWithEpg = sc('settingOnlyEpg');
@@ -5166,6 +7772,7 @@
       if (sv('settingMaxQuality') !== undefined) state.settings.maxQuality = sv('settingMaxQuality');
       if (sc('settingWeakNetwork') !== undefined) state.settings.weakNetworkMode = sc('settingWeakNetwork');
       if (sc('settingBatterySaver') !== undefined) state.settings.batterySaver = sc('settingBatterySaver');
+      if (sc('settingAdaptiveQuality') !== undefined) state.settings.adaptiveQuality = sc('settingAdaptiveQuality');
       if (sc('settingAntiLag') !== undefined) state.settings.antiLagMode = sc('settingAntiLag');
       if (sc('settingDscpWmm') !== undefined) state.settings.dscpWmm = sc('settingDscpWmm');
       if (sc('settingWifiPerfLock') !== undefined) state.settings.wifiPerfLock = sc('settingWifiPerfLock');
@@ -5189,6 +7796,11 @@
       try { renderEpgGuide(); } catch(_) {}
       applyNetworkPreferencesToDesktop();
       applyAntiLagRuntime();
+      const nextPlaybackProfile = [state.settings.batterySaver, state.settings.buffer, state.settings.maxQuality, state.settings.timeshiftMode].join('|');
+      if (wasPlaybackActive && previousPlaybackProfile !== nextPlaybackProfile) {
+        const playingChannel = getChannelByKey(state.playing.channelKey);
+        if (playingChannel) playCurrentSource(playingChannel).catch(() => {});
+      }
       if (state.nav === 'settings') renderSettings();
       logEvent('info', 'Settings applied');
       showToast(state.lang === 'fa' ? 'تنظیمات اعمال شد' : 'Settings applied', 'good');
@@ -5214,8 +7826,424 @@
     }
   }
 
+  async function probePlaylistLinks() {
+    const button = document.getElementById('btnProbePlaylistLinks');
+    const output = document.getElementById('playlistAuditResult');
+    if (!Array.isArray(state.channels) || !state.channels.length) {
+      showToast(state.lang === 'fa' ? 'ابتدا پلی‌لیست را بارگذاری کنید.' : 'Load a playlist first.', 'error');
+      return;
+    }
+    const byUrl = new Map();
+    for (const channel of state.channels) for (const source of channel.sources || []) {
+      const url = String(source && source.url || '').trim();
+      if (/^https?:\/\//i.test(url) && !byUrl.has(url)) byUrl.set(url, { channelKey: channel.key, channelName: channelDisplayName(channel) || channel.name || '' });
+    }
+    const candidates = [...byUrl.entries()].slice(0, 50);
+    const omitted = Math.max(0, byUrl.size - candidates.length);
+    if (!candidates.length) {
+      showToast(state.lang === 'fa' ? 'لینک HTTP/HTTPS برای آزمون پیدا نشد.' : 'No HTTP/HTTPS links to test.', 'error');
+      return;
+    }
+    if (button) button.disabled = true;
+    const results = [];
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < candidates.length) {
+        const index = cursor++;
+        const [url, channelInfo] = candidates[index];
+        const channelName = channelInfo.channelName;
+        const controller = new AbortController();
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 2200);
+        let status = 'inconclusive', http = '';
+        const classifyResponse = response => {
+          if (response.type === 'opaque') return 'responded';
+          http = `HTTP ${response.status}`;
+          if (response.status === 404 || response.status === 410) return 'broken';
+          if (response.status >= 500) return 'server-error';
+          if (response.status >= 400) return 'access-restricted';
+          return 'responded';
+        };
+        try {
+          // Explicit user action only; request response headers, then cancel any stream body immediately.
+          let response;
+          try {
+            response = await fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store',
+              headers: { Range: 'bytes=0-0' }, signal: controller.signal, redirect: 'follow' });
+          } catch (corsOrNetworkError) {
+            if (timedOut || controller.signal.aborted) throw corsOrNetworkError;
+            // Some endpoints omit CORS headers. A no-cors retry can establish reachability,
+            // but the opaque status is intentionally never labelled dead/alive by HTTP code.
+            response = await fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store',
+              headers: { Range: 'bytes=0-0' }, signal: controller.signal, redirect: 'follow' });
+          }
+          status = classifyResponse(response);
+          try { controller.abort(); } catch (_) {}
+          try { if (response.body) await response.body.cancel(); } catch (_) {}
+        } catch (_) { status = timedOut ? 'timeout' : 'inconclusive'; }
+        finally { clearTimeout(timer); }
+        results.push({ channelKey: channelInfo.channelKey, channelName, url, status, http });
+        if (output) output.textContent = (state.lang === 'fa' ? `در حال آزمون ${results.length}/${candidates.length} لینک…` : `Testing ${results.length}/${candidates.length} links…`);
+      }
+    };
+    try {
+      await Promise.all(Array.from({ length: Math.min(5, candidates.length) }, worker));
+      state.lastLinkProbeDeadUrls = results.filter(item => item.status === 'broken').map(item => item.url);
+      const count = status => results.filter(item => item.status === status).length;
+      const fa = state.lang === 'fa';
+      const lines = fa ? [
+        `تعداد بررسی‌شده: ${results.length}`, `پاسخ‌گو (وضعیت HTTP پنهان): ${count('responded')}`,
+        `۴۰۴/۴۱۰: ${count('broken')}`, `محدود/نیازمند دسترسی: ${count('access-restricted')}`, `خطای سرور: ${count('server-error')}`,
+        `نامشخص/مهلت‌گذشته: ${count('inconclusive') + count('timeout')}`,
+        ...(omitted ? [`به‌دلیل محدودیت ایمنی بررسی‌نشده: ${omitted}`] : []),
+        'آزمون فقط با درخواست دستی شما انجام شد؛ پاسخ‌ندادن به‌تنهایی خرابی قطعی نیست (ممکن است محدودیت شبکه باشد).'
+      ] : [
+        `Tested: ${results.length}`, `Responded (HTTP status hidden): ${count('responded')}`,
+        `404/410: ${count('broken')}`, `Access-restricted: ${count('access-restricted')}`, `Server errors: ${count('server-error')}`,
+        `Inconclusive/timed out: ${count('inconclusive') + count('timeout')}`,
+        ...(omitted ? [`Not tested due to safety limit: ${omitted}`] : []),
+        'Runs only after your click. A non-response is not conclusive; network restrictions may be responsible.'
+      ];
+      const failures = results.filter(item => item.status === 'broken').slice(0, 5);
+      if (failures.length) lines.push((fa ? 'نمونهٔ خراب: ' : 'Broken examples: ') + failures.map(item => `${item.channelName} ${item.http}`).join(', '));
+      if (output) output.textContent = lines.join(' · ');
+      logEvent('info', `Link probe complete: ${results.length} tested, ${count('broken')} definitive broken responses; URLs stay local`);
+      showToast(fa ? 'آزمون لینک‌ها تمام شد؛ نتیجه در عیب‌یابی است.' : 'Link test finished; see Diagnostics for results.', 'good');
+    } finally { if (button) button.disabled = false; }
+  }
+
+  function channelRepairIdentity(channel, displayName) {
+    const base = normalizeSearchText(displayName || channel.name || '').replace(/\b(4k|uhd|fhd|hd|sd|1080p|720p|live)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const group = normalizeSearchText(channel.group || '');
+    const tvgId = normalizeSearchText(channel.tvgId || channel.originalTvgId || '');
+    return base ? `name:${group}:${base}` : (tvgId ? `id:${tvgId}` : '');
+  }
+
+  function inferChannelGroup(channel) {
+    if (channel.group) return channel.group;
+    const name = normalizeText([channel.name, channel.tvgName].filter(Boolean).join(' '));
+    if (/(sport|football|soccer|basketball|ورزش|فوتبال|بسکتبال)/.test(name)) return state.lang === 'fa' ? 'ورزشی' : 'Sports';
+    if (/(news|خبر|اخبار)/.test(name)) return state.lang === 'fa' ? 'اخبار' : 'News';
+    if (/(movie|cinema|film|سینما|فیلم)/.test(name)) return state.lang === 'fa' ? 'فیلم' : 'Movies';
+    if (/(kids|children|cartoon|کودک|کارتون)/.test(name)) return state.lang === 'fa' ? 'کودک' : 'Kids';
+    if (/(music|radio|موسیقی|رادیو)/.test(name)) return state.lang === 'fa' ? 'موسیقی' : 'Music';
+    return state.lang === 'fa' ? 'سایر' : 'Other';
+  }
+
+  function playlistAuditSummary(channels = state.channels || []) {
+    const seen = new Map();
+    const duplicateExamples = [];
+    const equivalents = [];
+    const hiddenDuplicates = [];
+    const hiddenSeen = new Map();
+    const equivalentKeys = new Set();
+    const buckets = new Map();
+    let duplicateCount = 0, missingName = 0, missingLink = 0, missingMetadata = 0, malformed = 0;
+    for (let index = 0; index < channels.length; index++) {
+      const ch = channels[index];
+      const display = channelDisplayName(ch) || ch.name || '';
+      const identifiers = [];
+      const tvg = stableId(ch.originalTvgId || ch.tvgId || '');
+      if (tvg) identifiers.push('id:' + tvg);
+      for (const source of ch.sources || []) {
+        const url = String(source && source.url || '').trim();
+        if (/^https?:\/\//i.test(url)) identifiers.push('src:' + url.toLowerCase());
+      }
+      for (const identity of identifiers) {
+        const prior = hiddenSeen.get(identity);
+        const isHidden = !!(state.hiddenChannels && state.hiddenChannels[ch.key]);
+        if (prior && (isHidden || prior.hidden) && hiddenDuplicates.length < 12) {
+          hiddenDuplicates.push(`${prior.name} ↔ ${display} (${identity.startsWith('id:') ? 'ID' : 'source'})`);
+        } else if (!prior) hiddenSeen.set(identity, { name: display, hidden: isHidden });
+      }
+      const name = normalizeSearchText(display);
+      if (!name) missingName++;
+      else if (seen.has(name)) {
+        duplicateCount++;
+        if (duplicateExamples.length < 5) duplicateExamples.push(`${display} (#${seen.get(name)+1}, #${index+1})`);
+      } else seen.set(name, index);
+      if (!ch.tvgId && !ch.tvgName && !ch.group && !ch.logoUrl) missingMetadata++;
+      const sources = Array.isArray(ch.sources) ? ch.sources : [];
+      if (!sources.length) missingLink++;
+      for (const source of sources) {
+        try { const u = new URL(source.url); if (!['http:','https:','udp:','rtmp:','rtsp:'].includes(u.protocol)) malformed++; }
+        catch (_) { malformed++; }
+      }
+      const baseName = normalizeSearchText(display).replace(/\b(4k|uhd|fhd|hd|sd|1080p|720p|live)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      const tvgId = normalizeSearchText(ch.tvgId || ch.originalTvgId || '');
+      const group = normalizeSearchText(ch.group || '');
+      const bucketKey = tvgId ? `id:${tvgId}` : (baseName && group ? `name:${group}:${baseName}` : '');
+      if (bucketKey && buckets.has(bucketKey)) {
+        const other = buckets.get(bucketKey);
+        const pairKey = [other.name, display].sort().join('|');
+        if (other.name !== display && !equivalentKeys.has(pairKey) && equivalents.length < 8) {
+          equivalentKeys.add(pairKey);
+          equivalents.push(`${other.name} ↔ ${display}`);
+        }
+      } else if (bucketKey) buckets.set(bucketKey, { name: display, index });
+    }
+    return { channels, duplicateCount, duplicateExamples, hiddenDuplicates, equivalents, missingName, missingLink, missingMetadata, malformed };
+  }
+
+  function auditCurrentPlaylist(options = {}) {
+    const target = document.getElementById('playlistAuditResult');
+    const report = playlistAuditSummary();
+    const fa = state.lang === 'fa';
+    const lines = fa ? [
+      `کانال‌ها: ${report.channels.length}`, `نام تکراری: ${report.duplicateCount}`, `نام ناقص: ${report.missingName}`,
+      `بدون لینک: ${report.missingLink}`, `اطلاعات ناقص (شناسه/نام EPG، گروه و لوگو همگی خالی): ${report.missingMetadata}`, `نشانی نامعتبر/طرح پشتیبانی‌نشده: ${report.malformed}`,
+      'بررسی ساختاری است و به لینک‌های پخش درخواست نمی‌فرستد.'
+    ] : [
+      `Channels: ${report.channels.length}`, `Duplicate names: ${report.duplicateCount}`, `Missing names: ${report.missingName}`,
+      `No source URL: ${report.missingLink}`, `Sparse metadata (no EPG ID/name, group, or logo): ${report.missingMetadata}`, `Malformed/unsupported URLs: ${report.malformed}`,
+      'Structural checks only; no stream URLs are requested.'
+    ];
+    if (report.duplicateExamples.length) lines.push((fa ? 'نمونهٔ تکراری: ' : 'Duplicate examples: ') + report.duplicateExamples.join(', '));
+    if (report.hiddenDuplicates.length) lines.push((fa ? 'تکراری پنهان بر پایهٔ شناسه/منبع (فقط شناسایی؛ بدون ادغام): ' : 'Hidden duplicates by ID/source (identified only; never merged): ') + report.hiddenDuplicates.join(', '));
+    if (report.equivalents.length) lines.push((fa ? 'شبکه‌های احتمالاً هم‌ارز (پیشنهاد؛ ادغام خودکار نمی‌شود): ' : 'Possible equivalent channels (suggestions only): ') + report.equivalents.join(', '));
+    if (target) target.textContent = lines.join(' · ');
+    logEvent('info', `Playlist audit: ${report.channels.length} channels, ${report.duplicateCount} duplicate names, ${report.missingLink} missing URLs, ${report.missingMetadata} sparse metadata rows, ${report.malformed} malformed URLs`);
+    if (!options.quiet) showToast(fa ? 'بررسی پلی‌لیست انجام شد؛ جزئیات در عیب‌یابی.' : 'Playlist audit complete; details are in Diagnostics.', 'good');
+    return report;
+  }
+
+  function suggestEpgMappings() {
+    const box = document.getElementById('epgMappingSuggestions');
+    const fa = state.lang === 'fa';
+    if (!state.epg || !state.epg.loaded || !Object.keys(state.epg.map || {}).length) {
+      if (box) box.textContent = fa ? 'ابتدا EPG را بارگذاری کنید؛ هیچ آزمون شبکه‌ای برای این پیشنهاد اجرا نمی‌شود.' : 'Load EPG first. This suggestion does not run any network tests.';
+      return;
+    }
+    const keys = Object.keys(state.epg.map);
+    const missing = (state.channels || []).filter(channel => !channel.tvgId && !channel.originalTvgId && !state.epgMappings[channel.key]);
+    const suggestions = [];
+    for (const channel of missing.slice(0, 100)) {
+      const name = epgNorm(channel.tvgName || channel.name || '');
+      if (!name) continue;
+      let best = null, bestScore = 0;
+      for (const key of keys) {
+        const normalized = epgNorm(key);
+        if (!normalized || normalized.length < 3) continue;
+        const score = normalized === name ? 1 : (normalized.includes(name) || name.includes(normalized) ? 0.82 : 0);
+        if (score > bestScore) { best = key; bestScore = score; }
+      }
+      if (best && bestScore >= 0.8) suggestions.push({ channel, key: best });
+    }
+    if (!box) return;
+    if (!suggestions.length) {
+      box.textContent = fa ? 'نگاشت پیشنهادی مطمئنی پیدا نشد؛ نگاشت خودکاری انجام نشد.' : 'No confident EPG mapping found. Nothing was mapped automatically.';
+      return;
+    }
+    box.innerHTML = `<strong>${fa ? 'پیشنهادها — هر مورد نیازمند تأیید جداگانه است:' : 'Suggestions — approve each item individually:'}</strong>` + suggestions.slice(0,20).map(({channel,key}) =>
+      `<div class="setting-row"><span>${escapeHtml(channelDisplayName(channel) || channel.name)} → ${escapeHtml(key)}</span><button type="button" class="btn-secondary" data-epg-confirm="${escapeHtml(channel.key)}" data-epg-key="${escapeHtml(key)}">${fa?'تأیید':'Approve'}</button></div>`).join('');
+    box.querySelectorAll('[data-epg-confirm]').forEach(button => button.addEventListener('click', () => {
+      const channelKey = button.getAttribute('data-epg-confirm');
+      const epgKey = button.getAttribute('data-epg-key');
+      if (!channelKey || !epgKey || !state.epg.map[epgNorm(epgKey)]) return;
+      state.epgMappings[channelKey] = epgKey;
+      persist();
+      button.disabled = true;
+      button.textContent = fa ? 'تأیید شد' : 'Approved';
+      renderConfirmedEpgMappings();
+      updateChannelInfoPanel(getChannelByKey(channelKey));
+      renderEpgGuide();
+    }));
+  }
+
+  function renderConfirmedEpgMappings() {
+    const box = document.getElementById('epgConfirmedMappings');
+    if (!box) return;
+    const entries = Object.entries(state.epgMappings || {});
+    const fa = state.lang === 'fa';
+    if (!entries.length) {
+      box.innerHTML = `<div class="muted-note">${fa ? 'هنوز نگاشتی تأیید نشده است.' : 'No approved mappings yet.'}</div>`;
+      return;
+    }
+    box.innerHTML = entries.slice(0, 200).map(([channelKey, epgKey]) => {
+      const channel = getChannelByKey(channelKey);
+      const label = channel ? channelDisplayName(channel) || channel.name : channelKey;
+      return `<div class="setting-row epg-mapping-row"><span>${escapeHtml(label)} → ${escapeHtml(epgKey)}</span><button class="btn-secondary btn-small" type="button" data-epg-remove="${escapeHtml(channelKey)}">${fa ? 'حذف نگاشت' : 'Remove mapping'}</button></div>`;
+    }).join('');
+    box.querySelectorAll('[data-epg-remove]').forEach(button => button.addEventListener('click', () => {
+      const key = button.getAttribute('data-epg-remove');
+      if (!key || !Object.prototype.hasOwnProperty.call(state.epgMappings, key)) return;
+      delete state.epgMappings[key];
+      persist();
+      renderConfirmedEpgMappings();
+      const channel = getChannelByKey(key);
+      if (channel) updateChannelInfoPanel(channel);
+      renderEpgGuide();
+    }));
+  }
+
+  function renderMirrorStabilityReport() {
+    const box = document.getElementById('playlistAuditResult');
+    const fa = state.lang === 'fa';
+    const periodSelect = document.getElementById('mirrorTrendPeriod');
+    const period = periodSelect ? periodSelect.value : '30';
+    const days = Number(period);
+    const cutoff = Number.isFinite(days) && days > 0 ? Date.now() - days * 24 * 60 * 60 * 1000 : 0;
+    const attempts = (state.playbackAttempts || []).filter(item => ['playing','failed'].includes(item.status) &&
+      (!cutoff || Number(item.endedAt || item.startedAt || 0) >= cutoff));
+    const rows = [];
+    for (const channel of (state.channels || []).slice(0, 500)) {
+      (channel.sources || []).forEach((source, index) => {
+        const samples = attempts.filter(item => item.channelKey === channel.key && item.sourceIndex === index).slice(-8);
+        if (!samples.length) return;
+        const successes = samples.filter(item => item.status === 'playing');
+        const avgStart = successes.length ? Math.round(successes.reduce((sum,item) => sum + (Number(item.durationMs)||0),0) / successes.length) : null;
+        const bandwidth = samples.map(item => Number(item.bandwidthBps)).filter(value => Number.isFinite(value) && value > 0);
+        let trend = fa ? 'نمونهٔ روند کم' : 'few trend samples';
+        if (samples.length >= 4) {
+          const split = Math.floor(samples.length / 2);
+          const older = samples.slice(0, split), recent = samples.slice(split);
+          const rate = list => list.filter(item => item.status === 'playing').length / list.length;
+          const successDelta = rate(recent) - rate(older);
+          const meanStart = list => {
+            const values = list.filter(item => item.status === 'playing').map(item => Number(item.durationMs) || 0);
+            return values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+          };
+          const oldStart = meanStart(older), newStart = meanStart(recent);
+          trend = successDelta > 0.2 || (oldStart != null && newStart != null && newStart < oldStart * 0.8)
+            ? (fa ? 'روبه‌بهبود' : 'improving')
+            : successDelta < -0.2 || (oldStart != null && newStart != null && newStart > oldStart * 1.25)
+              ? (fa ? 'روبه‌افت' : 'declining') : (fa ? 'تقریباً باثبات' : 'roughly stable');
+        }
+        const health = state.channelHealth && state.channelHealth[channel.key];
+        const latency = health && Date.now() - Number(health.checkedAt || 0) < 24*3600000 && Array.isArray(health.mirrors)
+          ? health.mirrors.find(item => item.sourceIndex === index && item.status === 'ok') : null;
+        rows.push({ name: channelDisplayName(channel) || channel.name, index, success: successes.length, total: samples.length, avgStart,
+          bandwidth: bandwidth.length ? Math.round(bandwidth.reduce((a,b)=>a+b,0)/bandwidth.length) : null,
+          latency: latency ? Number(latency.latencyMs) : null, buffer: samples[samples.length-1].bufferMode || 'unknown', trend });
+      });
+    }
+    rows.sort((a,b) => (b.total - a.total) || (a.avgStart || 999999) - (b.avgStart || 999999));
+    const lines = rows.slice(0,12).map(row => `${row.name} #${row.index+1}: ${row.trend}, ${row.success}/${row.total} ${fa?'پخش موفق':'successful starts'}, ${row.avgStart == null ? '—' : row.avgStart+' ms '+(fa?'شروع':'startup')}, ${row.latency == null ? (fa?'تأخیر نامشخص':'latency unknown') : row.latency+' ms '+(fa?'تأخیر دستی':'manual latency')}, ${row.bandwidth == null ? (fa?'پهنای‌باند HLS در دسترس نیست':'HLS bandwidth estimate unavailable') : (row.bandwidth/1000000).toFixed(1)+' Mbps'}, ${fa?'بافر':'buffer'}=${row.buffer}`).join(' · ');
+    if (box) box.textContent = (lines || (fa ? 'هنوز نمونهٔ پخش محلی ثبت نشده است.' : 'No local playback samples yet.')) + (fa
+      ? ' روند تقریبی است: پهنای‌باند فقط اگر HLS گزارش کند؛ تأخیر فقط از آزمون سلامت دستی؛ زمان شروع جانشین تقریبی بافر است. CORS/فایروال می‌توانند نتیجه را نامشخص کنند؛ هیچ آزمون تازه‌ای اجرا نشد.'
+      : ' Estimates only: bandwidth appears only when HLS exposes it; latency comes only from manual health checks; startup time is a rough buffering proxy. CORS/firewalls can make results inconclusive. No new test was run.');
+  }
+
+  function maybeShowPlaylistHealthReport() {
+    if (!state.settings.periodicHealthReport) return;
+    const now = Date.now();
+    if (now - Number(state.lastHealthReportAt || 0) < 24 * 60 * 60 * 1000) return;
+    const report = auditCurrentPlaylist({ quiet: true });
+    state.lastHealthReportAt = now;
+    persist();
+    const summary = state.lang === 'fa'
+      ? `گزارش سلامت: ${report.channels.length} کانال، ${report.duplicateCount} نام تکراری، ${report.missingLink} بدون منبع. آزمون لینک شبکه‌ای همچنان دستی است.`
+      : `Playlist health: ${report.channels.length} channels, ${report.duplicateCount} duplicate names, ${report.missingLink} missing sources. Network link tests remain manual.`;
+    showToast(summary, 'good');
+  }
+
+  function m3uAttribute(value) {
+    return String(value || '').replace(/["\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+  }
+
+  function createCleanPlaylistCopy() {
+    const channels = state.channels || [];
+    if (!channels.length) { showToast(state.lang === 'fa' ? 'پلی‌لیستی بارگذاری نشده است.' : 'No playlist is loaded.', 'error'); return; }
+    const dead = new Set(state.lastLinkProbeDeadUrls || []);
+    const merged = new Map();
+    let duplicateRows = 0, repairedMetadata = 0, removedDead = 0, invalidRows = 0;
+    for (const channel of channels) {
+      const name = channelDisplayName(channel) || channel.name || '';
+      const identity = channelRepairIdentity(channel, name);
+      if (!identity) { invalidRows++; continue; }
+      const sources = (channel.sources || []).filter(source => {
+        const url = String(source && source.url || '').trim();
+        let parsedUrl = null;
+        try { parsedUrl = new URL(url); } catch (_) {}
+        if (!isAllowedStreamUrl(url) || !parsedUrl || !parsedUrl.hostname || /[\s\r\n]/.test(url)) { invalidRows++; return false; }
+        if (dead.has(url)) { removedDead++; return false; }
+        return true;
+      });
+      if (!sources.length) continue;
+      const existing = merged.get(identity);
+      if (existing) {
+        duplicateRows++;
+        const known = new Set(existing.sources.map(source => source.url));
+        existing.sources.push(...sources.filter(source => !known.has(source.url)));
+      } else {
+        const repairedName = name || `Channel ${merged.size + 1}`;
+        const group = inferChannelGroup(channel);
+        if (!channel.tvgName || !channel.group) repairedMetadata++;
+        merged.set(identity, { name: repairedName, tvgId: channel.tvgId || channel.originalTvgId || '',
+          tvgName: channel.tvgName || repairedName, group, logoUrl: safeHttpUrl(channel.logoUrl), sources: sources.slice() });
+      }
+    }
+    if (!merged.size) { showToast(state.lang === 'fa' ? 'کانال قابل‌ترمیمی پیدا نشد.' : 'No channels can be repaired.', 'error'); return; }
+    const fa = state.lang === 'fa';
+    const confirmed = window.confirm(fa
+      ? `نسخهٔ تازه ساخته شود؟\nتکراری‌های ادغام‌شده: ${duplicateRows}\nفرادادهٔ تکمیل‌شده: ${repairedMetadata}\nلینک‌های خرابِ تأییدشده و حذف‌شده: ${removedDead}\nردیف‌های نامعتبر: ${invalidRows}\nگروه‌های حدسی را بازبینی کنید؛ پلی‌لیست اصلی تغییر نمی‌کند.`
+      : `Create a separate cleaned copy?\nDuplicate rows merged: ${duplicateRows}\nMetadata fields filled: ${repairedMetadata}\nConfirmed dead links removed: ${removedDead}\nInvalid rows skipped: ${invalidRows}\nThe source playlist will not be modified.`);
+    if (!confirmed) return;
+    const lines = ['#EXTM3U'];
+    for (const channel of merged.values()) for (const source of channel.sources) {
+      const attrs = [`tvg-id="${m3uAttribute(channel.tvgId)}"`, `tvg-name="${m3uAttribute(channel.tvgName)}"`,
+        `group-title="${m3uAttribute(channel.group)}"`];
+      if (channel.logoUrl) attrs.push(`tvg-logo="${m3uAttribute(channel.logoUrl)}"`);
+      lines.push(`#EXTINF:-1 ${attrs.join(' ')},${m3uAttribute(channel.name)}`, String(source.url).trim());
+    }
+    downloadBlob(lines.join('\n') + '\n', '4kings-tv-cleaned-playlist.m3u');
+    logEvent('good', `Created cleaned playlist copy: ${merged.size} channel identities; source was not modified`);
+    showToast(fa ? 'نسخهٔ ترمیم‌شده دانلود شد؛ پلی‌لیست اصلی دست‌نخورده ماند.' : 'Clean copy downloaded; original playlist was left untouched.', 'good');
+  }
+
   function bindEvents() {
     bindExtraFeatures();
+    let channelListResizeFrame = 0;
+    window.addEventListener('resize', () => {
+      if (channelListResizeFrame) return;
+      channelListResizeFrame = window.requestAnimationFrame(() => {
+        channelListResizeFrame = 0;
+        if (typeof el.channelList._onScrollMore === 'function') el.channelList._onScrollMore();
+      });
+    }, { passive: true });
+    if (el.btnToggleSmartHome) el.btnToggleSmartHome.addEventListener('click', () => {
+      if (state.settings.smartRecommendations === false) return;
+      state.smartHomeExpanded = !state.smartHomeExpanded;
+      renderSmartHome();
+    });
+    const auditButton = document.getElementById('btnPlaylistAudit');
+    if (auditButton) auditButton.addEventListener('click', auditCurrentPlaylist);
+    const playlistChangeFilter = document.getElementById('playlistChangeFilter');
+    if (playlistChangeFilter) playlistChangeFilter.addEventListener('change', renderPlaylistChanges);
+    const playlistChangeButton = document.getElementById('btnShowPlaylistChanges');
+    if (playlistChangeButton) playlistChangeButton.addEventListener('click', renderPlaylistChanges);
+    const mirrorTrendButton = document.getElementById('btnMirrorTrendReport');
+    if (mirrorTrendButton) mirrorTrendButton.addEventListener('click', renderMirrorStabilityReport);
+    const mirrorTrendPeriod = document.getElementById('mirrorTrendPeriod');
+    if (mirrorTrendPeriod) mirrorTrendPeriod.addEventListener('change', renderMirrorStabilityReport);
+    const epgSuggestionButton = document.getElementById('btnSuggestEpgMappings');
+    if (epgSuggestionButton) epgSuggestionButton.addEventListener('click', suggestEpgMappings);
+    const cleanPlaylistButton = document.getElementById('btnCreateCleanPlaylist');
+    if (cleanPlaylistButton) cleanPlaylistButton.addEventListener('click', createCleanPlaylistCopy);
+    const linkProbeButton = document.getElementById('btnProbePlaylistLinks');
+    if (linkProbeButton) linkProbeButton.addEventListener('click', probePlaylistLinks);
+    const periodicHealthReport = document.getElementById('settingPeriodicHealthReport');
+    if (periodicHealthReport) periodicHealthReport.addEventListener('change', () => {
+      state.settings.periodicHealthReport = periodicHealthReport.checked;
+      persist();
+      showToast(state.lang === 'fa' ? 'گزارش سلامت روزانه ذخیره شد' : 'Daily health report preference saved', 'good');
+    });
+    const recommendationFeedback = document.getElementById('settingRecommendationFeedback');
+    if (recommendationFeedback) recommendationFeedback.addEventListener('change', () => {
+      state.settings.recommendationFeedbackEnabled = recommendationFeedback.checked;
+      if (!recommendationFeedback.checked) state.recommendationFeedback = {};
+      persist();
+      renderChannelList();
+      showToast(state.lang === 'fa' ? 'تنظیم ذخیرهٔ بازخورد به‌روز شد' : 'Feedback storage preference saved', 'good');
+    });
+    const smartRecommendations = document.getElementById('settingSmartRecommendations');
+    if (smartRecommendations) smartRecommendations.addEventListener('change', () => {
+      state.settings.smartRecommendations = smartRecommendations.checked;
+      if (!smartRecommendations.checked) state.smartHomeExpanded = false;
+      persist();
+      applyFilter(); renderGroups(); renderChannelList();
+      showToast(state.lang === 'fa' ? 'تنظیم پیشنهادهای محلی ذخیره شد' : 'Local recommendation setting saved', 'good');
+    });
 
     // Nav
     el.navHome.addEventListener('click', () => {
@@ -5265,22 +8293,27 @@
       const key = state.playing.channelKey || state.selectedChannelKey;
       if (key) toggleFavoriteByKey(key);
     });
-    el.btnMute.addEventListener('click', () => {
-      el.video.muted = !el.video.muted;
-      syncMuteButton();
-      applyMultiViewAudio();
-    });
+    el.btnMute.addEventListener('click', toggleMute);
     el.volumeRange.addEventListener('input', () => {
-      const v = Math.max(0, Math.min(100, Number(el.volumeRange.value))) / 100;
-      el.video.volume = v;
-      if (v > 0 && el.video.muted) el.video.muted = false;
+      const percent = Math.max(0, Math.min(100, Number(el.volumeRange.value)));
+      const v = percent / 100;
+      if (state.playing.activeEngine === 'libvlc') {
+        if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: percent }).catch(() => {});
+        if (v > 0 && libVlcMuted) {
+          libVlcMuted = false;
+          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-mute', value: false }).catch(() => {});
+        }
+      } else {
+        el.video.volume = v;
+        if (v > 0 && el.video.muted) el.video.muted = false;
+      }
       syncMuteButton();
-      applyMultiViewAudio();
       persist();
     });
     el.btnPiP.addEventListener('click', togglePiP);
     el.btnFullscreen.addEventListener('click', toggleFullscreen);
     el.btnCopyLink.addEventListener('click', copyCurrentLink);
+    el.btnStreamHeaders.addEventListener('click', openStreamHeadersModal);
     el.btnOpenExternal.addEventListener('click', openCurrentExternal);
 
     // File / URL
@@ -5291,21 +8324,32 @@
     el.urlModalOk.addEventListener('click', submitUrlModal);
     el.urlModalUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitUrlModal(); });
     el.urlModalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.urlModalUrl.focus(); });
+    el.streamHeadersBackdrop.addEventListener('click', closeStreamHeadersModal);
+    el.streamHeadersCancel.addEventListener('click', closeStreamHeadersModal);
+    el.streamHeadersSave.addEventListener('click', saveStreamHeaders);
+    el.streamHeadersReset.addEventListener('click', resetStreamHeaders);
 
     // External links
     el.btnOpenRepo.addEventListener('click', () => openExternal(REPO_WEB));
     el.btnOpenReleases.addEventListener('click', () => openExternal(RELEASES_URL));
 
     // Video events
-    el.video.addEventListener('play', () => { el.btnPlayPause.textContent = '⏸'; notifyPlaybackActive(true); });
-    el.video.addEventListener('playing', () => { clearStartupWatchdog(); notifyPlaybackActive(true); });
-    el.video.addEventListener('pause', () => { el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(isPlaybackActive()); });
+    el.video.addEventListener('play', () => { if (state.playing.activeEngine !== 'libvlc') el.btnPlayPause.textContent = '⏸'; notifyPlaybackActive(isPlaybackActive()); });
+    el.video.addEventListener('playing', () => { if (state.playing.activeEngine === 'libvlc') return; clearStartupWatchdog(); finishPlaybackAttempt('playing'); notifyPlaybackActive(true); });
+    el.video.addEventListener('pause', () => { if (state.playing.activeEngine !== 'libvlc') el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(isPlaybackActive()); });
     el.video.addEventListener('ended', () => { notifyPlaybackActive(isPlaybackActive()); });
-    el.video.addEventListener('waiting', () => { if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)'); });
+    el.video.addEventListener('waiting', () => {
+      if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)');
+      const now = Date.now();
+      if (!el.video.paused && now - (adaptiveState.lastAdviceAt || 0) > 90000) {
+        adaptiveState.lastAdviceAt = now;
+        showToast(state.lang === 'fa' ? 'بافر متوقف شد؛ اتصال را بررسی کنید و در صورت تکرار، کیفیت پایین‌تر یا آینهٔ دیگری را امتحان کنید.' : 'Playback stalled; check the connection, then try lower quality or another mirror if it repeats.', 'warn');
+      }
+    });
     el.video.addEventListener('volumechange', syncMuteButton);
     el.video.addEventListener('error', () => {
       // Native video error (non-hls or hls.js not active)
-      if (hlsInstance) return; // hls.js handles its own errors
+      if (state.playing.activeEngine === 'libvlc' || hlsInstance) return; // hls.js handles its own errors
       const ch = getChannelByKey(state.playing.channelKey);
       if (!ch) return;
       // Don't failover if we just cleared src
@@ -5326,6 +8370,7 @@
       }
 
       if (e.key === 'Escape') {
+        if (el.streamHeadersModal && el.streamHeadersModal.classList.contains('show')) { closeStreamHeadersModal(); return; }
         if (el.urlModal && el.urlModal.classList.contains('show')) { closeUrlModal(); return; }
         if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
         if (document.body.classList.contains('mini-player')) { toggleMiniPlayer(); return; }
@@ -5349,28 +8394,33 @@
         e.preventDefault();
         const v = Math.min(100, Number(el.volumeRange.value) + 5);
         el.volumeRange.value = String(v);
-        el.video.volume = v / 100;
-        if (el.video.muted && v > 0) el.video.muted = false;
+        if (state.playing.activeEngine === 'libvlc') {
+          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v }).catch(() => {});
+          if (v > 0 && libVlcMuted) { libVlcMuted = false; window.desktopAPI.controlLibVlc({ action: 'set-mute', value: false }).catch(() => {}); }
+        } else {
+          el.video.volume = v / 100;
+          if (el.video.muted && v > 0) el.video.muted = false;
+        }
         syncMuteButton();
-        applyMultiViewAudio();
         persist();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         const v = Math.max(0, Number(el.volumeRange.value) - 5);
         el.volumeRange.value = String(v);
-        el.video.volume = v / 100;
+        if (state.playing.activeEngine === 'libvlc') {
+          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v }).catch(() => {});
+        } else el.video.volume = v / 100;
         syncMuteButton();
-        applyMultiViewAudio();
         persist();
       } else if (e.key === 'ArrowLeft') {
-        try { el.video.currentTime = Math.max(0, (el.video.currentTime || 0) - 10); } catch(_){}
+        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: -10000 }).catch(() => {});
+        else try { el.video.currentTime = Math.max(0, (el.video.currentTime || 0) - 10); } catch(_){}
       } else if (e.key === 'ArrowRight') {
-        try { el.video.currentTime = (el.video.currentTime || 0) + 10; } catch(_){}
+        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: 10000 }).catch(() => {});
+        else try { el.video.currentTime = (el.video.currentTime || 0) + 10; } catch(_){}
       } else if (k === 'm') {
-        el.video.muted = !el.video.muted;
-        syncMuteButton();
-        applyMultiViewAudio();
-      } else if (k === 'f') {
+        toggleMute();
+        } else if (k === 'f') {
         toggleFullscreen();
       } else if (k === 'n') {
         playRelative(1);
@@ -5396,7 +8446,7 @@
   }
 
   function syncMuteButton() {
-    const muted = el.video.muted || el.video.volume === 0;
+    const muted = state.playing.activeEngine === 'libvlc' ? (libVlcMuted || Number(el.volumeRange.value) === 0) : (el.video.muted || el.video.volume === 0);
     el.btnMute.textContent = muted ? '🔇' : '🔊';
   }
 
@@ -5408,9 +8458,25 @@
     }
   }
 
+  function refreshActivePlaylistOnStartup() {
+    const pack = getActivePack();
+    const generation = state.packLoadGeneration;
+    loadPack(pack, { force: true, generation })
+      .then(() => { renderPlaylistSyncStatus(); logEvent('info', 'Startup playlist refresh completed: ' + pack.id); })
+      .catch(err => {
+        if (generation !== state.packLoadGeneration) return;
+        const safeError = summarizePlaylistLoadError(err);
+        state.playlistSync = { kind: 'error', packId: pack.id, attemptedAt: Date.now(), error: safeError,
+        verifiedCount: 0, fileCount: 0, diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []) };
+        renderPlaylistSyncStatus();
+        logEvent('warn', 'Startup playlist refresh failed: ' + pack.id + ' (' + safeError + ')');
+      });
+  }
+
   async function init() {
     loadPersisted();
     normalizeSettings();
+    connectEmbeddedEngineEvents();
     applySettingsToUI();
     bindEvents();
 
@@ -5430,7 +8496,7 @@
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.7.1';
+    if (!window._appVersion) window._appVersion = '1.14.2';
 
     // Always-on-top initial state
     try {
@@ -5445,19 +8511,23 @@
     applyNetworkPreferencesToDesktop();
     renderNav();
     renderPacks();
+    if (!state.onboardingComplete) initializeOnboarding();
 
-    // Initial load
-    if (state.nav === 'favorites') {
-      showFavorites();
-    } else if (state.nav === 'recent') {
-      showRecent();
-    } else if (state.nav === 'settings') {
-      showSettings();
-    } else {
-      // Make sure activePackId is valid
-      const exists = getAllPacks().some(p => p.id === state.activePackId);
-      if (!exists) state.activePackId = 'full';
-      await loadAndShowActivePack(false);
+    // Validate the persisted playlist before startup sync, regardless of the
+    // view restored at launch.
+    const exists = getAllPacks().some(p => p.id === state.activePackId);
+    if (!exists) state.activePackId = 'full';
+
+    // Initial load. Always bypass the in-memory playlist cache at startup so
+    // the selected repository playlist is fetched at its latest revision.
+    if (state.onboardingComplete) {
+      if (state.nav === 'favorites') {
+        showFavorites(); refreshBuildMeta(); refreshActivePlaylistOnStartup();
+      } else if (state.nav === 'recent') {
+        showRecent(); refreshBuildMeta(); refreshActivePlaylistOnStartup();
+      } else if (state.nav === 'settings') {
+        showSettings(); refreshBuildMeta(); refreshActivePlaylistOnStartup();
+      } else await loadAndShowActivePack(true);
     }
 
     // Periodic sync (like Android background refresh, but foreground-safe).
@@ -5466,10 +8536,13 @@
 
     // EPG fetch (best effort)
     fetchEpg().catch(()=>{});
+    setInterval(sampleResourceUsage, 5000);
+    setInterval(tuneAdaptiveQuality, 5000);
     setInterval(() => { if (shouldPauseBackgroundWork()) return; fetchEpg().catch(()=>{}); }, 6 * 60 * 60 * 1000);
 
     // Playback stats updater
     setInterval(() => {
+      if (document.hidden || !isPlaybackActive()) return;
       if (hlsInstance) updatePlayStatsFromHls(hlsInstance);
       else if (el.video && !el.video.paused) {
         // native playback: update buffer only
@@ -5484,7 +8557,7 @@
         } catch(_){}
         renderPlayStats();
       }
-    }, 2000);
+    }, 5000);
 
     // Auto-refresh active playlist based on setting (checked every minute).
     const autoRefreshState = { last: Date.now() };
@@ -5495,7 +8568,7 @@
       if (now - autoRefreshState.last < hrs * 60 * 60 * 1000) return;
       if (shouldPauseBackgroundWork()) { logEvent('info', 'Auto-refresh deferred (playback active / anti-lag).'); return; }
       autoRefreshState.last = now;
-      if (state.nav === 'home' && !state.loading) {
+      if (state.nav === 'home' && !state.loading && !state.refreshing) {
         loadAndShowActivePack(true).catch(() => {});
       } else {
         refreshBuildMeta();

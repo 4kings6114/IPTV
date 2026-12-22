@@ -1,0 +1,94 @@
+# 4Kings TV Desktop changelog
+
+## 1.14.3 — Windows release
+
+- Updated Electron to 45.8.2 and the Windows build toolchain; removed the unused Electron Packager route and applied safe overrides for vulnerable build-time archive dependencies.
+- Reduced the shared brand/app PNG from 1024×1024 (783 KB) to 512×512 (207 KB) while preserving the existing Windows multi-resolution ICO.
+- Changed channel artwork to `object-fit: contain` so wide/tall station marks are not cropped; lazy image decoding now keeps logo work off the initial render path.
+- Includes source-scoped per-URL User-Agent, Referer and Origin settings with explicit host restrictions and a warning about local unencrypted storage and unsupported libVLC Origin.
+- Added policy checks for logo dimensions, asset size, rendering behavior, and stream-header isolation.
+
+## 1.14.2 — Windows release
+
+- Improved repository playlist delivery with shorter bounded retries, schema-1 publication-manifest SHA-256/size/channel-count verification, strict last-good cache validation, and a cache size cap that includes the main playlist.
+- Made playlist refresh transactional: the displayed catalog and active stream stay in place until a verified replacement is ready; added endpoint/revision/integrity/cache status, complete IndexedDB caching for primary and alternate playlists, and concise actionable sync errors.
+- Recommendation votes now influence local programme ranking, and each personalized suggestion shows why it was selected.
+- Added selectable 7/30/90-day windows to the local mirror stability trend report.
+- Added a review/remove list for user-approved EPG mappings and filtered playlist change details for added, removed, or updated entries; stream URLs are never shown in the change list.
+- Kept home recommendations collapsed until requested, compacted the header/player controls, removed the internal category-pill scrollbar, and expanded the About explanation.
+- Added Node-based UI/button smoke tests.
+
+## 1.13.0 — 2026-12-16
+
+- Added local mirror quality estimates from playback startup/failure history, manually measured latency, available HLS bandwidth estimates, and buffer-mode history; mirror selection no longer launches automatic network probes. Reports explain CORS and inconclusive results.
+- Added local helpful/not-helpful feedback for home suggestions with a setting to disable feedback collection.
+- Added suggested EPG channel mappings for channels without IDs; each mapping requires individual user approval and no automatic mapping is applied.
+- Added hidden playlist duplicate detection by EPG ID or identical source URL; suggestions never merge channels.
+- Added a local mirror stability trend report with explicit limits on bandwidth/latency evidence and CORS.
+- Backup exports omit recent-channel history and viewing habits by default; a separate confirmation is required to include them, including in encrypted exports.
+- Added early buffering/dropped-frame warnings and richer mirror-versus-network troubleshooting.
+- Added a user-confirmed cleaned-playlist export, equivalent-channel suggestions, and optional daily structural health reports.
+- Added local semantic EPG topic search and taste-aware programme recommendations.
+- Added password-encrypted portable backup/sync using PBKDF2 and AES-GCM; import merges user data and no cloud service is involved.
+
+## 1.12.0 — 2026-12-16
+
+- Added an opt-in playlist link tester with bounded concurrency, clear 404/410 and server-error reporting, and explicit inconclusive states for opaque/CORS/network results.
+- Improved mirror selection by combining endpoint responsiveness with locally stored successful-start and failure history; no stream URLs are stored in playback diagnostics.
+- Added local, per-profile time-of-day watch habits to recommendations, with a toggle to disable personalization.
+- Added Persian/English alias and typo-tolerant search for channels and EPG programmes.
+- Added EPG reminder overlap notices that name the conflicting programmes.
+- Added concise troubleshooting guidance for network, media, timeout, and invalid-source playback failures.
+- Added a compact personalized home panel for favorites, recent channels, and programmes starting in the next six hours.
+- Added bilingual update/EPG notices and playlist quality audit reporting.
+
+## 1.11.1 — 2026-12-16
+
+- Enlarged the 16:9 playback stage and separated it visually from the controls.
+- Removed the featured-channel hero card to reduce initial-screen clutter.
+- Collapsed channel diagnostics behind an accessible disclosure, hidden on first view.
+- Rendered mirror health-check results with text nodes instead of HTML interpolation.
+
+## 1.11.0 — 2026-12-16
+
+- Added a first-run setup wizard for language, starting playlist, and Resource Saver.
+- Added Electron process CPU/RAM telemetry with rolling samples and separate idle/playback CPU averages.
+- Added optional HLS adaptive quality adjustments based on dropped video frames, with gradual recovery and existing quality caps respected.
+- Replaced incremental channel accumulation with a viewport-windowed list in list/compact modes; grid mode retains chunked rendering.
+- Separated profile settings, language, volume, playback mode, playlists, favorites, history, and related channel data; backup import/export includes profile snapshots.
+- Clarified that Audio-only mode hides video but cannot turn a video stream into a true audio-only stream.
+- Made mirror health checks concurrent in batches with a shorter per-mirror timeout.
+- Added local XMLTV import and compressed disk cache, used as an offline EPG fallback; remote EPG results are cached too.
+- Added in-app Windows installer download progress and SHA-256 verification against the official release checksum file before explicit user-approved launch.
+
+## 1.10.1 — 2026-12-16
+
+- Reduced HLS live/back-buffer defaults; removed misleading 15/30-minute “disk” modes that actually retained media in RAM.
+- Enabled Resource Saver by default (including for existing installs), with a bounded buffer and a 720p HLS cap; users can turn it off or choose a higher quality.
+- Fixed dark/light settings selects, option menus, and accessible toggle controls for readable contrast.
+- Resource Saver disables costly glass blur and perpetual live-indicator animation.
+
+
+## 1.10.0 — 2026-12-16
+
+- Enabled Chromium web security and renderer sandboxing; stream and logo URLs are strictly validated.
+- Reduced hidden-window CPU use with background throttling and less frequent playback-stat updates.
+- Fixed CSS URL escaping for featured channel artwork and removed an accumulating channel-list scroll handler.
+- Improved contrast and visibility of settings navigation and controls.
+
+## 1.9.0 — 2026-12-16
+
+- Added an optional playlist-change summary after refresh, showing added, removed, and quality/link-updated channel counts.
+
+## 1.8.0 — 2026-12-16
+
+- Added desktop notifications for EPG reminders; clicking a notification returns to the related channel.
+- Expanded the EPG guide to search programmes across filtered channels and show live programmes.
+- Added per-mirror playback attempt timing and clearer HTTP, timeout, and inconclusive CORS diagnostics.
+- Improved channel search with Persian/Arabic digit normalization, channel numbers, and M3U TVG aliases; added a favorites-only filter.
+- Introduced validated schema-2 backups with an import preview, confirmation, and fuller state coverage.
+- Removed Windows multi-view playback; single-player, PiP, and mini-player remain.
+
+## 1.7.1
+
+- Previous Windows Desktop release.

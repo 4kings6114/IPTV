@@ -47,3 +47,10 @@ desktop/*.exe
 
 # Design mockups (local previews)
 desktop/design-samples/
+
+# Windows desktop build outputs and local dependencies
+desktop/node_modules/
+desktop/build-desktop.log
+# Locally staged VLC runtime binaries; preserve the packaging instructions only.
+desktop/vendor/vlc/**
+!desktop/vendor/vlc/README.txt

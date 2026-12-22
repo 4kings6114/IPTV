@@ -2,7 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktopAPI', {
   setStreamHeaders: (payload) => ipcRenderer.invoke('set-stream-headers', payload),
-  openM3uFile: () => ipcRenderer.invoke('open-m3u-file'),
+  fetchRepositoryFile: (payload) => ipcRenderer.invoke('fetch-repository-file', payload),
+  openM3uFile: (extensions) => ipcRenderer.invoke('open-m3u-file', extensions),
   saveTextFile: (opts) => ipcRenderer.invoke('save-text-file', opts),
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
@@ -14,8 +15,34 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   showWindow: () => ipcRenderer.invoke('show-window'),
   quitApp: () => ipcRenderer.invoke('quit-app'),
   openInVlc: (url) => ipcRenderer.invoke('open-in-vlc', url),
+  getLibVlcStatus: () => ipcRenderer.invoke('get-libvlc-status'),
+  playLibVlc: (payload) => ipcRenderer.invoke('libvlc-play', payload),
+  controlLibVlc: (payload) => ipcRenderer.invoke('libvlc-control', payload),
+  onLibVlcPlaybackEvent: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, payload) => cb(payload);
+    ipcRenderer.on('libvlc-playback-event', listener);
+    return () => ipcRenderer.removeListener('libvlc-playback-event', listener);
+  },
+  onLibVlcStatus: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, status) => cb(status);
+    ipcRenderer.on('libvlc-engine-status', listener);
+    return () => ipcRenderer.removeListener('libvlc-engine-status', listener);
+  },
   setNetworkPreferences: (prefs) => ipcRenderer.invoke('set-network-preferences', prefs),
   setPlaybackActive: (active) => ipcRenderer.invoke('set-playback-active', active),
+  getResourceUsage: () => ipcRenderer.invoke('get-resource-usage'),
+  downloadVerifiedUpdate: (payload) => ipcRenderer.invoke('download-verified-update', payload),
+  onUpdateDownloadProgress: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, progress) => cb(progress);
+    ipcRenderer.on('update-download-progress', listener);
+    return () => ipcRenderer.removeListener('update-download-progress', listener);
+  },
+  openEpgFile: (extensions) => ipcRenderer.invoke('open-epg-file', extensions),
+  getCachedEpg: () => ipcRenderer.invoke('get-cached-epg'),
+  cacheEpg: (content) => ipcRenderer.invoke('cache-epg', content),
   onTrayCommand: (cb) => {
     if (typeof cb !== 'function') return () => {};
     const listener = (_event, cmd) => cb(cmd);

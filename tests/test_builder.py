@@ -570,4 +570,3 @@ class PlaybackPolicyTests(unittest.TestCase):
         self.assertEqual(risk["channels"][0]["name"], failing.name)
         self.assertEqual(risk["channels"][0]["status"], "restricted")
         self.assertEqual(_at_risk_rows([healthy], results, {}), {})
-
