@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
@@ -54,6 +53,7 @@ import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.data.LibVlcPlaybackSpec
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamingTrafficGuard
+import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
 import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
@@ -328,7 +328,7 @@ private fun LibVlcPlayerScreen(
                     ) {
                         Button(onClick = onTogglePlayback) {
                             Icon(
-                                imageVector = if (status == LibVlcPlaybackStatus.PLAYING) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                imageVector = if (status == LibVlcPlaybackStatus.PLAYING) AppIcons.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = null,
                                 modifier = Modifier.size(19.dp),
                             )
