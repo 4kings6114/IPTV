@@ -489,6 +489,14 @@ def sample_channels(
             entry["issue_streak"] = streak
         if streak >= 2:
             entry["repeated_issue"] = True
+        # Consecutive hard decode failures only (timeouts/anomalies do not
+        # count): three strikes across separate runs quarantine the channel.
+        prev_fail = prior.get("fail_streak", 0) if isinstance(prior, dict) else 0
+        if type(prev_fail) is not int or prev_fail < 0:
+            prev_fail = 0
+        fail_streak = prev_fail + 1 if entry.get("status") == "failed" else 0
+        if fail_streak:
+            entry["fail_streak"] = fail_streak
         if (
             has_issue
             and channel.identity in watched

@@ -78,6 +78,50 @@ def reliability(record: dict, now: str | None = None, days: int = 30) -> dict:
     }
 
 
+def uptime(record: dict, now: str | None = None, days: int = 30) -> dict:
+    """Raw observed success ratio for one link (bounded daily buckets).
+
+    Unlike `reliability()` there is no neutral prior or decay: this is the
+    plain percentage of healthy checks among observations that actually
+    happened in the window, and it stays `None` until anything was observed.
+    """
+    try:
+        stamp = datetime.fromisoformat(now) if now else datetime.now(timezone.utc)
+        today = stamp.astimezone(timezone.utc).date()
+    except (TypeError, ValueError):
+        today = datetime.now(timezone.utc).date()
+    ok_total = total = observed_days = 0
+    seen_days: set[str] = set()
+    for item in (
+        record.get("daily", [])
+        if isinstance(record, dict) and isinstance(record.get("daily"), list)
+        else []
+    ):
+        try:
+            date_key = str(item.get("date", ""))
+            age = (today - datetime.strptime(date_key, "%Y-%m-%d").date()).days
+            ok, failed = item.get("ok"), item.get("failed")
+            if (
+                not 0 <= age < days
+                or not all(type(value) is int and 0 <= value <= 24 for value in (ok, failed))
+                or not 0 < ok + failed <= 24
+                or date_key in seen_days
+            ):
+                continue
+            seen_days.add(date_key)
+            ok_total += ok
+            total += ok + failed
+            observed_days += 1
+        except (KeyError, TypeError, ValueError):
+            continue
+    return {
+        "percent": round(100 * ok_total / total) if total else None,
+        "observed_days": observed_days,
+        "observations": total,
+        "window_days": days,
+    }
+
+
 def stability_rank(record: dict) -> int:
     score = reliability(record)
     # Neutral prior for unknown links; only three distinct observed UTC dates

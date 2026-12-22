@@ -290,8 +290,33 @@ class ManualPlaylistAndWorkflowContractsTests(unittest.TestCase):
         guide_script = (ROOT / "tools/stage_pages_guide.py").read_text(encoding="utf-8")
         self.assertIn('cron: "0 3,15 * * *"', wf)
         self.assertIn("weekly_playback=true", wf)
+        self.assertIn("== '3'", wf)
+        self.assertIn('10#$(date -u +%H) == 15', wf)
         self.assertIn("indian-guide.xml.gz", guide_script)
         self.assertIn("matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
+
+    def test_dashboard_epg_alias_download_and_stable_playlist_link(self):
+        html = render_dashboard(
+            {
+                "channels": 1,
+                "channel_catalog": [],
+                "stable": {"channels": 5, "uptime_min": 90, "days_min": 7},
+                "epg": {
+                    "enabled": True,
+                    "name_suggestions": [
+                        {"id": "z.in", "name": "Zee TV", "candidates": ["guide.zee"]}
+                    ],
+                    "aliases": {"old.in": "guide.old"},
+                },
+            }
+        )
+        self.assertIn('"stable":{"channels":5', html)
+        self.assertIn('"name_suggestions":[{"id":"z.in"', html)
+        self.assertIn("دانلود epg_aliases.json", html)
+        self.assertIn("if(report.stable)", html)
+        plain = render_dashboard({"channels": 1, "channel_catalog": []})
+        self.assertNotIn('"stable":', plain)
+        self.assertNotIn('"name_suggestions":', plain)
 
     def test_dashboard_contains_ux_upgrades_without_unsafe_sinks(self):
         html = render_dashboard({"channels": 1, "channel_catalog": []})

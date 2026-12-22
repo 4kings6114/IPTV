@@ -28,6 +28,26 @@ class PlaybackTests(unittest.TestCase):
     def setUp(self):
         self.config = settings(playback=PlaybackOptions(enabled=True))
 
+    def test_fail_streak_counts_hard_failures_and_resets_on_decode(self):
+        item = channel()
+        failed = {"status": "failed", "reason": "Decoder failed or produced no audio/video"}
+        _report, state = sample_channels([item], self.config, {}, )
+        with patch("iptv_builder.playback.sample", return_value=failed):
+            _report, state = sample_channels([item], self.config, {})
+            self.assertEqual(state[item.probe_key].get("fail_streak"), 1)
+            _report, state = sample_channels([item], self.config, state)
+            self.assertEqual(state[item.probe_key].get("fail_streak"), 2)
+        with patch(
+            "iptv_builder.playback.sample",
+            return_value={"status": "decoded", "resolution": 720},
+        ):
+            _report, state = sample_channels([item], self.config, state)
+        self.assertNotIn("fail_streak", state[item.probe_key])
+        # Timeouts are not hard failures and never start a strike.
+        with patch("iptv_builder.playback.sample", return_value={"status": "timeout"}):
+            _report, state = sample_channels([item], self.config, state)
+        self.assertNotIn("fail_streak", state[item.probe_key])
+
     @patch("iptv_builder.playback.shutil.which", side_effect=lambda name: "/bin/" + name)
     @patch(
         "iptv_builder.playback._run",

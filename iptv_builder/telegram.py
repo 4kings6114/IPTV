@@ -108,9 +108,19 @@ def message_text(
     lines = [
         title,
         f"کانال‌ها: {report.get('channels', '?')}",
-        f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
+        f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}"
+        + (
+            f" | قرنطینه پخش: {report.get('quarantined', 0)}"
+            if report.get("quarantined")
+            else ""
+        ),
         f"تغییر آدرس: {report.get('changed_urls', 0)} | کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
     ]
+    risk = report.get("at_risk")
+    if isinstance(risk, dict) and risk.get("count"):
+        lines.append(
+            f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
+        )
     if report.get("mode") == "quick":
         lines.append("حالت سریع: سلامت، EPG و پخش دوباره بررسی نشد؛ نتایج قبلی حفظ شد.")
     else:

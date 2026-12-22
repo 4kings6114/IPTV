@@ -95,8 +95,13 @@ jobs:
             exit 1
           fi
           weekly_playback=false
-          if [[ "$EVENT_NAME" == 'schedule' ]] && [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
-            weekly_playback=true
+          if [[ "$EVENT_NAME" == 'schedule' ]]; then
+            if [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
+              weekly_playback=true
+            elif [[ "$(date -u +%u)" == '3' ]] && (( 10#$(date -u +%H) == 15 )); then
+              # Mid-week second window so time-dependent streams are sampled too.
+              weekly_playback=true
+            fi
           fi
           playback_enabled=false
           if [[ "$PLAYBACK_CHECKS" == 'true' || "$weekly_playback" == 'true' ]]; then

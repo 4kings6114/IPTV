@@ -370,7 +370,7 @@
     "dead_hours": 72,
     "dead_max_hours": 168,
     "dead_after_failures": 5,
-    "restricted_hours": 24
+    "restricted_hours": 12
   },
   "host_limit": {
     "concurrent": 4,

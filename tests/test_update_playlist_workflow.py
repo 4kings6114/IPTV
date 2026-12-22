@@ -21,6 +21,18 @@ class UpdatePlaylistWorkflowContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.workflow = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
 
+    def test_geo_probe_workflow_probes_three_runners_and_commits_report(self):
+        wf = (ROOT / ".github/workflows/geo-probe.yml").read_text(encoding="utf-8")
+        self.assertIn("ubuntu-latest", wf)
+        self.assertIn("windows-latest", wf)
+        self.assertIn("macos-latest", wf)
+        self.assertIn("fail-fast: false", wf)
+        self.assertIn("python -m iptv_builder.geo_probe probe", wf)
+        self.assertIn("python -m iptv_builder.geo_probe merge", wf)
+        self.assertIn("git add -- geo_report.json", wf)
+        self.assertIn("contents: write", wf)
+        self.assertNotIn("secrets.", wf)
+
     def test_schedule_modes_branch_guard_and_permissions_are_explicit(self):
         self.assertIn('cron: "0 3,15 * * *"', self.workflow)
         self.assertIn("options: [normal, quick, full]", self.workflow)
@@ -452,6 +464,12 @@ class StageGeneratedFilesTests(unittest.TestCase):
             with_success[-len(INDIAN_NAMES) :],
             [f"indian/{name}" for name in INDIAN_NAMES],
         )
+
+    def test_stable_playlist_is_allowlisted_for_main_and_indian(self):
+        from tools.stage_generated_files import INDIAN_NAMES, ROOT_NAMES
+
+        self.assertIn("playlist-stable.m3u", ROOT_NAMES)
+        self.assertIn("playlist-stable.m3u", INDIAN_NAMES)
 
     def test_unsafe_profile_names_are_rejected(self):
         from tools.stage_generated_files import build_names
