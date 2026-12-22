@@ -167,14 +167,26 @@ data class StreamSource(
     val referer: String = "",
     val origin: String = "",
     val isBackup: Boolean = false,
+    /** Playlist-supplied secrets; only the internal HTTP player may use these, same-origin only. */
+    val sensitiveHeaders: Map<String, String> = emptyMap(),
 ) {
+    /** Headers safe to hand off to another app; Cookie and Authorization intentionally excluded. */
     fun headers(): Map<String, String> {
         val map = LinkedHashMap<String, String>(3)
-        if (userAgent.isNotBlank()) map["User-Agent"] = userAgent
-        if (referer.isNotBlank()) map["Referer"] = referer
-        if (origin.isNotBlank()) map["Origin"] = origin
+        StreamHeaderPolicy.parseHeader("User-Agent", userAgent)?.let { map[it.first] = it.second }
+        StreamHeaderPolicy.parseHeader("Referer", referer)?.let { map[it.first] = it.second }
+        StreamHeaderPolicy.parseHeader("Origin", origin)?.let { map[it.first] = it.second }
         return map
     }
+
+    /** Request headers for the built-in player, with playlist credentials separately validated. */
+    fun internalHeaders(): Map<String, String> = LinkedHashMap(headers()).apply {
+        putAll(StreamHeaderPolicy.sanitizeSensitiveHeaders(sensitiveHeaders))
+    }
+
+    override fun toString(): String =
+        "StreamSource(label=$label, quality=$quality, isBackup=$isBackup, " +
+            "headerNames=${(headers().keys + StreamHeaderPolicy.sanitizeSensitiveHeaders(sensitiveHeaders).keys).sorted()})"
 }
 
 @Immutable

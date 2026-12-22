@@ -81,6 +81,67 @@ class BackupDatabaseTest {
         }
     }
 
+    @Test fun streamCredentialsAreEncryptedInChannelStorageAndNotIncludedInExternalHeaders() {
+        val name = "stream-header-storage-test.db"
+        context.deleteDatabase(name)
+        val cookie = "session=private-cookie-value"
+        val authorization = "Bearer private-access-token"
+        try {
+            LocalDatabase(context, name).use { db ->
+                db.replaceChannels(
+                    "headers",
+                    listOf(
+                        Channel(
+                            key = "protected-channel",
+                            packId = "headers",
+                            number = null,
+                            name = "Protected channel",
+                            cleanName = "Protected channel",
+                            group = "Test",
+                            tvgId = "",
+                            originalTvgId = "",
+                            canonicalId = "",
+                            logoUrl = "",
+                            country = "",
+                            language = "",
+                            quality = "",
+                            sources = listOf(
+                                StreamSource(
+                                    url = "https://cdn.example/live.m3u8",
+                                    label = "Primary",
+                                    sensitiveHeaders = mapOf(
+                                        "Cookie" to cookie,
+                                        "Authorization" to authorization,
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+
+                val storedJson = db.readableDatabase.rawQuery(
+                    "SELECT sources_json FROM channels WHERE pack_id = ? AND channel_key = ?",
+                    arrayOf("headers", "protected-channel"),
+                ).use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    cursor.getString(0)
+                }
+                assertFalse(storedJson.contains(cookie))
+                assertFalse(storedJson.contains(authorization))
+                assertFalse(storedJson.contains("Cookie"))
+                assertFalse(storedJson.contains("Authorization"))
+
+                val restored = db.getChannels("headers").single().primarySource
+                assertEquals(cookie, restored.sensitiveHeaders["Cookie"])
+                assertEquals(authorization, restored.sensitiveHeaders["Authorization"])
+                assertFalse(restored.headers().containsKey("Cookie"))
+                assertFalse(restored.headers().containsKey("Authorization"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
     @Test fun failedRestoreRollsBackNestedMutationsAndBackupRoundTrips() {
         val name = "restore-test.db"
         context.deleteDatabase(name)

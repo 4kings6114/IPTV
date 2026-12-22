@@ -21,6 +21,7 @@ import io.github.fourkings6114.iptv.data.ParentalLock
 import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.SmartIpv4FirstDns
+import io.github.fourkings6114.iptv.data.StreamHeaderPolicy
 import io.github.fourkings6114.iptv.data.StreamSource
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.data.UserSettings
@@ -75,6 +76,70 @@ class CoreParsersTest {
         assertEquals("https://cdn.example/pipe.m3u8", second.url)
         assertEquals("PipeAgent/1.0", second.userAgent)
         assertEquals("https://ref.test/", second.referer)
+    }
+
+    @Test
+    fun m3uParserKeepsSensitiveHeadersInternalAndScopesThemToTheStreamOrigin() {
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1 tvg-id="Header.test",Header protected channel
+            #EXTVLCOPT:http-user-agent=HeaderAgent/1.0
+            #EXTVLCOPT:http-referrer=https://portal.example/watch
+            #EXTVLCOPT:http-origin=https://portal.example
+            #EXTVLCOPT:http-cookie=session=vlc-secret
+            #EXTVLCOPT:http-authorization=Bearer vlc-token
+            https://cdn.example/live.m3u8
+            #EXTINF:-1 tvg-id="Pipe.test",Header pipe channel
+            https://pipe.example/live.m3u8|Cookie=session%3Dpipe-secret&Authorization=Bearer+pipe-token&Origin=https%3A%2F%2Fportal.example
+            #EXTINF:-1 tvg-id="Kodi.test",Kodi header channel
+            #KODIPROP:inputstream.adaptive.stream_headers=User-Agent=KodiAgent%2F1.0&Cookie=kodi%3Dsecret&Authorization=Bearer%20kodi-token
+            https://kodi.example/live.m3u8
+        """.trimIndent()
+
+        val entries = M3uParser.parseRaw(playlist)
+        assertEquals(3, entries.size)
+        assertEquals(
+            mapOf("Cookie" to "session=vlc-secret", "Authorization" to "Bearer vlc-token"),
+            entries[0].sensitiveHeaders,
+        )
+        assertEquals(
+            mapOf("Cookie" to "session=pipe-secret", "Authorization" to "Bearer+pipe-token"),
+            entries[1].sensitiveHeaders,
+        )
+        assertEquals(
+            mapOf("Cookie" to "kodi=secret", "Authorization" to "Bearer kodi-token"),
+            entries[2].sensitiveHeaders,
+        )
+        assertEquals("KodiAgent/1.0", entries[2].userAgent)
+
+        val source = M3uParser.buildChannelsWithMirrors("headers", entries.take(1))
+            .single().primarySource
+        assertFalse(source.headers().containsKey("Cookie"))
+        assertFalse(source.headers().containsKey("Authorization"))
+        assertFalse(source.toString().contains("vlc-secret"))
+        assertFalse(entries[0].toString().contains("vlc-token"))
+
+        val attempt = StreamUrlHelper.buildAttempts(source).first()
+        assertEquals("session=vlc-secret", attempt.headersForRequest()["Cookie"])
+        assertEquals("Bearer vlc-token", attempt.headersForRequest()["Authorization"])
+        assertEquals("https://portal.example/watch", attempt.headersForRequest()["Referer"])
+        assertEquals("https://cdn.example:443", attempt.headerOrigin)
+
+        val crossOrigin = StreamHeaderPolicy.headersForRequest(
+            mapOf(
+                "User-Agent" to "SafeAgent/1.0",
+                "Referer" to "https://portal.example/watch",
+                "Origin" to "https://portal.example",
+                "Cookie" to "session=do-not-leak",
+                "Authorization" to "Bearer do-not-leak",
+            ),
+            streamOrigin = "https://cdn.example:443",
+            requestUrl = "https://media.other.example/segment.ts",
+        )
+        assertEquals(mapOf("User-Agent" to "SafeAgent/1.0"), crossOrigin)
+        assertNull(StreamHeaderPolicy.originOf("file:///private/stream.m3u8"))
+        assertNull(StreamHeaderPolicy.parseHeader("X-Unapproved-Header", "value"))
+        assertNull(StreamHeaderPolicy.parseHeader("Cookie", "bad\r\nAuthorization: injected"))
     }
 
     @Test

@@ -13,6 +13,8 @@ import org.json.JSONObject
  * on target hardware rather than assuming a fixed sync duration.
  */
 class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOpenHelper(context, databaseName, null, DB_VERSION) {
+    private val secureCredentialStore = SecureCredentialStore(context.applicationContext)
+
     init {
         setWriteAheadLoggingEnabled(true)
     }
@@ -1151,15 +1153,26 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
     private fun encodeSources(sources: List<StreamSource>): String {
         val arr = JSONArray()
         for (s in sources) {
+            val safeHeaders = s.headers()
+            val sensitiveHeaders = StreamHeaderPolicy.sanitizeSensitiveHeaders(s.sensitiveHeaders)
             arr.put(
                 JSONObject().apply {
                     put("u", s.url)
                     put("l", s.label)
                     if (s.quality.isNotEmpty()) put("q", s.quality)
-                    if (s.userAgent.isNotEmpty()) put("ua", s.userAgent)
-                    if (s.referer.isNotEmpty()) put("ref", s.referer)
-                    if (s.origin.isNotEmpty()) put("org", s.origin)
+                    safeHeaders["User-Agent"]?.let { put("ua", it) }
+                    safeHeaders["Referer"]?.let { put("ref", it) }
+                    safeHeaders["Origin"]?.let { put("org", it) }
                     if (s.isBackup) put("b", true)
+                    if (sensitiveHeaders.isNotEmpty()) {
+                        val plaintext = JSONObject().apply {
+                            sensitiveHeaders.forEach { (name, value) -> put(name, value) }
+                        }.toString()
+                        // Never fall back to plaintext if Android Keystore is temporarily unavailable.
+                        secureCredentialStore.encryptForLocalStorage(plaintext)
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { put("sh", it) }
+                    }
                 }
             )
         }
@@ -1182,10 +1195,26 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
                     referer = o.optString("ref", ""),
                     origin = o.optString("org", ""),
                     isBackup = o.optBoolean("b", false),
+                    sensitiveHeaders = decodeSensitiveHeaders(o.optString("sh", "")),
                 )
             )
         }
         return out
+    }
+
+    private fun decodeSensitiveHeaders(encrypted: String): Map<String, String> {
+        val plaintext = secureCredentialStore.decryptFromLocalStorage(encrypted)
+        if (plaintext.isEmpty()) return emptyMap()
+        val obj = runCatching { JSONObject(plaintext) }.getOrNull() ?: return emptyMap()
+        val decoded = LinkedHashMap<String, String>(2)
+        val keys = obj.keys()
+        while (keys.hasNext()) {
+            val name = keys.next()
+            StreamHeaderPolicy.parseHeader(name, obj.optString(name, ""))?.let { (header, value) ->
+                if (StreamHeaderPolicy.isSensitive(header)) decoded[header] = value
+            }
+        }
+        return decoded
     }
 
     companion object {

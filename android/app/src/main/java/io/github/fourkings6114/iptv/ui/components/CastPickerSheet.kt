@@ -275,12 +275,20 @@ fun CastPickerSheet(
                 }
             }
 
-            if (source.headers().isNotEmpty()) {
+            if (source.headers().isNotEmpty() || source.sensitiveHeaders.isNotEmpty()) {
+                val sensitiveHeadersStayLocal = source.sensitiveHeaders.isNotEmpty()
                 Text(
-                    text = tr(
-                        "توجه: برخی شبکه‌های دارای هدر اختصاصی (#EXTVLCOPT) روی Chromecast معمولی نیاز به Web Video Caster یا VLC دارند.",
-                        "Note: Some streams with extra playback settings may work better via Web Video Caster or VLC.",
-                    ),
+                    text = if (sensitiveHeadersStayLocal) {
+                        tr(
+                            "برای حفظ امنیت، Cookie و Authorization فقط در پلیر داخلی و برای همان سرور استفاده می‌شوند و به اپ‌های بیرونی فرستاده نمی‌شوند.",
+                            "For safety, Cookie and Authorization are used only by the built-in player for that server and are never sent to external apps.",
+                        )
+                    } else {
+                        tr(
+                            "توجه: برخی شبکه‌های دارای هدر اختصاصی (#EXTVLCOPT) روی Chromecast معمولی نیاز به Web Video Caster یا VLC دارند.",
+                            "Note: Some streams with extra playback settings may work better via Web Video Caster or VLC.",
+                        )
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.gold,
                 )
