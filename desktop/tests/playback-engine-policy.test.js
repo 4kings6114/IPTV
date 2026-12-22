@@ -94,7 +94,7 @@ function makeM3uParser(state, recordLimit = 100000) {
 }
 
 test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
-  assert.equal(packageJson.version, '1.14.3');
+  assert.equal(packageJson.version, '1.14.4');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
   assert.equal(packageJson.engines.node, '>=22.22.2');

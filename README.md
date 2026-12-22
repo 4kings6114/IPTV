@@ -47,7 +47,7 @@
 
 فایل‌های قابل‌دریافت و نسخه‌های جاری را از [صفحهٔ Releases](https://github.com/4kings6114/IPTV/releases) ببینید. انتشار Android با روند نسخه‌بندی خود و Desktop با تگ‌های `desktop-vX.Y.Z` انجام می‌شود؛ این دو روند مستقل‌اند.
 
-- **Electron Desktop:** نسخهٔ مستندشدهٔ این شاخه `1.14.3` است؛ نصب‌کنندهٔ Windows، ZIP و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.3) قرار دارند.
+- **Electron Desktop:** نسخهٔ بعدی `1.14.4` در حال آماده‌سازی است؛ پس از انتشار، نصب‌کنندهٔ Windows، ZIP و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.4) قرار می‌گیرند.
 - **WPF Desktop:** کد و راهنمای نصب در `desktop-wpf/` است؛ برای فایل‌های انتشار به صفحهٔ Releases و workflow اختصاصی آن مراجعه کنید.
 - **Android:** APKها و checksumها از همان صفحهٔ Releases در دسترس‌اند؛ راهنمای flavorها، نصب و امضا در [راهنمای فارسی Android](android/README.fa.md) آمده است.
 
@@ -55,10 +55,10 @@
 
 ## اپ دسکتاپ Windows: 4Kings TV Desktop
 
-نسخهٔ Electron دسکتاپ **Windows x64** پلی‌لیست‌های مخزن یا M3U دلخواه را می‌خواند؛ این برنامه فقط پلیر است و استریم ویدئویی را میزبانی نمی‌کند. نسخهٔ عمومی مستندشده **1.14.3** شامل هدرهای قابل‌تنظیم و محدود به میزبان منبع، لوگوی بهینه‌شده و موتور Electron به‌روز است.
+نسخهٔ Electron دسکتاپ **Windows x64** پلی‌لیست‌های مخزن یا M3U دلخواه را می‌خواند؛ این برنامه فقط پلیر است و استریم ویدئویی را میزبانی نمی‌کند. نسخهٔ بعدی **1.14.4** پس از تأیید ساخت Windows و انتشار رسمی در دسترس خواهد بود.
 
-- [دریافت نصب‌کنندهٔ پایدار Windows](https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.3/4KingsTV-Desktop-1.14.3-Setup.exe)
-- [صفحهٔ انتشار و فایل‌های checksum](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.3)
+- [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.4) (پس از انتشار)
+- [راهنمای دسکتاپ](desktop/README.md)
 - پلی‌لیست‌های مخزن از GitHub Pages و GitHub Raw به‌عنوان مسیر جایگزین دریافت می‌شوند؛ خود ویدئو از میزبان استریم منبع می‌آید و دسترس‌پذیری آن تضمین نمی‌شود.
 - راهنما: [desktop/README.md](desktop/README.md). نسخهٔ WPF مستقل است و راهنمای جداگانه دارد.
 
