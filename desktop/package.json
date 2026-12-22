@@ -27,7 +27,8 @@
     "tar": "8.1.12",
     "plist": "5.0.1",
     "minimatch@^9.0.3": "11.0.21",
-    "minimatch@^10.2.5": "11.0.21"
+    "minimatch@^10.2.5": "11.0.21",
+    "node-gyp": "13.2.0"
   },
   "build": {
     "appId": "io.github.fourkings6114.iptv.desktop",
@@ -76,6 +77,6 @@
     }
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.22.2"
   }
 }

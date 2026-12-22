@@ -23,7 +23,8 @@ test('Windows release uses the patched Electron runtime and supported build tool
   assert.equal(packageJson.version, '1.14.3');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
-  assert.equal(packageJson.engines.node, '>=22.12.0');
+  assert.equal(packageJson.engines.node, '>=22.22.2');
+  assert.equal(packageJson.overrides['node-gyp'], '13.2.0');
   assert.equal(packageJson.overrides.tar, '8.1.12');
   assert.equal(packageJson.overrides['@electron/rebuild'], '4.2.1');
   assert.equal(Object.hasOwn(packageJson.devDependencies, 'electron-packager'), false);
