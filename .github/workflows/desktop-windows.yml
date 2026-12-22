@@ -53,8 +53,20 @@ jobs:
         run: npm run stage:vlc
 
       - name: Rebuild embedded libVLC native bridge for Electron
+        shell: pwsh
         working-directory: desktop
-        run: npm run rebuild:vlc
+        run: |
+          $rebuildLog = Join-Path $env:RUNNER_TEMP 'vlc-rebuild.log'
+          npm run rebuild:vlc 2>&1 | Tee-Object -FilePath $rebuildLog
+          $exitCode = $LASTEXITCODE
+          if ($exitCode -ne 0) {
+            $rawDetails = (Get-Content -Path $rebuildLog -Tail 20) -join "`n"
+            $annotationDetails = $rawDetails.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=libVLC native rebuild failed::$annotationDetails"
+            Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ("### libVLC native rebuild failed`n`n$rawDetails")
+            Copy-Item -Path $rebuildLog -Destination ../vlc-rebuild.log -Force
+            exit $exitCode
+          }
 
       - name: Run desktop UI smoke tests
         working-directory: desktop
@@ -102,7 +114,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-windows-build-log
-          path: desktop-build.log
+          path: |
+            desktop-build.log
+            vlc-rebuild.log
           if-no-files-found: ignore
           retention-days: 7
 
