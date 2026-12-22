@@ -156,11 +156,17 @@ class LibVlcPlayerActivity : ComponentActivity() {
             created.attach(host)
             controller = created
         } catch (error: Exception) {
-            Log.e(LIBVLC_DIAGNOSTICS_TAG, "LibVLC setup failed (${error.javaClass.simpleName}); stream details omitted")
+            Log.e(
+                LIBVLC_DIAGNOSTICS_TAG,
+                "LibVLC setup failed at ${created.setupStage} (${error.javaClass.simpleName}); stream details omitted",
+            )
             created.release()
             playbackStatus = LibVlcPlaybackStatus.ERROR
         } catch (error: LinkageError) {
-            Log.e(LIBVLC_DIAGNOSTICS_TAG, "LibVLC native setup failed (${error.javaClass.simpleName}); stream details omitted")
+            Log.e(
+                LIBVLC_DIAGNOSTICS_TAG,
+                "LibVLC native setup failed at ${created.setupStage} (${error.javaClass.simpleName}); stream details omitted",
+            )
             created.release()
             playbackStatus = LibVlcPlaybackStatus.ERROR
         }
@@ -439,35 +445,49 @@ private class ReflectiveLibVlcController(
     @Volatile
     private var latestStatus = LibVlcPlaybackStatus.LOADING
 
+    var setupStage: String = "load LibVLC classes"
+        private set
+
     fun attach(host: FrameLayout) {
+        setupStage = "load LibVLC classes"
         val loader = context.classLoader
         val libVlcClass = Class.forName(LIBVLC_CLASS, true, loader)
         val playerClass = Class.forName(MEDIA_PLAYER_CLASS, true, loader)
         val videoLayoutClass = Class.forName(VIDEO_LAYOUT_CLASS, true, loader)
 
+        setupStage = "find LibVLC constructor"
         val vlcConstructor = libVlcClass.constructors.firstOrNull { constructor ->
             val params = constructor.parameterTypes
             params.size == 2 && params[0].isAssignableFrom(context.javaClass) &&
                 params[1].isAssignableFrom(ArrayList::class.java)
         } ?: error("Unsupported LibVLC constructor")
+        setupStage = "create LibVLC instance"
         val instance = vlcConstructor.newInstance(context, ArrayList<String>())
         libVlc = instance
 
+        setupStage = "find MediaPlayer constructor"
         val playerConstructor = playerClass.constructors.firstOrNull { constructor ->
             constructor.parameterTypes.size == 1 && constructor.parameterTypes[0].isInstance(instance)
         } ?: error("Unsupported LibVLC MediaPlayer constructor")
+        setupStage = "create MediaPlayer"
         val player = playerConstructor.newInstance(instance)
         mediaPlayer = player
 
+        setupStage = "create video layout"
         val layout = createVideoLayout(videoLayoutClass)
         videoView = layout
+        setupStage = "add video layout"
         host.addView(
             layout,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
+        setupStage = "attach video views"
         attachViews(player, layout)
+        setupStage = "install playback listener"
         installEventListener(player, playerClass)
+        setupStage = "create and start media"
         loadAndPlay()
+        setupStage = "ready"
     }
 
     fun togglePlayback() {
@@ -597,7 +617,7 @@ private class ReflectiveLibVlcController(
         val method = player.javaClass.methods.firstOrNull { candidate ->
             val params = candidate.parameterTypes
             candidate.name == "attachViews" && params.size == 4 &&
-                params[0].isAssignableFrom(layout.javaClass) && params[1].isInterface &&
+                params[0].isAssignableFrom(layout.javaClass) && !params[1].isPrimitive &&
                 params[2] == Boolean::class.javaPrimitiveType &&
                 params[3] == Boolean::class.javaPrimitiveType
         } ?: error("Unsupported LibVLC attachViews API")
