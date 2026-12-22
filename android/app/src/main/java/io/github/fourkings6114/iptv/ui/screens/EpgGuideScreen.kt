@@ -57,8 +57,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.fourkings6114.iptv.data.AppLanguage
+import io.github.fourkings6114.iptv.data.CatchupQueuePolicy
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.EpgProgramme
+import io.github.fourkings6114.iptv.data.ScheduledProgrammeIdentity
 import io.github.fourkings6114.iptv.ui.MainUiState
 import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.ChannelLogo
@@ -95,6 +98,7 @@ fun EpgGuideScreen(
     onSyncEpg: () -> Unit,
     onVoiceSearch: (() -> Unit)? = null,
     onPlayCatchup: ((Channel, EpgProgramme, String) -> Unit)? = null,
+    onToggleCatchupQueue: (Channel, EpgProgramme) -> Unit = { _, _ -> },
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
@@ -157,7 +161,11 @@ fun EpgGuideScreen(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "${state.epgChannels.size} ${tr("شبکه دارای برنامه", "channels with schedule")}",
+                    text = if (state.epgSearch.isNotBlank()) {
+                        "${state.epgSearchResults.size} ${tr("نتیجه", "programme matches")}"
+                    } else {
+                        "${state.epgChannels.size} ${tr("شبکه دارای برنامه", "channels with schedule")}"
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary,
                 )
@@ -200,7 +208,7 @@ fun EpgGuideScreen(
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (state.epgSearch.isEmpty()) {
                     Text(
-                        text = tr("جستجو در نام شبکه یا برنامه...", "Search channel or show..."),
+                        text = tr("مثلاً فوتبال زنده امشب یا فیلم کمدی بعد از ساعت ۹…", "Try live football tonight or a comedy movie after 9…"),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.textMuted,
                     )
@@ -249,6 +257,125 @@ fun EpgGuideScreen(
         }
 
         Spacer(Modifier.height(8.dp))
+
+        if (state.epgSearch.isNotBlank()) {
+            if (state.epgLoading) {
+                Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Text(tr("در حال جستجو در برنامه‌های EPG…", "Searching EPG programmes…"), color = palette.textSecondary)
+                }
+            } else if (state.epgSearchResults.isEmpty()) {
+                Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = tr("برنامه‌ای مطابق جستجو پیدا نشد", "No programmes matched your search"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.textSecondary,
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = bottomPadding + 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    items(state.epgSearchResults, key = { "epg_search_${it.channel.key}_${it.programme.startMs}" }) { match ->
+                        val channel = match.channel
+                        val programme = match.programme
+                        val preferred = match.recommendedChannel
+                        val preferredProgramme = match.recommendedProgramme
+                        val isUpcoming = programme.startMs > state.nowMs
+                        val hasReminder = state.reminders.any { it.id == "${preferred.key}@${preferredProgramme.startMs}" }
+                        val hasRecording = state.scheduledRecordings.any {
+                            ScheduledProgrammeIdentity.matches(it, preferredProgramme)
+                        }
+                        val queued = state.catchupQueue.any { CatchupQueuePolicy.matches(it, programme) }
+                        val catchupUrl = if (CatchupUrlHelper.isProgrammeCatchupAvailable(channel, programme, state.nowMs)) {
+                            CatchupUrlHelper.buildCatchupUrl(channel, channel.primarySource.url, programme, state.nowMs)
+                        } else null
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(15.dp))
+                                .background(palette.card)
+                                .border(0.75.dp, palette.stroke, RoundedCornerShape(15.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                ChannelLogo(channel.cleanName, channel.logoUrl, size = 42.dp)
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = programme.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = palette.textPrimary,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = "${channel.cleanName} · ${Formatters.formatDayClock(programme.startMs, lang)}–${Formatters.formatClock(programme.stopMs)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            Text(
+                                text = if (lang == AppLanguage.FA) match.reasonFa else match.reasonEn,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.accent,
+                            )
+                            if (match.duplicateCount > 1) {
+                                Text(
+                                    text = if (lang == AppLanguage.FA) {
+                                        "پخش تکراری در ${match.duplicateCount} شبکه · پیشنهاد: ${preferred.cleanName}"
+                                    } else {
+                                        "Same programme on ${match.duplicateCount} channels · best source: ${preferred.cleanName}"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.gold,
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            ) {
+                                if (programme.isLive(state.nowMs)) {
+                                    OutlinedButton(
+                                        onClick = { onPlayChannel(preferred, state.allChannels) },
+                                        modifier = Modifier.weight(1f),
+                                    ) { Text(tr("پخش بهترین شبکه", "Watch best channel")) }
+                                }
+                                if (catchupUrl != null && onPlayCatchup != null) {
+                                    OutlinedButton(
+                                        onClick = { onPlayCatchup(channel, programme, catchupUrl) },
+                                        modifier = Modifier.weight(1f),
+                                    ) { Text(tr("بازپخش", "Replay")) }
+                                }
+                                if (isUpcoming) {
+                                    OutlinedButton(
+                                        onClick = { onToggleReminder(preferred, preferredProgramme) },
+                                        modifier = Modifier.weight(1f),
+                                    ) { Text(if (hasReminder) tr("حذف یادآور", "Cancel alert") else tr("یادآور", "Remind")) }
+                                    OutlinedButton(
+                                        onClick = { onToggleScheduledRec(preferred, preferredProgramme) },
+                                        modifier = Modifier.weight(1f),
+                                    ) { Text(if (hasRecording) tr("لغو ضبط", "Cancel REC") else tr("ضبط", "Record")) }
+                                }
+                                OutlinedButton(
+                                    onClick = { onToggleCatchupQueue(preferred, preferredProgramme) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(if (queued) tr("حذف از صف", "Remove queue") else tr("صف بازپخش", "Queue replay"))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return
+        }
 
         if (state.epgChannels.isEmpty()) {
             Box(
@@ -491,7 +618,9 @@ fun EpgGuideScreen(
     selectedSlot?.let { (ch, prog) ->
         val reminderId = "${ch.key}@${prog.startMs}"
         val hasReminder = state.reminders.any { it.id == reminderId }
-        val isUpcoming = prog.startMs > System.currentTimeMillis()
+        val hasRecording = state.scheduledRecordings.any { ScheduledProgrammeIdentity.matches(it, prog) }
+        val isQueued = state.catchupQueue.any { CatchupQueuePolicy.matches(it, prog) }
+        val isUpcoming = prog.startMs > state.nowMs
         ModalBottomSheet(
             onDismissRequest = { selectedSlot = null },
             containerColor = palette.bgElevated,
@@ -579,8 +708,6 @@ fun EpgGuideScreen(
                         }
                     }
                     if (isUpcoming) {
-                        val recId = "rec_${ch.key}@${prog.startMs}"
-                        val hasRec = state.scheduledRecordings.any { it.id == recId }
                         OutlinedButton(
                             onClick = { onToggleReminder(ch, prog) },
                             shape = RoundedCornerShape(13.dp),
@@ -604,15 +731,27 @@ fun EpgGuideScreen(
                             Icon(
                                 AppIcons.Record,
                                 null,
-                                tint = if (hasRec) palette.liveRed else palette.textPrimary,
+                                tint = if (hasRecording) palette.liveRed else palette.textPrimary,
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(5.dp))
                             Text(
-                                text = if (hasRec) tr("لغو ضبط", "Cancel REC") else tr("ضبط خودکار", "Schedule REC"),
-                                color = if (hasRec) palette.liveRed else palette.textPrimary,
+                                text = if (hasRecording) tr("لغو ضبط", "Cancel REC") else tr("ضبط خودکار", "Schedule REC"),
+                                color = if (hasRecording) palette.liveRed else palette.textPrimary,
                             )
                         }
+                    }
+                    OutlinedButton(
+                        onClick = { onToggleCatchupQueue(ch, prog) },
+                        shape = RoundedCornerShape(13.dp),
+                    ) {
+                        Icon(AppIcons.Replay, null, tint = if (isQueued) palette.gold else palette.accent, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = if (isQueued) tr("حذف از صف بازپخش", "Remove from Catch-up queue")
+                            else tr("صف بازپخش و اعلان آمادگی", "Queue replay & notify when ready"),
+                            color = if (isQueued) palette.gold else palette.accent,
+                        )
                     }
                 }
                 Spacer(Modifier.height(18.dp))

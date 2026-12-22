@@ -3,6 +3,8 @@
 import argparse
 import getpass
 import hmac
+import json
+import re
 import secrets
 import sys
 import time
@@ -10,7 +12,18 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import Config, ConfigurationError, atomic_json, instance_lock, load_config, read_json
+from .config import (
+    HOUR_CYCLE,
+    POLL_CYCLE,
+    QUIET_ON,
+    Config,
+    ConfigurationError,
+    atomic_json,
+    instance_lock,
+    load_config,
+    quiet_active,
+    read_json,
+)
 from .network import GitHub, ServiceError, Telegram
 from .probe import (
     find_channel_in_m3u,
@@ -31,24 +44,97 @@ from .views import (
     channel_changes_lines,
     compact_report,
     dashboard_url,
+    digest_view,
     epg_view,
+    favorites_view,
     get_inline_keyboard,
     health_view,
     links_text,
+    normalized,
     now_playing_page,
     now_playing_view,
     profiles,
+    programme_at,
+    random_row,
     raw_url,
     resolve_download,
     search,
+    settings_view,
     stats,
     summary,
     total_listed_changes,
+    trend_view,
+    watch_view,
 )
 
 
 def log(text):
     print(datetime.now(timezone.utc).strftime("%H:%M:%S UTC"), text, flush=True)
+
+
+def local_bot_version():
+    """Version shipped inside this package; empty when the file is missing."""
+    path = Path(__file__).resolve().parents[1] / "VERSION"
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return text if re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._-]{0,31}", text) else ""
+
+
+_QUALITY_VARIANT = re.compile(r"(?:sd|hd|fhd|uhd|4k|\d{3,4}p)", re.I)
+
+
+def stable_channel_id(tvg_id):
+    """Mirror of the builder's stable_id for matching catalog identities."""
+    value = (tvg_id or "").strip().casefold()
+    stem, separator, variant = value.partition("@")
+    stem = re.sub(r"\.gb$", ".uk", stem)
+    if not separator or _QUALITY_VARIANT.fullmatch(variant):
+        return stem
+    return f"{stem}@{variant}"
+
+
+def base_display_name(name):
+    """Mirror of the builder's base_name for name:-style identities."""
+    value = re.sub(r"\s*\(?\d{3,4}\s*p\)?", "", str(name or ""), flags=re.I)
+    value = re.sub(r"\s*\[.*?\]", "", value)
+    value = re.sub(r"\b(?:FHD|UHD|HD|4K|SD)\b", "", value, flags=re.I)
+    return re.sub(r"\s+", " ", value).strip().casefold()
+
+
+def identity_of_entry(entry):
+    """Catalog-space identity for one playlist entry (mirrors the builder)."""
+    if not isinstance(entry, dict):
+        return ""
+    channel_id = (entry.get("x_tvg_id") or "") or (entry.get("tvg_id") or "")
+    if channel_id:
+        return "id:" + stable_channel_id(channel_id)
+    base = base_display_name(entry.get("name", ""))
+    return f"name::{base}" if base else ""
+
+
+def lookup_identity(by_identity, identity):
+    """Map a catalog identity to the key used in an entry-identity map."""
+    if isinstance(identity, str) and identity.startswith("name:"):
+        parts = identity.split(":", 2)
+        if len(parts) == 3:
+            return f"name::{parts[2]}"
+    return identity
+
+
+def entry_matches_identity(entry, identity):
+    """True when one playlist entry belongs to a catalog identity."""
+    if not isinstance(entry, dict) or not isinstance(identity, str) or not identity:
+        return False
+    found = identity_of_entry(entry)
+    if identity.startswith("id:"):
+        return found == identity
+    if identity.startswith("name:"):
+        parts = identity.split(":", 2)
+        base = parts[2] if len(parts) == 3 else ""
+        return bool(base) and found == f"name::{base}"
+    return False
 
 
 def run_text(config, run):
@@ -73,6 +159,9 @@ class Bot:
         self.github = github or GitHub(config)
         self.state = read_json(data_dir / "state.json")
         self.report = read_json(data_dir / "report.json", maximum=32 * 1024 * 1024)
+        self.favorites = read_json(
+            data_dir / "favorites.json", default={"items": [], "status": {}}
+        )
         self.pin = pairing_code or secrets.token_urlsafe(9)
         self.run_cache = {}
         self.run_checked = -float("inf")
@@ -82,6 +171,7 @@ class Bot:
         self.next_check = 0.0
         self._validate_state()
         self._validate_report_cache()
+        self._validate_favorites()
 
     def _validate_report_cache(self):
         if not self.report:
@@ -137,6 +227,73 @@ class Bot:
             not isinstance(seen, str) or not re.fullmatch(r"[0-9a-f]{40}", seen)
         ):
             raise ConfigurationError("Invalid publication cursor in local state.")
+        deferred = self.state.get("deferred")
+        if deferred is not None and (
+            not isinstance(deferred, list)
+            or len(deferred) > 10
+            or any(not isinstance(text, str) for text in deferred)
+        ):
+            raise ConfigurationError("Invalid deferred notifications in local state.")
+        subjects = self.state.get("pending_subjects")
+        if subjects is not None and (
+            not isinstance(subjects, dict)
+            or len(subjects) > 40
+            or any(
+                not isinstance(key, str) or not isinstance(value, str)
+                for key, value in subjects.items()
+            )
+        ):
+            raise ConfigurationError("Invalid commit subjects in local state.")
+        watch = self.state.get("watch")
+        if watch is not None and (
+            not isinstance(watch, dict)
+            or len(watch) > 50
+            or any(
+                not isinstance(key, str)
+                or not isinstance(entry, dict)
+                or not isinstance(entry.get("name", ""), str)
+                or not isinstance(entry.get("title", ""), str)
+                for key, entry in watch.items()
+            )
+        ):
+            raise ConfigurationError("Invalid watch reminders in local state.")
+        for key in ("alert_targets", "fav_tokens"):
+            mapping = self.state.get(key)
+            if mapping is not None and (
+                not isinstance(mapping, dict)
+                or len(mapping) > 64
+                or any(
+                    not isinstance(map_key, str) or not isinstance(map_value, str)
+                    for map_key, map_value in mapping.items()
+                )
+            ):
+                raise ConfigurationError("Invalid callback targets in local state.")
+
+    def _validate_favorites(self):
+        items = self.favorites.get("items", [])
+        status = self.favorites.get("status", {})
+        if (
+            not isinstance(items, list)
+            or len(items) > 200
+            or any(
+                not isinstance(item, dict)
+                or not isinstance(item.get("identity"), str)
+                or not item["identity"]
+                or len(item["identity"]) > 200
+                or not isinstance(item.get("name"), str)
+                or not isinstance(item.get("group", ""), str)
+                for item in items
+            )
+            or not isinstance(status, dict)
+            or len(status) > 400
+            or any(
+                not isinstance(key, str) or not isinstance(value, str)
+                for key, value in status.items()
+            )
+        ):
+            raise ConfigurationError(
+                "Invalid favorites in data/favorites.json; back up and remove that file to start fresh."
+            )
 
     def save(self):
         atomic_json(self.data_dir / "state.json", self.state)
@@ -145,13 +302,50 @@ class Bot:
         if self.config.owner_chat_id:
             self.telegram.send(self.config.owner_chat_id, text, MENU)
 
-    def _send_publication_summary(self, report, sha, *, initial=False):
+    def push(self, text, *, urgent=False):
+        """Automated notification: respects quiet hours unless urgent."""
+        if self.config.owner_chat_id is None:
+            return
+        if not urgent and quiet_active(self.config):
+            deferred = self.state.get("deferred")
+            if not isinstance(deferred, list):
+                deferred = []
+            if len(deferred) < 10:
+                deferred.append(text)
+                self.state["deferred"] = deferred
+                self.save()
+            return
+        self.send(text)
+
+    def flush_deferred(self):
+        if quiet_active(self.config):
+            return
+        items = self.state.pop("deferred", None)
+        if not items:
+            return
+        self.save()
+        for text in items:
+            if isinstance(text, str):
+                self.send(text)
+
+    def _save_favorites(self):
+        atomic_json(self.data_dir / "favorites.json", self.favorites)
+
+    def _send_publication_summary(self, report, sha, *, initial=False, auto=False, note=None):
+        if auto and quiet_active(self.config):
+            text = summary(self.config, report, sha, initial=initial)
+            if note:
+                text += "\n\n" + note
+            self.push(text)
+            return
+        emit = self.push if auto else self.send
         total = total_listed_changes(report)
         send_doc = getattr(self.telegram, "send_document", None)
         if total > INLINE_CHANGES_LIMIT and callable(send_doc) and self.config.owner_chat_id:
-            self.send(
-                summary(self.config, report, sha, initial=initial, include_all_changes=False)
-            )
+            head = summary(self.config, report, sha, initial=initial, include_all_changes=False)
+            if note:
+                head += "\n\n" + note
+            emit(head)
             doc_bytes = changes_document_text(report, sha).encode("utf-8")
             short_sha = (sha or "latest")[:7]
             try:
@@ -163,9 +357,12 @@ class Bot:
                 )
                 return
             except ServiceError:
-                self.send("\n".join(channel_changes_lines(report)).lstrip("\n"))
+                emit("\n".join(channel_changes_lines(report)).lstrip("\n"))
                 return
-        self.send(summary(self.config, report, sha, initial=initial))
+        text = summary(self.config, report, sha, initial=initial)
+        if note:
+            text += "\n\n" + note
+        emit(text)
 
     def latest_run(self, now):
         if now - self.run_checked >= 60:
@@ -223,6 +420,15 @@ class Bot:
             return
         ch, total = find_channel_in_m3u(text, term)
         if not ch:
+            groups = {}
+            for entry in iter_m3u_channels(text):
+                group = (entry.get("group") or "").strip()
+                if group:
+                    groups.setdefault(group.casefold(), group)
+            group = groups.get(term.casefold())
+            if group and not snapshot:
+                self._run_group_probe(text, group)
+                return
             self.send("شبکه‌ای با این نام یا شماره در playlist.m3u پیدا نشد.")
             return
         result, photo = probe_stream(
@@ -254,6 +460,42 @@ class Bot:
             self.telegram.send(self.config.owner_chat_id, msg, kb)
             return
         self.send(msg)
+
+    def _run_group_probe(self, text, group, limit=10):
+        entries = [
+            entry
+            for entry in iter_m3u_channels(text)
+            if (entry.get("group") or "").strip().casefold() == group.casefold()
+        ]
+        if not entries:
+            self.send(f"گروه «{group}» کانالی ندارد.")
+            return
+        selected = entries[:limit]
+        lines = [f"🧪 تست گروه «{group}» ({len(selected)} از {len(entries)} شبکه):"]
+        ok_count = fail_count = 0
+        for entry in selected:
+            res, _ = probe_stream(entry["url"], entry.get("headers"), snapshot=False)
+            st = str(res.get("status", "failed"))
+            name = entry.get("name") or "نامشخص"
+            if st == "decoded":
+                ok_count += 1
+                extra = []
+                if res.get("resolution"):
+                    extra.append(f"{res['resolution']}p")
+                if res.get("fps"):
+                    extra.append(f"{res['fps']:g}fps")
+                anoms = res.get("anomalies") or []
+                if anoms:
+                    extra.append("هشدار:" + ",".join(str(a) for a in anoms[:3]))
+                suffix = f" ({' · '.join(extra)})" if extra else ""
+                lines.append(f"✅ {name}{suffix}")
+            else:
+                fail_count += 1
+                lines.append(f"⚠️ {name} — {st}")
+        lines.append(f"\nجمع‌بندی: ✅ {ok_count} سالم · ⚠️ {fail_count} خطا")
+        if len(entries) > len(selected):
+            lines.append(f"نمایش {limit} مورد اول؛ برای شبکهٔ خاص: /probe <نام>")
+        self.send("\n".join(lines))
 
     def _run_clip(self, argument, *, seconds=None):
         if seconds is None:
@@ -295,7 +537,9 @@ class Bot:
                     return
         self.send(caption)
 
-    def _run_important_check(self, argument="", *, heading="🩺 گزارش زنده شبکه‌های مهم"):
+    def _run_important_check(
+        self, argument="", *, heading="🩺 گزارش زنده شبکه‌های مهم", auto=False
+    ):
         raw = (argument or "").strip()
         limit = 8
         if raw:
@@ -351,7 +595,8 @@ class Bot:
         lines.append(f"\nجمع‌بندی: ✅ {ok_count} سالم · ⚠️ {fail_count} خطا · ❓ {miss_count} یافت‌نشده")
         if len(important_ids) > len(selected):
             lines.append(f"برای بررسی بیشتر: /important {min(24, len(important_ids))}")
-        self.send("\n".join(lines))
+        emit = self.push if auto else self.send
+        emit("\n".join(lines))
 
     def check_daily_important(self, utc_now=None):
         hour = getattr(self.config, "daily_important_check_hour", -1)
@@ -362,11 +607,565 @@ class Bot:
         if now_dt.hour < hour or self.state.get("last_important_date") == today:
             return False
         self._run_important_check(
-            "12", heading=f"📅 گزارش روزانه شبکه‌های مهم ({today} UTC)"
+            "12", heading=f"📅 گزارش روزانه شبکه‌های مهم ({today} UTC)", auto=True
         )
         self.state["last_important_date"] = today
         self.save()
         return True
+
+    # ------------------------------------------------------------------
+    # Personal favorites (add/remove, live status pushes, personal playlist)
+    # ------------------------------------------------------------------
+    def _favorite_add(self, query):
+        if not self.report:
+            return "گزارش هنوز دریافت نشده است؛ کمی بعد دوباره تلاش کنید."
+        term = normalized(query)
+        matches = [
+            row
+            for row in self.report.get("channel_catalog", [])
+            if isinstance(row, dict)
+            and term in normalized(str(row.get("name", "")) + " " + str(row.get("identity", "")))
+        ]
+        if not matches:
+            return f"«{query}» در آخرین گزارش پیدا نشد."
+        row = matches[0]
+        identity = str(row.get("identity", ""))
+        items = self.favorites.setdefault("items", [])
+        if any(item.get("identity") == identity for item in items):
+            return f"«{row.get('name', '')}» قبلاً به علاقه‌مندی‌ها اضافه شده است."
+        items.append(
+            {
+                "identity": identity,
+                "name": str(row.get("name", "")),
+                "group": str(row.get("group", "")),
+            }
+        )
+        self.favorites.setdefault("status", {})[identity] = str(row.get("status", ""))
+        self._save_favorites()
+        return f"⭐ «{row.get('name', '')}» به علاقه‌مندی‌ها اضافه شد."
+
+    def _favorite_remove(self, query):
+        term = normalized(query)
+        items = self.favorites.get("items", [])
+        for item in list(items):
+            if term in normalized(str(item.get("name", ""))):
+                items.remove(item)
+                self.favorites.get("status", {}).pop(item.get("identity", ""), None)
+                self._save_favorites()
+                return f"❌ «{item.get('name', '')}» از علاقه‌مندی‌ها حذف شد."
+        return "موردی با این نام در علاقه‌مندی‌ها نیست."
+
+    def _favorites_screen(self):
+        items = self.favorites.get("items", [])
+        text = favorites_view(items, self.favorites.get("status", {}))
+        tokens = {}
+        rows = []
+        for item in items[:24]:
+            token = secrets.token_hex(2)
+            tokens[token] = str(item.get("identity", ""))
+            rows.append(
+                [
+                    {
+                        "text": f"❌ {str(item.get('name', ''))[:20]}",
+                        "callback_data": f"fav:del:{token}",
+                    }
+                ]
+            )
+        rows.append(
+            [
+                {"text": "➕ افزودن", "callback_data": "fav:add"},
+                {"text": "🔍 تست همه", "callback_data": "fav:test"},
+            ]
+        )
+        rows.append([{"text": "📥 پلی‌لیست شخصی", "callback_data": "fav:playlist"}])
+        self.state["fav_tokens"] = tokens
+        self.save()
+        return text, {"inline_keyboard": rows}
+
+    def _favorite_check(self):
+        items = self.favorites.get("items", [])
+        if not items:
+            self.send("فهرست علاقه‌مندی‌ها خالی است.")
+            return
+        try:
+            raw_m3u = self.github.playlist_file("playlist.m3u", maximum=4 * 1024 * 1024)
+            text = raw_m3u.decode("utf-8", "replace")
+        except ServiceError:
+            self.send("دریافت playlist.m3u برای تست علاقه‌مندی‌ها ناموفق بود.")
+            return
+        by_identity = {}
+        for ch in iter_m3u_channels(text):
+            key = identity_of_entry(ch)
+            if key:
+                by_identity.setdefault(key, ch)
+        selected = items[:12]
+        ok_count = fail_count = miss_count = 0
+        lines = [f"⭐ تست شبکه‌های علاقه‌مندی ({len(selected)} از {len(items)}):"]
+        for item in selected:
+            identity = str(item.get("identity", ""))
+            ch = by_identity.get(lookup_identity(by_identity, identity))
+            name = str(item.get("name", "")) or identity
+            if not ch:
+                miss_count += 1
+                lines.append(f"❓ {name} — در playlist.m3u پیدا نشد")
+                continue
+            res, _ = probe_stream(ch["url"], ch.get("headers"), snapshot=False)
+            st = str(res.get("status", "failed"))
+            if st == "decoded":
+                ok_count += 1
+                extra = []
+                if res.get("resolution"):
+                    extra.append(f"{res['resolution']}p")
+                if res.get("fps"):
+                    extra.append(f"{res['fps']:g}fps")
+                suffix = f" ({' · '.join(extra)})" if extra else ""
+                lines.append(f"✅ {name}{suffix}")
+            else:
+                fail_count += 1
+                lines.append(f"⚠️ {name} — {st}")
+        lines.append(f"\nجمع‌بندی: ✅ {ok_count} سالم · ⚠️ {fail_count} خطا · ❓ {miss_count} یافت‌نشده")
+        self.send("\n".join(lines))
+
+    def _send_personal_playlist(self):
+        items = self.favorites.get("items", [])
+        if not items:
+            self.send("فهرست علاقه‌مندی‌ها خالی است؛ اول با /fav یا دکمهٔ «➕ افزودن» اضافه کنید.")
+            return
+        try:
+            raw_m3u = self.github.playlist_file("playlist.m3u", maximum=4 * 1024 * 1024)
+            text = raw_m3u.decode("utf-8", "replace")
+        except ServiceError:
+            self.send("دریافت playlist.m3u برای ساخت پلی‌لیست شخصی ناموفق بود.")
+            return
+        wanted = [str(item.get("identity", "")) for item in items if item.get("identity")]
+        lines_out = ["#EXTM3U"]
+        kept = 0
+        pending_extinf = ""
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if line.startswith("#EXTINF:"):
+                pending_extinf = line
+                continue
+            if pending_extinf and line and not line.startswith("#"):
+                head = pending_extinf.partition(",")[0]
+                tvg = re.search(r'tvg-id="([^"]*)"', head)
+                orig = re.search(r'x-original-tvg-id="([^"]*)"', head)
+                pseudo = {
+                    "tvg_id": tvg.group(1) if tvg else "",
+                    "x_tvg_id": orig.group(1) if orig else "",
+                    "name": pending_extinf.partition(",")[2].strip(),
+                }
+                if any(entry_matches_identity(pseudo, ident) for ident in wanted):
+                    lines_out.append(pending_extinf)
+                    lines_out.append(line)
+                    kept += 1
+                pending_extinf = ""
+                continue
+            if line.startswith("#") and not line.startswith("#EXTINF:"):
+                continue
+        if not kept:
+            self.send("هیچ‌کدام از علاقه‌مندی‌ها در playlist.m3u پیدا نشد.")
+            return
+        data = ("\n".join(lines_out) + "\n").encode("utf-8")
+        send_doc = getattr(self.telegram, "send_document", None)
+        if callable(send_doc) and self.config.owner_chat_id:
+            try:
+                send_doc(
+                    self.config.owner_chat_id,
+                    "personal.m3u",
+                    data,
+                    caption=f"⭐ پلی‌لیست شخصی شما ({kept} شبکه)",
+                )
+                return
+            except ServiceError:
+                pass
+        self.send(f"ارسال فایل personal.m3u ناموفق شد؛ {kept} شبکه آماده شد.")
+
+    def _favorite_transitions(self, report):
+        items = self.favorites.get("items")
+        if not items:
+            return
+        status_map = self.favorites.get("status")
+        if not isinstance(status_map, dict):
+            status_map = {}
+            self.favorites["status"] = status_map
+        catalog = {
+            row.get("identity"): row
+            for row in report.get("channel_catalog", [])
+            if isinstance(row, dict) and row.get("identity")
+        }
+        new_status = dict(status_map)
+        for item in items:
+            identity = item.get("identity", "")
+            name = str(item.get("name", "")) or identity
+            row = catalog.get(identity)
+            old = status_map.get(identity)
+            if row is None:
+                if old is not None and old != "missing":
+                    new_status[identity] = "missing"
+                    self.push(f"⚠️ شبکهٔ علاقه‌مندی «{name}» دیگر در گزارش نیست.", urgent=True)
+                continue
+            st = str(row.get("status", ""))
+            new_status[identity] = st
+            healthy = st in {"healthy", "ok"}
+            if old is None:
+                continue
+            if old == "missing":
+                self.push(f"↩️ «{name}» دوباره در گزارش است.")
+                continue
+            old_healthy = old in {"healthy", "ok"}
+            if old_healthy and not healthy:
+                self.push(f"❌ شبکهٔ علاقه‌مندی «{name}» خراب شد ({st}).", urgent=True)
+            elif not old_healthy and healthy:
+                self.push(f"✅ شبکهٔ علاقه‌مندی «{name}» دوباره سالم شد.")
+        self.favorites["status"] = new_status
+        self._save_favorites()
+
+    # ------------------------------------------------------------------
+    # EPG watch reminders, trend, digest, version notice, random, /best
+    # ------------------------------------------------------------------
+    def _watch_items(self):
+        watch = self.state.get("watch")
+        return watch if isinstance(watch, dict) else {}
+
+    def check_watch_reminders(self, now_epoch=None):
+        if self.config.owner_chat_id is None:
+            return
+        items = self._watch_items()
+        if not items:
+            return
+        import time as _time
+
+        now = _time.time() if now_epoch is None else float(now_epoch)
+        catalog = self._load_epg_catalog()
+        by_id = {
+            row.get("identity"): row
+            for row in catalog
+            if isinstance(row, dict) and row.get("identity")
+        }
+        changed = False
+        for identity, entry in list(items.items()):
+            row = by_id.get(identity)
+            if not row:
+                continue
+            current, _ = programme_at(row, now)
+            title = str(current.get("title", "")) if isinstance(current, dict) else ""
+            if not title:
+                continue
+            previous = entry.get("title", "")
+            if previous and previous != title:
+                self.push(f"📺 «{entry.get('name', identity)}» الان پخش می‌شود:\n{title}")
+            if previous != title:
+                entry["title"] = title
+                changed = True
+        if changed:
+            self.save()
+
+    def _append_trend(self, report, sha):
+        epg = report.get("epg") if isinstance(report.get("epg"), dict) else {}
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        entry = {
+            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "sha": str(sha)[:7],
+            "channels": total,
+            "added": report.get("added", 0),
+            "removed": report.get("removed", 0),
+            "changed": report.get("changed_urls", 0),
+            "epg": round(100.0 * covered / total, 1) if total and covered else None,
+            "dead": report.get("unavailable_count", 0),
+        }
+        path = self.data_dir / "trend.jsonl"
+        old_lines = []
+        if path.exists():
+            try:
+                old_lines = [
+                    line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+                ][-59:]
+            except OSError:
+                old_lines = []
+        old_lines.append(json.dumps(entry, ensure_ascii=False))
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            path.write_text("\n".join(old_lines) + "\n", encoding="utf-8")
+        except OSError:
+            pass
+
+    def _read_trend(self):
+        path = self.data_dir / "trend.jsonl"
+        if not path.exists():
+            return []
+        entries = []
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    value = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(value, dict) and type(value.get("channels")) is int:
+                    entries.append(value)
+        except OSError:
+            return []
+        return entries[-60:]
+
+    def check_digest(self, utc_now=None):
+        hour = self.config.digest_hour
+        if hour < 0 or self.config.owner_chat_id is None:
+            return False
+        now = utc_now or datetime.now(timezone.utc)
+        today = now.strftime("%Y-%m-%d")
+        if now.hour != hour or self.state.get("last_digest_date") == today:
+            return False
+        self.state["last_digest_date"] = today
+        self.save()
+        self.push(digest_view(self.report, self.favorites, self._read_trend()))
+        return True
+
+    def check_version(self, utc_now=None):
+        if self.config.owner_chat_id is None:
+            return False
+        local = local_bot_version()
+        if not local:
+            return False
+        today = (utc_now or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
+        if self.state.get("version_date") == today:
+            return False
+        self.state["version_date"] = today
+        self.save()
+        try:
+            remote = self.github.bot_version()
+        except ServiceError:
+            return False
+        if not isinstance(remote, str) or not remote or remote == local:
+            return False
+        seen = self.state.get("seen_versions")
+        if not isinstance(seen, list):
+            seen = []
+        if remote in seen:
+            return False
+        seen = (seen + [remote])[-10:]
+        self.state["seen_versions"] = seen
+        self.save()
+        self.push(
+            f"🆕 نسخهٔ جدید بات محلی: {remote} (نسخهٔ فعلی {local}).\n"
+            "برای ارتقا، بستهٔ جدید را دانلود کنید و پوشهٔ data را به آن منتقل کنید."
+        )
+        return True
+
+    def _send_random(self, group=""):
+        if not self.report:
+            self.send("گزارش هنوز دریافت نشده است.")
+            return
+        row = random_row(self.report, group)
+        if not row:
+            self.send(
+                "🎲 کانال مناسبی پیدا نشد"
+                + (f" در گروه «{group}»." if group else ".")
+            )
+            return
+        self.state["random_group"] = group
+        self.save()
+        chno = str(row.get("chno", ""))
+        lines = [
+            "🎲 پیشنهاد تصادفی:",
+            f"• {row.get('name')}",
+            f"گروه: {row.get('group') or '—'} · وضعیت: {row.get('status') or '—'}",
+        ]
+        kb_rows = []
+        if chno.isdigit():
+            kb_rows.append(
+                [
+                    {"text": "🔍 تست زنده", "callback_data": f"probe:snap:{chno}"},
+                    {"text": "🎬 کلیپ ۸ ثانیه‌ای", "callback_data": f"probe:clip:{chno}"},
+                ]
+            )
+        kb_rows.append([{"text": "🎲 یکی دیگر", "callback_data": "rnd"}])
+        self.telegram.send(
+            self.config.owner_chat_id, "\n".join(lines), {"inline_keyboard": kb_rows}
+        )
+
+    def _run_best(self, argument):
+        import re as _re
+
+        term = (argument or "").strip()
+        if not term or len(term) > 128:
+            self.send("استفاده: /best <نام یا #شماره>\nمثال: /best bbc")
+            return
+        try:
+            raw_m3u = self.github.playlist_file("playlist.m3u", maximum=4 * 1024 * 1024)
+            text = raw_m3u.decode("utf-8", "replace")
+        except ServiceError:
+            self.send("دریافت playlist.m3u ناموفق بود.")
+            return
+        ch, _total = find_channel_in_m3u(text, term)
+        if not ch:
+            self.send("شبکه‌ای با این نام یا شماره پیدا نشد.")
+            return
+        candidates = [ch]
+        try:
+            raw_alt = self.github.playlist_file(
+                "playlist-alternatives.m3u", maximum=4 * 1024 * 1024
+            )
+            alt_text = raw_alt.decode("utf-8", "replace")
+        except ServiceError:
+            alt_text = ""
+        if alt_text:
+            base_name = _re.sub(r"\s*\[جایگزین\]\s*$", "", ch.get("name", "")).casefold()
+            primary_identity = identity_of_entry(ch)
+            seen_urls = {ch.get("url", "")}
+            for entry in iter_m3u_channels(alt_text):
+                entry_name = _re.sub(
+                    r"\s*\[جایگزین\]\s*$", "", entry.get("name", "")
+                ).casefold()
+                entry_identity = identity_of_entry(entry)
+                matches = (primary_identity and entry_identity == primary_identity) or (
+                    base_name and entry_name == base_name
+                )
+                if matches and entry.get("url") and entry["url"] not in seen_urls:
+                    seen_urls.add(entry["url"])
+                    candidates.append(entry)
+        selected = candidates[:3]
+        if len(selected) == 1:
+            self.send(
+                f"«{ch.get('name')}» جایگزین ثبت‌شده ندارد؛ فقط لینک اصلی تست می‌شود."
+            )
+        results = []
+        for entry in selected:
+            res, _ = probe_stream(entry["url"], entry.get("headers"), snapshot=False)
+            results.append((entry, res))
+
+        def rank(item):
+            res = item[1]
+            return (
+                res.get("status") == "decoded",
+                res.get("resolution") or 0,
+                res.get("fps") or 0,
+            )
+
+        ordered = sorted(results, key=rank, reverse=True)
+        lines = [f"⚖️ مقایسهٔ لینک‌های «{ch.get('name')}» ({len(ordered)} لینک):"]
+        best_ok = bool(ordered) and rank(ordered[0])[0]
+        for index, (entry, res) in enumerate(ordered):
+            mark = "🏆" if best_ok and index == 0 else "•"
+            st = str(res.get("status", "failed"))
+            if st == "decoded":
+                detail = f"{res.get('resolution') or 0}p · {res.get('fps') or 0}fps"
+                anoms = res.get("anomalies") or []
+                if anoms:
+                    detail += " · هشدار:" + ",".join(str(a) for a in anoms[:3])
+            else:
+                detail = st
+            label = (
+                "جایگزین" if entry.get("name", "").endswith("[جایگزین]") else "اصلی"
+            )
+            lines.append(f"{mark} [{label}] {detail}")
+        if best_ok:
+            lines.append("\n🏆 بهترین نتیجهٔ فعلی در بالا است.")
+        self.send("\n".join(lines))
+
+    # ------------------------------------------------------------------
+    # Alerts buttons, trigger menu, settings menu
+    # ------------------------------------------------------------------
+    def _alert_targets(self):
+        targets = []
+        watched = self.report.get("watched_failures")
+        if isinstance(watched, list):
+            for item in watched:
+                if isinstance(item, dict):
+                    name = str(item.get("name") or item.get("identity") or "").strip()
+                    if name and name not in targets:
+                        targets.append(name)
+        pb = self.report.get("playback")
+        if isinstance(pb, dict) and pb.get("enabled") and isinstance(pb.get("issues"), list):
+            for item in pb["issues"]:
+                if isinstance(item, dict):
+                    name = str(item.get("name") or item.get("identity") or "").strip()
+                    if name and name not in targets:
+                        targets.append(name)
+        return targets[:8]
+
+    def _alerts_keyboard(self, targets):
+        tokens = {}
+        rows = []
+        for name in targets:
+            token = secrets.token_hex(2)
+            tokens[token] = name
+            rows.append(
+                [{"text": f"🔍 {name[:18]}", "callback_data": f"aprobe:{token}"}]
+            )
+        self.state["alert_targets"] = tokens
+        self.save()
+        return {"inline_keyboard": rows}
+
+    @staticmethod
+    def _trigger_defaults():
+        return {"mode": "normal", "force": False, "playback": False, "dry": False, "indian": False}
+
+    def _trigger_opts(self):
+        opts = self.state.get("trigger_opts")
+        defaults = self._trigger_defaults()
+        if not isinstance(opts, dict):
+            return defaults
+        merged = dict(defaults)
+        if opts.get("mode") in {"normal", "quick", "full"}:
+            merged["mode"] = opts["mode"]
+        for key in ("force", "playback", "dry", "indian"):
+            if isinstance(opts.get(key), bool):
+                merged[key] = opts[key]
+        return merged
+
+    def _trigger_screen(self):
+        opts = self._trigger_opts()
+
+        def mark(value):
+            return "✅" if value else "⬜"
+        lines = [
+            "🚀 اجرای دستی Update playlist",
+            f"• حالت (mode): {opts['mode']}",
+            f"• force_check: {mark(opts['force'])} — نادیده‌گرفتن کش سلامت",
+            f"• playback_checks: {mark(opts['playback'])} — نمونه‌گیری ffmpeg",
+            f"• dry_run: {mark(opts['dry'])} — بدون commit و بدون deploy",
+            f"• skip_indian: {mark(opts['indian'])} — رد کردن پلی‌لیست هندی",
+            "",
+            "با دکمه‌ها تغییر دهید، سپس «اجرا» را بزنید.",
+        ]
+        kb = {
+            "inline_keyboard": [
+                [{"text": f"حالت: {opts['mode']}", "callback_data": "trg:mode"}],
+                [
+                    {"text": f"{mark(opts['force'])} force_check", "callback_data": "trg:force"},
+                    {
+                        "text": f"{mark(opts['playback'])} playback",
+                        "callback_data": "trg:playback",
+                    },
+                ],
+                [
+                    {"text": f"{mark(opts['dry'])} dry_run", "callback_data": "trg:dry"},
+                    {
+                        "text": f"{mark(opts['indian'])} skip_indian",
+                        "callback_data": "trg:indian",
+                    },
+                ],
+                [
+                    {"text": "🚀 اجرا", "callback_data": "trg:run"},
+                    {"text": "✖️ انصراف", "callback_data": "trg:no"},
+                ],
+            ]
+        }
+        return "\n".join(lines), kb
+
+    def _settings_screen(self):
+        return settings_view(self.config), {
+            "inline_keyboard": [
+                [{"text": "⏱ فاصلهٔ بررسی", "callback_data": "set:poll"}],
+                [{"text": "📅 گزارش روزانهٔ مهم", "callback_data": "set:imp"}],
+                [{"text": "🗓 دیجست روزانه", "callback_data": "set:digest"}],
+                [{"text": "🌙 ساعات سکوت", "callback_data": "set:quiet"}],
+                [{"text": "🚀 اجرای دستی workflow", "callback_data": "set:dispatch"}],
+            ]
+        }
 
     def _handle_callback(self, callback):
         import re
@@ -439,6 +1238,224 @@ class Bot:
                 except ServiceError:
                     pass
             self._run_clip(f"#{chno}", seconds=8)
+            return
+        aprobe_match = re.fullmatch(r"aprobe:([0-9a-f]{4,8})", data)
+        if aprobe_match:
+            name = (self.state.get("alert_targets") or {}).get(aprobe_match.group(1))
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال تست زنده…" if name else "هدف منقضی شده؛ دوباره /alerts بزنید")
+                except ServiceError:
+                    pass
+            if name:
+                self._run_probe(name)
+            return
+        if data == "rnd":
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id)
+                except ServiceError:
+                    pass
+            self._send_random(str(self.state.get("random_group", "")))
+            return
+        fav_match = re.fullmatch(r"fav:del:([0-9a-f]{4,8})", data)
+        if fav_match:
+            identity = (self.state.get("fav_tokens") or {}).get(fav_match.group(1))
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال حذف…" if identity else "منقضی شده؛ دوباره /fav بزنید")
+                except ServiceError:
+                    pass
+            if identity:
+                items = self.favorites.get("items", [])
+                for item in list(items):
+                    if item.get("identity") == identity:
+                        items.remove(item)
+                        self.favorites.get("status", {}).pop(identity, None)
+                        break
+                self._save_favorites()
+                text, kb = self._favorites_screen()
+                msg_id = message.get("message_id")
+                edit_fn = getattr(self.telegram, "edit_message", None)
+                if callable(edit_fn) and type(msg_id) is int and msg_id > 0:
+                    try:
+                        edit_fn(chat_id, msg_id, text, kb)
+                    except ServiceError:
+                        self.telegram.send(chat_id, text, kb)
+                else:
+                    self.telegram.send(chat_id, text, kb)
+            return
+        if data == "fav:add":
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id)
+                except ServiceError:
+                    pass
+            self.state["awaiting"] = "favorite"
+            self.save()
+            self.send("نام شبکه را بفرستید (مثال: bbc).\nبرای لغو: /cancel")
+            return
+        if data == "fav:test":
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال تست شبکه‌ها…")
+                except ServiceError:
+                    pass
+            self._favorite_check()
+            return
+        if data == "fav:playlist":
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "در حال ساخت پلی‌لیست شخصی…")
+                except ServiceError:
+                    pass
+            self._send_personal_playlist()
+            return
+        trg_match = re.fullmatch(r"trg:(mode|force|playback|dry|indian|run|no)", data)
+        if trg_match:
+            action = trg_match.group(1)
+            opts = self._trigger_opts()
+            if action == "no":
+                if callable(answer) and cb_id:
+                    try:
+                        answer(cb_id, "لغو شد")
+                    except ServiceError:
+                        pass
+                self.state.pop("trigger_opts", None)
+                self.save()
+                msg_id = message.get("message_id")
+                edit_fn = getattr(self.telegram, "edit_message", None)
+                if callable(edit_fn) and type(msg_id) is int and msg_id > 0:
+                    try:
+                        edit_fn(chat_id, msg_id, "✖️ اجرای دستی لغو شد.")
+                    except ServiceError:
+                        pass
+                return
+            if action == "mode":
+                order = ["normal", "full", "quick"]
+                opts["mode"] = order[(order.index(opts["mode"]) + 1) % len(order)]
+            elif action == "run":
+                if time.monotonic() - self.last_trigger < 300:
+                    if callable(answer) and cb_id:
+                        try:
+                            answer(cb_id, "حداقل ۵ دقیقه بین دو اجرای دستی صبر کنید.")
+                        except ServiceError:
+                            pass
+                    return
+                if callable(answer) and cb_id:
+                    try:
+                        answer(cb_id, "در حال ارسال درخواست…")
+                    except ServiceError:
+                        pass
+                try:
+                    self.github.dispatch_workflow(
+                        self.config.github_token,
+                        force_check=opts["force"],
+                        playback_checks=opts["playback"],
+                        mode=opts["mode"],
+                        dry_run=opts["dry"],
+                        skip_indian=opts["indian"],
+                    )
+                except ServiceError:
+                    self.send("ارسال درخواست workflow_dispatch به GitHub ناموفق بود.")
+                    return
+                self.last_trigger = time.monotonic()
+                self.state.pop("trigger_opts", None)
+                self.save()
+                note = " (dry_run — بدون انتشار)" if opts["dry"] else ""
+                text = (
+                    f"🚀 درخواست ارسال شد — mode={opts['mode']}"
+                    f" · force={'بله' if opts['force'] else 'خیر'}"
+                    f" · playback={'بله' if opts['playback'] else 'خیر'}"
+                    f" · skip_indian={'بله' if opts['indian'] else 'خیر'}{note}."
+                )
+                msg_id = message.get("message_id")
+                edit_fn = getattr(self.telegram, "edit_message", None)
+                if callable(edit_fn) and type(msg_id) is int and msg_id > 0:
+                    try:
+                        edit_fn(chat_id, msg_id, text)
+                    except ServiceError:
+                        self.telegram.send(chat_id, text)
+                else:
+                    self.telegram.send(chat_id, text)
+                return
+            else:
+                opts[action] = not opts[action]
+            self.state["trigger_opts"] = opts
+            self.save()
+            text, kb = self._trigger_screen()
+            msg_id = message.get("message_id")
+            edit_fn = getattr(self.telegram, "edit_message", None)
+            if callable(edit_fn) and type(msg_id) is int and msg_id > 0:
+                try:
+                    edit_fn(chat_id, msg_id, text, kb)
+                except ServiceError:
+                    self.telegram.send(chat_id, text, kb)
+            else:
+                self.telegram.send(chat_id, text, kb)
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id)
+                except ServiceError:
+                    pass
+            return
+        set_match = re.fullmatch(r"set:(poll|imp|digest|quiet|dispatch)", data)
+        if set_match:
+            action = set_match.group(1)
+            if action == "poll":
+                cycle = POLL_CYCLE
+                current = cycle.index(self.config.poll_seconds) if self.config.poll_seconds in cycle else 0
+                self.config = replace(self.config, poll_seconds=cycle[(current + 1) % len(cycle)])
+                self.next_check = 0.0
+            elif action == "imp":
+                cycle = HOUR_CYCLE
+                current = (
+                    cycle.index(self.config.daily_important_check_hour)
+                    if self.config.daily_important_check_hour in cycle
+                    else 0
+                )
+                self.config = replace(
+                    self.config, daily_important_check_hour=cycle[(current + 1) % len(cycle)]
+                )
+            elif action == "digest":
+                cycle = HOUR_CYCLE
+                current = cycle.index(self.config.digest_hour) if self.config.digest_hour in cycle else 0
+                self.config = replace(self.config, digest_hour=cycle[(current + 1) % len(cycle)])
+            elif action == "quiet":
+                if self.config.quiet_start >= 0:
+                    self.config = replace(self.config, quiet_start=-1, quiet_end=-1)
+                else:
+                    self.config = replace(
+                        self.config, quiet_start=QUIET_ON[0], quiet_end=QUIET_ON[1]
+                    )
+            elif action == "dispatch":
+                if not self.config.allow_workflow_dispatch and not self.config.github_token:
+                    if callable(answer) and cb_id:
+                        try:
+                            answer(cb_id, "برای فعال‌سازی github_token لازم است.")
+                        except ServiceError:
+                            pass
+                    return
+                self.config = replace(
+                    self.config, allow_workflow_dispatch=not self.config.allow_workflow_dispatch
+                )
+            atomic_json(self.data_dir / "config.json", self.config.data())
+            text, kb = self._settings_screen()
+            msg_id = message.get("message_id")
+            edit_fn = getattr(self.telegram, "edit_message", None)
+            if callable(edit_fn) and type(msg_id) is int and msg_id > 0:
+                try:
+                    edit_fn(chat_id, msg_id, text, kb)
+                except ServiceError:
+                    self.telegram.send(chat_id, text, kb)
+            else:
+                self.telegram.send(chat_id, text, kb)
+            if callable(answer) and cb_id:
+                try:
+                    answer(cb_id, "ذخیره شد")
+                except ServiceError:
+                    pass
+            return
 
     def handle_update(self, update):
         """Ignore every non-owner chat after pairing; never trust usernames."""
@@ -486,6 +1503,16 @@ class Bot:
         text = text.strip()
         command, _, argument = text.partition(" ")
         command = command.split("@", 1)[0].casefold()
+        awaiting = self.state.get("awaiting")
+        if awaiting:
+            self.state.pop("awaiting", None)
+            self.save()
+            if awaiting == "favorite" and not command.startswith("/"):
+                self.send(self._favorite_add(text))
+                return
+            if command == "/cancel":
+                self.send("لغو شد.")
+                return
         if command in {"/start", "/help"} or text == "⚙️ راهنما":
             self.send(HELP)
         elif command == "/links" or text == "📥 همه لینک‌ها":
@@ -502,11 +1529,44 @@ class Bot:
             self.send(text + "\n" + url)
         elif command == "/status" or text == "✅ وضعیت ساخت":
             try:
-                text = run_text(self.config, self.latest_run(time.monotonic()))
+                run = self.latest_run(time.monotonic())
+                text = run_text(self.config, run)
+                extras = []
+                try:
+                    jobs = self.github.run_jobs(run["id"]) if run.get("id") else []
+                except ServiceError:
+                    jobs = []
+                if isinstance(jobs, list) and jobs:
+                    gate = None
+                    deploy = None
+                    for job in jobs:
+                        if job.get("name") == "update":
+                            for step in job.get("steps", []):
+                                if step.get("name") == "Preflight sources and decide whether to skip":
+                                    gate = step.get("conclusion")
+                        if job.get("name") == "deploy-pages":
+                            deploy = job.get("conclusion")
+                    if gate == "success":
+                        extras.append("🚦 گیت: عبور (build اجرا شد)")
+                    elif gate == "skipped":
+                        extras.append("🚦 گیت: skip (بدون نیاز به build)")
+                    elif gate == "failure":
+                        extras.append("🚦 گیت: خطا")
+                    if deploy == "success":
+                        extras.append("🚀 انتشار Pages: انجام شد")
+                    elif deploy == "skipped":
+                        extras.append("🚀 انتشار Pages: انجام نشد (dry_run یا بدون تغییر)")
+                    elif deploy == "failure":
+                        extras.append("🚀 انتشار Pages: ناموفق")
+                if extras:
+                    text += "\n" + "\n".join(extras)
             except ServiceError:
                 text = "وضعیت GitHub فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید. گزارش قبلی حفظ شده است."
             self.send(text)
         elif command == "/get":
+            if (argument or "").strip().casefold() in {"personal", "mine", "fav"}:
+                self._send_personal_playlist()
+                return
             target = resolve_download(argument)
             if not target:
                 self.telegram.send(
@@ -544,27 +1604,106 @@ class Bot:
                 )
             elif not self.config.github_token:
                 self.send("github_token در config.json محلی تنظیم نشده است.")
-            elif time.monotonic() - self.last_trigger < 300:
-                self.send("حداقل ۵ دقیقه بین دو اجرای دستی صبر کنید.")
+            elif argument.strip():
+                if time.monotonic() - self.last_trigger < 300:
+                    self.send("حداقل ۵ دقیقه بین دو اجرای دستی صبر کنید.")
+                else:
+                    arg = argument.strip().lower()
+                    opts = self._trigger_defaults()
+                    opts["force"] = "force" in arg
+                    opts["playback"] = "playback" in arg or "ffmpeg" in arg
+                    opts["dry"] = "dry" in arg
+                    opts["indian"] = "indian" in arg
+                    if "quick" in arg:
+                        opts["mode"] = "quick"
+                    elif "full" in arg:
+                        opts["mode"] = "full"
+                    try:
+                        self.github.dispatch_workflow(
+                            self.config.github_token,
+                            force_check=opts["force"],
+                            playback_checks=opts["playback"],
+                            mode=opts["mode"],
+                            dry_run=opts["dry"],
+                            skip_indian=opts["indian"],
+                        )
+                        self.last_trigger = time.monotonic()
+                        note = " (dry_run — بدون انتشار)" if opts["dry"] else ""
+                        self.send(
+                            f"🚀 درخواست اجرای Update playlist ارسال شد — mode={opts['mode']}"
+                            + (" · force_check" if opts["force"] else "")
+                            + (" · playback_checks" if opts["playback"] else "")
+                            + (" · skip_indian" if opts["indian"] else "")
+                            + note
+                            + "."
+                        )
+                    except ServiceError:
+                        self.send("ارسال درخواست workflow_dispatch به GitHub ناموفق بود.")
             else:
-                arg = argument.strip().lower()
-                force = "force" in arg
-                playback = "playback" in arg or "ffmpeg" in arg
-                try:
-                    self.github.dispatch_workflow(
-                        self.config.github_token,
-                        force_check=force,
-                        playback_checks=playback,
-                    )
-                    self.last_trigger = time.monotonic()
-                    self.send(
-                        "🚀 درخواست اجرای Update playlist ارسال شد"
-                        + (" (force_check)" if force else "")
-                        + (" (playback_checks)" if playback else "")
-                        + "."
-                    )
-                except ServiceError:
-                    self.send("ارسال درخواست workflow_dispatch به GitHub ناموفق بود.")
+                text, kb = self._trigger_screen()
+                self.telegram.send(self.config.owner_chat_id, text, kb)
+        elif command == "/fav" or text == "⭐ علاقه‌مندی‌ها":
+            arg = argument.strip()
+            if arg.lower().startswith("add "):
+                self.send(self._favorite_add(arg[4:].strip()))
+            elif arg.lower().startswith(("del ", "remove ")):
+                self.send(self._favorite_remove(arg.split(" ", 1)[1].strip()))
+            elif arg:
+                self.send(self._favorite_add(arg))
+            else:
+                fav_text, kb = self._favorites_screen()
+                self.telegram.send(self.config.owner_chat_id, fav_text, kb)
+        elif command == "/watch":
+            arg = argument.strip()
+            watch = self._watch_items()
+            if arg.lower().startswith("off "):
+                term = normalized(arg[4:])
+                removed = [
+                    key
+                    for key, entry in watch.items()
+                    if term in normalized(str(entry.get("name", "")))
+                ]
+                for key in removed:
+                    watch.pop(key, None)
+                self.state["watch"] = watch
+                self.save()
+                self.send(
+                    f"{len(removed)} یادآور حذف شد." if removed else "موردی با این نام در فهرست نیست."
+                )
+            elif arg:
+                if not self.report:
+                    self.send("گزارش هنوز دریافت نشده است؛ کمی بعد دوباره تلاش کنید.")
+                    return
+                term = normalized(arg)
+                matches = [
+                    row
+                    for row in self.report.get("channel_catalog", [])
+                    if isinstance(row, dict)
+                    and term
+                    in normalized(str(row.get("name", "")) + " " + str(row.get("identity", "")))
+                ]
+                if not matches:
+                    self.send(f"«{arg}» در آخرین گزارش پیدا نشد.")
+                    return
+                row = matches[0]
+                identity = str(row.get("identity", ""))
+                watch[identity] = {"name": str(row.get("name", "")), "title": ""}
+                self.state["watch"] = watch
+                self.save()
+                self.send(
+                    f"📺 یادآور «{row.get('name', '')}» فعال شد؛ شروع هر برنامهٔ زنده از EPG اعلام می‌شود."
+                )
+            else:
+                self.send(watch_view(list(watch.values())))
+        elif command == "/random" or text == "🎲 شبکه تصادفی":
+            self._send_random(argument.strip())
+        elif command == "/trend" or text == "📈 روند":
+            self.send(trend_view(self._read_trend()))
+        elif command == "/settings" or text == "⚙️ تنظیمات":
+            settings_text, kb = self._settings_screen()
+            self.telegram.send(self.config.owner_chat_id, settings_text, kb)
+        elif command == "/best":
+            self._run_best(argument)
         elif text == "🔎 جستجو":
             self.send("نام شبکه را بفرستید؛ مثال: bbc\nیا از /search bbc استفاده کنید.")
         elif not self.report:
@@ -572,7 +1711,15 @@ class Bot:
                 "گزارش هنوز دریافت نشده است؛ لینک‌ها آماده‌اند، دریافت گزارش به‌صورت خودکار تلاش می‌شود."
             )
         elif command == "/alerts" or text == "🚨 هشدار شبکه‌ها":
-            self.send(alerts_view(self.report))
+            targets = self._alert_targets()
+            if targets:
+                self.telegram.send(
+                    self.config.owner_chat_id,
+                    alerts_view(self.report),
+                    self._alerts_keyboard(targets),
+                )
+            else:
+                self.send(alerts_view(self.report))
         elif command == "/stats" or text == "📊 آمار":
             self.send(stats(self.report))
         elif command == "/epg" or text == "📺 گزارش EPG":
@@ -618,12 +1765,32 @@ class Bot:
         }:
             fingerprint = f"{run['id']}/{run.get('run_attempt', 1)}"
             if self.state.get("last_failed_run") != fingerprint:
-                self.send("⚠️ آخرین اجرای به‌روزرسانی موفق نبوده است.\n" + run_text(self.config, run))
+                self.push(
+                    "⚠️ آخرین اجرای به‌روزرسانی موفق نبوده است.\n" + run_text(self.config, run),
+                    urgent=True,
+                )
                 self.state["last_failed_run"] = fingerprint
                 self.save()
         pending = self.state.get("pending", [])
         if not pending:
-            commits = self.github.commits()
+            raw_commits = self.github.commits(with_messages=True)
+            if not raw_commits:
+                return
+            commits, subjects = [], {}
+            for row in raw_commits:
+                if isinstance(row, str) and re.fullmatch(r"[0-9a-f]{40}", row):
+                    commits.append(row)
+                elif (
+                    isinstance(row, dict)
+                    and isinstance(row.get("sha"), str)
+                    and re.fullmatch(r"[0-9a-f]{40}", row["sha"])
+                ):
+                    commits.append(row["sha"])
+                    subject = row.get("subject")
+                    if isinstance(subject, str) and subject:
+                        subjects[row["sha"]] = subject
+                else:
+                    raise ServiceError("GitHub")
             if not commits:
                 return
             seen = self.state.get("last_seen")
@@ -636,6 +1803,9 @@ class Bot:
                 pending = list(reversed(commits))
                 self.state["history_gap"] = True
             self.state["pending"] = pending
+            self.state["pending_subjects"] = {
+                sha: subjects[sha] for sha in pending if sha in subjects
+            }
             self.save()
             if not pending and not self.report and seen:
                 # Losing the optional search cache must not require deleting
@@ -645,7 +1815,7 @@ class Bot:
                 atomic_json(self.data_dir / "report.json", cached)
                 self.report = cached
         if self.state.get("history_gap"):
-            self.send(
+            self.push(
                 "ℹ️ مرجع قبلی در ۲۰ انتشار اخیر پیدا نشد؛ حداکثر همین ۲۰ انتشار گزارش می‌شود و تاریخچهٔ قدیمی‌تر ممکن است جا مانده باشد."
             )
             self.state.pop("history_gap", None)
@@ -655,7 +1825,16 @@ class Bot:
         sha = pending[0]
         report = compact_report(self.github.report(sha))
         report["publication_sha"] = sha
-        self._send_publication_summary(report, sha, initial=self.state.get("initial", False))
+        subject = (self.state.get("pending_subjects") or {}).get(sha, "")
+        note = None
+        if subject.startswith('Revert "Auto-update playlist'):
+            note = (
+                "↩️ این انتشار، بازگردانیِ انتشار قبلی است "
+                "(معمولاً پس از شکست در راستی‌آزمایی انتشار Pages)."
+            )
+        self._send_publication_summary(
+            report, sha, initial=self.state.get("initial", False), auto=True, note=note
+        )
         # Keep the old report in memory/on disk until a new one is validated
         # and delivered. No stream URLs or Telegram credentials enter this cache.
         atomic_json(self.data_dir / "report.json", report)
@@ -663,6 +1842,8 @@ class Bot:
         self.state.update(last_seen=sha, report_sha=sha, pending=pending[1:])
         self.state.pop("initial", None)
         self.save()
+        self._append_trend(report, sha)
+        self._favorite_transitions(report)
         log("Publication report delivered.")
         if self.state["pending"]:
             self.next_check = now + 10
@@ -682,16 +1863,22 @@ class Bot:
                 "commands": [
                     {"command": command, "description": description}
                     for command, description in (
-                        ("start", "منوی اصلی"),
-                        ("links", "لینک‌های M3U"),
-                        ("search", "جستجوی شبکه"),
-                        ("stats", "آمار"),
-                        ("status", "وضعیت ساخت"),
-                        ("important", "تست شبکه‌های مهم"),
-                        ("changes", "آخرین تغییرات"),
-                        ("profiles", "پروفایل‌ها"),
-                        ("dashboard", "داشبورد"),
-                        ("help", "راهنما"),
+                    ("start", "منوی اصلی"),
+                    ("links", "لینک‌های M3U"),
+                    ("search", "جستجوی شبکه"),
+                    ("fav", "علاقه‌مندی‌های شخصی"),
+                    ("watch", "یادآور برنامه"),
+                    ("random", "کانال تصادفی"),
+                    ("trend", "روند انتشارها"),
+                    ("settings", "تنظیمات بات"),
+                    ("stats", "آمار"),
+                    ("status", "وضعیت ساخت"),
+                    ("important", "تست شبکه‌های مهم"),
+                    ("best", "مقایسه جایگزین‌ها"),
+                    ("changes", "آخرین تغییرات"),
+                    ("profiles", "پروفایل‌ها"),
+                    ("dashboard", "داشبورد"),
+                    ("help", "راهنما"),
                     )
                 ]
             },
@@ -704,8 +1891,12 @@ class Bot:
         log("Local bot is running. Stop with Ctrl+C. No repository writes are performed.")
         while True:
             try:
+                self.flush_deferred()
                 self.check_publications(time.monotonic())
                 self.check_daily_important()
+                self.check_digest()
+                self.check_version()
+                self.check_watch_reminders()
             except (ServiceError, ConfigurationError) as error:
                 log(f"Publication check unavailable ({error}); previous report kept.")
                 self.next_check = time.monotonic() + (

@@ -74,6 +74,7 @@ internal class CatalogFilterEngine {
                 return@filter false
             }
             if (st.onlyWithBackup && !ch.hasBackup) return@filter false
+            if (st.onlyWithCatchup && !ch.hasCatchup) return@filter false
             if (st.settings.onlyWithEpg && st.nowNextFor(ch)?.now == null) return@filter false
             if (q.isNotEmpty()) {
                 val nn = st.nowNextFor(ch)

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import budget
 from .alerts import load_watch_ids, watched_failures
-from .alternatives import ALTERNATIVES_FILE, manual_alternatives
+from .alternatives import ALTERNATIVES_FILE, manual_alternatives, suggest_alternatives
 from .catalog import SPLIT
 from .changes import channel_changes, remember_channels
 from .classification import load_excludes, load_overrides, prepare_channels
@@ -29,7 +29,7 @@ from .personalization import (
 from .playback import sample_channels
 from .privacy import exportable_channel, public_channel, public_data, public_url
 from .publication import archive_release, category_changes, verify_files
-from .reliability import daily_observation
+from .reliability import daily_observation, uptime
 from .reporting import (
     _catalog as _catalog,
 )
@@ -111,7 +111,7 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
         if type(successes) is not int or successes < 0:
             successes = 0
         checked_at = result.checked_at or now
-        history[key] = {
+        entry = {
             "status": result.status,
             "reason": result.reason,
             "checked_at": checked_at,
@@ -128,6 +128,10 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             # Attempts within one build count as one failed observation.
             "consecutive_failures": 0 if result.healthy else failures + 1,
         }
+        if result.referer:
+            # Persisted so a cache hit can re-attach the required Referer.
+            entry["referer"] = result.referer
+        history[key] = entry
     # Current requests first, then bounded recently absent alternatives.
     return dict(
         sorted(
@@ -136,6 +140,31 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             reverse=True,
         )[:25000]
     )
+
+
+def _attach_probe_referers(channels: list, results: dict) -> list:
+    """Publish the Referer a probe needed (restricted-retry fallback) on the entry.
+
+    Results stay keyed by the pre-attach probe_key; the new key is aliased so
+    later lookups (profiles, playback, reports) keep resolving to the same
+    ProbeResult.
+    """
+    attached = []
+    for channel in channels:
+        result = results.get(channel.probe_key)
+        referer = result.referer if result else ""
+        if not referer or "referer" in channel.headers or any(
+            char in referer for char in "\r\n"
+        ):
+            attached.append(channel)
+            continue
+        updated = replace(
+            channel,
+            ext=(*channel.ext, f"#EXTVLCOPT:http-referrer={referer}"),
+        )
+        results.setdefault(updated.probe_key, result)
+        attached.append(updated)
+    return attached
 
 
 def guard_output(settings: Settings, old_count: int, new_count: int) -> None:
@@ -168,6 +197,106 @@ def _unavailable(
         for key, channel in distinct.items()
         if results[key].status not in {"healthy", "unchecked"}
     ]
+
+
+def _quality_band(height: int) -> str:
+    if height >= 1800:
+        return "4K"
+    if height >= 1000:
+        return "FHD"
+    if height >= 700:
+        return "HD"
+    return "SD"
+
+
+_KNOWN_QUALITY = frozenset({"SD", "HD", "FHD", "4K"})
+
+
+def _apply_playback_policy(
+    final: list[Channel],
+    state: dict,
+    settings: Settings,
+) -> tuple[list[Channel], list[dict], list[dict]]:
+    """Fix claimed quality from decoded samples; quarantine persistently black links.
+
+    A quarantine needs `playback.quarantine_after` consecutive hard decode
+    failures (timeouts and anomalies do not count) and is capped per run so a
+    bad playback night can never empty the playlist; any later decoded sample
+    clears the streak and returns the channel automatically.
+    """
+    if not isinstance(state, dict) or not state:
+        return final, [], []
+    fixes: list[dict] = []
+    strikes: list[tuple[int, str, dict]] = []
+    reviewed: list[Channel] = []
+    for channel in final:
+        entry = state.get(channel.probe_key)
+        entry = entry if isinstance(entry, dict) else {}
+        height = entry.get("resolution")
+        if entry.get("status") == "decoded" and type(height) is int and height > 0:
+            want = _quality_band(height)
+            have = str(channel.attrs.get("tvg-quality", "") or "")
+            if have:
+                if have.upper() in _KNOWN_QUALITY and have.upper() != want:
+                    fixes.append(
+                        {
+                            "identity": channel.identity,
+                            "name": channel.name[:120],
+                            "before": have,
+                            "after": want,
+                            "height": height,
+                        }
+                    )
+                    channel = channel.with_attribute("tvg-quality", want)
+            else:
+                channel = channel.with_attribute("tvg-quality", want)
+        streak = entry.get("fail_streak")
+        if type(streak) is int and streak >= settings.playback.quarantine_after:
+            strikes.append(
+                (
+                    streak,
+                    channel.probe_key,
+                    {
+                        "identity": channel.identity,
+                        "name": channel.name[:120],
+                        "fail_streak": streak,
+                        "reason": str(entry.get("reason", ""))[:160],
+                    },
+                )
+            )
+        reviewed.append(channel)
+    if not strikes:
+        return reviewed, fixes, []
+    strikes.sort(reverse=True)
+    drop = {key for _, key, _ in strikes[: max(0, settings.playback.quarantine_max)]}
+    kept = [channel for channel in reviewed if channel.probe_key not in drop]
+    quarantined = [row for _, key, row in strikes if key in drop]
+    return kept, fixes, quarantined
+
+
+def _at_risk_rows(
+    final: list[Channel], results: dict[str, ProbeResult], history: dict
+) -> dict:
+    """Published links that are failing right now, before the drop threshold."""
+    rows = []
+    for channel in final:
+        result = results.get(channel.probe_key)
+        if result is None or result.status in {"healthy", "unchecked"}:
+            continue
+        prior = history.get(channel.probe_key, {})
+        streak = prior.get("consecutive_failures", 0) if isinstance(prior, dict) else 0
+        rows.append(
+            {
+                "name": channel.name[:100],
+                "status": result.status,
+                "reason": result.reason[:140],
+                "consecutive_failures": streak if type(streak) is int else 0,
+            }
+        )
+    if not rows:
+        return {}
+    rows.sort(key=lambda row: (-row["consecutive_failures"], row["name"].casefold()))
+    return {"count": len(rows), "channels": rows[:15]}
 
 
 def _read_text(path: Path) -> str:
@@ -344,6 +473,7 @@ def _build(
     ]
     alternative_channels = []
     alternative_source_results = []
+    suggestion_pool: list[Channel] = []
     alternative_pool = channels
     if settings.alternative_sources and final:
         alternative_source_results = budget.stage_call(
@@ -358,22 +488,27 @@ def _build(
             for item in alternative_source_results
         ]
         target_identities = {channel.identity for channel in final}
+        # Prepared once without the identity filter: the filtered view feeds
+        # candidate selection, the full view feeds cross-identity suggestions.
         for item in alternative_source_results:
             print(
                 f"Alternative source [{item.status}]: {public_url(item.source.url)}"
                 + (f" ({public_data(item.error)})" if item.error else "")
             )
             if item.text:
+                prepared = prepare_channels(
+                    item.text,
+                    item.source,
+                    settings,
+                    overrides,
+                    excludes,
+                    reference=reference,
+                )
+                suggestion_pool.extend(prepared)
                 alternative_channels.extend(
-                    prepare_channels(
-                        item.text,
-                        item.source,
-                        settings,
-                        overrides,
-                        excludes,
-                        reference=reference,
-                        allowed_identities=target_identities,
-                    )
+                    channel
+                    for channel in prepared
+                    if channel.identity in target_identities
                 )
         primary_urls = {channel.request_url for channel in final}
         unique_alternatives = {}
@@ -425,6 +560,7 @@ def _build(
             )
             if passed == len(updates):
                 break
+    alternative_suggestions: dict = {}
     if settings.alternative_sources:
         alternative_report.update(
             {
@@ -440,6 +576,16 @@ def _build(
                 ),
             }
         )
+        if alternative_report.get("missing_no_candidate"):
+            alternative_suggestions = suggest_alternatives(
+                final,
+                results,
+                [*channels, *suggestion_pool],
+                {channel.request_url for channel in final},
+                settings,
+            )
+    final = _attach_probe_referers(final, results)
+    alternative_entries = _attach_probe_referers(alternative_entries, results)
     final = [
         safe
         for channel in ensure_logos(final)
@@ -561,6 +707,7 @@ def _build(
     )
     report = {
         "alternatives": alternative_report,
+        "alternative_suggestions": alternative_suggestions,
         "segment_verification": segment_report,
         "schema_version": 2,
         "dashboard_revision": dashboard_revision() if settings.dashboard else "",
@@ -678,6 +825,106 @@ def _build(
                     bitrate_source=new_src,
                 )
     checkpoint("playback")
+    # Post-playback policy: quality corrections and quarantine reshape `final`
+    # before any output renders, so guard/report/EPG counts are reconciled here.
+    final, quality_fixes, quarantined = _apply_playback_policy(
+        final, next_playback_state, settings
+    )
+    if quality_fixes:
+        report["playback"]["quality_fixes"] = len(quality_fixes)
+        report["playback"]["quality_fixes_detail"] = quality_fixes[:40]
+    if quarantined:
+        guard_output(settings, len(old_channels), len(final))
+        report["quarantined"] = len(quarantined)
+        report.setdefault("changes", {})["quarantined_channels"] = quarantined
+        report["channels"] = len(final)
+        report["groups"] = dict(Counter(channel.group for channel in final))
+        surviving = {channel.identity for channel in final}
+        removed_ids = {row["identity"] for row in quarantined} - surviving
+        status_by_identity = {
+            row.get("identity"): row.get("epg")
+            for row in report.get("channel_catalog", [])
+            if isinstance(row, dict) and row.get("identity") in removed_ids
+        }
+        removed_covered = sum(
+            1 for status in status_by_identity.values() if status == "covered"
+        )
+        removed_missing = len(status_by_identity) - removed_covered
+        report["channel_catalog"] = [
+            row
+            for row in report.get("channel_catalog", [])
+            if not isinstance(row, dict) or row.get("identity") not in removed_ids
+        ]
+        epg_fix = report.get("epg")
+        if isinstance(epg_fix, dict) and epg_fix.get("enabled"):
+            epg_fix["covered"] = max(0, int(epg_fix.get("covered", 0)) - removed_covered)
+            epg_fix["missing"] = max(0, int(epg_fix.get("missing", 0)) - removed_missing)
+            if isinstance(epg_fix.get("missing_channels"), list):
+                epg_fix["missing_channels"] = [
+                    row
+                    for row in epg_fix["missing_channels"]
+                    if not isinstance(row, dict) or row.get("identity") not in removed_ids
+                ]
+        report["category_changes"] = category_changes(old_channels, final)
+        persian_total = persian_covered = 0
+        for row in report.get("channel_catalog", []):
+            if not isinstance(row, dict):
+                continue
+            grp = str(row.get("group", ""))
+            if grp.startswith("فارسی") or grp == "اخبار - فارسی":
+                persian_total += 1
+                if row.get("epg") == "covered":
+                    persian_covered += 1
+        trend_history = update_trend_history(
+            prev_trend,
+            generated_at=runtime["generated_at"],
+            channels=len(final),
+            healthy=health_counts.get("healthy", 0),
+            unavailable=len(failures),
+            epg_covered=epg_report.get("covered", 0)
+            if isinstance(epg_report, dict)
+            else 0,
+            persian_covered=persian_covered,
+            persian_total=persian_total,
+        )
+        report["trend_history"] = trend_history
+    # Uptime aggregate, stable list, and the first-strike early warning.
+    uptimes = {
+        channel.identity: uptime(
+            history.get(channel.probe_key, {}), runtime["generated_at"]
+        )
+        for channel in final
+    }
+    observed = [
+        item
+        for item in uptimes.values()
+        if item.get("percent") is not None and item.get("observed_days", 0) >= 7
+    ]
+    if observed:
+        report["uptime"] = {
+            "average": round(sum(item["percent"] for item in observed) / len(observed)),
+            "observed_channels": len(observed),
+            "days_min": 7,
+        }
+    stable_channels = [
+        channel
+        for channel in final
+        if (item := uptimes.get(channel.identity, {})).get("percent") is not None
+        and item["percent"] >= 90
+        and item.get("observed_days", 0) >= 7
+        and results[channel.probe_key].healthy
+    ]
+    report["stable"] = {
+        "channels": len(stable_channels),
+        "uptime_min": 90,
+        "days_min": 7,
+    }
+    risk = _at_risk_rows(final, results, history)
+    if risk:
+        report["at_risk"] = risk
+    geo_data = read_json(output_dir / "geo_report.json")
+    if isinstance(geo_data.get("summary"), dict):
+        report["geo_probe"] = geo_data["summary"]
     personal_outputs, personal_report = personalized_outputs(
         settings,
         channels_with_logos,
@@ -737,11 +984,15 @@ def _build(
     checkpoint("profiles")
     validate_output(outputs[ALTERNATIVES_FILE], len(alternative_entries))
     validate_output(outputs["playlist.m3u"], len(final))
+    outputs["playlist-stable.m3u"] = render_m3u(
+        stable_channels, output_epg_urls, compatibility_header=True
+    )
+    validate_output(outputs["playlist-stable.m3u"], len(stable_channels))
     for filename, groups in (SPLIT if split_map is None else split_map).items():
         subset = [channel for channel in final if channel.group in groups]
         outputs[filename] = render_m3u(subset, output_epg_urls, compatibility_header=True)
         validate_output(outputs[filename], len(subset))
-    outputs["dead_links.txt"] = _dead_text(report["unavailable_links"])
+    outputs["dead_links.txt"] = _dead_text(report["unavailable_links"], geo_data)
     content_changed = any(_read_text(output_dir / name) != text for name, text in outputs.items())
     current_digest = _stable_digest(report)
     if old_report:

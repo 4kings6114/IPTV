@@ -255,6 +255,8 @@
       tryingMirror: 'تلاش برای لینک جایگزین...',
       allMirrorsFailed: 'همه لینک‌های این شبکه ناموفق بودند',
       fileLoaded: 'فایل بارگذاری شد',
+      invalidPlaylistFile: 'این فایل پلی‌لیست M3U معتبر یا دارای کانال قابل‌قبول نیست.',
+      epgImportFailed: 'EPG جدید بارگذاری نشد؛ اطلاعات قبلی حفظ شد.',
       urlAdded: 'لینک اضافه شد',
       invalidUrl: 'لینک معتبر نیست',
       desktopPlayer: 'پلیر دسکتاپ',
@@ -274,6 +276,8 @@
       fontSize: 'اندازه فونت',
       compactMode: 'حالت فشرده',
       playbackSettings: 'پخش',
+      playbackEngine: 'موتور پخش',
+      playbackEngineDesc: 'انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.',
       bufferProfile: 'پروفایل بافر',
       autoFailover: 'بازیابی هوشمند پخش',
       resumeLast: 'ادامهٔ آخرین کانال',
@@ -286,6 +290,13 @@
       repoSource: 'منبع پروژه',
       syncNow: 'همگام‌سازی الان',
       clearCache: 'پاک کردن کش',
+      importAdapters: 'آداپترهای واردسازی',
+      importAdaptersNote: 'فقط manifest داده‌ای برای parserهای داخلی M3U/XMLTV؛ هیچ کدی اجرا نمی‌شود.',
+      addImportAdapter: 'افزودن manifest JSON',
+      adapterManifestEmpty: 'manifest سفارشی ثبت نشده است.',
+      adapterManifestInvalid: 'manifest نامعتبر است یا parser داخلی پشتیبانی نمی‌شود.',
+      adapterManifestAdded: 'manifest واردسازی ثبت شد.',
+      adapterManifestExists: 'این شناسهٔ manifest از قبل ثبت شده است.',
       dataSettings: 'داده و بکاپ',
       dataNote: 'پشتیبان شامل تنظیمات و علاقه‌مندی‌هاست؛ تاریخچهٔ کانال‌های اخیر و عادت تماشا فقط با تأیید جداگانه افزوده می‌شود. URL پلی‌لیست ممکن است در فایل باشد؛ خروجی JSON رمزگذاری نشده است.',
       exportData: 'خروجی JSON',
@@ -502,6 +513,8 @@
       tryingMirror: 'Trying next mirror...',
       allMirrorsFailed: 'All mirrors failed for this channel',
       fileLoaded: 'File loaded',
+      invalidPlaylistFile: 'This file is not a valid M3U playlist with supported channel entries.',
+      epgImportFailed: 'The new EPG was not loaded; previous guide data was kept.',
       urlAdded: 'URL added',
       invalidUrl: 'Invalid URL',
       desktopPlayer: 'Desktop player',
@@ -521,6 +534,8 @@
       fontSize: 'Font size',
       compactMode: 'Compact mode',
       playbackSettings: 'Playback',
+      playbackEngine: 'Playback engine',
+      playbackEngineDesc: 'Applied when playback starts; automatic mode uses bounded recovery and no background probes.',
       bufferProfile: 'Buffer profile',
       autoFailover: 'Smart playback recovery',
       resumeLast: 'Resume last channel',
@@ -533,6 +548,13 @@
       repoSource: 'Project source',
       syncNow: 'Sync now',
       clearCache: 'Clear cache',
+      importAdapters: 'Import adapters',
+      importAdaptersNote: 'Data-only manifests for built-in M3U/XMLTV parsers; no code is executed.',
+      addImportAdapter: 'Add JSON manifest',
+      adapterManifestEmpty: 'No custom manifests registered.',
+      adapterManifestInvalid: 'Invalid manifest or unsupported built-in parser.',
+      adapterManifestAdded: 'Import manifest registered.',
+      adapterManifestExists: 'That manifest ID is already registered.',
       dataSettings: 'Data & Backup',
       dataNote: 'Backups include settings and favorites; recent-channel history and viewing habits are added only after separate confirmation. Playlist URLs may be included. JSON exports are unencrypted.',
       exportData: 'Export JSON',
@@ -905,6 +927,7 @@
     settingFontSize: $('settingFontSize'),
     settingCompact: $('settingCompact'),
     settingBuffer: $('settingBuffer'),
+    settingPlaybackEngine: $('settingPlaybackEngine'),
     settingAutoNextMirror: $('settingAutoNextMirror'),
     settingResume: $('settingResume'),
     settingLowData: $('settingLowData'),
@@ -1135,6 +1158,26 @@
     if (s.codec) parts.push(`<span>🎞 ${escapeHtml(s.codec)}</span>`);
     if (s.dropped) parts.push(`<span>⚠ dropped ${escapeHtml(String(s.dropped))}</span>`);
     el.playStats.innerHTML = parts.join('');
+  }
+
+  function setActivePlaybackEngine(engine) {
+    if (!state.playing) return;
+    state.playing.activeEngine = engine;
+    const status = document.getElementById('infoEngine');
+    if (!status) return;
+    if (status.dataset) status.dataset.engineState = ['hls.js', 'html5-native', 'libvlc'].includes(engine)
+      ? 'active'
+      : (['failed', 'libvlc-failed'].includes(engine) ? 'failed' : 'idle');
+    const fa = state.lang === 'fa';
+    const labels = {
+      'hls.js': 'HLS.js',
+      'html5-native': fa ? 'HTML5 بومی' : 'HTML5 native',
+      libvlc: fa ? 'libVLC توکار' : 'Embedded libVLC',
+      'libvlc-failed': fa ? 'libVLC ناموفق' : 'libVLC failed',
+      failed: fa ? 'پخش ناموفق' : 'Playback failed',
+      stopped: fa ? 'متوقف' : 'Stopped',
+    };
+    status.textContent = labels[engine] || (fa ? 'شروع نشده' : 'Not started');
   }
 
   function updatePlayStatsFromHls(hls) {
@@ -1452,6 +1495,22 @@
     const fs = fontMap[String(s.fontSize)] || String(s.fontSize || '15');
     s.fontSize = allowedFont.includes(fs) ? fs : '15';
     s.buffer = bufMap[s.buffer] || 'medium';
+    s.playbackEngine = window.PlaybackEnginePolicy
+      ? window.PlaybackEnginePolicy.normalizeEnginePreference(s.playbackEngine)
+      : (['auto', 'libvlc', 'browser'].includes(String(s.playbackEngine || '')) ? String(s.playbackEngine) : 'auto');
+    const importManifests = [];
+    const manifestIds = new Set();
+    if (Array.isArray(s.importAdapterManifests) && window.ImportAdapterAPI) {
+      for (const candidate of s.importAdapterManifests.slice(0, 20)) {
+        try {
+          const manifest = window.ImportAdapterAPI.validateManifest(candidate);
+          if (manifestIds.has(manifest.id)) continue;
+          manifestIds.add(manifest.id);
+          importManifests.push(manifest);
+        } catch (_) { /* ignore invalid persisted manifests */ }
+      }
+    }
+    s.importAdapterManifests = importManifests;
     s.compact = !!s.compact;
     s.autoFailover = s.autoFailover !== false;
     s.resume = s.resume !== false;
@@ -1691,6 +1750,7 @@
     if (el.settingFontSize) el.settingFontSize.value = s.fontSize;
     if (el.settingCompact) el.settingCompact.checked = !!s.compact;
     if (el.settingBuffer) el.settingBuffer.value = s.buffer;
+    if (el.settingPlaybackEngine) el.settingPlaybackEngine.value = s.playbackEngine || 'auto';
     if (el.settingAutoNextMirror) el.settingAutoNextMirror.checked = !!s.autoFailover;
     if (el.settingResume) el.settingResume.checked = !!s.resume;
     if (el.settingLowData) el.settingLowData.checked = !!s.lowData;
@@ -1997,9 +2057,12 @@
   }
 
   function parseM3u(text) {
-    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    const input = String(text || '');
+    if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertTextInput('m3u', input);
+    const lines = input.replace(/^\uFEFF/, '').split(/\r?\n/);
     const entries = [];
     let pendingExtinf = null;
+    let playlistEpgUrl = '';
     let ua = '';
     let referer = '';
     let origin = '';
@@ -2012,10 +2075,7 @@
         try {
           const attrs = parseAttributes(line.slice(7));
           const epgUrl = (attrs['url-tvg'] || attrs['x-tvg-url'] || attrs['tvg-url'] || '').trim();
-          if (epgUrl && /^https?:\/\//i.test(epgUrl)) {
-            state._pendingEpgUrl = epgUrl;
-            if (state.epg) state.epg.playlistUrl = epgUrl;
-          }
+          if (epgUrl && /^https?:\/\//i.test(epgUrl)) playlistEpgUrl = epgUrl;
         } catch (_) {}
         continue;
       }
@@ -2088,6 +2148,7 @@
           const country = String(attrs['tvg-country'] || '').trim().toLowerCase();
           const language = String(attrs['tvg-language'] || '').trim().toLowerCase();
 
+          if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('m3u', entries.length + 1);
           entries.push({
             name: title,
             group,
@@ -2108,6 +2169,11 @@
         pendingExtinf = null;
         ua = ''; referer = ''; origin = '';
       }
+    }
+    // Commit playlist-level metadata only after the complete input passed parser limits.
+    if (playlistEpgUrl && entries.length > 0) {
+      state._pendingEpgUrl = playlistEpgUrl;
+      if (state.epg) state.epg.playlistUrl = playlistEpgUrl;
     }
     return entries;
   }
@@ -3650,7 +3716,7 @@
         const channel = getChannelByKey(state.playing.channelKey);
         if (eventName === 'error' && channel && tryNativePlaybackFallback(channel, state.playing.sourceIndex, 'unsupported')) return;
         if (channel) failoverToNextMirror(channel, eventName === 'error' ? 'libvlc-error' : 'ended');
-        else { stopEmbeddedLibVlc(); state.playing.activeEngine = 'libvlc-failed'; }
+        else { stopEmbeddedLibVlc(); setActivePlaybackEngine('libvlc-failed'); }
       }
     }
   }
@@ -3708,9 +3774,45 @@
       logEvent('warn', `libVLC startup timeout on mirror ${sourceIndex + 1}`);
       if (tryNativePlaybackFallback(channel, sourceIndex, 'startup-timeout')) return;
       stopEmbeddedLibVlc();
-      state.playing.activeEngine = 'libvlc-failed';
+      setActivePlaybackEngine('libvlc-failed');
       failoverToNextMirror(channel, 'libvlc-timeout');
     }, ms);
+  }
+
+  function isCurrentLibVlcAttempt(channel, sourceIndex, requestId) {
+    return !!channel && requestId === playbackRequestId &&
+      state.playing.activeEngine === 'libvlc' &&
+      state.playing.channelKey === channel.key &&
+      state.playing.sourceIndex === sourceIndex;
+  }
+
+  function startEmbeddedLibVlc(channel, sourceIndex, url, requestId) {
+    if (!libVlcAvailable || !window.desktopAPI || !window.desktopAPI.playLibVlc) return false;
+    const source = (channel.sources || [])[sourceIndex];
+    if (!source || !url) return false;
+    libVlcMuted = !!el.video.muted;
+    setActivePlaybackEngine('libvlc');
+    setLibVlcSurfaceActive(true);
+    armLibVlcStartupWatchdog(channel, sourceIndex, requestId);
+    const headers = getEffectiveStreamHeaders(source);
+    window.desktopAPI.playLibVlc({ url, userAgent: headers.userAgent, referer: headers.referer })
+      .then(result => {
+        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId)) return;
+        if (!result || !result.ok) {
+          clearLibVlcStartupWatchdog();
+          if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
+          return;
+        }
+        window.desktopAPI.controlLibVlc({ action: 'set-volume', value: Number(el.volumeRange.value) || 0 }).catch(() => {});
+        window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted }).catch(() => {});
+      })
+      .catch(error => {
+        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId)) return;
+        console.warn('Embedded libVLC start failed:', error);
+        clearLibVlcStartupWatchdog();
+        if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
+      });
+    return true;
   }
 
   function tryLibVlcPlaybackFallback(channel, sourceIndex, reason) {
@@ -3737,35 +3839,10 @@
     hlsInstance = null;
     try { el.video.pause(); el.video.removeAttribute('src'); el.video.load(); } catch (_) {}
     libVlcIsPlaying = false;
-    libVlcMuted = !!el.video.muted;
-    state.playing.activeEngine = 'libvlc';
-    setLibVlcSurfaceActive(true);
-    armLibVlcStartupWatchdog(channel, sourceIndex, requestId);
     const fa = state.lang === 'fa';
     showToast(fa ? 'HLS.js ناموفق بود؛ در حال امتحان libVLC داخل برنامه…' : 'HLS.js failed; trying the embedded libVLC engine…', 'warn');
     logEvent('warn', `Engine fallback: HLS.js -> embedded libVLC on mirror ${sourceIndex + 1} (${reason})`);
-
-    const headers = getEffectiveStreamHeaders(source);
-    window.desktopAPI.playLibVlc({
-      url,
-      userAgent: headers.userAgent,
-      referer: headers.referer,
-    }).then(result => {
-      if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc') return;
-      if (!result || !result.ok) {
-        clearLibVlcStartupWatchdog();
-        if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
-        return;
-      }
-      if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc') return;
-      window.desktopAPI.controlLibVlc({ action: 'set-volume', value: Number(el.volumeRange.value) || 0 }).catch(() => {});
-      window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted }).catch(() => {});
-    }).catch(error => {
-      console.warn('Embedded libVLC start failed:', error);
-      clearLibVlcStartupWatchdog();
-      if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
-    });
-    return true;
+    return startEmbeddedLibVlc(channel, sourceIndex, url, requestId);
   }
 
   function tryAlternativePlaybackFallback(channel, sourceIndex, reason) {
@@ -3795,7 +3872,7 @@
     const stopPromise = previousEngine === 'libvlc' ? stopEmbeddedLibVlc() : Promise.resolve();
     try { if (hlsInstance) hlsInstance.destroy(); } catch (_) { /* best effort */ }
     hlsInstance = null;
-    state.playing.activeEngine = 'html5-native';
+    setActivePlaybackEngine('html5-native');
     const fa = state.lang === 'fa';
     logEvent('warn', `Engine fallback: ${previousEngine} -> native HTML video on mirror ${sourceIndex + 1} (${reason}); no background probe`);
     showToast(fa ? 'تغییر خودکار موتور پخش؛ همان منبع با پخش بومی امتحان می‌شود.' : 'Switching playback engine; retrying this source with native playback.', 'warn');
@@ -4010,7 +4087,7 @@
     state.playing.failedSources = new Set();
     nativeFallbackSources = new Set();
     libVlcFallbackSources = new Set();
-    state.playing.activeEngine = '';
+    setActivePlaybackEngine('');
     state.playing.sourceIndex = 0;
     state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
     renderPlayStats();
@@ -4047,6 +4124,7 @@
     const requestId = Number.isInteger(opts.playbackRequestId) ? opts.playbackRequestId : playbackRequestId;
     const sources = channel.sources || [];
     if (sources.length === 0) {
+      setActivePlaybackEngine('failed');
       showToast(t('noStream'), 'error');
       return;
     }
@@ -4059,6 +4137,7 @@
       guard++;
     }
     if (guard >= sources.length) {
+      setActivePlaybackEngine('failed');
       showToast(t('allMirrorsFailed'), 'error');
       setStatus(t('error'));
       return;
@@ -4083,14 +4162,32 @@
     if (!url) {
       logEvent('warn', 'Rejected unsupported or malformed stream URL.');
       showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
+      setActivePlaybackEngine('failed');
       finishPlaybackAttempt('failed', 'invalid stream URL');
       return;
     }
     const useHls = isHlsUrl(url);
-    state.playing.activeEngine = opts.forceNativeFallback ? 'html5-native' : (useHls && window.Hls && window.Hls.isSupported() ? 'hls.js' : 'html5-native');
+    const hlsSupported = !!(useHls && window.Hls && window.Hls.isSupported());
+    const enginePolicy = window.PlaybackEnginePolicy;
+    const preferredEngine = state.settings && state.settings.playbackEngine || 'auto';
+    const initialEngine = enginePolicy
+      ? enginePolicy.selectInitialEngine({
+          preference: preferredEngine,
+          forceNativeFallback: !!opts.forceNativeFallback,
+          isHls: useHls,
+          hlsSupported,
+          libVlcAvailable: !!libVlcAvailable,
+        })
+      : (opts.forceNativeFallback ? 'html5-native' : (hlsSupported ? 'hls.js' : 'html5-native'));
+    setActivePlaybackEngine(initialEngine);
 
-    // Prefer hls.js for m3u8 unless the smart fallback policy has already retried this mirror natively.
-    if (!opts.forceNativeFallback && useHls && window.Hls && window.Hls.isSupported()) {
+    if (initialEngine === 'libvlc') {
+      if (startEmbeddedLibVlc(channel, idx, url, requestId)) return;
+      setActivePlaybackEngine(hlsSupported ? 'hls.js' : 'html5-native');
+    }
+
+    // Prefer hls.js for m3u8 unless the user selected browser playback or recovery already retried natively.
+    if (state.playing.activeEngine === 'hls.js' && hlsSupported) {
       const hlsConfig = getHlsConfig();
       const hls = new window.Hls({
         ...hlsConfig,
@@ -4249,6 +4346,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     finishPlaybackAttempt(reasonText === 'manual' ? 'interrupted' : 'failed', reasonText === 'manual' ? (state.lang==='fa'?'تعویض دستی':'manual switch') : reasonText);
 
     if (!state.settings.autoFailover && reasonText !== 'manual') {
+      setActivePlaybackEngine('failed');
       setStatus(t('error') + ' [' + reasonText + ']');
       showToast((state.lang==='fa' ? 'پخش ناموفق بود. ' : 'Playback failed. ') + playbackTroubleshootingHint(reasonText, channel), 'error');
       logEvent('error', `Playback failed (${reasonText}) on mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
@@ -4260,6 +4358,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     logEvent('warn', `Failover (${reasonText}) mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
 
     if (failedCount >= total) {
+      setActivePlaybackEngine('failed');
       showToast((state.lang==='fa' ? 'همهٔ آینه‌ها ناموفق بودند. ' : 'All mirrors failed. ') + playbackTroubleshootingHint(reasonText, channel), 'error');
       setStatus(t('error') + ': ' + t('allMirrorsFailed'));
       logEvent('error', `All mirrors failed for ${channel.name || channel.key}`);
@@ -4368,10 +4467,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function stopPlayback() {
     playbackRequestId++;
     try { if (window.desktopAPI && window.desktopAPI.setStreamHeaders) window.desktopAPI.setStreamHeaders({ rules: [] }).catch(() => {}); } catch (_) {}
-    if (state.playing.activeEngine === 'libvlc') {
-      stopEmbeddedLibVlc();
-      state.playing.activeEngine = 'stopped';
-    }
+    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    setActivePlaybackEngine('stopped');
     finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'پخش متوقف شد' : 'stopped by user');
     clearStartupWatchdog();
     destroyHls();
@@ -4831,6 +4928,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       ['settingFontSize', 'اندازه فونت', 'Font size', 'برای خوانایی بهتر.', 'For better readability.'],
       ['settingCompact', 'حالت فشرده', 'Compact mode', 'فاصله‌ها کمتر، آیتم‌های بیشتر.', 'Tighter spacing, more items.'],
       ['settingBuffer', 'پروفایل بافر', 'Buffer profile', 'برای اینترنت ضعیف مقدار کمتر/متوسط مناسب‌تر است.', 'For weak internet, low/medium is better.'],
+      ['settingPlaybackEngine', 'موتور پخش', 'Playback engine', 'انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.', 'Applied when playback starts; automatic mode uses bounded recovery and no background probes.'],
       ['settingAutoNextMirror', 'بازیابی هوشمند پخش', 'Smart playback recovery', 'پس از خطای مناسب HLS.js، همان منبع ابتدا با libVLC توکار (اگر runtime موجود باشد) و سپس حداکثر یک‌بار با پخش بومی امتحان می‌شود؛ بعد میرور بعدی. هیچ probe پس‌زمینه‌ای اجرا نمی‌شود.', 'On eligible HLS.js errors, retry the same source with embedded libVLC when its runtime is available, then native playback at most once; after that try the next mirror. No background probes are run.'],
       ['settingResume', 'ادامه آخرین کانال', 'Resume last channel', 'بعد از باز کردن برنامه، آخرین کانال انتخاب شود.', 'Select the last channel when app opens.'],
       ['settingLowData', 'حالت کم‌مصرف', 'Low-data mode', 'بارگذاری سبک‌تر و بافر محافظه‌کارانه.', 'Lighter loading and conservative buffer.'],
@@ -4927,6 +5025,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     setOpt('settingFontSize','18','18','18');
     setOpt('settingFontSize','20','20 (بزرگ)','20 (Large)');
     setOpt('settingFontSize','22','22 (خیلی بزرگ)','22 (XL)');
+    // Explicit playback engine preference; unavailable libVLC safely resolves to browser playback.
+    setOpt('settingPlaybackEngine','auto','خودکار (پیشنهادی)','Automatic (recommended)');
+    setOpt('settingPlaybackEngine','libvlc','libVLC توکار (در صورت نصب)','Embedded libVLC (when available)');
+    setOpt('settingPlaybackEngine','browser','مرورگر (HLS.js / HTML5)','Browser (HLS.js / HTML5)');
     // buffer profile (support both old and new values)
     setOpt('settingBuffer','low','کم (پایداری بیشتر)','Low (more stable)');
     setOpt('settingBuffer','medium','متعادل (پیش‌فرض)','Medium (default)');
@@ -5043,6 +5145,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Reload active pack labels inside list? source labels change language; re-render list is cheap enough
     // but don't refetch. Just rerender.
     renderChannelList();
+    setActivePlaybackEngine(state.playing.activeEngine || '');
   }
 
   function toggleLanguage() {
@@ -5180,12 +5283,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Electron path
     if (window.desktopAPI && window.desktopAPI.openM3uFile) {
       try {
-        const res = await window.desktopAPI.openM3uFile();
+        const res = await window.desktopAPI.openM3uFile(getRegisteredImportExtensions('m3u'));
         if (!res || res.canceled) return;
         const name = res.name || 'Local M3U';
         const content = res.content || '';
         if (!content.trim()) {
           showToast('Empty file', 'error');
+          return;
+        }
+        if (!parseM3u(content).length) {
+          showToast(t('invalidPlaylistFile'), 'error');
           return;
         }
         const id = 'local_' + hashKey((res.filePath || name) + '|' + Date.now());
@@ -5206,12 +5313,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     try {
       const input = document.createElement('input');
       input.type = 'file';
-      input.accept = '.m3u,.m3u8,.txt,text/plain';
+      input.accept = getRegisteredImportExtensions('m3u').map(ext => '.' + ext).join(',') + ',text/plain';
       input.onchange = async () => {
         const file = input.files && input.files[0];
         if (!file) return;
         const content = await file.text();
         if (!content.trim()) { showToast('Empty file', 'error'); return; }
+        if (!parseM3u(content).length) { showToast(t('invalidPlaylistFile'), 'error'); return; }
         const name = file.name || 'Local M3U';
         const id = 'local_' + hashKey(name + '|' + Date.now());
         const src = { id, name, url: '', content, _local: true };
@@ -5330,6 +5438,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
     renderPlaylistSyncStatus();
     renderCustomSourcesList();
+    renderImportAdapterManifests();
     renderHiddenChannelsList();
     renderConfirmedEpgMappings();
     renderDiagLog();
@@ -5437,6 +5546,77 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         }
       });
     });
+  }
+
+  function renderImportAdapterManifests() {
+    const list = document.getElementById('importAdapterManifestList');
+    const count = document.getElementById('importAdapterCount');
+    if (!list) return;
+    const manifests = (state.settings && state.settings.importAdapterManifests) || [];
+    if (count) count.textContent = String(manifests.length);
+    list.replaceChildren();
+    if (!manifests.length) {
+      const empty = document.createElement('div');
+      empty.className = 'muted-note';
+      empty.textContent = t('adapterManifestEmpty');
+      list.appendChild(empty);
+      return;
+    }
+    for (const manifest of manifests) {
+      const row = document.createElement('div');
+      row.className = 'custom-source-row';
+      const main = document.createElement('div');
+      main.className = 'custom-source-main';
+      const title = document.createElement('div');
+      title.className = 'custom-source-name';
+      title.textContent = manifest.name;
+      const details = document.createElement('div');
+      details.className = 'custom-source-url';
+      details.textContent = `${manifest.id} · ${manifest.parser.toUpperCase()} · ${manifest.extensions.map(ext => '.' + ext).join(', ')}`;
+      main.append(title, details);
+      const actions = document.createElement('div');
+      actions.className = 'hidden-item-actions';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn-secondary btn-small';
+      remove.textContent = state.lang === 'fa' ? 'حذف' : 'Remove';
+      remove.addEventListener('click', () => {
+        state.settings.importAdapterManifests = manifests.filter(item => item.id !== manifest.id);
+        persist();
+        renderImportAdapterManifests();
+      });
+      actions.appendChild(remove);
+      row.append(main, actions);
+      list.appendChild(row);
+    }
+  }
+
+  function getRegisteredImportExtensions(parser) {
+    const defaults = parser === 'm3u' ? ['m3u', 'm3u8', 'txt'] : ['xml', 'xmltv', 'gz'];
+    const extensions = new Set(defaults);
+    for (const manifest of (state.settings && state.settings.importAdapterManifests) || []) {
+      if (manifest.parser === parser) for (const ext of manifest.extensions) extensions.add(ext);
+    }
+    return [...extensions].slice(0, 20);
+  }
+
+  async function importAdapterManifestFile(file) {
+    try {
+      if (!file || !/\.json$/i.test(file.name || '') || file.size > 32 * 1024) throw new Error('Invalid manifest file');
+      const manifest = window.ImportAdapterAPI.validateManifest(JSON.parse(await file.text()));
+      const manifests = (state.settings.importAdapterManifests || []).slice();
+      if (manifests.length >= 20) throw new Error('Manifest limit reached');
+      if (manifests.some(item => item.id === manifest.id)) throw new Error('Duplicate manifest ID');
+      const summary = `${manifest.name} · ${manifest.parser.toUpperCase()} · ${manifest.extensions.map(ext => '.' + ext).join(', ')}`;
+      if (!window.confirm((state.lang === 'fa' ? 'این تنظیم فقط از parser داخلی استفاده می‌کند و هیچ کدی اجرا نمی‌شود. ثبت شود؟\n' : 'This data-only profile uses a built-in parser and executes no code. Register it?\n') + summary)) return;
+      state.settings.importAdapterManifests = [...manifests, manifest];
+      persist();
+      renderImportAdapterManifests();
+      showToast(t('adapterManifestAdded'), 'good');
+    } catch (error) {
+      const duplicate = /Duplicate manifest ID/.test(String(error && error.message));
+      showToast(duplicate ? t('adapterManifestExists') : t('adapterManifestInvalid'), 'error');
+    }
   }
 
   function applySort(list) {
@@ -6296,6 +6476,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const settings = {};
       for (const [key, value] of Object.entries(payload.settings)) {
         if (!Object.prototype.hasOwnProperty.call(state.settings, key)) continue;
+        if (key === 'importAdapterManifests') {
+          if (!window.ImportAdapterAPI) continue;
+          settings[key] = window.ImportAdapterAPI.normalizeManifests(value);
+          continue;
+        }
         const expected = state.settings[key];
         if (typeof value !== typeof expected) continue;
         if (typeof value === 'string') settings[key] = value.slice(0, 100);
@@ -6448,9 +6633,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (encryptedPortable) return state.lang === 'fa'
       ? `این پشتیبان رمزگذاری‌شده با علاقه‌مندی‌ها، تاریخچه، یادآورها، عادت‌های تماشا و پروفایل‌های این دستگاه ادغام می‌شود؛ تنظیمات هم‌نام از فایل واردشده اولویت می‌گیرند. URL پلی‌لیست‌ها داخل فایل رمزگذاری شده‌اند. ادامه می‌دهید؟`
       : `This encrypted portable backup will merge favorites, history, reminders, watch habits, and profiles; imported matching settings take precedence. Playlist URLs are encrypted in the file. Continue?`;
+    const importedManifests = count(data.settings && data.settings.importAdapterManifests);
     return state.lang === 'fa'
-      ? `این فایل جایگزین داده‌های متناظر فعلی می‌شود. علاقه‌مندی: ${count(data.favorites)}، تاریخچهٔ اخیر: ${count(data.recent)}، عادت تماشا: ${count(data.watchHabits)}؛ منابع سفارشی: ${count(data.customSources)}، یادآورها: ${count(data.reminders)}. با ادامه، تاریخچه و عادت‌های موجود در فایل هم وارد می‌شوند. فایل ممکن است URL پلی‌لیست داشته باشد. ادامه می‌دهید؟`
-      : `This backup replaces matching local data. Favorites: ${count(data.favorites)}, recent history: ${count(data.recent)}, viewing-habit records: ${count(data.watchHabits)}; custom playlists: ${count(data.customSources)}, reminders: ${count(data.reminders)}. Continuing also imports any included viewing history and habits. Playlist URLs may be present. Continue?`;
+      ? `این فایل جایگزین داده‌های متناظر فعلی می‌شود. علاقه‌مندی: ${count(data.favorites)}، تاریخچهٔ اخیر: ${count(data.recent)}، عادت تماشا: ${count(data.watchHabits)}؛ منابع سفارشی: ${count(data.customSources)}، یادآورها: ${count(data.reminders)}، manifestهای واردسازی: ${importedManifests}. با ادامه، تاریخچه و عادت‌های موجود در فایل هم وارد می‌شوند. فایل ممکن است URL پلی‌لیست داشته باشد. ادامه می‌دهید؟`
+      : `This backup replaces matching local data. Favorites: ${count(data.favorites)}, recent history: ${count(data.recent)}, viewing-habit records: ${count(data.watchHabits)}; custom playlists: ${count(data.customSources)}, reminders: ${count(data.reminders)}, import manifests: ${importedManifests}. Continuing also imports any included viewing history and habits. Playlist URLs may be present. Continue?`;
   }
 
   function backupImportErrorText(error) {
@@ -6502,6 +6688,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       applyLanguage();
       renderPacks();
       renderCustomSourcesList();
+      renderImportAdapterManifests();
       renderProfilesUi();
       renderKeywordAlertsUi();
       renderParentalStatus();
@@ -6602,9 +6789,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   async function fetchEpg(preloadedXml = '', preloadedSource = '', skipCache = false) {
-    if (state.epg.loading) return;
+    if (state.epg.loading) return false;
     const hasProvidedXml = typeof preloadedXml === 'string' && preloadedXml.length > 0;
-    if (!hasProvidedXml && state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return;
+    if (!hasProvidedXml && state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return true;
     state.epg.loading = true;
     try { const elEpg = document.getElementById('infoEpg'); if (elEpg && !state.epg.loaded) elEpg.textContent = (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...'); } catch(_){}
     logEvent('info', 'EPG fetch started');
@@ -6655,10 +6842,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       state.epg.loading = false;
       logEvent('warn', 'EPG not available (no fetch/decompress source)');
       const elEpg = document.getElementById('infoEpg');
-      if (elEpg) elEpg.textContent = state.lang==='fa' ? 'EPG در دسترس نیست' : 'EPG not available';
-      return;
+      if (elEpg && !state.epg.loaded) elEpg.textContent = state.lang==='fa' ? 'EPG در دسترس نیست' : 'EPG not available';
+      return false;
     }
     try {
+      if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertTextInput('xmltv', xmlText);
       const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
       if (doc.getElementsByTagName('parsererror').length || !doc.getElementsByTagName('tv').length) throw new Error('Invalid XMLTV document');
       const map = {};
@@ -6695,6 +6883,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       }
 
       const progs = Array.from(doc.getElementsByTagName('programme'));
+      if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('xmltv', progs.length);
       for (const p of progs) {
         const ch = p.getAttribute('channel') || '';
         const start = parseEpgDate(p.getAttribute('start'));
@@ -6728,10 +6917,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
       if (cur) updateChannelInfoPanel(cur);
       renderSmartHome();
+      return true;
     } catch (e) {
       logEvent('error', 'EPG parse failed: ' + (e && e.message ? e.message : e));
       const elEpg = document.getElementById('infoEpg');
-      if (elEpg) elEpg.textContent = state.lang==='fa' ? 'خطا در خواندن EPG' : 'EPG parse error';
+      if (elEpg && !state.epg.loaded) elEpg.textContent = state.lang==='fa' ? 'خطا در خواندن EPG' : 'EPG parse error';
+      return false;
     } finally {
       state.epg.loading = false;
       if (el.epgGuidePanel && el.epgGuidePanel.style.display !== 'none' && state.epg.loaded) renderEpgGuide();
@@ -7168,11 +7359,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       }
       btnLoadLocalEpg.disabled = true;
       try {
-        const result = await window.desktopAPI.openEpgFile();
+        const result = await window.desktopAPI.openEpgFile(getRegisteredImportExtensions('xmltv'));
         if (result && !result.canceled && result.content) {
-          state.epg.loaded = false;
-          await fetchEpg(result.content, result.name || 'local XMLTV', true);
-          showToast(state.lang === 'fa' ? 'EPG محلی بارگذاری شد' : 'Local EPG loaded', 'good');
+          const loaded = await fetchEpg(result.content, result.name || 'local XMLTV', true);
+          showToast(loaded
+            ? (state.lang === 'fa' ? 'EPG محلی بارگذاری شد' : 'Local EPG loaded')
+            : t('epgImportFailed'), loaded ? 'good' : 'error');
         }
       } catch (error) {
         showToast((state.lang === 'fa' ? 'خطای EPG: ' : 'EPG error: ') + String(error && error.message || error), 'error');
@@ -7329,6 +7521,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     bindSetting(el.settingFontSize, 'fontSize');
     bindSetting(el.settingCompact, 'compact');
     bindSetting(el.settingBuffer, 'buffer');
+    bindSetting(el.settingPlaybackEngine, 'playbackEngine', value => window.PlaybackEnginePolicy
+      ? window.PlaybackEnginePolicy.normalizeEnginePreference(value)
+      : (['auto', 'libvlc', 'browser'].includes(String(value)) ? String(value) : 'auto'));
     bindSetting(el.settingAutoNextMirror, 'autoFailover');
     bindSetting(el.settingResume, 'resume');
     bindSetting(el.settingLowData, 'lowData');
@@ -7513,6 +7708,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         e.target.value = '';
       });
     }
+    const importManifestButton = document.getElementById('btnImportAdapterManifest');
+    const importManifestInput = document.getElementById('importAdapterManifestFile');
+    if (importManifestButton && importManifestInput) {
+      importManifestButton.addEventListener('click', () => importManifestInput.click());
+      importManifestInput.addEventListener('change', async event => {
+        const file = event.target.files && event.target.files[0];
+        if (file) await importAdapterManifestFile(file);
+        event.target.value = '';
+      });
+    }
     if (el.btnCheckUpdate) el.btnCheckUpdate.addEventListener('click', checkForUpdate);
     if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => {
       if (state.updateInfo && state.updateInfo.verifiedDownloadAvailable) downloadAndInstallUpdate();
@@ -7526,6 +7731,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (el.settingAccent) state.settings.accent = el.settingAccent.value;
       if (el.settingFontSize) state.settings.fontSize = el.settingFontSize.value;
       if (el.settingBuffer) state.settings.buffer = el.settingBuffer.value;
+      if (el.settingPlaybackEngine) state.settings.playbackEngine = window.PlaybackEnginePolicy
+        ? window.PlaybackEnginePolicy.normalizeEnginePreference(el.settingPlaybackEngine.value)
+        : (['auto', 'libvlc', 'browser'].includes(el.settingPlaybackEngine.value) ? el.settingPlaybackEngine.value : 'auto');
       if (el.settingAutoRefresh) state.settings.autoRefreshHours = Number(el.settingAutoRefresh.value);
       if (el.settingCompact) state.settings.compact = !!el.settingCompact.checked;
       if (el.settingAutoNextMirror) state.settings.autoFailover = !!el.settingAutoNextMirror.checked;

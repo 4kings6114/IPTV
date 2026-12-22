@@ -72,6 +72,10 @@ class PlaybackOptions:
     detect_anomalies: bool = True
     ffmpeg: str = "ffmpeg"
     ffprobe: str = "ffprobe"
+    # Consecutive hard decode failures before a channel leaves the playlist,
+    # and the per-run cap that keeps a bad night from emptying it.
+    quarantine_after: int = 3
+    quarantine_max: int = 40
 
 
 @dataclass(frozen=True)
@@ -180,9 +184,12 @@ def _load_options(name: str, data: dict):
         or options.timeout > 120
         or options.max_channels > 100
         or options.workers > 8
+        or options.quarantine_after > 10
+        or options.quarantine_max > 200
     ):
         raise ValueError(
-            "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, workers <= 8"
+            "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, "
+            "workers <= 8, quarantine_after <= 10, quarantine_max <= 200"
         )
     return options
 
@@ -211,6 +218,7 @@ class Settings:
     check_segments: bool = False
     verify_selected_segments: bool = False
     segment_probe_bytes: int = 4096
+    probe_user_agent: str = "Mozilla/5.0 (compatible; playlist-bot/6.0)"
     failure_threshold: int = 2
     source_timeout: float = 30
     source_attempts: int = 3
@@ -356,6 +364,15 @@ def load_settings(path: Path) -> Settings:
         or not 512 <= settings.segment_probe_bytes <= settings.probe_bytes
     ):
         raise ValueError("segment_probe_bytes must be between 512 and probe_bytes")
+    if (
+        not isinstance(settings.probe_user_agent, str)
+        or not settings.probe_user_agent.strip()
+        or len(settings.probe_user_agent) > 512
+        or any(char in settings.probe_user_agent for char in "\r\n")
+    ):
+        raise ValueError(
+            "probe_user_agent must be a non-empty string of at most 512 characters without line breaks"
+        )
     for key, maximum in (
         ("max_workers", 64),
         ("source_workers", 16),

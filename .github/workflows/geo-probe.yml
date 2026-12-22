@@ -1,0 +1,73 @@
+name: Geo probe
+
+on:
+  schedule:
+    # Weekly Monday pass: classify restricted links as geo-blocked vs dead.
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    name: Probe (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe restricted links from this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m iptv_builder.geo_probe probe \
+            --runner "${{ matrix.os }}" \
+            --out "geo-${{ matrix.os }}.json"
+      - name: Upload probe result
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-${{ matrix.os }}
+          path: geo-*.json
+          retention-days: 7
+
+  merge:
+    name: Merge geo report
+    needs: probe
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all probe results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: geo-*
+          merge-multiple: true
+          path: geo-results
+      - name: Merge into geo_report.json
+        run: |
+          set -euo pipefail
+          python -m iptv_builder.geo_probe merge geo-results/geo-*.json --out geo_report.json
+      - name: Commit updated geo report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- geo_report.json
+          if git diff --cached --quiet; then
+            echo "Geo report unchanged."
+          else
+            git commit -m "Geo probe report $(date -u +%F)"
+            git push
+          fi

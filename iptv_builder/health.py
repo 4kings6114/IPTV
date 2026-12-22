@@ -94,6 +94,7 @@ _BITRATE_SOURCES = frozenset(
     {"", "hls_peak", "hls_average", "hls_master_max", "dash_max", "smooth_max", "ffprobe"}
 )
 _CONTENT_RANGE = re.compile(r"^bytes\s+(\d{1,15})-(\d{1,15})/(\d{1,15}|\*)$", re.I)
+_HLS_VARIABLE = re.compile(r"\$\{([A-Za-z0-9._-]+)\}")
 _ICY_HEADERS = frozenset({"icy-name", "icy-br", "icy-metaint", "icy-genre"})
 
 
@@ -120,6 +121,9 @@ class ProbeResult:
     vod: bool = False
     segment_url: str = field(default="", repr=False, compare=False)
     segment_origin: str = field(default="", repr=False, compare=False)
+    # Same-origin Referer that was required to reach this result; publishable
+    # channels must carry it or the stream rejects players without the header.
+    referer: str = field(default="", repr=False, compare=False)
 
     @property
     def healthy(self) -> bool:
@@ -137,11 +141,21 @@ class _Fetched:
 
 
 class ProbeFailure(Exception):
-    def __init__(self, status: str, reason: str, retryable: bool = False, retry_after: float = 0):
+    def __init__(
+        self,
+        status: str,
+        reason: str,
+        retryable: bool = False,
+        retry_after: float = 0,
+        origin: str = "",
+    ):
         super().__init__(reason)
         self.result = ProbeResult(status, reason)
         self.retryable = retryable
         self.retry_after = retry_after
+        # Origin of the endpoint that rejected the request (post-redirect), so
+        # a Referer fallback targets the host that actually demanded it.
+        self.origin = origin
 
 
 class HostLimiter:
@@ -302,6 +316,17 @@ def _open_read(
     raise ProbeFailure("invalid", "Too many HTTP redirects")
 
 
+def _origin_of(url: str) -> str:
+    """Scheme://host[:port]/ for a public HTTP(S) URL, else an empty string."""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return ""
+    if parts.scheme.casefold() not in {"http", "https"} or not parts.netloc:
+        return ""
+    return f"{parts.scheme.casefold()}://{parts.netloc}/"
+
+
 def _fetch(
     url: str,
     headers: dict,
@@ -317,7 +342,7 @@ def _fetch(
     limiter = limiter or HostLimiter(settings)
     max_bytes = settings.probe_bytes if limit is None else limit
     request_headers = {
-        "user-agent": "Mozilla/5.0 (compatible; playlist-bot/6.0)",
+        "user-agent": settings.probe_user_agent,
         "accept": "*/*",
         **headers,
     }
@@ -343,7 +368,9 @@ def _fetch(
                 limiter.defer(error.url, delay)
             status = "restricted" if code in {401, 403, 451} else "http_error"
             retryable = code in {408, 429} or code >= 500
-            raise ProbeFailure(status, f"HTTP {code}", retryable, delay) from error
+            raise ProbeFailure(
+                status, f"HTTP {code}", retryable, delay, origin=_origin_of(error.url or url)
+            ) from error
         except TimeoutError as error:
             raise ProbeFailure("timeout", "Request timed out", True) from error
         except URLError as error:
@@ -449,6 +476,25 @@ def child_request_headers(headers: dict, parent: str, child: str) -> dict:
     }
 
 
+def _hls_variant(base_url: str, uri: str, attrs_text: str) -> MediaVariant:
+    """Build a MediaVariant from an HLS attribute line (STREAM-INF style)."""
+    match = re.search(r"(?:^|,)RESOLUTION=\d{1,6}x(\d{1,5})(?:,|$)", attrs_text, re.I)
+    height = int(match[1]) if match and int(match[1]) <= 16384 else 0
+    peak = re.search(r"(?:^|,)BANDWIDTH=(\d{1,10})(?:,|$)", attrs_text, re.I)
+    average = re.search(r"(?:^|,)AVERAGE-BANDWIDTH=(\d{1,10})(?:,|$)", attrs_text, re.I)
+    bandwidth = int((peak or average)[1]) if peak or average else 0
+    bandwidth = bandwidth if 0 < bandwidth <= 1000000000 else 0
+    source = ("hls_peak" if peak else "hls_average") if bandwidth else ""
+    return MediaVariant(urljoin(base_url, uri), height, bandwidth, source)
+
+
+def _expand_hls_variables(line: str, defines: dict) -> str:
+    """Substitute EXT-X-DEFINE ${NAME} references; unknown names stay literal."""
+    if not defines or "${" not in line:
+        return line
+    return _HLS_VARIABLE.sub(lambda match: defines.get(match.group(1), match.group(0)), line)
+
+
 def _inspect(
     url: str,
     headers: dict,
@@ -456,6 +502,7 @@ def _inspect(
     seen: frozenset[str] = frozenset(),
     segment: bool = False,
     limiter: HostLimiter | None = None,
+    variables: dict | None = None,
 ) -> ProbeResult:
     if url in seen or len(seen) >= 4:
         raise ProbeFailure("invalid", "Cyclic or excessively nested HLS playlist")
@@ -486,12 +533,24 @@ def _inspect(
     if not segment and stripped.startswith(b"#EXTM3U"):
         if truncated:
             raise ProbeFailure("invalid", f"HLS manifest exceeds {limit_name}")
-        lines = [
+        raw_lines = [
             line.strip()
             for line in stripped.decode("utf-8", "replace").splitlines()
             if line.strip()
         ]
+        # EXT-X-DEFINE may appear anywhere in the playlist and expands ${name}
+        # inside URIs; media children inherit the master's definitions.
+        defines = dict(variables or {})
+        for line in raw_lines:
+            if line.startswith("#EXT-X-DEFINE:"):
+                attrs = _hls_attrs(line.split(":", 1)[1])
+                name = attrs.get("NAME", "").strip()
+                value = attrs.get("VALUE", "").strip()
+                if name and value:
+                    defines[name] = value
+        lines = [_expand_hls_variables(line, defines) for line in raw_lines]
         variants = []
+        iframe_variants = []
         height, bandwidth, bandwidth_source = 0, 0, ""
         awaiting_variant = False
         master_drm = False
@@ -536,11 +595,21 @@ def _inspect(
                 bandwidth = int((peak or average)[1]) if peak or average else 0
                 bandwidth = bandwidth if 0 < bandwidth <= 1000000000 else 0
                 bandwidth_source = ("hls_peak" if peak else "hls_average") if bandwidth else ""
+            elif line.startswith("#EXT-X-I-FRAME-STREAM-INF:"):
+                iframe_attrs = line.split(":", 1)[1]
+                iframe_uri = _hls_attrs(iframe_attrs).get("URI", "").strip()
+                if iframe_uri:
+                    require_hls_target(urljoin(final_url, iframe_uri), "HLS I-frame variant")
+                    iframe_variants.append(_hls_variant(final_url, iframe_uri, iframe_attrs))
             elif not line.startswith("#") and awaiting_variant:
                 variant_url = urljoin(final_url, line)
                 require_hls_target(variant_url, "HLS variant")
                 variants.append(MediaVariant(variant_url, height, bandwidth, bandwidth_source))
                 awaiting_variant = False
+        if not variants and iframe_variants:
+            # I-frame-only masters are valid HLS (rare live layouts) and must
+            # not be misclassified as segment-less playlists.
+            variants = iframe_variants
         if variants:
             last_error, verified, child_results = None, [], []
             ordered = sorted(
@@ -554,7 +623,12 @@ def _inspect(
                 child_headers = child_request_headers(headers, final_url, variant.url)
                 try:
                     result = _inspect(
-                        variant.url, child_headers, settings, seen | {url}, limiter=limiter
+                        variant.url,
+                        child_headers,
+                        settings,
+                        seen | {url},
+                        limiter=limiter,
+                        variables=defines,
                     )
                     child_results.append(result)
                     chosen_height = chosen_height or result.resolution or variant.resolution
@@ -659,13 +733,38 @@ def probe(channel: Channel, settings: Settings, limiter: HostLimiter | None = No
     if is_webpage_video_url(channel.request_url):
         return ProbeResult("invalid", "Webpage URL, not a direct stream")
     limiter = limiter or HostLimiter(settings)
-    for attempt in range(settings.link_attempts):
-        try:
-            return _inspect(channel.request_url, channel.headers, settings, limiter=limiter)
-        except ProbeFailure as error:
-            if not error.retryable or attempt + 1 == settings.link_attempts:
-                return error.result
-            budget.pause(max(error.retry_after, settings.retry_delay * (2**attempt)))
+    base_headers = dict(channel.headers)
+    strategies = [base_headers]
+    strategy_index = 0
+    while strategy_index < len(strategies):
+        headers = strategies[strategy_index]
+        for attempt in range(settings.link_attempts):
+            try:
+                result = _inspect(channel.request_url, headers, settings, limiter=limiter)
+                referer = headers.get("referer", "")
+                if referer and "referer" not in base_headers:
+                    # Success depended on the fallback Referer; publish it with
+                    # the channel or players will be rejected the same way.
+                    return replace(result, referer=referer)
+                return result
+            except ProbeFailure as error:
+                if error.result.status == "restricted":
+                    referer = error.origin or _origin_of(channel.request_url)
+                    if (
+                        strategy_index == 0
+                        and len(strategies) == 1
+                        and referer
+                        and not any(key.casefold() == "referer" for key in base_headers)
+                    ):
+                        # Anti-hotlink endpoints accept the stream's own origin
+                        # as Referer; retry once with it before giving up.
+                        strategies.append({**base_headers, "referer": referer})
+                        break
+                    return error.result
+                if not error.retryable or attempt + 1 == settings.link_attempts:
+                    return error.result
+                budget.pause(max(error.retry_after, settings.retry_delay * (2**attempt)))
+        strategy_index += 1
     raise AssertionError("link_attempts must be positive")
 
 
@@ -715,6 +814,11 @@ def _cached_result(old: dict, settings: Settings, now: datetime) -> ProbeResult 
                 or type(vod) is not bool
             ):
                 return None
+            referer = old.get("referer", "")
+            if not isinstance(referer, str) or (
+                referer and (not http_url(referer) or any(char in referer for char in "\r\n"))
+            ):
+                return None
             return ProbeResult(
                 "healthy",
                 old["reason"],
@@ -727,6 +831,7 @@ def _cached_result(old: dict, settings: Settings, now: datetime) -> ProbeResult 
                 protocol,
                 drm,
                 vod,
+                referer=referer,
             )
     except (KeyError, TypeError, ValueError, OverflowError):
         pass

@@ -53,36 +53,65 @@ def fetch_source(source: Source, settings: Settings, cache_dir: Path) -> SourceR
     except (KeyError, TypeError, ValueError, OverflowError):
         pass
     error_text = "Download failed"
+    # Conditional requests: a 304 reuses the cached body instead of
+    # re-downloading multi-megabyte playlists that did not change.
+    validators = {}
+    if cached.get("url") == source.url and isinstance(cached.get("text"), str):
+        if isinstance(cached.get("etag"), str) and cached["etag"]:
+            validators["If-None-Match"] = cached["etag"]
+        if isinstance(cached.get("last_modified"), str) and cached["last_modified"]:
+            validators["If-Modified-Since"] = cached["last_modified"]
     for attempt in range(settings.source_attempts):
         retryable = True
         try:
             request = Request(
-                source.url, headers={"User-Agent": "playlist-bot/5.0", "Accept": "*/*"}
+                source.url,
+                headers={"User-Agent": "playlist-bot/5.0", "Accept": "*/*", **validators},
             )
             with network_test_mode(settings._test_allow_private_network):
                 with urlopen(request, timeout=budget.timeout(settings.source_timeout)) as response:
+                    etag = response.headers.get("ETag")
+                    last_modified = response.headers.get("Last-Modified")
                     data = budget.read_response(response, MAX_SOURCE_BYTES + 1)
             if len(data) > MAX_SOURCE_BYTES:
                 raise ValueError("Source exceeds 16 MiB limit")
             text = data.decode("utf-8-sig", "replace")
             if not valid_source(text):
                 raise ValueError("Source is empty or not a valid M3U playlist")
-            atomic_write(
-                cache_path(cache_dir, source.url),
-                json_text(
-                    {
+            payload = {
+                "url": source.url,
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "text": text,
+            }
+            if etag:
+                payload["etag"] = etag
+            if last_modified:
+                payload["last_modified"] = last_modified
+            atomic_write(cache_path(cache_dir, source.url), json_text(payload))
+            failure_path.unlink(missing_ok=True)
+            return SourceResult(source, text, "fresh")
+        except HTTPError as error:
+            if error.code == 304 and validators:
+                error.close()
+                text = cached.get("text")
+                if cached.get("url") == source.url and isinstance(text, str) and valid_source(text):
+                    refreshed = {
                         "url": source.url,
                         "fetched_at": datetime.now(timezone.utc).isoformat(),
                         "text": text,
                     }
-                ),
-            )
-            failure_path.unlink(missing_ok=True)
-            return SourceResult(source, text, "fresh")
-        except HTTPError as error:
-            error_text = f"HTTP {error.code}"
-            retryable = error.code == 429 or error.code >= 500
-            error.close()
+                    for key in ("etag", "last_modified"):
+                        if isinstance(cached.get(key), str) and cached[key]:
+                            refreshed[key] = cached[key]
+                    atomic_write(cache_path(cache_dir, source.url), json_text(refreshed))
+                    failure_path.unlink(missing_ok=True)
+                    return SourceResult(source, text, "cached", "Source not modified (304)")
+                error_text = "HTTP 304"
+                retryable = False
+            else:
+                error_text = f"HTTP {error.code}"
+                retryable = error.code == 429 or error.code >= 500
+                error.close()
         except ValueError as error:
             error_text = str(error)
         except (URLError, OSError, HTTPException):

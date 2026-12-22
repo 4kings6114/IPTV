@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,6 +123,7 @@ class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
     private val pendingDeepLinkChannelKey = MutableStateFlow<String?>(null)
     private val pendingOpenSettingsUpdate = MutableStateFlow(false)
+    private val pendingOpenCatchupQueue = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -164,9 +166,16 @@ class MainActivity : ComponentActivity() {
             val session by PlaybackSession.state.collectAsState()
             val pendingChKey by pendingDeepLinkChannelKey.collectAsState()
             val openUpdateTab by pendingOpenSettingsUpdate.collectAsState()
+            val openCatchupQueue by pendingOpenCatchupQueue.collectAsState()
             val scope = rememberCoroutineScope()
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
+            var savedInitialTab by rememberSaveable { mutableIntStateOf(0) }
+            val channelsSaveableStateHolder = rememberSaveableStateHolder()
+            var selectedChannelKey by rememberSaveable { mutableStateOf<String?>(null) }
             var inlineChannel by remember { mutableStateOf<Channel?>(null) }
+            LaunchedEffect(session.currentChannel?.key) {
+                session.currentChannel?.let { selectedChannelKey = it.key }
+            }
             var openUpdateSection by remember { mutableStateOf(false) }
             var openUpdateNonce by remember { mutableIntStateOf(0) }
             var openSourcesSection by remember { mutableStateOf(false) }
@@ -232,6 +241,13 @@ class MainActivity : ComponentActivity() {
                     activeTab = 4
                     pendingOpenSettingsUpdate.value = false
                     vm.checkForUpdate(notifyIfNew = false)
+                }
+            }
+            LaunchedEffect(openCatchupQueue) {
+                if (openCatchupQueue) {
+                    activeTab = 3
+                    savedInitialTab = 4
+                    pendingOpenCatchupQueue.value = false
                 }
             }
 
@@ -400,6 +416,7 @@ class MainActivity : ComponentActivity() {
                 catchupUrl: String? = null,
                 catchupTitle: String? = null,
             ) {
+                selectedChannelKey = channel.key
                 inlineChannel = null
                 val mirrorIdx = mirrorOverride
                     ?: if (state.settings.smartMirrorQos && channel.sources.size > 1 && state.hostQos.isNotEmpty()) {
@@ -437,6 +454,7 @@ class MainActivity : ComponentActivity() {
             }
 
             fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+                selectedChannelKey = channel.key
                 if (state.isChannelLocked(channel)) {
                     pinErrorMsg = null
                     pinUnlockTitle = state.displayNameFor(channel)
@@ -481,6 +499,7 @@ class MainActivity : ComponentActivity() {
             }
 
             fun launchFloatingNow(channel: Channel) {
+                selectedChannelKey = channel.key
                 val lang = state.settings.language
                 if (!FloatingPlayerService.canDrawOverlays(this@MainActivity)) {
                     Toast.makeText(
@@ -716,66 +735,76 @@ class MainActivity : ComponentActivity() {
                                         activeTab = 4
                                     },
                                 )
-                                1 -> ChannelsScreen(
-                                    state = state,
-                                    isTablet = isTablet,
-                                    bottomPadding = bottomSpace,
-                                    onPlayChannel = { ch, q -> openPlayer(ch, q) },
-                                    onToggleFavorite = vm::toggleFavorite,
-                                    onChannelMenu = { menuChannel = it },
-                                    onOpenMultiView = { openMultiView() },
-                                    onSearchChange = vm::setSearchQuery,
-                                    onSelectGroup = vm::setSelectedGroup,
-                                    onSelectPack = {
-                                        inlineChannel = null
-                                        vm.selectPack(it.id)
-                                    },
-                                    onSetViewMode = vm::setViewMode,
-                                    onSetSort = vm::setSort,
-                                    onSetQuality = vm::setSelectedQuality,
-                                    onSetCountry = vm::setSelectedCountry,
-                                    onSetOnlyEpg = vm::setOnlyWithEpg,
-                                    onSetOnlyBackup = vm::setOnlyWithBackup,
-                                    onSetLiveTopic = vm::setLiveTopic,
-                                    onToggleHideGeo = vm::setHideGeoBlocked,
-                                    onClearFilters = vm::clearAllFilters,
-                                    onVoiceSearch = { startVoiceSearch(forEpg = false) },
-                                    inlineChannel = inlineChannel,
-                                    onSelectInlineChannel = { ch ->
-                                        if (ch == null) {
+                                1 -> channelsSaveableStateHolder.SaveableStateProvider("channels") {
+                                    ChannelsScreen(
+                                        state = state,
+                                        isTablet = isTablet,
+                                        bottomPadding = bottomSpace,
+                                        onPlayChannel = { ch, q -> openPlayer(ch, q) },
+                                        onToggleFavorite = vm::toggleFavorite,
+                                        onChannelMenu = { menuChannel = it },
+                                        onOpenMultiView = { openMultiView() },
+                                        onSearchChange = vm::setSearchQuery,
+                                        onSelectGroup = vm::setSelectedGroup,
+                                        onSelectPack = {
+                                            selectedChannelKey = null
                                             inlineChannel = null
-                                        } else if (state.isChannelLocked(ch)) {
-                                            requireParentalPin(state.displayNameFor(ch)) {
+                                            vm.selectPack(it.id)
+                                        },
+                                        onSetViewMode = vm::setViewMode,
+                                        onSetSort = vm::setSort,
+                                        onSetQuality = vm::setSelectedQuality,
+                                        onSetCountry = vm::setSelectedCountry,
+                                        onSetOnlyEpg = vm::setOnlyWithEpg,
+                                        onSetOnlyBackup = vm::setOnlyWithBackup,
+                                        onSetOnlyCatchup = vm::setOnlyWithCatchup,
+                                        onSaveFilterPreset = vm::saveChannelFilterPreset,
+                                        onApplyFilterPreset = vm::applyChannelFilterPreset,
+                                        onDeleteFilterPreset = vm::deleteChannelFilterPreset,
+                                        onSetLiveTopic = vm::setLiveTopic,
+                                        onToggleHideGeo = vm::setHideGeoBlocked,
+                                        onClearFilters = vm::clearAllFilters,
+                                        onVoiceSearch = { startVoiceSearch(forEpg = false) },
+                                        inlineChannel = inlineChannel,
+                                        selectedChannelKey = selectedChannelKey,
+                                        onSelectInlineChannel = { ch ->
+                                            if (ch == null) {
+                                                inlineChannel = null
+                                            } else if (state.isChannelLocked(ch)) {
+                                                selectedChannelKey = ch.key
+                                                requireParentalPin(state.displayNameFor(ch)) {
+                                                    inlineChannel = ch
+                                                    vm.recordChannelOpened(ch, 0)
+                                                }
+                                            } else {
+                                                selectedChannelKey = ch.key
                                                 inlineChannel = ch
                                                 vm.recordChannelOpened(ch, 0)
                                             }
-                                        } else {
-                                            inlineChannel = ch
-                                            vm.recordChannelOpened(ch, 0)
-                                        }
-                                    },
-                                    onFullscreenInline = { ch, q, mirrorIdx ->
-                                        inlineChannel = null
-                                        openPlayer(ch, q, mirrorOverride = mirrorIdx)
-                                    },
-                                    onFloatingChannel = { ch -> launchFloatingNow(ch) },
-                                    onCastChannel = { ch -> castChannel = ch },
-                                    onBackHome = {
-                                        inlineChannel = null
-                                        activeTab = 0
-                                    },
-                                    onOpenGuide = {
-                                        inlineChannel = null
-                                        activeTab = 2
-                                        vm.refreshEpgGrid()
-                                    },
-                                    onOpenSettings = {
-                                        inlineChannel = null
-                                        activeTab = 4
-                                    },
-                                    initialSearchOpen = openLiveSearch,
-                                    initialPackPickerOpen = openLivePackPicker,
-                                )
+                                        },
+                                        onFullscreenInline = { ch, q, mirrorIdx ->
+                                            inlineChannel = null
+                                            openPlayer(ch, q, mirrorOverride = mirrorIdx)
+                                        },
+                                        onFloatingChannel = { ch -> launchFloatingNow(ch) },
+                                        onCastChannel = { ch -> castChannel = ch },
+                                        onBackHome = {
+                                            inlineChannel = null
+                                            activeTab = 0
+                                        },
+                                        onOpenGuide = {
+                                            inlineChannel = null
+                                            activeTab = 2
+                                            vm.refreshEpgGrid()
+                                        },
+                                        onOpenSettings = {
+                                            inlineChannel = null
+                                            activeTab = 4
+                                        },
+                                        initialSearchOpen = openLiveSearch,
+                                        initialPackPickerOpen = openLivePackPicker,
+                                    )
+                                }
                                 2 -> EpgGuideScreen(
                                     state = state,
                                     isTablet = isTablet,
@@ -811,7 +840,19 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onSyncEpg = { vm.syncActivePack(forcePlaylist = false, forceEpg = true) },
                                     onVoiceSearch = { startVoiceSearch(forEpg = true) },
-                                    onPlayCatchup = { ch, prog, url -> openCatchup(ch, state.epgChannels, prog.title, url) },
+                                    onPlayCatchup = { ch, prog, url -> openCatchup(ch, state.allChannels, prog.title, url) },
+                                    onToggleCatchupQueue = { ch, prog ->
+                                        val alreadyQueued = state.catchupQueue.any {
+                                            io.github.fourkings6114.iptv.data.CatchupQueuePolicy.matches(it, prog)
+                                        }
+                                        if (!alreadyQueued && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                            ContextCompat.checkSelfPermission(
+                                                this@MainActivity,
+                                                Manifest.permission.POST_NOTIFICATIONS,
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        vm.toggleCatchupQueue(ch, prog)
+                                    },
                                 )
                                 3 -> SavedScreen(
                                     state = state,
@@ -870,6 +911,41 @@ class MainActivity : ComponentActivity() {
                                         }
                                         vm.toggleReminder(ch, prog)
                                     },
+                                    onPlayCatchupQueue = { entry ->
+                                        val channel = state.allChannels.firstOrNull { it.key == entry.channelKey }
+                                        if (channel == null) {
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                trLang(state.settings.language, "شبکهٔ صف بازپخش در فهرست فعال پیدا نشد", "Queued channel is not in the active playlist"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        } else {
+                                            val programme = io.github.fourkings6114.iptv.data.EpgProgramme(
+                                                channelIdKey = channel.epgLookupKeys().firstOrNull().orEmpty(),
+                                                startMs = entry.startMs,
+                                                stopMs = entry.stopMs,
+                                                title = entry.title,
+                                            )
+                                            val sourceIndex = io.github.fourkings6114.iptv.data.RecordingSourceSelector.bestIndex(
+                                                channel,
+                                                state.hostQos.associateBy { it.host },
+                                            )
+                                            val source = channel.sources.getOrElse(sourceIndex) { channel.primarySource }
+                                            val url = io.github.fourkings6114.iptv.data.CatchupUrlHelper.buildCatchupUrl(
+                                                channel,
+                                                source.url,
+                                                programme,
+                                            )
+                                            if (url != null) openCatchup(channel, state.allChannels, entry.title, url)
+                                            else Toast.makeText(
+                                                this@MainActivity,
+                                                trLang(state.settings.language, "بازپخش این برنامه دیگر در دسترس نیست", "This replay is no longer available"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    },
+                                    onRemoveCatchupQueue = vm::removeCatchupQueueEntry,
+                                    initialTab = savedInitialTab,
                                 )
                                 else -> HubSettingsScreen(
                                     state = state,
@@ -1056,6 +1132,7 @@ class MainActivity : ComponentActivity() {
                                         language = state.settings.language,
                                         onSelect = { idx ->
                                             activeTab = idx
+                                            if (idx != 3) savedInitialTab = 0
                                         },
                                     )
                                 }
@@ -1335,6 +1412,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleReminderIntent(intent: Intent?) {
         if (intent == null) return
+        if (intent.getBooleanExtra(io.github.fourkings6114.iptv.catchup.CatchupQueueScheduler.EXTRA_OPEN_QUEUE, false)) {
+            pendingOpenCatchupQueue.value = true
+            return
+        }
         if (intent.getBooleanExtra(SyncWorker.EXTRA_OPEN_SETTINGS_UPDATE, false)) {
             pendingOpenSettingsUpdate.value = true
             return

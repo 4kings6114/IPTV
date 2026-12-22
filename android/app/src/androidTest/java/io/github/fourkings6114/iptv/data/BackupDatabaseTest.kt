@@ -15,7 +15,7 @@ class BackupDatabaseTest {
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun upgradingSupportedSchemasPreservesFavoritesAndMetadata() {
-        for (version in 1..3) {
+        for (version in 1..4) {
             val name = "migration-test-$version.db"
             context.deleteDatabase(name)
             val path = context.getDatabasePath(name)
@@ -25,6 +25,7 @@ class BackupDatabaseTest {
                     LocalDatabaseSchema.createV1Tables(legacy)
                     if (version >= 2) LocalDatabaseSchema.createV2Tables(legacy)
                     if (version >= 3) LocalDatabaseSchema.createV3Tables(legacy)
+                    if (version >= 4) LocalDatabaseSchema.createV4Tables(legacy)
                     legacy.execSQL("INSERT INTO favorites(channel_key,pinned_at) VALUES ('channel-a',1)")
                     legacy.execSQL("INSERT INTO sync_meta(meta_key,meta_value) VALUES ('fixture','preserved')")
                     legacy.version = version
@@ -32,7 +33,13 @@ class BackupDatabaseTest {
                 LocalDatabase(context, name).use { migrated ->
                     assertEquals(setOf("channel-a"), migrated.getFavoriteKeys())
                     assertEquals("preserved", migrated.getMeta("fixture"))
-                    assertEquals(4, migrated.readableDatabase.version)
+                    assertEquals(5, migrated.readableDatabase.version)
+                    assertTrue(
+                        migrated.readableDatabase.rawQuery(
+                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='catchup_queue'",
+                            null,
+                        ).use { it.moveToFirst() }
+                    )
                     assertNotNull(migrated.getFolders())
                     assertNotNull(migrated.getChannelOverridesMap())
                 }

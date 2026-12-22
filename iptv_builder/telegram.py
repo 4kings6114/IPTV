@@ -3,12 +3,19 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 from .alerts import alert_plan
 from .network_safety import open_public_url
 from .storage import atomic_write, json_text, read_json
+
+# Transient Telegram/network conditions only: rate limits and server errors.
+_TRANSIENT_HTTP = {429, 500, 502, 503, 504}
+_TRANSIENT_ATTEMPTS = 3
+_TRANSIENT_BACKOFF = 2.0
 
 
 def _clean_name(value: object, limit: int = 120) -> str:
@@ -101,9 +108,19 @@ def message_text(
     lines = [
         title,
         f"کانال‌ها: {report.get('channels', '?')}",
-        f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
+        f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}"
+        + (
+            f" | قرنطینه پخش: {report.get('quarantined', 0)}"
+            if report.get("quarantined")
+            else ""
+        ),
         f"تغییر آدرس: {report.get('changed_urls', 0)} | کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
     ]
+    risk = report.get("at_risk")
+    if isinstance(risk, dict) and risk.get("count"):
+        lines.append(
+            f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
+        )
     if report.get("mode") == "quick":
         lines.append("حالت سریع: سلامت، EPG و پخش دوباره بررسی نشد؛ نتایج قبلی حفظ شد.")
     else:
@@ -269,21 +286,40 @@ def indian_message_text(report: dict, repository: str, run_id: str) -> str:
     return "\n".join(lines)
 
 def send_message(token: str, chat_id: str, text: str) -> None:
+    """Send every chunk, retrying transient network failures with backoff.
+
+    Permanent rejections (HTTP 4xx other than 429, or ``ok: false``) raise
+    immediately; the caller already withholds delivery state so a later run
+    can send the summary again.
+    """
     chunks = utf16_chunks(text) or [""]
     for chunk in chunks:
         payload = json.dumps(
             {"chat_id": chat_id, "text": chunk, "disable_web_page_preview": True}
         ).encode("utf-8")
-        request = Request(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with open_public_url(request, timeout=20) as response:
-            result = json.loads(response.read(65536))
-        if result.get("ok") is not True:
-            raise RuntimeError("Telegram API did not accept the message")
+        for attempt in range(1, _TRANSIENT_ATTEMPTS + 1):
+            request = Request(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with open_public_url(request, timeout=20) as response:
+                    result = json.loads(response.read(65536))
+            except HTTPError as error:
+                if error.code in _TRANSIENT_HTTP and attempt < _TRANSIENT_ATTEMPTS:
+                    time.sleep(_TRANSIENT_BACKOFF * attempt)
+                    continue
+                raise
+            except (URLError, TimeoutError, OSError):
+                if attempt < _TRANSIENT_ATTEMPTS:
+                    time.sleep(_TRANSIENT_BACKOFF * attempt)
+                    continue
+                raise
+            if result.get("ok") is not True:
+                raise RuntimeError("Telegram API did not accept the message")
+            break
 
 
 def main() -> int:
@@ -332,7 +368,11 @@ def main() -> int:
         state.pop("indian_failure_active", None)
     elif previous.get("indian_failure_active"):
         state["indian_failure_active"] = True
-    if not events and not summary and not indian_summary and not indian_failure:
+    metrics_path = Path(".cache/iptv/metrics-alert.txt")
+    metrics_text = ""
+    if not failed and metrics_path.is_file():
+        metrics_text = metrics_path.read_text(encoding="utf-8").strip()
+    if not events and not summary and not indian_summary and not indian_failure and not metrics_text:
         atomic_write(state_path, json_text(state))
         print(
             "No unpublished change summary or new targeted incident; Telegram notification suppressed."
@@ -348,6 +388,8 @@ def main() -> int:
             "⚠️ بررسی پلی‌لیست هندی ناموفق بود؛ فایل قبلی حفظ شد.\n"
             + f"https://github.com/{repository}/actions/runs/{run_id}"
         )
+    if metrics_text:
+        parts.append("⚠️ هشدار عملکرد\n" + metrics_text)
     if events:
         text = "⚠️ هشدار هدفمند IPTV\n" + "\n".join(event["title"][:250] for event in events[:10])
         if len(events) > 10:

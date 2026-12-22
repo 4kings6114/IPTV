@@ -9,7 +9,7 @@ from unittest.mock import patch
 from iptv_builder.alerts import alert_plan, watched_failures
 from iptv_builder.builder import select_channels, update_history
 from iptv_builder.health import ProbeResult
-from iptv_builder.reliability import daily_observation, reliability, stability_rank
+from iptv_builder.reliability import daily_observation, reliability, stability_rank, uptime
 from tests.helpers import channel, settings
 
 NOW = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
@@ -25,6 +25,26 @@ def days(ok, failed=0):
 
 
 class ReliabilityTests(unittest.TestCase):
+    def test_uptime_is_raw_observed_ratio_and_none_without_data(self):
+        self.assertEqual(uptime({}, NOW.isoformat())["percent"], None)
+        record = {
+            "daily": [
+                {"date": NOW.date().isoformat(), "ok": 3, "failed": 1},
+                {"date": (NOW - timedelta(days=1)).date().isoformat(), "ok": 4, "failed": 0},
+                # Outside the 30-day window: ignored.
+                {"date": (NOW - timedelta(days=99)).date().isoformat(), "ok": 1, "failed": 1},
+                # Duplicate date: only the first entry counts.
+                {"date": NOW.date().isoformat(), "ok": 0, "failed": 4},
+            ]
+        }
+        score = uptime(record, NOW.isoformat())
+        self.assertEqual(score["percent"], 88)  # 7 of 8 observations healthy
+        self.assertEqual(score["observed_days"], 2)
+        self.assertEqual(score["observations"], 8)
+        # No decay or neutral prior: a fully observed bad day is 0 percent.
+        bad = {"daily": [{"date": NOW.date().isoformat(), "ok": 0, "failed": 2}]}
+        self.assertEqual(uptime(bad, NOW.isoformat())["percent"], 0)
+
     def test_one_day_cannot_count_as_several_days_or_continuous_uptime(self):
         record = {}
         for second in range(60):

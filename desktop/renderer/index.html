@@ -273,6 +273,7 @@
                 <div class="info-item"><span class="info-k" data-i18n="qualityLabel">کیفیت</span><span class="info-v" id="infoQuality">—</span></div>
                 <div class="info-item"><span class="info-k" data-i18n="mirrors">آینه‌ها</span><span class="info-v" id="infoMirrors">—</span></div>
                 <div class="info-item"><span class="info-k" data-i18n="format">فرمت</span><span class="info-v" id="infoFormat">—</span></div>
+                <div class="info-item"><span class="info-k" id="infoEngineLabel" data-i18n="playbackEngine">موتور پخش</span><span class="info-v" id="infoEngine" data-engine-state="idle" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="infoEngineLabel">—</span></div>
                 <div class="info-item info-item-wide"><span class="info-k" data-i18n="epgNow">EPG / Now</span><span class="info-v" id="infoEpg">—</span></div>
               </div>
               <div class="mirrors-list" id="mirrorsList"></div>
@@ -395,6 +396,15 @@
                 <h2 class="settings-panel-title" data-i18n="playbackSettings">پخش</h2>
                 <p class="settings-panel-sub" data-i18n="playbackPanelSub">تنظیمات پخش، بافر و رفتار خطا.</p>
               </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingPlaybackEngine" data-i18n="playbackEngine">موتور پخش</label>
+                <select id="settingPlaybackEngine" class="setting-input">
+                  <option value="auto">خودکار (پیشنهادی)</option>
+                  <option value="libvlc">libVLC توکار (در صورت نصب)</option>
+                  <option value="browser">مرورگر (HLS.js / HTML5)</option>
+                </select>
+              </div>
+              <p class="setting-note" data-i18n="playbackEngineDesc">انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingBuffer" data-i18n="bufferProfile">پروفایل بافر</label>
                 <select id="settingBuffer" class="setting-input">
@@ -569,6 +579,19 @@
                   <div class="settings-subcard-meta"><span id="customSourcesCount">0</span></div>
                 </div>
                 <div class="custom-sources-list" id="customSourcesList"></div>
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="importAdapters">آداپترهای واردسازی</div>
+                  <div class="settings-subcard-meta"><span id="importAdapterCount">0</span></div>
+                </div>
+                <p class="setting-note" data-i18n="importAdaptersNote">فقط manifest داده‌ای برای parserهای داخلی M3U/XMLTV؛ هیچ کدی اجرا نمی‌شود.</p>
+                <div class="setting-actions">
+                  <button class="btn-secondary" id="btnImportAdapterManifest" data-i18n="addImportAdapter">افزودن manifest JSON</button>
+                </div>
+                <input type="file" id="importAdapterManifestFile" accept=".json,application/json" style="display:none" />
+                <div class="custom-sources-list" id="importAdapterManifestList"></div>
               </div>
 
               <div class="settings-subcard">
@@ -863,6 +886,7 @@
 
   <script src="./hls.min.js"></script>
   <script src="./playback-engine-policy.js"></script>
+  <script src="./import-adapter-api.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

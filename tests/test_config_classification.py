@@ -128,10 +128,28 @@ class ConfigTests(unittest.TestCase):
             {"segment_probe_bytes": True},
             {"segment_probe_bytes": 256},
             {"probe_bytes": 4096, "segment_probe_bytes": 8192},
+            {"probe_user_agent": ""},
+            {"probe_user_agent": "Agent\r\nX-Injected: 1"},
+            {"probe_user_agent": 123},
+            {"playback": {"quarantine_after": 0}},
+            {"playback": {"quarantine_max": 0}},
         ]
         for value in cases:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.load(value)
+
+    def test_playback_quarantine_is_configurable(self):
+        settings = self.load({"playback": {"quarantine_after": 5, "quarantine_max": 100}})
+        self.assertEqual(settings.playback.quarantine_after, 5)
+        self.assertEqual(settings.playback.quarantine_max, 100)
+        defaults = self.load({})
+        self.assertEqual(defaults.playback.quarantine_after, 3)
+
+    def test_probe_user_agent_is_configurable(self):
+        settings = self.load({"probe_user_agent": "CustomAgent/2.0"})
+        self.assertEqual(settings.probe_user_agent, "CustomAgent/2.0")
+        defaults = self.load({})
+        self.assertIn("playlist-bot", defaults.probe_user_agent)
 
     def test_manual_only_config(self):
         self.assertFalse(self.load({"stream_template": "", "extra_sources": []}).sources())

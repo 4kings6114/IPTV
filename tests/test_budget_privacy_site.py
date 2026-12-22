@@ -20,7 +20,7 @@ from iptv_builder.privacy import (
     sanitize_playlist,
     sensitive_url,
 )
-from iptv_builder.publication import verify_files
+from iptv_builder.publication import verify_files, verify_manifest
 from iptv_builder.site import stage_site
 from iptv_builder.sources import fetch_source
 from iptv_builder.storage import json_text, read_json
@@ -272,6 +272,29 @@ class SiteTests(unittest.TestCase):
         ):
             self.assertFalse((self.output / name).exists())
         self.assertTrue((self.output / "last_run.json").exists())
+
+    def test_pages_manifests_hash_exact_staged_main_and_indian_playlists(self):
+        indian = self.source / "indian"
+        indian.mkdir()
+        # Source manifests do not match privacy-filtered Pages bytes and must not be copied.
+        (self.source / "publication.json").write_text('{"revision":"stale","files":{}}', encoding="utf-8")
+        (indian / "publication.json").write_text('{"revision":"stale","files":{}}', encoding="utf-8")
+        item = channel(name="Indian station", tvg_id="Station.in", url="https://streams.test/india.m3u8")
+        for name in ("playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u"):
+            (indian / name).write_text(render_m3u([item]), encoding="utf-8")
+
+        self.stage()
+
+        for directory in (self.output, self.output / "indian"):
+            verify_manifest(directory)
+            manifest = read_json(directory / "publication.json")
+            for name, metadata in manifest["files"].items():
+                body = (directory / name).read_bytes()
+                self.assertEqual(hashlib.sha256(body).hexdigest(), metadata["sha256"])
+                self.assertEqual(len(body), metadata["bytes"])
+        self.assertFalse((self.output / "indian" / "playlist-backup.m3u").exists())
+        indian_manifest = read_json(self.output / "indian" / "publication.json")
+        self.assertNotIn("playlist-backup.m3u", indian_manifest["files"])
 
     def test_dry_failed_blocked_or_mismatched_runtime_cannot_be_deployed(self):
         for status in ("failed", "blocked", "dry_run", "running"):

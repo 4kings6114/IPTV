@@ -4,6 +4,7 @@ import codecs
 import io
 import json
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from . import budget
 from .classification import override_id
-from .config import Settings, http_url
+from .config import Settings, country_code, http_url
 from .m3u import Channel, canonical_xmltv_ids, stable_id
 from .privacy import sensitive_url
 from .resources import ResourceValidationError, fetch_resource
@@ -244,6 +245,58 @@ def load_source_aliases(path: Path) -> dict[str, dict[str, str]]:
     return result
 
 
+def guide_name_key(name) -> str:
+    """Conservative normalization for evidence-based display-name binding.
+
+    Only ever matched against display-names of guides actually fetched and
+    covered in this run, and only when the result is unambiguous — this is
+    not slug guessing: the target XMLTV id must exist and be covered.
+    """
+    value = unicodedata.normalize("NFKD", str(name or ""))
+    value = "".join(char for char in value if not unicodedata.combining(char))
+    value = value.casefold()
+    value = re.sub(r"\s*\([^)]*\)", " ", value)
+    value = re.sub(r"\s*\[[^\]]*\]", " ", value)
+    value = re.sub(r"\b\d{3,4}\s*p\b", " ", value)
+    value = re.sub(r"\b(?:fhd|uhd|fullhd|hd|sd|4k)\b", " ", value)
+    value = re.sub(r"[^\w]+", " ", value)
+    return " ".join(value.replace("_", " ").split())
+
+
+def _id_country(identifier: str) -> str:
+    """Country suffix of a dotted XMLTV id when it exposes one (else '')."""
+    for key, _quality_stripped in canonical_xmltv_ids(identifier):
+        _stem, dot, cc = key.rpartition(".")
+        if dot and len(cc) == 2 and cc.isalpha():
+            return cc
+    return ""
+
+
+def _resolve_name_match(ids, country: str) -> str:
+    """Pick a covered guide id for a name only when it cannot be ambiguous.
+
+    - A single candidate is accepted unless it exposes a different country
+      than the channel declares.
+    - Multiple candidates require an explicit country that narrows them to
+      exactly one; ids without a country suffix (epgshare-style) can only
+      win alone.
+    """
+    if not ids:
+        return ""
+    if len(ids) == 1:
+        only = next(iter(ids))
+        exposed = _id_country(only)
+        if country and exposed and exposed != country:
+            return ""
+        return only
+    if not country:
+        return ""
+    narrowed = sorted(item for item in ids if _id_country(item) == country)
+    if len(narrowed) == 1:
+        return narrowed[0]
+    return ""
+
+
 def _coverage(item: dict, now: datetime, freshness_hours: float) -> str:
     if not item or not item.get("count"):
         return "no_programmes"
@@ -303,6 +356,7 @@ def validate_epg(
     with ThreadPoolExecutor(max_workers=min(settings.source_workers, 6)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
     guides, mapping, icons_map, usable_urls = [], {}, {}, []
+    name_index: dict[str, set[str]] = {}
     for resource in resources:
         value = resource.value or {}
         records = value.get("channels", {})
@@ -340,6 +394,13 @@ def validate_epg(
                 if mapped_id not in mapping or status == "covered":
                     mapping[mapped_id] = status
             if isinstance(item, dict):
+                if status == "covered":
+                    for display_name in item.get("names", []):
+                        name_key = guide_name_key(display_name)
+                        if name_key:
+                            bucket = name_index.setdefault(name_key, set())
+                            bucket.add(key)
+                            bucket.update(mapped_ids)
                 icon = item.get("icon", "")
                 if (
                     isinstance(icon, str)
@@ -365,6 +426,7 @@ def validate_epg(
                 if prev is None or rank < prev:
                     canonical_mapping[canon_key] = rank
     rewritten, channel_status, missing, changed = [], {}, [], 0
+    name_matched, name_suggestions = 0, []
     for channel in channels:
         original_id = channel.channel_id
         alias = aliases.get(override_id(original_id)) or aliases.get(stable_id(original_id))
@@ -388,12 +450,42 @@ def validate_epg(
             for key in candidates:
                 if not key:
                     continue
-                for canon_key, _ in canonical_xmltv_ids(key):
+                for canon_key, _ in canonical_xmltv_ids(key, allow_source_suffix=True):
                     hit = canonical_mapping.get(canon_key)
                     if hit is not None and (best_canon is None or hit < best_canon):
                         best_canon = hit
             if best_canon is not None:
                 matched = best_canon[1]
+        # Evidence-based name binding: only for ids no guide knows, never for
+        # regional (@variant) feeds, only against covered display-names, and
+        # only when unambiguous (country guard included).
+        if not matched and "@" not in stable_id(original_id):
+            country = country_code(channel.attrs.get("tvg-country", ""))
+            lookups = [guide_name_key(channel.name)]
+            extra_name = guide_name_key(channel.attrs.get("tvg-name", ""))
+            if extra_name:
+                lookups.append(extra_name)
+            seen_ids: set[str] = set()
+            for lookup in dict.fromkeys(key for key in lookups if key):
+                ids = name_index.get(lookup)
+                if not ids:
+                    continue
+                seen_ids.update(ids)
+                resolved = _resolve_name_match(ids, country)
+                if resolved:
+                    matched = resolved
+                    name_matched += 1
+                    break
+            if not matched and seen_ids and len(name_suggestions) < 150:
+                name_suggestions.append(
+                    {
+                        "identity": channel.identity,
+                        "name": channel.name[:120],
+                        "id": original_id,
+                        "country": country,
+                        "candidates": sorted(seen_ids)[:5],
+                    }
+                )
         status = mapping.get(matched, "missing_id" if original_id else "no_id")
         if channel_status.get(channel.identity) != "covered":
             channel_status[channel.identity] = status
@@ -429,6 +521,9 @@ def validate_epg(
         "missing": len(dedup_missing),
         "missing_channels": dedup_missing,
         "rewritten_ids": changed,
+        "name_matched": name_matched,
+        "name_suggestions": name_suggestions,
+        "aliases": dict(list(aliases.items())[:500]) if isinstance(aliases, dict) else {},
         "header_policy": "keep_unverified" if options.keep_unverified else "verified_only",
     }
     header_urls = settings.epg_urls if options.keep_unverified else tuple(usable_urls)

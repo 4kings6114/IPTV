@@ -3,6 +3,8 @@ name: Update playlist
 on:
   schedule:
     - cron: "0 3,15 * * *"
+    # Extra weekend pass for sports/seasonal source churn (17:00 UTC).
+    - cron: "0 17 * * 5,6,0"
   workflow_dispatch:
     inputs:
       mode:
@@ -16,6 +18,14 @@ on:
         default: false
       playback_checks:
         description: Enable bounded ffmpeg playback samples
+        type: boolean
+        default: false
+      dry_run:
+        description: Run the full pipeline without committing or deploying
+        type: boolean
+        default: false
+      skip_indian:
+        description: Skip the separate Indian playlist build
         type: boolean
         default: false
 
@@ -35,7 +45,7 @@ jobs:
     # Dispatching an experimental branch must never publish its data to main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    # Main (105m), Indian (10m), project guide (8m), tests and publication.
+    # Main (105m), Indian (10m, overlapped with the main build), guide (8m).
     timeout-minutes: 150
     permissions:
       contents: write
@@ -43,6 +53,7 @@ jobs:
       published_sha: ${{ steps.commit.outputs.sha }}
       playlist_sha: ${{ steps.stage.outputs.playlist_sha }}
       indian_playlist_sha: ${{ steps.stage.outputs.indian_playlist_sha }}
+      changed: ${{ steps.commit.outputs.changed }}
 
     steps:
       - name: Checkout
@@ -84,8 +95,13 @@ jobs:
             exit 1
           fi
           weekly_playback=false
-          if [[ "$EVENT_NAME" == 'schedule' ]] && [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
-            weekly_playback=true
+          if [[ "$EVENT_NAME" == 'schedule' ]]; then
+            if [[ "$(date -u +%u)" == '7' ]] && (( 10#$(date -u +%H) < 12 )); then
+              weekly_playback=true
+            elif [[ "$(date -u +%u)" == '3' ]] && (( 10#$(date -u +%H) == 15 )); then
+              # Mid-week second window so time-dependent streams are sampled too.
+              weekly_playback=true
+            fi
           fi
           playback_enabled=false
           if [[ "$PLAYBACK_CHECKS" == 'true' || "$weekly_playback" == 'true' ]]; then
@@ -100,9 +116,44 @@ jobs:
             fi
           fi
           echo "enabled=$playback_enabled" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      # Fail fast when every playlist source is gone, refresh input fingerprints,
+      # and skip the heavy build when nothing changed and health checks are fresh.
+      - name: Preflight sources and decide whether to skip
+        id: pipeline
+        if: steps.playback.outputs.mode != 'quick'
+        env:
+          BUILD_MODE: ${{ steps.playback.outputs.mode }}
+          FORCE_CHECK: ${{ inputs.force_check }}
+        run: python -m tools.pipeline_gate
+
+      # The Indian build reads and writes only indian/**, so it can overlap the
+      # main build instead of adding its full duration to every run.
+      - name: Launch separate Indian playlist build
+        id: indian-launch
+        if: inputs.skip_indian != true && steps.pipeline.outputs.skip != 'true'
+        env:
+          FORCE_CHECK: ${{ inputs.force_check }}
+          PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
+          BUILD_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          args=(--mode "${BUILD_MODE:-normal}")
+          if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
+          if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
+          mkdir -p .indian-build
+          (
+            set +e
+            timeout --signal=TERM --kill-after=30s 10m python build_indian.py "${args[@]}" >indian-build.log 2>&1
+            echo "$?" > .indian-build/exit-code
+          ) >/dev/null 2>&1 &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+          echo "Indian playlist build started in the background."
 
       - name: Build playlist
         id: build
+        if: steps.pipeline.outputs.skip != 'true'
         env:
           FORCE_CHECK: ${{ inputs.force_check }}
           PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
@@ -112,21 +163,46 @@ jobs:
           args=(--mode "${BUILD_MODE:-normal}")
           if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
           if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
-          timeout --signal=TERM --kill-after=30s 105m python build_playlist.py "${args[@]}" 2>&1 | tee build.log
+          rc=0
+          timeout --signal=TERM --kill-after=30s 105m python build_playlist.py "${args[@]}" 2>&1 | tee build.log || rc=$?
+          if [[ "$rc" -eq 124 || "$rc" -eq 137 ]]; then
+            echo "::error::Main playlist build exceeded its 105-minute budget (exit code $rc)."
+          elif [[ "$rc" -ne 0 ]]; then
+            echo "::error::Main playlist build failed with exit code $rc."
+          fi
+          exit "$rc"
 
-      - name: Build and verify separate Indian playlist
+      - name: Await and verify separate Indian playlist
         id: indian
+        if: inputs.skip_indian != true && steps.pipeline.outputs.skip != 'true'
         continue-on-error: true
         env:
-          FORCE_CHECK: ${{ inputs.force_check }}
-          PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
-          BUILD_MODE: ${{ inputs.mode }}
+          INDIAN_PID: ${{ steps.indian-launch.outputs.pid }}
         run: |
           set -euo pipefail
-          args=(--mode "${BUILD_MODE:-normal}")
-          if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
-          if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
-          timeout --signal=TERM --kill-after=30s 10m python build_indian.py "${args[@]}" 2>&1 | tee indian-build.log
+          # Bounded wait: the background build itself is capped at 10 minutes.
+          for _ in $(seq 1 100); do
+            kill -0 "$INDIAN_PID" 2>/dev/null || break
+            sleep 10
+          done
+          if kill -0 "$INDIAN_PID" 2>/dev/null; then
+            echo "::error::Indian playlist build is still running after its bounded wait."
+            exit 1
+          fi
+          rc=$(cat .indian-build/exit-code 2>/dev/null || true)
+          if [[ -z "$rc" ]]; then
+            echo "::error::Indian playlist build ended without recording an exit code."
+            exit 1
+          fi
+          if [[ "$rc" -ne 0 ]]; then
+            if [[ "$rc" -eq 124 || "$rc" -eq 137 ]]; then
+              echo "::error::Indian playlist build exceeded its 10-minute budget (exit code $rc); previous files preserved."
+            else
+              echo "::error::Indian playlist build failed with exit code $rc; previous files preserved."
+            fi
+            tail -n 100 indian-build.log 2>/dev/null || true
+            exit "$rc"
+          fi
           python -c 'from pathlib import Path; from iptv_builder.publication import verify_manifest; verify_manifest(Path("indian"))'
 
       - name: Restore independent guide and logo maintenance
@@ -144,29 +220,34 @@ jobs:
 
       - name: Timing and freshness summary
         if: always()
+        run: python -m tools.build_step_summary
+
+      - name: Record run metrics and regressions
+        if: steps.pipeline.outputs.skip != 'true'
+        continue-on-error: true
+        run: python -m tools.metrics_history record
+
+      - name: Weekly Telegram digest
+        if: success() && github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          runs = {
-              "Main playlist": Path(".cache/iptv/last_run.json"),
-              "Indian playlist": Path("indian/.cache/iptv/last_run.json"),
-          }
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              for label, path in runs.items():
-                  data = json.loads(path.read_text()) if path.exists() else {}
-                  out.write(f"## {label} build diagnostics\n")
-                  out.write("Status: " + str(data.get("status", "unknown"))
-                            + " | mode: " + str(data.get("mode", "unknown")) + "\n\n")
-                  for name, seconds in data.get("stage_seconds", {}).items():
-                      out.write(f"- {name}: {seconds}s\n")
-                  if data.get("health_rechecked") is False:
-                      out.write("\nQuick mode: previous health timestamps retained; no network checks.\n")
-                  out.write("\n")
-          PY
+          set -euo pipefail
+          if [[ "$(date -u +%u)" == "7" ]] && (( 10#$(date -u +%H) < 12 )); then
+            python -m tools.metrics_history digest
+          else
+            echo "Outside the weekly digest window."
+          fi
+
+      - name: Archive dated playlist snapshot
+        if: inputs.dry_run != true
+        run: python -m tools.playlist_archive --source playlist.m3u --dir archive --keep 30
 
       - name: Commit and push generated files only
         id: commit
+        if: inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
           INDIAN_BUILD_OUTCOME: ${{ steps.indian.outcome }}
@@ -175,29 +256,7 @@ jobs:
           gh auth setup-git
           git config user.name "playlist-bot"
           git config user.email "playlist-bot@users.noreply.github.com"
-          python - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
-          from pathlib import Path
-
-          names = ["playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u", "build_stats.txt", "build_summary.json",
-                   "persian.m3u", "news.m3u", "music.m3u", "sports.m3u", "gaming.m3u", "movies.m3u", "kids.m3u",
-                   "dead_links.txt", "favorites.m3u", "publication.json"]
-          report = json.loads(Path("build_report.json").read_text(encoding="utf-8"))
-          for name in report["personalization"]["managed_files"]:
-              if not re.fullmatch(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u", name):
-                  raise ValueError("Unsafe generated profile filename")
-              names.append(name)
-          if os.environ.get("INDIAN_BUILD_OUTCOME") == "success":
-              names.extend("indian/" + name for name in (
-                  "playlist.m3u", "playlist-alternatives.m3u", "playlist-backup.m3u",
-                  "movies.m3u", "music.m3u", "favorites.m3u",
-                  "build_summary.json", "build_stats.txt", "dead_links.txt", "publication.json",
-              ))
-          subprocess.run(["git", "add", "--", *[name for name in names if Path(name).is_file()]], check=True)
-          PY
+          python -m tools.stage_generated_files
 
           # Drift must also block a no-content-change Pages deployment.
           git fetch origin main
@@ -218,7 +277,7 @@ jobs:
           if ! git diff --cached --quiet -- . ':(exclude)indian/**'; then root_changed=true; fi
           if ! git diff --cached --quiet -- indian/; then indian_changed=true; fi
 
-          git commit -m "Auto-update playlist $(date -u +%F)"
+          git commit -m "Auto-update playlist $(date -u +%F)" -m "$(python -m tools.auto_commit_message)"
           # A concurrent human push after the check is safely rejected by Git.
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -235,35 +294,7 @@ jobs:
           echo "indian_playlist_sha=$(sha256sum .cache/pages-site/indian/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - name: Include last valid project guide in Pages
-        run: |
-          set -euo pipefail
-          guide=.cache/iptv/project-epg/guide.xml.gz
-          if [[ -f "$guide" ]] && gzip -t "$guide"; then
-            mkdir -p .cache/pages-site/epg
-            cp "$guide" .cache/pages-site/epg/guide.xml.gz
-            python - <<'PY'
-          import shutil
-          from pathlib import Path
-          from iptv_builder.project_epg import file_digest
-          from iptv_builder.storage import read_json
-          directory = Path('.cache/iptv/project-epg')
-          report = read_json(directory / 'coverage.json')
-          if report.get('sha256') == file_digest(directory / 'guide.xml.gz'):
-              shutil.copyfile(directory / 'coverage.json', '.cache/pages-site/epg/coverage.json')
-          else:
-              print('::warning::EPG coverage report does not match the guide; omitting report.')
-          indian_guide = directory / 'indian-guide.xml.gz'
-          if (
-              indian_guide.is_file()
-              and report.get('indian_sha256')
-              and report.get('indian_sha256') == file_digest(indian_guide)
-          ):
-              Path('.cache/pages-site/indian').mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(indian_guide, '.cache/pages-site/indian/guide.xml.gz')
-          PY
-          else
-            echo '::warning::No valid project EPG is available yet; playlists remain usable.'
-          fi
+        run: python -m tools.stage_pages_guide
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
@@ -279,6 +310,7 @@ jobs:
           path: |
             build.log
             indian-build.log
+            .indian-build/exit-code
             .cache/iptv/last_run.json
             indian/.cache/iptv/last_run.json
             build_report.json
@@ -306,7 +338,7 @@ jobs:
         run: python -m iptv_builder.telegram
 
       - name: Save source caches, link history and snapshots
-        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
+        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure' || steps.build.outcome == 'skipped')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -317,13 +349,14 @@ jobs:
 
   deploy-pages:
     needs: update
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.update.outputs.published_sha != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
       actions: read
+      contents: write
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -331,6 +364,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Kept shallow but with credentials: a failed live verification may need
+      # to revert the auto-update commit this run just published.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: true
       - name: Reject a deployment superseded by a main update
         env:
           EXPECTED_HEAD: ${{ needs.update.outputs.published_sha }}
@@ -383,3 +423,18 @@ jobs:
           }
           verify_live_playlist "playlist.m3u" "$EXPECTED_MAIN_SHA" /tmp/live-main-playlist.m3u
           verify_live_playlist "indian/playlist.m3u" "$EXPECTED_INDIAN_SHA" /tmp/live-indian-playlist.m3u
+
+      # Build success alone is not publication success: if the live checksums
+      # never matched, revert the auto-update commit so raw links and Pages
+      # keep serving the same last known-good state.
+      - name: Revert stale auto-update publication
+        if: failure() && steps.deployment.outcome != 'skipped' && needs.update.outputs.changed == 'true'
+        env:
+          EXPECTED_HEAD: ${{ needs.update.outputs.published_sha }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          git config user.name "playlist-bot"
+          git config user.email "playlist-bot@users.noreply.github.com"
+          python -m tools.revert_stale_publication

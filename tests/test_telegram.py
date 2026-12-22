@@ -3,6 +3,7 @@ import json
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from iptv_builder.telegram import main, message_text, send_message
 from tests.helpers import Response
@@ -28,6 +29,32 @@ class TelegramTests(unittest.TestCase):
         self.assertIn("کانال‌ها: 20", text)
         self.assertIn("https://raw.githubusercontent.com/owner/repo/main/playlist.m3u", text)
         self.assertIn("منابع بازیابی‌شده از کش: 1", text)
+
+    def test_quarantine_and_at_risk_reach_the_summary(self):
+        text = message_text(
+            {
+                "channels": 20,
+                "added": 0,
+                "removed": 1,
+                "quarantined": 4,
+                "at_risk": {"count": 7, "channels": []},
+                "retained_unverified": 0,
+                "unavailable_links": [],
+            },
+            "owner/repo",
+            "123",
+            changed=True,
+        )
+        self.assertIn("قرنطینه پخش: 4", text)
+        self.assertIn("در خطر: 7 لینک منتشرشده", text)
+        plain = message_text(
+            {"channels": 20, "retained_unverified": 0, "unavailable_links": []},
+            "owner/repo",
+            "123",
+            changed=True,
+        )
+        self.assertNotIn("قرنطینه پخش", plain)
+        self.assertNotIn("در خطر", plain)
 
     def test_quick_notification_does_not_report_missing_checks_as_zero_failures(self):
         text = message_text(
@@ -101,6 +128,85 @@ class TelegramTests(unittest.TestCase):
         opened.return_value = Response(b'{"ok": false}', "application/json")
         with self.assertRaises(RuntimeError):
             send_message("test-token", "test-chat", "message")
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_retries_transient_network_failure_then_succeeds(self, opened, napped):
+        opened.side_effect = [
+            URLError("temporary resolution failure"),
+            Response(b'{"ok": true}', "application/json"),
+        ]
+        send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 2)
+        napped.assert_called_once()
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_retries_rate_limit_then_succeeds(self, opened, napped):
+        opened.side_effect = [
+            HTTPError(
+                "https://api.telegram.org/x", 429, "Too Many Requests", {}, io.BytesIO(b"")
+            ),
+            Response(b'{"ok": true}', "application/json"),
+        ]
+        send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 2)
+        napped.assert_called_once()
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_gives_up_after_bounded_transient_attempts(self, opened, napped):
+        opened.side_effect = URLError("network down")
+        with self.assertRaises(URLError):
+            send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 3)
+        self.assertEqual(napped.call_count, 2)
+
+    def test_metrics_alert_reaches_the_notification_even_without_changes(self):
+        from pathlib import Path
+
+        env = {
+            "TG_TOKEN": "synthetic-token",
+            "TG_CHAT": "synthetic-chat",
+            "GITHUB_REPOSITORY": "owner/repo",
+            "GITHUB_RUN_ID": "77",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "BUILD_JOB_STATUS": "success",
+            "PLAYLIST_CHANGED": "false",
+        }
+        metrics = Path(".cache/iptv/metrics-alert.txt")
+        metrics.parent.mkdir(parents=True, exist_ok=True)
+        metrics.write_text("مدت build از 100s به 150s رسید.\n", encoding="utf-8")
+        self.addCleanup(metrics.unlink, missing_ok=True)
+        with (
+            patch.dict("os.environ", env, clear=True),
+            patch("iptv_builder.telegram.read_json", side_effect=[{}, {}]),
+            patch("iptv_builder.telegram.send_message") as sent,
+            patch("iptv_builder.telegram.atomic_write"),
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(main(), 0)
+        sent.assert_called_once()
+        text = sent.call_args.args[2]
+        self.assertIn("هشدار عملکرد", text)
+        self.assertIn("150s", text)
+
+    @patch("iptv_builder.telegram.time.sleep")
+    @patch("iptv_builder.telegram.open_public_url")
+    def test_send_never_retries_permanent_rejections(self, opened, napped):
+        opened.return_value = Response(b'{"ok": false}', "application/json")
+        with self.assertRaises(RuntimeError):
+            send_message("test-token", "test-chat", "hello")
+        opened.assert_called_once()
+        napped.assert_not_called()
+
+        opened.side_effect = HTTPError(
+            "https://api.telegram.org/x", 401, "Unauthorized", {}, io.BytesIO(b"")
+        )
+        with self.assertRaises(HTTPError):
+            send_message("test-token", "test-chat", "hello")
+        self.assertEqual(opened.call_count, 2)
+        napped.assert_not_called()
 
 
 class PublicationSummaryTests(unittest.TestCase):

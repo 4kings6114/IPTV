@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('desktopAPI', {
   setStreamHeaders: (payload) => ipcRenderer.invoke('set-stream-headers', payload),
   fetchRepositoryFile: (payload) => ipcRenderer.invoke('fetch-repository-file', payload),
-  openM3uFile: () => ipcRenderer.invoke('open-m3u-file'),
+  openM3uFile: (extensions) => ipcRenderer.invoke('open-m3u-file', extensions),
   saveTextFile: (opts) => ipcRenderer.invoke('save-text-file', opts),
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
@@ -40,7 +40,7 @@ contextBridge.exposeInMainWorld('desktopAPI', {
     ipcRenderer.on('update-download-progress', listener);
     return () => ipcRenderer.removeListener('update-download-progress', listener);
   },
-  openEpgFile: () => ipcRenderer.invoke('open-epg-file'),
+  openEpgFile: (extensions) => ipcRenderer.invoke('open-epg-file', extensions),
   getCachedEpg: () => ipcRenderer.invoke('get-cached-epg'),
   cacheEpg: (content) => ipcRenderer.invoke('cache-epg', content),
   onTrayCommand: (cb) => {

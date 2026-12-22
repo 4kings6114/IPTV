@@ -6,6 +6,8 @@ htmlcov/
 .iptv-stage-*/
 .iptv-build.lock
 build.log
+indian-build.log
+.indian-build/
 /build_report.json
 /index.html
 /indian/build_report.json
@@ -38,9 +40,16 @@ owner-state.json
 private-verify-*/
 key-proof-*/
 
+# Desktop (Windows player) build outputs
+desktop/dist/
+desktop/dist-standalone/
+desktop/*.exe
+
+# Design mockups (local previews)
+desktop/design-samples/
+
 # Windows desktop build outputs and local dependencies
 desktop/node_modules/
-desktop/dist/
 desktop/build-desktop.log
 # Locally staged VLC runtime binaries; preserve the packaging instructions only.
 desktop/vendor/vlc/**

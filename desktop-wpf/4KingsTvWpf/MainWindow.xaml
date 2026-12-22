@@ -1,0 +1,834 @@
+<Window x:Class="FourKingsTvWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
+        xmlns:conv="clr-namespace:FourKingsTvWpf.Converters"
+        mc:Ignorable="d"
+        Title="4Kings TV (WPF)" Height="940" Width="1620"
+        MinHeight="780" MinWidth="1280"
+        Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_KeyDown"
+        AllowDrop="True"
+        PreviewDragOver="Window_DragOver"
+        Drop="Window_Drop"
+        FlowDirection="{Binding Ui.Direction}">
+    <Window.Resources>
+        <conv:LogoUrlToImageConverter x:Key="LogoUrlToImageConverter"/>
+    </Window.Resources>
+    <Grid x:Name="MainGrid" Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="332"/>
+            <ColumnDefinition x:Name="ChannelsColumn" Width="500"/>
+            <ColumnDefinition x:Name="PlayerColumn" Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border x:Name="SidebarBorder" Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" Margin="0,0,14,0" BorderBrush="#14FFFFFF" BorderThickness="1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="2,2,2,18">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Border Width="38" Height="38" CornerRadius="12" Background="#243244" Margin="0,0,10,0">
+                            <TextBlock Text="4K" Foreground="#93C5FD" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="4Kings TV" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}"/>
+                            <TextBlock Text="Desktop Player" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="SOFT MINIMAL WPF" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <TextBlock Text="{Binding Ui[Categories]}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,8"/>
+                    <TextBlock Text="{Binding Ui[CategoriesHint]}" FontSize="10" Foreground="#7F93A8" Margin="2,0,0,8" TextWrapping="Wrap"/>
+                    <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                        <ListBox x:Name="PacksList"
+                                 ItemsSource="{Binding Packs}"
+                                 SelectedItem="{Binding SelectedPack}"
+                                 DisplayMemberPath="Title"
+                                 Height="260"
+                                 SelectionChanged="PacksList_SelectionChanged"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Border Background="#121922" CornerRadius="14" Padding="12" BorderBrush="#10FFFFFF" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Ui[Status]}" FontSize="10" Foreground="{StaticResource MutedBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="v0.61.1 - Persian + faster switching + anti-lag" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Ui[NowSelected]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="ChannelLogoBorder" Width="64" Height="64" CornerRadius="16" Background="#111827" Margin="0,0,12,0" Visibility="Visible" BorderBrush="#14FFFFFF" BorderThickness="1">
+                                        <Grid>
+                                            <TextBlock Text="TV" Foreground="#6B7280" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image x:Name="ChannelLogoImage" Stretch="Uniform" Margin="6"/>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='No channel selected', FallbackValue='No channel selected'}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Select a channel from the list', FallbackValue='Select a channel from the list'}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding NowPlayingText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,0,0,12" BorderBrush="#10FFFFFF" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Ui[CustomPlaylists]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding Ui[CustomPlaylistsHint]}" FontSize="11" Foreground="#7F93A8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Expander Header="{Binding Ui[AddCustomSource]}" IsExpanded="False" Foreground="#B9C7D8">
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding Ui[SourceLabel]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="CustomSourceBox"
+                                                 Text="{Binding CustomSourceInput, UpdateSourceTrigger=PropertyChanged}"
+                                                 ToolTip="Paste M3U URL or local file path"/>
+
+                                        <TextBlock Text="{Binding Ui[PlaylistName]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,4"/>
+                                        <TextBox x:Name="CustomNameBox" ToolTip="Name for saved custom playlist"/>
+
+                                        <WrapPanel Margin="0,10,0,0">
+                                            <Button Content="{Binding Ui[LoadUrlPath]}" Click="LoadCustomSource_Click"/>
+                                            <Button Content="{Binding Ui[TestSource]}" Click="TestSource_Click"/>
+                                            <Button Content="{Binding Ui[OpenFile]}" Click="OpenM3uFile_Click"/>
+                                            <Button Content="{Binding Ui[PasteLoad]}" Click="PasteSource_Click"/>
+                                            <Button Content="{Binding Ui[Save]}" Click="SaveCustomPlaylist_Click"/>
+                                            <Button Content="{Binding Ui[New]}" Click="NewCustomPlaylist_Click"/>
+                                            <Button Content="{Binding Ui[Delete]}" Click="DeleteCustomPlaylist_Click" Margin="0,0,0,8"/>
+                                        </WrapPanel>
+
+                                        <TextBlock Text="{Binding Ui[SavedCustomPlaylists]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,6"/>
+                                        <ListBox x:Name="CustomPlaylistsList"
+                                                 ItemsSource="{Binding CustomPlaylists}"
+                                                 DisplayMemberPath="Name"
+                                                 Height="120"
+                                                 SelectionChanged="CustomPlaylistsList_SelectionChanged"/>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" BorderBrush="#10FFFFFF" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Ui[Settings]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding Ui[Language]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="LanguageCombo" SelectionChanged="LanguageCombo_SelectionChanged" Margin="0,0,0,10">
+                                    <ComboBoxItem Content="English" Tag="en"/>
+                                    <ComboBoxItem Content="فارسی" Tag="fa"/>
+                                </ComboBox>
+                                <CheckBox x:Name="AutoPlayLastCheck" Content="{Binding Ui[AutoPlayLast]}"
+                                          Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
+                                          Checked="SettingChanged" Unchecked="SettingChanged"/>
+                                <CheckBox x:Name="AutoFailoverCheck" Content="{Binding Ui[AutoFailover]}"
+                                          Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
+                                          Checked="SettingChanged" Unchecked="SettingChanged"/>
+                                <CheckBox x:Name="AutoSkipFailedChannelCheck" Content="{Binding Ui[AutoSkipFailed]}"
+                                          Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
+                                          Checked="SettingChanged" Unchecked="SettingChanged"/>
+                                <CheckBox x:Name="AlwaysOnTopCheck" Content="{Binding Ui[AlwaysOnTop]}"
+                                          Foreground="{StaticResource TextBrush}" Margin="0,0,0,10"
+                                          Checked="AlwaysOnTopChanged" Unchecked="AlwaysOnTopChanged"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding Ui[NetworkCaching]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="NetworkCachingBox" Text="3000" LostFocus="SettingBox_LostFocus"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Ui[FailoverDelay]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="FailoverDelayBox" Text="350" LostFocus="SettingBox_LostFocus"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="{Binding Ui[LoadTimeout]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="LoadTimeoutBox" Text="25" LostFocus="SettingBox_LostFocus"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Ui[MaxReconnect]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="MaxReconnectAttemptsBox" Text="3" LostFocus="SettingBox_LostFocus"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding Ui[UserAgent]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
+                                <TextBox x:Name="UserAgentBox" Text="4KingsTV-WPF/0.61" LostFocus="SettingBox_LostFocus"/>
+
+                                <TextBlock Text="{Binding Ui[EpgUrls]}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,6"/>
+                                <TextBox x:Name="EpgUrlsBox"
+                                         Text="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         MinHeight="44"
+                                         MaxHeight="84"
+                                         LostFocus="SettingBox_LostFocus"/>
+                                <Expander Header="{Binding Ui[Maintenance]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <Button Content="{Binding Ui[OpenSettingsFolder]}" Click="OpenSettingsFolder_Click"/>
+                                        <Button Content="{Binding Ui[ExportSettings]}" Click="ExportSettings_Click"/>
+                                        <Button Content="{Binding Ui[ImportSettings]}" Click="ImportSettings_Click"/>
+                                        <Button Content="{Binding Ui[ClearRecent]}" Click="ClearRecent_Click"/>
+                                        <Button Content="{Binding Ui[ClearFavorites]}" Click="ClearFavorites_Click"/>
+                                        <Button Content="{Binding Ui[LoadLastBackup]}" Click="LoadLastBackup_Click"/>
+                                        <Button Content="{Binding Ui[CopyFailedChannels]}" Click="CopyFailedChannels_Click"/>
+                                        <Button Content="{Binding Ui[CopyFilteredChannels]}" Click="CopyFilteredChannels_Click"/>
+                                        <Button Content="{Binding Ui[ExportFilteredM3U]}" Click="ExportFilteredM3u_Click"/>
+                                        <Button Content="{Binding Ui[ClearPlaylistCache]}" Click="ClearCache_Click"/>
+                                        <Button Content="{Binding Ui[ClearChannelErrors]}" Click="ClearChannelErrors_Click"/>
+                                        <Button Content="{Binding Ui[ClearFilteredErrors]}" Click="ClearFilteredErrors_Click" Margin="0,0,0,8"/>
+                                    </WrapPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Channels -->
+        <Border x:Name="ChannelsBorder" Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" Margin="0,0,14,0" BorderBrush="#14FFFFFF" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="2,2,0,14">
+                    <TextBlock Text="{Binding Ui[ChannelBrowser]}" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                    <TextBlock Text="Channels" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding Ui[FindChannel]}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Hero / Now Watching -->
+                <Border Grid.Row="1" Background="#1A2330" CornerRadius="20" Padding="16" Margin="0,0,0,14" BorderBrush="#18FFFFFF" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,14,0">
+                            <Border Background="#243244" CornerRadius="999" Padding="10,4" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Ui[NowWatching]}" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
+                            </Border>
+                            <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='Select a channel', FallbackValue='Select a channel'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Pick a channel / یک کانال انتخاب کنید', FallbackValue='Pick a channel / یک کانال انتخاب کنید'}" FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <WrapPanel.Style>
+                                    <Style TargetType="WrapPanel">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedChannel}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </WrapPanel.Style>
+                                <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="11" Foreground="#BFDBFE"/>
+                                </Border>
+                                <Border Background="#243244" CornerRadius="8" Padding="10,5" Margin="0,0,8,8">
+                                    <TextBlock Text="{Binding Ui[LiveTv]}" FontSize="11" Foreground="#D1FAE5"/>
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding SelectedChannel.LastError, StringFormat='Last error: {0}'}" FontSize="11" Foreground="#FCA5A5" TextWrapping="Wrap" Margin="0,8,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedChannel.LastError}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SelectedChannel.LastError}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SelectedChannel}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button Content="{Binding Ui[RetryChannel]}" Click="Retry_Click" Margin="0,10,0,0" Padding="12,8" HorizontalAlignment="Left">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedChannel.HasLastError}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                        <Border Grid.Column="1" x:Name="HeroLogoBorder" Width="112" Height="112" CornerRadius="20" Background="#111827" VerticalAlignment="Center" Visibility="Visible" BorderBrush="#18FFFFFF" BorderThickness="1">
+                            <Grid>
+                                <TextBlock Text="TV" Foreground="#6B7280" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image x:Name="HeroLogoImage" Stretch="Uniform" Margin="12"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="SearchBox"
+                             Grid.Column="0"
+                             Margin="0,0,8,0"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=350}"
+                             ToolTip="{Binding Ui[Search]}"/>
+                    <Button x:Name="ReloadButton" Grid.Column="1" Content="{Binding Ui[Reload]}" Click="Reload_Click" Margin="0,0,0,8"/>
+                </Grid>
+
+                <StackPanel Grid.Row="3" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="GroupCombo"
+                                  Grid.Column="0"
+                                  Margin="0,0,8,0"
+                                  ItemsSource="{Binding Groups}"
+                                  SelectedItem="{Binding SelectedGroup}"
+                                  SelectionChanged="GroupCombo_SelectionChanged"/>
+                        <ComboBox x:Name="SortCombo"
+                                  Grid.Column="1"
+                                  Margin="0,0,8,0"
+                                  ItemsSource="{Binding SortModes}"
+                                  SelectedItem="{Binding SortMode}"
+                                  SelectionChanged="SortCombo_SelectionChanged"
+                                  ToolTip="Sort channels"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button x:Name="FilterAllButton" Content="{Binding Ui[All]}" Click="FilterAll_Click"/>
+                            <Button x:Name="FilterFavoritesButton" Content="{Binding Ui[Favorites]}" Click="FilterFavorites_Click"/>
+                            <Button x:Name="FilterRecentButton" Content="{Binding Ui[Recent]}" Click="FilterRecent_Click"/>
+                            <Button x:Name="FilterErrorsButton" Content="{Binding Ui[Errors]}" Click="FilterErrors_Click" Margin="0,0,0,8"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="2,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding ActiveFilterSummaryText}" FontSize="11" Foreground="#8FA3B8" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" Content="{Binding Ui[HideFailed]}" IsChecked="{Binding HideFailedChannels}" Foreground="#AAB4C3" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+
+                <ListBox x:Name="ChannelsList"
+                         Grid.Row="4"
+                         ItemsSource="{Binding FilteredChannels}"
+                         SelectedItem="{Binding SelectedChannel}"
+                         SelectionChanged="ChannelsList_SelectionChanged"
+                         PreviewMouseDoubleClick="ChannelsList_MouseDoubleClick"
+                         KeyDown="ChannelsList_KeyDown"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel"
+                         ScrollViewer.CanContentScroll="True">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,2,0"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="16" Padding="10" Margin="0,0,0,8" BorderThickness="1">
+                                <Border.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="Play channel" Click="ChannelMenu_Play_Click"/>
+                                        <MenuItem Header="Toggle favorite" Click="ChannelMenu_ToggleFavorite_Click"/>
+                                        <MenuItem Header="Copy stream URL" Click="ChannelMenu_CopyUrl_Click"/>
+                                        <MenuItem Header="Copy channel details" Click="ChannelMenu_CopyDetails_Click"/>
+                                        <MenuItem Header="Open in VLC" Click="ChannelMenu_OpenInVlc_Click"/>
+                                        <Separator/>
+                                        <MenuItem Header="Clear error for this channel" Click="ChannelMenu_ClearError_Click"/>
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#1D2632"/>
+                                        <Setter Property="BorderBrush" Value="#10FFFFFF"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                <Setter Property="Background" Value="#1E2C3F"/>
+                                                <Setter Property="BorderBrush" Value="#5A8FD8"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                <Setter Property="Background" Value="#1A2D26"/>
+                                                <Setter Property="BorderBrush" Value="#3D86EFAC"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Width="52" Height="52" CornerRadius="14" Background="#111827" BorderBrush="#14FFFFFF" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Grid>
+                                            <TextBlock Text="TV" Foreground="#6B7280" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{Binding LogoUrl, Converter={StaticResource LogoUrlToImageConverter}, IsAsync=True}" Stretch="Uniform" Margin="6" RenderOptions.BitmapScalingMode="LowQuality"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding FavoriteGlyph}" Foreground="#FCD34D" FontSize="12" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Group}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <TextBlock FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="240">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Live channel"/>
+                                                        <Setter Property="Foreground" Value="#7F93A8"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasEpgNow}" Value="True">
+                                                                <Setter Property="Text" Value="{Binding EpgNowDisplay}"/>
+                                                                <Setter Property="Foreground" Value="#A7C4E0"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="  •  " FontSize="10" Foreground="#607080">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="Playing now" FontSize="10" Foreground="#86EFAC" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding LastErrorShort, StringFormat='Last error: {0}'}" FontSize="10" Foreground="#FCA5A5" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding LastError}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasLastError}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Top" Margin="10,0,0,0">
+                                        <Border CornerRadius="10" Padding="10,5" HorizontalAlignment="Right">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#243244"/>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Quality}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Quality}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Quality}" FontSize="10" Foreground="#BFDBFE"/>
+                                        </Border>
+                                        <Border CornerRadius="10" Padding="10,5" HorizontalAlignment="Right" Margin="0,6,0,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#1F3A2F"/>
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="PLAYING" FontSize="9" FontWeight="SemiBold" Foreground="#86EFAC"/>
+                                        </Border>
+                                        <Border CornerRadius="10" Padding="10,5" HorizontalAlignment="Right" Margin="0,6,0,0" ToolTip="{Binding LastError}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#3A1F24"/>
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasLastError}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="FAILED" FontSize="9" FontWeight="SemiBold" Foreground="#FCA5A5"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Border Grid.Row="4" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="20" MaxWidth="320">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowEmptyChannelState}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding Ui[NoChannelsFound]}" FontSize="18" FontWeight="SemiBold" Foreground="#D1D5DB" HorizontalAlignment="Center" TextAlignment="Center"/>
+                        <TextBlock Text="{Binding EmptyChannelStateText}" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="5" Background="#121922" CornerRadius="12" Padding="10" Margin="0,10,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ChannelsCountText}" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="{Binding PlaylistStatusText}" Foreground="#7F93A8" FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Player -->
+        <Border x:Name="PlayerOuterBorder" Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="24" Padding="18" BorderBrush="#14FFFFFF" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="PlayerHeaderPanel" Grid.Row="0" Margin="2,2,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="PlayerLogoBorder" Width="72" Height="72" CornerRadius="18" Background="#111827" Margin="0,0,14,0" VerticalAlignment="Center" Visibility="Visible" BorderBrush="#18FFFFFF" BorderThickness="1">
+                        <Grid>
+                            <TextBlock Text="TV" Foreground="#6B7280" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image x:Name="PlayerLogoImage" Stretch="Uniform" Margin="8"/>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Ui[Player]}" FontSize="10" Foreground="#7DD3FC" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SelectedChannel.Name, TargetNullValue='No channel selected', FallbackValue='No channel selected'}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding SelectedChannel.Group, TargetNullValue='Choose a channel to view details', FallbackValue='Choose a channel to view details'}" FontSize="13" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+                        <Border x:Name="PlaybackStateBadge" Background="#243244" CornerRadius="999" Padding="10,5" Margin="0,0,8,0">
+                            <TextBlock x:Name="PlaybackStateBadgeText" Text="IDLE" FontSize="10" FontWeight="SemiBold" Foreground="#93C5FD"/>
+                        </Border>
+                        <Border Background="#243244" CornerRadius="999" Padding="10,5">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedChannel.Quality}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding SelectedChannel.Quality}" FontSize="10" FontWeight="SemiBold" Foreground="#BFDBFE"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="VideoHostBorder" Grid.Row="1" Background="#000000" CornerRadius="20" ClipToBounds="True" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                        PreviewMouseLeftButtonDown="VideoArea_MouseLeftButtonDown"
+                        PreviewMouseWheel="VideoArea_MouseWheel">
+                    <Grid>
+                        <vlc:VideoView x:Name="VideoView"/>
+                        <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="14" Background="#66000000" CornerRadius="10" Padding="10,6">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="OverlayStateDot" Width="8" Height="8" Fill="#93C5FD" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="OverlayStateText" Text="IDLE" Foreground="White" FontSize="11" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding NowPlayingText}" Foreground="#E5E7EB" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="700"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="ModeHintOverlay" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="14" Background="#AA111827" CornerRadius="10" Padding="10,8" Visibility="Collapsed" BorderBrush="#33FFFFFF" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="ModeHintText" Text="Esc to exit" Foreground="#FDE68A" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Button x:Name="ExitModeOverlayButton" Content="Exit" Click="ExitViewMode_Click" Padding="10,4" Margin="0" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <StackPanel x:Name="PlayerControlsPanel" Grid.Row="2" Margin="0,12,0,0">
+                    <WrapPanel>
+                        <Button Content="{Binding Ui[Play]}" Click="Play_Click"/>
+                        <Button Content="{Binding Ui[Pause]}" Click="Pause_Click"/>
+                        <Button Content="{Binding Ui[Stop]}" Click="Stop_Click"/>
+                        <Button Content="{Binding Ui[Retry]}" Click="Retry_Click"/>
+                        <Button Content="{Binding Ui[PrevCh]}" Click="PrevChannel_Click"/>
+                        <Button Content="{Binding Ui[NextCh]}" Click="NextChannel_Click"/>
+                        <Button Content="{Binding Ui[Fullscreen]}" Click="Fullscreen_Click"/>
+                        <Button x:Name="ExitCompactButton" Content="{Binding Ui[BackToChannels]}" Click="Compact_Click" Margin="0,0,8,8" Visibility="Collapsed"/>
+                        <Button x:Name="MuteButton" Content="{Binding Ui[Mute]}" Click="Mute_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="RadioModeButton" Content="Radio: Off" Click="RadioMode_Click" Margin="0,0,8,8" ToolTip="{Binding Ui[RadioModeTip]}"/>
+                        <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Ui[Volume]}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Slider x:Name="VolumeSlider" Width="160" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                                <TextBlock x:Name="VolumeValueText" Text="80%" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" Width="42"/>
+                                <TextBlock x:Name="MuteStateText" Text="" Foreground="#FCA5A5" VerticalAlignment="Center" Margin="6,0,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <Expander Header="{Binding Ui[MoreControls]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,2,0,0">
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="{Binding Ui[Reconnect]}" Click="Reconnect_Click"/>
+                            <Button Content="{Binding Ui[NextMirror]}" Click="NextMirror_Click"/>
+                            <Button Content="{Binding Ui[NextHealthy]}" Click="NextHealthyChannel_Click"/>
+                            <Button x:Name="CompactToggleButton" Content="{Binding Ui[Compact]}" Click="Compact_Click"/>
+                            <Button Content="{Binding Ui[CopyUrl]}" Click="CopyUrl_Click"/>
+                            <Button Content="{Binding Ui[CopyDetails]}" Click="CopyDetails_Click"/>
+                            <Button Content="{Binding Ui[OpenInVlc]}" Click="OpenInVlc_Click"/>
+                            <Button Content="{Binding Ui[Snapshot]}" Click="Snapshot_Click"/>
+                            <Button Content="{Binding Ui[CopyDiagnostics]}" Click="CopyDiagnostics_Click"/>
+                            <Button Content="{Binding FavoriteButtonText}" Click="Favorite_Click"/>
+                            <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Ui[Aspect]}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="AspectRatioCombo" Width="110" SelectionChanged="AspectRatioCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Default" IsSelected="True"/>
+                                        <ComboBoxItem Content="16:9"/>
+                                        <ComboBoxItem Content="4:3"/>
+                                        <ComboBoxItem Content="1:1"/>
+                                        <ComboBoxItem Content="21:9"/>
+                                        <ComboBoxItem Content="Fill"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#1D2632" CornerRadius="10" Padding="10,8" Margin="8,0,0,8" BorderBrush="#18FFFFFF" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Ui[Speed]}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="PlaybackSpeedCombo" Width="90" SelectionChanged="PlaybackSpeedCombo_SelectionChanged">
+                                        <ComboBoxItem Content="0.5x"/>
+                                        <ComboBoxItem Content="0.75x"/>
+                                        <ComboBoxItem Content="1x" IsSelected="True"/>
+                                        <ComboBoxItem Content="1.25x"/>
+                                        <ComboBoxItem Content="1.5x"/>
+                                        <ComboBoxItem Content="2x"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </Expander>
+                </StackPanel>
+
+                <Border x:Name="PlayerInfoPanel" Grid.Row="3" Background="{StaticResource Panel2Brush}" CornerRadius="16" Padding="14" Margin="0,6,0,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="260">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Ui[PlaybackInfo]}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock x:Name="PlaybackSummaryText" Text="Mirror: - / -" FontSize="12" Foreground="#D1D5DB" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="StreamInfoText" Text="Stream: —" FontSize="11" Foreground="#AAB4C3" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding CurrentUrl}" FontSize="11" Foreground="#93A3B8" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding PlayerStatusText}" FontSize="12" Foreground="#93C5FD" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="LastErrorText" Text="" FontSize="11" Foreground="#FCA5A5" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                            <TextBlock Text="{Binding Ui[Shortcuts]}" FontSize="10" Foreground="#7F93A8" Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+                            <Expander Header="{Binding Ui[AudioSubtitles]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                <StackPanel Margin="0,8,0,0">
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Ui[AudioTrack]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="AudioTrackCombo" SelectionChanged="AudioTrackCombo_SelectionChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Ui[SubtitleTrack]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="SubtitleTrackCombo" SelectionChanged="SubtitleTrackCombo_SelectionChanged"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="{Binding Ui[RefreshTracks]}" Click="RefreshTracks_Click" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                                    </Grid>
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Background="#121922" CornerRadius="10" Padding="8" Margin="0,0,8,0" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Ui[AudioDelay]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="-100ms" Click="AudioDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="+100ms" Click="AudioDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="{Binding Ui[Reset]}" Click="AudioDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                                    <TextBlock x:Name="AudioDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="1" Background="#121922" CornerRadius="10" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Ui[SubtitleDelay]}" FontSize="10" Foreground="#8FA3B8" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="-100ms" Click="SubtitleDelayMinus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="+100ms" Click="SubtitleDelayPlus_Click" Margin="0,0,6,8" Padding="10,6"/>
+                                                    <Button Content="{Binding Ui[Reset]}" Click="SubtitleDelayReset_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                                    <TextBlock x:Name="SubtitleDelayText" Text="0 ms" Foreground="#D1D5DB" VerticalAlignment="Center" Margin="4,0,0,8"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+
+                            <Expander Header="{Binding Ui[EpgGuide]}" IsExpanded="False" Foreground="#B9C7D8" Margin="0,10,0,0">
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding EpgStatusText}" FontSize="11" Foreground="#AAB4C3" Margin="0,0,0,0" TextWrapping="Wrap"/>
+                                    <WrapPanel Margin="0,6,0,4">
+                                        <Button Content="{Binding Ui[RefreshEpg]}" Click="RefreshEpg_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                        <Button Content="{Binding Ui[CopyEpgDebug]}" Click="CopyEpgDebug_Click" Margin="0,0,8,8" Padding="10,6"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding EpgNowText}" FontSize="12" Foreground="#D1D5DB" Margin="0,0,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding EpgNextText}" FontSize="12" Foreground="#AAB4C3" Margin="0,2,0,6" TextWrapping="Wrap"/>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="EpgGuideFilterBox" Margin="0,0,8,0" ToolTip="Filter EPG guide (title/description)" TextChanged="EpgGuideFilterBox_TextChanged"/>
+                                        <Button Grid.Column="1" Content="{Binding Ui[Now]}" Click="EpgGuideJumpNow_Click" Margin="0,0,0,8"/>
+                                    </Grid>
+                                    <Border Background="#121922" CornerRadius="12" Padding="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="8" Background="#0DFFFFFF" CornerRadius="8" BorderBrush="#10FFFFFF" BorderThickness="1">
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="72">
+                                                    <TextBlock Text="{Binding EpgGuideDetailText}" FontSize="11" Foreground="#C8D0D8" TextWrapping="Wrap"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                            <ListBox x:Name="EpgGuideListBox" ItemsSource="{Binding EpgGuideItems}" MaxHeight="180" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                     SelectionChanged="EpgGuideListBox_SelectionChanged">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Display}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="2,2,2,2">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="#D1D5DB"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsNow}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#86EFAC"/>
+                                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

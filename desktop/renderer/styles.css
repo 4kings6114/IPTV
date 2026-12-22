@@ -1299,6 +1299,23 @@ body.audio-only #audioOnlyOverlay { display: flex !important; }
   text-overflow: clip;
   line-height: 1.6;
 }
+#infoEngine {
+  padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+}
+#infoEngine[data-engine-state="active"] {
+  color: #a7f3d0;
+  border-color: rgba(52,211,153,0.35);
+  background: rgba(16,185,129,0.12);
+}
+#infoEngine[data-engine-state="failed"] {
+  color: #fecaca;
+  border-color: rgba(248,113,113,0.4);
+  background: rgba(239,68,68,0.12);
+}
+#infoEngine[data-engine-state="idle"] { color: #cbd5e1; }
 .mirrors-list { display: flex; flex-direction: column; gap: 6px; }
 .mirror-item {
   display: flex; align-items: center; gap: 10px;

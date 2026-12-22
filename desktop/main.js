@@ -281,19 +281,68 @@ ipcMain.handle('set-stream-headers', (event, payload) => {
   return { ok: true };
 });
 
-ipcMain.handle('open-m3u-file', async () => {
+function safeDialogExtensions(input, defaults) {
+  const allowed = new Set(defaults);
+  if (Array.isArray(input)) {
+    for (const item of input.slice(0, 20)) {
+      const extension = String(item || '').trim().toLowerCase();
+      if (/^[a-z0-9]{1,8}$/.test(extension)) allowed.add(extension);
+    }
+  }
+  return [...allowed].slice(0, 20);
+}
+
+async function readBoundedFile(filePath, maxBytes, errorMessage) {
+  const handle = await fs.promises.open(filePath, 'r');
+  try {
+    const stat = await handle.stat();
+    if (!stat.isFile() || stat.size > maxBytes) throw new Error(errorMessage);
+    const content = Buffer.allocUnsafe(stat.size + 1);
+    let total = 0;
+    while (total < content.length) {
+      const { bytesRead } = await handle.read(content, total, content.length - total, null);
+      if (bytesRead === 0) break;
+      total += bytesRead;
+      if (total > stat.size || total > maxBytes) throw new Error(errorMessage);
+    }
+    if (total !== stat.size) throw new Error('File changed while it was being read.');
+    return content.subarray(0, total);
+  } finally {
+    await handle.close();
+  }
+}
+
+function gunzipBounded(input, maxBytes) {
+  return new Promise((resolve, reject) => {
+    zlib.gunzip(input, { maxOutputLength: maxBytes }, (error, output) => {
+      if (error) reject(error);
+      else if (output.length > maxBytes) reject(new Error('Expanded EPG file exceeds its limit.'));
+      else resolve(output);
+    });
+  });
+}
+
+function gzipBuffer(input) {
+  return new Promise((resolve, reject) => {
+    zlib.gzip(input, (error, output) => error ? reject(error) : resolve(output));
+  });
+}
+
+ipcMain.handle('open-m3u-file', async (event, requestedExtensions) => {
+  if (!isTrustedRenderer(event)) return { canceled: true };
   const owner = mainWindow || undefined;
+  const extensions = safeDialogExtensions(requestedExtensions, ['m3u', 'm3u8', 'txt']);
   const res = await dialog.showOpenDialog(owner, {
     title: 'Open M3U Playlist / باز کردن پلی‌لیست M3U',
     properties: ['openFile'],
     filters: [
-      { name: 'M3U Playlist', extensions: ['m3u', 'm3u8', 'txt'] },
+      { name: 'M3U Playlist', extensions },
       { name: 'All Files', extensions: ['*'] },
     ],
   });
   if (res.canceled || !res.filePaths || !res.filePaths[0]) return { canceled: true };
   const filePath = res.filePaths[0];
-  const content = fs.readFileSync(filePath, 'utf-8');
+  const content = (await readBoundedFile(filePath, 100 * 1024 * 1024, 'M3U file exceeds 100 MB.')).toString('utf-8');
   return { canceled: false, filePath, name: path.basename(filePath), content };
 });
 
@@ -537,43 +586,49 @@ ipcMain.handle('download-verified-update', async (event, payload = {}) => {
   }
 });
 
-ipcMain.handle('open-epg-file', async (event) => {
+ipcMain.handle('open-epg-file', async (event, requestedExtensions) => {
   if (!isTrustedRenderer(event)) return { canceled: true };
+  const extensions = safeDialogExtensions(requestedExtensions, ['xml', 'xmltv', 'gz']);
   const result = await dialog.showOpenDialog(mainWindow, {
     title: 'Open XMLTV / EPG file',
     properties: ['openFile'],
-    filters: [{ name: 'XMLTV files', extensions: ['xml', 'xmltv', 'gz'] }, { name: 'All files', extensions: ['*'] }],
+    filters: [{ name: 'XMLTV files', extensions }, { name: 'All files', extensions: ['*'] }],
   });
   if (result.canceled || !result.filePaths[0]) return { canceled: true };
-  const input = fs.readFileSync(result.filePaths[0]);
-  if (input.length > 30 * 1024 * 1024) throw new Error('EPG file exceeds 30 MB.');
-  const xmlBuffer = /\.gz$/i.test(result.filePaths[0]) ? zlib.gunzipSync(input, { maxOutputLength: 100 * 1024 * 1024 }) : input;
+  const input = await readBoundedFile(result.filePaths[0], 30 * 1024 * 1024, 'EPG file exceeds 30 MB.');
+  const xmlBuffer = /\.gz$/i.test(result.filePaths[0])
+    ? await gunzipBounded(input, 100 * 1024 * 1024)
+    : input;
   if (xmlBuffer.length > 100 * 1024 * 1024) throw new Error('Expanded EPG file exceeds 100 MB.');
   const xml = xmlBuffer.toString('utf8');
   if (!/<tv\b/i.test(xml)) throw new Error('Selected file is not valid XMLTV.');
   return { canceled: false, name: path.basename(result.filePaths[0]), content: xml };
 });
 
-ipcMain.handle('get-cached-epg', (event) => {
+ipcMain.handle('get-cached-epg', async (event) => {
   if (!isTrustedRenderer(event)) return null;
   const cachePath = path.join(app.getPath('userData'), 'epg-cache.xml.gz');
-  if (!fs.existsSync(cachePath)) return null;
-  const compressed = fs.readFileSync(cachePath);
-  if (compressed.length > 30 * 1024 * 1024) return null;
-  const xml = zlib.gunzipSync(compressed, { maxOutputLength: 100 * 1024 * 1024 }).toString('utf8');
-  return /<tv\b/i.test(xml) ? xml : null;
+  try {
+    const compressed = await readBoundedFile(cachePath, 30 * 1024 * 1024, 'Cached EPG exceeds its limit.');
+    const xml = (await gunzipBounded(compressed, 100 * 1024 * 1024)).toString('utf8');
+    return /<tv\b/i.test(xml) ? xml : null;
+  } catch (_) {
+    return null;
+  }
 });
 
-ipcMain.handle('cache-epg', (event, content) => {
+ipcMain.handle('cache-epg', async (event, content) => {
   if (!isTrustedRenderer(event) || typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > 100 * 1024 * 1024 || !/<tv\b/i.test(content)) return { ok: false };
   const cachePath = path.join(app.getPath('userData'), 'epg-cache.xml.gz');
   const tempPath = `${cachePath}.tmp`;
   try {
-    fs.writeFileSync(tempPath, zlib.gzipSync(Buffer.from(content, 'utf8')));
-    fs.renameSync(tempPath, cachePath);
+    const compressed = await gzipBuffer(Buffer.from(content, 'utf8'));
+    if (compressed.length > 30 * 1024 * 1024) return { ok: false };
+    await fs.promises.writeFile(tempPath, compressed);
+    await fs.promises.rename(tempPath, cachePath);
     return { ok: true };
   } catch (_) {
-    try { fs.unlinkSync(tempPath); } catch (_) {}
+    try { await fs.promises.unlink(tempPath); } catch (_) {}
     return { ok: false };
   }
 });

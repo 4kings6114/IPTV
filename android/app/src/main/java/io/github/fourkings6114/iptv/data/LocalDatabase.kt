@@ -40,6 +40,9 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
         if (oldVersion < 4) {
             LocalDatabaseSchema.createV4Tables(db)
         }
+        if (oldVersion < 5) {
+            LocalDatabaseSchema.createV5Tables(db)
+        }
     }
 
     /** All restore mutations commit together, including nested bulk insert transactions. */
@@ -850,6 +853,63 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
         writableDatabase.delete("scheduled_recordings", "id = ?", arrayOf(id))
     }
 
+    fun getCatchupQueue(): List<CatchupQueueEntry> {
+        val out = ArrayList<CatchupQueueEntry>()
+        readableDatabase.rawQuery(
+            """
+            SELECT id, channel_key, channel_name, channel_logo, pack_id, title, start_ms, stop_ms,
+                   catchup_days, status, notify_when_ready
+            FROM catchup_queue
+            ORDER BY CASE status WHEN 'READY' THEN 0 WHEN 'WAITING' THEN 1 ELSE 2 END, start_ms ASC
+            """.trimIndent(),
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out += CatchupQueueEntry(
+                    id = c.getString(0),
+                    channelKey = c.getString(1),
+                    channelName = c.getString(2),
+                    channelLogo = c.getString(3) ?: "",
+                    packId = c.getString(4),
+                    title = c.getString(5),
+                    startMs = c.getLong(6),
+                    stopMs = c.getLong(7),
+                    catchupDays = c.getInt(8),
+                    status = CatchupQueueStatus.entries.firstOrNull { it.name == c.getString(9) }
+                        ?: CatchupQueueStatus.WAITING,
+                    notifyWhenReady = c.getInt(10) != 0,
+                )
+            }
+        }
+        return out
+    }
+
+    fun upsertCatchupQueueEntry(entry: CatchupQueueEntry) {
+        val cv = ContentValues().apply {
+            put("id", entry.id)
+            put("channel_key", entry.channelKey)
+            put("channel_name", entry.channelName)
+            put("channel_logo", entry.channelLogo)
+            put("pack_id", entry.packId)
+            put("title", entry.title)
+            put("start_ms", entry.startMs)
+            put("stop_ms", entry.stopMs)
+            put("catchup_days", entry.catchupDays)
+            put("status", entry.status.name)
+            put("notify_when_ready", if (entry.notifyWhenReady) 1 else 0)
+        }
+        writableDatabase.insertWithOnConflict("catchup_queue", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun updateCatchupQueueStatus(id: String, status: CatchupQueueStatus) {
+        val cv = ContentValues().apply { put("status", status.name) }
+        writableDatabase.update("catchup_queue", cv, "id = ?", arrayOf(id))
+    }
+
+    fun deleteCatchupQueueEntry(id: String) {
+        writableDatabase.delete("catchup_queue", "id = ?", arrayOf(id))
+    }
+
     // ---- Phase 4: Smart Keyword Alerts, Host QoS Telemetry & Multi-User Local Profiles ----
 
     fun getKeywordAlerts(): List<KeywordAlert> {
@@ -1130,6 +1190,6 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
 
     companion object {
         private const val DB_NAME = "fourkings_tv.db"
-        private const val DB_VERSION = 4
+        private const val DB_VERSION = 5
     }
 }

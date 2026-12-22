@@ -188,7 +188,60 @@
       "allow_unknown_country": true
     }
   ],
-  "alternative_sources": [],
+  "alternative_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/AeonCoreX-Lab/streamx-iptv-data/main/playlists/all_channels.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/eng/all.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/spa/all.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IMAN-Py/open-tv-atlas/main/playlists/por/all.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hirotomasato/msplayiptv/main/static/msplay.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iptv-ch/iptv-ch.github.io/master/webtv.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kilirushi/iptv/master/music.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/helenfernanda/gratis/main/iptvlegal.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/MahoChan/JustForFun/main/iptv/streams/us_pluto.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/M3UPT.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dmandache/my-iptv-playlist/master/tv.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iprtl/R/master/InspirationFreeTv.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/iprtl/R/master/Pluto.m3u",
+      "allow_unknown_country": true
+    }
+  ],
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
@@ -243,7 +296,17 @@
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/de.xml.gz",
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/fr.xml.gz",
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/it.xml.gz",
-    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/es.xml.gz"
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/es.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/ar.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/mx.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/cl.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/no.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/es.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/mx.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PBS/all.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/MeTV/epg.xml.gz",
+    "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/in.xml.gz"
   ],
   "check_links": true,
   "drop_dead": true,
@@ -252,6 +315,7 @@
   "link_attempts": 2,
   "retry_delay": 0.25,
   "probe_bytes": 65536,
+  "probe_user_agent": "Mozilla/5.0 (compatible; playlist-bot/6.0)",
   "manifest_bytes": 2097152,
   "check_segments": false,
   "verify_selected_segments": true,
@@ -306,7 +370,7 @@
     "dead_hours": 72,
     "dead_max_hours": 168,
     "dead_after_failures": 5,
-    "restricted_hours": 24
+    "restricted_hours": 12
   },
   "host_limit": {
     "concurrent": 4,
