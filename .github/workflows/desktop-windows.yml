@@ -27,7 +27,7 @@ concurrency:
 jobs:
   build-windows:
     name: Build Windows Installer
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 35
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -52,8 +52,16 @@ jobs:
         working-directory: desktop
         run: npm run stage:vlc
 
+      - name: Configure Visual C++ build tools
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+          vsversion: "2022"
+
       - name: Rebuild embedded libVLC native bridge for Electron
         shell: pwsh
+        env:
+          GYP_MSVS_VERSION: "2022"
         working-directory: desktop
         run: |
           $rebuildLog = Join-Path $env:RUNNER_TEMP 'vlc-rebuild.log'
