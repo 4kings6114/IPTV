@@ -220,6 +220,17 @@
       live: 'زنده',
       copyLink: 'کپی لینک',
       openInBrowser: 'باز کردن در مرورگر',
+      streamHeaders: 'هدرهای پخش',
+      streamHeadersTitle: 'تنظیم هدرهای پخش',
+      streamHeadersSafety: 'تنظیم‌ها برای همین URL روی این دستگاه، بدون رمزگذاری ذخیره می‌شوند و در بکاپ نمی‌آیند. هدرها فقط به دامنه‌های URLهای منبع/آینه‌های همین کانال می‌روند؛ CDN با دامنهٔ دیگر عمداً هدر نمی‌گیرد. رمز، Cookie یا Authorization وارد نکنید. Origin در libVLC پشتیبانی نمی‌شود.',
+      headerUserAgent: 'User-Agent',
+      headerReferer: 'Referer',
+      headerOrigin: 'Origin',
+      headerReset: 'بازگشت به هدرهای پلی‌لیست',
+      headerSave: 'ذخیره',
+      headerSaved: 'هدرها ذخیره شدند؛ اگر پخش فعال باشد برای اعمال دوباره شروع می‌شود.',
+      headerInvalid: 'Referer یا Origin باید یک URL معتبر HTTP/HTTPS باشد.',
+      headerNoStream: 'ابتدا یک شبکه یا منبع پخش را انتخاب کنید.',
       addM3uTitle: 'افزودن لینک M3U',
       addM3uSub: 'یک لینک مستقیم به فایل .m3u یا .m3u8 وارد کنید.',
       nameOptional: 'نام (اختیاری)',
@@ -455,6 +466,17 @@
       live: 'LIVE',
       copyLink: 'Copy link',
       openInBrowser: 'Open in browser',
+      streamHeaders: 'Playback headers',
+      streamHeadersTitle: 'Playback header settings',
+      streamHeadersSafety: 'Settings are saved for this URL on this device without encryption and are not included in backups. Headers go only to this channel’s source/mirror hosts; a different CDN host deliberately receives none. Do not enter passwords, cookies, or Authorization values. Origin is not supported by libVLC.',
+      headerUserAgent: 'User-Agent',
+      headerReferer: 'Referer',
+      headerOrigin: 'Origin',
+      headerReset: 'Restore playlist headers',
+      headerSave: 'Save',
+      headerSaved: 'Headers saved. Active playback restarts to apply them.',
+      headerInvalid: 'Referer or Origin must be a valid HTTP/HTTPS URL.',
+      headerNoStream: 'Select a channel or playback source first.',
       addM3uTitle: 'Add M3U URL',
       addM3uSub: 'Enter a direct URL to an .m3u or .m3u8 playlist.',
       nameOptional: 'Name (optional)',
@@ -672,6 +694,7 @@
     smartHomeExpanded: false, // recommendations stay out of the first-load view until requested
     activePackId: 'full',
     customSources: [],     // [{id, name, url, path?}]
+    streamHeaderOverrides: {}, // local per-stream overrides keyed by a stable URL fingerprint (not a security boundary)
     channels: [],          // current loaded channels
     filteredChannels: [],
     groups: [],
@@ -835,6 +858,7 @@
     btnPiP: $('btnPiP'),
     btnFullscreen: $('btnFullscreen'),
     btnCopyLink: $('btnCopyLink'),
+    btnStreamHeaders: $('btnStreamHeaders'),
     btnOpenExternal: $('btnOpenExternal'),
     btnHideChannel: $('btnHideChannel'),
     btnPinChannel: $('btnPinChannel'),
@@ -915,6 +939,15 @@
     urlModalUrl: $('urlModalUrl'),
     urlModalCancel: $('urlModalCancel'),
     urlModalOk: $('urlModalOk'),
+    streamHeadersModal: $('streamHeadersModal'),
+    streamHeadersBackdrop: $('streamHeadersBackdrop'),
+    streamHeadersSource: $('streamHeadersSource'),
+    streamHeaderUserAgent: $('streamHeaderUserAgent'),
+    streamHeaderReferer: $('streamHeaderReferer'),
+    streamHeaderOrigin: $('streamHeaderOrigin'),
+    streamHeadersReset: $('streamHeadersReset'),
+    streamHeadersCancel: $('streamHeadersCancel'),
+    streamHeadersSave: $('streamHeadersSave'),
     aboutText: $('aboutText'),
     volumeRange: $('volumeRange'),
     pillAll: $('pillAll'),
@@ -1312,6 +1345,7 @@
         lang: state.lang,
         activePackId: state.activePackId,
         customSources: state.customSources,
+        streamHeaderOverrides: state.streamHeaderOverrides || {},
         favorites: state.favorites,
         recent: state.recent.slice(0, 80),
         watchHabits: state.watchHabits || {},
@@ -1356,6 +1390,7 @@
         if (p.lang === 'fa' || p.lang === 'en') state.lang = p.lang;
         if (typeof p.activePackId === 'string') state.activePackId = p.activePackId;
         if (Array.isArray(p.customSources)) state.customSources = p.customSources.filter(Boolean).slice(0, 50);
+        if (p.streamHeaderOverrides && typeof p.streamHeaderOverrides === 'object') state.streamHeaderOverrides = sanitizeStreamHeaderOverrides(p.streamHeaderOverrides);
         if (p.favorites && typeof p.favorites === 'object') state.favorites = p.favorites;
         if (Array.isArray(p.recent)) state.recent = p.recent.filter(Boolean).slice(0, 80);
         if (p.watchHabits && typeof p.watchHabits === 'object' && !Array.isArray(p.watchHabits)) state.watchHabits = sanitizeWatchHabits(p.watchHabits);
@@ -1810,13 +1845,75 @@
   }
 
   function safeHttpUrl(value) {
+    const raw = String(value || '').trim();
+    if (!raw || /[\s\u0000-\u001f\u007f]/.test(raw)) return '';
     try {
-      const url = new URL(String(value || '').trim());
+      const url = new URL(raw);
       if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname || url.username || url.password) return '';
-      return url.href;
+      // Validate with URL but keep the playlist's original query bytes/order intact (signed URLs).
+      return raw;
     } catch (_) {
       return '';
     }
+  }
+
+  function streamHeaderOverrideKey(source) {
+    const bytes = new TextEncoder().encode(String(source && source.url || ''));
+    let hash = 14695981039346656037n;
+    for (const byte of bytes) {
+      hash ^= BigInt(byte);
+      hash = BigInt.asUintN(64, hash * 1099511628211n);
+    }
+    return `url64-${hash.toString(16).padStart(16, '0')}`;
+  }
+
+  function cleanStreamHeaderValue(value, maxLength) {
+    return String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, maxLength);
+  }
+
+  function normalizeStreamHeaderUrl(value, originOnly = false) {
+    const raw = cleanStreamHeaderValue(value, 2048);
+    if (!raw) return '';
+    if (/\s/.test(raw)) return null;
+    try {
+      const url = new URL(raw);
+      if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+      return originOnly ? url.origin : raw;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getEffectiveStreamHeaders(source) {
+    const base = {
+      userAgent: cleanStreamHeaderValue(source && source.userAgent, 512),
+      referer: cleanStreamHeaderValue(source && source.referer, 2048),
+      origin: cleanStreamHeaderValue(source && source.origin, 1024),
+    };
+    const override = state.streamHeaderOverrides[streamHeaderOverrideKey(source)];
+    if (!override) return base;
+    return {
+      userAgent: override.userAgent,
+      referer: override.referer,
+      origin: override.origin,
+    };
+  }
+
+  function sanitizeStreamHeaderOverrides(value) {
+    const out = Object.create(null);
+    if (!isPlainRecord(value)) return out;
+    for (const [key, entry] of Object.entries(value).slice(0, 500)) {
+      if (!/^url64-[a-f0-9]{16}$/.test(key) || !isPlainRecord(entry)) continue;
+      const referer = normalizeStreamHeaderUrl(entry.referer);
+      const origin = normalizeStreamHeaderUrl(entry.origin, true);
+      if (referer === null || origin === null) continue;
+      out[key] = {
+        userAgent: cleanStreamHeaderValue(entry.userAgent, 512),
+        referer,
+        origin,
+      };
+    }
+    return out;
   }
 
   function sanitizeLogoUrl(url) {
@@ -1854,15 +1951,19 @@
   }
 
   function parseInlineHeaders(value) {
-    // "User-Agent=foo&Referer=bar" or "User-Agent=foo|Referer=bar"
+    // Split only at recognized header names so '&' in a Referer query is preserved.
+    const input = String(value || '');
+    const matcher = /(?:^|[&|])\s*(user-agent|referer|referrer|origin)\s*=/ig;
+    const matches = [...input.matchAll(matcher)];
     const out = [];
-    const parts = String(value || '').split(/[&|]/);
-    for (const part of parts) {
-      const eq = part.indexOf('=');
-      if (eq <= 0) continue;
-      const k = part.slice(0, eq).trim();
-      const v = part.slice(eq + 1).trim();
-      if (k && v) out.push([k, decodeURIComponentSafe(v)]);
+    for (let i = 0; i < matches.length; i++) {
+      const match = matches[i];
+      const valueStart = match.index + match[0].length;
+      const valueEnd = i + 1 < matches.length ? matches[i + 1].index : input.length;
+      const key = match[1];
+      const rawValue = input.slice(valueStart, valueEnd).trim();
+      const decodedValue = decodeURIComponentSafe(rawValue);
+      if (decodedValue) out.push([key, decodedValue]);
     }
     return out;
   }
@@ -3440,10 +3541,11 @@
     showToast(fa ? 'HLS.js ناموفق بود؛ در حال امتحان libVLC داخل برنامه…' : 'HLS.js failed; trying the embedded libVLC engine…', 'warn');
     logEvent('warn', `Engine fallback: HLS.js -> embedded libVLC on mirror ${sourceIndex + 1} (${reason})`);
 
+    const headers = getEffectiveStreamHeaders(source);
     window.desktopAPI.playLibVlc({
       url,
-      userAgent: source.userAgent || '',
-      referer: source.referer || '',
+      userAgent: headers.userAgent,
+      referer: headers.referer,
     }).then(result => {
       if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc') return;
       if (!result || !result.ok) {
@@ -3511,32 +3613,25 @@
 
   async function applyStreamHeadersForChannel(channel, source) {
     if (!window.desktopAPI || !window.desktopAPI.setStreamHeaders) return;
-    const rules = [];
-    // Apply same headers for all source hosts in this channel (helps on redirects/mirrors)
-    for (const s of (channel.sources || [])) {
-      try {
-        const host = new URL(s.url).hostname.toLowerCase();
-        if (!host) continue;
-        if (s.userAgent || s.referer || s.origin) {
-          rules.push({ host, ua: s.userAgent || '', referer: s.referer || '', origin: s.origin || '' });
-        }
-      } catch (_) { /* ignore */ }
-    }
-    // Ensure current source host is included
+    const byHost = Object.create(null);
+    // Put the selected host first so its rule is never truncated by the IPC cap.
     try {
       const host = new URL(source.url).hostname.toLowerCase();
-      if (host && !rules.some(r => r.host === host)) {
-        rules.push({ host, ua: source.userAgent || '', referer: source.referer || '', origin: source.origin || '' });
-      }
+      const headers = getEffectiveStreamHeaders(source);
+      if (host) byHost[host] = { host, ua: headers.userAgent, referer: headers.referer, origin: headers.origin };
     } catch (_) { /* ignore */ }
+    // Keep one explicit rule per channel host; empty values clear playlist headers.
+    for (const item of (channel.sources || [])) {
+      try {
+        const host = new URL(item.url).hostname.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(byHost, host)) continue;
+        const headers = getEffectiveStreamHeaders(item);
+        byHost[host] = { host, ua: headers.userAgent, referer: headers.referer, origin: headers.origin };
+      } catch (_) { /* ignore */ }
+    }
 
     try {
-      await window.desktopAPI.setStreamHeaders({
-        rules,
-        defaultUa: source.userAgent || '',
-        defaultReferer: source.referer || '',
-        defaultOrigin: source.origin || '',
-      });
+      await window.desktopAPI.setStreamHeaders({ rules: Object.values(byHost) });
     } catch (_) { /* ignore */ }
   }
 
@@ -3831,13 +3926,16 @@
         if (hlsInstance !== hls || !data) return;
         if (data.fatal) {
           switch (data.type) {
-            case window.Hls.ErrorTypes.NETWORK_ERROR:
-              console.warn('[HLS] fatal network error', data);
+            case window.Hls.ErrorTypes.NETWORK_ERROR: {
+              const responseCode = Number(data.response && (data.response.code || data.response.status)) || 0;
+              const failureReason = [401, 403, 404, 410, 429].includes(responseCode) ? `http-${responseCode}` : 'network';
+              console.warn('[HLS] fatal network error', { responseCode, details: data.details });
               clearStartupWatchdog();
               hls.destroy();
               if (hlsInstance === hls) hlsInstance = null;
-              failoverToNextMirror(channel, 'network');
+              failoverToNextMirror(channel, failureReason);
               break;
+            }
             case window.Hls.ErrorTypes.MEDIA_ERROR:
               mediaErrorRecoveryAttempts++;
               if (mediaErrorRecoveryAttempts <= 1) {
@@ -3903,12 +4001,18 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const fa = state.lang === 'fa';
     let hint;
     if (fa) {
-      if (code.includes('network') || code.includes('timeout')) hint = 'اتصال اینترنت/VPN و دسترس‌پذیری منبع را بررسی کنید؛ سپس آینهٔ دیگری را امتحان کنید.';
+      if (code.includes('http-401') || code.includes('http-403')) hint = 'سرور دسترسی را نپذیرفت (401/403). اعتبار لینک و هدرهای موردنیاز ارائه‌دهنده را بررسی کنید؛ فقط از مقادیر مجاز ارائه‌دهنده استفاده کنید.';
+      else if (code.includes('http-404') || code.includes('http-410')) hint = 'سرور این نشانی را پیدا نکرد (404/410)؛ احتمالاً لینک حذف یا منقضی شده است.';
+      else if (code.includes('http-429')) hint = 'سرور درخواست‌های زیادی دریافت کرده است (429)؛ کمی بعد دوباره امتحان کنید.';
+      else if (code.includes('network') || code.includes('timeout')) hint = 'اتصال اینترنت/VPN و دسترس‌پذیری منبع را بررسی کنید؛ سپس آینهٔ دیگری را امتحان کنید.';
       else if (code.includes('media') || code.includes('decode')) hint = 'احتمال ناسازگاری کدک یا خرابی استریم وجود دارد؛ آینه یا کیفیت دیگری را امتحان کنید.';
       else if (code.includes('invalid')) hint = 'نشانی این منبع نامعتبر یا پشتیبانی‌نشده است؛ پلی‌لیست را بررسی کنید.';
       else hint = 'پخش با این آینه ناموفق بود؛ اینترنت را بررسی و آینهٔ دیگری را انتخاب کنید.';
     } else {
-      if (code.includes('network') || code.includes('timeout')) hint = 'Check internet/VPN and stream availability, then try another mirror.';
+      if (code.includes('http-401') || code.includes('http-403')) hint = 'The server denied access (401/403). Check the link and provider-required headers using values from your provider.';
+      else if (code.includes('http-404') || code.includes('http-410')) hint = 'The server could not find this URL (404/410); it may be removed or expired.';
+      else if (code.includes('http-429')) hint = 'The server is rate-limiting requests (429); wait before trying again.';
+      else if (code.includes('network') || code.includes('timeout')) hint = 'Check internet/VPN and stream availability, then try another mirror.';
       else if (code.includes('media') || code.includes('decode')) hint = 'The stream may use an unsupported codec or be damaged; try another mirror or quality.';
       else if (code.includes('invalid')) hint = 'This source URL is invalid or unsupported; check the playlist entry.';
       else hint = 'Playback failed on this mirror; check the connection and try another mirror.';
@@ -4058,6 +4162,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function stopPlayback() {
     playbackRequestId++;
+    try { if (window.desktopAPI && window.desktopAPI.setStreamHeaders) window.desktopAPI.setStreamHeaders({ rules: [] }).catch(() => {}); } catch (_) {}
     if (state.playing.activeEngine === 'libvlc') {
       stopEmbeddedLibVlc();
       state.playing.activeEngine = 'stopped';
@@ -4755,6 +4860,92 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     closeUrlModal();
     showToast(t('urlAdded'), 'good');
     selectPack(id);
+  }
+
+  function getHeaderEditorContext() {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    const channel = getChannelByKey(channelKey);
+    if (!channel || !Array.isArray(channel.sources) || !channel.sources.length) return null;
+    const sourceIndex = state.playing.channelKey === channel.key
+      ? Math.max(0, Math.min(channel.sources.length - 1, Number(state.playing.sourceIndex) || 0))
+      : 0;
+    const source = channel.sources[sourceIndex];
+    return source && safeHttpUrl(source.url) ? { channel, source, sourceIndex, key: streamHeaderOverrideKey(source) } : null;
+  }
+
+  function openStreamHeadersModal() {
+    const context = getHeaderEditorContext();
+    if (!context) { showToast(t('headerNoStream'), 'warn'); return; }
+    const headers = getEffectiveStreamHeaders(context.source);
+    let host = '';
+    try { host = new URL(context.source.url).hostname; } catch (_) {}
+    el.streamHeadersSource.textContent = `${channelDisplayName(context.channel)} · ${host} · ${t('source')} ${context.sourceIndex + 1}/${context.channel.sources.length}`;
+    el.streamHeaderUserAgent.value = headers.userAgent;
+    el.streamHeaderReferer.value = headers.referer;
+    el.streamHeaderOrigin.value = headers.origin;
+    el.streamHeadersModal.dataset.channelKey = context.channel.key;
+    el.streamHeadersModal.dataset.sourceIndex = String(context.sourceIndex);
+    el.streamHeadersModal.dataset.sourceKey = context.key;
+    el.streamHeadersModal.classList.add('show');
+    el.streamHeadersModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => el.streamHeaderUserAgent.focus(), 50);
+  }
+
+  function closeStreamHeadersModal() {
+    el.streamHeadersModal.classList.remove('show');
+    el.streamHeadersModal.setAttribute('aria-hidden', 'true');
+    delete el.streamHeadersModal.dataset.channelKey;
+    delete el.streamHeadersModal.dataset.sourceIndex;
+    delete el.streamHeadersModal.dataset.sourceKey;
+  }
+
+  function getHeaderEditorSource() {
+    const channel = getChannelByKey(el.streamHeadersModal.dataset.channelKey);
+    const sourceIndex = Number(el.streamHeadersModal.dataset.sourceIndex);
+    const source = channel && channel.sources && channel.sources[sourceIndex];
+    if (!source || streamHeaderOverrideKey(source) !== el.streamHeadersModal.dataset.sourceKey) return null;
+    return { channel, source, sourceIndex, key: el.streamHeadersModal.dataset.sourceKey };
+  }
+
+  function restartSourceAfterHeaderChange(channel, sourceIndex) {
+    if (state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return;
+    state.playing.failedSources.delete(sourceIndex);
+    nativeFallbackSources = new Set();
+    libVlcFallbackSources = new Set();
+    const requestId = ++playbackRequestId;
+    playCurrentSource(channel, { playbackRequestId: requestId });
+  }
+
+  function saveStreamHeaders() {
+    const context = getHeaderEditorSource();
+    if (!context) { closeStreamHeadersModal(); return; }
+    const referer = normalizeStreamHeaderUrl(el.streamHeaderReferer.value);
+    const origin = normalizeStreamHeaderUrl(el.streamHeaderOrigin.value, true);
+    if (referer === null || origin === null) { showToast(t('headerInvalid'), 'error'); return; }
+    const headers = {
+      userAgent: cleanStreamHeaderValue(el.streamHeaderUserAgent.value, 512),
+      referer,
+      origin,
+    };
+    state.streamHeaderOverrides[context.key] = headers;
+    const overrideKeys = Object.keys(state.streamHeaderOverrides);
+    while (overrideKeys.length > 500) delete state.streamHeaderOverrides[overrideKeys.shift()];
+    persist();
+    closeStreamHeadersModal();
+    renderMirrorsList(context.channel);
+    showToast(t('headerSaved'), 'good');
+    restartSourceAfterHeaderChange(context.channel, context.sourceIndex);
+  }
+
+  function resetStreamHeaders() {
+    const context = getHeaderEditorSource();
+    if (!context) { closeStreamHeadersModal(); return; }
+    delete state.streamHeaderOverrides[context.key];
+    persist();
+    closeStreamHeadersModal();
+    renderMirrorsList(context.channel);
+    showToast(state.lang === 'fa' ? 'هدرهای پلی‌لیست بازیابی شدند.' : 'Playlist headers restored.', 'good');
+    restartSourceAfterHeaderChange(context.channel, context.sourceIndex);
   }
 
   // ---------------------------------------------------------------------------
@@ -7622,6 +7813,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.btnPiP.addEventListener('click', togglePiP);
     el.btnFullscreen.addEventListener('click', toggleFullscreen);
     el.btnCopyLink.addEventListener('click', copyCurrentLink);
+    el.btnStreamHeaders.addEventListener('click', openStreamHeadersModal);
     el.btnOpenExternal.addEventListener('click', openCurrentExternal);
 
     // File / URL
@@ -7632,6 +7824,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.urlModalOk.addEventListener('click', submitUrlModal);
     el.urlModalUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitUrlModal(); });
     el.urlModalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.urlModalUrl.focus(); });
+    el.streamHeadersBackdrop.addEventListener('click', closeStreamHeadersModal);
+    el.streamHeadersCancel.addEventListener('click', closeStreamHeadersModal);
+    el.streamHeadersSave.addEventListener('click', saveStreamHeaders);
+    el.streamHeadersReset.addEventListener('click', resetStreamHeaders);
 
     // External links
     el.btnOpenRepo.addEventListener('click', () => openExternal(REPO_WEB));
@@ -7674,6 +7870,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       }
 
       if (e.key === 'Escape') {
+        if (el.streamHeadersModal && el.streamHeadersModal.classList.contains('show')) { closeStreamHeadersModal(); return; }
         if (el.urlModal && el.urlModal.classList.contains('show')) { closeUrlModal(); return; }
         if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
         if (document.body.classList.contains('mini-player')) { toggleMiniPlayer(); return; }

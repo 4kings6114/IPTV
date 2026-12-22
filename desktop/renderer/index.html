@@ -232,6 +232,7 @@
               <div class="control-row control-row-secondary">
                 <div class="source-info" id="sourceInfo">—</div>
                 <div class="ctl-spacer"></div>
+                <button class="text-btn" id="btnStreamHeaders" title="Playback headers" data-i18n="streamHeaders">هدرهای پخش</button>
                 <button class="text-btn" id="btnCopyLink" title="Copy stream link">کپی لینک</button>
                 <button class="text-btn" id="btnOpenExternal" title="Open in browser">باز کردن در مرورگر</button>
                 <button class="text-btn" id="btnOpenVlc" title="Open in VLC">VLC</button>
@@ -836,6 +837,24 @@
         <button class="btn-primary" id="urlModalOk">افزودن</button>
       </div>
     </div>
+  </div>
+
+  <div class="modal" id="streamHeadersModal" aria-hidden="true">
+    <div class="modal-backdrop" id="streamHeadersBackdrop"></div>
+    <section class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="streamHeadersTitle">
+      <div class="modal-title" id="streamHeadersTitle" data-i18n="streamHeadersTitle">تنظیم هدرهای پخش</div>
+      <div class="modal-sub" id="streamHeadersSource">—</div>
+      <p class="setting-note" data-i18n="streamHeadersSafety">تنظیم‌ها روی این دستگاه بدون رمزگذاری ذخیره می‌شوند و در بکاپ نمی‌آیند. هدرها فقط به دامنه‌های منبع/آینه‌های همین کانال می‌روند. رمز، Cookie یا Authorization وارد نکنید؛ Origin در libVLC پشتیبانی نمی‌شود.</p>
+      <label class="field"><span class="field-label" data-i18n="headerUserAgent">User-Agent</span><input type="text" id="streamHeaderUserAgent" class="field-input" maxlength="512" autocomplete="off" spellcheck="false" /></label>
+      <label class="field"><span class="field-label" data-i18n="headerReferer">Referer</span><input type="text" id="streamHeaderReferer" class="field-input" maxlength="2048" autocomplete="off" spellcheck="false" placeholder="https://provider.example/" /></label>
+      <label class="field"><span class="field-label" data-i18n="headerOrigin">Origin</span><input type="text" id="streamHeaderOrigin" class="field-input" maxlength="1024" autocomplete="off" spellcheck="false" placeholder="https://provider.example" /></label>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="streamHeadersReset" data-i18n="headerReset">بازگشت به هدرهای پلی‌لیست</button>
+        <div class="ctl-spacer"></div>
+        <button class="btn-secondary" id="streamHeadersCancel" data-i18n="cancel">انصراف</button>
+        <button class="btn-primary" id="streamHeadersSave" data-i18n="headerSave">ذخیره</button>
+      </div>
+    </section>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

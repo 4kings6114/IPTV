@@ -41,9 +41,10 @@ function applyHeaderRules(details) {
   const host = hostOf(details.url);
   const rule = activeStreamHeaders.byHost[host] || null;
 
-  const ua = (rule && rule.ua) || activeStreamHeaders.defaultUa;
-  const referer = (rule && rule.referer) || activeStreamHeaders.defaultReferer;
-  const origin = (rule && rule.origin) || activeStreamHeaders.defaultOrigin;
+  // Never send source-specific headers to unrelated hosts (including redirects/CDNs).
+  const ua = rule ? rule.ua : '';
+  const referer = rule ? rule.referer : '';
+  const origin = rule ? rule.origin : '';
 
   if (ua) requestHeaders['User-Agent'] = ua;
   if (referer) {
@@ -254,22 +255,25 @@ app.on('before-quit', () => {
   libVlcIsPlaying = false;
 });
 
-ipcMain.handle('set-stream-headers', (_event, payload) => {
+ipcMain.handle('set-stream-headers', (event, payload) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
   const next = { byHost: {}, defaultUa: '', defaultReferer: '', defaultOrigin: '' };
   if (payload && Array.isArray(payload.rules)) {
-    for (const r of payload.rules) {
-      if (!r || !r.host) continue;
-      next.byHost[String(r.host).toLowerCase()] = {
-        ua: r.ua || '',
-        referer: r.referer || '',
-        origin: r.origin || '',
+    for (const rule of payload.rules.slice(0, 64)) {
+      if (!rule || typeof rule !== 'object') continue;
+      const host = cleanHeaderHost(rule.host);
+      if (!host) continue;
+      next.byHost[host] = {
+        ua: cleanStreamHeaderValue(rule.ua, 512),
+        referer: cleanHeaderUrl(rule.referer),
+        origin: cleanHeaderUrl(rule.origin, true),
       };
     }
   }
-  if (payload) {
-    next.defaultUa = payload.defaultUa || '';
-    next.defaultReferer = payload.defaultReferer || '';
-    next.defaultOrigin = payload.defaultOrigin || '';
+  if (payload && typeof payload === 'object') {
+    next.defaultUa = cleanStreamHeaderValue(payload.defaultUa, 512);
+    next.defaultReferer = cleanHeaderUrl(payload.defaultReferer);
+    next.defaultOrigin = cleanHeaderUrl(payload.defaultOrigin, true);
   }
   activeStreamHeaders = next;
   return { ok: true };
@@ -309,8 +313,30 @@ function isTrustedRenderer(event) {
   return !!(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents && event.senderFrame === event.sender.mainFrame);
 }
 
+function cleanStreamHeaderValue(value, maxLength = 2048) {
+  return String(value || '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, maxLength).trim();
+}
+
+function cleanHeaderUrl(value, originOnly = false) {
+  const raw = cleanStreamHeaderValue(value, 2048);
+  if (!raw || /\s/.test(raw)) return '';
+  try {
+    const parsed = new URL(raw);
+    if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password) return '';
+    return originOnly ? parsed.origin : raw;
+  } catch (_) {
+    return '';
+  }
+}
+
+function cleanHeaderHost(value) {
+  const host = cleanStreamHeaderValue(value, 260).toLowerCase();
+  if (!host || host.length > 253 || /[\s/?#@]/.test(host)) return '';
+  try { return new URL(`http://${host}`).hostname.toLowerCase() === host ? host : ''; } catch (_) { return ''; }
+}
+
 function cleanVlcHeader(value) {
-  return String(value || '').replace(/[\r\n\0]/g, '').slice(0, 512).trim();
+  return cleanStreamHeaderValue(value, 512);
 }
 
 ipcMain.handle('get-libvlc-status', (event) => {

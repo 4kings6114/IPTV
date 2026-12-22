@@ -30,6 +30,7 @@ test('visible diagnostics and About buttons have click handlers', () => {
     btnShowPlaylistChanges: 'playlistChangeButton.addEventListener',
     btnOpenRepo: 'el.btnOpenRepo.addEventListener',
     btnOpenReleases: 'el.btnOpenReleases.addEventListener',
+    btnStreamHeaders: 'el.btnStreamHeaders.addEventListener',
     btnApplySettings: 'el.btnApplySettings.addEventListener',
     btnToggleSmartHome: 'el.btnToggleSmartHome.addEventListener',
   };

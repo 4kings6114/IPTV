@@ -14,6 +14,10 @@ const preload = fs.readFileSync(path.join(desktopRoot, 'preload.js'), 'utf8');
 const packageJson = JSON.parse(fs.readFileSync(path.join(desktopRoot, 'package.json'), 'utf8'));
 const stageVlc = fs.readFileSync(path.join(desktopRoot, 'scripts/stage-vlc-runtime.ps1'), 'utf8');
 const workflow = fs.readFileSync(path.join(desktopRoot, '../.github/workflows/desktop-windows.yml'), 'utf8');
+const headerParserSource = app.slice(app.indexOf('function parseInlineHeaders'), app.indexOf('function splitPipeUrl'));
+const parseInlineHeaders = new Function(`${headerParserSource}; return parseInlineHeaders;`)();
+const safeUrlSource = app.slice(app.indexOf('function safeHttpUrl'), app.indexOf('function streamHeaderOverrideKey'));
+const safeHttpUrl = new Function(`${safeUrlSource}; return safeHttpUrl;`)();
 
 test('smart playback fallback retries the current HLS source with an alternate engine for eligible failures', () => {
   const base = { autoFailover: true, activeEngine: 'hls.js', isHls: true, alternativeAlreadyTried: false };
@@ -53,6 +57,43 @@ test('libVLC is an embedded optional adapter with trusted IPC and bundled-runtim
   assert.match(preload, /getLibVlcStatus/);
   assert.match(preload, /playLibVlc/);
   assert.match(preload, /controlLibVlc/);
+});
+
+test('M3U inline header parsing preserves query separators and decodes percent-encoded values', () => {
+  assert.deepEqual(parseInlineHeaders('User-Agent=Example%2F1&Referer=https://provider.example/live?sig=a%2Bb&part=2&Origin=https://provider.example/path'), [
+    ['User-Agent', 'Example/1'],
+    ['Referer', 'https://provider.example/live?sig=a+b&part=2'],
+    ['Origin', 'https://provider.example/path'],
+  ]);
+});
+
+test('stream URL validation preserves signed query bytes and order', () => {
+  const signedUrl = 'https://ExAmple.test/live%2Fmain.m3u8?b=2&a=1+2&token=AbC%2f';
+  assert.equal(safeHttpUrl(signedUrl), signedUrl);
+  assert.equal(safeHttpUrl('file:///etc/passwd'), '');
+  assert.equal(safeHttpUrl('https://user:pass@example.test/live.m3u8'), '');
+});
+
+test('per-source playback headers are editable, persisted locally, validated, and passed to supported engines', () => {
+  assert.match(html, /id="btnStreamHeaders"/);
+  assert.match(html, /id="streamHeadersModal"/);
+  assert.match(html, /streamHeadersSafety/);
+  assert.match(app, /streamHeaderOverrides: \{\}/);
+  assert.match(app, /function streamHeaderOverrideKey\(/);
+  assert.match(app, /return raw;/);
+  assert.match(app, /keep the playlist's original query bytes\/order intact \(signed URLs\)/);
+  assert.match(app, /function getEffectiveStreamHeaders\(/);
+  assert.match(app, /function saveStreamHeaders\(/);
+  assert.match(app, /function resetStreamHeaders\(/);
+  assert.match(app, /headers\.userAgent/);
+  assert.match(app, /headers\.referer/);
+  assert.match(main, /if \(!isTrustedRenderer\(event\)\) return \{ ok: false, error: 'Untrusted renderer\.' \}/);
+  assert.match(main, /cleanHeaderUrl\(rule\.origin, true\)/);
+  assert.match(main, /cleanStreamHeaderValue\(rule\.ua, 512\)/);
+  assert.match(main, /Never send source-specific headers to unrelated hosts/);
+  assert.match(app, /Split only at recognized header names so '&' in a Referer query is preserved/);
+  assert.match(app, /http-401/);
+  assert.match(app, /http-403/);
 });
 
 test('Windows build stages only the pinned official VLC runtime and verifies its SHA-256', () => {
