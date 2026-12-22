@@ -21,6 +21,15 @@ class UpdatePlaylistWorkflowContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.workflow = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
 
+    def test_archive_snapshot_step_runs_before_staging(self):
+        self.assertIn("python -m tools.playlist_archive", self.workflow)
+        self.assertIn("--keep 30", self.workflow)
+        self.assertLess(
+            self.workflow.index("tools.playlist_archive"),
+            self.workflow.index("tools.stage_generated_files"),
+        )
+        self.assertIn("if: inputs.dry_run != true", self.workflow)
+
     def test_geo_probe_workflow_probes_three_runners_and_commits_report(self):
         wf = (ROOT / ".github/workflows/geo-probe.yml").read_text(encoding="utf-8")
         self.assertIn("ubuntu-latest", wf)
@@ -464,6 +473,20 @@ class StageGeneratedFilesTests(unittest.TestCase):
             with_success[-len(INDIAN_NAMES) :],
             [f"indian/{name}" for name in INDIAN_NAMES],
         )
+
+    def test_archive_snapshots_are_allowlisted_with_pattern_guard(self):
+        from tools.stage_generated_files import build_names
+
+        self._write_report([])
+        archive = self.root / "archive"
+        archive.mkdir()
+        (archive / "playlist-20261222-1500.m3u").write_text("x", encoding="utf-8")
+        (archive / "playlist-EVIL.m3u").write_text("x", encoding="utf-8")
+        (archive / "notes.txt").write_text("x", encoding="utf-8")
+        names = build_names(self.root, None)
+        self.assertIn("archive/playlist-20261222-1500.m3u", names)
+        self.assertNotIn("archive/playlist-EVIL.m3u", names)
+        self.assertNotIn("archive/notes.txt", names)
 
     def test_stable_playlist_is_allowlisted_for_main_and_indian(self):
         from tools.stage_generated_files import INDIAN_NAMES, ROOT_NAMES
