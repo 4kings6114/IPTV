@@ -1,33 +1,34 @@
-OK: 4869 channels
-Added: 0 | Removed: 107 | Unavailable links: 2797
-URL changes: 326 | Quality up/down: 22/10 | Recovered: 52
-Checked now: 1656 | Cached successes: 6307 | Dead backoff: 1206
-Retained unverified: 0
-Channels with manual alternative: 948
-Without alternative: 3921 (no candidate: 3477 | no healthy candidate: 442 | candidate taken: 2 | primary unhealthy: 0)
+OK: 4925 channels
+Added: 4 | Removed: 1 | Unavailable links: 2784
+URL changes: 264 | Quality up/down: 17/21 | Recovered: 53
+Checked now: 1586 | Cached successes: 5793 | Dead backoff: 1871
+Retained unverified: 17
+Channels with manual alternative: 1009
+Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
+Without alternative: 3916 (no candidate: 3449 | no healthy candidate: 448 | candidate taken: 2 | primary unhealthy: 17)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-EPG: 2210/4869 covered (45.4%) | Missing: 2659 | Rewritten IDs: 648
+At risk: 17 published links failing now — Bir TV (720p) (http_error), CBeebies Asia (720p) (timeout), Da Vinci Asia (http_error)
+EPG: 2225/4925 covered (45.2%) | Missing: 2700 | Rewritten IDs: 655
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
-Playback (ffmpeg): 35/36 decoded | Timeout: 0 | Failed: 1 | Anomalies: silent=1 | Quality attrs fixed: 2
-Uptime: avg 95% over 4626 channels with ≥7 observed days
-Stable list: 4070 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 95% over 4694 channels with ≥7 observed days
+Stable list: 4081 channels (uptime ≥90% over ≥7 days)
   فارسی - تلویزیون: 110
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
   اخبار - فارسی: 23
-  اخبار انگلیسی و سایر زبان‌ها: 318
-  ورزشی: 250
+  اخبار انگلیسی و سایر زبان‌ها: 319
+  ورزشی: 255
   esport -poker: 18
-  موزیک انگلیسی و سایر: 399
+  موزیک انگلیسی و سایر: 404
   موزیک راک و کلاسیک: 122
-  فیلم وسریال انگلیسی-سایر: 476
-  فیلم اکشن: 15
+  فیلم وسریال انگلیسی-سایر: 484
+  فیلم اکشن: 16
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2521
-  کارتون انگلیسی و سایر: 219
-  مستند وعلمی انگلیسی-سایر زبان ها: 190
-  سبک زندگی، آشپزی و سفر: 134
+  سرگرمی انگلیسی و سایر: 2552
+  کارتون انگلیسی و سایر: 222
+  مستند وعلمی انگلیسی-سایر زبان ها: 191
+  سبک زندگی، آشپزی و سفر: 135
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-22T10:09:17.759314+00:00
+Published: 2026-12-22T13:10:55.486141+00:00
