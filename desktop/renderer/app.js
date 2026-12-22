@@ -1920,6 +1920,19 @@
     }
   }
 
+  function safeMediaSourceUrl(value) {
+    const safeUrl = safeHttpUrl(value);
+    if (!safeUrl) return '';
+    try {
+      const parsed = new URL(safeUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      // Use a parsed, scheme-checked URL for the native media element sink.
+      return parsed.href;
+    } catch (_) {
+      return '';
+    }
+  }
+
   function streamHeaderOverrideKey(source) {
     const bytes = new TextEncoder().encode(String(source && source.url || ''));
     let hash = 14695981039346656037n;
@@ -4280,7 +4293,15 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
 
     // Native / direct playback (mp4, etc., or Safari-like native HLS if any)
-    el.video.src = url;
+    const mediaUrl = safeMediaSourceUrl(url);
+    if (!mediaUrl) {
+      logEvent('warn', 'Rejected unsupported or malformed native media URL.');
+      showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
+      setActivePlaybackEngine('failed');
+      finishPlaybackAttempt('failed', 'invalid stream URL');
+      return;
+    }
+    el.video.src = mediaUrl;
     el.video.load();
     armStartupWatchdog(channel, idx, ((state.settings&&state.settings.buffer)==='high'?12000:((state.settings&&state.settings.buffer)==='low'?6000:8000)));
     try {

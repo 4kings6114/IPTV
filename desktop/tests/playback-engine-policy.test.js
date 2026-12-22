@@ -20,6 +20,7 @@ const headerParserSource = app.slice(app.indexOf('function parseInlineHeaders'),
 const parseInlineHeaders = new Function(`${headerParserSource}; return parseInlineHeaders;`)();
 const safeUrlSource = app.slice(app.indexOf('function safeHttpUrl'), app.indexOf('function streamHeaderOverrideKey'));
 const safeHttpUrl = new Function(`${safeUrlSource}; return safeHttpUrl;`)();
+const safeMediaSourceUrl = new Function(`${safeUrlSource}; return safeMediaSourceUrl;`)();
 const safeDialogExtensionSource = main.slice(main.indexOf('function safeDialogExtensions'), main.indexOf("ipcMain.handle('open-m3u-file'"));
 const safeDialogExtensions = new Function(`${safeDialogExtensionSource}; return safeDialogExtensions;`)();
 const boundedReadSource = main.slice(main.indexOf('async function readBoundedFile'), main.indexOf("ipcMain.handle('open-m3u-file'"));
@@ -282,7 +283,7 @@ test('active engine indicator localizes direct starts, fallback, and stopped sta
   const failover = app.slice(app.indexOf('function failoverToNextMirror('), app.indexOf('function beginPlaybackAttempt('));
   assert.equal((failover.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 2);
   const playCurrentSource = app.slice(app.indexOf('async function playCurrentSource('), app.indexOf('function playbackTroubleshootingHint('));
-  assert.equal((playCurrentSource.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 3);
+  assert.equal((playCurrentSource.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 4);
   const stopPlayback = app.slice(app.indexOf('function stopPlayback('), app.indexOf('function toggleMute('));
   assert.ok(stopPlayback.indexOf("setActivePlaybackEngine('stopped')") > stopPlayback.indexOf("if (state.playing.activeEngine === 'libvlc')"));
 });
@@ -407,6 +408,13 @@ test('stream URL validation preserves signed query bytes and order', () => {
   assert.equal(safeHttpUrl(signedUrl), signedUrl);
   assert.equal(safeHttpUrl('file:///etc/passwd'), '');
   assert.equal(safeHttpUrl('https://user:pass@example.test/live.m3u8'), '');
+
+  const mediaUrl = safeMediaSourceUrl(signedUrl);
+  assert.equal(new URL(mediaUrl).search, new URL(signedUrl).search);
+  assert.equal(safeMediaSourceUrl('javascript:alert(1)'), '');
+  assert.equal(safeMediaSourceUrl('data:text/html,<svg onload=alert(1)>'), '');
+  assert.equal(safeMediaSourceUrl('file:///etc/passwd'), '');
+  assert.match(app, /el\.video\.src = mediaUrl/);
 });
 
 test('per-source playback headers are editable, persisted locally, validated, and passed to supported engines', () => {
