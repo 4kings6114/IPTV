@@ -201,7 +201,7 @@ class SyncWorker(
             return true
         }
 
-        fun schedule(context: Context, intervalHours: Int) {
+        fun schedule(context: Context, intervalHours: Int, unmeteredOnly: Boolean = false) {
             val wm = WorkManager.getInstance(context)
             if (intervalHours <= 0) {
                 wm.cancelUniqueWork(UNIQUE_NAME)
@@ -210,7 +210,13 @@ class SyncWorker(
             val safeHours = intervalHours.coerceAtLeast(1).toLong()
             val flexHours = (safeHours / 4L).coerceAtLeast(1L).coerceAtMost(safeHours)
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(
+                    if (MeteredDataPolicy.shouldRequireUnmeteredBackgroundSync(unmeteredOnly)) {
+                        NetworkType.UNMETERED
+                    } else {
+                        NetworkType.CONNECTED
+                    }
+                )
                 .setRequiresBatteryNotLow(true)
                 .build()
             val req = PeriodicWorkRequestBuilder<SyncWorker>(

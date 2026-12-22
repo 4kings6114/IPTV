@@ -28,9 +28,17 @@ class RepositoryDataTests(unittest.TestCase):
                 )
                 rendered = render_m3u(entries)
                 validate_output(rendered, len(entries))
+                # Render may expose headers as URL|Name=Value pipe syntax; the
+                # semantic entry (directives, endpoint, headers) must survive.
                 self.assertEqual(
-                    [(item.ext, item.url) for item in parse(rendered)],
-                    [(item.ext, item.url) for item in entries],
+                    [
+                        (item.ext, item.request_url, tuple(sorted(item.headers.items())))
+                        for item in parse(rendered)
+                    ],
+                    [
+                        (item.ext, item.request_url, tuple(sorted(item.headers.items())))
+                        for item in entries
+                    ],
                 )
 
     def test_full_size_offline_build_uses_temporary_output_only(self):

@@ -193,7 +193,7 @@ FA_NEWS = "اخبار - فارسی"
 
 EN_NEWS = "اخبار انگلیسی و سایر زبان‌ها"
 SPORT = "ورزشی"
-GAMING = "گیمینگ، ورزش‌های الکترونیک و پوکر"
+GAMING = "esport -poker"
 
 MUS_EN = "موزیک انگلیسی و سایر"
 MUS_EU = MUS_EN
@@ -206,14 +206,14 @@ MUS_MTV = MUS_ROCK
 MUS_HIP = MUS_ROCK
 MUS_OTHER = MUS_EN
 
-MOV_EN = "فیلم انگلیسی و سایر"
+MOV_EN = "فیلم وسریال انگلیسی-سایر"
 MOV_EU = MOV_EN
 MOV_LATAM = MOV_EN
 MOV_ME = MOV_EN
 MOV_ACT = "فیلم اکشن"
 MOV_HOR = "فیلم ترسناک"
-MOV_CLASS = "کلاسیک (فیلم و سریال قدیمی)"
-SERIES = "سریال و کمدی"
+MOV_CLASS = MOV_EN
+SERIES = MOV_EN
 
 ENT_EN = "سرگرمی انگلیسی و سایر"
 ENT_EU = ENT_EN
@@ -243,8 +243,6 @@ ORDER = [
     MOV_EN,
     MOV_ACT,
     MOV_HOR,
-    MOV_CLASS,
-    SERIES,
     ENT_EN,
     KIDS_EN,
     DOC,
@@ -281,14 +279,12 @@ ENGLISH_GROUPS: dict[str, str] = {
     FA_NEWS: "News - Persian",
     EN_NEWS: "News - English & Other Languages",
     SPORT: "Sports",
-    GAMING: "Gaming, Esports & Poker",
+    GAMING: "esport -poker",
     MUS_EN: "Music - English & Other",
     MUS_ROCK: "Music - Rock & Classic",
-    MOV_EN: "Movies - English & Other",
+    MOV_EN: "Movies & Series - English & Other",
     MOV_ACT: "Movies - Action",
     MOV_HOR: "Movies - Horror",
-    MOV_CLASS: "Movies - Classic",
-    SERIES: "Series & Comedy",
     ENT_EN: "Entertainment - English & Other",
     KIDS_EN: "Cartoons - English & Other",
     DOC: "Documentary & Science - English & Other Languages",
@@ -304,6 +300,16 @@ ENGLISH_GROUPS: dict[str, str] = {
 
 # Preserve compatibility with manual playlists and older group overrides.
 LEGACY_GROUPS: dict[str, str] = {
+    "گیمینگ، ورزش‌های الکترونیک و پوکر": GAMING,
+    "گیمینگ و پوکر": GAMING,
+    "Gaming, Esports & Poker": GAMING,
+    "Gaming & Poker": GAMING,
+    "فیلم انگلیسی و سایر": MOV_EN,
+    "کلاسیک (فیلم و سریال قدیمی)": MOV_EN,
+    "سریال و کمدی": MOV_EN,
+    "Movies - English & Other": MOV_EN,
+    "Movies - Classic": MOV_EN,
+    "Series & Comedy": MOV_EN,
     "موزیک - راک": MUS_ROCK,
     "موزیک - دهه ۷۰ تا ۲۰۰۰ و کلاسیک": MUS_ROCK,
     "موزیک - کنسرت و زنده": MUS_ROCK,
@@ -321,10 +327,10 @@ LEGACY_GROUPS: dict[str, str] = {
     "موزیک - اروپا": "موزیک انگلیسی و سایر",
     "موزیک - آمریکای لاتین": "موزیک انگلیسی و سایر",
     "موزیک - خاورمیانه": "موزیک انگلیسی و سایر",
-    "فیلم - انگلیسی‌زبان": "فیلم انگلیسی و سایر",
-    "فیلم - اروپا": "فیلم انگلیسی و سایر",
-    "فیلم - آمریکای لاتین": "فیلم انگلیسی و سایر",
-    "فیلم - خاورمیانه": "فیلم انگلیسی و سایر",
+    "فیلم - انگلیسی‌زبان": MOV_EN,
+    "فیلم - اروپا": MOV_EN,
+    "فیلم - آمریکای لاتین": MOV_EN,
+    "فیلم - خاورمیانه": MOV_EN,
     "سرگرمی - انگلیسی‌زبان": "سرگرمی انگلیسی و سایر",
     "سرگرمی - اروپا": "سرگرمی انگلیسی و سایر",
     "سرگرمی - آمریکای لاتین": "سرگرمی انگلیسی و سایر",
@@ -336,6 +342,10 @@ LEGACY_GROUPS: dict[str, str] = {
 }
 
 
+_GROUP_ALIASES = {name.casefold(): key for key, name in ENGLISH_GROUPS.items()}
+_GROUP_ALIASES.update({name.casefold(): key for name, key in LEGACY_GROUPS.items()})
+
+
 def normalize_group(group: str) -> str:
-    """Merge legacy regional groups without changing unrelated categories."""
-    return LEGACY_GROUPS.get(group, group)
+    """Return a stable built-in key for current and historical bilingual labels."""
+    return _GROUP_ALIASES.get(group.strip().casefold(), group)

@@ -30,6 +30,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -44,7 +45,9 @@ import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.R
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
+import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.ui.i18n.trLang
 import kotlin.math.abs
 
 /**
@@ -187,6 +190,23 @@ class FloatingPlayerService : Service() {
     private fun startCurrentAttempt() {
         val player = exoPlayer ?: return
         val attempt = attemptQueue.getOrNull(attemptIndex) ?: return
+        val unsupportedScheme = PlaybackProtocolSupport.unsupportedInternalScheme(attempt.url)
+        if (unsupportedScheme != null) {
+            player.stop()
+            player.clearMediaItems()
+            spinner?.visibility = View.GONE
+            val message = trLang(
+                app.prefs.current.language,
+                "پروتکل $unsupportedScheme در پخش داخلی پشتیبانی نمی‌شود؛ از پخش‌کنندهٔ خارجی استفاده کنید.",
+                "The built-in player does not support $unsupportedScheme; use an external player.",
+            )
+            titleView?.text = message
+            updateNotification(message)
+            PlaybackSession.setPlaying(false)
+            updateOverlayKeepScreenOn(false)
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            return
+        }
         spinner?.visibility = View.VISIBLE
         player.stop()
         player.clearMediaItems()

@@ -11,12 +11,18 @@ from urllib.error import URLError
 from iptv_builder import catalog as g
 from iptv_builder.classification import prepare_channels
 from iptv_builder.config import EPGOptions, MetadataOptions, Source
-from iptv_builder.epg import load_aliases, parse_xmltv, validate_epg, xmltv_time
+from iptv_builder.epg import (
+    load_aliases,
+    load_source_aliases,
+    parse_xmltv,
+    validate_epg,
+    xmltv_time,
+)
 from iptv_builder.m3u import parse, render_m3u
 from iptv_builder.metadata import ReferenceCatalog, load_metadata, parse_metadata
 from iptv_builder.resources import Resource, fetch_resource, resource_path
 from iptv_builder.storage import atomic_write, json_text
-from tests.helpers import Response, channel, settings
+from tests.helpers import ROOT, Response, channel, settings
 
 NOW = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
 
@@ -326,6 +332,72 @@ class EPGTests(unittest.TestCase):
         self.assertEqual(final[0].identity, item.identity)
 
     @patch("iptv_builder.resources.urlopen")
+    def test_source_scoped_telewebion_aliases_cover_important_persian_channels(self, opened):
+        source_url = (
+            "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml"
+        )
+        source_aliases = load_source_aliases(ROOT / "epg_aliases.json")[source_url]
+        canonical_ids = (
+            "IRIB1.ir",
+            "IRIB2.ir",
+            "IRIB3.ir",
+            "IRIB4.ir",
+            "IRIBMostanad.ir",
+            "IRIBUHD.ir",
+            "IRINN.ir",
+            "NamayeshTV.ir",
+            "Nasim.ir",
+            "OfoghTV.ir",
+            "PooyaTV.ir",
+            "SalamatTV.ir",
+            "VarzeshTV.ir",
+            "iFilmPersian.ir",
+        )
+        source_ids = {
+            next(source_id for source_id, channel_id in source_aliases.items() if channel_id == item): item
+            for item in canonical_ids
+        }
+        body = ["<tv>"]
+        for source_id in source_ids:
+            body.append(f'<channel id="{source_id}"><display-name>{source_id}</display-name></channel>')
+            body.append(
+                f'<programme channel="{source_id}" start="20261110110000 +0000" '
+                'stop="20261110140000 +0000"><title>News</title></programme>'
+            )
+        body.append("</tv>")
+        alias_path = self.root / "epg_aliases.json"
+        alias_path.write_text((ROOT / "epg_aliases.json").read_text(encoding="utf-8"))
+        config = replace(self.config, epg_urls=(source_url,))
+        items = [channel(tvg_id=item) for item in canonical_ids]
+        opened.return_value = Response("".join(body).encode(), url=source_url)
+        final, _, report, coverage = validate_epg(config, items, self.root, self.root, NOW)
+        self.assertEqual(report["covered"], len(canonical_ids))
+        self.assertTrue(all(coverage[item.identity] == "covered" for item in items))
+        self.assertTrue(all(row.identity == original.identity for row, original in zip(final, items)))
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_source_scoped_alias_does_not_cross_match_an_unrelated_guide(self, opened):
+        source_url = (
+            "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml"
+        )
+        other_url = "https://other.example/guide.xml"
+        alias_path = self.root / "epg_aliases.json"
+        alias_path.write_text((ROOT / "epg_aliases.json").read_text(encoding="utf-8"))
+        config = replace(self.config, epg_urls=(source_url, other_url))
+        def guide_response(request, timeout):
+            if request.full_url == source_url:
+                return Response(xmltv(identifier="other"), url=source_url)
+            if request.full_url == other_url:
+                return Response(xmltv(identifier="tv1"), url=other_url)
+            raise AssertionError("unexpected guide request")
+
+        opened.side_effect = guide_response
+        item = channel(tvg_id="IRIB1.ir")
+        _, _, report, coverage = validate_epg(config, [item], self.root, self.root, NOW)
+        self.assertEqual(report["covered"], 0)
+        self.assertNotEqual(coverage[item.identity], "covered")
+
+    @patch("iptv_builder.resources.urlopen")
     def test_past_and_far_future_programmes_do_not_fake_current_guide_coverage(self, opened):
         past = xmltv(start=NOW - timedelta(days=10), stop=NOW - timedelta(days=9))
         future = xmltv(start=NOW + timedelta(days=10), stop=NOW + timedelta(days=11))
@@ -387,6 +459,105 @@ class EPGTests(unittest.TestCase):
         result = validate_epg(settings(), [channel()], self.root, self.root)
         self.assertFalse(result[2]["enabled"])
         opened.assert_not_called()
+
+    # Evidence-based display-name binding: covered guide names only, never
+    # guesses, never regional feeds (covered by the @-guard test above).
+
+    @staticmethod
+    def _guide_body(*pairs):
+        rows = ["<tv>"]
+        for channel_id, display in pairs:
+            rows.append(f'<channel id="{channel_id}"><display-name>{display}</display-name></channel>')
+            rows.append(
+                f'<programme channel="{channel_id}" start="20261110110000 +0000" '
+                'stop="20261110140000 +0000"><title>News</title></programme>'
+            )
+        rows.append("</tv>")
+        return "".join(rows).encode()
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_unique_display_name_binds_unknown_id_to_covered_guide(self, opened):
+        opened.return_value = Response(self._guide_body(("guide.one", "Cool Channel HD")))
+        item = channel(name="Cool Channel (720p)", tvg_id="cool.channel.us")
+        config = replace(self.config, epg_urls=("https://fake.test/guide",))
+        final, _, report, coverage = validate_epg(config, [item], self.root, self.root, NOW)
+        self.assertEqual(coverage[item.identity], "covered")
+        self.assertEqual(final[0].attrs["tvg-id"], "guide.one")
+        self.assertEqual(final[0].attrs["x-original-tvg-id"], "cool.channel.us")
+        self.assertEqual(report["name_matched"], 1)
+        self.assertEqual(report["name_suggestions"], [])
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_display_name_binding_refuses_country_mismatch(self, opened):
+        opened.return_value = Response(self._guide_body(("guide.de", "Cool Channel")))
+        item = channel(name="Cool Channel", tvg_id="cool.us").with_attribute("tvg-country", "us")
+        config = replace(self.config, epg_urls=("https://fake.test/guide",))
+        final, _, report, coverage = validate_epg(config, [item], self.root, self.root, NOW)
+        self.assertNotEqual(coverage[item.identity], "covered")
+        self.assertEqual(report["name_matched"], 0)
+        self.assertEqual(final[0].attrs["tvg-id"], "cool.us")
+        self.assertEqual(len(report["name_suggestions"]), 1)
+        self.assertEqual(report["name_suggestions"][0]["candidates"], ["guide.de"])
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_display_name_binding_country_narrows_ambiguous_names(self, opened):
+        opened.return_value = Response(
+            self._guide_body(("guide.us", "Twin Service"), ("guide.uk", "Twin Service"))
+        )
+        uk = channel(name="Twin Service", tvg_id="twin.a").with_attribute("tvg-country", "uk")
+        bare = channel(name="Twin Service", tvg_id="twin.b")
+        config = replace(self.config, epg_urls=("https://fake.test/guide",))
+        final, _, report, coverage = validate_epg(config, [uk, bare], self.root, self.root, NOW)
+        self.assertEqual(coverage[uk.identity], "covered")
+        self.assertEqual(final[0].attrs["tvg-id"], "guide.uk")
+        self.assertNotEqual(coverage[bare.identity], "covered")
+        self.assertEqual(final[1].attrs["tvg-id"], "twin.b")
+        self.assertEqual(report["name_matched"], 1)
+        self.assertEqual(len(report["name_suggestions"]), 1)
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_no_id_channel_gains_guide_id_from_unique_name(self, opened):
+        opened.return_value = Response(self._guide_body(("guide.one", "Example")))
+        item = channel(tvg_id="")
+        config = replace(self.config, epg_urls=("https://fake.test/guide",))
+        final, _, report, coverage = validate_epg(config, [item], self.root, self.root, NOW)
+        self.assertEqual(coverage[item.identity], "covered")
+        self.assertEqual(final[0].attrs["tvg-id"], "guide.one")
+        self.assertNotIn("x-original-tvg-id", final[0].attrs)
+        self.assertEqual(report["name_matched"], 1)
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_source_suffix_playlist_ids_match_guides_in_id_space(self, opened):
+        opened.return_value = Response(self._guide_body(("pbs.us", "PBS America")))
+        item = channel(name="Totally Different", tvg_id="pbs.us.us")
+        config = replace(self.config, epg_urls=("https://fake.test/guide",))
+        final, _, report, coverage = validate_epg(config, [item], self.root, self.root, NOW)
+        self.assertEqual(coverage[item.identity], "covered")
+        self.assertEqual(final[0].attrs["tvg-id"], "pbs.us")
+        self.assertEqual(final[0].attrs["x-original-tvg-id"], "pbs.us.us")
+        self.assertEqual(report["name_matched"], 0)
+
+    def test_summary_report_surfaces_name_binding_stats(self):
+        from iptv_builder.builder import summary_report
+
+        summary = summary_report(
+            {
+                "epg": {
+                    "enabled": True,
+                    "covered": 3,
+                    "missing": 1,
+                    "missing_channels": [],
+                    "name_matched": 2,
+                    "name_suggestions": [{}, {}],
+                    "guides": [],
+                },
+                "channel_catalog": [],
+                "personalization": {},
+                "changes": {},
+            }
+        )
+        self.assertEqual(summary["epg"]["name_matched"], 2)
+        self.assertEqual(summary["epg"]["name_suggestions"], 2)
 
 
 class StreamingXMLTVTests(unittest.TestCase):

@@ -307,7 +307,7 @@ class GitHub:
             "X-GitHub-Api-Version": "2022-11-28",
         }
 
-    def commits(self):
+    def commits(self, *, with_messages=False):
         query = urlencode({"path": "build_summary.json", "sha": self.config.branch, "per_page": 20})
         auth = self._api_auth()
         rows = (
@@ -322,7 +322,16 @@ class GitHub:
             for row in rows
         ):
             raise ServiceError("GitHub")
-        return [row["sha"] for row in rows]
+        if not with_messages:
+            return [row["sha"] for row in rows]
+        out = []
+        for row in rows:
+            commit = row.get("commit")
+            message = commit.get("message") if isinstance(commit, dict) else ""
+            subject = str(message).split("\n", 1)[0].strip() if message else ""
+            subject = "".join(ch for ch in subject if ord(ch) >= 32)[:200]
+            out.append({"sha": row["sha"], "subject": subject})
+        return out
 
     def report(self, sha):
         if not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -419,15 +428,29 @@ class GitHub:
         url = f"https://{owner}.github.io/{repo}/build_report.json"
         return request_json("GitHub", url, maximum=maximum, timeout=45)
 
-    def dispatch_workflow(self, token, *, force_check=False, playback_checks=False):
+    def dispatch_workflow(
+        self,
+        token,
+        *,
+        force_check=False,
+        playback_checks=False,
+        mode="normal",
+        dry_run=False,
+        skip_indian=False,
+    ):
         if not token or not self.config.allow_workflow_dispatch:
             raise ServiceError("GitHub", 403)
+        if mode not in {"normal", "quick", "full"}:
+            raise ServiceError("GitHub", 400)
         body = json.dumps(
             {
                 "ref": self.config.branch,
                 "inputs": {
+                    "mode": mode,
                     "force_check": bool(force_check),
                     "playback_checks": bool(playback_checks),
+                    "dry_run": bool(dry_run),
+                    "skip_indian": bool(skip_indian),
                 },
             }
         ).encode("utf-8")
@@ -446,3 +469,51 @@ class GitHub:
             timeout=30,
         )
         return True
+
+    def run_jobs(self, run_id):
+        """Public job/step outcomes for one run (used by /status)."""
+        if type(run_id) is not int or run_id <= 0:
+            raise ServiceError("GitHub")
+        auth = self._api_auth()
+        url = f"{self.base}/actions/runs/{run_id}/jobs?per_page=10"
+        data = request_json("GitHub", url, extra_headers=auth) if auth else request_json("GitHub", url)
+        if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+            raise ServiceError("GitHub")
+        jobs = []
+        for job in data["jobs"][:10]:
+            if not isinstance(job, dict) or not isinstance(job.get("name"), str):
+                raise ServiceError("GitHub")
+            steps = []
+            raw_steps = job.get("steps")
+            if isinstance(raw_steps, list):
+                for step in raw_steps[:60]:
+                    if not isinstance(step, dict) or not isinstance(step.get("name"), str):
+                        raise ServiceError("GitHub")
+                    conclusion = step.get("conclusion")
+                    if conclusion is not None and not isinstance(conclusion, str):
+                        raise ServiceError("GitHub")
+                    steps.append({"name": step["name"], "conclusion": conclusion})
+            conclusion = job.get("conclusion")
+            if conclusion is not None and not isinstance(conclusion, str):
+                raise ServiceError("GitHub")
+            jobs.append({"name": job["name"], "conclusion": conclusion, "steps": steps})
+        return jobs
+
+    def bot_version(self):
+        """Read local_bot/VERSION from the configured branch (small, bounded)."""
+        query = urlencode({"ref": self.config.branch})
+        headers = {"Accept": "application/vnd.github.raw+json"}
+        auth = self._api_auth()
+        if auth:
+            headers.update(auth)
+        data = request_bytes(
+            "GitHub",
+            f"{self.base}/contents/local_bot/VERSION?{query}",
+            headers=headers,
+            maximum=64,
+            timeout=30,
+        )
+        text = data.decode("utf-8", "replace").strip()
+        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._-]{0,31}", text):
+            raise ServiceError("GitHub")
+        return text

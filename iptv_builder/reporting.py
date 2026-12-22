@@ -10,19 +10,28 @@ from .catalog import ORDER
 from .m3u import res_of
 from .personalization import channel_language
 from .playback import summarize_playback
-from .reliability import reliability
+from .reliability import reliability, uptime
 from .source_scoring import summarize_source_scores
 from .storage import compact_json_text
 
 
-def _dead_text(failures: list[dict]) -> str:
+def _dead_text(failures: list[dict], geo: dict | None = None) -> str:
     lines = ["# Unavailable links (not necessarily dead)", f"# count: {len(failures)}", ""]
+    geo_urls = geo.get("urls") if isinstance(geo, dict) else None
     for item in failures:
+        status_line = f"{item['status']}: {item['reason']}"
+        entry = geo_urls.get(item["url"]) if isinstance(geo_urls, dict) else None
+        healthy_from = entry.get("healthy_from") if isinstance(entry, dict) else None
+        if healthy_from and item["status"] in {"restricted", "http_error"}:
+            status_line = (
+                f"geo_blocked: {item['reason']}"
+                f" (healthy from: {', '.join(str(r) for r in healthy_from)})"
+            )
         lines.extend(
             (
                 item["name"],
                 item["url"],
-                f"{item['status']}: {item['reason']}",
+                status_line,
                 f"last_success: {item['last_success'] or 'unknown'}",
                 "",
             )
@@ -120,9 +129,25 @@ def summary_report(report: dict) -> dict:
             "missing_id": missing_id_count,
             "persian_covered": persian_covered,
             "persian_total": persian_total,
+            "important_coverage": raw_epg.get("important_coverage", {}),
+            "important_persian_coverage": raw_epg.get("important_persian_coverage", {}),
             "missing_by_country": top_missing_suffixes,
             "missing_by_group": top_missing_groups,
             "rewritten_ids": raw_epg.get("rewritten_ids", 0),
+            "name_matched": raw_epg.get("name_matched", 0)
+            if type(raw_epg.get("name_matched", 0)) is int
+            else 0,
+            "name_suggestions": len(raw_epg.get("name_suggestions"))
+            if isinstance(raw_epg.get("name_suggestions"), list)
+            else 0,
+            "suggestions": (
+                raw_epg.get("name_suggestions")[:40]
+                if isinstance(raw_epg.get("name_suggestions"), list)
+                else []
+            ),
+            "aliases": raw_epg.get("aliases")
+            if isinstance(raw_epg.get("aliases"), dict)
+            else {},
             "guides_total": len(guide_list),
             "guides_fresh": sum(g.get("status") == "fresh" for g in guide_list),
             "guides_cached": sum(g.get("status") == "cached" for g in guide_list),
@@ -243,7 +268,13 @@ def summary_report(report: dict) -> dict:
 def _stats_text(report: dict) -> str:
     lines = [
         f"OK: {report['channels']} channels",
-        f"Added: {report['added']} | Removed: {report['removed']} | Unavailable links: {len(report['unavailable_links'])}",
+        f"Added: {report['added']} | Removed: {report['removed']}"
+        + (
+            f" | Quarantined: {report['quarantined']}"
+            if report.get("quarantined")
+            else ""
+        )
+        + f" | Unavailable links: {len(report['unavailable_links'])}",
         f"URL changes: {report.get('changed_urls', 0)} | Quality up/down: {report.get('upgraded', 0)}/{report.get('downgraded', 0)} | Recovered: {report.get('recovered', 0)}",
         f"Checked now: {report['checked_links']} | Cached successes: {report.get('cached_links', 0)}"
         + (
@@ -254,6 +285,47 @@ def _stats_text(report: dict) -> str:
         f"Retained unverified: {report['retained_unverified']}",
         f"Channels with manual alternative: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
     ]
+    geo = report.get("geo_probe")
+    if isinstance(geo, dict) and geo.get("checked"):
+        lines.append(
+            f"Geo probe: {geo.get('checked', 0)} restricted links rechecked"
+            f" | healthy from another region: {geo.get('geo_blocked', 0)}"
+            f" | blocked everywhere: {geo.get('blocked_everywhere', 0)}"
+        )
+    alt = report.get("alternatives", {})
+    if isinstance(alt, dict) and "channels_without_alternative" in alt:
+        lines.append(
+            f"Without alternative: {alt.get('channels_without_alternative', 0)}"
+            f" (no candidate: {alt.get('missing_no_candidate', 0)}"
+            f" | no healthy candidate: {alt.get('missing_no_healthy_candidate', 0)}"
+            f" | candidate taken: {alt.get('missing_no_selectable_candidate', 0)}"
+            f" | primary unhealthy: {alt.get('missing_primary_unhealthy', 0)})"
+        )
+    alt_sug = report.get("alternative_suggestions")
+    if isinstance(alt_sug, dict) and alt_sug.get("count"):
+        rows = alt_sug.get("suggestions")
+        first = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else {}
+        sample = (
+            f" (e.g. {first.get('name', '')} → {first.get('suggested_url', '')})"
+            if first
+            else ""
+        )
+        lines.append(
+            f"Alternative suggestions: {alt_sug.get('count', 0)} cross-identity"
+            f" matches for manual review{sample}"
+        )
+    risk = report.get("at_risk")
+    if isinstance(risk, dict) and risk.get("count"):
+        rows = risk.get("channels") if isinstance(risk.get("channels"), list) else []
+        names = ", ".join(
+            f"{row.get('name', '')} ({row.get('status', '')})"
+            for row in rows[:3]
+            if isinstance(row, dict)
+        )
+        lines.append(
+            f"At risk: {risk.get('count', 0)} published links failing now"
+            + (f" — {names}" if names else "")
+        )
     epg = report.get("epg", {})
     if isinstance(epg, dict) and epg.get("enabled"):
         total = max(1, report.get("channels", 0))
@@ -262,6 +334,15 @@ def _stats_text(report: dict) -> str:
             f"EPG: {covered}/{report.get('channels', 0)} covered ({100.0 * covered / total:.1f}%)"
             f" | Missing: {epg.get('missing', 0)} | Rewritten IDs: {epg.get('rewritten_ids', 0)}"
         )
+        pending = epg.get("name_suggestions")
+        if isinstance(pending, list) and pending:
+            first = pending[0] if isinstance(pending[0], dict) else {}
+            candidates = first.get("candidates")
+            target = "|".join(str(c) for c in candidates[:2]) if isinstance(candidates, list) else ""
+            lines.append(
+                f"EPG suggestions: {len(pending)} pending manual aliases"
+                + (f" (e.g. {first.get('name', '')} → {target})" if first else "")
+            )
     scores = report.get("source_scores")
     if isinstance(scores, list) and scores:
         prune_n = sum(
@@ -286,6 +367,23 @@ def _stats_text(report: dict) -> str:
             f"Playback (ffmpeg): {pb_sum.get('decoded', 0)}/{pb.get('sampled', 0)} decoded"
             f" | Timeout: {pb_sum.get('timeout', 0)} | Failed: {pb_sum.get('failed', 0)}"
             f"{anom_str}"
+            + (
+                f" | Quality attrs fixed: {pb.get('quality_fixes', 0)}"
+                if pb.get("quality_fixes")
+                else ""
+            )
+        )
+    up = report.get("uptime")
+    if isinstance(up, dict) and up.get("average") is not None:
+        lines.append(
+            f"Uptime: avg {up.get('average')}% over {up.get('observed_channels', 0)}"
+            f" channels with ≥{up.get('days_min', 7)} observed days"
+        )
+    stable = report.get("stable")
+    if isinstance(stable, dict) and "channels" in stable:
+        lines.append(
+            f"Stable list: {stable.get('channels', 0)} channels"
+            f" (uptime ≥{stable.get('uptime_min', 90)}% over ≥{stable.get('days_min', 7)} days)"
         )
     known = [group for group in ORDER if group in report["groups"]]
     extra = sorted(set(report["groups"]) - set(known))
@@ -313,6 +411,7 @@ def _catalog(channels, results, epg_status, now, history=None):
             "drm": results[channel.probe_key].drm,
             "vod": results[channel.probe_key].vod,
             "reliability": reliability((history or {}).get(channel.probe_key, {}), now),
+            "uptime": uptime((history or {}).get(channel.probe_key, {}), now),
             "status": results[channel.probe_key].status,
             "reason": results[channel.probe_key].reason,
             "cached": results[channel.probe_key].cached,
@@ -365,7 +464,7 @@ def _stable_report(report: dict) -> dict:
         {
             key: (
                 {k: v for k, v in value.items() if k != "observations"}
-                if key == "reliability"
+                if key in {"reliability", "uptime"}
                 else value
             )
             for key, value in item.items()

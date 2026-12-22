@@ -8,7 +8,13 @@ from urllib.error import HTTPError, URLError
 
 from iptv_builder.config import Source
 from iptv_builder.m3u import render_m3u
-from iptv_builder.sources import cache_path, fetch_source
+from iptv_builder.sources import (
+    SourceResult,
+    cache_path,
+    fetch_alternative_sources,
+    fetch_source,
+    fetch_sources,
+)
 from iptv_builder.storage import (
     archive_playlist,
     atomic_write,
@@ -36,6 +42,33 @@ class SourceTests(unittest.TestCase):
         result = fetch_source(self.source, settings(), self.cache)
         self.assertEqual(result.status, "cached")
         self.assertEqual(result.text, self.playlist)
+
+    def test_alternative_sources_fetch_separately_and_deduplicate_urls(self):
+        alternative = Source("https://source.test/large-list")
+        config = settings(
+            extra_sources=(self.source,),
+            alternative_sources=(
+                self.source,
+                alternative,
+                Source(alternative.url, language="en"),
+            ),
+        )
+        requested = []
+
+        def fetch(source, *_):
+            requested.append(source.url)
+            return SourceResult(source, self.playlist, "fresh")
+
+        with patch("iptv_builder.sources.fetch_source", side_effect=fetch):
+            alternatives = fetch_alternative_sources(config, self.cache)
+        self.assertEqual(requested, [alternative.url])
+        self.assertEqual([result.source.url for result in alternatives], [alternative.url])
+
+        requested.clear()
+        with patch("iptv_builder.sources.fetch_source", side_effect=fetch):
+            canonical = fetch_sources(config, self.cache)
+        self.assertEqual(requested, [self.source.url])
+        self.assertEqual([result.source.url for result in canonical], [self.source.url])
 
     @patch("iptv_builder.sources.urlopen")
     def test_html_does_not_overwrite_good_source_cache(self, opened):
@@ -88,6 +121,54 @@ class SourceTests(unittest.TestCase):
         opened.side_effect = [URLError("temporary"), Response(self.playlist.encode())]
         self.assertEqual(fetch_source(self.source, settings(), self.cache).status, "fresh")
         self.assertEqual(opened.call_count, 2)
+
+    @patch("iptv_builder.sources.urlopen")
+    def test_first_download_sends_no_validators_and_stores_them(self, opened):
+        opened.return_value = Response(
+            self.playlist.encode(),
+            headers={"Last-Modified": "Mon, 01 Jan 2024 00:00:00 GMT"},
+        )
+        self.assertEqual(fetch_source(self.source, settings(), self.cache).status, "fresh")
+        request = opened.call_args.args[0]
+        headers = {key.lower() for key in request.headers}
+        self.assertNotIn("if-none-match", headers)
+        self.assertNotIn("if-modified-since", headers)
+        stored = read_json(cache_path(self.cache, self.source.url))
+        self.assertEqual(stored.get("last_modified"), "Mon, 01 Jan 2024 00:00:00 GMT")
+        self.assertNotIn("etag", stored)
+
+    @patch("iptv_builder.sources.urlopen")
+    def test_conditional_request_reuses_cache_on_304(self, opened):
+        opened.return_value = Response(self.playlist.encode(), headers={"ETag": '"v1"'})
+        self.assertEqual(fetch_source(self.source, settings(), self.cache).status, "fresh")
+        self.assertEqual(read_json(cache_path(self.cache, self.source.url)).get("etag"), '"v1"')
+
+        opened.side_effect = HTTPError(
+            self.source.url, 304, "Not Modified", {}, io.BytesIO()
+        )
+        second = fetch_source(self.source, settings(), self.cache)
+        self.assertEqual(second.status, "cached")
+        self.assertEqual(second.text, self.playlist)
+        self.assertIn("304", second.error)
+        request = opened.call_args.args[0]
+        self.assertIn("if-none-match", {key.lower() for key in request.headers})
+        refreshed = read_json(cache_path(self.cache, self.source.url))
+        self.assertEqual(refreshed.get("etag"), '"v1"')
+        self.assertEqual(refreshed.get("text"), self.playlist)
+
+    @patch("iptv_builder.sources.urlopen")
+    def test_304_with_unusable_cache_falls_back_to_failure_not_stale_text(self, opened):
+        opened.return_value = Response(self.playlist.encode(), headers={"ETag": '"v1"'})
+        fetch_source(self.source, settings(), self.cache)
+        path = cache_path(self.cache, self.source.url)
+        stale = read_json(path)
+        stale["text"] = "<html>bad</html>"
+        atomic_write(path, json_text(stale))
+        opened.side_effect = HTTPError(
+            self.source.url, 304, "Not Modified", {}, io.BytesIO()
+        )
+        result = fetch_source(self.source, settings(), self.cache)
+        self.assertEqual(result.status, "failed")
 
 
 class StorageTests(unittest.TestCase):

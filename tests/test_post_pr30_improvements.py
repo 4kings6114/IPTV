@@ -73,6 +73,20 @@ class EpgCountingBugfixTests(unittest.TestCase):
                 "covered": 1,
                 "missing": 2,
                 "rewritten_ids": 1,
+                "important_coverage": {
+                    "configured": 24,
+                    "present": 23,
+                    "covered": 18,
+                    "missing": 5,
+                    "absent": 1,
+                },
+                "important_persian_coverage": {
+                    "configured": 18,
+                    "present": 17,
+                    "covered": 12,
+                    "missing": 5,
+                    "absent": 1,
+                },
                 "guides": [],
                 "missing_channels": [
                     {"identity": "id:b.ir", "id": "B.ir@HD", "status": "missing_id"},
@@ -91,6 +105,14 @@ class EpgCountingBugfixTests(unittest.TestCase):
         self.assertEqual(out["epg"]["missing_id"], 1)
         self.assertEqual(out["epg"]["persian_covered"], 1)
         self.assertEqual(out["epg"]["persian_total"], 2)
+        self.assertEqual(
+            out["epg"]["important_coverage"],
+            {"configured": 24, "present": 23, "covered": 18, "missing": 5, "absent": 1},
+        )
+        self.assertEqual(
+            out["epg"]["important_persian_coverage"],
+            {"configured": 18, "present": 17, "covered": 12, "missing": 5, "absent": 1},
+        )
         self.assertEqual(out["epg"]["missing_by_country"], {"ir": 1})
         self.assertEqual(
             out["epg"]["missing_by_group"],
@@ -224,7 +246,7 @@ class HttpsOnlyProfileTests(unittest.TestCase):
 
     def test_repo_config_and_profiles_load_cleanly(self):
         cfg = load_settings(ROOT / "config.json")
-        self.assertEqual(cfg.health_cache.restricted_hours, 24)
+        self.assertEqual(cfg.health_cache.restricted_hours, 12)
         self.assertIn("hi", cfg.blocked_languages)
         self.assertIn("https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz", cfg.epg_urls)
         _favs, profs = load_personalization(cfg, ROOT)

@@ -193,6 +193,8 @@ class GamingPokerAndEnglishGroupsTests(unittest.TestCase):
             ("Retake E-sport Live", "se", "sv", "sports"),
             ("Pluto TV E-Sports", "mx", "es", "sports"),
             ("Esports Edge (1080p)", "us", "en", ""),
+            ("Game Streaming Live", "us", "en", "sports"),
+            ("Gaming Stream TV", "us", "en", "sports"),
             ("Video Game Heroes (1080p)", "uk", "en", ""),
             ("IGN Video Games", "us", "en", ""),
             ("ESTV Esports TV", "us", "en", ""),
@@ -212,6 +214,7 @@ class GamingPokerAndEnglishGroupsTests(unittest.TestCase):
         self.assertNotEqual(classify("ES TV (720p)", "tr", "tr", ""), g.GAMING)
         self.assertNotEqual(classify("ESTV (420p)", "hu", "hu", "general"), g.GAMING)
         self.assertNotEqual(classify("ES.TV", "us", "en", "entertainment"), g.GAMING)
+        self.assertNotEqual(classify("Game Show Network", "us", "en", "sports"), g.GAMING)
 
     def test_catalog_split_icon_chno_and_english_group_completeness(self):
         self.assertIn(g.GAMING, g.ORDER)
@@ -239,7 +242,7 @@ class GamingPokerAndEnglishGroupsTests(unittest.TestCase):
         rendered, count = to_english_groups_m3u(raw)
         self.assertEqual(count, 2)
         self.assertIn('group-title="Persian - TV"', rendered)
-        self.assertIn('group-title="Gaming, Esports & Poker"', rendered)
+        self.assertIn('group-title="esport -poker"', rendered)
         self.assertNotIn("secret123", rendered)
         self.assertIn('tvg-chno="1120"', rendered)
 

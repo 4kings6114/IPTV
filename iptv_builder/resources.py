@@ -10,11 +10,22 @@ from datetime import datetime, timezone
 from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from . import budget
 from .config import Settings, http_url
+from .network_safety import network_test_mode, open_public_url
 from .storage import atomic_write, json_text, read_json
+
+
+def urlopen(request, timeout):
+    """Patchable wrapper; follows only redirects to public, DNS-pinned targets."""
+    return open_public_url(request, timeout, follow_redirects=True)
+
+
+def _open_url(request, timeout, settings):
+    with network_test_mode(settings._test_allow_private_network):
+        return urlopen(request, timeout)
 
 
 class ResourceValidationError(ValueError):
@@ -80,8 +91,8 @@ def fetch_resource(
                 # Disk-backed compressed spool, at most 1 MiB in memory. The
                 # streaming XML parser enforces its own expanded-byte limit.
                 with tempfile.SpooledTemporaryFile(max_size=1048576) as spool:
-                    with urlopen(
-                        request, timeout=budget.timeout(settings.source_timeout)
+                    with _open_url(
+                        request, budget.timeout(settings.source_timeout), settings
                     ) as response:
                         total = 0
                         while chunk := budget.read_chunk(
@@ -101,7 +112,9 @@ def fetch_resource(
                     else:
                         value = stream_parser(spool)
             else:
-                with urlopen(request, timeout=budget.timeout(settings.source_timeout)) as response:
+                with _open_url(
+                    request, budget.timeout(settings.source_timeout), settings
+                ) as response:
                     body = budget.read_response(response, max_bytes + 1)
                     encoding = response.headers.get("Content-Encoding", "").lower()
                 if len(body) > max_bytes:

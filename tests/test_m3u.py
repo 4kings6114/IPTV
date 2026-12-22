@@ -92,6 +92,31 @@ class M3UTests(unittest.TestCase):
         other = channel(url="https://s.test/live", directives=("#EXTVLCOPT:http-user-agent=Other",))
         self.assertNotEqual(item.probe_key, other.probe_key)
 
+    def test_render_exposes_headers_as_pipe_and_round_trips_stably(self):
+        item = channel(
+            url="https://s.test/live",
+            directives=(
+                "#EXTVLCOPT:http-user-agent=Custom Agent",
+                "#EXTVLCOPT:http-referrer=https://site.test/",
+            ),
+        )
+        plain = channel(url="https://s.test/plain")
+        text = render_m3u([item, plain])
+        # Players that ignore EXTVLCOPT still receive the headers via pipe.
+        self.assertIn(
+            "https://s.test/live|User-Agent=Custom+Agent&Referer=https%3A%2F%2Fsite.test%2F",
+            text,
+        )
+        self.assertIn("#EXTVLCOPT:http-user-agent=Custom Agent", text)
+        self.assertIn("https://s.test/plain\n", text)
+        entries = parse(text)
+        self.assertEqual(entries[0].request_url, "https://s.test/live")
+        self.assertEqual(entries[0].headers, item.headers)
+        # History keys must not churn when headers move into the URL line.
+        self.assertEqual(entries[0].probe_key, item.probe_key)
+        # Re-rendering an already-piped playlist is a no-op.
+        self.assertEqual(render_m3u(entries), text)
+
     def test_group_update_replaces_extgrp_and_preserves_options(self):
         item = channel(directives=("#EXTGRP:old", "#EXTVLCOPT:http-user-agent=Agent")).with_group(
             "new"
@@ -108,6 +133,20 @@ class M3UTests(unittest.TestCase):
         self.assertTrue(valid_source(text))
         validate_output(render_m3u([]), 0)
         self.assertFalse(valid_source("#EXTM3U\n"))
+
+    def test_compatibility_header_advertises_one_aggregate_guide_twice(self):
+        guide = "https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
+        header = render_m3u([channel()], (guide,), compatibility_header=True).splitlines()[0]
+        self.assertEqual(header, f'#EXTM3U url-tvg="{guide}" x-tvg-url="{guide}"')
+        validate_output(render_m3u([channel()], (guide,), compatibility_header=True), 1)
+        with self.assertRaisesRegex(ValueError, "one aggregate"):
+            render_m3u([], (guide, "https://other.test/guide.xml"), compatibility_header=True)
+        with self.assertRaisesRegex(ValueError, "non-sensitive"):
+            render_m3u(
+                [],
+                ("https://example.test/guide.xml?access_token=secret",),
+                compatibility_header=True,
+            )
 
     def test_duplicate_or_malformed_output_is_rejected(self):
         with self.assertRaises(ValueError):

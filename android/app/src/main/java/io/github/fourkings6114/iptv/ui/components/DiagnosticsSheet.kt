@@ -49,6 +49,7 @@ fun DiagnosticsSheet(
     isRunning: Boolean,
     hostQos: List<HostQosStats>,
     onRunProbe: () -> Unit,
+    onCopySafeReport: () -> Unit,
     onClearQos: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -92,6 +93,27 @@ fun DiagnosticsSheet(
                             Spacer(Modifier.width(6.dp))
                         }
                         Text(tr("تست الان", "Run Test"), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        tr(
+                            "گزارش قابل کپی، نام هاست‌های پخش، لینک‌ها، شناسهٔ شبکه‌ها، IP و اطلاعات ورود را حذف می‌کند.",
+                            "The copyable report omits stream hosts, source URLs, channel IDs, IP addresses, and credentials.",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textMuted,
+                    )
+                    OutlinedButton(
+                        onClick = onCopySafeReport,
+                        enabled = report != null || hostQos.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text(tr("کپی گزارش امن", "Copy sanitized report"), color = palette.textPrimary)
                     }
                 }
             }

@@ -6,7 +6,8 @@ from collections import Counter
 from pathlib import Path
 
 from .catalog import LEGACY_GROUPS
-from .m3u import parse, validate_output
+from .m3u import http_url, parse, validate_output
+from .privacy import guide_urls, public_channel, sensitive_url
 from .storage import atomic_write, compact_json_text, read_json
 
 
@@ -16,6 +17,14 @@ def verify_files(files: dict[str, str]) -> None:
             continue
         channels = parse(text)
         validate_output(text, len(channels))
+        header = next(
+            (line for line in text.lstrip("\ufeff").splitlines() if line.strip()), ""
+        )
+        for url in guide_urls(header):
+            if "|" in url or not http_url(url) or sensitive_url(url):
+                raise ValueError(f"Potentially sensitive guide URL in {name}")
+        if any(public_channel(channel) != channel for channel in channels):
+            raise ValueError(f"Potentially sensitive channel metadata in {name}")
         if any(channel.group in LEGACY_GROUPS for channel in channels):
             raise ValueError(f"Legacy regional category in {name}")
         # Alternatives deliberately contain multiple variants of one identity.

@@ -287,10 +287,36 @@ class ManualPlaylistAndWorkflowContractsTests(unittest.TestCase):
 
     def test_workflow_schedule_is_twice_daily_with_weekly_playback_and_indian_guide(self):
         wf = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
+        guide_script = (ROOT / "tools/stage_pages_guide.py").read_text(encoding="utf-8")
         self.assertIn('cron: "0 3,15 * * *"', wf)
         self.assertIn("weekly_playback=true", wf)
-        self.assertIn("indian-guide.xml.gz", wf)
+        self.assertIn("== '3'", wf)
+        self.assertIn('10#$(date -u +%H) == 15', wf)
+        self.assertIn("indian-guide.xml.gz", guide_script)
         self.assertIn("matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz", "\n".join(PROJECT_EPG_SOURCES))
+
+    def test_dashboard_epg_alias_download_and_stable_playlist_link(self):
+        html = render_dashboard(
+            {
+                "channels": 1,
+                "channel_catalog": [],
+                "stable": {"channels": 5, "uptime_min": 90, "days_min": 7},
+                "epg": {
+                    "enabled": True,
+                    "name_suggestions": [
+                        {"id": "z.in", "name": "Zee TV", "candidates": ["guide.zee"]}
+                    ],
+                    "aliases": {"old.in": "guide.old"},
+                },
+            }
+        )
+        self.assertIn('"stable":{"channels":5', html)
+        self.assertIn('"name_suggestions":[{"id":"z.in"', html)
+        self.assertIn("دانلود epg_aliases.json", html)
+        self.assertIn("if(report.stable)", html)
+        plain = render_dashboard({"channels": 1, "channel_catalog": []})
+        self.assertNotIn('"stable":', plain)
+        self.assertNotIn('"name_suggestions":', plain)
 
     def test_dashboard_contains_ux_upgrades_without_unsafe_sinks(self):
         html = render_dashboard({"channels": 1, "channel_catalog": []})
@@ -377,8 +403,19 @@ class LocalBotNewCommandsTests(unittest.TestCase):
                     "indian_catalog": [],
                 }
 
-            def dispatch_workflow(self, token, *, force_check=False, playback_checks=False):
-                self.dispatches.append((token, force_check, playback_checks))
+            def dispatch_workflow(
+                self,
+                token,
+                *,
+                force_check=False,
+                playback_checks=False,
+                mode="normal",
+                dry_run=False,
+                skip_indian=False,
+            ):
+                self.dispatches.append(
+                    (token, force_check, playback_checks, mode, dry_run, skip_indian)
+                )
                 return True
 
         def msg(text, uid=1, chat_id=42):
@@ -426,7 +463,7 @@ class LocalBotNewCommandsTests(unittest.TestCase):
             bot2 = Bot(cfg_on, Path(tmp), telegram=tg, github=gh)
             bot2.handle_update(msg("/trigger force"))
             self.assertEqual(len(gh.dispatches), 1)
-            self.assertEqual(gh.dispatches[0][1:], (True, False))
+            self.assertEqual(gh.dispatches[0][1:], (True, False, "normal", False, False))
             # Second call within cooldown is blocked
             bot2.handle_update(msg("/trigger"))
             self.assertEqual(len(gh.dispatches), 1)

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,8 +78,8 @@ fun CustomSourcesSection(
         Spacer(Modifier.height(4.dp))
         Text(
             text = tr(
-                "لینک پلی‌لیست M3U دلخواه خود (تا ${CustomSourceStore.MAX_SOURCES} منبع) یا فایل محلی .m3u/.m3u8 اضافه کنید. منابع لینکی در بکاپ JSON (نسخه ۵) هم ذخیره می‌شوند.",
-                "Add up to ${CustomSourceStore.MAX_SOURCES} personal M3U playlists (URL or local .m3u/.m3u8 file) with optional XMLTV guide. Remote URLs are included in JSON backups (v5).",
+                "تا ${CustomSourceStore.MAX_SOURCES} منبع M3U اضافه کنید. بکاپ JSON متن ساده است؛ URLهای دارای الگوهای شناخته‌شدهٔ credential حذف می‌شوند، اما این فیلتر کامل نیست. HTTP رمزگذاری ندارد و فایل‌های M3U محلی در بکاپ منتقل نمی‌شوند.",
+                "Add up to ${CustomSourceStore.MAX_SOURCES} M3U sources. JSON backups are plaintext; recognizable credential patterns are omitted, but the filter is not exhaustive. HTTP is unencrypted and local M3U files are not included.",
             ),
             style = MaterialTheme.typography.bodySmall,
             color = palette.textMuted,
@@ -177,7 +178,13 @@ fun CustomSourcesSection(
         var name by remember { mutableStateOf("") }
         var m3uUrl by remember { mutableStateOf("") }
         var xmltvUrl by remember { mutableStateOf("") }
+        var acknowledgedHttpFingerprint by remember { mutableStateOf<String?>(null) }
         var error by remember { mutableStateOf<String?>(null) }
+        val httpUrlFingerprint = listOf(m3uUrl.trim(), xmltvUrl.trim())
+            .filter { it.startsWith("http://", ignoreCase = true) }
+            .joinToString("|")
+        val hasHttpUrl = httpUrlFingerprint.isNotBlank()
+        val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -211,6 +218,24 @@ fun CustomSourcesSection(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (hasHttpUrl) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = httpAcknowledged,
+                                onCheckedChange = { checked ->
+                                    acknowledgedHttpFingerprint = if (checked) httpUrlFingerprint else null
+                                },
+                            )
+                            Text(
+                                tr(
+                                    "HTTP رمزگذاری ندارد؛ شبکه می‌تواند فهرست و اطلاعات ورود را ببیند. با این منبع مشخص ادامه می‌دهم.",
+                                    "HTTP is unencrypted; the network can see the playlist and credentials. I accept this specific source.",
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.textSecondary,
+                            )
+                        }
+                    }
                     error?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
                     }
@@ -218,6 +243,7 @@ fun CustomSourcesSection(
             },
             confirmButton = {
                 Button(
+                    enabled = httpAcknowledged,
                     onClick = {
                         val cleanName = name.trim()
                         val cleanM3u = m3uUrl.trim()
@@ -249,7 +275,13 @@ fun CustomSourcesSection(
     editingSource?.let { src ->
         var name by remember(src.id) { mutableStateOf(src.name) }
         var xmltvUrl by remember(src.id) { mutableStateOf(src.xmltvUrl) }
+        var acknowledgedHttpFingerprint by remember(src.id) { mutableStateOf<String?>(null) }
         var error by remember(src.id) { mutableStateOf<String?>(null) }
+        val httpUrlFingerprint = listOf(src.m3uUrl.trim(), xmltvUrl.trim())
+            .filter { it.startsWith("http://", ignoreCase = true) }
+            .joinToString("|")
+        val hasHttpUrl = httpUrlFingerprint.isNotBlank()
+        val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
 
         AlertDialog(
             onDismissRequest = { editingSource = null },
@@ -276,6 +308,24 @@ fun CustomSourcesSection(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (hasHttpUrl) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = httpAcknowledged,
+                                onCheckedChange = { checked ->
+                                    acknowledgedHttpFingerprint = if (checked) httpUrlFingerprint else null
+                                },
+                            )
+                            Text(
+                                tr(
+                                    "HTTP رمزگذاری ندارد؛ شبکه می‌تواند فهرست و اطلاعات ورود را ببیند. با این منبع مشخص ادامه می‌دهم.",
+                                    "HTTP is unencrypted; the network can see the playlist and credentials. I accept this specific source.",
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.textSecondary,
+                            )
+                        }
+                    }
                     error?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
                     }
@@ -283,6 +333,7 @@ fun CustomSourcesSection(
             },
             confirmButton = {
                 Button(
+                    enabled = httpAcknowledged,
                     onClick = {
                         val cleanName = name.trim()
                         val cleanEpg = xmltvUrl.trim()
@@ -324,7 +375,11 @@ fun LocalM3uNameDialog(
     val palette = LocalOledPalette.current
     var name by remember(fileName, suggestedName) { mutableStateOf(suggestedName.take(48)) }
     var xmltvUrl by remember(fileName) { mutableStateOf("") }
+    var acknowledgedHttpFingerprint by remember(fileName) { mutableStateOf<String?>(null) }
     var error by remember(fileName) { mutableStateOf<String?>(null) }
+    val httpUrlFingerprint = xmltvUrl.trim().takeIf { it.startsWith("http://", ignoreCase = true) }.orEmpty()
+    val hasHttpUrl = httpUrlFingerprint.isNotBlank()
+    val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -380,6 +435,24 @@ fun LocalM3uNameDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (hasHttpUrl) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = httpAcknowledged,
+                            onCheckedChange = { checked ->
+                                acknowledgedHttpFingerprint = if (checked) httpUrlFingerprint else null
+                            },
+                        )
+                        Text(
+                            tr(
+                                "HTTP رمزگذاری ندارد؛ ادامه می‌دهم.",
+                                "HTTP is unencrypted; continue anyway.",
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                }
                 error?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
                 }
@@ -387,6 +460,7 @@ fun LocalM3uNameDialog(
         },
         confirmButton = {
             Button(
+                enabled = httpAcknowledged,
                 onClick = {
                     val cleanName = name.trim()
                     val cleanEpg = xmltvUrl.trim()

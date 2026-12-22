@@ -18,6 +18,7 @@ import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.data.MirrorQosRanker
 import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ParentalLock
+import io.github.fourkings6114.iptv.data.PlaybackProtocolSupport
 import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.data.SmartIpv4FirstDns
 import io.github.fourkings6114.iptv.data.StreamSource
@@ -98,6 +99,43 @@ class CoreParsersTest {
 
         val attempts = StreamUrlHelper.buildAttempts(StreamSource(url = entries.single().url, label = "Primary"))
         assertEquals(url, attempts.first().url)
+    }
+
+    @Test
+    fun m3uParserPreservesExternalPlayerProtocolsWithoutEnablingInternalPlayback() {
+        val entries = M3uParser.parseRaw(
+            """
+            #EXTM3U
+            #EXTINF:-1,HTTP stream
+            http://cdn.example/live.ts
+            #EXTINF:-1,HTTPS HLS stream
+            https://cdn.example/live.m3u8
+            #EXTINF:-1,RTSP camera
+            rtsp://camera.example/live
+            #EXTINF:-1,RTMP stream for an external player
+            rtmp://cdn.example/live
+            #EXTINF:-1,UDP multicast for an external player
+            udp://239.0.0.1:1234
+            #EXTINF:-1,Unsafe local file
+            file:///etc/passwd
+            """.trimIndent(),
+        )
+
+        assertEquals(
+            listOf(
+                "http://cdn.example/live.ts",
+                "https://cdn.example/live.m3u8",
+                "rtsp://camera.example/live",
+                "rtmp://cdn.example/live",
+                "udp://239.0.0.1:1234",
+            ),
+            entries.map { it.url },
+        )
+        for (url in entries.takeLast(2).map { it.url }) {
+            assertTrue(PlaybackProtocolSupport.supportsPlaylistEntry(url))
+            assertTrue(StreamUrlHelper.isSafeExternalStreamUrl(url))
+            assertFalse(PlaybackProtocolSupport.supportsInternalPlayback(url))
+        }
     }
 
     @Test
@@ -837,6 +875,8 @@ class CoreParsersTest {
         assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("https://cdn.example/live.m3u8"))
         assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("http://192.168.1.20/stream.ts"))
         assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("rtsp://cam.example:554/live"))
+        assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("rtmp://cdn.example/live"))
+        assertTrue(StreamUrlHelper.isSafeExternalStreamUrl("udp://239.0.0.1:1234"))
         assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("file:///data/local/tmp/a.mp4"))
         assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("content://io.github.fourkings6114.iptv.fileprovider/x"))
         assertFalse(StreamUrlHelper.isSafeExternalStreamUrl("javascript:alert(1)"))

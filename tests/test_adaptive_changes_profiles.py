@@ -17,7 +17,7 @@ from iptv_builder.config import HealthCacheOptions, HostLimitOptions
 from iptv_builder.health import ProbeResult, check_candidates, retry_after
 from iptv_builder.m3u import parse
 from iptv_builder.personalization import load_personalization, personalized_outputs, source_rank
-from tests.helpers import HLS, channel, settings
+from tests.helpers import HLS, ROOT, channel, settings
 
 OK = ProbeResult("healthy", "Valid HLS", 720)
 BAD = ProbeResult("timeout", "Request timed out")
@@ -97,6 +97,20 @@ class AdaptiveHealthTests(unittest.TestCase):
         self.assertEqual(failed["consecutive_successes"], 0)
         self.assertEqual(failed["consecutive_failures"], 1)
         self.assertEqual(failed["last_success"], old[self.item.probe_key].get("last_success"))
+
+    def test_probe_referer_is_persisted_and_restored_from_history(self):
+        from iptv_builder.health import _cached_result
+
+        needed = ProbeResult("healthy", "Valid HLS", referer="https://s.test/")
+        history = update_history({self.item.probe_key: needed}, {}, self.now.isoformat())
+        entry = history[self.item.probe_key]
+        self.assertEqual(entry["referer"], "https://s.test/")
+        restored = _cached_result(entry, self.config, self.now)
+        self.assertIsNotNone(restored)
+        self.assertEqual(restored.referer, "https://s.test/")
+        # A later success without the fallback must drop the stored header.
+        plain = update_history({self.item.probe_key: OK}, history, self.now.isoformat())
+        self.assertNotIn("referer", plain[self.item.probe_key])
 
     def test_retry_after_is_bounded_and_invalid_values_are_ignored(self):
         self.assertEqual(retry_after("120", 3), 3)
@@ -230,6 +244,74 @@ class ProfileTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.config = settings()
+
+    def test_mobile_profile_is_strict_and_essential_channels_are_present(self):
+        from iptv_builder.alerts import load_watch_ids
+
+        favorites, profiles = load_personalization(self.config, ROOT)
+        mobile = profiles["mobile"]
+        self.assertEqual(mobile["max_resolution"], 720)
+        self.assertEqual(mobile["max_bitrate"], 2000000)
+        self.assertFalse(mobile["include_unknown_resolution"])
+        self.assertFalse(mobile["include_unknown_bitrate"])
+        self.assertTrue(mobile["https_only"])
+        self.assertEqual(mobile["protocols"], ["hls"])
+        self.assertTrue(mobile["exclude_drm"])
+        self.assertTrue(mobile["live_only"])
+        self.assertTrue(mobile["exclude_raw_ip"])
+        self.assertTrue(mobile["exclude_not_24_7"])
+        self.assertTrue(mobile["dedupe_names"])
+        important = load_watch_ids(ROOT / "important_channels.json")
+        playlist_ids = {item.identity for item in parse((ROOT / "playlist.m3u").read_text())}
+        self.assertEqual(favorites, important)
+        self.assertEqual(len(important), 24)
+        self.assertTrue(important <= playlist_ids)
+
+    def test_mobile_profile_omits_unverified_or_incompatible_streams(self):
+        from iptv_builder.health import ProbeResult
+
+        cases = (
+            ("good.us", "Good", "https://good.example/live.m3u8", 720, 1500000, "hls", False, False),
+            ("unknown.us", "Unknown bitrate", "https://unknown.example/live.m3u8", 720, 0, "hls", False, False),
+            ("http.us", "HTTP", "http://http.example/live.m3u8", 720, 1000000, "hls", False, False),
+            ("dash.us", "DASH", "https://dash.example/live.mpd", 720, 1000000, "dash", False, False),
+            ("drm.us", "DRM", "https://drm.example/live.m3u8", 720, 1000000, "hls", True, False),
+            ("vod.us", "VOD", "https://vod.example/live.m3u8", 720, 1000000, "hls", False, True),
+            ("raw.us", "Raw IP", "https://93.184.216.34/live.m3u8", 720, 1000000, "hls", False, False),
+            ("high.us", "High resolution", "https://high.example/live.m3u8", 1080, 1500000, "hls", False, False),
+            ("fast.us", "High bitrate", "https://fast.example/live.m3u8", 720, 2100000, "hls", False, False),
+            ("part.us", "Part time [Not 24/7]", "https://part.example/live.m3u8", 720, 1000000, "hls", False, False),
+        )
+        channels = [
+            channel(tvg_id=identifier, name=name, url=url)
+            for identifier, name, url, *_ in cases
+        ]
+        results = {
+            item.probe_key: ProbeResult(
+                "healthy",
+                "valid",
+                resolution=resolution,
+                bitrate=bitrate,
+                protocol=protocol,
+                drm=drm,
+                vod=vod,
+            )
+            for item, (_, _, _, resolution, bitrate, protocol, drm, vod) in zip(channels, cases)
+        }
+        _, profiles = load_personalization(self.config, ROOT)
+        output, _ = personalized_outputs(
+            self.config,
+            channels,
+            channels,
+            results,
+            {},
+            [],
+            set(),
+            profiles,
+            (),
+            select_channels,
+        )
+        self.assertEqual([item.url for item in parse(output["profile-mobile.m3u"])], [channels[0].url])
 
     def test_profile_selects_actual_lower_quality_alternative_not_just_filters_main(self):
         high = (

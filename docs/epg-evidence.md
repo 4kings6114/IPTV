@@ -44,5 +44,3 @@ Inspected directly in `kgkaku/IRIB-Live-Channels-Playlist` (`epg.xml` at commit 
 - **Exact Persiana declaration in `persiana.xml.gz`:** `PersianaTravel.fr` → `travel` (`Travel`).
 - **Additional Telewebion/IRIB declarations in `playlist.m3u` matching `kgkaku/epg.xml` (`5893d9fd`):** `AlKawtharTV.ir` → `kawthar` (`/na/kawthar/live/`), `HabibTV.ir` → `habib`, `TelewebionSport1.ir` → `sport1`, `TelewebionSport2.ir` → `sport2`, `TelewebionSport3.ir` → `sport3`. `kgkaku/epg.xml` is also listed directly in `config.json["epg_urls"]` so same-run validation does not lag behind the previous Pages deployment.
 - **Intentionally NOT aliased:** US regional feeds such as `MBC1USA.us@SD`, `MBC3USA.us@SD`, `MBCDramaUSA.us@SD`, `MBCMasrUSA.us@SD`, `VelayatTVNetwork.us@SD`, and unrelated cross-country names (`Bigtime.pl` vs Arabic `shahid-951783`) remain separate per cross-region evidence policy.
-
-

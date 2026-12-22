@@ -1,4 +1,5 @@
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -8,14 +9,19 @@ from unittest.mock import patch
 
 from iptv_builder.builder import (
     BuildError,
+    _apply_playback_policy,
+    _at_risk_rows,
+    _attach_probe_referers,
+    _quality_band,
     guard_output,
     run_build,
     select_channels,
     update_history,
 )
-from iptv_builder.config import Source
+from iptv_builder.config import PlaybackOptions, Source
 from iptv_builder.health import ProbeResult
 from iptv_builder.m3u import parse, render_m3u
+from iptv_builder.publication import verify_files
 from iptv_builder.sources import SourceResult
 from iptv_builder.storage import atomic_write, read_json
 from tests.helpers import channel, settings
@@ -150,6 +156,23 @@ class SelectionTests(unittest.TestCase):
         guard_output(settings(), 100, 70)
         guard_output(settings(max_drop_ratio=1), 100, 1)
 
+    def test_probe_referer_fallback_is_attached_with_result_alias(self):
+        item = channel(url="https://s.test/live.m3u8")
+        result = ProbeResult("healthy", "recovered via Referer", referer="https://s.test/")
+        results = {item.probe_key: result}
+        attached = _attach_probe_referers([item], results)
+        self.assertEqual(attached[0].headers.get("referer"), "https://s.test/")
+        self.assertIn("#EXTVLCOPT:http-referrer=https://s.test/", attached[0].ext)
+        self.assertNotEqual(attached[0].probe_key, item.probe_key)
+        self.assertIs(results[attached[0].probe_key], result)
+        # Attaching twice must not duplicate the directive.
+        self.assertEqual(_attach_probe_referers(attached, results), attached)
+        # Channels without a required Referer are untouched.
+        plain = channel(url="https://s.test/other.m3u8")
+        self.assertEqual(
+            _attach_probe_referers([plain], {plain.probe_key: OK}), [plain]
+        )
+
     def test_selection_prefers_non_drm_live_and_https_tiebreak(self):
         drm = channel(name="Example (1080p)", url="https://a.test/drm")
         vod = channel(name="Example (1080p)", url="https://b.test/vod")
@@ -204,6 +227,57 @@ class BuildTests(unittest.TestCase):
             mtimes,
             {path.name: path.stat().st_mtime_ns for path in self.root.iterdir() if path.is_file()},
         )
+
+    def test_public_outputs_drop_sensitive_streams_and_signed_metadata(self):
+        safe = channel(name="Safe", tvg_id="Safe.us", url="https://streams.test/safe.m3u8")
+        private_stream = channel(
+            name="Private", tvg_id="Private.us", url="https://streams.test/live?token=private-value"
+        )
+        signed_logo = channel(
+            name="Logo", tvg_id="Logo.us", url="https://streams.test/logo.m3u8"
+        ).with_attribute("tvg-logo", "https://icons.test/logo.png?token=private-value")
+        self.build(channels=[safe, private_stream, signed_logo])
+        for filename in ("playlist.m3u", "playlist-alternatives.m3u", "kids.m3u"):
+            text = (self.root / filename).read_text(encoding="utf-8")
+            channels = parse(text)
+            ids = {item.channel_id for item in channels}
+            self.assertNotIn("Private.us", ids)
+            self.assertNotIn("private-value", text)
+            if filename != "kids.m3u":
+                self.assertEqual(ids, {"Safe.us", "Logo.us"})
+                logo = next(item for item in channels if item.channel_id == "Logo.us")
+                self.assertNotIn("token", logo.attrs.get("tvg-logo", ""))
+
+    def test_build_profile_sanitizes_signed_logo_from_candidate_pool(self):
+        candidate = channel(
+            name="Fixture (1080p)",
+            tvg_id="Fixture.us",
+            url="https://streams.test/fixture.m3u8",
+        ).with_attribute("tvg-logo", "https://icons.test/logo.png?token=private-value")
+        (self.root / "profiles.json").write_text(
+            json.dumps(
+                {
+                    "profiles": {
+                        "4k-fhd": {
+                            "min_resolution": 1080,
+                            "https_only": True,
+                            "exclude_drm": True,
+                            "live_only": True,
+                        }
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        self.build(channels=[candidate])
+
+        text = (self.root / "profile-4k-fhd.m3u").read_text(encoding="utf-8")
+        exported = parse(text)
+        self.assertEqual([item.channel_id for item in exported], ["Fixture.us"])
+        self.assertNotIn("tvg-logo", exported[0].attrs)
+        self.assertNotIn("private-value", text)
+        verify_files({"profile-4k-fhd.m3u": text})
 
     def test_large_drop_does_not_touch_playlist_backup_or_health_history(self):
         old = [
@@ -422,3 +496,78 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(report_path.is_file())
         self.assertTrue(html_path.is_file())
         self.assertEqual(read_json(report_path)["generated_at"], first_stamp)
+
+
+class PlaybackPolicyTests(unittest.TestCase):
+    def test_quality_band_mapping(self):
+        self.assertEqual(_quality_band(2160), "4K")
+        self.assertEqual(_quality_band(1080), "FHD")
+        self.assertEqual(_quality_band(720), "HD")
+        self.assertEqual(_quality_band(576), "SD")
+
+    def test_decoded_sample_corrects_claimed_quality_and_fills_missing(self):
+        item = channel().with_attribute("tvg-quality", "FHD")
+        plain = channel(url="https://s.test/other.m3u8")
+        state = {
+            item.probe_key: {"status": "decoded", "resolution": 576},
+            plain.probe_key: {"status": "decoded", "resolution": 1080},
+        }
+        kept, fixes, quarantined = _apply_playback_policy(
+            [item, plain], state, settings()
+        )
+        self.assertEqual(kept[0].attrs["tvg-quality"], "SD")
+        self.assertEqual(kept[1].attrs["tvg-quality"], "FHD")
+        self.assertEqual(len(fixes), 1)
+        self.assertEqual(fixes[0]["before"], "FHD")
+        self.assertEqual(fixes[0]["after"], "SD")
+        self.assertEqual(quarantined, [])
+
+    def test_quarantine_needs_consecutive_failures_and_respects_cap(self):
+        config = settings(
+            playback=PlaybackOptions(quarantine_after=3, quarantine_max=1)
+        )
+        first = channel()
+        second = channel(url="https://s.test/second.m3u8")
+        fresh = {"status": "decoded", "resolution": 720}
+        strikes = {"status": "failed", "reason": "black", "fail_streak": 3}
+        kept, _, _ = _apply_playback_policy(
+            [first, second], {first.probe_key: fresh, second.probe_key: strikes}, config
+        )
+        self.assertEqual([c.url for c in kept], [first.url])
+        # A streak below the threshold never quarantines.
+        kept, _, _ = _apply_playback_policy(
+            [first],
+            {first.probe_key: {"status": "failed", "fail_streak": 2}},
+            config,
+        )
+        self.assertEqual(len(kept), 1)
+        # Cap of 1 keeps the second strike even though both qualify.
+        both = {
+            first.probe_key: {"status": "failed", "fail_streak": 4},
+            second.probe_key: {"status": "failed", "fail_streak": 3},
+        }
+        kept, _, quarantined = _apply_playback_policy([first, second], both, config)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(len(quarantined), 1)
+        self.assertEqual(quarantined[0]["identity"], first.identity)
+
+    def test_empty_state_is_a_passthrough(self):
+        items = [channel()]
+        kept, fixes, quarantined = _apply_playback_policy(items, {}, settings())
+        self.assertIs(kept, items)
+        self.assertEqual(fixes, [])
+        self.assertEqual(quarantined, [])
+
+    def test_at_risk_lists_only_failing_published_links(self):
+        healthy = channel()
+        failing = channel(url="https://s.test/fail.m3u8")
+        results = {
+            healthy.probe_key: OK,
+            failing.probe_key: ProbeResult("restricted", "HTTP 403"),
+        }
+        risk = _at_risk_rows([healthy, failing], results, {})
+        self.assertEqual(risk["count"], 1)
+        self.assertEqual(risk["channels"][0]["name"], failing.name)
+        self.assertEqual(risk["channels"][0]["status"], "restricted")
+        self.assertEqual(_at_risk_rows([healthy], results, {}), {})
+

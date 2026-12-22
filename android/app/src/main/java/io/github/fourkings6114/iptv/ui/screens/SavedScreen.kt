@@ -46,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.fourkings6114.iptv.data.CatchupQueueEntry
+import io.github.fourkings6114.iptv.data.CatchupQueueStatus
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.FavoriteFolder
 import io.github.fourkings6114.iptv.data.RecordingEntry
@@ -94,14 +96,18 @@ fun SavedScreen(
     onShareRecording: (RecordingEntry) -> Unit,
     onDeleteRecording: (RecordingEntry) -> Unit,
     onCancelScheduledRecording: (String) -> Unit,
+    onRequestExactAlarmAccess: () -> Unit = {},
     onAddKeywordAlert: (String) -> Unit = {},
     onToggleKeywordAlert: (String) -> Unit = {},
     onDeleteKeywordAlert: (String) -> Unit = {},
     onScheduleKeywordMatch: (Channel, io.github.fourkings6114.iptv.data.EpgProgramme) -> Unit = { _, _ -> },
+    onPlayCatchupQueue: (CatchupQueueEntry) -> Unit = {},
+    onRemoveCatchupQueue: (String) -> Unit = {},
+    initialTab: Int = 0,
 ) {
     val palette = LocalOledPalette.current
     val lang = LocalAppLanguage.current
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 4)) }
     var activeFolderFilter by remember { mutableStateOf(FILTER_ALL) }
     var editingFolder by remember { mutableStateOf<FavoriteFolder?>(null) }
     var creatingFolder by remember { mutableStateOf(false) }
@@ -186,6 +192,7 @@ fun SavedScreen(
                 "${tr("تاریخچه", "History")} (${historyPairs.size})",
                 "${tr("یادآور", "Alerts")} (${state.reminders.size})",
                 "${tr("ضبط", "DVR")} ($dvrCount)",
+                "${tr("بازپخش", "Catch-up")} (${state.catchupQueue.size})",
             ).forEachIndexed { idx, label ->
                 val selected = tab == idx
                 Box(
@@ -497,7 +504,7 @@ fun SavedScreen(
                     }
                 }
             }
-            else -> {
+            3 -> {
                 // Tab 3: DVR (Active Recording + Scheduled EPG REC + Offline Recordings)
                 val recUi = state.recordingUi
                 if (!recUi.isRecording && state.scheduledRecordings.isEmpty() && state.recordings.isEmpty()) {
@@ -562,6 +569,34 @@ fun SavedScreen(
                                     color = palette.gold,
                                     modifier = Modifier.padding(top = 4.dp),
                                 )
+                            }
+                            item {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(palette.gold.copy(alpha = 0.10f))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = if (state.exactAlarmAccessGranted) {
+                                                tr("آلارم دقیق در دسترس است؛ زمان شروع همچنان به شبکه و سرویس پخش وابسته است.", "Exact alarms are available; stream startup still depends on the provider and network.")
+                                            } else {
+                                                tr("بدون دسترسی آلارم دقیق، Android ممکن است شروع ضبط را در Doze عقب بیندازد.", "Without exact-alarm access, Android may delay recording while the device is idle.")
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = palette.textSecondary,
+                                        )
+                                    }
+                                    if (!state.exactAlarmAccessGranted) {
+                                        TextButton(onClick = onRequestExactAlarmAccess) {
+                                            Text(tr("تنظیم دقت", "Improve timing"), color = palette.accent)
+                                        }
+                                    }
+                                }
                             }
                             items(state.scheduledRecordings, key = { it.id }) { sr ->
                                 val shape = RoundedCornerShape(16.dp)
@@ -645,6 +680,73 @@ fun SavedScreen(
                                     IconButton(onClick = { onDeleteRecording(rec) }, modifier = Modifier.size(34.dp)) {
                                         Icon(AppIcons.Trash, null, tint = palette.rose, modifier = Modifier.size(17.dp))
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else -> {
+                if (state.catchupQueue.isEmpty()) {
+                    EmptyLibraryState(
+                        title = tr("صف بازپخش خالی است", "Catch-up queue is empty"),
+                        subtitle = tr(
+                            "از جزئیات یک برنامه در راهنمای EPG آن را به صف اضافه کنید تا آماده‌شدن بازپخش بررسی و اعلام شود.",
+                            "Queue a programme from EPG details to check for its replay and get notified when it becomes available.",
+                        ),
+                    )
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomPadding + 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp),
+                    ) {
+                        items(state.catchupQueue, key = { it.id }) { entry ->
+                            val shape = RoundedCornerShape(15.dp)
+                            val statusText = when (entry.status) {
+                                CatchupQueueStatus.WAITING -> tr("در انتظار آماده‌شدن بازپخش", "Waiting for replay availability")
+                                CatchupQueueStatus.READY -> tr("بازپخش آماده است", "Replay is ready")
+                                CatchupQueueStatus.EXPIRED -> tr("مهلت بازپخش پایان یافته", "Replay window expired")
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(shape)
+                                    .background(palette.card)
+                                    .border(0.75.dp, palette.stroke, shape)
+                                    .padding(11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                ChannelLogo(entry.channelName, entry.channelLogo, size = 44.dp)
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = entry.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = palette.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = "${entry.channelName} · ${Formatters.formatDayClock(entry.startMs, lang)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = statusText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (entry.status == CatchupQueueStatus.READY) palette.emerald else palette.gold,
+                                        maxLines = 1,
+                                    )
+                                }
+                                if (entry.status == CatchupQueueStatus.READY) {
+                                    IconButton(onClick = { onPlayCatchupQueue(entry) }) {
+                                        Icon(Icons.Filled.PlayArrow, tr("پخش بازپخش", "Play replay"), tint = palette.accent)
+                                    }
+                                }
+                                IconButton(onClick = { onRemoveCatchupQueue(entry.id) }) {
+                                    Icon(AppIcons.Trash, tr("حذف از صف", "Remove from queue"), tint = palette.textMuted, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }

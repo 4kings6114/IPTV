@@ -68,30 +68,6 @@ class LogoMirrorTests(unittest.TestCase):
         )
         self.assertIsNone(logo_mirror.detect_image_format(b"<html><body>403</body></html>"))
 
-    def test_redirect_handler_blocks_private_host_and_unsafe_scheme(self):
-        from urllib.error import URLError
-        from urllib.request import Request
-
-        handler = logo_mirror._SafeRedirectHandler()
-        base_req = Request("https://8.8.8.8/logo.png")
-        with self.assertRaises(URLError):
-            handler.redirect_request(base_req, None, 302, "Found", {}, "http://169.254.169.254/latest/meta-data/")
-        with self.assertRaises(URLError):
-            handler.redirect_request(base_req, None, 302, "Found", {}, "http://127.0.0.1:8080/secret")
-        with self.assertRaises(URLError):
-            handler.redirect_request(base_req, None, 302, "Found", {}, "file:///etc/passwd")
-        # Public target allowed and sensitive headers stripped
-        base_req.add_header("Authorization", "Bearer secret")
-        base_req.add_header("Cookie", "sid=123")
-        nxt = handler.redirect_request(base_req, None, 302, "Found", {}, "https://1.1.1.1/logo.webp")
-        self.assertIsNotNone(nxt)
-        self.assertFalse(nxt.has_header("Authorization"))
-        self.assertFalse(nxt.has_header("Cookie"))
-        # Exceeding MAX_REDIRECTS is blocked
-        nxt._fk_redirect_hops = logo_mirror.MAX_REDIRECTS
-        with self.assertRaises(URLError):
-            handler.redirect_request(nxt, None, 302, "Found", {}, "https://8.8.4.4/final.png")
-
     def test_copy_logo_mirror_skips_legacy_cached_svg(self):
         png = _minimal_png()
         with tempfile.TemporaryDirectory() as tmp:

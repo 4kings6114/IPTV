@@ -68,6 +68,8 @@ import io.github.fourkings6114.iptv.data.NowNext
 import io.github.fourkings6114.iptv.data.ProbeStatus
 import io.github.fourkings6114.iptv.ui.i18n.Formatters
 import io.github.fourkings6114.iptv.ui.i18n.tr
+import io.github.fourkings6114.iptv.ui.theme.LocalLeanbackDevice
+import io.github.fourkings6114.iptv.ui.theme.LocalLightweightUi
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import io.github.fourkings6114.iptv.ui.theme.LocalReducedMotion
 import kotlin.math.abs
@@ -97,9 +99,13 @@ fun ChannelLogo(
 ) {
     val palette = LocalOledPalette.current
     val context = LocalContext.current
+    val lightweightUi = LocalLightweightUi.current
     val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
+    val logoOversample = if (lightweightUi) 1.15f else 1.5f
+    val logoMinPx = if (lightweightUi) 64 else 96
+    val logoMaxPx = if (lightweightUi) 192 else 256
     val targetPx = with(LocalDensity.current) {
-        (size.toPx() * 1.5f).toInt().coerceIn(96, 256)
+        (size.toPx() * logoOversample).toInt().coerceIn(logoMinPx, logoMaxPx)
     }
     val grad = remember(name) {
         monogramGradients[abs(name.hashCode()) % monogramGradients.size]
@@ -141,7 +147,7 @@ fun ChannelLogo(
         else -> ""
     }
 
-    val request = remember(activeUrl, targetPx, cacheEpoch, context) {
+    val request = remember(activeUrl, targetPx, cacheEpoch, lightweightUi, context) {
         if (activeUrl.isEmpty()) {
             null
         } else {
@@ -149,7 +155,7 @@ fun ChannelLogo(
                 .data(activeUrl)
                 .size(targetPx)
                 .precision(Precision.INEXACT)
-                .crossfade(160)
+                .crossfade(if (lightweightUi) 0 else 160)
                 .build()
         }
     }
@@ -255,6 +261,26 @@ fun MirrorBadge(count: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun CatchupBadge() {
+    val palette = LocalOledPalette.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(palette.accentSecondary.copy(alpha = 0.14f))
+            .border(0.6.dp, palette.accentSecondary.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+    ) {
+        Text(
+            text = tr("بازپخش", "Replay"),
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.accentSecondary,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
 fun LivePulseDot(
     color: Color = Color(0xFFEF4444),
     size: Dp = 7.dp,
@@ -335,6 +361,17 @@ fun Modifier.tvFocusRing(
                 Modifier
             }
         )
+}
+
+/** Avoid per-row focus layers on touch devices while retaining D-pad feedback on Android TV. */
+@Composable
+fun Modifier.tvFocusRingOnLeanback(
+    shape: Shape = RoundedCornerShape(16.dp),
+    scaleOnFocus: Float = 1.02f,
+): Modifier = if (LocalLeanbackDevice.current) {
+    tvFocusRing(shape, scaleOnFocus)
+} else {
+    this
 }
 
 @Composable
@@ -453,6 +490,7 @@ fun ChannelListRow(
                 ChannelHealthBadge(health)
                 QualityBadge(channel.quality)
                 MirrorBadge(channel.mirrorCount)
+                if (channel.hasCatchup) CatchupBadge()
             }
             Spacer(Modifier.height(3.dp))
             if (liveProg != null) {
@@ -525,6 +563,7 @@ fun ChannelCompactRow(
     isLocked: Boolean = false,
     displayName: String? = null,
     health: ChannelHealthRecord? = null,
+    isActive: Boolean = false,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onLongClick: (() -> Unit)? = null,
@@ -535,10 +574,14 @@ fun ChannelCompactRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .tvFocusRing(shape, scaleOnFocus = 1.015f)
+            .tvFocusRingOnLeanback(shape, scaleOnFocus = 1.015f)
             .clip(shape)
-            .background(palette.card)
-            .border(0.6.dp, palette.stroke, shape)
+            .background(if (isActive) palette.accent.copy(alpha = 0.13f) else palette.card)
+            .border(
+                if (isActive) 1.1.dp else 0.6.dp,
+                if (isActive) palette.accent.copy(alpha = 0.55f) else palette.stroke,
+                shape,
+            )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -554,13 +597,20 @@ fun ChannelCompactRow(
         ChannelLogo(name = shownName, logoUrl = channel.logoUrl, size = 32.dp, cornerRadius = 8.dp)
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                text = shownName,
-                style = MaterialTheme.typography.titleSmall,
-                color = palette.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = shownName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (channel.hasCatchup) CatchupBadge()
+            }
             nowNext?.now?.let { p ->
                 Text(
                     text = p.title,
@@ -603,6 +653,7 @@ fun ChannelGridCard(
     isLocked: Boolean = false,
     displayName: String? = null,
     health: ChannelHealthRecord? = null,
+    isActive: Boolean = false,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onLongClick: (() -> Unit)? = null,
@@ -616,10 +667,18 @@ fun ChannelGridCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .tvFocusRing(shape, scaleOnFocus = 1.03f)
+            .tvFocusRingOnLeanback(shape, scaleOnFocus = 1.03f)
             .clip(shape)
-            .background(palette.card)
-            .border(0.75.dp, if (isPinned) palette.gold.copy(alpha = 0.45f) else palette.stroke, shape)
+            .background(if (isActive) palette.accent.copy(alpha = 0.13f) else palette.card)
+            .border(
+                if (isActive) 1.1.dp else 0.75.dp,
+                when {
+                    isActive -> palette.accent.copy(alpha = 0.55f)
+                    isPinned -> palette.gold.copy(alpha = 0.45f)
+                    else -> palette.stroke
+                },
+                shape,
+            )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(11.dp),
     ) {
@@ -642,6 +701,7 @@ fun ChannelGridCard(
             ) {
                 QualityBadge(channel.quality)
                 MirrorBadge(channel.mirrorCount)
+                if (channel.hasCatchup) CatchupBadge()
             }
             Box(
                 modifier = Modifier

@@ -1,9 +1,25 @@
 {
-  "allowed_countries": ["in"],
+  "allowed_countries": [
+    "in"
+  ],
   "blocked_countries": [],
   "blocked_keywords": [],
   "stream_template": "",
   "extra_sources": [],
+  "alternative_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/kilirushi/iptv/master/in.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AeonCoreX-Lab/streamx-iptv-data/main/playlists/india.m3u",
+      "allow_unknown_country": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kilirushi/iptv/master/music.m3u",
+      "allow_unknown_country": true
+    }
+  ],
   "epg_urls": [
     "https://4kings6114.github.io/IPTV/indian/guide.xml.gz",
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
@@ -13,6 +29,7 @@
   ],
   "epg": {
     "enabled": true,
+    "header_url": "https://4kings6114.github.io/IPTV/indian/guide.xml.gz",
     "cache_hours": 24,
     "refresh_hours": 12,
     "freshness_hours": 48,
@@ -29,6 +46,7 @@
   "link_attempts": 2,
   "retry_delay": 0.25,
   "probe_bytes": 65536,
+  "probe_user_agent": "Mozilla/5.0 (compatible; playlist-bot/6.0)",
   "manifest_bytes": 524288,
   "check_segments": false,
   "verify_selected_segments": true,
@@ -40,6 +58,14 @@
   "backup_keep": 7,
   "cache_dir": ".cache/iptv",
   "dashboard": false,
+  "playback": {
+    "enabled": false,
+    "max_channels": 36,
+    "seconds": 3,
+    "timeout": 35,
+    "workers": 4,
+    "detect_anomalies": true
+  },
   "metadata": {
     "urls": [
       "https://iptv-org.github.io/api/channels.json",
@@ -57,8 +83,15 @@
     "dead_hours": 72,
     "dead_max_hours": 168,
     "dead_after_failures": 5,
-    "restricted_hours": 24
+    "restricted_hours": 12
   },
-  "host_limit": {"concurrent": 4, "interval": 0.1, "max_retry_after": 10},
-  "budget": {"max_seconds": 540, "max_http_bytes": 134217728}
+  "host_limit": {
+    "concurrent": 4,
+    "interval": 0.1,
+    "max_retry_after": 10
+  },
+  "budget": {
+    "max_seconds": 540,
+    "max_http_bytes": 134217728
+  }
 }

@@ -3,11 +3,19 @@
 import json
 import os
 import sys
+import time
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import Request
 
 from .alerts import alert_plan
+from .network_safety import open_public_url
 from .storage import atomic_write, json_text, read_json
+
+# Transient Telegram/network conditions only: rate limits and server errors.
+_TRANSIENT_HTTP = {429, 500, 502, 503, 504}
+_TRANSIENT_ATTEMPTS = 3
+_TRANSIENT_BACKOFF = 2.0
 
 
 def _clean_name(value: object, limit: int = 120) -> str:
@@ -100,17 +108,34 @@ def message_text(
     lines = [
         title,
         f"کانال‌ها: {report.get('channels', '?')}",
-        f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
-        f"تغییر آدرس: {report.get('changed_urls', 0)} | کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
-        f"بازیابی‌شده: {report.get('recovered', 0)} | نتیجهٔ سلامت از کش: {report.get('cached_links', 0)}"
+        f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}"
         + (
-            f" | بک‌آف مرده: {report['cached_dead_links']}"
-            if report.get("cached_dead_links")
+            f" | قرنطینه پخش: {report.get('quarantined', 0)}"
+            if report.get("quarantined")
             else ""
         ),
-        f"لینک‌های ناموفق: {len(report.get('unavailable_links', []))}",
-        f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
+        f"تغییر آدرس: {report.get('changed_urls', 0)} | کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
     ]
+    risk = report.get("at_risk")
+    if isinstance(risk, dict) and risk.get("count"):
+        lines.append(
+            f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
+        )
+    if report.get("mode") == "quick":
+        lines.append("حالت سریع: سلامت، EPG و پخش دوباره بررسی نشد؛ نتایج قبلی حفظ شد.")
+    else:
+        lines.extend(
+            (
+                f"بازیابی‌شده: {report.get('recovered', 0)} | نتیجهٔ سلامت از کش: {report.get('cached_links', 0)}"
+                + (
+                    f" | بک‌آف مرده: {report['cached_dead_links']}"
+                    if report.get("cached_dead_links")
+                    else ""
+                ),
+                f"لینک‌های ناموفق: {len(report.get('unavailable_links', []))}",
+                f"نگه‌داری موقت بدون تأیید سلامت: {report.get('retained_unverified', 0)}",
+            )
+        )
     epg = report.get("epg", {})
     if isinstance(epg, dict) and epg.get("enabled"):
         total = report.get("channels", 0) or 0
@@ -194,11 +219,55 @@ def message_text(
 
 def indian_message_text(report: dict, repository: str, run_id: str) -> str:
     base = f"https://raw.githubusercontent.com/{repository}/main/indian"
+    alternatives = report.get("alternatives", {})
     lines = [
         "🇮🇳 پلی‌لیست هندی به‌روزرسانی شد",
-        f"شبکه‌ها: {report.get('channels', '?')} | اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
-        f"لینک‌های دارای جایگزین: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
+        f"شبکه‌ها: {report.get('channels', '?')} | اضافه: {report.get('added', 0)} "
+        f"| حذف: {report.get('removed', 0)}",
+        "لینک‌های دارای جایگزین: "
+        f"{alternatives.get('channels_with_alternative', 0) if isinstance(alternatives, dict) else 0}",
     ]
+    if report.get("mode") == "quick":
+        lines.append("حالت سریع: سلامت و پخش دوباره بررسی نشد؛ نتایج قبلی حفظ شد.")
+    else:
+        lines.extend(
+            (
+                f"بررسی تازه: {report.get('checked_links', 0)} "
+                f"| سالم از کش: {report.get('cached_links', 0)}",
+                f"لینک‌های ناموفق: {len(report.get('unavailable_links', []))} "
+                f"| نگه‌داری موقت: {report.get('retained_unverified', 0)}",
+            )
+        )
+    epg = report.get("epg", {})
+    if isinstance(epg, dict) and epg.get("enabled"):
+        total = report.get("channels", 0) or 0
+        covered = epg.get("covered", 0) or 0
+        pct = f" ({100.0 * covered / total:.1f}%)" if total else ""
+        lines.append(
+            f"پوشش EPG: {covered}/{total}{pct} "
+            f"| بدون برنامهٔ معتبر: {epg.get('missing', 0)}"
+        )
+    playback = report.get("playback", {})
+    if isinstance(playback, dict) and playback.get("enabled"):
+        summary = playback.get("summary") if isinstance(playback.get("summary"), dict) else {}
+        samples = playback.get("samples", []) if isinstance(playback.get("samples"), list) else []
+        decoded = summary.get(
+            "decoded",
+            sum(isinstance(item, dict) and item.get("status") == "decoded" for item in samples),
+        )
+        timeouts = summary.get(
+            "timeout",
+            sum(isinstance(item, dict) and item.get("status") == "timeout" for item in samples),
+        )
+        failed = summary.get(
+            "failed",
+            sum(isinstance(item, dict) and item.get("status") == "failed" for item in samples),
+        )
+        sampled = playback.get("sampled", len(samples))
+        lines.append(
+            f"تست پخش ffmpeg: {decoded}/{sampled} سالم "
+            f"| timeout: {timeouts} | ناموفق: {failed}"
+        )
     lines.extend(_full_change_sections(report.get("changes", {})))
     lines.extend(
         (
@@ -207,28 +276,50 @@ def indian_message_text(report: dict, repository: str, run_id: str) -> str:
             f"{base}/playlist.m3u",
             "جایگزین دستی:",
             f"{base}/playlist-alternatives.m3u",
+            "فیلم هندی:",
+            f"{base}/movies.m3u",
+            "موسیقی هندی:",
+            f"{base}/music.m3u",
             f"https://github.com/{repository}/actions/runs/{run_id}",
         )
     )
     return "\n".join(lines)
 
-
 def send_message(token: str, chat_id: str, text: str) -> None:
+    """Send every chunk, retrying transient network failures with backoff.
+
+    Permanent rejections (HTTP 4xx other than 429, or ``ok: false``) raise
+    immediately; the caller already withholds delivery state so a later run
+    can send the summary again.
+    """
     chunks = utf16_chunks(text) or [""]
     for chunk in chunks:
         payload = json.dumps(
             {"chat_id": chat_id, "text": chunk, "disable_web_page_preview": True}
         ).encode("utf-8")
-        request = Request(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urlopen(request, timeout=20) as response:
-            result = json.loads(response.read(65536))
-        if result.get("ok") is not True:
-            raise RuntimeError("Telegram API did not accept the message")
+        for attempt in range(1, _TRANSIENT_ATTEMPTS + 1):
+            request = Request(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with open_public_url(request, timeout=20) as response:
+                    result = json.loads(response.read(65536))
+            except HTTPError as error:
+                if error.code in _TRANSIENT_HTTP and attempt < _TRANSIENT_ATTEMPTS:
+                    time.sleep(_TRANSIENT_BACKOFF * attempt)
+                    continue
+                raise
+            except (URLError, TimeoutError, OSError):
+                if attempt < _TRANSIENT_ATTEMPTS:
+                    time.sleep(_TRANSIENT_BACKOFF * attempt)
+                    continue
+                raise
+            if result.get("ok") is not True:
+                raise RuntimeError("Telegram API did not accept the message")
+            break
 
 
 def main() -> int:
@@ -273,9 +364,15 @@ def main() -> int:
             state[key] = previous[key]
     if indian_outcome == "failure":
         state["indian_failure_active"] = True
-    elif indian_outcome != "success" and previous.get("indian_failure_active"):
+    elif indian_outcome == "success":
+        state.pop("indian_failure_active", None)
+    elif previous.get("indian_failure_active"):
         state["indian_failure_active"] = True
-    if not events and not summary and not indian_summary and not indian_failure:
+    metrics_path = Path(".cache/iptv/metrics-alert.txt")
+    metrics_text = ""
+    if not failed and metrics_path.is_file():
+        metrics_text = metrics_path.read_text(encoding="utf-8").strip()
+    if not events and not summary and not indian_summary and not indian_failure and not metrics_text:
         atomic_write(state_path, json_text(state))
         print(
             "No unpublished change summary or new targeted incident; Telegram notification suppressed."
@@ -291,6 +388,8 @@ def main() -> int:
             "⚠️ بررسی پلی‌لیست هندی ناموفق بود؛ فایل قبلی حفظ شد.\n"
             + f"https://github.com/{repository}/actions/runs/{run_id}"
         )
+    if metrics_text:
+        parts.append("⚠️ هشدار عملکرد\n" + metrics_text)
     if events:
         text = "⚠️ هشدار هدفمند IPTV\n" + "\n".join(event["title"][:250] for event in events[:10])
         if len(events) > 10:

@@ -363,6 +363,23 @@ data class ScheduledRecording(
     val stopMs: Long,
 )
 
+enum class CatchupQueueStatus { WAITING, READY, EXPIRED }
+
+@Immutable
+data class CatchupQueueEntry(
+    val id: String,
+    val channelKey: String,
+    val channelName: String,
+    val channelLogo: String,
+    val packId: String,
+    val title: String,
+    val startMs: Long,
+    val stopMs: Long,
+    val catchupDays: Int = 0,
+    val status: CatchupQueueStatus = CatchupQueueStatus.WAITING,
+    val notifyWhenReady: Boolean = true,
+)
+
 data class RecordingUiState(
     val isRecording: Boolean = false,
     val recordingId: String? = null,
@@ -529,12 +546,30 @@ data class UserProfile(
     }
 }
 
+@Immutable
+data class ChannelFilterPreset(
+    val id: String,
+    val name: String,
+    val searchQuery: String = "",
+    val selectedGroup: String? = null,
+    val selectedQuality: String? = null,
+    val selectedCountry: String? = null,
+    val selectedLiveTopic: LiveTopic? = null,
+    val onlyWithBackup: Boolean = false,
+    val onlyWithEpg: Boolean = false,
+    val onlyWithCatchup: Boolean = false,
+    val hideGeoBlocked: Boolean = false,
+    val sort: ChannelSort = ChannelSort.DEFAULT,
+    val viewMode: ViewMode = ViewMode.LIST,
+)
+
 data class UserSettings(
     val language: AppLanguage = AppLanguage.FA,
     val accent: AccentPreset = AccentPreset.SAPPHIRE,
     val activePackId: String = "full",
     val viewMode: ViewMode = ViewMode.LIST,
     val sort: ChannelSort = ChannelSort.DEFAULT,
+    val savedChannelFilterPresets: List<ChannelFilterPreset> = emptyList(),
     val autoFailover: Boolean = true,
     val ffmpegMode: FfmpegMode = FfmpegMode.AUTO,
     val bufferPreset: BufferPreset = BufferPreset.BALANCED,
@@ -594,6 +629,8 @@ data class UserSettings(
     val smartWeakNetworkMode: Boolean = true,
     // Optional emergency mode: disable video decoding when the anti-stall ladder reaches 240p.
     val autoAudioOnlyOnUltraWeak: Boolean = false,
+    // On metered networks, cap video at 480p and defer periodic sync until unmetered.
+    val mobileDataSaver: Boolean = false,
 ) {
     val hasParentalPin: Boolean
         get() = parentalEnabled && parentalPinHash.isNotBlank() && parentalPinSalt.isNotBlank()

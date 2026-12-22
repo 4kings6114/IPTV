@@ -63,7 +63,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.allow_large_drop:
             print("WARNING: percentage-drop guard disabled for this run.", file=sys.stderr)
             settings = replace(settings, max_drop_ratio=1)
-        run_build(settings, args.output_dir, args.config.resolve().parent, args.dry_run)
+        run_build(
+            settings,
+            args.output_dir,
+            args.config.resolve().parent,
+            args.dry_run,
+            mode=args.mode,
+        )
     except (OSError, ValueError, RuntimeError) as error:
         print(f"Build failed: {error}", file=sys.stderr)
         return 1

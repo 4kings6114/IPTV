@@ -1,6 +1,7 @@
 import gzip
 import io
 import unittest
+from dataclasses import replace
 from datetime import datetime, timezone
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -46,7 +47,88 @@ class HealthTests(unittest.TestCase):
                 result = probe(channel(), settings())
                 self.assertEqual(result.status, "restricted")
                 self.assertEqual(result.reason, f"HTTP {code}")
-                self.assertEqual(opened.call_count, 1)
+                # One retry with a same-origin Referer before giving up.
+                self.assertEqual(opened.call_count, 2)
+                second = {
+                    key.lower(): value
+                    for key, value in opened.call_args_list[1].args[0].header_items()
+                }
+                self.assertEqual(second.get("referer"), "https://streams.test/")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_restricted_retries_with_same_origin_referer_and_records_it(self, opened):
+        opened.side_effect = [
+            HTTPError("https://cdn.example.test/live.m3u8", 403, "fixture", {}, io.BytesIO()),
+            Response(HLS, "application/vnd.apple.mpegurl"),
+        ]
+        result = probe(channel(url="https://cdn.example.test/live.m3u8"), settings())
+        self.assertTrue(result.healthy)
+        self.assertEqual(result.referer, "https://cdn.example.test/")
+        second = {
+            key.lower(): value
+            for key, value in opened.call_args_list[1].args[0].header_items()
+        }
+        self.assertEqual(second.get("referer"), "https://cdn.example.test/")
+        self.assertEqual(
+            second.get("user-agent"), "Mozilla/5.0 (compatible; playlist-bot/6.0)"
+        )
+
+    @patch("iptv_builder.health.urlopen")
+    def test_restricted_keeps_an_existing_referer_without_extra_attempt(self, opened):
+        opened.side_effect = http_error(403)
+        item = channel(
+            url="https://streams.test/live.m3u8",
+            directives=("#EXTVLCOPT:http-referrer=https://player.test/",),
+        )
+        result = probe(item, settings())
+        self.assertEqual(result.status, "restricted")
+        self.assertEqual(opened.call_count, 1)
+        self.assertEqual(result.referer, "")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_probe_user_agent_setting_is_sent(self, opened):
+        opened.return_value = Response(HLS, "application/vnd.apple.mpegurl")
+        result = probe(channel(), settings(probe_user_agent="CustomAgent/9.9"))
+        self.assertTrue(result.healthy)
+        first = {
+            key.lower(): value for key, value in opened.call_args_list[0].args[0].header_items()
+        }
+        self.assertEqual(first.get("user-agent"), "CustomAgent/9.9")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_hls_define_variables_expand_before_child_fetch(self, opened):
+        opened.side_effect = [
+            Response(
+                b"#EXTM3U\n"
+                b'#EXT-X-DEFINE:NAME="path" VALUE="/live"\n'
+                b"#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=1280x720\n"
+                b"${path}/index.m3u8\n",
+                "application/vnd.apple.mpegurl",
+            ),
+            Response(HLS, "application/vnd.apple.mpegurl"),
+        ]
+        result = probe(channel(url="https://streams.test/master.m3u8"), settings())
+        self.assertTrue(result.healthy)
+        child = opened.call_args_list[1].args[0]
+        self.assertEqual(child.full_url, "https://streams.test/live/index.m3u8")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_iframe_only_master_is_healthy(self, opened):
+        opened.side_effect = [
+            Response(
+                b"#EXTM3U\n"
+                b'#EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x360,URI="iframe.m3u8"\n',
+                "application/vnd.apple.mpegurl",
+            ),
+            Response(HLS, "application/vnd.apple.mpegurl", "https://streams.test/iframe.m3u8"),
+        ]
+        result = probe(channel(url="https://streams.test/master.m3u8"), settings())
+        self.assertTrue(result.healthy)
+        self.assertEqual(result.protocol, "hls")
+        self.assertEqual(
+            [variant.url for variant in result.variants],
+            ["https://streams.test/iframe.m3u8"],
+        )
 
     @patch("iptv_builder.health.urlopen")
     def test_transient_503_is_retried_before_success(self, opened):
@@ -109,7 +191,8 @@ class HealthTests(unittest.TestCase):
 
     @patch("iptv_builder.health.urlopen")
     def test_failed_sampled_segment_is_not_healthy(self, opened):
-        opened.side_effect = [Response(HLS), http_error(403)]
+        # Bare probe, then the same failure again with the Referer fallback.
+        opened.side_effect = [Response(HLS), http_error(403), Response(HLS), http_error(403)]
         self.assertEqual(probe(channel(), settings(check_segments=True)).status, "restricted")
 
     @patch("iptv_builder.health.urlopen")
@@ -264,7 +347,8 @@ class HealthTests(unittest.TestCase):
         opened.side_effect = http_error(451)
         result = probe(channel(), settings())
         self.assertEqual((result.status, result.reason), ("restricted", "HTTP 451"))
-        self.assertEqual(opened.call_count, 1)
+        # The Referer fallback strategy gets its own attempt.
+        self.assertEqual(opened.call_count, 2)
 
         opened.reset_mock()
         opened.side_effect = [http_error(408), Response(HLS)]
@@ -367,6 +451,44 @@ class HealthTests(unittest.TestCase):
         dtd = b'<!DOCTYPE MPD [<!ENTITY x "boom">]><MPD><Period><Representation id="1"/></Period></MPD>'
         opened.return_value = Response(dtd, "application/dash+xml")
         self.assertEqual(probe(channel(url="https://streams.test/live.mpd"), settings()).status, "invalid")
+
+    @patch("iptv_builder.health.urlopen")
+    def test_hls_and_dash_manifest_children_reject_private_targets(self, opened):
+        from urllib.parse import urlsplit
+
+        from iptv_builder.health import ProbeFailure, _inspect, _validate_manifest_targets
+        from iptv_builder.network_safety import NetworkPolicyError
+
+        def resolve(url, *, allow_private_for_tests=False):
+            if urlsplit(url).hostname == "127.0.0.1":
+                raise NetworkPolicyError("Non-public network target")
+            return "93.184.216.34"
+
+        cfg = replace(settings(), _test_allow_private_network=False)
+        opened.return_value = Response(
+            b'#EXTM3U\n'
+            b'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="audio",URI="http://127.0.0.1/private.m3u8"\n'
+            b'#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=1280x720\n'
+            b'child.m3u8\n',
+            "application/vnd.apple.mpegurl",
+        )
+        with patch("iptv_builder.health.resolve_public_target", side_effect=resolve):
+            with self.assertRaises(ProbeFailure):
+                _inspect("https://streams.test/master.m3u8", {}, cfg)
+            opened.return_value = Response(
+                b"#EXTM3U\n#EXTINF:6,\nhttp://127.0.0.1/private.ts\n",
+                "application/vnd.apple.mpegurl",
+            )
+            with self.assertRaises(ProbeFailure):
+                _inspect("https://streams.test/media.m3u8", {}, cfg)
+            with self.assertRaises(ProbeFailure):
+                _validate_manifest_targets(
+                    b'<MPD><Period><BaseURL>http://127.0.0.1/private/</BaseURL>'
+                    b'<AdaptationSet><Representation id="1"/></AdaptationSet></Period></MPD>',
+                    "https://streams.test/manifest.mpd",
+                    cfg,
+                    "DASH",
+                )
 
     @patch("iptv_builder.health.urlopen")
     def test_smooth_streaming_manifest_and_dtd_rejection(self, opened):

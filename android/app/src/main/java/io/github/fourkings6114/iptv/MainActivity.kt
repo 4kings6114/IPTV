@@ -3,6 +3,8 @@ package io.github.fourkings6114.iptv
 import androidx.activity.compose.BackHandler
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.net.toUri
@@ -52,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +70,7 @@ import io.github.fourkings6114.iptv.data.AppLanguage
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.RecordingEntry
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.SafeDiagnosticsFormatter
 import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.ui.MainViewModel
@@ -119,6 +123,7 @@ class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
     private val pendingDeepLinkChannelKey = MutableStateFlow<String?>(null)
     private val pendingOpenSettingsUpdate = MutableStateFlow(false)
+    private val pendingOpenCatchupQueue = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -128,12 +133,49 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val state by vm.state.collectAsState()
+            LaunchedEffect(
+                state.dataLoaded,
+                state.activePack.id,
+                state.history,
+                state.allChannels,
+                state.settings.hiddenGroups,
+                state.settings.kidsMode,
+                state.settings.parentalEnabled,
+                state.settings.hasParentalPin,
+                state.channelOverrides,
+                state.parentalUnlocked,
+                state.folders,
+                state.folderChannelMap,
+            ) {
+                if (state.dataLoaded) {
+                    val shortcutChannels = state.allChannels.filter { channel ->
+                        state.channelOverrides[channel.key]?.hidden != true &&
+                            channel.group !in state.settings.hiddenGroups &&
+                            (!state.settings.kidsMode || state.parentalUnlocked ||
+                                io.github.fourkings6114.iptv.data.ParentalLock.isChannelKidsFriendly(channel)) &&
+                            !state.isChannelLocked(channel)
+                    }
+                    io.github.fourkings6114.iptv.ui.QuickChannelShortcuts.update(
+                        context = this@MainActivity,
+                        packId = state.activePack.id,
+                        history = state.history,
+                        channels = shortcutChannels,
+                    )
+                }
+            }
             val session by PlaybackSession.state.collectAsState()
             val pendingChKey by pendingDeepLinkChannelKey.collectAsState()
             val openUpdateTab by pendingOpenSettingsUpdate.collectAsState()
+            val openCatchupQueue by pendingOpenCatchupQueue.collectAsState()
             val scope = rememberCoroutineScope()
             var activeTab by rememberSaveable { mutableIntStateOf(0) }
+            var savedInitialTab by rememberSaveable { mutableIntStateOf(0) }
+            val channelsSaveableStateHolder = rememberSaveableStateHolder()
+            var selectedChannelKey by rememberSaveable { mutableStateOf<String?>(null) }
             var inlineChannel by remember { mutableStateOf<Channel?>(null) }
+            LaunchedEffect(session.currentChannel?.key) {
+                session.currentChannel?.let { selectedChannelKey = it.key }
+            }
             var openUpdateSection by remember { mutableStateOf(false) }
             var openUpdateNonce by remember { mutableIntStateOf(0) }
             var openSourcesSection by remember { mutableStateOf(false) }
@@ -201,6 +243,13 @@ class MainActivity : ComponentActivity() {
                     vm.checkForUpdate(notifyIfNew = false)
                 }
             }
+            LaunchedEffect(openCatchupQueue) {
+                if (openCatchupQueue) {
+                    activeTab = 3
+                    savedInitialTab = 4
+                    pendingOpenCatchupQueue.value = false
+                }
+            }
 
             // Battery safeguard: release inline ExoPlayer automatically when leaving Live TV tab or turning setting off
             LaunchedEffect(activeTab, state.settings.inlinePlayerEnabled) {
@@ -249,9 +298,18 @@ class MainActivity : ComponentActivity() {
             ) { uri ->
                 if (uri != null) {
                     scope.launch {
+                        val lang = vm.state.value.settings.language
                         runCatching {
                             val json = vm.exportFavoritesJson()
-                            contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                            val output = contentResolver.openOutputStream(uri)
+                                ?: throw java.io.IOException("Could not open backup destination")
+                            output.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        }.onFailure {
+                            Toast.makeText(
+                                this@MainActivity,
+                                trLang(lang, "ذخیرهٔ بکاپ ناموفق بود؛ مقصد را بررسی کنید و سقف ۲ مگابایت را رعایت کنید.", "Could not save backup; check the destination and keep it under 2 MiB."),
+                                Toast.LENGTH_LONG,
+                            ).show()
                         }
                     }
                 }
@@ -266,7 +324,10 @@ class MainActivity : ComponentActivity() {
                         runCatching {
                             contentResolver.openInputStream(uri)?.use { ins ->
                                 io.github.fourkings6114.iptv.data.WebDavSyncClient
-                                    .readBoundedBytes(ins)
+                                    .readBoundedBytes(
+                                        ins,
+                                        io.github.fourkings6114.iptv.data.BackupJsonCodec.MAX_BACKUP_BYTES,
+                                    )
                                     .toString(Charsets.UTF_8)
                             }
                         }.onSuccess { raw ->
@@ -274,7 +335,7 @@ class MainActivity : ComponentActivity() {
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
-                                trLang(lang, "حجم فایل پشتیبان بیش از حد مجاز (۲ مگابایت) است.", "Backup file exceeds 2 MiB safety limit."),
+                                trLang(lang, "خواندن بکاپ ناموفق بود؛ فایل را بررسی کنید (حداکثر ۲ مگابایت).", "Could not read backup; check the file (maximum 2 MiB)."),
                                 Toast.LENGTH_LONG,
                             ).show()
                         }
@@ -355,6 +416,7 @@ class MainActivity : ComponentActivity() {
                 catchupUrl: String? = null,
                 catchupTitle: String? = null,
             ) {
+                selectedChannelKey = channel.key
                 inlineChannel = null
                 val mirrorIdx = mirrorOverride
                     ?: if (state.settings.smartMirrorQos && channel.sources.size > 1 && state.hostQos.isNotEmpty()) {
@@ -392,6 +454,7 @@ class MainActivity : ComponentActivity() {
             }
 
             fun openPlayer(channel: Channel, queue: List<Channel>, mirrorOverride: Int? = null) {
+                selectedChannelKey = channel.key
                 if (state.isChannelLocked(channel)) {
                     pinErrorMsg = null
                     pinUnlockTitle = state.displayNameFor(channel)
@@ -436,6 +499,7 @@ class MainActivity : ComponentActivity() {
             }
 
             fun launchFloatingNow(channel: Channel) {
+                selectedChannelKey = channel.key
                 val lang = state.settings.language
                 if (!FloatingPlayerService.canDrawOverlays(this@MainActivity)) {
                     Toast.makeText(
@@ -671,66 +735,76 @@ class MainActivity : ComponentActivity() {
                                         activeTab = 4
                                     },
                                 )
-                                1 -> ChannelsScreen(
-                                    state = state,
-                                    isTablet = isTablet,
-                                    bottomPadding = bottomSpace,
-                                    onPlayChannel = { ch, q -> openPlayer(ch, q) },
-                                    onToggleFavorite = vm::toggleFavorite,
-                                    onChannelMenu = { menuChannel = it },
-                                    onOpenMultiView = { openMultiView() },
-                                    onSearchChange = vm::setSearchQuery,
-                                    onSelectGroup = vm::setSelectedGroup,
-                                    onSelectPack = {
-                                        inlineChannel = null
-                                        vm.selectPack(it.id)
-                                    },
-                                    onSetViewMode = vm::setViewMode,
-                                    onSetSort = vm::setSort,
-                                    onSetQuality = vm::setSelectedQuality,
-                                    onSetCountry = vm::setSelectedCountry,
-                                    onSetOnlyEpg = vm::setOnlyWithEpg,
-                                    onSetOnlyBackup = vm::setOnlyWithBackup,
-                                    onSetLiveTopic = vm::setLiveTopic,
-                                    onToggleHideGeo = vm::setHideGeoBlocked,
-                                    onClearFilters = vm::clearAllFilters,
-                                    onVoiceSearch = { startVoiceSearch(forEpg = false) },
-                                    inlineChannel = inlineChannel,
-                                    onSelectInlineChannel = { ch ->
-                                        if (ch == null) {
+                                1 -> channelsSaveableStateHolder.SaveableStateProvider("channels") {
+                                    ChannelsScreen(
+                                        state = state,
+                                        isTablet = isTablet,
+                                        bottomPadding = bottomSpace,
+                                        onPlayChannel = { ch, q -> openPlayer(ch, q) },
+                                        onToggleFavorite = vm::toggleFavorite,
+                                        onChannelMenu = { menuChannel = it },
+                                        onOpenMultiView = { openMultiView() },
+                                        onSearchChange = vm::setSearchQuery,
+                                        onSelectGroup = vm::setSelectedGroup,
+                                        onSelectPack = {
+                                            selectedChannelKey = null
                                             inlineChannel = null
-                                        } else if (state.isChannelLocked(ch)) {
-                                            requireParentalPin(state.displayNameFor(ch)) {
+                                            vm.selectPack(it.id)
+                                        },
+                                        onSetViewMode = vm::setViewMode,
+                                        onSetSort = vm::setSort,
+                                        onSetQuality = vm::setSelectedQuality,
+                                        onSetCountry = vm::setSelectedCountry,
+                                        onSetOnlyEpg = vm::setOnlyWithEpg,
+                                        onSetOnlyBackup = vm::setOnlyWithBackup,
+                                        onSetOnlyCatchup = vm::setOnlyWithCatchup,
+                                        onSaveFilterPreset = vm::saveChannelFilterPreset,
+                                        onApplyFilterPreset = vm::applyChannelFilterPreset,
+                                        onDeleteFilterPreset = vm::deleteChannelFilterPreset,
+                                        onSetLiveTopic = vm::setLiveTopic,
+                                        onToggleHideGeo = vm::setHideGeoBlocked,
+                                        onClearFilters = vm::clearAllFilters,
+                                        onVoiceSearch = { startVoiceSearch(forEpg = false) },
+                                        inlineChannel = inlineChannel,
+                                        selectedChannelKey = selectedChannelKey,
+                                        onSelectInlineChannel = { ch ->
+                                            if (ch == null) {
+                                                inlineChannel = null
+                                            } else if (state.isChannelLocked(ch)) {
+                                                selectedChannelKey = ch.key
+                                                requireParentalPin(state.displayNameFor(ch)) {
+                                                    inlineChannel = ch
+                                                    vm.recordChannelOpened(ch, 0)
+                                                }
+                                            } else {
+                                                selectedChannelKey = ch.key
                                                 inlineChannel = ch
                                                 vm.recordChannelOpened(ch, 0)
                                             }
-                                        } else {
-                                            inlineChannel = ch
-                                            vm.recordChannelOpened(ch, 0)
-                                        }
-                                    },
-                                    onFullscreenInline = { ch, q, mirrorIdx ->
-                                        inlineChannel = null
-                                        openPlayer(ch, q, mirrorOverride = mirrorIdx)
-                                    },
-                                    onFloatingChannel = { ch -> launchFloatingNow(ch) },
-                                    onCastChannel = { ch -> castChannel = ch },
-                                    onBackHome = {
-                                        inlineChannel = null
-                                        activeTab = 0
-                                    },
-                                    onOpenGuide = {
-                                        inlineChannel = null
-                                        activeTab = 2
-                                        vm.refreshEpgGrid()
-                                    },
-                                    onOpenSettings = {
-                                        inlineChannel = null
-                                        activeTab = 4
-                                    },
-                                    initialSearchOpen = openLiveSearch,
-                                    initialPackPickerOpen = openLivePackPicker,
-                                )
+                                        },
+                                        onFullscreenInline = { ch, q, mirrorIdx ->
+                                            inlineChannel = null
+                                            openPlayer(ch, q, mirrorOverride = mirrorIdx)
+                                        },
+                                        onFloatingChannel = { ch -> launchFloatingNow(ch) },
+                                        onCastChannel = { ch -> castChannel = ch },
+                                        onBackHome = {
+                                            inlineChannel = null
+                                            activeTab = 0
+                                        },
+                                        onOpenGuide = {
+                                            inlineChannel = null
+                                            activeTab = 2
+                                            vm.refreshEpgGrid()
+                                        },
+                                        onOpenSettings = {
+                                            inlineChannel = null
+                                            activeTab = 4
+                                        },
+                                        initialSearchOpen = openLiveSearch,
+                                        initialPackPickerOpen = openLivePackPicker,
+                                    )
+                                }
                                 2 -> EpgGuideScreen(
                                     state = state,
                                     isTablet = isTablet,
@@ -766,7 +840,19 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onSyncEpg = { vm.syncActivePack(forcePlaylist = false, forceEpg = true) },
                                     onVoiceSearch = { startVoiceSearch(forEpg = true) },
-                                    onPlayCatchup = { ch, prog, url -> openCatchup(ch, state.epgChannels, prog.title, url) },
+                                    onPlayCatchup = { ch, prog, url -> openCatchup(ch, state.allChannels, prog.title, url) },
+                                    onToggleCatchupQueue = { ch, prog ->
+                                        val alreadyQueued = state.catchupQueue.any {
+                                            io.github.fourkings6114.iptv.data.CatchupQueuePolicy.matches(it, prog)
+                                        }
+                                        if (!alreadyQueued && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                            ContextCompat.checkSelfPermission(
+                                                this@MainActivity,
+                                                Manifest.permission.POST_NOTIFICATIONS,
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        vm.toggleCatchupQueue(ch, prog)
+                                    },
                                 )
                                 3 -> SavedScreen(
                                     state = state,
@@ -797,6 +883,21 @@ class MainActivity : ComponentActivity() {
                                     onShareRecording = { rec -> openRecordingExternal(rec, share = true) },
                                     onDeleteRecording = vm::deleteRecording,
                                     onCancelScheduledRecording = vm::cancelScheduledRecording,
+                                    onRequestExactAlarmAccess = {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                            val settingsIntent = Intent(
+                                                android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                                "package:$packageName".toUri(),
+                                            )
+                                            runCatching { startActivity(settingsIntent) }.onFailure {
+                                                Toast.makeText(
+                                                    this@MainActivity,
+                                                    trLang(state.settings.language, "تنظیم دسترسی آلارم دقیق در این دستگاه در دسترس نیست", "Exact-alarm settings are unavailable on this device"),
+                                                    Toast.LENGTH_LONG,
+                                                ).show()
+                                            }
+                                        }
+                                    },
                                     onAddKeywordAlert = { kw -> vm.addKeywordAlert(kw) },
                                     onToggleKeywordAlert = vm::toggleKeywordAlert,
                                     onDeleteKeywordAlert = vm::deleteKeywordAlert,
@@ -810,6 +911,41 @@ class MainActivity : ComponentActivity() {
                                         }
                                         vm.toggleReminder(ch, prog)
                                     },
+                                    onPlayCatchupQueue = { entry ->
+                                        val channel = state.allChannels.firstOrNull { it.key == entry.channelKey }
+                                        if (channel == null) {
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                trLang(state.settings.language, "شبکهٔ صف بازپخش در فهرست فعال پیدا نشد", "Queued channel is not in the active playlist"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        } else {
+                                            val programme = io.github.fourkings6114.iptv.data.EpgProgramme(
+                                                channelIdKey = channel.epgLookupKeys().firstOrNull().orEmpty(),
+                                                startMs = entry.startMs,
+                                                stopMs = entry.stopMs,
+                                                title = entry.title,
+                                            )
+                                            val sourceIndex = io.github.fourkings6114.iptv.data.RecordingSourceSelector.bestIndex(
+                                                channel,
+                                                state.hostQos.associateBy { it.host },
+                                            )
+                                            val source = channel.sources.getOrElse(sourceIndex) { channel.primarySource }
+                                            val url = io.github.fourkings6114.iptv.data.CatchupUrlHelper.buildCatchupUrl(
+                                                channel,
+                                                source.url,
+                                                programme,
+                                            )
+                                            if (url != null) openCatchup(channel, state.allChannels, entry.title, url)
+                                            else Toast.makeText(
+                                                this@MainActivity,
+                                                trLang(state.settings.language, "بازپخش این برنامه دیگر در دسترس نیست", "This replay is no longer available"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    },
+                                    onRemoveCatchupQueue = vm::removeCatchupQueueEntry,
+                                    initialTab = savedInitialTab,
                                 )
                                 else -> HubSettingsScreen(
                                     state = state,
@@ -839,7 +975,7 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v5.json") },
+                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v6.json") },
                                     onImportFavorites = {
                                         requireParentalPin(trLang(state.settings.language, "بازیابی نسخه پشتیبان", "Restore Backup")) {
                                             importLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -939,6 +1075,7 @@ class MainActivity : ComponentActivity() {
                                     onSetInlinePlayerEnabled = vm::setInlinePlayerEnabled,
                                     onSetBatterySaver = vm::setBatterySaver,
                                     onSetSmartWeakNetworkMode = vm::setSmartWeakNetworkMode,
+                                    onSetMobileDataSaver = vm::setMobileDataSaver,
                                     onSetAutoAudioOnlyOnUltraWeak = vm::setAutoAudioOnlyOnUltraWeak,
                                     openChangelogInitially = openChangelogInSettings,
                                     openUpdateInitially = openUpdateSection,
@@ -995,6 +1132,7 @@ class MainActivity : ComponentActivity() {
                                         language = state.settings.language,
                                         onSelect = { idx ->
                                             activeTab = idx
+                                            if (idx != 3) savedInitialTab = 0
                                         },
                                     )
                                 }
@@ -1136,6 +1274,23 @@ class MainActivity : ComponentActivity() {
                             isRunning = state.diagnosticsRunning,
                             hostQos = state.hostQos,
                             onRunProbe = vm::runNetworkDiagnostics,
+                            onCopySafeReport = {
+                                val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                if (clipboard != null) {
+                                    val safeReport = SafeDiagnosticsFormatter.format(
+                                        state.diagnosticReport,
+                                        state.hostQos,
+                                    )
+                                    clipboard.setPrimaryClip(
+                                        ClipData.newPlainText("Sanitized network diagnostics", safeReport),
+                                    )
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        trLang(state.settings.language, "گزارش امن در کلیپ‌بورد کپی شد", "Sanitized report copied"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
                             onClearQos = vm::clearHostQos,
                             onDismiss = { showDiagnosticsSheet = false },
                         )
@@ -1257,6 +1412,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleReminderIntent(intent: Intent?) {
         if (intent == null) return
+        if (intent.getBooleanExtra(io.github.fourkings6114.iptv.catchup.CatchupQueueScheduler.EXTRA_OPEN_QUEUE, false)) {
+            pendingOpenCatchupQueue.value = true
+            return
+        }
         if (intent.getBooleanExtra(SyncWorker.EXTRA_OPEN_SETTINGS_UPDATE, false)) {
             pendingOpenSettingsUpdate.value = true
             return

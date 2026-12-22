@@ -13,6 +13,7 @@ from .icons import write_icons
 from .m3u import attributes, parse, render_m3u, validate_output
 from .privacy import exportable_channel, public_data, sensitive_url
 from .project_epg import file_digest
+from .publication import write_manifest
 from .simple_export import export as export_simple
 from .site_extras import guide_programmes, stage_indian
 from .storage import atomic_write, compact_json_text, json_text, read_json
@@ -48,9 +49,6 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     ):
         raise ValueError("Pages snapshot and successful runtime/playlist counts disagree")
     destination.mkdir(parents=True, exist_ok=True)
-    manifest = read_json(root / "publication.json")
-    if manifest:
-        atomic_write(destination / "publication.json", compact_json_text(manifest))
     report = public_data(dict(snapshot))
     # Update telemetry every successful build, even when the meaningful static
     # snapshot and its original publication timestamp intentionally did not churn.
@@ -128,6 +126,11 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
         atomic_write(destination / name, rendered)
     # Dashboard enrichment is read-only and separate from the primary playlist.
     indian = stage_indian(root, destination)
+    report["site"]["indian_category_playlists"] = [
+        f"indian/{name}"
+        for name in ("movies.m3u", "music.m3u", "favorites.m3u")
+        if (destination / "indian" / name).is_file()
+    ]
     # The one-guide variant only changes the header of already privacy-filtered
     # Pages exports. It never touches published source playlists or directives.
     compatible = []
@@ -210,6 +213,18 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 gap_data = epg_gaps_report(destination / "playlist.m3u", coverage_file, "main")
                 atomic_write(destination / "epg/gaps.json", json_text(public_data(gap_data)))
                 report["site"]["epg_gaps_file"] = "epg/gaps.json"
+                if (destination / "indian/playlist.m3u").is_file():
+                    try:
+                        indian_gaps = epg_gaps_report(
+                            destination / "indian/playlist.m3u", coverage_file, "indian"
+                        )
+                        atomic_write(
+                            destination / "indian/epg/gaps.json",
+                            json_text(public_data(indian_gaps)),
+                        )
+                        report["site"]["indian_epg_gaps_file"] = "indian/epg/gaps.json"
+                    except (OSError, UnicodeError, ValueError, TypeError):
+                        pass
             indian_guide = epg_dir / "indian-guide.xml.gz"
             if (
                 not indian_guide.is_symlink()
@@ -245,6 +260,18 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     stats = root / "build_stats.txt"
     if stats.is_file() and not stats.is_symlink():
         atomic_write(destination / stats.name, stats.read_text(encoding="utf-8"))
+    indian_stats = root / "indian/build_stats.txt"
+    if indian_stats.is_file() and not indian_stats.is_symlink():
+        (destination / "indian").mkdir(parents=True, exist_ok=True)
+        atomic_write(destination / "indian/build_stats.txt", indian_stats.read_text(encoding="utf-8"))
+    # Pages M3Us are privacy-filtered and re-rendered, so their byte digests differ
+    # from the source-checkout publication manifest. Publish manifests for the exact
+    # files clients will fetch, keeping main and Indian bundles independently versioned.
+    write_manifest(destination)
+    indian_playlist = destination / "indian" / "playlist.m3u"
+    if indian_playlist.is_file():
+        write_manifest(indian_playlist.parent)
+
     report["site"]["icons"] = write_icons(destination / "icons")
     from .logo_mirror import copy_logo_mirror
 

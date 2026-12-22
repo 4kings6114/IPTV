@@ -346,6 +346,53 @@ class SecurityAndUpdaterTest {
         assertEquals("custom_epg:src_remote1", decoded[0].toPlaylistPack().epgPath)
         assertEquals("epg/guide.xml.gz", local.toPlaylistPack().epgPath)
 
+        val safeQuery = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_safeq1",
+            name = "Public regional list",
+            m3uUrl = "https://example.org/list.m3u?lang=fa&format=m3u",
+        )
+        val credentialQuery = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_secret1",
+            name = "Account playlist",
+            m3uUrl = "https://iptv.example/get.php?username=alice&password=private&type=m3u_plus",
+        )
+        val signedUrl = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_signed1",
+            name = "Signed playlist",
+            m3uUrl = "https://cdn.example/guide.m3u8?X-Amz-Signature=secret&X-Amz-Credential=account",
+        )
+        val credentialPath = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_pathsec",
+            name = "Provider stream path",
+            m3uUrl = "https://iptv.example/live/alice/private-pass/1234.ts",
+        )
+        val encodedCredentialPath = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_encpath1",
+            name = "Encoded provider path",
+            m3uUrl = "https://iptv.example/live%2Falice%2Fprivate-pass%2F1234.ts",
+        )
+        val credentialedEpg = io.github.fourkings6114.iptv.data.CustomSource(
+            id = "src_epgsec1",
+            name = "Guide with token",
+            m3uUrl = "https://example.org/list.m3u",
+            xmltvUrl = "https://guide.example/guide.xml?access-key-id=private",
+        )
+        assertTrue(io.github.fourkings6114.iptv.data.CustomSourceStore.isBackupSafeRemoteSourceUrl(safeQuery.m3uUrl))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isBackupSafeRemoteSourceUrl(credentialQuery.m3uUrl))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isBackupSafeRemoteSourceUrl(signedUrl.m3uUrl))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isBackupSafeRemoteSourceUrl(credentialPath.m3uUrl))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isBackupSafeRemoteSourceUrl(encodedCredentialPath.m3uUrl))
+        assertFalse(io.github.fourkings6114.iptv.data.CustomSourceStore.isBackupSafeRemoteSourceUrl(credentialedEpg.xmltvUrl))
+        val backupEncoding = io.github.fourkings6114.iptv.data.CustomSourceStore.encodeBackupList(
+            listOf(remote, safeQuery, credentialQuery, signedUrl, credentialPath, encodedCredentialPath, credentialedEpg, local),
+        )
+        assertEquals(2, backupEncoding.sources.length())
+        assertEquals(5, backupEncoding.omittedCredentialedSources)
+        val backupSourcesJson = backupEncoding.sources.toString()
+        for (secret in listOf("alice", "private", "private-pass", "access-key-id")) {
+            assertFalse(backupSourcesJson.contains(secret, ignoreCase = true))
+        }
+
         // Bounded UTF-8 reader enforces safety limit
         val okText = io.github.fourkings6114.iptv.data.CustomSourceStore.readBoundedUtf8(
             "#EXTM3U\n".byteInputStream(),
