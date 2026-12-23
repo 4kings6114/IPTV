@@ -988,6 +988,14 @@ class DownloadsViewTests(unittest.TestCase):
 
         text = downloads_view(self._config(), self._report(), self._report()["publication_sha"])
         self.assertIn("https://github.com/4kings6114/IPTV/releases", text)
+        self.assertIn(
+            "https://github.com/4kings6114/IPTV/releases/download/v0.6.1/4kings-tv-0.6.1-universal.apk",
+            text,
+        )
+        self.assertIn(
+            "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe",
+            text,
+        )
         self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
         self.assertIn("4825", text)
         self.assertIn("archive/playlist-20261222-2045.m3u", text)
