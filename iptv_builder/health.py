@@ -67,7 +67,7 @@ from .manifest_inspect import inspect_smooth as _inspect_smooth_impl
 from .network_safety import (
     NetworkPolicyError,
     network_test_mode,
-    open_public_url,
+    open_pooled_url,
     resolve_public_target,
 )
 
@@ -208,8 +208,10 @@ def retry_after(value: str, maximum: float) -> float:
 
 def urlopen(request, timeout):
     # Follow redirects ourselves so destinations share host limits and are
-    # individually checked/pinned rather than delegated to urllib.
-    return open_public_url(request, timeout, follow_redirects=False)
+    # individually checked/pinned rather than delegated to urllib. Connections
+    # come from a keep-alive pool of previously validated, DNS-pinned sockets;
+    # redirect and error semantics are identical to follow_redirects=False.
+    return open_pooled_url(request, timeout)
 
 
 def _open_url(request, timeout, settings):
