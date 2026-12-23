@@ -1,5 +1,9 @@
 # 4Kings TV Desktop changelog
 
+## Unreleased
+
+- Applied the selected Aurora settings redesign: full-width grouped section tiles above the active settings panel, teal focus/selection states, and refreshed gradient cards with theme-aware light styling.
+
 ## 1.14.9 — Windows test release
 
 - Fixed Settings opening so its navigation and active panel paint before saved preferences and optional summaries are synchronized; large detail lists render after the settings shell is visible.
