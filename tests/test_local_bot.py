@@ -1165,3 +1165,137 @@ class DownloadsViewTests(unittest.TestCase):
                     "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe",
                     text,
                 )
+
+
+class CompactUpdateDesignTests(unittest.TestCase):
+    """Design review: compact update notifications, readable times, topic-focused /changes."""
+
+    def _config(self):
+        return Config(
+            token="12345:abcdefghijklmnopqrstuvwxyzABCDEFG",
+            repository="4kings6114/IPTV",
+            branch="main",
+        )
+
+    def _report(self):
+        return {
+            "generated_at": "2026-12-22T20:45:47.972882+00:00",
+            "channels": 4825,
+            "added": 8,
+            "removed": 61,
+            "changed_urls": 253,
+            "recovered": 49,
+            "alternatives": {"channels_with_alternative": 978},
+            "publication_sha": "a8d15e3ff872a92db7c9c49e3a5982a600034433",
+        }
+
+    def test_update_summary_is_compact_and_points_to_details(self):
+        from local_bot.iptv_bot.views import update_summary
+
+        text = update_summary(self._config(), self._report(), self._report()["publication_sha"])
+        self.assertIn("✅ پلی‌لیست به‌روز شد", text)
+        self.assertIn("🕒 2026-12-22 20:45 UTC · rev a8d15e3", text)
+        self.assertIn("📺 4825 شبکه", text)
+        self.assertIn("➕8 ➖61 🔗253 ♻️49", text)
+        self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
+        self.assertIn("🗄 آرشیو: playlist-20261222-2045.m3u", text)
+        self.assertIn("جزئیات: /stats · /changes · /health · /version", text)
+        # No wall of technical details or per-channel names.
+        for noise in (
+            "پوشش EPG",
+            "منابع:",
+            "تست‌شده",
+            "کش سالم",
+            "تضمین پخش لحظه‌ای",
+            "github.com/4kings6114/IPTV/commit",
+            "• ",
+        ):
+            self.assertNotIn(noise, text)
+
+    def test_update_summary_initial_and_no_changes(self):
+        from local_bot.iptv_bot.views import update_summary
+
+        text = update_summary(self._config(), self._report(), "a" * 40, initial=True)
+        self.assertIn("📌 شروع پایش — آخرین انتشار", text)
+        quiet = {"generated_at": "2026-12-22T20:45:47+00:00", "channels": 10}
+        text = update_summary(self._config(), quiet, "a" * 40)
+        self.assertIn("تغییرات: بدون تغییر", text)
+
+    def test_changes_view_lists_channels_without_stats_dump(self):
+        from local_bot.iptv_bot.views import changes_view
+
+        report = self._report()
+        report["changes"] = {
+            "added_channels": ["Added One"],
+            "removed_channels": ["Removed One"],
+            "recovered_channels": ["Recovered One"],
+        }
+        text = changes_view(self._config(), report, report["publication_sha"])
+        self.assertIn("🔄 آخرین تغییرات انتشار", text)
+        self.assertIn("➕ اضافه: 8 | ♻️ بازیابی: 49 | ➖ حذف: 61 | 🔗 تغییر آدرس: 253", text)
+        self.assertIn("• Added One", text)
+        self.assertIn("• Removed One", text)
+        self.assertIn("• Recovered One", text)
+        self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
+        self.assertNotIn("پوشش EPG", text)
+        self.assertNotIn("منابع:", text)
+        self.assertNotIn("تست واقعی ffmpeg", text)
+
+    def test_format_time_is_compact_utc(self):
+        from local_bot.iptv_bot.views import format_time
+
+        self.assertEqual(format_time("2026-12-22T20:45:47.972882+00:00"), "2026-12-22 20:45 UTC")
+        self.assertEqual(format_time("2026-11-20T11:00:00Z"), "2026-11-20 11:00 UTC")
+        self.assertEqual(format_time(None), "نامشخص")
+        self.assertEqual(format_time(""), "نامشخص")
+        self.assertEqual(format_time("not-a-date"), "not-a-date")
+
+    def test_summary_and_stats_render_alternatives_dict_as_number(self):
+        from local_bot.iptv_bot.views import stats
+
+        report = self._report()
+        text = summary(self._config(), report, report["publication_sha"])
+        self.assertIn("دارای جایگزین: 978", text)
+        self.assertNotIn("channels_with_alternative", text)
+        st = stats(report)
+        self.assertIn("دارای جایگزین: 978", st)
+        self.assertNotIn("channels_with_alternative", st)
+
+    def test_menu_layout_shorter_labels_keep_every_button(self):
+        buttons = [button for row in MENU["keyboard"] for button in row]
+        self.assertEqual(len(buttons), 29)
+        for label in ("🚨 هشدارها", "🔁 با جایگزین", "📺 Smart TV", "❓ راهنما"):
+            self.assertIn(label, buttons)
+        for label in ("📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u", "🇮🇷 فارسی", "🇮🇳 هندی"):
+            self.assertIn(label, buttons)
+
+    def test_old_and_new_menu_labels_both_still_dispatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tg = Mock()
+            gh = Mock()
+            gh.latest_run.return_value = {"id": 1, "status": "completed", "conclusion": "success"}
+            gh.commits.return_value = [SHA_A]
+            gh.report.return_value = published()
+            bot = Bot(Config(TOKEN, owner_chat_id=42), Path(tmp), tg, gh)
+            bot.report = compact_report(published())
+            bot.state["report_sha"] = SHA_A
+            for label in ("⚙️ راهنما", "❓ راهنما"):
+                with self.subTest(label=label):
+                    tg.reset_mock()
+                    bot.handle_update(update(label))
+                    self.assertIn("راهنمای بات محلی", tg.send.call_args.args[1])
+            for label in ("🔁 اصلی + جایگزین دستی", "🔁 با جایگزین"):
+                with self.subTest(label=label):
+                    tg.reset_mock()
+                    bot.handle_update(update(label))
+                    self.assertIn("playlist-alternatives.m3u", tg.send.call_args.args[1])
+            for label in ("📺 تلویزیون هوشمند (Smart TV)", "📺 Smart TV"):
+                with self.subTest(label=label):
+                    tg.reset_mock()
+                    bot.handle_update(update(label))
+                    self.assertIn("profile-smart-tv.m3u", tg.send.call_args.args[1])
+            for label in ("🚨 هشدار شبکه‌ها", "🚨 هشدارها"):
+                with self.subTest(label=label):
+                    tg.reset_mock()
+                    bot.handle_update(update(label))
+                    self.assertTrue(tg.send.called)

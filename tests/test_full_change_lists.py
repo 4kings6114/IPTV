@@ -117,7 +117,7 @@ class LocalBotFullChangesTests(unittest.TestCase):
         self.assertIn("➕ شبکه‌های اضافه‌شده (47):", text)
         self.assertIn("17 مورد دیگر", text)
 
-    def test_bot_delivers_all_names_inline_up_to_limit(self):
+    def test_bot_sends_compact_update_and_full_lists_only_via_changes_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             tg = Mock()
             gh = Mock()
@@ -129,14 +129,30 @@ class LocalBotFullChangesTests(unittest.TestCase):
 
             bot.check_publications(0)
 
+            # The automatic update notification is compact: no per-channel names.
             tg.send.assert_called_once()
             tg.send_document.assert_not_called()
             sent_text = tg.send.call_args.args[1]
-            self.assertIn("• Added Channel 040", sent_text)
-            self.assertIn("• Removed Channel 035", sent_text)
-            self.assertIn("• Recovered Channel 005", sent_text)
+            self.assertIn("پلی‌لیست به‌روز شد", sent_text)
+            self.assertNotIn("• Added Channel", sent_text)
+            self.assertNotIn("پوشش EPG", sent_text)
+            self.assertIn("/changes", sent_text)
 
-    def test_bot_attaches_txt_document_when_changes_exceed_inline_limit(self):
+            # The /changes command still lists every added/recovered/removed channel.
+            tg.reset_mock()
+            bot.handle_update(
+                {
+                    "update_id": 1,
+                    "message": {"chat": {"id": 42, "type": "private"}, "from": {"id": 42}, "text": "/changes"},
+                }
+            )
+            tg.send_document.assert_not_called()
+            changes_text = tg.send.call_args.args[1]
+            self.assertIn("• Added Channel 040", changes_text)
+            self.assertIn("• Removed Channel 035", changes_text)
+            self.assertIn("• Recovered Channel 005", changes_text)
+
+    def test_changes_command_attaches_txt_document_when_changes_exceed_inline_limit(self):
         added = INLINE_CHANGES_LIMIT // 2 + 10
         removed = INLINE_CHANGES_LIMIT // 2 + 10
         with tempfile.TemporaryDirectory() as tmp:
@@ -148,9 +164,19 @@ class LocalBotFullChangesTests(unittest.TestCase):
             bot = Bot(Config(TOKEN, owner_chat_id=42), Path(tmp), tg, gh)
             bot.state["last_seen"] = SHA_A
 
+            # The automatic notification stays compact even for huge changes.
             bot.check_publications(0)
-
             tg.send.assert_called_once()
+            tg.send_document.assert_not_called()
+
+            # Manual /changes sends the head message plus the full .txt document.
+            tg.reset_mock()
+            bot.handle_update(
+                {
+                    "update_id": 1,
+                    "message": {"chat": {"id": 42, "type": "private"}, "from": {"id": 42}, "text": "/changes"},
+                }
+            )
             self.assertIn("فایل متنی ضمیمه", tg.send.call_args.args[1])
             tg.send_document.assert_called_once()
             _, filename, payload = tg.send_document.call_args.args[:3]
