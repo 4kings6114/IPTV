@@ -1753,11 +1753,16 @@ class Bot:
                 )
             )
         elif command == "/downloads" or text in {"📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u"}:
+            try:
+                releases = self.github.latest_release_assets()
+            except ServiceError:
+                releases = None
             self.send(
                 downloads_view(
                     self.config,
                     self.report,
                     self.report.get("publication_sha", self.state.get("report_sha", "")),
+                    releases,
                 )
             )
         elif command == "/search":

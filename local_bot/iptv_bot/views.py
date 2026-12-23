@@ -222,18 +222,40 @@ def _release_asset(config, tag, asset):
     return f"https://github.com/{config.repository}/releases/download/{tag}/{quote(asset)}"
 
 
-def downloads_view(config, report, sha):
-    """Direct download links for the latest Android app, Windows software, and the M3U playlist."""
-    releases = f"https://github.com/{config.repository}/releases"
-    # Latest published assets (kept in sync with the Releases page).
-    android_apk = _release_asset(config, "v0.6.1", "4kings-tv-0.6.1-universal.apk")
-    windows_setup = _release_asset(config, "desktop-v1.14.4", "4KingsTV-Desktop-1.14.4-Setup.exe")
+# Fallback assets used only when the live Releases lookup is unavailable.
+_FALLBACK_ANDROID = ("v0.6.1", "4kings-tv-0.6.1-universal.apk")
+_FALLBACK_WINDOWS = ("desktop-v1.14.4", "4KingsTV-Desktop-1.14.4-Setup.exe")
+
+
+def _version_label(tag):
+    return (tag or "").removeprefix("desktop-").removeprefix("v") or (tag or "")
+
+
+def _asset_entry(releases, key, fallback):
+    """Live {"tag","asset"} pair when present and well-formed, else the fallback."""
+    item = releases.get(key) if isinstance(releases, dict) else None
+    tag = item.get("tag") if isinstance(item, dict) else None
+    asset = item.get("asset") if isinstance(item, dict) else None
+    if isinstance(tag, str) and isinstance(asset, str) and tag and asset:
+        return tag, asset
+    return fallback
+
+
+def downloads_view(config, report, sha, releases=None):
+    """Direct download links for the latest Android app, Windows software, and the M3U playlist.
+
+    `releases` may carry live {"android"/"windows": {"tag","asset"}} data from the
+    GitHub Releases API; without it, built-in fallbacks keep every link working.
+    """
+    page = f"https://github.com/{config.repository}/releases"
+    android_tag, android_apk = _asset_entry(releases, "android", _FALLBACK_ANDROID)
+    windows_tag, windows_setup = _asset_entry(releases, "windows", _FALLBACK_WINDOWS)
     lines = ["📲 دانلودها — آخرین نسخه‌ها"]
-    lines.append("🤖 اندروید (APK نسخه 0.6.1):")
-    lines.append(android_apk)
-    lines.append("💻 ویندوز / دسکتاپ (نسخه 1.14.4):")
-    lines.append(windows_setup)
-    lines.append(f"📦 سایر معماری‌ها و نسخه‌ها: {releases}")
+    lines.append(f"🤖 اندروید (APK نسخه {_version_label(android_tag)}):")
+    lines.append(_release_asset(config, android_tag, android_apk))
+    lines.append(f"💻 ویندوز / دسکتاپ (نسخه {_version_label(windows_tag)}):")
+    lines.append(_release_asset(config, windows_tag, windows_setup))
+    lines.append(f"📦 سایر معماری‌ها و نسخه‌ها: {page}")
     channels = report.get("channels") if isinstance(report, dict) else None
     lines.append("")
     lines.append("📄 آخرین فایل پلی‌لیست (M3U)" + (f" — {channels} شبکه" if channels else "") + ":")

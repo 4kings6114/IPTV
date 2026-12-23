@@ -315,6 +315,23 @@ class LocalBotTests(unittest.TestCase):
         self.bot.handle_update(update("/status"))
         self.assertIn("دسترس نیست", self.telegram.send.call_args.args[1])
 
+    def test_downloads_uses_live_release_assets_and_falls_back_on_error(self):
+        self.bot.report = compact_report(published())
+        self.bot.state["report_sha"] = SHA_A
+        self.github.latest_release_assets.return_value = {
+            "android": {"tag": "v9.9.9", "asset": "app-9.9.9-universal.apk"},
+            "windows": {"tag": "desktop-v9.9.9", "asset": "Setup-9.9.9-Setup.exe"},
+        }
+        self.bot.handle_update(update("/downloads"))
+        text = self.telegram.send.call_args.args[1]
+        self.assertIn("releases/download/v9.9.9/app-9.9.9-universal.apk", text)
+        self.assertIn("releases/download/desktop-v9.9.9/Setup-9.9.9-Setup.exe", text)
+        self.github.latest_release_assets.side_effect = ServiceError("GitHub")
+        self.bot.handle_update(update("/downloads"))
+        text = self.telegram.send.call_args.args[1]
+        self.assertIn("releases/download/v0.6.1/4kings-tv-0.6.1-universal.apk", text)
+        self.assertIn("releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe", text)
+
     def test_failed_send_does_not_discard_telegram_update(self):
         self.telegram.updates.return_value = [update("/links", update_id=5)]
         self.telegram.send.side_effect = ServiceError("Telegram", 500)
@@ -596,6 +613,71 @@ class LocalEnhancementNetworkTests(unittest.TestCase):
         with patch("local_bot.iptv_bot.network.request_json", return_value=[{"sha": None}]):
             with self.assertRaises(ServiceError):
                 GitHub(Config(TOKEN)).commits(with_messages=True)
+
+    @staticmethod
+    def _releases_rows():
+        return [
+            {
+                "tag_name": "desktop-v1.14.5-test",
+                "prerelease": True,
+                "assets": [
+                    {"name": "4KingsTV-Desktop-1.14.5-Setup.exe"},
+                    {"name": "4KingsTV-Desktop-1.14.5-win-x64-unpacked.zip"},
+                ],
+            },
+            {
+                "tag_name": "desktop-v1.14.4",
+                "prerelease": False,
+                "assets": [
+                    {"name": "4KingsTV-Desktop-1.14.4-Setup.exe"},
+                    {"name": "4KingsTV-Desktop-1.14.4-win-x64-unpacked.zip"},
+                ],
+            },
+            {"tag_name": "v0.7.0", "draft": True, "assets": [{"name": "4kings-tv-0.7.0-universal.apk"}]},
+            {
+                "tag_name": "v0.6.1",
+                "assets": [
+                    {"name": "4kings-tv-0.6.1-arm64-v8a.apk"},
+                    {"name": "4kings-tv-0.6.1-universal.apk"},
+                    {"name": "4kings-tv-0.6.1-x86_64.apk"},
+                ],
+            },
+        ]
+
+    def test_latest_release_assets_pick_stable_universal_apk_and_setup(self):
+        with patch(
+            "local_bot.iptv_bot.network.request_json", return_value=self._releases_rows()
+        ):
+            out = GitHub(Config(TOKEN)).latest_release_assets()
+        self.assertEqual(out["android"], {"tag": "v0.6.1", "asset": "4kings-tv-0.6.1-universal.apk"})
+        self.assertEqual(
+            out["windows"],
+            {"tag": "desktop-v1.14.4", "asset": "4KingsTV-Desktop-1.14.4-Setup.exe"},
+        )
+
+    def test_latest_release_assets_cache_avoids_repeat_calls(self):
+        with patch(
+            "local_bot.iptv_bot.network.request_json", return_value=self._releases_rows()
+        ) as request:
+            github = GitHub(Config(TOKEN))
+            first = github.latest_release_assets()
+            second = github.latest_release_assets()
+        self.assertEqual(first, second)
+        self.assertEqual(request.call_count, 1)
+
+    def test_latest_release_assets_reject_malformed_payloads(self):
+        for payload in ({"workflow_runs": []}, "nope", [5]):
+            with self.subTest(payload=payload):
+                with patch("local_bot.iptv_bot.network.request_json", return_value=payload):
+                    with self.assertRaises(ServiceError):
+                        GitHub(Config(TOKEN)).latest_release_assets()
+
+    def test_latest_release_assets_skip_junk_rows(self):
+        with patch(
+            "local_bot.iptv_bot.network.request_json",
+            return_value=[{"tag_name": 5, "assets": "bad"}, {"tag_name": "v1", "assets": "bad"}],
+        ):
+            self.assertEqual(GitHub(Config(TOKEN)).latest_release_assets(), {})
 
     def test_dispatch_workflow_sends_all_new_inputs(self):
         config = Config(TOKEN, allow_workflow_dispatch=True)
@@ -999,3 +1081,47 @@ class DownloadsViewTests(unittest.TestCase):
         self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
         self.assertIn("4825", text)
         self.assertIn("archive/playlist-20261222-2045.m3u", text)
+
+    def test_downloads_view_prefers_live_release_assets_over_fallbacks(self):
+        from local_bot.iptv_bot.views import downloads_view
+
+        releases = {
+            "android": {"tag": "v0.7.0", "asset": "4kings-tv-0.7.0-universal.apk"},
+            "windows": {"tag": "desktop-v1.15.0", "asset": "4KingsTV-Desktop-1.15.0-Setup.exe"},
+        }
+        text = downloads_view(
+            self._config(), self._report(), self._report()["publication_sha"], releases
+        )
+        self.assertIn(
+            "https://github.com/4kings6114/IPTV/releases/download/v0.7.0/4kings-tv-0.7.0-universal.apk",
+            text,
+        )
+        self.assertIn(
+            "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.15.0/4KingsTV-Desktop-1.15.0-Setup.exe",
+            text,
+        )
+        self.assertIn("نسخه 0.7.0", text)
+        self.assertIn("نسخه 1.15.0", text)
+        self.assertNotIn("v0.6.1", text)
+
+    def test_downloads_view_malformed_live_entries_fall_back(self):
+        from local_bot.iptv_bot.views import downloads_view
+
+        for releases in (
+            {"android": {"tag": 5, "asset": None}, "windows": "bad"},
+            {"android": {}, "windows": {}},
+            "not-a-dict",
+            None,
+        ):
+            with self.subTest(releases=releases):
+                text = downloads_view(
+                    self._config(), self._report(), self._report()["publication_sha"], releases
+                )
+                self.assertIn(
+                    "https://github.com/4kings6114/IPTV/releases/download/v0.6.1/4kings-tv-0.6.1-universal.apk",
+                    text,
+                )
+                self.assertIn(
+                    "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe",
+                    text,
+                )
