@@ -25,6 +25,7 @@ public static class M3uParser
 
         var lines = content.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         Channel? current = null;
+        var byIdentity = new Dictionary<(string Name, string Group), Channel>();
 
         foreach (var raw in lines)
         {
@@ -59,12 +60,11 @@ public static class M3uParser
                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == "rtsp" || uri.Scheme == "rtmp"))
             {
                 current.Urls.Add(line);
-                // Merge duplicates by name+group+first URL identity.
-                var existing = result.Channels.FirstOrDefault(c =>
-                    string.Equals(c.Name, current.Name, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(c.Group, current.Group, StringComparison.OrdinalIgnoreCase));
-                if (existing == null)
+                // Merge duplicates by name+group identity; indexed so large playlists stay fast.
+                var identity = (current.Name.ToUpperInvariant(), current.Group.ToUpperInvariant());
+                if (!byIdentity.TryGetValue(identity, out var existing))
                 {
+                    byIdentity[identity] = current;
                     result.Channels.Add(current);
                 }
                 else
@@ -115,7 +115,7 @@ public static class M3uParser
         }
 
         var name = line;
-        var comma = line.LastIndexOf(',');
+        var comma = FindTitleSeparator(line);
         if (comma >= 0 && comma + 1 < line.Length)
             name = line[(comma + 1)..].Trim();
         if (string.IsNullOrWhiteSpace(name))
@@ -134,6 +134,18 @@ public static class M3uParser
             TvgId = tvgId ?? "",
             Quality = quality
         };
+    }
+
+    // The title starts after the first comma outside quoted attributes, so it may contain commas itself.
+    private static int FindTitleSeparator(string line)
+    {
+        var quoted = false;
+        for (var i = 0; i < line.Length; i++)
+        {
+            if (line[i] == '"') quoted = !quoted;
+            else if (line[i] == ',' && !quoted) return i;
+        }
+        return line.LastIndexOf(',');
     }
 
     private static string InferQuality(string name)

@@ -1,5 +1,67 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.2 — Windows release
+
+- Fixed Settings sections and Apply settings that did not react to the mouse: the native libVLC video window stayed on top of the page, even when it was not in use, and took every click in the player area.
+- Fixed the black picture on HLS channels, which played underneath that same window.
+- The libVLC picture now makes way for Settings, dialogs and menus, and returns afterwards.
+- libVLC is loaded on first use instead of at every start, and ships with a plugin index so it loads faster.
+- Fixed the freeze a few seconds after start-up: the TV guide is now read once, in a background thread, instead of twice on the window's own thread.
+- HLS streams with a video format the browser engine cannot decode, such as MPEG-2, now move on to libVLC.
+- The Windows build now starts the packaged app and checks it with real mouse input and test streams.
+
+## 1.15.1 — Windows release
+
+- Fixed Settings opening empty: two stray closing tags pushed the Settings view outside the visible window.
+- Made the settings tiles compact and bring the chosen section into view, so its options are visible in small windows.
+- Replaced the native text prompt, which Electron does not support, with an in-app dialog. Channel actions (rename, pin, hide, lock, reminder), source and profile naming, and channel-number entry work again.
+- Pinned channels are now listed first, and channel numbers of favorites and recents are kept.
+- Play works again after Stop or a failed attempt.
+- Streams the browser engine cannot open, such as raw MPEG-TS, now fall back to the embedded libVLC engine in Auto mode.
+- An active parental lock can no longer be cleared, replaced, or disabled without the PIN.
+- The update check ignores test pre-releases and looks past the 10 newest releases.
+- A local playlist too large for permanent storage no longer stops other settings from being saved.
+- Dropped files are validated before they are added; XMLTV times without seconds are accepted; duplicate reminders with an EPG offset are prevented.
+- Fixed channel-list scroll drift, the unreadable language button, two untranslated settings labels, and the missing active state on the Settings button.
+- The TV guide is refreshed from the network after start-up, and Refresh EPG no longer reloads the old disk cache. An XMLTV file you imported is still kept.
+- Keyboard shortcuts and channel numbers work after clicking a button, and both Pin controls share one state.
+- Starting the app twice focuses the running window instead of opening a copy whose settings are not saved.
+- Opening VLC reports a launch failure instead of raising an unhandled error, and the remaining main-process handlers verify the calling page.
+
+## 1.15.0 — Windows test release
+
+- Applied the selected Aurora settings redesign: full-width grouped section tiles above the active settings panel, teal focus/selection states, and refreshed gradient cards with theme-aware light styling.
+
+## 1.14.9 — Windows test release
+
+- Fixed Settings opening so its navigation and active panel paint before saved preferences and optional summaries are synchronized; large detail lists render after the settings shell is visible.
+- Removed the dedicated Indian playlist from the Windows desktop catalog and clear its legacy cached playlist on upgrade. The repository's Indian playlist remains available to other clients.
+- Migrates installs that last selected the retired Indian desktop pack back to the main playlist.
+
+## 1.14.8 — Windows test release
+
+- Prevented renderer hangs while opening large playlists by yielding between M3U parsing chunks, including primary, mirror, local-cache, local-file, and playlist-diff processing.
+- Made the Settings view paint before building its data-heavy summaries and accelerated repeated channel lookups.
+- Fixed the volume slider/reset-button overlap with a dedicated responsive layout track.
+- Includes the 1.14.7 player/settings redesign and libVLC fullscreen and mini-player layout synchronization fix.
+
+## 1.14.7 — Windows test release
+
+- Reorganized the player controls so channel transport and volume have a balanced, prominent layout; less-frequent playback options now live in an accessible expandable panel grouped by purpose.
+- Refined the settings inspector with a responsive section navigator, visible keyboard focus/active state, and a localized appearance preview while preserving the existing visual palette.
+- Includes the libVLC fullscreen and mini-player native layout synchronization fix from 1.14.6.
+
+## 1.14.6 — Windows test release
+
+- Fixed libVLC fullscreen to use the native player layout API instead of fullscreening only the DOM container.
+- Resyncs native libVLC video bounds after entering or leaving mini-player mode, and exits libVLC fullscreen correctly with Escape.
+
+## 1.14.5 — Windows test release
+
+- Added observed-buffer guidance after real playback stalls; suggestions never change buffer settings automatically.
+- Added local codec-family comparison between reported HLS codecs and device-declared capabilities; no stream probing or automatic codec installation.
+- Added a session-local playback summary for play time, stalls, and time by playback engine; stream URLs are not recorded.
+
 ## 1.14.4 — Windows release
 
 - Added an explicit playback-engine preference and visible active-engine state, with bounded same-source fallback between supported engines for eligible media errors; no background stream probing is used.
