@@ -226,10 +226,15 @@ public class EpgService
             {
                 await src.CopyToAsync(dst, ct);
             }
-            IOFile.Move(tmp, cachePath, overwrite: true);
 
-            await using var fs = IOFile.OpenRead(cachePath);
-            return await ParseXmltvStreamAsync(fs, cachePath.EndsWith(".gz", StringComparison.OrdinalIgnoreCase), ct);
+            // Parse before replacing the cache so a broken download cannot overwrite a good guide.
+            XDocument doc;
+            await using (var fs = IOFile.OpenRead(tmp))
+            {
+                doc = await ParseXmltvStreamAsync(fs, cachePath.EndsWith(".gz", StringComparison.OrdinalIgnoreCase), ct);
+            }
+            IOFile.Move(tmp, cachePath, overwrite: true);
+            return doc;
         }
         catch
         {
@@ -418,19 +423,20 @@ public class EpgService
         if (string.IsNullOrWhiteSpace(value)) return false;
         value = value.Trim();
 
-        var m = Regex.Match(value, @"^(\d{14})\s*([+-])(\d{2})(\d{2})$");
+        var m = Regex.Match(value, @"^(\d{12})(\d{2})?\s*([+-])(\d{2})(\d{2})$");
         if (m.Success)
         {
-            var dtPart = m.Groups[1].Value;
-            var sign = m.Groups[2].Value;
-            var hh = m.Groups[3].Value;
-            var mm = m.Groups[4].Value;
+            // Seconds are optional in XMLTV.
+            var dtPart = m.Groups[1].Value + (m.Groups[2].Success ? m.Groups[2].Value : "00");
+            var sign = m.Groups[3].Value;
+            var hh = m.Groups[4].Value;
+            var mm = m.Groups[5].Value;
             var normalized = $"{dtPart} {sign}{hh}:{mm}";
             if (DateTimeOffset.TryParseExact(normalized, "yyyyMMddHHmmss zzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out dto))
                 return true;
         }
 
-        if (DateTime.TryParseExact(value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var dt))
+        if (DateTime.TryParseExact(value, new[] { "yyyyMMddHHmmss", "yyyyMMddHHmm" }, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var dt))
         {
             dto = new DateTimeOffset(dt, TimeSpan.Zero);
             return true;

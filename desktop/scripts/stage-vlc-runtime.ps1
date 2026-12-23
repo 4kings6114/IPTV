@@ -38,6 +38,15 @@ foreach ($optionalDirectory in @('lua', 'locale')) {
   if (Test-Path $optionalPath) { Copy-Item -Path $optionalPath -Destination $targetPath -Recurse -Force }
 }
 
+# Without a plugin index libVLC opens every plugin DLL each time it starts, which freezes the app for seconds.
+$cacheGenerator = Join-Path $sourcePath 'vlc-cache-gen.exe'
+if (-not (Test-Path $cacheGenerator)) { throw 'VLC archive did not contain vlc-cache-gen.exe.' }
+$targetPlugins = (Resolve-Path (Join-Path $targetPath 'plugins')).Path
+& $cacheGenerator $targetPlugins | Out-Host
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $targetPlugins 'plugins.dat'))) {
+  throw 'Could not generate the VLC plugin index.'
+}
+
 $licenseRoot = Join-Path $targetPath 'licenses'
 $licenseFiles = Get-ChildItem -Path $sourcePath -File -Recurse | Where-Object {
   $_.Name -match '^(COPYING|LICENSE|LICENCE|NOTICE|COPYRIGHT)([-_.].*)?$'

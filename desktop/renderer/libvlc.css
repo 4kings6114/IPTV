@@ -2,3 +2,9 @@
 .player-video-wrap.libvlc-active > #video {
   visibility: hidden !important;
 }
+
+/* The addon's fullscreen style turns off pointer events for the page; the player must stay hit-testable,
+   because the native picture is shown only where the player is the topmost element. */
+body.evp-player-fullscreen #playerVideoWrap {
+  pointer-events: auto !important;
+}

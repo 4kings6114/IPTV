@@ -23,6 +23,9 @@ let activeStreamHeaders = {
 let libVlcPlayer = null;
 let libVlcStatus = { available: false, reason: 'not-initialized' };
 let libVlcIsPlaying = false;
+let libVlcPlayerPromise = null;
+let libVlcSurfaceVisible = false;
+let libVlcRequestId = 0;
 
 const MEDIA_EXT_RE = /\.(m3u8?|ts|m4s|mp4|mkv|aac|mp3|vtt|key)(\?|#|$)/i;
 
@@ -129,18 +132,46 @@ function resolveLibVlcDirectory() {
   return null;
 }
 
-async function initializeLibVlcPlayer() {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
+// Loading libVLC blocks the main process for seconds, so start-up only checks that the runtime is there.
+function detectLibVlcRuntime() {
+  if (libVlcPlayer) return;
   const runtime = resolveLibVlcDirectory();
-  if (!runtime) {
-    libVlcStatus = { available: false, reason: app.isPackaged ? 'runtime-not-bundled' : 'runtime-not-found' };
-    publishLibVlcStatus();
-    return;
-  }
+  libVlcStatus = runtime
+    ? { available: true, bundled: runtime.bundled, reason: '' }
+    : { available: false, reason: app.isPackaged ? 'runtime-not-bundled' : 'runtime-not-found' };
+  publishLibVlcStatus();
+}
 
+// libVLC draws into a native child window that sits above the whole page: it hides HTML video and
+// takes every click in its area. Keep it hidden unless the page says the libVLC picture is on show.
+function applyLibVlcSurfaceVisibility() {
+  if (!libVlcPlayer || !libVlcPlayer.isEmbedded()) return;
+  const { getBinding } = require('electron-vlc-player/dist/native');
+  getBinding().setPlayerWindowVisible(libVlcPlayer.playerId, libVlcSurfaceVisible);
+  if (libVlcSurfaceVisible) libVlcPlayer.notifyLayoutChange();
+}
+
+function setLibVlcSurfaceVisible(visible) {
+  if (libVlcSurfaceVisible === visible) return;
+  libVlcSurfaceVisible = visible;
+  applyLibVlcSurfaceVisibility();
+}
+
+function ensureLibVlcPlayer() {
+  if (libVlcPlayer) return Promise.resolve(libVlcPlayer);
+  if (!libVlcPlayerPromise) {
+    libVlcPlayerPromise = createLibVlcPlayer().finally(() => { libVlcPlayerPromise = null; });
+  }
+  return libVlcPlayerPromise;
+}
+
+async function createLibVlcPlayer() {
+  const runtime = resolveLibVlcDirectory();
+  if (!runtime || !mainWindow || mainWindow.isDestroyed()) return null;
+  let player = null;
   try {
     const { VlcPlayer } = require('electron-vlc-player');
-    const player = new VlcPlayer({
+    player = new VlcPlayer({
       window: mainWindow,
       container: '#playerVideoWrap',
       vlcDir: runtime.directory,
@@ -150,9 +181,12 @@ async function initializeLibVlcPlayer() {
       locale: 'en',
     });
     await player.embed();
+    if (isQuitting || !mainWindow || mainWindow.isDestroyed()) {
+      player.destroy();
+      return null;
+    }
     libVlcPlayer = player;
-    libVlcStatus = { available: true, bundled: runtime.bundled, reason: '' };
-    publishLibVlcStatus();
+    applyLibVlcSurfaceVisibility();
 
     for (const eventName of ['playing', 'paused', 'stopped', 'buffering', 'error', 'endReached']) {
       player.on(eventName, () => {
@@ -163,13 +197,23 @@ async function initializeLibVlcPlayer() {
         }
       });
     }
+    return player;
   } catch (error) {
+    try { if (player) player.destroy(); } catch (_) { /* best effort */ }
     libVlcPlayer = null;
     libVlcIsPlaying = false;
     libVlcStatus = { available: false, reason: 'initialization-failed' };
     publishLibVlcStatus();
     console.warn('[libVLC] Embedded engine initialization failed:', String(error && error.message || error));
+    return null;
   }
+}
+
+function stopLibVlcPlayback() {
+  libVlcRequestId++;
+  libVlcIsPlaying = false;
+  setLibVlcSurfaceVisible(false);
+  if (libVlcPlayer) libVlcPlayer.stop();
 }
 
 function createWindow() {
@@ -198,11 +242,13 @@ function createWindow() {
     mainWindow.show();
   });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  mainWindow.webContents.once('did-finish-load', () => {
-    initializeLibVlcPlayer().catch((error) => {
-      console.warn('[libVLC] Initialization failed:', String(error && error.message || error));
-    });
-  });
+  mainWindow.webContents.on('did-finish-load', detectLibVlcRuntime);
+  // A reloaded or crashed page no longer controls the native video window.
+  const releaseLibVlc = () => {
+    try { stopLibVlcPlayback(); } catch (_) { /* best effort */ }
+  };
+  mainWindow.webContents.on('did-start-loading', releaseLibVlc);
+  mainWindow.webContents.on('render-process-gone', releaseLibVlc);
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
@@ -217,7 +263,19 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+// A second copy would share the same profile folder, where Chromium locks storage,
+// so its settings would not be saved. Focus the running window instead.
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) app.quit();
+app.on('second-instance', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+});
+
 app.whenReady().then(() => {
+  if (!hasSingleInstanceLock) return;
   try {
     session.defaultSession.setUserAgent(
       `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/${app.getVersion()}`
@@ -346,7 +404,8 @@ ipcMain.handle('open-m3u-file', async (event, requestedExtensions) => {
   return { canceled: false, filePath, name: path.basename(filePath), content };
 });
 
-ipcMain.handle('save-text-file', async (_event, { defaultName, content, filters }) => {
+ipcMain.handle('save-text-file', async (event, { defaultName, content, filters } = {}) => {
+  if (!isTrustedRenderer(event)) return { canceled: true };
   const owner = mainWindow || undefined;
   const res = await dialog.showSaveDialog(owner, {
     title: 'Save file',
@@ -400,9 +459,9 @@ ipcMain.handle('get-libvlc-status', (event) => {
   return { ...libVlcStatus, playing: libVlcIsPlaying };
 });
 
-ipcMain.handle('libvlc-play', (event, payload = {}) => {
+ipcMain.handle('libvlc-play', async (event, payload = {}) => {
   if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
-  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  if (!libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
   const source = String(payload.url || '');
   let parsed;
   try { parsed = new URL(source); } catch (_) { return { ok: false, error: 'Invalid stream URL.' }; }
@@ -413,9 +472,13 @@ ipcMain.handle('libvlc-play', (event, payload = {}) => {
   const referer = cleanVlcHeader(payload.referer);
   if (userAgent) mediaOptions.push(`:http-user-agent=${userAgent}`);
   if (referer) mediaOptions.push(`:http-referrer=${referer}`);
+  const requestId = ++libVlcRequestId;
+  const player = await ensureLibVlcPlayer();
+  if (!player) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  if (requestId !== libVlcRequestId) return { ok: false, error: 'Playback request was replaced.' };
   try {
     libVlcIsPlaying = false;
-    libVlcPlayer.setSource(source, { mediaOptions });
+    player.setSource(source, { mediaOptions });
     return { ok: true };
   } catch (_) {
     return { ok: false, error: 'libVLC could not open this source.' };
@@ -424,13 +487,14 @@ ipcMain.handle('libvlc-play', (event, payload = {}) => {
 
 ipcMain.handle('libvlc-control', (event, payload = {}) => {
   if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
-  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  const action = String(payload.action || '');
+  if (!libVlcPlayer && action !== 'stop') return { ok: false, error: 'Embedded libVLC is unavailable.' };
   try {
-    switch (String(payload.action || '')) {
+    switch (action) {
       case 'play': libVlcPlayer.play(); break;
       case 'pause': libVlcPlayer.pause(); break;
       case 'toggle': libVlcPlayer.togglePause(); break;
-      case 'stop': libVlcPlayer.stop(); libVlcIsPlaying = false; break;
+      case 'stop': stopLibVlcPlayback(); break;
       case 'set-volume': libVlcPlayer.setVolume(Math.max(0, Math.min(100, Math.round(Number(payload.value) || 0)))); break;
       case 'set-mute': libVlcPlayer.setMute(!!payload.value); break;
       case 'set-time-ms': libVlcPlayer.setTime(Math.max(0, Math.round(Number(payload.value) || 0))); break;
@@ -440,6 +504,59 @@ ipcMain.handle('libvlc-control', (event, payload = {}) => {
     return { ok: true };
   } catch (_) {
     return { ok: false, error: 'libVLC control failed.' };
+  }
+});
+
+ipcMain.handle('libvlc-toggle-page-fullscreen', async (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
+  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  try {
+    const fullscreen = !libVlcPlayer.isPageFullscreen();
+    await libVlcPlayer.setPageFullscreen(fullscreen);
+    libVlcPlayer.notifyLayoutChange();
+    return { ok: true, fullscreen };
+  } catch (_) {
+    return { ok: false, error: 'Could not update embedded video fullscreen layout.' };
+  }
+});
+
+ipcMain.handle('libvlc-exit-fullscreen', async (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false, handled: false };
+  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, handled: false };
+  try {
+    let handled = false;
+    if (libVlcPlayer.isFullScreen()) {
+      await libVlcPlayer.setFullScreen(false);
+      handled = true;
+    } else if (libVlcPlayer.isPageFullscreen()) {
+      await libVlcPlayer.setPageFullscreen(false);
+      handled = true;
+    }
+    if (handled) libVlcPlayer.notifyLayoutChange();
+    return { ok: true, handled };
+  } catch (_) {
+    return { ok: false, handled: false, error: 'Could not exit embedded video fullscreen.' };
+  }
+});
+
+ipcMain.handle('libvlc-set-surface-visible', (event, visible) => {
+  if (!isTrustedRenderer(event)) return false;
+  try {
+    setLibVlcSurfaceVisible(visible === true);
+    return true;
+  } catch (_) {
+    return false;
+  }
+});
+
+ipcMain.handle('libvlc-layout-changed', (event) => {
+  if (!isTrustedRenderer(event)) return false;
+  if (!libVlcPlayer || !libVlcStatus.available) return false;
+  try {
+    libVlcPlayer.notifyLayoutChange();
+    return true;
+  } catch (_) {
+    return false;
   }
 });
 
@@ -633,7 +750,8 @@ ipcMain.handle('cache-epg', async (event, content) => {
   }
 });
 
-ipcMain.handle('open-external', async (_event, url) => {
+ipcMain.handle('open-external', async (event, url) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
     await shell.openExternal(url);
     return { ok: true };
@@ -714,7 +832,8 @@ function setPlaybackPowerLock(active) {
   } catch (_) {}
 }
 
-ipcMain.handle('set-network-preferences', (_event, prefs) => {
+ipcMain.handle('set-network-preferences', (event, prefs) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
   applyNetworkPreferences(prefs || {});
   if (prefs && Object.prototype.hasOwnProperty.call(prefs, 'playbackActive')) {
     setPlaybackPowerLock(!!prefs.playbackActive);
@@ -722,11 +841,13 @@ ipcMain.handle('set-network-preferences', (_event, prefs) => {
   return { ok: true, prefs: _networkPrefs };
 });
 
-ipcMain.handle('set-playback-active', (_event, active) => {
+ipcMain.handle('set-playback-active', (event, active) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
   setPlaybackPowerLock(!!active);
   return { ok: true, active: !!active, blocked: _powerSaveBlockerId !== null };
 });
-ipcMain.handle('open-in-vlc', async (_event, url) => {
+ipcMain.handle('open-in-vlc', async (event, url) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
   // Best-effort: try common VLC paths, else fall back to shell.openExternal
   const candidates = process.platform === 'win32'
@@ -743,8 +864,12 @@ ipcMain.handle('open-in-vlc', async (_event, url) => {
       if (cmd.includes('\\') || cmd.includes('/Applications')) {
         if (!fs.existsSync(cmd)) continue;
       }
-      const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
-      child.unref();
+      // A missing or blocked executable is reported through 'error', not thrown.
+      await new Promise((resolve, reject) => {
+        const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
+        child.once('error', reject);
+        child.once('spawn', () => { child.unref(); resolve(); });
+      });
       return { ok: true, cmd };
     } catch (_) { /* try next */ }
   }
