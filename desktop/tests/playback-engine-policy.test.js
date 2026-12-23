@@ -28,7 +28,8 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const readBoundedFileFactory = new AsyncFunction('fs', `${boundedReadSource}; return readBoundedFile;`)(fs);
 const compressionSource = main.slice(main.indexOf('function gunzipBounded'), main.indexOf("ipcMain.handle('open-m3u-file'"));
 const compressionHelpers = new Function('zlib', `${compressionSource}; return { gunzipBounded, gzipBuffer };`)(zlib);
-const m3uParserSource = app.slice(app.indexOf('function parseM3u('), app.indexOf('function stableId('));
+const m3uParserSource = app.slice(app.indexOf('function* parseM3uChunks('), app.indexOf('async function parseM3uAsync('));
+const m3uAsyncParserSource = app.slice(app.indexOf('async function parseM3uAsync('), app.indexOf('function stableId('));
 const engineLabelSource = app.slice(app.indexOf('function setActivePlaybackEngine('), app.indexOf('function updatePlayStatsFromHls('));
 const fetchEpgSource = app.slice(app.indexOf('async function fetchEpg('), app.indexOf('function epgOffsetMs('));
 function makeFetchEpg(state, recordLimit = 500000) {
@@ -93,8 +94,18 @@ function makeM3uParser(state, recordLimit = 100000) {
   return new Function('window', 'state', 'parseAttributes', 'splitPipeUrl', 'parseInlineHeaders', 'isAllowedStreamUrl', 'stripBidi', 'sanitizeLogoUrl', 'detectQuality', `${m3uParserSource}; return parseM3u;`)({ ImportAdapterAPI: adapter }, state, parseAttributes, splitPipeUrl, () => [], value => /^https?:\/\//i.test(value), value => String(value || ''), () => '', () => '');
 }
 
+function makeAsyncM3uParser(state, onYield) {
+  const adapter = {
+    assertTextInput(id, value) { assert.equal(id, 'm3u'); assert.equal(typeof value, 'string'); },
+    assertRecordCount(id, count) { assert.equal(id, 'm3u'); if (count > 100000) throw new RangeError('entry limit'); },
+  };
+  const parseAttributes = value => { const attrs = {}; const re = new RegExp('([A-Za-z0-9_-]+)="([^"]*)"', 'g'); let match; while ((match = re.exec(String(value))) !== null) attrs[match[1].toLowerCase()] = match[2]; return attrs; };
+  const splitPipeUrl = value => ({ url: String(value).trim(), ua: '', referer: '', origin: '' });
+  return new Function('window', 'state', 'parseAttributes', 'splitPipeUrl', 'parseInlineHeaders', 'isAllowedStreamUrl', 'stripBidi', 'sanitizeLogoUrl', 'detectQuality', 'setTimeout', `${m3uParserSource}; ${m3uAsyncParserSource}; return parseM3uAsync;`)({ ImportAdapterAPI: adapter }, state, parseAttributes, splitPipeUrl, () => [], value => /^https?:\/\//i.test(value), value => String(value || ''), () => '', () => '', callback => { onYield(); callback(); });
+}
+
 test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
-  assert.equal(packageJson.version, '1.14.4');
+  assert.equal(packageJson.version, '1.15.0');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
   assert.equal(packageJson.engines.node, '>=22.22.2');
@@ -184,9 +195,22 @@ test('M3U adapter commits playlist EPG metadata only after a full successful par
   assert.equal(emptyState.epg.playlistUrl, 'https://old.example/guide.xml');
 });
 
+test('large M3U parsing periodically yields while preserving parser output and metadata', async () => {
+  const state = { _pendingEpgUrl: '', epg: { playlistUrl: '' } };
+  let yields = 0;
+  const parseAsync = makeAsyncM3uParser(state, () => yields++);
+  const rows = ['#EXTM3U url-tvg="https://guide.example/guide.xml"'];
+  for (let i = 0; i < 2400; i++) rows.push(`#EXTINF:-1 tvg-id="channel-${i}",Channel ${i}`, `https://streams.example/${i}.m3u8`);
+  const parsed = await parseAsync(rows.join('\n'));
+  assert.equal(parsed.length, 2400);
+  assert.ok(yields >= 1, 'large input yielded to the event loop');
+  assert.equal(parsed[2399].name, 'Channel 2399');
+  assert.equal(state.epg.playlistUrl, 'https://guide.example/guide.xml');
+});
+
 test('local playlist import rejects content without supported entries before adding a source', () => {
   const openFile = app.slice(app.indexOf('async function openLocalFile'), app.indexOf('function ' , app.indexOf('async function openLocalFile') + 10));
-  assert.match(openFile, /parseM3u\(content\)\.length/);
+  assert.match(openFile, /await parseM3uAsync\(content\)\)\.length/);
   assert.match(openFile, /invalidPlaylistFile/);
   assert.ok(openFile.indexOf('parseM3u(content)') < openFile.indexOf('state.customSources.push(src)'));
 });
@@ -220,7 +244,7 @@ test('failed local XMLTV import preserves the prior guide and reports failure', 
 });
 
 test('M3U and XMLTV metadata commits happen only after bounded parsing succeeds', () => {
-  const m3uParser = app.slice(app.indexOf('function parseM3u('), app.indexOf('function stableId('));
+  const m3uParser = app.slice(app.indexOf('function* parseM3uChunks('), app.indexOf('function parseM3u('));
   assert.ok(m3uParser.indexOf('assertRecordCount') < m3uParser.indexOf('state._pendingEpgUrl = playlistEpgUrl'));
   assert.ok(m3uParser.indexOf('return entries;') > m3uParser.indexOf('state._pendingEpgUrl = playlistEpgUrl'));
   const epgParser = app.slice(app.indexOf('async function fetchEpg('), app.indexOf('function epgOffsetMs('));
@@ -261,12 +285,15 @@ test('built-in import adapter contract is versioned, bounded, and rejects unknow
 });
 
 test('active engine indicator localizes direct starts, fallback, and stopped states', () => {
-  const state = { lang: 'fa', playing: { activeEngine: '' } };
+  const state = { lang: 'fa', playing: { activeEngine: '' }, playStats: {} };
   const status = { textContent: '', dataset: {} };
-  const setEngine = new Function('state', 'document', `${engineLabelSource}; return setActivePlaybackEngine;`)(state, { getElementById: id => id === 'infoEngine' ? status : null });
+  const emptyStats = engine => ({ engine, freshness: 'current', resolution: null, bitrate: null, buffer: null, liveLatency: null, dropped: null, codec: null });
+  const engineLabel = engine => ({ libvlc: state.lang === 'fa' ? 'libVLC توکار' : 'Embedded libVLC', 'html5-native': state.lang === 'fa' ? 'HTML5 بومی' : 'HTML5 native', stopped: state.lang === 'fa' ? 'متوقف' : 'Stopped', failed: state.lang === 'fa' ? 'پخش ناموفق' : 'Playback failed' })[engine] || (state.lang === 'fa' ? 'شروع نشده' : 'Not started');
+  const setEngine = new Function('state', 'document', 'emptyPlayStats', 'renderPlayStats', 'playbackEngineLabel', 'playbackSessionTelemetry', 'window', `${engineLabelSource}; return setActivePlaybackEngine;`)(state, { getElementById: id => id === 'infoEngine' ? status : null }, emptyStats, () => {}, engineLabel, null, {});
   setEngine('libvlc');
   assert.equal(status.textContent, 'libVLC توکار');
   assert.equal(status.dataset.engineState, 'active');
+  assert.equal(state.playStats.engine, 'libvlc');
   state.lang = 'en';
   setEngine('html5-native');
   assert.equal(status.textContent, 'HTML5 native');
@@ -312,7 +339,7 @@ test('renderer exposes a persisted, explicit playback engine selection', () => {
   assert.match(html, /id="infoEngine" data-engine-state="idle" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="infoEngineLabel"/);
   assert.match(fs.readFileSync(path.join(__dirname, '../renderer/styles.css'), 'utf8'), /#infoEngine\[data-engine-state="active"\]/);
   assert.match(app, /function setActivePlaybackEngine\(engine\)/);
-  assert.match(app, /status\.textContent = labels\[engine\]/);
+  assert.match(app, /status\.textContent = playbackEngineLabel\(engine\)/);
 });
 
 test('smart playback fallback retries the current HLS source with an alternate engine for eligible failures', () => {

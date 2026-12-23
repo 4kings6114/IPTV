@@ -246,3 +246,59 @@ jobs:
 
           stage='publish-draft-release'
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false >/dev/null
+
+  publish-test-release:
+    name: Publish Desktop Test Release
+    needs: build-windows
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_VERSION: ${{ needs.build-windows.outputs.version }}
+    steps:
+      - name: Checkout test build commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download Windows build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: 4KingsTV-Desktop-Windows-v${{ needs.build-windows.outputs.version }}
+          path: release-assets
+
+      - name: Publish Windows test pre-release
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid package version: $RELEASE_VERSION"
+            exit 1
+          fi
+          TAG="desktop-v${RELEASE_VERSION}-test"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag $TAG already exists; refusing to overwrite a test release."
+            exit 1
+          fi
+          cat > release-notes.md <<EOF
+          ## 4Kings TV Desktop $RELEASE_VERSION — Windows test build
+
+          This is a pre-release for testing the selected Aurora settings redesign and the Windows desktop responsiveness changes:
+          - Settings sections appear as grouped, responsive tiles above the active panel, with the existing Aurora palette refined using teal highlights and gradient cards.
+          - Settings paint before saved preferences and data-heavy summaries are synchronized.
+          - The dedicated Indian playlist is removed from the Windows desktop catalog, and its old local cache is cleared on upgrade; the repository data remains available to other clients.
+          - Large playlist parsing yields between chunks, and the volume slider/reset control use separate responsive layout tracks.
+
+          Download the Windows installer below. Please test the redesigned Settings navigation and options, confirm the Indian pack is absent from the Windows app, and try opening large playlists and switching channels.
+          EOF
+          gh release create "$TAG" release-assets/* \
+            --target "$GITHUB_SHA" \
+            --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows test)" \
+            --notes-file release-notes.md \
+            --prerelease

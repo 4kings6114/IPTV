@@ -1,5 +1,39 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.0 — Windows test release
+
+- Applied the selected Aurora settings redesign: full-width grouped section tiles above the active settings panel, teal focus/selection states, and refreshed gradient cards with theme-aware light styling.
+
+## 1.14.9 — Windows test release
+
+- Fixed Settings opening so its navigation and active panel paint before saved preferences and optional summaries are synchronized; large detail lists render after the settings shell is visible.
+- Removed the dedicated Indian playlist from the Windows desktop catalog and clear its legacy cached playlist on upgrade. The repository's Indian playlist remains available to other clients.
+- Migrates installs that last selected the retired Indian desktop pack back to the main playlist.
+
+## 1.14.8 — Windows test release
+
+- Prevented renderer hangs while opening large playlists by yielding between M3U parsing chunks, including primary, mirror, local-cache, local-file, and playlist-diff processing.
+- Made the Settings view paint before building its data-heavy summaries and accelerated repeated channel lookups.
+- Fixed the volume slider/reset-button overlap with a dedicated responsive layout track.
+- Includes the 1.14.7 player/settings redesign and libVLC fullscreen and mini-player layout synchronization fix.
+
+## 1.14.7 — Windows test release
+
+- Reorganized the player controls so channel transport and volume have a balanced, prominent layout; less-frequent playback options now live in an accessible expandable panel grouped by purpose.
+- Refined the settings inspector with a responsive section navigator, visible keyboard focus/active state, and a localized appearance preview while preserving the existing visual palette.
+- Includes the libVLC fullscreen and mini-player native layout synchronization fix from 1.14.6.
+
+## 1.14.6 — Windows test release
+
+- Fixed libVLC fullscreen to use the native player layout API instead of fullscreening only the DOM container.
+- Resyncs native libVLC video bounds after entering or leaving mini-player mode, and exits libVLC fullscreen correctly with Escape.
+
+## 1.14.5 — Windows test release
+
+- Added observed-buffer guidance after real playback stalls; suggestions never change buffer settings automatically.
+- Added local codec-family comparison between reported HLS codecs and device-declared capabilities; no stream probing or automatic codec installation.
+- Added a session-local playback summary for play time, stalls, and time by playback engine; stream URLs are not recorded.
+
 ## 1.14.4 — Windows release
 
 - Added an explicit playback-engine preference and visible active-engine state, with bounded same-source fallback between supported engines for eligible media errors; no background stream probing is used.

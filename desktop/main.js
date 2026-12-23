@@ -443,6 +443,49 @@ ipcMain.handle('libvlc-control', (event, payload = {}) => {
   }
 });
 
+ipcMain.handle('libvlc-toggle-page-fullscreen', async (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
+  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
+  try {
+    const fullscreen = !libVlcPlayer.isPageFullscreen();
+    await libVlcPlayer.setPageFullscreen(fullscreen);
+    libVlcPlayer.notifyLayoutChange();
+    return { ok: true, fullscreen };
+  } catch (_) {
+    return { ok: false, error: 'Could not update embedded video fullscreen layout.' };
+  }
+});
+
+ipcMain.handle('libvlc-exit-fullscreen', async (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false, handled: false };
+  if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, handled: false };
+  try {
+    let handled = false;
+    if (libVlcPlayer.isFullScreen()) {
+      await libVlcPlayer.setFullScreen(false);
+      handled = true;
+    } else if (libVlcPlayer.isPageFullscreen()) {
+      await libVlcPlayer.setPageFullscreen(false);
+      handled = true;
+    }
+    if (handled) libVlcPlayer.notifyLayoutChange();
+    return { ok: true, handled };
+  } catch (_) {
+    return { ok: false, handled: false, error: 'Could not exit embedded video fullscreen.' };
+  }
+});
+
+ipcMain.handle('libvlc-layout-changed', (event) => {
+  if (!isTrustedRenderer(event)) return false;
+  if (!libVlcPlayer || !libVlcStatus.available) return false;
+  try {
+    libVlcPlayer.notifyLayoutChange();
+    return true;
+  } catch (_) {
+    return false;
+  }
+});
+
 ipcMain.handle('get-resource-usage', (event) => {
   if (!isTrustedRenderer(event)) return { ok: false };
   const metrics = app.getAppMetrics();

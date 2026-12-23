@@ -18,6 +18,9 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   getLibVlcStatus: () => ipcRenderer.invoke('get-libvlc-status'),
   playLibVlc: (payload) => ipcRenderer.invoke('libvlc-play', payload),
   controlLibVlc: (payload) => ipcRenderer.invoke('libvlc-control', payload),
+  toggleLibVlcPageFullscreen: () => ipcRenderer.invoke('libvlc-toggle-page-fullscreen'),
+  exitLibVlcFullscreen: () => ipcRenderer.invoke('libvlc-exit-fullscreen'),
+  notifyLibVlcLayoutChange: () => ipcRenderer.invoke('libvlc-layout-changed'),
   onLibVlcPlaybackEvent: (cb) => {
     if (typeof cb !== 'function') return () => {};
     const listener = (_event, payload) => cb(payload);
