@@ -1519,13 +1519,13 @@
     const bufferMeter = window.BufferProfilePolicy.bufferMeterState(s.buffer);
     const bufferValue = bufferMeter.available ? `${bufferMeter.seconds.toFixed(1)}s` : t('statsUnknown');
     const bufferTrack = bufferMeter.available
-      ? `<span class="buffer-meter-track" data-level="${bufferMeter.level}" role="meter" aria-label="${escapeHtml(t('statsBufferAhead'))}" aria-valuemin="0" aria-valuemax="${bufferMeter.maxSeconds}" aria-valuenow="${Math.min(bufferMeter.seconds, bufferMeter.maxSeconds)}" aria-valuetext="${escapeHtml(bufferValue)}"><span class="buffer-meter-fill" style="width:${bufferMeter.percent}%"></span></span>`
+      ? `<span class="buffer-meter-track" data-level="${escapeHtml(bufferMeter.level)}" role="meter" aria-label="${escapeHtml(t('statsBufferAhead'))}" aria-valuemin="0" aria-valuemax="${Number(bufferMeter.maxSeconds)}" aria-valuenow="${Math.min(bufferMeter.seconds, bufferMeter.maxSeconds)}" aria-valuetext="${escapeHtml(bufferValue)}"><span class="buffer-meter-fill" style="width:${Number(bufferMeter.percent)}%"></span></span>`
       : '<span class="buffer-meter-track" data-level="unknown" aria-hidden="true"><span class="buffer-meter-fill" style="width:0%"></span></span>';
     const freshnessLabel = s.freshness === 'paused' ? t('statsPausedLastSample')
       : s.freshness === 'ended' ? t('statsEndedLastSample') : '';
     const parts = [
       `<span class="stats-engine"><strong>${escapeHtml(t('statsActiveEngine'))}:</strong> ${escapeHtml(playbackEngineLabel(s.engine || state.playing.activeEngine))}</span>`,
-      ...(freshnessLabel ? [`<span class="stats-freshness" data-state="${s.freshness}">${escapeHtml(freshnessLabel)}</span>`] : []),
+      ...(freshnessLabel ? [`<span class="stats-freshness" data-state="${escapeHtml(s.freshness)}">${escapeHtml(freshnessLabel)}</span>`] : []),
       `<span>📐 ${escapeHtml(t('statsResolution'))}: ${escapeHtml(value('resolution'))}</span>`,
       `<span>📶 ${escapeHtml(t('statsBitrate'))}: ${escapeHtml(value('bitrate'))}</span>`,
       `<span class="buffer-meter-wrap" title="${escapeHtml(t('bufferMeterScaleNote'))}"><span>⏳ ${escapeHtml(t('statsBufferAhead'))}: ${escapeHtml(bufferValue)}</span>${bufferTrack}</span>`,

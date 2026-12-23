@@ -41,3 +41,9 @@ test('channels that share a name are merged without changing each other', () => 
   assert.equal(map.a.length, 2);
   assert.equal(map.b.length, 1);
 });
+
+test('a guide crafted for slow matching at its end is still handled at once', () => {
+  const started = Date.now();
+  parse(`${guide(show('a', '20261223120000', 'x'))}<!--${'--><!--'.repeat(500)}x`, 10);
+  assert.ok(Date.now() - started < 1000);
+});

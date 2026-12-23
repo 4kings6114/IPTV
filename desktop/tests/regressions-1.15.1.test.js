@@ -22,10 +22,10 @@ function block(start, end) {
 /** Walks the markup and returns each element id with the chain of its ancestors. */
 function ancestorsById(source) {
   const voids = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
-  const clean = source.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   const stack = [];
   const found = new Map();
-  for (const match of clean.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+  for (const match of source.matchAll(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>|<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    if (!match[2]) continue; // comment, script or style
     const tag = match[2].toLowerCase();
     if (match[1]) {
       const open = stack.pop();

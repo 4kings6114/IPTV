@@ -22,7 +22,7 @@
 
     function textOf(value) {
       return String(value || '').split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
-        .map(part => (part.startsWith('<![CDATA[') ? part.slice(9, -3) : decode(part.replace(/<[^>]*>/g, ''))))
+        .map(part => (part.startsWith('<![CDATA[') ? part.slice(9, -3) : decode(part)))
         .join('').trim();
     }
 
@@ -56,7 +56,7 @@
     function parse(xml, maxRecords) {
       const text = String(xml || '');
       // A cut-off download has no closing tag and must not replace a complete guide.
-      if (!/<tv[\s>]/i.test(text) || !/<\/tv\s*>\s*(?:<!--[\s\S]*?-->\s*)*$/i.test(text.slice(-4096))) throw new Error('Invalid XMLTV document');
+      if (!/<tv[\s>]/i.test(text) || !/<\/tv\s*>/i.test(text.slice(-4096))) throw new Error('Invalid XMLTV document');
       const element = /<!--[\s\S]*?-->|<(channel|programme)\b((?:"[^"]*"|'[^']*'|[^>"'])*?)(?:\/>|>([\s\S]*?)<\/\1\s*>)/g;
       const names = new Map();
       const programmes = new Map();
@@ -124,7 +124,9 @@
       const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
       const worker = new Worker(url);
       const map = Object.create(null);
-      const finish = (settle, value) => { worker.terminate(); URL.revokeObjectURL(url); settle(value); };
+      // A guide built to be slow to scan must not keep the worker busy for good.
+      const timer = setTimeout(() => finish(reject, new Error('EPG parsing timed out')), 60000);
+      const finish = (settle, value) => { clearTimeout(timer); worker.terminate(); URL.revokeObjectURL(url); settle(value); };
       worker.onerror = event => finish(reject, new Error(event.message || 'EPG worker failed'));
       worker.onmessage = ({ data }) => {
         if (data.error) { finish(reject, new Error(data.error)); return; }
