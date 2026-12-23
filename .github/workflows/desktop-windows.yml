@@ -289,13 +289,13 @@ jobs:
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION — Windows test build
 
-          This is a pre-release for testing the Settings responsiveness fix and the Windows desktop playlist change:
-          - Settings navigation and the active panel paint before preference synchronization and data-heavy summaries run.
-          - The dedicated Indian playlist has been removed from the Windows desktop pack catalog, and any old local copy is cleared on upgrade. It remains available to other project clients.
-          - Large playlist parsing yields between chunks; the volume slider and reset control use separate responsive layout tracks.
-          - Includes the player/settings redesign and libVLC fullscreen/mini-player layout synchronization.
+          This is a pre-release for testing the selected Aurora settings redesign and the Windows desktop responsiveness changes:
+          - Settings sections appear as grouped, responsive tiles above the active panel, with the existing Aurora palette refined using teal highlights and gradient cards.
+          - Settings paint before saved preferences and data-heavy summaries are synchronized.
+          - The dedicated Indian playlist is removed from the Windows desktop catalog, and its old local cache is cleared on upgrade; the repository data remains available to other clients.
+          - Large playlist parsing yields between chunks, and the volume slider/reset control use separate responsive layout tracks.
 
-          Download the Windows installer below. Please test that Settings immediately displays its sections and options, confirm there is no Indian pack in Windows, and try switching channels plus libVLC fullscreen/mini-player.
+          Download the Windows installer below. Please test the redesigned Settings navigation and options, confirm the Indian pack is absent from the Windows app, and try opening large playlists and switching channels.
           EOF
           gh release create "$TAG" release-assets/* \
             --target "$GITHUB_SHA" \

@@ -1,6 +1,6 @@
 # 4Kings TV Desktop changelog
 
-## Unreleased
+## 1.15.0 — Windows test release
 
 - Applied the selected Aurora settings redesign: full-width grouped section tiles above the active settings panel, teal focus/selection states, and refreshed gradient cards with theme-aware light styling.
 
