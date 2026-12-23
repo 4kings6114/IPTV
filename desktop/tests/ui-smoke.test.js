@@ -123,7 +123,7 @@ test('settings inspector includes a visual preview, responsive section navigatio
   assert.match(app, /button\.setAttribute\('aria-controls'/);
 });
 
-test('large playlists yield between parse chunks and settings paint before expensive summaries render', () => {
+test('large playlists yield between parse chunks and Settings paints before work starts', () => {
   assert.match(app, /function\* parseM3uChunks\(text, yieldEveryLines = 0\)/);
   assert.match(app, /yieldEveryLines > 0 && i > 0 && i % yieldEveryLines === 0/);
   assert.match(app, /async function parseM3uAsync\(text, linesPerChunk = 4000\)/);
@@ -132,9 +132,21 @@ test('large playlists yield between parse chunks and settings paint before expen
   assert.match(app, /altText \? parseM3uAsync\(altText\)/);
   assert.match(app, /async function comparePlaylistText\([\s\S]*await Promise\.all\(/);
   const settings = extractBlock('function showSettings()', '\n  function hideSettingsShowMain');
-  assert.match(settings, /applySettingsToUI\(\);[\s\S]*requestAnimationFrame\(/);
-  assert.match(settings, /renderSettings\(\)/);
+  assert.ok(settings.indexOf('requestAnimationFrame') < settings.indexOf('applySettingsToUI();'));
+  assert.match(settings, /requestAnimationFrame\(\(\) => requestAnimationFrame\(/);
+  assert.match(settings, /renderSettings\(\{ applyControls: false, includeDetails: false \}\)/);
+  assert.match(settings, /requestIdleCallback\(renderDetails/);
+  assert.match(app, /function renderSettings\(options = \{\}\)[\s\S]*options\.includeDetails === false/);
   assert.match(app, /let channelLookupSource = null;[\s\S]*channelLookup\.get\(key\)/);
+});
+
+test('Windows desktop pack catalog excludes and clears the retired Indian pack', () => {
+  const packCatalog = extractBlock('const PACKS = [', '\n  const I18N =');
+  assert.doesNotMatch(packCatalog, /indian|Indian|هند/);
+  assert.match(app, /clearRetiredIndianPackCache\(\)/);
+  assert.match(app, /objectStore\('packs'\)\.delete\('indian'\)/);
+  assert.match(app, /localStorage\.removeItem\(packCacheKey\('indian'\)\)/);
+  assert.match(app, /if \(!exists\) \{\s*state\.activePackId = 'full';\s*persist\(\);/);
 });
 
 test('libVLC fullscreen and mini-player changes resync the native child-window layout', () => {

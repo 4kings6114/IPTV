@@ -22,7 +22,6 @@
     MAIN: 'MAIN',
     PROFILE: 'PROFILE',
     CATEGORY: 'CATEGORY',
-    REGIONAL: 'REGIONAL',
     CUSTOM: 'CUSTOM',
   };
 
@@ -179,14 +178,6 @@
       subtitleFa: 'ای‌اسپورتس و پوکر زنده', subtitleEn: 'Esports & live poker streams',
       badge: 'GG', p1: '#D946EF', p2: '#A21CAF',
     },
-    {
-      id: 'indian', path: 'indian/playlist.m3u',
-      alternativesPath: 'indian/playlist-alternatives.m3u', backupPath: 'indian/playlist-backup.m3u',
-      category: PackCategory.REGIONAL,
-      titleFa: 'پکیج فیلم و موزیک هند', titleEn: 'Indian Cinema & Music',
-      subtitleFa: 'بالیوود و موزیک هند با EPG اختصاصی', subtitleEn: 'Dedicated Bollywood & Indian pack',
-      badge: 'IN', p1: '#F59E0B', p2: '#16A34A',
-    },
   ];
 
   const I18N = {
@@ -240,7 +231,6 @@
       mainPacks: 'اصلی',
       profilePacks: 'پروفایل‌ها',
       categoryPacks: 'دسته‌بندی‌ها',
-      regionalPacks: 'منطقه‌ای',
       customPacks: 'منابع شخصی',
       linkCopied: 'لینک کپی شد',
       noLink: 'لینکی برای کپی وجود ندارد',
@@ -644,7 +634,6 @@
       mainPacks: 'Main',
       profilePacks: 'Profiles',
       categoryPacks: 'Categories',
-      regionalPacks: 'Regional',
       customPacks: 'Custom sources',
       linkCopied: 'Link copied',
       noLink: 'No link to copy',
@@ -1972,6 +1961,23 @@
       }
       keys.forEach(key => localStorage.removeItem(key));
     } catch (_) {}
+  }
+
+  async function clearRetiredIndianPackCache() {
+    try {
+      const db = await openPlaylistCacheDb();
+      if (db) {
+        await new Promise(resolve => {
+          try {
+            const tx = db.transaction('packs', 'readwrite');
+            tx.objectStore('packs').delete('indian');
+            tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+          } catch (_) { resolve(); }
+        });
+        db.close();
+      }
+    } catch (_) {}
+    try { localStorage.removeItem(packCacheKey('indian')); } catch (_) {}
   }
 
   const PROFILE_SCOPED_FIELDS = [
@@ -3678,7 +3684,6 @@
       { cat: PackCategory.MAIN, label: t('mainPacks') },
       { cat: PackCategory.PROFILE, label: t('profilePacks') },
       { cat: PackCategory.CATEGORY, label: t('categoryPacks') },
-      { cat: PackCategory.REGIONAL, label: t('regionalPacks') },
       { cat: PackCategory.CUSTOM, label: t('customPacks') },
     ];
 
@@ -6601,23 +6606,45 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   // ---------------------------------------------------------------------------
   // Settings / extra features
   // ---------------------------------------------------------------------------
+  let settingsRenderGeneration = 0;
+
   function showSettings() {
     state.packLoadGeneration++;
     state.loading = false;
     state.refreshing = false;
     if (state.playlistSync) state.playlistSync = { ...state.playlistSync, refreshing: false };
     state.nav = 'settings';
+    const generation = ++settingsRenderGeneration;
     renderNav();
     if (el.mainContent) el.mainContent.style.display = 'none';
-    if (el.settingsView) el.settingsView.style.display = 'block';
+    if (el.settingsView) {
+      el.settingsView.style.display = 'block';
+      el.settingsView.setAttribute('aria-busy', 'true');
+    }
     el.pageTitle.textContent = t('settings');
     el.pageSubtitle.textContent = t('officialRepo');
-    // Paint the settings inspector before building the optional, data-heavy
-    // lists (diagnostics, EPG mappings, hidden channels, and profiles).
-    applySettingsToUI();
-    requestAnimationFrame(() => {
-      if (state.nav === 'settings' && el.settingsView && el.settingsView.style.display !== 'none') renderSettings();
-    });
+
+    // Do not synchronously walk the user's saved per-channel preferences here:
+    // let Chromium paint the already-present settings shell and active panel
+    // first. A second frame gives the visible shell a paint opportunity before
+    // controls and optional summaries are synchronized.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (generation !== settingsRenderGeneration || state.nav !== 'settings' || !el.settingsView || el.settingsView.style.display === 'none') return;
+      try {
+        applySettingsToUI();
+        renderSettings({ applyControls: false, includeDetails: false });
+      } catch (error) {
+        logEvent('warn', 'Settings controls could not be synchronized: ' + String(error && error.message || error).slice(0, 160));
+      }
+      const renderDetails = () => {
+        if (generation !== settingsRenderGeneration || state.nav !== 'settings' || !el.settingsView || el.settingsView.style.display === 'none') return;
+        try { renderSettings({ applyControls: false }); }
+        catch (error) { logEvent('warn', 'Settings details could not be rendered: ' + String(error && error.message || error).slice(0, 160)); }
+        el.settingsView.removeAttribute('aria-busy');
+      };
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(renderDetails, { timeout: 300 });
+      else setTimeout(renderDetails, 0);
+    }));
   }
 
   function hideSettingsShowMain() {
@@ -6625,8 +6652,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (el.mainContent) el.mainContent.style.display = '';
   }
 
-  function renderSettings() {
-    applySettingsToUI();
+  function renderSettings(options = {}) {
+    if (options.applyControls !== false) applySettingsToUI();
     updateEmbeddedEngineStatus({ available: libVlcAvailable, bundled: libVlcRuntimeBundled, reason: libVlcStatusReason });
     if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
     if (el.settingLastSync) {
@@ -6634,12 +6661,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
     }
     renderPlaylistSyncStatus();
+    updateUpdateUI();
+    if (options.includeDetails === false) return;
     renderCustomSourcesList();
     renderImportAdapterManifests();
     renderHiddenChannelsList();
     renderConfirmedEpgMappings();
     renderDiagLog();
-    updateUpdateUI();
     try { renderProfilesUi(); renderKeywordAlertsUi(); renderParentalStatus(); renderRemindersList(); } catch(_) {}
   }
 
@@ -10021,6 +10049,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   async function init() {
     loadPersisted();
+    // Indian content remains available to the repository's other clients, but
+    // is no longer part of the Windows desktop catalog; remove any old local copy.
+    clearRetiredIndianPackCache();
     normalizeSettings();
     connectEmbeddedEngineEvents();
     applySettingsToUI();
@@ -10062,7 +10093,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Validate the persisted playlist before startup sync, regardless of the
     // view restored at launch.
     const exists = getAllPacks().some(p => p.id === state.activePackId);
-    if (!exists) state.activePackId = 'full';
+    if (!exists) {
+      state.activePackId = 'full';
+      persist();
+    }
 
     // Initial load. Always bypass the in-memory playlist cache at startup so
     // the selected repository playlist is fetched at its latest revision.

@@ -1,5 +1,11 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.9 — Windows test release
+
+- Fixed Settings opening so its navigation and active panel paint before saved preferences and optional summaries are synchronized; large detail lists render after the settings shell is visible.
+- Removed the dedicated Indian playlist from the Windows desktop catalog and clear its legacy cached playlist on upgrade. The repository's Indian playlist remains available to other clients.
+- Migrates installs that last selected the retired Indian desktop pack back to the main playlist.
+
 ## 1.14.8 — Windows test release
 
 - Prevented renderer hangs while opening large playlists by yielding between M3U parsing chunks, including primary, mirror, local-cache, local-file, and playlist-diff processing.

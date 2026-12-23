@@ -289,15 +289,13 @@ jobs:
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION — Windows test build
 
-          This is a pre-release for testing the 1.14.7 player/settings redesign, the embedded libVLC layout fix, and the latest responsiveness corrections:
-          - Large playlist parsing now yields between chunks so opening packs, mirrors, caches, and playlist diffs do not block the renderer.
-          - Settings paint before data-heavy summaries render, with faster repeated channel lookup.
-          - The volume slider and per-channel reset button use a separate responsive layout track to prevent overlap.
-          - The player keeps channel transport and volume prominent; less-frequent controls are grouped in an accessible expandable panel.
-          - Settings include responsive section navigation, keyboard focus states, and a localized appearance preview.
-          - libVLC fullscreen/mini-player changes resync the native video child window; Escape exits fullscreen in the correct order.
+          This is a pre-release for testing the Settings responsiveness fix and the Windows desktop playlist change:
+          - Settings navigation and the active panel paint before preference synchronization and data-heavy summaries run.
+          - The dedicated Indian playlist has been removed from the Windows desktop pack catalog, and any old local copy is cleared on upgrade. It remains available to other project clients.
+          - Large playlist parsing yields between chunks; the volume slider and reset control use separate responsive layout tracks.
+          - Includes the player/settings redesign and libVLC fullscreen/mini-player layout synchronization.
 
-          Download the Windows installer below. Please test opening the Indian pack, switching channels, Settings navigation, and libVLC fullscreen/mini-player before this build is considered stable.
+          Download the Windows installer below. Please test that Settings immediately displays its sections and options, confirm there is no Indian pack in Windows, and try switching channels plus libVLC fullscreen/mini-player.
           EOF
           gh release create "$TAG" release-assets/* \
             --target "$GITHUB_SHA" \
