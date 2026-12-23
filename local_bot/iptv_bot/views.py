@@ -218,12 +218,22 @@ def archive_view(config, report, sha):
     return "\n".join(lines)
 
 
+def _release_asset(config, tag, asset):
+    return f"https://github.com/{config.repository}/releases/download/{tag}/{quote(asset)}"
+
+
 def downloads_view(config, report, sha):
     """Direct download links for the latest Android app, Windows software, and the M3U playlist."""
     releases = f"https://github.com/{config.repository}/releases"
+    # Latest published assets (kept in sync with the Releases page).
+    android_apk = _release_asset(config, "v0.6.1", "4kings-tv-0.6.1-universal.apk")
+    windows_setup = _release_asset(config, "desktop-v1.14.4", "4KingsTV-Desktop-1.14.4-Setup.exe")
     lines = ["📲 دانلودها — آخرین نسخه‌ها"]
-    lines.append(f"🤖 اندروید (APK): {releases}")
-    lines.append(f"💻 ویندوز / دسکتاپ: {releases}")
+    lines.append("🤖 اندروید (APK نسخه 0.6.1):")
+    lines.append(android_apk)
+    lines.append("💻 ویندوز / دسکتاپ (نسخه 1.14.4):")
+    lines.append(windows_setup)
+    lines.append(f"📦 سایر معماری‌ها و نسخه‌ها: {releases}")
     channels = report.get("channels") if isinstance(report, dict) else None
     lines.append("")
     lines.append("📄 آخرین فایل پلی‌لیست (M3U)" + (f" — {channels} شبکه" if channels else "") + ":")
