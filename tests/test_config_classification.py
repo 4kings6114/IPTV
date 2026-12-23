@@ -43,7 +43,6 @@ class ConfigTests(unittest.TestCase):
             "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
         )
         for added_epg in (
-            "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
             "https://epg.lat/files/ae.xml.gz",
             "https://epg.lat/files/tr.xml.gz",
             "https://epg.lat/files/ua.xml.gz",
@@ -53,6 +52,8 @@ class ConfigTests(unittest.TestCase):
         ):
             self.assertIn(added_epg, config.epg_urls)
         for removed_epg in (
+            "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
+            "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
             "https://epg.pw/xmltv/epg_TR.xml",
             "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz",
             "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
