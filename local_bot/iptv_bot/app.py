@@ -922,7 +922,9 @@ class Bot:
             return False
         now = utc_now or datetime.now(timezone.utc)
         today = now.strftime("%Y-%m-%d")
-        if now.hour != hour or self.state.get("last_digest_date") == today:
+        # Fire once per day at or after the configured hour so a restart during
+        # that exact hour never silently skips the whole day's digest.
+        if now.hour < hour or self.state.get("last_digest_date") == today:
             return False
         self.state["last_digest_date"] = today
         self.save()
@@ -938,12 +940,14 @@ class Bot:
         today = (utc_now or datetime.now(timezone.utc)).strftime("%Y-%m-%d")
         if self.state.get("version_date") == today:
             return False
-        self.state["version_date"] = today
-        self.save()
         try:
             remote = self.github.bot_version()
         except ServiceError:
+            # Transient failure: retry on the next poll instead of silently
+            # suppressing the version check for the rest of the day.
             return False
+        self.state["version_date"] = today
+        self.save()
         if not isinstance(remote, str) or not remote or remote == local:
             return False
         seen = self.state.get("seen_versions")

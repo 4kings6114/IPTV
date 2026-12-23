@@ -276,7 +276,6 @@ jobs:
           git config user.name "playlist-bot"
           git config user.email "playlist-bot@users.noreply.github.com"
           python -m tools.stage_generated_files
-          python3 tools/playlist_archive.py --source playlist.m3u --dir archive --keep 30
 
           # Drift must also block a no-content-change Pages deployment.
           git fetch origin main

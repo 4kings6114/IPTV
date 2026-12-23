@@ -190,6 +190,32 @@ class PublicationOptimizationTests(unittest.TestCase):
             self.assertEqual((root / "playlist.m3u").read_text(), playlist)
             verify_manifest(root)
 
+    def test_restore_release_writes_staged_files_as_utf8(self):
+        """Non-ASCII playlists must round-trip regardless of the OS locale encoding."""
+        playlist = (
+            '#EXTM3U\n#EXTINF:-1 tvg-id="x" group-title="فارسی - تلویزیون",شبکهٔ آزمایشی\n'
+            "https://example.com/a.m3u8\n"
+        )
+        original_write_text = Path.write_text
+
+        def utf8_required(self, data, *args, **kwargs):
+            if not kwargs.get("encoding") and len(args) < 1:
+                raise AssertionError("write_text without explicit encoding breaks Windows restores")
+            return original_write_text(self, data, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "playlist.m3u").write_text(playlist, encoding="utf-8")
+            snapshot = archive_release(root)
+            (root / "playlist.m3u").write_text("broken", encoding="utf-8")
+            Path.write_text = utf8_required
+            try:
+                restore_release(root, snapshot, dry_run=False)
+            finally:
+                Path.write_text = original_write_text
+            self.assertEqual((root / "playlist.m3u").read_text(encoding="utf-8"), playlist)
+            verify_manifest(root)
+
 
 class StageBudgetTests(unittest.TestCase):
     def test_stage_timeout_restores_parent_deadline(self):
