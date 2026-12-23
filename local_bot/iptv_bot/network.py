@@ -297,6 +297,8 @@ class GitHub:
     def __init__(self, config):
         self.config = config
         self.base = f"https://api.github.com/repos/{config.repository}"
+        self._release_cache = None
+        self._release_cache_at = 0
 
     def _api_auth(self):
         token = getattr(self.config, "github_token", "") or ""
@@ -517,3 +519,59 @@ class GitHub:
         if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._-]{0,31}", text):
             raise ServiceError("GitHub")
         return text
+
+    def latest_release_assets(self):
+        """Latest stable Android APK and Windows installer asset names from Releases.
+
+        Skips drafts and prereleases (e.g. *-test builds) so only production
+        releases are offered. Returns {"android"/"windows": {"tag","asset"}} with
+        an entry per category that was found; both may be missing. The result is
+        cached for ten minutes so /downloads stays responsive.
+        """
+        now = time.monotonic()
+        if self._release_cache is not None and now - self._release_cache_at < 600:
+            return self._release_cache
+        query = urlencode({"per_page": 10})
+        auth = self._api_auth()
+        kwargs = {"maximum": 2 * 1024 * 1024, "timeout": 30}
+        if auth:
+            kwargs["extra_headers"] = auth
+        rows = request_json("GitHub", f"{self.base}/releases?{query}", **kwargs)
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ServiceError("GitHub")
+        found = {}
+        for row in rows:
+            if row.get("draft") is True or row.get("prerelease") is True:
+                continue
+            tag = row.get("tag_name")
+            if not isinstance(tag, str) or not re.fullmatch(r"[\w.-]{1,80}", tag):
+                continue
+            assets = row.get("assets")
+            if not isinstance(assets, list):
+                continue
+            names = []
+            for item in assets:
+                if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                    continue
+                name = item["name"]
+                if re.fullmatch(r"[\w.+-]{1,120}", name):
+                    names.append(name)
+            if "android" not in found:
+                apks = [name for name in names if name.lower().endswith(".apk")]
+                pick = next((n for n in apks if "universal" in n.lower()), None)
+                if pick is None and apks:
+                    pick = apks[0]
+                if pick:
+                    found["android"] = {"tag": tag, "asset": pick}
+            if "windows" not in found:
+                exes = [name for name in names if name.lower().endswith(".exe")]
+                pick = next((n for n in exes if "setup" in n.lower()), None)
+                if pick is None and exes:
+                    pick = exes[0]
+                if pick:
+                    found["windows"] = {"tag": tag, "asset": pick}
+            if "android" in found and "windows" in found:
+                break
+        self._release_cache = found
+        self._release_cache_at = now
+        return found
