@@ -113,7 +113,28 @@ def farda_avang_probe():
         print(f"  {sat}#{lineup} -> {len(body)}B, {len(titles)} channels | hits: {hits}")
 
 
+def notice(line):
+    """Emit a GitHub Actions workflow notice so results are readable through
+    the check-runs annotations API (job log blobs are not reachable)."""
+    line = str(line).replace("\r", " ").replace("\n", " ")
+    print(f"::notice::{line}")
+    print(line)
+
+
 if __name__ == "__main__":
+    # Rebind print inside probes to also emit notices.
+    import builtins
+    _real_print = builtins.print
+
+    def _print(*args, **kwargs):
+        if kwargs.get("file") in (None, sys.stdout):
+            text = " ".join(str(a) for a in args)
+            if text.strip():
+                notice(text)
+        else:
+            _real_print(*args, **kwargs)
+
+    builtins.print = _print
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     if which in ("all", "sepehr"):
         sepehr_probe()
