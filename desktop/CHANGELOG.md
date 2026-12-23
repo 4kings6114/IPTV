@@ -1,5 +1,12 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.8 — Windows test release
+
+- Prevented renderer hangs while opening large playlists by yielding between M3U parsing chunks, including primary, mirror, local-cache, local-file, and playlist-diff processing.
+- Made the Settings view paint before building its data-heavy summaries and accelerated repeated channel lookups.
+- Fixed the volume slider/reset-button overlap with a dedicated responsive layout track.
+- Includes the 1.14.7 player/settings redesign and libVLC fullscreen and mini-player layout synchronization fix.
+
 ## 1.14.7 — Windows test release
 
 - Reorganized the player controls so channel transport and volume have a balanced, prominent layout; less-frequent playback options now live in an accessible expandable panel grouped by purpose.

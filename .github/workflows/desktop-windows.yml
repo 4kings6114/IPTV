@@ -289,13 +289,15 @@ jobs:
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION — Windows test build
 
-          This is a pre-release for testing the player and settings redesign together with the embedded libVLC layout fix:
-          - The player keeps channel transport and volume prominent and balanced; less-frequent controls are grouped by purpose in an accessible expandable panel.
-          - Settings include a responsive section navigator, keyboard-focus states, and a localized appearance preview while preserving the existing palette.
-          - libVLC fullscreen and mini-player changes resync the native video child window; Escape exits fullscreen in the correct order.
-          - Other playback engines keep their existing fullscreen behavior.
+          This is a pre-release for testing the 1.14.7 player/settings redesign, the embedded libVLC layout fix, and the latest responsiveness corrections:
+          - Large playlist parsing now yields between chunks so opening packs, mirrors, caches, and playlist diffs do not block the renderer.
+          - Settings paint before data-heavy summaries render, with faster repeated channel lookup.
+          - The volume slider and per-channel reset button use a separate responsive layout track to prevent overlap.
+          - The player keeps channel transport and volume prominent; less-frequent controls are grouped in an accessible expandable panel.
+          - Settings include responsive section navigation, keyboard focus states, and a localized appearance preview.
+          - libVLC fullscreen/mini-player changes resync the native video child window; Escape exits fullscreen in the correct order.
 
-          Download the Windows installer below. Please test the mobile-width player controls and settings navigation, plus fullscreen/mini-player with libVLC, and report issues before this build is considered stable.
+          Download the Windows installer below. Please test opening the Indian pack, switching channels, Settings navigation, and libVLC fullscreen/mini-player before this build is considered stable.
           EOF
           gh release create "$TAG" release-assets/* \
             --target "$GITHUB_SHA" \
