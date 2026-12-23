@@ -849,6 +849,14 @@ html[dir="rtl"] .page-kicker { letter-spacing: .04em; }
   border-color: rgba(96,165,250,0.35);
   box-shadow: 0 0 0 3px rgba(167,139,250,0.14);
 }
+.shortcut-modal-card { width: min(620px, 100%); max-height: min(82vh, 760px); overflow: auto; }
+.shortcut-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 12px 0 18px; }
+.shortcut-list > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--text, #f2f4ff); font-size: 13px; }
+.shortcut-list kbd, .shortcut-bind-btn { flex: 0 0 auto; border: 1px solid var(--line-strong, #52657a); border-radius: 6px; padding: 3px 7px; background: var(--panel-2, #132a40); color: var(--text, #fff); font: 600 11px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.shortcut-bind-btn { cursor: pointer; min-width: 42px; }
+.shortcut-bind-btn:hover, .shortcut-bind-btn.is-recording { border-color: var(--accent, #60a5fa); box-shadow: 0 0 0 2px var(--accent-glow, rgba(96,165,250,.2)); }
+.shortcut-capture-hint { min-height: 24px; }
+@media (max-width: 600px) { .shortcut-list { grid-template-columns: 1fr; } }
 .field-input::placeholder { color: #bfc4de; }
 .modal-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
 html[dir="rtl"] .modal-actions { justify-content: flex-start; }
@@ -1528,7 +1536,22 @@ body.audio-only #audioOnlyOverlay { display: flex !important; }
   flex-wrap: wrap;
   opacity: .95;
 }
-.stats-line span { white-space: nowrap; }
+.stats-line span { white-space: normal; }
+.stats-line .stats-engine { flex-basis: 100%; color: var(--text, #eef3ff); }
+.stats-line .stats-engine strong { font-weight: 700; }
+.stats-line .stats-freshness { flex-basis: 100%; color: var(--text-muted, #96a9bf); font-size: 10px; }
+.stats-line .stats-freshness[data-state="paused"] { color: #fbbf24; }
+.stats-line .stats-freshness[data-state="ended"] { color: var(--text-muted, #96a9bf); }
+.buffer-meter-wrap { display: inline-grid; gap: 4px; min-width: 120px; }
+.buffer-meter-track { display: block; width: 100%; max-width: 150px; height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.13); }
+.buffer-meter-fill { display: block; width: 0; height: 100%; border-radius: inherit; transition: width .22s ease; background: var(--buffer-meter-color, #94a3b8); }
+.buffer-meter-track[data-level="low"] { --buffer-meter-color: #fb7185; }
+.buffer-meter-track[data-level="medium"] { --buffer-meter-color: #fbbf24; }
+.buffer-meter-track[data-level="high"] { --buffer-meter-color: #34d399; }
+.buffer-meter-track[data-level="unknown"] { --buffer-meter-color: #94a3b8; }
+.playback-advice, .playback-session-summary { margin-top: 7px; padding: 7px 9px; border-radius: 8px; font-size: 10px; line-height: 1.55; }
+.playback-advice { color: #fde68a; border: 1px solid rgba(251,191,36,.28); background: rgba(251,191,36,.07); }
+.playback-session-summary { color: var(--text-muted, #96a9bf); border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); overflow-wrap: anywhere; }
 
 /* Pin/fav indicator */
 .pin-badge {
@@ -2048,3 +2071,14 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
 .playlist-sync-status { white-space: pre-wrap; direction: auto; text-align: start; }
 .playlist-sync-status.good { border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
 .playlist-sync-status.warn { border-color: rgba(251, 191, 36, 0.38); color: #fde68a; }
+
+.codec-capability-results { display: grid; gap: 6px; margin-top: 8px; }
+.codec-current-status, .codec-capability-row { border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 7px 9px; background: rgba(255,255,255,.025); }
+.codec-current-status { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 11px; overflow-wrap: anywhere; }
+.codec-current-match { flex-basis: 100%; color: var(--text-muted, #96a9bf); font-size: 10px; }
+.codec-capability-row { display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(260px, 2fr); gap: 8px; align-items: center; font-size: 10px; }
+.codec-capability-row > span:last-child { color: var(--text-muted, #96a9bf); overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .codec-capability-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .codec-capability-row > span:last-child { grid-column: 1 / -1; }
+}

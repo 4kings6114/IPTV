@@ -277,8 +277,59 @@
       compactMode: 'حالت فشرده',
       playbackSettings: 'پخش',
       playbackEngine: 'موتور پخش',
+      statsActiveEngine: 'موتور فعال',
+      statsResolution: 'وضوح',
+      statsBitrate: 'بیت‌ریت اعلام‌شده',
+      statsBufferAhead: 'بافر پیش‌رو',
+      bufferMeterScaleNote: 'مقیاس نمایشی ثابت از صفر تا ۳۰ ثانیه است و امتیاز کیفیت شبکه نیست.',
+      statsLiveLatency: 'تأخیر زنده',
+      statsCodec: 'کدک',
+      statsDroppedFrames: 'فریم افتاده',
+      statsUnknown: 'نامشخص',
+      statsPausedLastSample: 'مکث — آخرین نمونه',
+      statsEndedLastSample: 'پایان پخش — آخرین نمونه',
+      bufferAdviceNonHls: 'وقفه ثبت شد؛ این موتور از پروفایل بافر HLS استفاده نمی‌کند، پس تغییری پیشنهاد نمی‌شود.',
+      bufferAdviceUnknown: 'وقفه ثبت شد، اما بافر قابل‌اعتماد در دسترس نبود؛ توصیه‌ای ارائه نشد.',
+      bufferAdviceAvailable: 'هنگام وقفه بافر پیش‌رو موجود بود؛ تغییر پروفایل بافر پیشنهاد نمی‌شود.',
+      bufferAdviceConstrained: 'هنگام وقفه بافر کم بود، اما حالت کم‌تأخیر/کم‌مصرف یا صرفه‌جویی باتری بافر را محدود می‌کند؛ این مشاهده به‌تنهایی علت وقفه را مشخص نمی‌کند.',
+      bufferAdviceTryLarger: 'هنگام وقفه بافر پیش‌رو کم بود. می‌توانید پروفایل «{profile}» را برای پخش بعدی امتحان کنید؛ این فقط راهنمایی است، نه تشخیص قطعی شبکه.',
+      bufferAdviceAtMaximum: 'هنگام وقفه بافر پیش‌رو کم بود، اما پروفایل روی بیشترین اندازه است. این مشاهده به‌تنهایی علت وقفه را مشخص نمی‌کند.',
+      bufferProfileLow: 'کم‌تأخیر',
+      bufferProfileMedium: 'متعادل',
+      bufferProfileHigh: 'پایدار',
+      playbackSessionSummary: 'خلاصهٔ این نشست پخش',
+      sessionPlayingTime: 'زمان پخش',
+      sessionStallCount: 'وقفه‌های بافر',
+      sessionStallDuration: 'مدت وقفه‌ها',
+      sessionEngineBreakdown: 'زمان به‌تفکیک موتور',
+      engineHtml5Native: 'HTML5 بومی',
+      engineLibVlc: 'libVLC توکار',
+      engineLibVlcFailed: 'libVLC ناموفق',
+      enginePlaybackFailed: 'پخش ناموفق',
+      engineStopped: 'متوقف',
+      engineNotStarted: 'شروع نشده',
       playbackEngineDesc: 'انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.',
       bufferProfile: 'پروفایل بافر',
+      bufferProfileDesc: 'کم‌تأخیر بافر کوتاه‌تر دارد؛ پایدار بافر بزرگ‌تر و شروع کندتر. فقط HLS.js؛ پس از شروع پخش بعدی اعمال می‌شود.',
+      checkCodecSupport: 'بررسی محلی کدک‌ها',
+      codecSupportNote: 'فقط قابلیت اعلام‌شدهٔ همین دستگاه بررسی می‌شود؛ هیچ استریم یا نشانی شبکه‌ای آزمایش نمی‌شود. پشتیبانی اعلام‌شده تضمین پخش هر فایل نیست.',
+      codecSupportNotChecked: 'گزارش کدک هنوز اجرا نشده است.',
+      codecSupportChecking: 'در حال بررسی قابلیت‌های محلی کدک…',
+      codecSupportFailed: 'گزارش قابلیت کدک در این دستگاه کامل نشد.',
+      codecMse: 'MSE',
+      codecHtml5: 'HTML5',
+      codecMediaCapabilities: 'MediaCapabilities',
+      codecSupported: 'پشتیبانی‌شده',
+      codecPossible: 'احتمالی',
+      codecUnsupported: 'پشتیبانی اعلام نشده',
+      codecUnknown: 'نامشخص',
+      codecSmooth: 'روان',
+      codecPowerEfficient: 'کم‌مصرف',
+      codecCurrentStream: 'کدک گزارش‌شدهٔ جریان جاری',
+      codecLocalMatch: 'مقایسه با گزارش محلی',
+      codecFamilyMatchNote: 'تطبیق بر اساس خانوادهٔ کدک است؛ profile/level دقیق تضمین نمی‌شود.',
+      codecFamilyUnrecognized: 'خانوادهٔ کدک شناخته نشد.',
+      codecNoCurrentCodec: 'کدک جاری از موتور گزارش نشده است.',
       autoFailover: 'بازیابی هوشمند پخش',
       resumeLast: 'ادامهٔ آخرین کانال',
       lowDataMode: 'حالت کم‌مصرف',
@@ -384,7 +435,75 @@
       weakNetworkMode: 'حالت اینترنت ضعیف',
       batterySaverMode: 'صرفه‌جویی باتری/منابع',
       preferredAudioLang: 'زبان پیش‌فرض صدا',
+      audioChannelPreferenceNote: 'انتخاب ترک صدا هنگام پخش برای همان کانال ذخیره می‌شود؛ «پیش‌فرض» به زبان سراسری برمی‌گردد.',
+      videoFit: 'نحوهٔ نمایش تصویر',
+      videoFitDefault: 'پیش‌فرض نمایش',
+      videoFitContain: 'کامل (بدون برش)',
+      videoFitCover: 'پر کردن (با برش)',
+      videoFitFill: 'کشیدن تصویر',
+      videoFitChannelDefault: 'پیش‌فرض سراسری',
+      videoFitNote: 'انتخاب نحوهٔ نمایش در کنترل پخش فقط برای همان کانال ذخیره می‌شود.',
+      defaultVolume: 'حجم صدای پیش‌فرض',
+      channelVolumeNote: 'تغییر صدا هنگام پخش برای همان کانال ذخیره می‌شود؛ برای حذف آن و استفاده از پیش‌فرض، دکمهٔ بازنشانی کنار نوار صدا را بزنید.',
+      resetChannelVolume: 'بازنشانی صدای کانال',
+      channelPlaybackEngine: 'موتور این کانال',
+      channelEngineDefault: 'پیش‌فرض سراسری',
+      channelEngineAuto: 'خودکار',
+      channelEngineLibVlc: 'libVLC',
+      channelEngineBrowser: 'مرورگر (HLS.js / HTML5)',
+      channelEngineNote: 'موتور دلخواه را از کنترل پخش انتخاب کنید؛ این override فقط برای کانال جاری ذخیره می‌شود و انتخاب موتور را دوباره اجرا می‌کند.',
       preferredSubtitleLang: 'زبان پیش‌فرض زیرنویس',
+      subtitleTrack: 'زیرنویس',
+      subtitleOff: 'خاموش',
+      subtitleDefault: 'استفاده از زبان پیش‌فرض',
+      subtitleSize: 'اندازهٔ زیرنویس',
+      subtitleSizeSmall: 'کوچک',
+      subtitleSizeNormal: 'معمولی',
+      subtitleSizeLarge: 'بزرگ',
+      subtitleDelay: 'تأخیر زیرنویس',
+      subtitleDelayNote: 'از ۵ ثانیه زودتر تا ۵ ثانیه دیرتر؛ فقط cueهای قابل‌ویرایش اعمال می‌شوند.',
+      channelSubtitleDelay: 'تأخیر زیرنویس این کانال',
+      channelSubtitleDelayNote: 'این مقدار فقط برای کانال جاری ذخیره می‌شود؛ «بازنشانی» از مقدار پیش‌فرض استفاده می‌کند.',
+      resetChannelSubtitleDelay: 'بازنشانی تأخیر کانال',
+      channelSubtitleSize: 'اندازهٔ زیرنویس این کانال',
+      channelSubtitleSizeDefault: 'استفاده از اندازهٔ پیش‌فرض',
+      loadLocalSubtitle: 'زیرنویس محلی',
+      externalSubtitleLoaded: 'زیرنویس محلی بارگذاری شد',
+      externalSubtitleNeedPlayback: 'ابتدا یک کانال را با موتور HLS.js یا پخش بومی اجرا کنید.',
+      externalSubtitleInvalid: 'فایل زیرنویس معتبر نیست یا قالب آن پشتیبانی نمی‌شود',
+      externalSubtitleTooLarge: 'حجم فایل زیرنویس باید حداکثر ۴ مگابایت باشد',
+      externalSubtitleReadFailed: 'خواندن فایل زیرنویس ناموفق بود',
+      exportFavoritesM3u: 'خروجی علاقه‌مندی‌ها M3U',
+      favoritesM3uExportEmpty: 'هیچ علاقه‌مندی با نشانی پخش معتبر برای خروجی یافت نشد.',
+      favoritesM3uExportDone: 'فایل M3U علاقه‌مندی‌ها دانلود شد',
+      exportFavoritesM3uNote: 'برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهای سفارشی در فایل نیستند.',
+      keyboardHelpButton: 'میانبرها',
+      keyboardShortcutsTitle: 'میانبرهای صفحه‌کلید',
+      keyboardShortcutsDescription: 'برای نمایش این راهنما، کلید ? را بزنید. میانبرها هنگام تایپ در ورودی‌ها غیرفعال‌اند.',
+      keyboardShortcutCaptureHint: 'برای تغییر، روی یک کلید کلیک کنید؛ فقط حروف و Space پذیرفته می‌شوند. با Esc لغو کنید.',
+      keyboardShortcutRecording: 'کلید تازه را فشار دهید… (Esc برای لغو)',
+      keyboardShortcutSaved: 'میانبر ذخیره شد',
+      keyboardShortcutUnsupportedKey: 'فقط کلیدهای حروف A تا Z یا Space را انتخاب کنید.',
+      resetKeyboardShortcuts: 'بازنشانی میانبرها',
+      keyboardShortcutsReset: 'میانبرها بازنشانی شدند',
+      shortcutPlayPause: 'پخش / مکث',
+      shortcutVolume: 'کم‌وزیاد کردن صدا',
+      shortcutSeek: 'حرکت در پخش',
+      shortcutMute: 'بی‌صدا',
+      shortcutFullscreen: 'تمام‌صفحه',
+      shortcutNext: 'کانال بعدی',
+      shortcutPrevious: 'کانال قبلی',
+      shortcutRetry: 'تلاش دوباره / آینه بعدی',
+      shortcutStop: 'توقف',
+      shortcutFavorite: 'علاقه‌مندی',
+      shortcutMiniPlayer: 'مینی‌پلیر',
+      shortcutAlwaysOnTop: 'همیشه در بالا',
+      shortcutSearch: 'جست‌وجو',
+      shortcutOpenVlc: 'باز کردن در VLC',
+      shortcutHelp: 'نمایش این راهنما',
+      shortcutClose: 'بستن پنجره / مینی‌پلیر',
+      shortcutChannelNumber: 'رفتن به شماره کانال',
+      shortcutPlaySelected: 'پخش کانال انتخاب‌شده',
       parentalProfile: 'قفل والدین / پروفایل',
       parentalDesc: 'PIN، حالت کودک، پروفایل، یادآورها',
       parentalControls: 'کنترل والدین',
@@ -403,6 +522,21 @@
       keywordAlertsInput: 'کلیدواژه‌ها (با کاما)',
       saveKeywords: 'ذخیره کلیدواژه‌ها',
       remindersTitle: 'یادآورها',
+      reminderLeadTime: 'زمان هشدار پیش از شروع برنامه',
+      reminderLead30s: '۳۰ ثانیه',
+      reminderLead1m: '۱ دقیقه',
+      reminderLead5m: '۵ دقیقه',
+      reminderLead10m: '۱۰ دقیقه',
+      reminderLead15m: '۱۵ دقیقه',
+      reminderLead30m: '۳۰ دقیقه',
+      reminderSnooze5m: 'تعویق ۵ دقیقه',
+      reminderSnooze10m: 'تعویق ۱۰ دقیقه',
+      reminderSnooze15m: 'تعویق ۱۵ دقیقه',
+      reminderSnoozedUntil: 'تعویق تا',
+      reminderLeadNote: 'اعلان برنامه فقط وقتی برنامه باز است بررسی می‌شود؛ فایل ICS می‌تواند اعلان تقویم جداگانه بسازد.',
+      exportRemindersIcs: 'خروجی تقویم (.ics)',
+      remindersIcsDone: 'یادآورها به فایل تقویم صادر شد',
+      remindersIcsEmpty: 'یادآور معتبری برای خروجی وجود ندارد.',
       clearReminders: 'پاک کردن یادآورها',
       epgGuide: 'راهنمای EPG',
       epgGuideTitle: 'راهنمای برنامه (EPG)',
@@ -535,8 +669,59 @@
       compactMode: 'Compact mode',
       playbackSettings: 'Playback',
       playbackEngine: 'Playback engine',
+      statsActiveEngine: 'Active engine',
+      statsResolution: 'Resolution',
+      statsBitrate: 'Declared bitrate',
+      statsBufferAhead: 'Buffer ahead',
+      bufferMeterScaleNote: 'Fixed visual scale from zero to 30 seconds; not a network quality score.',
+      statsLiveLatency: 'Live latency',
+      statsCodec: 'Codec',
+      statsDroppedFrames: 'Dropped frames',
+      statsUnknown: 'Unknown',
+      statsPausedLastSample: 'Paused — last sample',
+      statsEndedLastSample: 'Playback ended — last sample',
+      bufferAdviceNonHls: 'A stall was recorded, but this engine does not use the HLS buffer profile; no profile change is suggested.',
+      bufferAdviceUnknown: 'A stall was recorded, but reliable buffer data was unavailable; no recommendation was made.',
+      bufferAdviceAvailable: 'Forward buffer was available during the stall; changing the buffer profile is not suggested.',
+      bufferAdviceConstrained: 'Forward buffer was low during a stall, but low-latency, low-data, or battery-saver settings constrain it; this observation alone does not identify the cause.',
+      bufferAdviceTryLarger: 'Forward buffer was low during a stall. You can try the “{profile}” profile on the next playback; this is guidance, not a definitive network diagnosis.',
+      bufferAdviceAtMaximum: 'Forward buffer was low during a stall, but the largest profile is already selected. This observation alone does not identify the cause.',
+      bufferProfileLow: 'Low latency',
+      bufferProfileMedium: 'Balanced',
+      bufferProfileHigh: 'Stable',
+      playbackSessionSummary: 'This playback session summary',
+      sessionPlayingTime: 'Playing time',
+      sessionStallCount: 'Buffer stalls',
+      sessionStallDuration: 'Stall duration',
+      sessionEngineBreakdown: 'Time by engine',
+      engineHtml5Native: 'HTML5 native',
+      engineLibVlc: 'Embedded libVLC',
+      engineLibVlcFailed: 'libVLC failed',
+      enginePlaybackFailed: 'Playback failed',
+      engineStopped: 'Stopped',
+      engineNotStarted: 'Not started',
       playbackEngineDesc: 'Applied when playback starts; automatic mode uses bounded recovery and no background probes.',
       bufferProfile: 'Buffer profile',
+      bufferProfileDesc: 'Low latency keeps a shorter buffer; Stable uses a larger buffer and may start later. HLS.js only; applies on next playback.',
+      checkCodecSupport: 'Check local codec support',
+      codecSupportNote: 'Checks only capabilities reported by this device; no stream or network URL is tested. Reported support does not guarantee every file will play.',
+      codecSupportNotChecked: 'Codec report has not been run.',
+      codecSupportChecking: 'Checking local codec capabilities…',
+      codecSupportFailed: 'The codec capability report could not be completed on this device.',
+      codecMse: 'MSE',
+      codecHtml5: 'HTML5',
+      codecMediaCapabilities: 'MediaCapabilities',
+      codecSupported: 'Supported',
+      codecPossible: 'Possible',
+      codecUnsupported: 'Not reported supported',
+      codecUnknown: 'Unknown',
+      codecSmooth: 'Smooth',
+      codecPowerEfficient: 'Power-efficient',
+      codecCurrentStream: 'Codec reported for current stream',
+      codecLocalMatch: 'Compared with local device report',
+      codecFamilyMatchNote: 'Matched by codec family only; the exact profile/level is not guaranteed.',
+      codecFamilyUnrecognized: 'Codec family was not recognized.',
+      codecNoCurrentCodec: 'The active engine has not reported a codec.',
       autoFailover: 'Smart playback recovery',
       resumeLast: 'Resume last channel',
       lowDataMode: 'Low data mode',
@@ -642,7 +827,75 @@
       weakNetworkMode: 'Weak network mode',
       batterySaverMode: 'Battery/resource saver',
       preferredAudioLang: 'Preferred audio language',
+      audioChannelPreferenceNote: 'Audio track choices made during playback are saved for that channel. “Default” returns to the global language preference.',
+      videoFit: 'Video fit',
+      videoFitDefault: 'Default video fit',
+      videoFitContain: 'Contain (no crop)',
+      videoFitCover: 'Cover (crop)',
+      videoFitFill: 'Stretch',
+      videoFitChannelDefault: 'Use global default',
+      videoFitNote: 'A fit choice made in the playback controls is saved for that channel only.',
+      defaultVolume: 'Default volume',
+      channelVolumeNote: 'Volume changes during playback are remembered for that channel. Use the reset button beside the volume slider to return it to the default.',
+      resetChannelVolume: 'Reset channel volume',
+      channelPlaybackEngine: 'Channel engine',
+      channelEngineDefault: 'Global default',
+      channelEngineAuto: 'Automatic',
+      channelEngineLibVlc: 'libVLC',
+      channelEngineBrowser: 'Browser (HLS.js / HTML5)',
+      channelEngineNote: 'Choose an engine in the playback controls to save an override for the current channel; changing it restarts playback.',
       preferredSubtitleLang: 'Preferred subtitle language',
+      subtitleTrack: 'Subtitles',
+      subtitleOff: 'Off',
+      subtitleDefault: 'Use default language',
+      subtitleSize: 'Subtitle size',
+      subtitleSizeSmall: 'Small',
+      subtitleSizeNormal: 'Normal',
+      subtitleSizeLarge: 'Large',
+      subtitleDelay: 'Subtitle delay',
+      subtitleDelayNote: 'From 5 seconds early to 5 seconds late; only editable cues can be shifted.',
+      channelSubtitleDelay: 'This channel subtitle delay',
+      channelSubtitleDelayNote: 'Saved for the current channel only; reset returns to the global default.',
+      resetChannelSubtitleDelay: 'Reset channel delay',
+      channelSubtitleSize: 'This channel subtitle size',
+      channelSubtitleSizeDefault: 'Use default size',
+      loadLocalSubtitle: 'Load local subtitle',
+      externalSubtitleLoaded: 'Local subtitle loaded',
+      externalSubtitleNeedPlayback: 'Start a channel with HLS.js or native playback first.',
+      externalSubtitleInvalid: 'Subtitle file is invalid or its format is unsupported',
+      externalSubtitleTooLarge: 'Subtitle files must be 4 MB or smaller',
+      externalSubtitleReadFailed: 'Could not read the subtitle file',
+      exportFavoritesM3u: 'Export favorites as M3U',
+      favoritesM3uExportEmpty: 'No favorites with valid playback URLs were found to export.',
+      favoritesM3uExportDone: 'Favorites M3U downloaded',
+      exportFavoritesM3uNote: 'Exports the first valid playback URL per channel; custom headers are not included.',
+      keyboardHelpButton: 'Shortcuts',
+      keyboardShortcutsTitle: 'Keyboard shortcuts',
+      keyboardShortcutsDescription: 'Press ? to open this guide. Shortcuts are disabled while typing in input fields.',
+      keyboardShortcutCaptureHint: 'Click a key to change it; letters and Space are supported. Press Esc to cancel.',
+      keyboardShortcutRecording: 'Press the new key… (Esc to cancel)',
+      keyboardShortcutSaved: 'Shortcut saved',
+      keyboardShortcutUnsupportedKey: 'Choose a letter from A to Z or Space.',
+      resetKeyboardShortcuts: 'Reset shortcuts',
+      keyboardShortcutsReset: 'Shortcuts reset to defaults',
+      shortcutPlayPause: 'Play / pause',
+      shortcutVolume: 'Adjust volume',
+      shortcutSeek: 'Seek playback',
+      shortcutMute: 'Mute',
+      shortcutFullscreen: 'Fullscreen',
+      shortcutNext: 'Next channel',
+      shortcutPrevious: 'Previous channel',
+      shortcutRetry: 'Retry / next mirror',
+      shortcutStop: 'Stop',
+      shortcutFavorite: 'Toggle favorite',
+      shortcutMiniPlayer: 'Mini player',
+      shortcutAlwaysOnTop: 'Always on top',
+      shortcutSearch: 'Search',
+      shortcutOpenVlc: 'Open in VLC',
+      shortcutHelp: 'Open this guide',
+      shortcutClose: 'Close dialog / mini player',
+      shortcutChannelNumber: 'Jump to channel number',
+      shortcutPlaySelected: 'Play selected channel',
       parentalProfile: 'Parental / Profile',
       parentalDesc: 'PIN, kids mode, profiles, reminders',
       parentalControls: 'Parental controls',
@@ -661,6 +914,21 @@
       keywordAlertsInput: 'Keywords (comma separated)',
       saveKeywords: 'Save keywords',
       remindersTitle: 'Reminders',
+      reminderLeadTime: 'Alert before programme starts',
+      reminderLead30s: '30 seconds',
+      reminderLead1m: '1 minute',
+      reminderLead5m: '5 minutes',
+      reminderLead10m: '10 minutes',
+      reminderLead15m: '15 minutes',
+      reminderLead30m: '30 minutes',
+      reminderSnooze5m: 'Snooze 5 min',
+      reminderSnooze10m: 'Snooze 10 min',
+      reminderSnooze15m: 'Snooze 15 min',
+      reminderSnoozedUntil: 'Snoozed until',
+      reminderLeadNote: 'In-app alerts are checked while the app is running; imported ICS events may notify independently through your calendar.',
+      exportRemindersIcs: 'Export calendar (.ics)',
+      remindersIcsDone: 'Reminders exported to a calendar file',
+      remindersIcsEmpty: 'There are no valid reminders to export.',
       clearReminders: 'Clear reminders',
       epgGuide: 'EPG Guide',
       epgGuideTitle: 'Program Guide (EPG)',
@@ -756,6 +1024,7 @@
       buffer: 'medium',
       autoFailover: true,
       resume: true,
+      keyboardShortcuts: window.KeyboardShortcutPolicy.normalizeBindings(),
       lowData: false,
       autoRefreshHours: 24,
       notifyPlaylistChanges: true,
@@ -774,7 +1043,17 @@
       adaptiveQuality: true,
       resourcePolicyVersion: 2,
       preferredAudioLang: '',
+      audioLanguagesByChannel: {},
+      videoFitMode: 'contain',
+      videoFitByChannel: {},
+      defaultVolume: 100,
+      volumeByChannel: {},
+      playbackEnginesByChannel: {},
       preferredSubtitleLang: 'off',
+      subtitleLanguagesByChannel: {},
+      subtitleDelayByChannel: {},
+      subtitleSizesByChannel: {},
+      reminderLeadSeconds: 30,
       subtitleSize: 'normal',    // small | normal | large
       subtitleDelayMs: 0,
       kidsMode: false,
@@ -800,7 +1079,7 @@
     lastPlaylistChanges: null,
     logs: [],
     lastError: '',
-    playStats: { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' },
+    playStats: { engine: '', freshness: 'current', resolution: null, bitrate: null, buffer: null, liveLatency: null, dropped: null, codec: null },
     playbackAttempts: [], // bounded per-session stream diagnostics; never stores stream URLs
     activePlaybackAttemptId: null,
     // Android-parity state
@@ -891,6 +1170,7 @@
     btnUnhideAll: $('btnUnhideAll'),
     btnClearRecent: $('btnClearRecent'),
     btnClearFavorites: $('btnClearFavorites'),
+    btnExportFavoritesM3u: $('btnExportFavoritesM3u'),
     btnReload: $('btnReload'),
     btnLang: $('btnLang'),
     langLabel: $('langLabel'),
@@ -911,6 +1191,29 @@
     sortSelect: $('sortSelect'),
     qualitySelect: $('qualitySelect'),
     audioTrackSelect: $('audioTrackSelect'),
+    channelPlaybackEngineSelect: $('channelPlaybackEngineSelect'),
+    videoFitSelect: $('videoFitSelect'),
+    settingVideoFitDefault: $('settingVideoFitDefault'),
+    settingDefaultVolume: $('settingDefaultVolume'),
+    settingDefaultVolumeValue: $('settingDefaultVolumeValue'),
+    btnResetChannelVolume: $('btnResetChannelVolume'),
+    subtitleTrackSelect: $('subtitleTrackSelect'),
+    btnLoadSubtitle: $('btnLoadSubtitle'),
+    subtitleFileInput: $('subtitleFileInput'),
+    btnKeyboardHelp: $('btnKeyboardHelp'),
+    keyboardShortcutsModal: $('keyboardShortcutsModal'),
+    keyboardShortcutsBackdrop: $('keyboardShortcutsBackdrop'),
+    keyboardShortcutsClose: $('keyboardShortcutsClose'),
+    btnResetKeyboardShortcuts: $('btnResetKeyboardShortcuts'),
+    keyboardShortcutCaptureHint: $('keyboardShortcutCaptureHint'),
+    settingSubtitleSize: $('settingSubtitleSize'),
+    settingChannelSubtitleSize: $('settingChannelSubtitleSize'),
+    settingSubtitleDelay: $('settingSubtitleDelay'),
+    settingPrefSub: $('settingPrefSub'),
+    settingSubtitleDelayValue: $('settingSubtitleDelayValue'),
+    settingChannelSubtitleDelay: $('settingChannelSubtitleDelay'),
+    settingChannelSubtitleDelayValue: $('settingChannelSubtitleDelayValue'),
+    btnResetChannelSubtitleDelay: $('btnResetChannelSubtitleDelay'),
     btnAudioOnly: $('btnAudioOnly'),
     btnAlwaysOnTop: $('btnAlwaysOnTop'),
     btnMiniPlayer: $('btnMiniPlayer'),
@@ -928,6 +1231,8 @@
     settingCompact: $('settingCompact'),
     settingBuffer: $('settingBuffer'),
     settingPlaybackEngine: $('settingPlaybackEngine'),
+    btnCheckCodecSupport: $('btnCheckCodecSupport'),
+    codecCapabilityResults: $('codecCapabilityResults'),
     settingAutoNextMirror: $('settingAutoNextMirror'),
     settingResume: $('settingResume'),
     settingLowData: $('settingLowData'),
@@ -954,6 +1259,8 @@
     btnClearDiag: $('btnClearDiag'),
     hiddenChannelsList: $('hiddenChannelsList'),
     playStats: $('playStats'),
+    bufferingAdvice: $('bufferingAdvice'),
+    playbackSessionSummary: $('playbackSessionSummary'),
     btnApplySettings: $('btnApplySettings'),
     urlModal: $('urlModal'),
     urlModalBackdrop: $('urlModalBackdrop'),
@@ -1129,9 +1436,12 @@
       const s = state.playStats || {};
       const parts = [];
       if (ch) parts.push(ch.name);
+      if (s.freshness === 'paused') parts.push(t('statsPausedLastSample'));
+      else if (s.freshness === 'ended') parts.push(t('statsEndedLastSample'));
       if (s.resolution) parts.push(s.resolution);
       if (s.bitrate) parts.push(s.bitrate);
       if (s.buffer) parts.push('buf ' + s.buffer);
+      if (s.liveLatency) parts.push('live ' + s.liveLatency);
       if (s.dropped) parts.push('drop ' + s.dropped);
       el.diagPlayState.textContent = parts.join(' · ') || '—';
     }
@@ -1148,61 +1458,350 @@
     }).join('');
   }
 
+  function emptyPlayStats(engine = '') {
+    return { engine, freshness: 'current', resolution: null, bitrate: null, buffer: null, liveLatency: null, dropped: null, codec: null };
+  }
+
+  let playbackSessionTelemetry = null;
+
+  function setPlayStatsFreshness(freshness) {
+    if (!state.playStats) state.playStats = emptyPlayStats(state.playing.activeEngine);
+    state.playStats.freshness = ['paused', 'ended'].includes(freshness) ? freshness : 'current';
+    renderPlayStats();
+  }
+
+  function playbackEngineLabel(engine) {
+    const labels = {
+      'hls.js': 'HLS.js',
+      'html5-native': t('engineHtml5Native'),
+      libvlc: t('engineLibVlc'),
+      'libvlc-failed': t('engineLibVlcFailed'),
+      failed: t('enginePlaybackFailed'),
+      stopped: t('engineStopped'),
+    };
+    return labels[engine] || t('engineNotStarted');
+  }
+
   function renderPlayStats() {
     if (!el.playStats) return;
-    const s = state.playStats || {};
-    const parts = [];
-    if (s.resolution) parts.push(`<span>📐 ${escapeHtml(s.resolution)}</span>`);
-    if (s.bitrate) parts.push(`<span>📶 ${escapeHtml(s.bitrate)}</span>`);
-    if (s.buffer) parts.push(`<span>⏳ buffer ${escapeHtml(s.buffer)}</span>`);
-    if (s.codec) parts.push(`<span>🎞 ${escapeHtml(s.codec)}</span>`);
-    if (s.dropped) parts.push(`<span>⚠ dropped ${escapeHtml(String(s.dropped))}</span>`);
+    const s = state.playStats || emptyPlayStats();
+    const value = (key, formatter = item => item) => s[key] == null || s[key] === ''
+      ? t('statsUnknown')
+      : formatter(s[key]);
+    const bufferMeter = window.BufferProfilePolicy.bufferMeterState(s.buffer);
+    const bufferValue = bufferMeter.available ? `${bufferMeter.seconds.toFixed(1)}s` : t('statsUnknown');
+    const bufferTrack = bufferMeter.available
+      ? `<span class="buffer-meter-track" data-level="${bufferMeter.level}" role="meter" aria-label="${escapeHtml(t('statsBufferAhead'))}" aria-valuemin="0" aria-valuemax="${bufferMeter.maxSeconds}" aria-valuenow="${Math.min(bufferMeter.seconds, bufferMeter.maxSeconds)}" aria-valuetext="${escapeHtml(bufferValue)}"><span class="buffer-meter-fill" style="width:${bufferMeter.percent}%"></span></span>`
+      : '<span class="buffer-meter-track" data-level="unknown" aria-hidden="true"><span class="buffer-meter-fill" style="width:0%"></span></span>';
+    const freshnessLabel = s.freshness === 'paused' ? t('statsPausedLastSample')
+      : s.freshness === 'ended' ? t('statsEndedLastSample') : '';
+    const parts = [
+      `<span class="stats-engine"><strong>${escapeHtml(t('statsActiveEngine'))}:</strong> ${escapeHtml(playbackEngineLabel(s.engine || state.playing.activeEngine))}</span>`,
+      ...(freshnessLabel ? [`<span class="stats-freshness" data-state="${s.freshness}">${escapeHtml(freshnessLabel)}</span>`] : []),
+      `<span>📐 ${escapeHtml(t('statsResolution'))}: ${escapeHtml(value('resolution'))}</span>`,
+      `<span>📶 ${escapeHtml(t('statsBitrate'))}: ${escapeHtml(value('bitrate'))}</span>`,
+      `<span class="buffer-meter-wrap" title="${escapeHtml(t('bufferMeterScaleNote'))}"><span>⏳ ${escapeHtml(t('statsBufferAhead'))}: ${escapeHtml(bufferValue)}</span>${bufferTrack}</span>`,
+      `<span>⏱ ${escapeHtml(t('statsLiveLatency'))}: ${escapeHtml(value('liveLatency'))}</span>`,
+      `<span>🎞 ${escapeHtml(t('statsCodec'))}: ${escapeHtml(value('codec'))}</span>`,
+      `<span>⚠ ${escapeHtml(t('statsDroppedFrames'))}: ${escapeHtml(value('dropped', String))}</span>`,
+    ];
     el.playStats.innerHTML = parts.join('');
+    refreshCurrentCodecCapabilityMatch();
+  }
+
+  function formatPlaybackSessionDuration(milliseconds) {
+    const totalSeconds = Math.max(0, Math.floor(Number(milliseconds) / 1000) || 0);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return hours
+      ? `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+      : `${minutes}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  function renderPlaybackSessionSummary() {
+    if (!el.playbackSessionSummary) return;
+    const report = window.PlaybackDiagnosticsPolicy.snapshot(playbackSessionTelemetry, Date.now());
+    if (!report || !report.hasPlayed) {
+      el.playbackSessionSummary.hidden = true;
+      el.playbackSessionSummary.textContent = '';
+      return;
+    }
+    const channel = getChannelByKey(report.channelKey);
+    const engineTimes = Object.entries(report.engineTimesMs)
+      .filter(([, milliseconds]) => milliseconds > 0)
+      .map(([engine, milliseconds]) => `${playbackEngineLabel(engine)} ${formatPlaybackSessionDuration(milliseconds)}`);
+    const currentEngine = report.activeEngine && !engineTimes.length ? playbackEngineLabel(report.activeEngine) : '';
+    const parts = [
+      channel && channel.name ? channel.name : '',
+      `${t('sessionPlayingTime')}: ${formatPlaybackSessionDuration(report.playingMs)}`,
+      `${t('sessionStallCount')}: ${report.stallCount}`,
+      `${t('sessionStallDuration')}: ${formatPlaybackSessionDuration(report.stallMs)}`,
+      `${t('sessionEngineBreakdown')}: ${engineTimes.join(' / ') || currentEngine || t('statsUnknown')}`,
+    ].filter(Boolean);
+    el.playbackSessionSummary.hidden = false;
+    el.playbackSessionSummary.setAttribute('aria-label', t('playbackSessionSummary'));
+    el.playbackSessionSummary.textContent = parts.join(' · ');
+  }
+
+  function resetPlaybackSession(channelKey) {
+    playbackSessionTelemetry = window.PlaybackDiagnosticsPolicy.createSession(channelKey, Date.now());
+    if (el.bufferingAdvice) {
+      el.bufferingAdvice.hidden = true;
+      el.bufferingAdvice.textContent = '';
+    }
+    renderPlaybackSessionSummary();
+  }
+
+  function renderBufferingAdvice() {
+    if (!el.bufferingAdvice || !playbackSessionTelemetry) return;
+    const advice = window.PlaybackDiagnosticsPolicy.recommendBufferResponse({
+      engine: state.playing.activeEngine,
+      profile: window.BufferProfilePolicy.normalizeBufferProfile(state.settings && state.settings.buffer),
+      bufferAhead: state.playStats && state.playStats.buffer,
+      constrained: !!(state.settings && (state.settings.weakNetworkMode || state.settings.lowData || state.settings.antiLagMode || state.settings.batterySaver)),
+    });
+    let message = t(advice.code);
+    if (advice.nextProfile) {
+      const profileLabel = t(advice.nextProfile === 'low' ? 'bufferProfileLow'
+        : advice.nextProfile === 'high' ? 'bufferProfileHigh' : 'bufferProfileMedium');
+      message = message.replace('{profile}', profileLabel);
+    }
+    el.bufferingAdvice.textContent = message;
+    el.bufferingAdvice.hidden = false;
+  }
+
+  function recordPlaybackWaiting() {
+    if (!playbackSessionTelemetry) return false;
+    const before = window.PlaybackDiagnosticsPolicy.snapshot(playbackSessionTelemetry, Date.now());
+    if (!before || !before.playing) return false;
+    if (state.playing.activeEngine === 'hls.js' && hlsInstance) updatePlayStatsFromHls(hlsInstance);
+    else if (state.playing.activeEngine === 'html5-native') updatePlayStatsFromNativeVideo();
+    const recorded = window.PlaybackDiagnosticsPolicy.markWaiting(playbackSessionTelemetry, Date.now());
+    if (!recorded) return false;
+    renderBufferingAdvice();
+    renderPlaybackSessionSummary();
+    return true;
+  }
+
+  function recordPlaybackResumed() {
+    if (!playbackSessionTelemetry) return;
+    window.PlaybackDiagnosticsPolicy.markPlaying(playbackSessionTelemetry, Date.now());
+    if (!codecCapabilityCheckStarted) {
+      codecCapabilityCheckStarted = true;
+      void checkLocalCodecCapabilities();
+    }
+    renderPlaybackSessionSummary();
+  }
+
+  function recordPlaybackPaused(ended = false) {
+    if (!playbackSessionTelemetry) return;
+    const now = Date.now();
+    if (ended) window.PlaybackDiagnosticsPolicy.markEnded(playbackSessionTelemetry, now);
+    else window.PlaybackDiagnosticsPolicy.markPaused(playbackSessionTelemetry, now);
+    renderPlaybackSessionSummary();
+  }
+
+  let codecCapabilityCheckGeneration = 0;
+  let codecCapabilityCheckStarted = false;
+  let localCodecCapabilityById = null;
+
+  function currentCodecCapabilityMatchText() {
+    if (!localCodecCapabilityById) return t('codecSupportNotChecked');
+    const reported = state.playStats && state.playStats.codec;
+    if (!reported) return t('codecNoCurrentCodec');
+    const matches = window.CodecCapabilityPolicy.matchReportedCodecFamilies(reported);
+    if (!matches.length) return t('codecFamilyUnrecognized');
+    const statusLabels = {
+      supported: 'codecSupported',
+      possible: 'codecPossible',
+      unsupported: 'codecUnsupported',
+      unknown: 'codecUnknown',
+    };
+    const rows = matches.map(codec => `${codec.label}: ${t(statusLabels[localCodecCapabilityById.get(codec.id) || 'unknown'])}`);
+    return `${rows.join(' · ')}. ${t('codecFamilyMatchNote')}`;
+  }
+
+  function refreshCurrentCodecCapabilityMatch() {
+    if (!el.codecCapabilityResults) return;
+    const currentValue = el.codecCapabilityResults.querySelector('[data-codec-current-value]');
+    if (currentValue) currentValue.textContent = state.playStats && state.playStats.codec || t('codecNoCurrentCodec');
+    const target = el.codecCapabilityResults.querySelector('[data-codec-current-match]');
+    if (target) target.textContent = `${t('codecLocalMatch')}: ${currentCodecCapabilityMatchText()}`;
+  }
+
+  async function checkLocalCodecCapabilities() {
+    if (!el.codecCapabilityResults) return;
+    const generation = ++codecCapabilityCheckGeneration;
+    if (el.btnCheckCodecSupport) el.btnCheckCodecSupport.disabled = true;
+    el.codecCapabilityResults.textContent = t('codecSupportChecking');
+    try {
+      const mediaSource = window.MediaSource;
+      const mediaCapabilities = typeof navigator !== 'undefined' ? navigator.mediaCapabilities : null;
+      const videoElement = el.video;
+      const results = await Promise.all(window.CodecCapabilityPolicy.CODECS.map(async codec => {
+        let mse = null;
+        if (mediaSource && typeof mediaSource.isTypeSupported === 'function') {
+          try { mse = !!mediaSource.isTypeSupported(codec.mime); } catch (_) {}
+        }
+        let html5 = 'no';
+        if (videoElement && typeof videoElement.canPlayType === 'function') {
+          try { html5 = window.CodecCapabilityPolicy.normalizeCanPlayType(videoElement.canPlayType(codec.mime)); } catch (_) {}
+        }
+        let media = null;
+        if (mediaCapabilities && typeof mediaCapabilities.decodingInfo === 'function') {
+          try {
+            const info = await mediaCapabilities.decodingInfo(window.CodecCapabilityPolicy.mediaCapabilityConfig(codec));
+            media = {
+              supported: !!info.supported,
+              smooth: !!info.smooth,
+              powerEfficient: !!info.powerEfficient,
+            };
+          } catch (_) {}
+        }
+        return { codec, mse, html5, media };
+      }));
+      if (generation !== codecCapabilityCheckGeneration) return;
+      localCodecCapabilityById = new Map(results.map(result => [result.codec.id, window.CodecCapabilityPolicy.summarizeCapability({
+        mse: result.mse,
+        html5: result.html5,
+        mediaCapabilities: result.media,
+      })]));
+      const container = el.codecCapabilityResults;
+      container.replaceChildren();
+      const current = document.createElement('div');
+      current.className = 'codec-current-status';
+      const currentLabel = document.createElement('strong');
+      currentLabel.textContent = t('codecCurrentStream') + ': ';
+      const currentValue = document.createElement('span');
+      currentValue.setAttribute('data-codec-current-value', '');
+      currentValue.textContent = state.playStats && state.playStats.codec || t('codecNoCurrentCodec');
+      const currentMatch = document.createElement('span');
+      currentMatch.className = 'codec-current-match';
+      currentMatch.setAttribute('data-codec-current-match', '');
+      current.append(currentLabel, currentValue, currentMatch);
+      container.appendChild(current);
+      refreshCurrentCodecCapabilityMatch();
+      for (const result of results) {
+        const row = document.createElement('div');
+        row.className = 'codec-capability-row';
+        const title = document.createElement('strong');
+        title.textContent = result.codec.label;
+        const summary = document.createElement('span');
+        const summaryStatus = window.CodecCapabilityPolicy.summarizeCapability({
+          mse: result.mse,
+          html5: result.html5,
+          mediaCapabilities: result.media,
+        });
+        summary.textContent = t(summaryStatus === 'supported' ? 'codecSupported'
+          : summaryStatus === 'possible' ? 'codecPossible'
+            : summaryStatus === 'unsupported' ? 'codecUnsupported' : 'codecUnknown');
+        const details = document.createElement('span');
+        const mseText = result.mse == null ? t('codecUnknown') : (result.mse ? t('codecSupported') : t('codecUnsupported'));
+        const htmlText = result.html5 === 'probably' ? t('codecSupported')
+          : result.html5 === 'maybe' ? t('codecPossible') : t('codecUnsupported');
+        const mediaText = result.media == null ? t('codecUnknown')
+          : `${result.media.supported ? t('codecSupported') : t('codecUnsupported')}${result.media.smooth ? ` · ${t('codecSmooth')}` : ''}${result.media.powerEfficient ? ` · ${t('codecPowerEfficient')}` : ''}`;
+        details.textContent = `${t('codecMse')}: ${mseText} · ${t('codecHtml5')}: ${htmlText} · ${t('codecMediaCapabilities')}: ${mediaText}`;
+        row.append(title, summary, details);
+        container.appendChild(row);
+      }
+    } catch (_) {
+      if (generation === codecCapabilityCheckGeneration) {
+        el.codecCapabilityResults.textContent = t('codecSupportFailed');
+      }
+    } finally {
+      if (generation === codecCapabilityCheckGeneration && el.btnCheckCodecSupport) {
+        el.btnCheckCodecSupport.disabled = false;
+      }
+    }
   }
 
   function setActivePlaybackEngine(engine) {
     if (!state.playing) return;
+    const changed = state.playing.activeEngine !== engine;
     state.playing.activeEngine = engine;
+    if (playbackSessionTelemetry) {
+      const now = Date.now();
+      window.PlaybackDiagnosticsPolicy.setEngine(playbackSessionTelemetry, engine, now);
+      if (['stopped', 'failed', 'libvlc-failed'].includes(engine)) {
+        window.PlaybackDiagnosticsPolicy.markPaused(playbackSessionTelemetry, now);
+      }
+      renderPlaybackSessionSummary();
+    }
+    if (changed) state.playStats = emptyPlayStats(engine);
+    renderPlayStats();
     const status = document.getElementById('infoEngine');
     if (!status) return;
     if (status.dataset) status.dataset.engineState = ['hls.js', 'html5-native', 'libvlc'].includes(engine)
       ? 'active'
       : (['failed', 'libvlc-failed'].includes(engine) ? 'failed' : 'idle');
-    const fa = state.lang === 'fa';
-    const labels = {
-      'hls.js': 'HLS.js',
-      'html5-native': fa ? 'HTML5 بومی' : 'HTML5 native',
-      libvlc: fa ? 'libVLC توکار' : 'Embedded libVLC',
-      'libvlc-failed': fa ? 'libVLC ناموفق' : 'libVLC failed',
-      failed: fa ? 'پخش ناموفق' : 'Playback failed',
-      stopped: fa ? 'متوقف' : 'Stopped',
-    };
-    status.textContent = labels[engine] || (fa ? 'شروع نشده' : 'Not started');
+    status.textContent = playbackEngineLabel(engine);
   }
 
   function updatePlayStatsFromHls(hls) {
-    if (!hls) return;
+    if (!hls || state.playing.activeEngine !== 'hls.js') return;
     try {
+      state.playStats.engine = 'hls.js';
       const lvl = hls.levels && hls.levels[hls.currentLevel];
-      if (lvl) {
-        const h = lvl.height ? `${lvl.height}p` : '';
-        const bw = lvl.bitrate ? `${(lvl.bitrate/1000000).toFixed(2)} Mbps` : '';
-        state.playStats.resolution = h || state.playStats.resolution;
-        state.playStats.bitrate = bw || state.playStats.bitrate;
-        if (lvl.videoCodec || lvl.audioCodec) state.playStats.codec = [lvl.videoCodec, lvl.audioCodec].filter(Boolean).join('/');
+      state.playStats.resolution = lvl && lvl.height ? `${lvl.height}p` : null;
+      state.playStats.bitrate = lvl && lvl.bitrate ? `${(lvl.bitrate / 1000000).toFixed(2)} Mbps` : null;
+      state.playStats.codec = lvl && (lvl.videoCodec || lvl.audioCodec)
+        ? [lvl.videoCodec, lvl.audioCodec].filter(Boolean).join('/') : null;
+
+      // Read buffer from the media element, limited to the contiguous range containing the playhead.
+      const video = el.video;
+      if (video && video.buffered) {
+        const ranges = [];
+        for (let index = 0; index < video.buffered.length; index += 1) {
+          try { ranges.push([video.buffered.start(index), video.buffered.end(index)]); } catch (_) {}
+        }
+        state.playStats.buffer = window.BufferProfilePolicy.bufferAheadSeconds(ranges, Number(video.currentTime) || 0).toFixed(1) + 's';
+      } else {
+        state.playStats.buffer = null;
       }
-      // buffer
-      const v = el.video;
-      if (v && v.buffered && v.buffered.length) {
-        const end = v.buffered.end(v.buffered.length - 1);
-        const buf = Math.max(0, end - (v.currentTime || 0));
-        state.playStats.buffer = buf.toFixed(1) + 's';
+      const latency = Number(hls.latency);
+      const syncPosition = hls.liveSyncPosition;
+      state.playStats.liveLatency = syncPosition != null && Number.isFinite(Number(syncPosition)) &&
+        Number.isFinite(latency) && latency > 0 && latency <= 600 ? latency.toFixed(1) + 's' : null;
+      state.playStats.dropped = null;
+      if (video && typeof video.getVideoPlaybackQuality === 'function') {
+        const quality = video.getVideoPlaybackQuality();
+        if (quality && typeof quality.droppedVideoFrames === 'number' && Number.isFinite(quality.droppedVideoFrames)) state.playStats.dropped = quality.droppedVideoFrames;
+      } else if (video && typeof video.webkitDroppedFrameCount === 'number' && Number.isFinite(video.webkitDroppedFrameCount)) {
+        state.playStats.dropped = video.webkitDroppedFrameCount;
       }
-      if (v && v.getVideoPlaybackQuality) {
-        const q = v.getVideoPlaybackQuality();
-        if (q && typeof q.droppedVideoFrames === 'number') state.playStats.dropped = q.droppedVideoFrames;
-      } else if (v && typeof v.webkitDroppedFrameCount === 'number') {
-        state.playStats.dropped = v.webkitDroppedFrameCount;
+    } catch (_) {}
+    renderPlayStats();
+  }
+
+  function updatePlayStatsFromNativeVideo() {
+    if (state.playing.activeEngine !== 'html5-native' || !el.video) return;
+    const video = el.video;
+    state.playStats.engine = 'html5-native';
+    state.playStats.bitrate = null;
+    state.playStats.liveLatency = null;
+    state.playStats.codec = null;
+    state.playStats.resolution = video.videoWidth && video.videoHeight
+      ? `${video.videoWidth}x${video.videoHeight}` : null;
+    try {
+      const ranges = [];
+      if (video.buffered) {
+        for (let index = 0; index < video.buffered.length; index += 1) {
+          try { ranges.push([video.buffered.start(index), video.buffered.end(index)]); } catch (_) {}
+        }
+      }
+      state.playStats.buffer = window.BufferProfilePolicy.bufferAheadSeconds(ranges, Number(video.currentTime) || 0).toFixed(1) + 's';
+    } catch (_) {
+      state.playStats.buffer = null;
+    }
+    state.playStats.dropped = null;
+    try {
+      if (typeof video.getVideoPlaybackQuality === 'function') {
+        const quality = video.getVideoPlaybackQuality();
+        if (quality && typeof quality.droppedVideoFrames === 'number' && Number.isFinite(quality.droppedVideoFrames)) state.playStats.dropped = quality.droppedVideoFrames;
+      } else if (typeof video.webkitDroppedFrameCount === 'number' && Number.isFinite(video.webkitDroppedFrameCount)) {
+        state.playStats.dropped = video.webkitDroppedFrameCount;
       }
     } catch (_) {}
     renderPlayStats();
@@ -1447,6 +2046,9 @@
         if (p.settings && typeof p.settings === 'object') {
           state.settings = { ...state.settings, ...p.settings };
           if (Number(p.settings.resourcePolicyVersion || 0) < 2) state.settings.resourcePolicyVersion = 0;
+          if (!Object.prototype.hasOwnProperty.call(p.settings, 'defaultVolume') && Number.isFinite(p.volume)) {
+            state.settings.defaultVolume = window.ChannelVolumePolicy.normalizeVolume(p.volume);
+          }
         }
         if (typeof p.sortBy === 'string') state.sortBy = p.sortBy;
         if (typeof p.favoritesOnly === 'boolean') state.favoritesOnly = p.favoritesOnly;
@@ -1489,12 +2091,11 @@
     const accentMap = { violet: 'violet', cyan: 'cyan', amber: 'amber', rose: 'rose', green: 'green', blue: 'blue', red: 'red' };
     const fontMap = { small: '13', normal: '15', large: '17', xlarge: '20' };
     const allowedFont = ['12','13','14','15','16','17','18','20','22','24'];
-    const bufMap = { low: 'low', balanced: 'medium', medium: 'medium', stable: 'high', high: 'high', weak: 'low' };
     s.theme = themeMap[s.theme] || 'dark';
     s.accent = accentMap[s.accent] || 'violet';
     const fs = fontMap[String(s.fontSize)] || String(s.fontSize || '15');
     s.fontSize = allowedFont.includes(fs) ? fs : '15';
-    s.buffer = bufMap[s.buffer] || 'medium';
+    s.buffer = window.BufferProfilePolicy.normalizeBufferProfile(s.buffer);
     s.playbackEngine = window.PlaybackEnginePolicy
       ? window.PlaybackEnginePolicy.normalizeEnginePreference(s.playbackEngine)
       : (['auto', 'libvlc', 'browser'].includes(String(s.playbackEngine || '')) ? String(s.playbackEngine) : 'auto');
@@ -1538,9 +2139,20 @@
     s.batterySaver = !!s.batterySaver;
     s.adaptiveQuality = s.adaptiveQuality !== false;
     s.preferredAudioLang = String(s.preferredAudioLang || '').trim().toLowerCase().slice(0, 12);
-    s.preferredSubtitleLang = String(s.preferredSubtitleLang || 'off').trim().toLowerCase().slice(0, 12) || 'off';
-    s.subtitleSize = ['small','normal','large'].includes(s.subtitleSize) ? s.subtitleSize : 'normal';
-    s.subtitleDelayMs = Number.isFinite(Number(s.subtitleDelayMs)) ? Math.max(0, Math.min(5000, Math.round(Number(s.subtitleDelayMs)))) : 0;
+    s.audioLanguagesByChannel = window.SubtitleTrackPolicy.normalizeSubtitleLanguagePreferences(s.audioLanguagesByChannel);
+    s.videoFitMode = window.VideoFitPolicy.normalizeVideoFitMode(s.videoFitMode);
+    s.videoFitByChannel = window.VideoFitPolicy.normalizeVideoFitPreferences(s.videoFitByChannel);
+    s.defaultVolume = window.ChannelVolumePolicy.normalizeVolume(s.defaultVolume);
+    s.volumeByChannel = window.ChannelVolumePolicy.normalizeVolumePreferences(s.volumeByChannel);
+    s.playbackEnginesByChannel = window.ChannelPlaybackEnginePolicy.normalizePreferences(s.playbackEnginesByChannel);
+    s.keyboardShortcuts = window.KeyboardShortcutPolicy.normalizeBindings(s.keyboardShortcuts);
+    s.preferredSubtitleLang = window.SubtitleTrackPolicy.normalizeSubtitleLanguage(s.preferredSubtitleLang || 'off');
+    s.subtitleLanguagesByChannel = window.SubtitleTrackPolicy.normalizeSubtitleLanguagePreferences(s.subtitleLanguagesByChannel);
+    s.subtitleDelayByChannel = window.SubtitleTrackPolicy.normalizeSubtitleDelayPreferences(s.subtitleDelayByChannel);
+    s.subtitleSizesByChannel = window.SubtitleTrackPolicy.normalizeSubtitleSizePreferences(s.subtitleSizesByChannel);
+    s.reminderLeadSeconds = window.ReminderCalendarPolicy.normalizeReminderLeadSeconds(s.reminderLeadSeconds);
+    s.subtitleSize = window.SubtitleTrackPolicy.normalizeSubtitleSize(s.subtitleSize);
+    s.subtitleDelayMs = window.SubtitleTrackPolicy.normalizeSubtitleDelay(s.subtitleDelayMs);
     s.kidsMode = !!s.kidsMode;
     s.parentalEnabled = !!s.parentalEnabled;
     s.antiLagMode = !!s.antiLagMode;
@@ -1777,6 +2389,19 @@
     sv('settingTimeshift', s.timeshiftMode || 'off');
     sv('settingPrefAudio', s.preferredAudioLang || '');
     sv('settingPrefSub', s.preferredSubtitleLang || 'off');
+    sv('settingVideoFitDefault', s.videoFitMode || 'contain');
+    applyVideoFitForCurrentChannel();
+    applyChannelPlaybackEngineChoice();
+    sv('settingDefaultVolume', s.defaultVolume);
+    if (el.settingDefaultVolumeValue) el.settingDefaultVolumeValue.value = `${s.defaultVolume}%`;
+    applyVolumeForCurrentChannel();
+    sv('settingReminderLeadSeconds', s.reminderLeadSeconds || 30);
+    sv('settingSubtitleSize', s.subtitleSize || 'normal');
+    updateChannelSubtitleSizeControl();
+    sv('settingSubtitleDelay', s.subtitleDelayMs || 0);
+    if (el.settingSubtitleDelayValue) el.settingSubtitleDelayValue.value = `${s.subtitleDelayMs || 0} ms`;
+    updateChannelSubtitleDelayControl();
+    applySubtitleStyle();
     sc('settingKidsMode', !!s.kidsMode);
     sc('settingParentalEnabled', !!s.parentalEnabled);
     sc('settingNotifyPlaylistChanges', s.notifyPlaylistChanges !== false);
@@ -1817,68 +2442,26 @@
   }
 
   function getHlsConfig() {
-    let buf = (state.settings && state.settings.buffer) || 'medium';
-    // Weak network / battery saver / low-data bias toward faster startup + lower resource use.
-    const antiLag = !!(state.settings && state.settings.antiLagMode);
-    const weak = !!(state.settings && (state.settings.weakNetworkMode || state.settings.lowData || antiLag));
-    const saver = !!(state.settings && state.settings.batterySaver);
-    if (weak) buf = 'low';
-    if (antiLag) buf = 'low';
-    const presets = {
-      low:    { maxBufferLength: 8, maxMaxBufferLength: 16, liveSyncDurationCount: 2, backBufferLength: 15, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 },
-      medium: { maxBufferLength: 20, maxMaxBufferLength: 40, liveSyncDurationCount: 3, backBufferLength: 30, fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000 },
-      high:   { maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 4, backBufferLength: 45, fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000 },
-    };
-    const p = { ...(presets[buf] || presets.medium) };
-    if (weak) {
-      p.maxBufferLength = Math.min(p.maxBufferLength, 12);
-      p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 24);
-      p.backBufferLength = Math.min(p.backBufferLength, 20);
-      p.manifestLoadingTimeOut = Math.min(p.manifestLoadingTimeOut, 5000);
-      p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 5000);
-      p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 6000);
-      p.manifestLoadingMaxRetry = 0;
-      p.levelLoadingMaxRetry = 0;
-      p.fragLoadingMaxRetry = 0;
-    }
-    if (antiLag) {
-      p.maxBufferLength = Math.min(p.maxBufferLength, 8);
-      p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 16);
-      p.backBufferLength = Math.min(p.backBufferLength, 10);
-      p.liveSyncDurationCount = 2;
-      p.manifestLoadingTimeOut = Math.min(p.manifestLoadingTimeOut, 4000);
-      p.levelLoadingTimeOut = Math.min(p.levelLoadingTimeOut, 4000);
-      p.fragLoadingTimeOut = Math.min(p.fragLoadingTimeOut, 5000);
-    }
-    if (saver) {
-      p.maxBufferLength = Math.min(p.maxBufferLength, 8);
-      p.maxMaxBufferLength = Math.min(p.maxMaxBufferLength, 16);
-      p.backBufferLength = Math.min(p.backBufferLength, 15);
-    }
-    // HLS.js MediaSource back-buffer is held in memory; it is not a disk timeshift.
-    const ts = String((state.settings && state.settings.timeshiftMode) || 'off');
-    if (ts === 'ram') p.backBufferLength = 60;
-    else p.backBufferLength = Math.min(p.backBufferLength, 15);
-    if (saver) p.backBufferLength = Math.min(p.backBufferLength, 15);
+    const settings = state.settings || {};
+    const antiLag = !!settings.antiLagMode;
+    const buffer = window.BufferProfilePolicy.getHlsBufferConfig({
+      profile: settings.buffer,
+      weakNetwork: !!settings.weakNetworkMode,
+      lowData: !!settings.lowData,
+      antiLag,
+      batterySaver: !!settings.batterySaver,
+      timeshiftMode: settings.timeshiftMode,
+    });
     const effectiveCap = getEffectiveMaxQualityHeight();
     return {
       enableWorker: true,
-      lowLatencyMode: buf === 'low' || weak || antiLag,
-      backBufferLength: p.backBufferLength,
-      maxBufferLength: p.maxBufferLength,
-      maxMaxBufferLength: p.maxMaxBufferLength,
-      liveSyncDurationCount: p.liveSyncDurationCount,
-      manifestLoadingTimeOut: p.manifestLoadingTimeOut,
-      manifestLoadingMaxRetry: p.manifestLoadingMaxRetry,
+      lowLatencyMode: buffer.lowLatencyMode,
+      ...buffer.hlsOptions,
       manifestLoadingRetryDelay: 500,
-      levelLoadingTimeOut: p.levelLoadingTimeOut,
-      levelLoadingMaxRetry: p.levelLoadingMaxRetry,
       levelLoadingRetryDelay: 500,
-      fragLoadingTimeOut: p.fragLoadingTimeOut,
-      fragLoadingMaxRetry: p.fragLoadingMaxRetry,
       fragLoadingRetryDelay: 500,
       startLevel: antiLag ? 0 : -1,
-      abrEwmaDefaultEstimate: antiLag ? 800000 : (weak ? 1000000 : undefined),
+      abrEwmaDefaultEstimate: antiLag ? 800000 : (buffer.weakNetwork ? 1000000 : undefined),
       capLevelToPlayerSize: !effectiveCap,
       ...(effectiveCap ? { capLevelToPlayerSize: false } : {}),
     };
@@ -3657,6 +4240,14 @@
   // ---------------------------------------------------------------------------
   let hlsInstance = null;
   let playbackRequestId = 0;
+  let keyboardShortcutRecordingAction = '';
+  let subtitleUserSelection = false;
+  const subtitleCueDelayController = window.SubtitleTrackPolicy.createCueDelayController();
+  const observedNativeSubtitleTracks = new WeakSet();
+  const nativeAudioTrackDefaults = new WeakMap();
+  let externalSubtitleElement = null;
+  let externalSubtitleObjectUrl = '';
+  let externalSubtitleChannelKey = '';
   let libVlcStartupWatchdog = null;
   let libVlcFallbackSources = new Set();
   // One HLS.js -> native HTMLVideoElement fallback per mirror for each channel request.
@@ -3715,6 +4306,8 @@
       libVlcIsPlaying = true;
       clearLibVlcStartupWatchdog();
       if (state.playing.activeEngine === 'libvlc') {
+        setPlayStatsFreshness('current');
+        recordPlaybackResumed();
         el.btnPlayPause.textContent = '⏸';
         finishPlaybackAttempt('playing');
         notifyPlaybackActive(true);
@@ -3722,9 +4315,19 @@
       return;
     }
     if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
+    if (eventName === 'buffering' && state.playing.activeEngine === 'libvlc') {
+      recordPlaybackWaiting();
+      return;
+    }
     if (state.playing.activeEngine === 'libvlc') {
-      if (eventName === 'paused') { el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(false); }
+      if (eventName === 'paused' || eventName === 'stopped') {
+        recordPlaybackPaused();
+        setPlayStatsFreshness('paused');
+        el.btnPlayPause.textContent = '▶';
+        notifyPlaybackActive(false);
+      }
       if (eventName === 'error' || eventName === 'endReached') {
+        recordPlaybackPaused(eventName === 'endReached');
         clearLibVlcStartupWatchdog();
         const channel = getChannelByKey(state.playing.channelKey);
         if (eventName === 'error' && channel && tryNativePlaybackFallback(channel, state.playing.sourceIndex, 'unsupported')) return;
@@ -3836,6 +4439,7 @@
     const policy = window.PlaybackEnginePolicy;
     const shouldTry = policy && policy.shouldAttemptAlternativeEngine({
       autoFailover: !!(state.settings && state.settings.autoFailover),
+      preference: preferredPlaybackEngineForChannel(channel.key),
       activeEngine: state.playing.activeEngine,
       isHls: isHlsUrl(url),
       alternativeAlreadyTried: libVlcFallbackSources.has(sourceIndex),
@@ -3870,6 +4474,7 @@
     const policy = window.PlaybackEnginePolicy;
     const shouldTry = policy && policy.shouldAttemptAlternativeEngine({
       autoFailover: !!(state.settings && state.settings.autoFailover),
+      preference: preferredPlaybackEngineForChannel(channel.key),
       activeEngine: state.playing.activeEngine,
       isHls: isHlsUrl(url),
       alternativeAlreadyTried: nativeFallbackSources.has(sourceIndex),
@@ -4091,18 +4696,26 @@
     finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'کانال عوض شد' : 'channel changed');
     clearStartupWatchdog();
     destroyHls();
+    if (externalSubtitleElement && externalSubtitleChannelKey !== key) clearExternalSubtitleTrack(false);
     try { el.video.pause(); el.video.removeAttribute('src'); el.video.load(); } catch (_) {}
     state.selectedChannelKey = key;
     markChannelSelected(key);
 
-    // reset failover state when switching channel (unless retry requested)
+    // reset failover state and session-only playback telemetry for the new channel
     state.playing.channelKey = key;
+    resetPlaybackSession(key);
+    updateChannelSubtitleSizeControl();
+    applySubtitleStyle();
+    updateChannelSubtitleDelayControl();
+    applyVideoFitForCurrentChannel();
+    applyChannelPlaybackEngineChoice();
     state.playing.failedSources = new Set();
     nativeFallbackSources = new Set();
     libVlcFallbackSources = new Set();
     setActivePlaybackEngine('');
+    applyVolumeForCurrentChannel();
     state.playing.sourceIndex = 0;
-    state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
+    state.playStats = emptyPlayStats(state.playing.activeEngine);
     renderPlayStats();
 
     // Smart mirror QoS: pick fastest mirror (desktop-feasible best-effort) before first attempt.
@@ -4156,6 +4769,7 @@
       return;
     }
     state.playing.sourceIndex = idx;
+    subtitleUserSelection = !!(externalSubtitleElement && externalSubtitleChannelKey === channel.key);
     const source = sources[idx];
 
     updateNowPlayingUI(channel, source, idx);
@@ -4182,7 +4796,7 @@
     const useHls = isHlsUrl(url);
     const hlsSupported = !!(useHls && window.Hls && window.Hls.isSupported());
     const enginePolicy = window.PlaybackEnginePolicy;
-    const preferredEngine = state.settings && state.settings.playbackEngine || 'auto';
+    const preferredEngine = preferredPlaybackEngineForChannel(channel.key);
     const initialEngine = enginePolicy
       ? enginePolicy.selectInitialEngine({
           preference: preferredEngine,
@@ -4210,6 +4824,24 @@
         },
       });
       hlsInstance = hls;
+
+      const subtitleEvents = window.Hls.Events;
+      if (subtitleEvents.SUBTITLE_TRACKS_UPDATED) hls.on(subtitleEvents.SUBTITLE_TRACKS_UPDATED, () => populateHlsSubtitleTracks(hls));
+      if (subtitleEvents.SUBTITLE_TRACK_SWITCH) hls.on(subtitleEvents.SUBTITLE_TRACK_SWITCH, () => {
+        if (hlsInstance !== hls || !el.subtitleTrackSelect) return;
+        const index = Number(hls.subtitleTrack);
+        if (Number.isInteger(index) && index >= 0) {
+          if (externalSubtitleElement) externalSubtitleElement.track.mode = 'disabled';
+          el.subtitleTrackSelect.value = `hls:${index}`;
+        } else if (externalSubtitleElement && externalSubtitleElement.track.mode === 'showing') {
+          el.subtitleTrackSelect.value = 'external';
+        } else {
+          el.subtitleTrackSelect.value = 'off';
+        }
+        applySubtitleDelayToTracks();
+      });
+      if (subtitleEvents.SUBTITLE_FRAG_PROCESSED) hls.on(subtitleEvents.SUBTITLE_FRAG_PROCESSED, applySubtitleDelayToTracks);
+      if (subtitleEvents.CUES_PARSED) hls.on(subtitleEvents.CUES_PARSED, applySubtitleDelayToTracks);
 
       let mediaErrorRecoveryAttempts = 0;
 
@@ -4416,29 +5048,439 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     } catch (_) {}
   }
 
+  function clearExternalSubtitleTrack(refreshOptions = true) {
+    if (externalSubtitleElement) {
+      try { externalSubtitleElement.remove(); } catch (_) {}
+      externalSubtitleElement = null;
+    }
+    if (externalSubtitleObjectUrl) {
+      try { URL.revokeObjectURL(externalSubtitleObjectUrl); } catch (_) {}
+      externalSubtitleObjectUrl = '';
+    }
+    externalSubtitleChannelKey = '';
+    if (refreshOptions) {
+      if (hlsInstance) populateHlsSubtitleTracks(hlsInstance);
+      else populateNativeSubtitleTracks();
+    }
+  }
+
+  async function loadExternalSubtitleFile(file) {
+    if (!file) return;
+    if (!state.playing.channelKey) {
+      showToast(t('externalSubtitleNeedPlayback'), 'warn');
+      return;
+    }
+    if (state.playing.activeEngine === 'libvlc') {
+      showToast(state.lang === 'fa' ? 'زیرنویس محلی با موتور libVLC تعبیه‌شده قابل استفاده نیست.' : 'Local subtitles are not available with the embedded libVLC engine.', 'warn');
+      return;
+    }
+    if (Number(file.size) > 4 * 1024 * 1024) {
+      showToast(t('externalSubtitleTooLarge'), 'error');
+      return;
+    }
+    try {
+      const webVtt = window.SubtitleTrackPolicy.subtitleTextToWebVtt(file.name, await file.text());
+      clearExternalSubtitleTrack(false);
+      externalSubtitleObjectUrl = URL.createObjectURL(new Blob([webVtt], { type: 'text/vtt;charset=utf-8' }));
+      const trackElement = document.createElement('track');
+      trackElement.kind = 'subtitles';
+      trackElement.label = String(file.name || 'Local subtitle').slice(0, 120);
+      trackElement.srclang = 'und';
+      trackElement.default = true;
+      trackElement.src = externalSubtitleObjectUrl;
+      externalSubtitleElement = trackElement;
+      externalSubtitleChannelKey = state.playing.channelKey || '';
+      const selectExternalTrack = () => {
+        if (externalSubtitleElement !== trackElement) return;
+        subtitleUserSelection = true;
+        try { if (trackElement.track) trackElement.track.mode = 'showing'; } catch (_) {}
+        if (hlsInstance) {
+          try { hlsInstance.subtitleTrack = -1; if ('subtitleDisplay' in hlsInstance) hlsInstance.subtitleDisplay = false; } catch (_) {}
+          if (el.subtitleTrackSelect) el.subtitleTrackSelect.value = 'external';
+          populateHlsSubtitleTracks(hlsInstance);
+        } else {
+          populateNativeSubtitleTracks();
+          if (el.subtitleTrackSelect) el.subtitleTrackSelect.value = 'external';
+        }
+        applySubtitleDelayToTracks();
+        showToast(t('externalSubtitleLoaded'), 'good');
+      };
+      trackElement.addEventListener('load', selectExternalTrack, { once: true });
+      trackElement.addEventListener('error', () => {
+        if (externalSubtitleElement !== trackElement) return;
+        clearExternalSubtitleTrack(true);
+        showToast(t('externalSubtitleReadFailed'), 'error');
+      }, { once: true });
+      el.video.appendChild(trackElement);
+      try { if (trackElement.track) trackElement.track.mode = 'showing'; } catch (_) {}
+      // Track load events are asynchronous; wire the selector now so HLS track updates preserve it.
+      subtitleUserSelection = true;
+      if (el.subtitleTrackSelect) el.subtitleTrackSelect.value = 'external';
+      if (hlsInstance) populateHlsSubtitleTracks(hlsInstance);
+      else populateNativeSubtitleTracks();
+      applySubtitleDelayToTracks();
+    } catch (error) {
+      console.warn('Could not load local subtitle:', error);
+      showToast(error instanceof RangeError ? t('externalSubtitleTooLarge') : t('externalSubtitleInvalid'), 'error');
+    }
+  }
+
+  function resetSubtitleTrackOptions() {
+    if (!el.subtitleTrackSelect) return;
+    el.subtitleTrackSelect.replaceChildren();
+    const useDefault = document.createElement('option');
+    useDefault.value = 'default';
+    useDefault.textContent = t('subtitleDefault');
+    el.subtitleTrackSelect.appendChild(useDefault);
+    const off = document.createElement('option');
+    off.value = 'off';
+    off.textContent = t('subtitleOff');
+    el.subtitleTrackSelect.appendChild(off);
+  }
+
+  function addSubtitleTrackOption(value, track, index, kind) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = window.SubtitleTrackPolicy.subtitleTrackLabel(track, index, kind);
+    el.subtitleTrackSelect.appendChild(option);
+  }
+
+  function effectiveSubtitleSizeForCurrentChannel() {
+    return window.SubtitleTrackPolicy.subtitleSizeForChannel(
+      state.settings.subtitleSizesByChannel,
+      currentSubtitleDelayChannelKey(),
+      state.settings.subtitleSize,
+    );
+  }
+
+  function updateChannelSubtitleSizeControl() {
+    if (!el.settingChannelSubtitleSize) return;
+    const key = currentSubtitleDelayChannelKey();
+    const preferences = state.settings.subtitleSizesByChannel || {};
+    const hasOverride = !!key && Object.prototype.hasOwnProperty.call(preferences, key);
+    el.settingChannelSubtitleSize.disabled = !key;
+    el.settingChannelSubtitleSize.value = hasOverride
+      ? window.SubtitleTrackPolicy.subtitleSizeForChannel(preferences, key, state.settings.subtitleSize)
+      : 'default';
+  }
+
+  function applySubtitleStyle() {
+    const size = window.SubtitleTrackPolicy.subtitleFontSizePx(effectiveSubtitleSizeForCurrentChannel());
+    let style = document.getElementById('subtitleCueStyle');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'subtitleCueStyle';
+      document.head.appendChild(style);
+    }
+    style.textContent = `#video::cue { font-size: ${size}px; }`;
+  }
+
+  function currentSubtitleDelayChannelKey() {
+    return state.playing.channelKey || state.selectedChannelKey;
+  }
+
+  function effectiveSubtitleDelayForCurrentChannel() {
+    return window.SubtitleTrackPolicy.subtitleDelayForChannel(
+      state.settings.subtitleDelayByChannel,
+      currentSubtitleDelayChannelKey(),
+      state.settings.subtitleDelayMs,
+    );
+  }
+
+  function updateChannelSubtitleDelayControl() {
+    if (!el.settingChannelSubtitleDelay) return;
+    const key = currentSubtitleDelayChannelKey();
+    const delay = effectiveSubtitleDelayForCurrentChannel();
+    el.settingChannelSubtitleDelay.disabled = !key;
+    el.settingChannelSubtitleDelay.value = String(delay);
+    if (el.settingChannelSubtitleDelayValue) el.settingChannelSubtitleDelayValue.value = `${delay} ms`;
+    if (el.btnResetChannelSubtitleDelay) {
+      el.btnResetChannelSubtitleDelay.disabled = !key || !Object.prototype.hasOwnProperty.call(state.settings.subtitleDelayByChannel || {}, key);
+    }
+  }
+
+  function applySubtitleDelayToTracks() {
+    if (!el.video || !el.video.textTracks) return;
+    const delay = effectiveSubtitleDelayForCurrentChannel();
+    const tracks = el.video.textTracks;
+    for (let i = 0; i < tracks.length; i += 1) {
+      const track = tracks[i];
+      if (!track || !['subtitles', 'captions'].includes(String(track.kind || '').toLowerCase())) continue;
+      try { subtitleCueDelayController(track.cues, delay); } catch (_) {}
+    }
+  }
+
+  function attachNativeSubtitleTrackEvents(track) {
+    if (!track || observedNativeSubtitleTracks.has(track) || typeof track.addEventListener !== 'function') return;
+    observedNativeSubtitleTracks.add(track);
+    track.addEventListener('cuechange', applySubtitleDelayToTracks);
+  }
+
+  function nativeSubtitleTracks() {
+    if (!el.video || !el.video.textTracks) return [];
+    const tracks = el.video.textTracks;
+    const result = [];
+    for (let i = 0; i < tracks.length; i += 1) {
+      const track = tracks[i];
+      if (!track || !['subtitles', 'captions'].includes(String(track.kind || '').toLowerCase())) continue;
+      attachNativeSubtitleTrackEvents(track);
+      result.push({ track, nativeIndex: i });
+    }
+    return result;
+  }
+
+  function setNativeSubtitleTrack(index) {
+    const entries = nativeSubtitleTracks();
+    entries.forEach((entry, listIndex) => {
+      try { entry.track.mode = listIndex === index ? 'showing' : 'disabled'; } catch (_) {}
+    });
+    applySubtitleDelayToTracks();
+  }
+
+  function nativeAudioTracks() {
+    const tracks = el.video && el.video.audioTracks;
+    if (!tracks || typeof tracks.length !== 'number') return [];
+    const result = [];
+    for (let i = 0; i < tracks.length; i += 1) {
+      const track = tracks[i];
+      if (!track) continue;
+      if (!nativeAudioTrackDefaults.has(track)) nativeAudioTrackDefaults.set(track, !!track.enabled);
+      result.push(track);
+    }
+    return result;
+  }
+
+  function setNativeAudioTrack(index) {
+    nativeAudioTracks().forEach((track, listIndex) => {
+      try {
+        track.enabled = index >= 0 ? listIndex === index : nativeAudioTrackDefaults.get(track);
+      } catch (_) {}
+    });
+  }
+
+  function preferredSubtitleLanguageForCurrentChannel() {
+    return window.SubtitleTrackPolicy.preferredSubtitleLanguageForChannel(
+      state.settings.subtitleLanguagesByChannel,
+      state.playing.channelKey || state.selectedChannelKey,
+      state.settings.preferredSubtitleLang,
+    );
+  }
+
+  function applyVideoFitForCurrentChannel() {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    const preferences = state.settings.videoFitByChannel;
+    const hasChannelOverride = !!channelKey && preferences && Object.prototype.hasOwnProperty.call(preferences, channelKey);
+    const mode = window.VideoFitPolicy.videoFitModeForChannel(preferences, channelKey, state.settings.videoFitMode);
+    if (el.video) el.video.style.objectFit = mode;
+    if (el.videoFitSelect) el.videoFitSelect.value = hasChannelOverride ? mode : 'default';
+  }
+
+  function applyVolumeForCurrentChannel() {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    const volume = window.ChannelVolumePolicy.volumeForChannel(
+      state.settings.volumeByChannel,
+      channelKey,
+      state.settings.defaultVolume,
+    );
+    if (el.volumeRange) el.volumeRange.value = String(volume);
+    if (state.playing.activeEngine === 'libvlc') {
+      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: volume }).catch(() => {});
+    } else if (el.video) {
+      el.video.volume = volume / 100;
+    }
+    syncMuteButton();
+  }
+
+  function rememberCurrentVolumePreference(volume) {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    const normalized = window.ChannelVolumePolicy.normalizeVolume(volume);
+    if (channelKey) {
+      state.settings.volumeByChannel = window.ChannelVolumePolicy.setVolumeForChannel(
+        state.settings.volumeByChannel,
+        channelKey,
+        normalized,
+      );
+    } else {
+      state.settings.defaultVolume = normalized;
+      if (el.settingDefaultVolume) el.settingDefaultVolume.value = String(normalized);
+      if (el.settingDefaultVolumeValue) el.settingDefaultVolumeValue.value = `${normalized}%`;
+    }
+  }
+
+  function preferredPlaybackEngineForChannel(channelKey = state.playing.channelKey || state.selectedChannelKey) {
+    const globalEngine = window.PlaybackEnginePolicy
+      ? window.PlaybackEnginePolicy.normalizeEnginePreference(state.settings.playbackEngine)
+      : 'auto';
+    return window.ChannelPlaybackEnginePolicy.engineForChannel(
+      state.settings.playbackEnginesByChannel,
+      channelKey,
+      globalEngine,
+    );
+  }
+
+  function applyChannelPlaybackEngineChoice() {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    const preferences = state.settings.playbackEnginesByChannel;
+    const hasOverride = !!channelKey && preferences && Object.prototype.hasOwnProperty.call(preferences, channelKey);
+    if (el.channelPlaybackEngineSelect) {
+      el.channelPlaybackEngineSelect.value = hasOverride
+        ? window.ChannelPlaybackEnginePolicy.engineForChannel(preferences, channelKey, state.settings.playbackEngine)
+        : 'default';
+      el.channelPlaybackEngineSelect.disabled = !channelKey;
+    }
+  }
+
+  function preferredAudioLanguageForCurrentChannel() {
+    return window.SubtitleTrackPolicy.preferredSubtitleLanguageForChannel(
+      state.settings.audioLanguagesByChannel,
+      state.playing.channelKey || state.selectedChannelKey,
+      state.settings.preferredAudioLang || 'off',
+    );
+  }
+
+  function populateNativeSubtitleTracks() {
+    if (!el.subtitleTrackSelect || hlsInstance) return;
+    const currentValue = el.subtitleTrackSelect.value;
+    const entries = nativeSubtitleTracks();
+    resetSubtitleTrackOptions();
+    entries.forEach((entry, index) => {
+      const isExternal = entry.track === (externalSubtitleElement && externalSubtitleElement.track);
+      addSubtitleTrackOption(isExternal ? 'external' : `native:${entry.nativeIndex}`, entry.track, index, isExternal ? (state.lang === 'fa' ? 'زیرنویس محلی' : 'Local subtitle') : (state.lang === 'fa' ? 'زیرنویس' : 'Subtitle'));
+    });
+    el.subtitleTrackSelect.disabled = entries.length === 0;
+
+    let selected = -1;
+    if (subtitleUserSelection && currentValue === 'external' && externalSubtitleElement) {
+      selected = entries.findIndex(entry => entry.track === externalSubtitleElement.track);
+    } else if (subtitleUserSelection && currentValue.startsWith('native:')) {
+      const current = Number(currentValue.slice(7));
+      selected = entries.findIndex(entry => entry.nativeIndex === current);
+    } else if (!subtitleUserSelection) {
+      selected = window.SubtitleTrackPolicy.findPreferredSubtitleIndex(entries.map(entry => entry.track), preferredSubtitleLanguageForCurrentChannel());
+    }
+    if (selected >= 0) {
+      const selectedTrack = entries[selected].track;
+      el.subtitleTrackSelect.value = selectedTrack === (externalSubtitleElement && externalSubtitleElement.track)
+        ? 'external'
+        : `native:${entries[selected].nativeIndex}`;
+      setNativeSubtitleTrack(selected);
+    } else {
+      el.subtitleTrackSelect.value = 'off';
+      setNativeSubtitleTrack(-1);
+    }
+  }
+
+  function populateHlsSubtitleTracks(hls) {
+    if (!el.subtitleTrackSelect || !hls || hlsInstance !== hls) return;
+    const currentValue = el.subtitleTrackSelect.value;
+    const tracks = Array.isArray(hls.subtitleTracks) ? hls.subtitleTracks : [];
+    resetSubtitleTrackOptions();
+    tracks.forEach((track, index) => addSubtitleTrackOption(`hls:${index}`, track, index, state.lang === 'fa' ? 'زیرنویس' : 'Subtitle'));
+    const hasExternalSubtitle = !!(externalSubtitleElement && externalSubtitleElement.track);
+    if (hasExternalSubtitle) addSubtitleTrackOption('external', { label: externalSubtitleElement.label }, tracks.length, state.lang === 'fa' ? 'زیرنویس محلی' : 'Local subtitle');
+    el.subtitleTrackSelect.disabled = tracks.length === 0 && !hasExternalSubtitle;
+
+    let selected = -1;
+    let externalSelected = false;
+    if (subtitleUserSelection && currentValue === 'external' && hasExternalSubtitle) {
+      externalSelected = true;
+    } else if (subtitleUserSelection && currentValue.startsWith('hls:')) {
+      const current = Number(currentValue.slice(4));
+      selected = Number.isInteger(current) && current >= 0 && current < tracks.length ? current : -1;
+    } else if (!subtitleUserSelection) {
+      selected = window.SubtitleTrackPolicy.findPreferredSubtitleIndex(tracks, preferredSubtitleLanguageForCurrentChannel());
+    }
+    try {
+      hls.subtitleTrack = externalSelected ? -1 : selected;
+      if ('subtitleDisplay' in hls) hls.subtitleDisplay = selected >= 0 && !externalSelected;
+      if (hasExternalSubtitle) externalSubtitleElement.track.mode = externalSelected ? 'showing' : 'disabled';
+    } catch (_) {}
+    el.subtitleTrackSelect.value = externalSelected ? 'external' : (selected >= 0 ? `hls:${selected}` : 'off');
+    applySubtitleDelayToTracks();
+  }
+
+  function rememberSubtitlePreference(track) {
+    const channelKey = state.playing.channelKey || state.selectedChannelKey;
+    if (!channelKey) return;
+    const value = track ? (track.lang || track.language || track.name || track.label || 'off') : 'off';
+    state.settings.subtitleLanguagesByChannel = window.SubtitleTrackPolicy.setSubtitleLanguageForChannel(
+      state.settings.subtitleLanguagesByChannel,
+      channelKey,
+      value,
+    );
+    persist();
+  }
+
+  function applySubtitleTrackSelection(value, userInitiated = false) {
+    if (userInitiated) subtitleUserSelection = true;
+    const selectedValue = String(value || 'off');
+    if (selectedValue === 'default') {
+      const channelKey = state.playing.channelKey || state.selectedChannelKey;
+      state.settings.subtitleLanguagesByChannel = window.SubtitleTrackPolicy.clearSubtitleLanguageForChannel(
+        state.settings.subtitleLanguagesByChannel,
+        channelKey,
+      );
+      if (userInitiated) persist();
+      subtitleUserSelection = false;
+      applyPreferredSubtitleTrack();
+      return;
+    }
+    if (selectedValue === 'external' && externalSubtitleElement) {
+      if (hlsInstance) {
+        try { hlsInstance.subtitleTrack = -1; if ('subtitleDisplay' in hlsInstance) hlsInstance.subtitleDisplay = false; } catch (_) {}
+        try { externalSubtitleElement.track.mode = 'showing'; } catch (_) {}
+      } else {
+        const entries = nativeSubtitleTracks();
+        setNativeSubtitleTrack(entries.findIndex(entry => entry.track === externalSubtitleElement.track));
+      }
+      try { externalSubtitleElement.track.mode = 'showing'; } catch (_) {}
+      if (el.subtitleTrackSelect) el.subtitleTrackSelect.value = 'external';
+      applySubtitleDelayToTracks();
+      return;
+    }
+    if (hlsInstance) {
+      const tracks = Array.isArray(hlsInstance.subtitleTracks) ? hlsInstance.subtitleTracks : [];
+      const index = selectedValue.startsWith('hls:') ? Number(selectedValue.slice(4)) : -1;
+      const validIndex = Number.isInteger(index) && index >= 0 && index < tracks.length ? index : -1;
+      try {
+        hlsInstance.subtitleTrack = validIndex;
+        if ('subtitleDisplay' in hlsInstance) hlsInstance.subtitleDisplay = validIndex >= 0;
+        if (externalSubtitleElement) externalSubtitleElement.track.mode = 'disabled';
+      } catch (_) {}
+      if (userInitiated) rememberSubtitlePreference(validIndex >= 0 ? tracks[validIndex] : null);
+      if (el.subtitleTrackSelect) el.subtitleTrackSelect.value = validIndex >= 0 ? `hls:${validIndex}` : 'off';
+    } else {
+      const entries = nativeSubtitleTracks();
+      const nativeIndex = selectedValue.startsWith('native:') ? Number(selectedValue.slice(7)) : -1;
+      const entryIndex = entries.findIndex(entry => entry.nativeIndex === nativeIndex);
+      setNativeSubtitleTrack(entryIndex);
+      if (userInitiated) rememberSubtitlePreference(entryIndex >= 0 ? entries[entryIndex].track : null);
+      if (el.subtitleTrackSelect) el.subtitleTrackSelect.value = entryIndex >= 0 ? `native:${nativeIndex}` : 'off';
+    }
+    applySubtitleDelayToTracks();
+  }
+
+  function applyPreferredSubtitleTrack() {
+    subtitleUserSelection = false;
+    if (hlsInstance) populateHlsSubtitleTracks(hlsInstance);
+    else populateNativeSubtitleTracks();
+  }
+
   function applyPreferredTrackLanguages(hls) {
     try {
-      const prefAudio = String((state.settings && state.settings.preferredAudioLang) || '').trim().toLowerCase();
-      const prefSub = String((state.settings && state.settings.preferredSubtitleLang) || 'off').trim().toLowerCase();
-      if (hls && prefAudio && Array.isArray(hls.audioTracks) && hls.audioTracks.length) {
-        const idx = hls.audioTracks.findIndex(t => String(t.lang || '').toLowerCase() === prefAudio || String(t.name || '').toLowerCase().includes(prefAudio));
-        if (idx >= 0) hls.audioTrack = idx;
+      const prefAudio = preferredAudioLanguageForCurrentChannel();
+      const audioTracks = hls && Array.isArray(hls.audioTracks) ? hls.audioTracks : nativeAudioTracks();
+      if (audioTracks.length) {
+        const idx = prefAudio === 'off' ? -1 : window.SubtitleTrackPolicy.findPreferredSubtitleIndex(audioTracks, prefAudio);
+        if (hls) hls.audioTrack = idx;
+        else setNativeAudioTrack(idx);
+        if (el.audioTrackSelect) el.audioTrackSelect.value = String(idx);
       }
-      // subtitles best-effort
-      if (el.video && el.video.textTracks) {
-        const tracks = el.video.textTracks;
-        let matched = false;
-        for (let i = 0; i < tracks.length; i++) {
-          const t = tracks[i];
-          const lang = String(t.language || '').toLowerCase();
-          const label = String(t.label || '').toLowerCase();
-          const want = prefSub && prefSub !== 'off' && (lang === prefSub || label.includes(prefSub));
-          t.mode = want ? 'showing' : (prefSub === 'off' ? 'disabled' : 'hidden');
-          if (want) matched = true;
-        }
-        if (!matched && prefSub === 'off') {
-          for (let i=0;i<tracks.length;i++) tracks[i].mode='disabled';
-        }
+      if (hls) {
+        populateHlsSubtitleTracks(hls);
+      } else {
+        populateAudioTracks(null);
+        populateNativeSubtitleTracks();
       }
     } catch (_) {}
   }
@@ -4464,18 +5506,19 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function populateAudioTracks(hls) {
     if (!el.audioTrackSelect) return;
-    const tracks = (hls && hls.audioTracks) || [];
+    const tracks = hls && Array.isArray(hls.audioTracks) ? hls.audioTracks : nativeAudioTracks();
     el.audioTrackSelect.innerHTML = '';
     const optDef = document.createElement('option');
     optDef.value = '-1';
     optDef.textContent = state.lang === 'fa' ? 'پیش‌فرض' : 'Default';
     el.audioTrackSelect.appendChild(optDef);
-    tracks.forEach((t, i) => {
-      const o = document.createElement('option');
-      o.value = String(i);
-      o.textContent = t.name || t.lang || `Audio ${i+1}`;
-      el.audioTrackSelect.appendChild(o);
+    tracks.forEach((track, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = track.name || track.lang || track.language || track.label || `Audio ${index + 1}`;
+      el.audioTrackSelect.appendChild(option);
     });
+    el.audioTrackSelect.disabled = tracks.length === 0;
   }
 
   function syncQualityLabel(hls) {
@@ -4498,7 +5541,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.video.load();
     setStatus(t('stopped'));
     el.btnPlayPause.textContent = '▶';
-    state.playStats = { resolution: '', bitrate: '', buffer: '', dropped: 0, codec: '' };
+    state.playStats = emptyPlayStats(state.playing.activeEngine);
     renderPlayStats();
     notifyPlaybackActive(isPlaybackActive());
     // keep selected channel but mark not playing
@@ -4948,7 +5991,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       ['settingAccent', 'رنگ تأکیدی', 'Accent color', 'رنگ دکمه‌ها و هایلایت‌ها.', 'Buttons and highlight color.'],
       ['settingFontSize', 'اندازه فونت', 'Font size', 'برای خوانایی بهتر.', 'For better readability.'],
       ['settingCompact', 'حالت فشرده', 'Compact mode', 'فاصله‌ها کمتر، آیتم‌های بیشتر.', 'Tighter spacing, more items.'],
-      ['settingBuffer', 'پروفایل بافر', 'Buffer profile', 'برای اینترنت ضعیف مقدار کمتر/متوسط مناسب‌تر است.', 'For weak internet, low/medium is better.'],
+      ['settingBuffer', 'پروفایل بافر', 'Buffer profile', 'کم‌تأخیر بافر کوتاه‌تر دارد؛ پایدار بافر بزرگ‌تر و شروع کندتر. فقط HLS.js؛ پس از شروع پخش بعدی اعمال می‌شود.', 'Low latency keeps a shorter buffer; Stable uses a larger buffer and may start later. HLS.js only; applies on next playback.'],
       ['settingPlaybackEngine', 'موتور پخش', 'Playback engine', 'انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.', 'Applied when playback starts; automatic mode uses bounded recovery and no background probes.'],
       ['settingAutoNextMirror', 'بازیابی هوشمند پخش', 'Smart playback recovery', 'پس از خطای مناسب HLS.js، همان منبع ابتدا با libVLC توکار (اگر runtime موجود باشد) و سپس حداکثر یک‌بار با پخش بومی امتحان می‌شود؛ بعد میرور بعدی. هیچ probe پس‌زمینه‌ای اجرا نمی‌شود.', 'On eligible HLS.js errors, retry the same source with embedded libVLC when its runtime is available, then native playback at most once; after that try the next mirror. No background probes are run.'],
       ['settingResume', 'ادامه آخرین کانال', 'Resume last channel', 'بعد از باز کردن برنامه، آخرین کانال انتخاب شود.', 'Select the last channel when app opens.'],
@@ -5010,6 +6053,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     setText('btnRefreshEpg', 'بروزرسانی EPG', 'Refresh EPG');
     setText('btnClearCache', 'پاک کردن کش', 'Clear cache');
     setText('btnExportData', 'خروجی تنظیمات/داده', 'Export settings/data');
+    setText('btnExportFavoritesM3u', 'خروجی علاقه‌مندی‌ها M3U', 'Export favorites as M3U');
     setText('btnImportData', 'ورود فایل پشتیبان', 'Import backup');
     setText('btnCheckUpdate', 'بررسی آپدیت', 'Check for update');
     setText('btnOpenUpdate', 'باز کردن صفحه دانلود/آپدیت', 'Open download/update page');
@@ -5051,12 +6095,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     setOpt('settingPlaybackEngine','libvlc','libVLC توکار (در صورت نصب)','Embedded libVLC (when available)');
     setOpt('settingPlaybackEngine','browser','مرورگر (HLS.js / HTML5)','Browser (HLS.js / HTML5)');
     // buffer profile (support both old and new values)
-    setOpt('settingBuffer','low','کم (پایداری بیشتر)','Low (more stable)');
-    setOpt('settingBuffer','medium','متعادل (پیش‌فرض)','Medium (default)');
-    setOpt('settingBuffer','high','زیاد (پخش نرم‌تر)','High (smoother)');
-    setOpt('settingBuffer','balanced','متعادل (پیش‌فرض)','Balanced (default)');
-    setOpt('settingBuffer','stable','پایدار','Stable');
-    setOpt('settingBuffer','weak','اینترنت ضعیف','Weak internet');
+    setOpt('settingBuffer','low','کم‌تأخیر (بافر کوتاه‌تر)','Low latency (shorter buffer)');
+    setOpt('settingBuffer','medium','متعادل (پیش‌فرض)','Balanced (default)');
+    setOpt('settingBuffer','high','پایدار (بافر بزرگ‌تر)','Stable (larger buffer)');
     setOpt('settingAutoRefresh','0','خاموش','Off');
     setOpt('settingAutoRefresh','6','هر ۶ ساعت','Every 6 hours');
     setOpt('settingAutoRefresh','12','هر ۱۲ ساعت','Every 12 hours');
@@ -5188,6 +6229,74 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function closeUrlModal() {
     el.urlModal.classList.remove('show');
     el.urlModal.setAttribute('aria-hidden', 'true');
+  }
+  function updateKeyboardShortcutButtons() {
+    if (!el.keyboardShortcutsModal) return;
+    const bindings = window.KeyboardShortcutPolicy.normalizeBindings(state.settings.keyboardShortcuts);
+    state.settings.keyboardShortcuts = bindings;
+    el.keyboardShortcutsModal.querySelectorAll('[data-shortcut-action]').forEach(button => {
+      const action = button.getAttribute('data-shortcut-action');
+      const recording = keyboardShortcutRecordingAction === action;
+      button.textContent = recording ? '…' : window.KeyboardShortcutPolicy.formatShortcutKey(bindings[action]);
+      button.classList.toggle('is-recording', recording);
+      const actionLabel = button.previousElementSibling && button.previousElementSibling.textContent || action;
+      button.setAttribute('aria-label', `${actionLabel}: ${recording ? t('keyboardShortcutRecording') : button.textContent}`);
+    });
+    if (el.keyboardShortcutCaptureHint) {
+      el.keyboardShortcutCaptureHint.textContent = keyboardShortcutRecordingAction
+        ? t('keyboardShortcutRecording')
+        : t('keyboardShortcutCaptureHint');
+    }
+  }
+
+  function beginKeyboardShortcutRecording(action) {
+    if (!window.KeyboardShortcutPolicy.ACTIONS.includes(action)) return;
+    keyboardShortcutRecordingAction = action;
+    updateKeyboardShortcutButtons();
+  }
+
+  function handleKeyboardShortcutRecording(event) {
+    if (!keyboardShortcutRecordingAction) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') {
+      keyboardShortcutRecordingAction = '';
+      updateKeyboardShortcutButtons();
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const result = window.KeyboardShortcutPolicy.rebind(
+      state.settings.keyboardShortcuts,
+      keyboardShortcutRecordingAction,
+      event.code,
+    );
+    if (!result.ok) {
+      showToast(t('keyboardShortcutUnsupportedKey'), 'warn');
+      return;
+    }
+    state.settings.keyboardShortcuts = result.bindings;
+    keyboardShortcutRecordingAction = '';
+    persist();
+    updateKeyboardShortcutButtons();
+    showToast(t('keyboardShortcutSaved'), 'good');
+  }
+
+  function resetKeyboardShortcuts() {
+    state.settings.keyboardShortcuts = window.KeyboardShortcutPolicy.normalizeBindings(window.KeyboardShortcutPolicy.DEFAULTS);
+    keyboardShortcutRecordingAction = '';
+    persist();
+    updateKeyboardShortcutButtons();
+    showToast(t('keyboardShortcutsReset'), 'good');
+  }
+
+  function setKeyboardShortcutsOpen(open) {
+    if (!el.keyboardShortcutsModal) return;
+    if (!open) keyboardShortcutRecordingAction = '';
+    el.keyboardShortcutsModal.classList.toggle('show', !!open);
+    el.keyboardShortcutsModal.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) updateKeyboardShortcutButtons();
+    if (open && el.keyboardShortcutsClose) setTimeout(() => el.keyboardShortcutsClose.focus(), 0);
+    else if (el.btnKeyboardHelp) el.btnKeyboardHelp.focus();
   }
   function submitUrlModal() {
     const name = el.urlModalName.value.trim();
@@ -6259,6 +7368,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     };
   }
 
+  function exportFavoritesM3u() {
+    const result = window.FavoritesExportPolicy.buildFavoritesM3u(state.favorites);
+    if (!result.count) {
+      showToast(t('favoritesM3uExportEmpty'), 'warn');
+      return;
+    }
+    const date = new Date().toISOString().slice(0, 10);
+    downloadBlob(result.text, `4kings-favorites-${date}.m3u`, 'audio/x-mpegurl');
+    showToast(`${t('favoritesM3uExportDone')} (${result.count})`, 'good');
+  }
+
   function exportData() {
     const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
     if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
@@ -6502,6 +7622,46 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           settings[key] = window.ImportAdapterAPI.normalizeManifests(value);
           continue;
         }
+        if (key === 'keyboardShortcuts') {
+          settings[key] = window.KeyboardShortcutPolicy.normalizeBindings(value);
+          continue;
+        }
+        if (key === 'buffer') {
+          settings[key] = window.BufferProfilePolicy.normalizeBufferProfile(value);
+          continue;
+        }
+        if (key === 'audioLanguagesByChannel' || key === 'subtitleLanguagesByChannel') {
+          settings[key] = window.SubtitleTrackPolicy.normalizeSubtitleLanguagePreferences(value);
+          continue;
+        }
+        if (key === 'subtitleDelayByChannel') {
+          settings[key] = window.SubtitleTrackPolicy.normalizeSubtitleDelayPreferences(value);
+          continue;
+        }
+        if (key === 'subtitleSizesByChannel') {
+          settings[key] = window.SubtitleTrackPolicy.normalizeSubtitleSizePreferences(value);
+          continue;
+        }
+        if (key === 'videoFitMode') {
+          settings[key] = window.VideoFitPolicy.normalizeVideoFitMode(value);
+          continue;
+        }
+        if (key === 'videoFitByChannel') {
+          settings[key] = window.VideoFitPolicy.normalizeVideoFitPreferences(value);
+          continue;
+        }
+        if (key === 'volumeByChannel') {
+          settings[key] = window.ChannelVolumePolicy.normalizeVolumePreferences(value);
+          continue;
+        }
+        if (key === 'playbackEnginesByChannel') {
+          settings[key] = window.ChannelPlaybackEnginePolicy.normalizePreferences(value);
+          continue;
+        }
+        if (key === 'defaultVolume') {
+          settings[key] = window.ChannelVolumePolicy.normalizeVolume(value);
+          continue;
+        }
         const expected = state.settings[key];
         if (typeof value !== typeof expected) continue;
         if (typeof value === 'string') settings[key] = value.slice(0, 100);
@@ -6567,6 +7727,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         channelName: cleanBackupText(r.channelName,200), title: cleanBackupText(r.title,300),
         startMs: Number(r.startMs), stopMs: Number(r.stopMs), packId: cleanBackupText(r.packId,100),
         ...(r._fired === true ? {_fired:true} : {}),
+        ...(Number.isFinite(Number(r.snoozedUntilMs)) && Number(r.snoozedUntilMs) > Date.now() && Number(r.snoozedUntilMs) <= Date.now() + 16 * 60000
+          ? {snoozedUntilMs:Number(r.snoozedUntilMs), _fired:false} : {}),
       })).filter(r => r.id && r.channelKey && Number.isFinite(r.startMs) && Number.isFinite(r.stopMs));
     }
     if (payload.keywordAlerts !== undefined) {
@@ -7104,6 +8266,20 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     });
   }
 
+  function exportRemindersIcs() {
+    const result = window.ReminderCalendarPolicy.buildReminderCalendar(state.reminders, {
+      nowMs: Date.now(),
+      leadSeconds: state.settings.reminderLeadSeconds,
+    });
+    if (!result.count) {
+      showToast(t('remindersIcsEmpty'), 'warn');
+      return;
+    }
+    const date = new Date().toISOString().slice(0, 10);
+    downloadBlob(result.text, `4kings-reminders-${date}.ics`, 'text/calendar;charset=utf-8');
+    showToast(`${t('remindersIcsDone')} (${result.count})`, 'good');
+  }
+
   function renderRemindersList() {
     const box = document.getElementById('remindersList');
     if (!box) return;
@@ -7111,8 +8287,22 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (!items.length) { box.innerHTML = `<div class="muted-note">${escapeHtml(state.lang==='fa'?'یادآوری ثبت نشده است.':'No reminders.')}</div>`; return; }
     box.innerHTML = items.map(r => {
       const when = new Date(r.startMs || 0).toLocaleString(state.lang==='fa'?'fa-IR':'en-US');
-      return `<div class="custom-source-row"><div class="custom-source-main"><div class="custom-source-name">${escapeHtml(r.title || '')} — ${escapeHtml(r.channelName || '')}</div><div class="custom-source-url">${escapeHtml(when)}</div></div><div class="hidden-item-actions"><button class="btn-secondary btn-small" data-reminder-del="${escapeHtml(r.id)}">${escapeHtml(state.lang==='fa'?'حذف':'Delete')}</button></div></div>`;
+      const snoozeInfo = Number.isFinite(Number(r.snoozedUntilMs)) && Number(r.snoozedUntilMs) > 0
+        ? `<div class="custom-source-url">${escapeHtml(t('reminderSnoozedUntil'))} ${escapeHtml(new Date(r.snoozedUntilMs).toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US'))}</div>` : '';
+      const snoozeButtons = r._fired && !r.snoozedUntilMs
+        ? `<button class="btn-secondary btn-small" data-reminder-snooze="5" data-reminder-id="${escapeHtml(r.id)}">${escapeHtml(t('reminderSnooze5m'))}</button><button class="btn-secondary btn-small" data-reminder-snooze="10" data-reminder-id="${escapeHtml(r.id)}">${escapeHtml(t('reminderSnooze10m'))}</button><button class="btn-secondary btn-small" data-reminder-snooze="15" data-reminder-id="${escapeHtml(r.id)}">${escapeHtml(t('reminderSnooze15m'))}</button>` : '';
+      return `<div class="custom-source-row"><div class="custom-source-main"><div class="custom-source-name">${escapeHtml(r.title || '')} — ${escapeHtml(r.channelName || '')}</div><div class="custom-source-url">${escapeHtml(when)}</div>${snoozeInfo}</div><div class="hidden-item-actions">${snoozeButtons}<button class="btn-secondary btn-small" data-reminder-del="${escapeHtml(r.id)}">${escapeHtml(state.lang==='fa'?'حذف':'Delete')}</button></div></div>`;
     }).join('');
+    box.querySelectorAll('[data-reminder-snooze]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-reminder-id');
+      const reminder = (state.reminders || []).find(item => item.id === id);
+      if (!reminder || !reminder._fired) return;
+      const snoozed = window.ReminderCalendarPolicy.snoozeReminder(reminder, btn.getAttribute('data-reminder-snooze'));
+      if (!snoozed) return;
+      Object.assign(reminder, snoozed);
+      persist();
+      renderRemindersList();
+    }));
     box.querySelectorAll('[data-reminder-del]').forEach(btn => btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-reminder-del');
       state.reminders = (state.reminders||[]).filter(x => x.id !== id);
@@ -7188,12 +8378,30 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const now = Date.now();
     let changed = false;
     for (const r of (state.reminders||[])) {
+      const snoozeState = window.ReminderCalendarPolicy.reminderSnoozeState(r, now);
+      if (snoozeState === 'waiting') continue;
+      if (snoozeState === 'due') {
+        r._fired = true;
+        delete r.snoozedUntilMs;
+        changed = true;
+        notifyDesktop('4Kings TV', `${r.channelName || ''}: ${r.title || ''}`, r);
+        showToast((state.lang==='fa'?'یادآورِ به‌تعویق‌افتاده: ':'Snoozed reminder: ') + (r.title||r.channelName||''), 'good');
+        logEvent('info', 'Snoozed reminder fired: ' + (r.title||'') + ' / ' + (r.channelName||''));
+        continue;
+      }
+      if (snoozeState === 'expired') {
+        r._fired = true;
+        delete r.snoozedUntilMs;
+        changed = true;
+        continue;
+      }
       if (r._fired) continue;
       const start = Number(r.startMs || 0);
       if (!start) continue;
       const stop = Number(r.stopMs || start + 60000);
-      // Fire shortly before start, or once the app wakes while the programme is still on.
-      if (now >= start - 30000 && now <= Math.max(start + 60000, stop)) {
+      const leadMs = window.ReminderCalendarPolicy.normalizeReminderLeadSeconds(state.settings.reminderLeadSeconds) * 1000;
+      // Fire at the configured lead time, or once the app wakes while the programme is still on.
+      if (now >= start - leadMs && now <= Math.max(start + 60000, stop)) {
         r._fired = true; changed = true;
         notifyDesktop('4Kings TV', `${r.channelName || ''}: ${r.title || ''}`, r);
         showToast((state.lang==='fa'?'یادآور: ':'Reminder: ') + (r.title||r.channelName||''), 'good');
@@ -7470,6 +8678,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     });
     const btnEnableNotifications = document.getElementById('btnEnableNotifications');
     if (btnEnableNotifications) btnEnableNotifications.addEventListener('click', requestDesktopNotificationPermission);
+    const btnExportRemindersIcs = document.getElementById('btnExportRemindersIcs');
+    if (btnExportRemindersIcs) btnExportRemindersIcs.addEventListener('click', exportRemindersIcs);
     const btnClearReminders = document.getElementById('btnClearReminders');
     if (btnClearReminders) btnClearReminders.addEventListener('click', () => { state.reminders = []; persist(); renderRemindersList(); });
 
@@ -7482,8 +8692,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // numeric channel jump
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
-      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const typing = ['input', 'textarea', 'select', 'button', 'a'].includes(tag) || (e.target && e.target.isContentEditable);
+      if (typing || e.ctrlKey || e.metaKey || e.altKey || (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show'))) return;
       if (/^[0-9]$/.test(e.key)) {
         state.numberJumpBuffer = String(state.numberJumpBuffer||'') + e.key;
         showNumberJumpOsd('CH ' + state.numberJumpBuffer);
@@ -7514,18 +8724,202 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         hlsInstance.currentLevel = (v === 'auto') ? -1 : Number(v);
       });
     }
-    if (el.audioTrackSelect) {
-      el.audioTrackSelect.addEventListener('change', () => {
-        if (!hlsInstance) return;
-        const v = Number(el.audioTrackSelect.value);
-        if (v >= 0) hlsInstance.audioTrack = v;
+    if (el.channelPlaybackEngineSelect) {
+      el.channelPlaybackEngineSelect.addEventListener('change', () => {
+        const channelKey = state.playing.channelKey || state.selectedChannelKey;
+        if (!channelKey) return;
+        if (el.channelPlaybackEngineSelect.value === 'default') {
+          state.settings.playbackEnginesByChannel = window.ChannelPlaybackEnginePolicy.clearEngineForChannel(
+            state.settings.playbackEnginesByChannel,
+            channelKey,
+          );
+        } else {
+          state.settings.playbackEnginesByChannel = window.ChannelPlaybackEnginePolicy.setEngineForChannel(
+            state.settings.playbackEnginesByChannel,
+            channelKey,
+            el.channelPlaybackEngineSelect.value,
+          );
+        }
+        applyChannelPlaybackEngineChoice();
+        persist();
+        if (state.playing.channelKey === channelKey && state.playing.activeEngine && state.playing.activeEngine !== 'stopped') {
+          playChannelByKey(channelKey, { forceRestart: true });
+        }
       });
     }
+    if (el.videoFitSelect) {
+      el.videoFitSelect.addEventListener('change', () => {
+        const channelKey = state.playing.channelKey || state.selectedChannelKey;
+        if (el.videoFitSelect.value === 'default') {
+          state.settings.videoFitByChannel = window.VideoFitPolicy.clearVideoFitModeForChannel(
+            state.settings.videoFitByChannel,
+            channelKey,
+          );
+        } else {
+          state.settings.videoFitByChannel = window.VideoFitPolicy.setVideoFitModeForChannel(
+            state.settings.videoFitByChannel,
+            channelKey,
+            el.videoFitSelect.value,
+          );
+        }
+        applyVideoFitForCurrentChannel();
+        persist();
+      });
+    }
+    if (el.audioTrackSelect) {
+      el.audioTrackSelect.addEventListener('change', () => {
+        const v = Number(el.audioTrackSelect.value);
+        const channelKey = state.playing.channelKey || state.selectedChannelKey;
+        if (v < 0) {
+          state.settings.audioLanguagesByChannel = window.SubtitleTrackPolicy.clearSubtitleLanguageForChannel(
+            state.settings.audioLanguagesByChannel,
+            channelKey,
+          );
+          persist();
+          applyPreferredTrackLanguages(hlsInstance);
+          return;
+        }
+        const tracks = hlsInstance ? (hlsInstance.audioTracks || []) : nativeAudioTracks();
+        const track = tracks[v];
+        if (!track) return;
+        if (hlsInstance) hlsInstance.audioTrack = v;
+        else setNativeAudioTrack(v);
+        state.settings.audioLanguagesByChannel = window.SubtitleTrackPolicy.setSubtitleLanguageForChannel(
+          state.settings.audioLanguagesByChannel,
+          channelKey,
+          track.lang || track.language || track.name || track.label || 'off',
+        );
+        persist();
+      });
+    }
+    if (el.subtitleTrackSelect) {
+      el.subtitleTrackSelect.addEventListener('change', () => applySubtitleTrackSelection(el.subtitleTrackSelect.value, true));
+    }
+    if (el.btnLoadSubtitle && el.subtitleFileInput) {
+      el.btnLoadSubtitle.addEventListener('click', () => el.subtitleFileInput.click());
+      el.subtitleFileInput.addEventListener('change', async event => {
+        const file = event.target.files && event.target.files[0];
+        if (file) await loadExternalSubtitleFile(file);
+        event.target.value = '';
+      });
+    }
+    if (el.btnKeyboardHelp) el.btnKeyboardHelp.addEventListener('click', () => setKeyboardShortcutsOpen(true));
+    if (el.keyboardShortcutsBackdrop) el.keyboardShortcutsBackdrop.addEventListener('click', () => setKeyboardShortcutsOpen(false));
+    if (el.keyboardShortcutsClose) el.keyboardShortcutsClose.addEventListener('click', () => setKeyboardShortcutsOpen(false));
+    if (el.btnResetKeyboardShortcuts) el.btnResetKeyboardShortcuts.addEventListener('click', resetKeyboardShortcuts);
+    if (el.keyboardShortcutsModal) {
+      el.keyboardShortcutsModal.querySelectorAll('[data-shortcut-action]').forEach(button => {
+        button.addEventListener('click', () => beginKeyboardShortcutRecording(button.getAttribute('data-shortcut-action')));
+      });
+      document.addEventListener('keydown', handleKeyboardShortcutRecording, true);
+    }
+    if (el.video) {
+      el.video.addEventListener('loadedmetadata', () => {
+        if (!hlsInstance) {
+          populateAudioTracks(null);
+          applyPreferredTrackLanguages(null);
+          populateNativeSubtitleTracks();
+        }
+        applySubtitleDelayToTracks();
+        updatePlayStatsFromNativeVideo();
+      });
+      el.video.addEventListener('progress', updatePlayStatsFromNativeVideo);
+      const audioTracks = el.video.audioTracks;
+      if (audioTracks && typeof audioTracks.addEventListener === 'function') {
+        const refreshNativeAudioTracks = () => {
+          if (hlsInstance) return;
+          populateAudioTracks(null);
+          const selected = nativeAudioTracks().findIndex(track => track.enabled);
+          if (el.audioTrackSelect) el.audioTrackSelect.value = String(selected);
+        };
+        audioTracks.addEventListener('addtrack', refreshNativeAudioTracks);
+        audioTracks.addEventListener('removetrack', refreshNativeAudioTracks);
+        audioTracks.addEventListener('change', refreshNativeAudioTracks);
+      }
+      const textTracks = el.video.textTracks;
+      if (textTracks && typeof textTracks.addEventListener === 'function') {
+        textTracks.addEventListener('addtrack', event => {
+          attachNativeSubtitleTrackEvents(event && event.track);
+          if (!hlsInstance) populateNativeSubtitleTracks();
+          applySubtitleDelayToTracks();
+        });
+        textTracks.addEventListener('change', () => {
+          if (hlsInstance || !el.subtitleTrackSelect) return;
+          const entries = nativeSubtitleTracks();
+          const selected = entries.find(entry => entry.track.mode === 'showing');
+          el.subtitleTrackSelect.value = selected
+            ? (selected.track === (externalSubtitleElement && externalSubtitleElement.track) ? 'external' : `native:${selected.nativeIndex}`)
+            : 'off';
+        });
+      }
+    }
+    const subtitleSizeControl = document.getElementById('settingSubtitleSize');
+    if (subtitleSizeControl) subtitleSizeControl.addEventListener('change', () => {
+      state.settings.subtitleSize = window.SubtitleTrackPolicy.normalizeSubtitleSize(subtitleSizeControl.value);
+      updateChannelSubtitleSizeControl();
+      applySubtitleStyle();
+      persist();
+    });
+    if (el.settingChannelSubtitleSize) el.settingChannelSubtitleSize.addEventListener('change', () => {
+      const channelKey = currentSubtitleDelayChannelKey();
+      if (!channelKey) return;
+      if (el.settingChannelSubtitleSize.value === 'default') {
+        state.settings.subtitleSizesByChannel = window.SubtitleTrackPolicy.clearSubtitleSizeForChannel(
+          state.settings.subtitleSizesByChannel,
+          channelKey,
+        );
+      } else {
+        state.settings.subtitleSizesByChannel = window.SubtitleTrackPolicy.setSubtitleSizeForChannel(
+          state.settings.subtitleSizesByChannel,
+          channelKey,
+          el.settingChannelSubtitleSize.value,
+        );
+      }
+      updateChannelSubtitleSizeControl();
+      applySubtitleStyle();
+      persist();
+    });
+    const subtitleDelayControl = document.getElementById('settingSubtitleDelay');
+    if (subtitleDelayControl) subtitleDelayControl.addEventListener('input', () => {
+      const delay = window.SubtitleTrackPolicy.normalizeSubtitleDelay(subtitleDelayControl.value);
+      const output = document.getElementById('settingSubtitleDelayValue');
+      if (output) output.value = `${delay} ms`;
+      state.settings.subtitleDelayMs = delay;
+      updateChannelSubtitleDelayControl();
+      applySubtitleDelayToTracks();
+    });
+    if (el.settingChannelSubtitleDelay) {
+      el.settingChannelSubtitleDelay.addEventListener('input', () => {
+        const channelKey = currentSubtitleDelayChannelKey();
+        if (!channelKey) return;
+        const delay = window.SubtitleTrackPolicy.normalizeSubtitleDelay(el.settingChannelSubtitleDelay.value);
+        state.settings.subtitleDelayByChannel = window.SubtitleTrackPolicy.setSubtitleDelayForChannel(
+          state.settings.subtitleDelayByChannel,
+          channelKey,
+          delay,
+        );
+        updateChannelSubtitleDelayControl();
+        applySubtitleDelayToTracks();
+      });
+      el.settingChannelSubtitleDelay.addEventListener('change', persist);
+    }
+    if (el.btnResetChannelSubtitleDelay) el.btnResetChannelSubtitleDelay.addEventListener('click', () => {
+      const channelKey = currentSubtitleDelayChannelKey();
+      if (!channelKey) return;
+      state.settings.subtitleDelayByChannel = window.SubtitleTrackPolicy.clearSubtitleDelayForChannel(
+        state.settings.subtitleDelayByChannel,
+        channelKey,
+      );
+      updateChannelSubtitleDelayControl();
+      applySubtitleDelayToTracks();
+      persist();
+    });
     if (el.btnAudioOnly) el.btnAudioOnly.addEventListener('click', toggleAudioOnly);
     if (el.btnAlwaysOnTop) el.btnAlwaysOnTop.addEventListener('click', toggleAlwaysOnTop);
     if (el.btnMiniPlayer) el.btnMiniPlayer.addEventListener('click', toggleMiniPlayer);
     if (el.btnOpenVlc) el.btnOpenVlc.addEventListener('click', openCurrentInVlc);
     if (el.btnHealthCheck) el.btnHealthCheck.addEventListener('click', healthCheckCurrentChannel);
+    if (el.btnCheckCodecSupport) el.btnCheckCodecSupport.addEventListener('click', checkLocalCodecCapabilities);
 
     const bindSetting = (node, key, transform) => {
       if (!node) return;
@@ -7545,6 +8939,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     bindSetting(el.settingPlaybackEngine, 'playbackEngine', value => window.PlaybackEnginePolicy
       ? window.PlaybackEnginePolicy.normalizeEnginePreference(value)
       : (['auto', 'libvlc', 'browser'].includes(String(value)) ? String(value) : 'auto'));
+    bindSetting(el.settingVideoFitDefault, 'videoFitMode', value => window.VideoFitPolicy.normalizeVideoFitMode(value));
+    bindSetting(el.settingDefaultVolume, 'defaultVolume', value => window.ChannelVolumePolicy.normalizeVolume(value));
     bindSetting(el.settingAutoNextMirror, 'autoFailover');
     bindSetting(el.settingResume, 'resume');
     bindSetting(el.settingLowData, 'lowData');
@@ -7707,6 +9103,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       showToast(t('cacheCleared'), 'good');
     });
     if (el.btnExportData) el.btnExportData.addEventListener('click', exportData);
+    if (el.btnExportFavoritesM3u) el.btnExportFavoritesM3u.addEventListener('click', exportFavoritesM3u);
     if (el.btnExportEncryptedData) el.btnExportEncryptedData.addEventListener('click', exportEncryptedData);
     const encryptedContinue = document.getElementById('encryptedBackupContinue');
     const encryptedCancel = document.getElementById('encryptedBackupCancel');
@@ -7782,10 +9179,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (sv('settingTimeshift') !== undefined) state.settings.timeshiftMode = sv('settingTimeshift');
       if (sv('settingPrefAudio') !== undefined) state.settings.preferredAudioLang = String(sv('settingPrefAudio')||'').trim();
       if (sv('settingPrefSub') !== undefined) state.settings.preferredSubtitleLang = String(sv('settingPrefSub')||'off').trim();
+      if (sv('settingReminderLeadSeconds') !== undefined) state.settings.reminderLeadSeconds = window.ReminderCalendarPolicy.normalizeReminderLeadSeconds(sv('settingReminderLeadSeconds'));
+      if (sv('settingSubtitleSize') !== undefined) state.settings.subtitleSize = window.SubtitleTrackPolicy.normalizeSubtitleSize(sv('settingSubtitleSize'));
+      if (sv('settingSubtitleDelay') !== undefined) state.settings.subtitleDelayMs = window.SubtitleTrackPolicy.normalizeSubtitleDelay(sv('settingSubtitleDelay'));
       if (sc('settingKidsMode') !== undefined) state.settings.kidsMode = sc('settingKidsMode');
       if (sc('settingParentalEnabled') !== undefined) state.settings.parentalEnabled = sc('settingParentalEnabled');
       normalizeSettings();
       applySettingsToUI();
+      applyPreferredSubtitleTrack();
       persist();
       applyLanguage();
       renderPacks();
@@ -8307,9 +9708,25 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         el.video.volume = v;
         if (v > 0 && el.video.muted) el.video.muted = false;
       }
+      rememberCurrentVolumePreference(percent);
       syncMuteButton();
       persist();
     });
+    if (el.btnResetChannelVolume) el.btnResetChannelVolume.addEventListener('click', () => {
+      const channelKey = state.playing.channelKey || state.selectedChannelKey;
+      if (!channelKey) return;
+      state.settings.volumeByChannel = window.ChannelVolumePolicy.clearVolumeForChannel(
+        state.settings.volumeByChannel,
+        channelKey,
+      );
+      applyVolumeForCurrentChannel();
+      persist();
+    });
+    if (el.settingDefaultVolume) {
+      el.settingDefaultVolume.addEventListener('input', () => {
+        if (el.settingDefaultVolumeValue) el.settingDefaultVolumeValue.value = `${window.ChannelVolumePolicy.normalizeVolume(el.settingDefaultVolume.value)}%`;
+      });
+    }
     el.btnPiP.addEventListener('click', togglePiP);
     el.btnFullscreen.addEventListener('click', toggleFullscreen);
     el.btnCopyLink.addEventListener('click', copyCurrentLink);
@@ -8335,10 +9752,33 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
     // Video events
     el.video.addEventListener('play', () => { if (state.playing.activeEngine !== 'libvlc') el.btnPlayPause.textContent = '⏸'; notifyPlaybackActive(isPlaybackActive()); });
-    el.video.addEventListener('playing', () => { if (state.playing.activeEngine === 'libvlc') return; clearStartupWatchdog(); finishPlaybackAttempt('playing'); notifyPlaybackActive(true); });
-    el.video.addEventListener('pause', () => { if (state.playing.activeEngine !== 'libvlc') el.btnPlayPause.textContent = '▶'; notifyPlaybackActive(isPlaybackActive()); });
-    el.video.addEventListener('ended', () => { notifyPlaybackActive(isPlaybackActive()); });
+    el.video.addEventListener('playing', () => {
+      if (state.playing.activeEngine === 'libvlc') return;
+      recordPlaybackResumed();
+      setPlayStatsFreshness('current');
+      if (state.playing.activeEngine === 'hls.js' && hlsInstance) updatePlayStatsFromHls(hlsInstance);
+      else updatePlayStatsFromNativeVideo();
+      clearStartupWatchdog();
+      finishPlaybackAttempt('playing');
+      notifyPlaybackActive(true);
+    });
+    el.video.addEventListener('pause', () => {
+      if (state.playing.activeEngine !== 'libvlc') el.btnPlayPause.textContent = '▶';
+      if (['hls.js', 'html5-native'].includes(state.playing.activeEngine)) {
+        recordPlaybackPaused();
+        setPlayStatsFreshness('paused');
+      }
+      notifyPlaybackActive(isPlaybackActive());
+    });
+    el.video.addEventListener('ended', () => {
+      if (['hls.js', 'html5-native'].includes(state.playing.activeEngine)) {
+        recordPlaybackPaused(true);
+        setPlayStatsFreshness('ended');
+      }
+      notifyPlaybackActive(isPlaybackActive());
+    });
     el.video.addEventListener('waiting', () => {
+      recordPlaybackWaiting();
       if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)');
       const now = Date.now();
       if (!el.video.paused && now - (adaptiveState.lastAdviceAt || 0) > 90000) {
@@ -8361,15 +9801,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
-
-      if ((e.ctrlKey || e.metaKey) && (e.key || '').toLowerCase() === 'k') {
-        e.preventDefault();
-        if (el.searchInput) { el.searchInput.focus(); el.searchInput.select(); }
-        return;
-      }
+      const typing = ['input', 'textarea', 'select', 'button', 'a'].includes(tag) || (e.target && e.target.isContentEditable);
 
       if (e.key === 'Escape') {
+        if (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show')) { setKeyboardShortcutsOpen(false); return; }
         if (el.streamHeadersModal && el.streamHeadersModal.classList.contains('show')) { closeStreamHeadersModal(); return; }
         if (el.urlModal && el.urlModal.classList.contains('show')) { closeUrlModal(); return; }
         if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
@@ -8377,17 +9812,29 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (typing) { e.target.blur(); return; }
         return;
       }
+      if (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show')) return;
+      if (!typing && e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setKeyboardShortcutsOpen(true);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key || '').toLowerCase() === 'k') {
+        e.preventDefault();
+        if (el.searchInput) { el.searchInput.focus(); el.searchInput.select(); }
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (typing) return;
 
       const k = (e.key || '').toLowerCase();
+      const shortcutAction = window.KeyboardShortcutPolicy.actionForKey(state.settings.keyboardShortcuts, e.code);
       if (k === '/' && !typing) {
         e.preventDefault();
         if (el.searchInput) { el.searchInput.focus(); el.searchInput.select(); }
         return;
       }
 
-      if (e.key === ' ' || e.code === 'Space') {
+      if (shortcutAction === 'playPause') {
         e.preventDefault();
         togglePlayPause();
       } else if (e.key === 'ArrowUp') {
@@ -8401,6 +9848,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           el.video.volume = v / 100;
           if (el.video.muted && v > 0) el.video.muted = false;
         }
+        rememberCurrentVolumePreference(v);
         syncMuteButton();
         persist();
       } else if (e.key === 'ArrowDown') {
@@ -8410,6 +9858,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (state.playing.activeEngine === 'libvlc') {
           if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v }).catch(() => {});
         } else el.video.volume = v / 100;
+        rememberCurrentVolumePreference(v);
         syncMuteButton();
         persist();
       } else if (e.key === 'ArrowLeft') {
@@ -8418,25 +9867,25 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       } else if (e.key === 'ArrowRight') {
         if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: 10000 }).catch(() => {});
         else try { el.video.currentTime = (el.video.currentTime || 0) + 10; } catch(_){}
-      } else if (k === 'm') {
+      } else if (shortcutAction === 'mute') {
         toggleMute();
-        } else if (k === 'f') {
+      } else if (shortcutAction === 'fullscreen') {
         toggleFullscreen();
-      } else if (k === 'n') {
+      } else if (shortcutAction === 'next') {
         playRelative(1);
-      } else if (k === 'p') {
+      } else if (shortcutAction === 'previous') {
         playRelative(-1);
-      } else if (k === 'r') {
+      } else if (shortcutAction === 'retry') {
         retryOrNextMirror();
-      } else if (k === 's') {
+      } else if (shortcutAction === 'stop') {
         stopPlayback();
-      } else if (k === 'l') {
+      } else if (shortcutAction === 'favorite') {
         toggleFavoriteSelected();
-      } else if (k === 'i') {
+      } else if (shortcutAction === 'miniPlayer') {
         toggleMiniPlayer();
-      } else if (k === 't') {
+      } else if (shortcutAction === 'alwaysOnTop') {
         toggleAlwaysOnTop();
-      } else if (k === 'v') {
+      } else if (shortcutAction === 'openVlc') {
         openCurrentInVlc();
       } else if (e.key === 'Enter') {
         const active = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
@@ -8543,20 +9992,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Playback stats updater
     setInterval(() => {
       if (document.hidden || !isPlaybackActive()) return;
-      if (hlsInstance) updatePlayStatsFromHls(hlsInstance);
-      else if (el.video && !el.video.paused) {
-        // native playback: update buffer only
-        try {
-          const v = el.video;
-          if (v.buffered && v.buffered.length) {
-            const end = v.buffered.end(v.buffered.length - 1);
-            const buf = Math.max(0, end - (v.currentTime || 0));
-            state.playStats.buffer = buf.toFixed(1) + 's';
-          }
-          if (v.videoWidth) state.playStats.resolution = v.videoWidth + 'x' + v.videoHeight;
-        } catch(_){}
-        renderPlayStats();
-      }
+      if (state.playing.activeEngine === 'hls.js' && hlsInstance) updatePlayStatsFromHls(hlsInstance);
+      else if (state.playing.activeEngine === 'html5-native' && el.video && !el.video.paused) updatePlayStatsFromNativeVideo();
+      renderPlaybackSessionSummary();
     }, 5000);
 
     // Auto-refresh active playlist based on setting (checked every minute).

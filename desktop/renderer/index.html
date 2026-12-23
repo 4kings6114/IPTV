@@ -222,6 +222,7 @@
                 <div class="ctl-sep"></div>
                 <button class="ctl-btn" id="btnMute" title="Mute">🔊</button>
                 <input type="range" id="volumeRange" class="volume-range" min="0" max="100" value="100" />
+                <button class="chip-btn chip-btn-sm" id="btnResetChannelVolume" data-i18n="resetChannelVolume" title="Reset channel volume">↺</button>
                 <div class="ctl-spacer"></div>
                 <button class="ctl-btn" id="btnFavorite" title="Favorite">☆</button>
                 <button class="ctl-btn" id="btnRetry" title="Retry / next mirror">↻</button>
@@ -240,6 +241,8 @@
                 <button class="text-btn" id="btnHideChannel" title="Hide channel">🙈 Hide</button>
               </div>
               <div class="stats-line" id="playStats"></div>
+              <div id="bufferingAdvice" class="playback-advice" role="status" aria-live="polite" hidden></div>
+              <div id="playbackSessionSummary" class="playback-session-summary" role="group" aria-label="Playback session summary" hidden></div>
 
               <div class="control-row control-row-tertiary">
                 <label class="inline-control">
@@ -249,11 +252,39 @@
                   </select>
                 </label>
                 <label class="inline-control">
+                  <span data-i18n="channelPlaybackEngine">موتور این کانال</span>
+                  <select id="channelPlaybackEngineSelect" class="mini-select">
+                    <option value="default" data-i18n="channelEngineDefault">پیش‌فرض سراسری</option>
+                    <option value="auto" data-i18n="channelEngineAuto">خودکار</option>
+                    <option value="libvlc" data-i18n="channelEngineLibVlc">libVLC</option>
+                    <option value="browser" data-i18n="channelEngineBrowser">مرورگر (HLS.js / HTML5)</option>
+                  </select>
+                </label>
+                <label class="inline-control">
+                  <span data-i18n="videoFit">نحوهٔ نمایش تصویر</span>
+                  <select id="videoFitSelect" class="mini-select">
+                    <option value="default" data-i18n="videoFitChannelDefault">پیش‌فرض سراسری</option>
+                    <option value="contain" data-i18n="videoFitContain">کامل (بدون برش)</option>
+                    <option value="cover" data-i18n="videoFitCover">پر کردن (با برش)</option>
+                    <option value="fill" data-i18n="videoFitFill">کشیدن تصویر</option>
+                  </select>
+                </label>
+                <label class="inline-control">
                   <span data-i18n="audioTrack">صدا</span>
                   <select id="audioTrackSelect" class="mini-select">
                     <option value="-1">Default</option>
                   </select>
                 </label>
+                <label class="inline-control">
+                  <span data-i18n="subtitleTrack">زیرنویس</span>
+                  <select id="subtitleTrackSelect" class="mini-select" disabled aria-label="Subtitle track">
+                    <option value="default" data-i18n="subtitleDefault">استفاده از زبان پیش‌فرض</option>
+                    <option value="off" data-i18n="subtitleOff">خاموش</option>
+                  </select>
+                </label>
+                <button class="chip-btn chip-btn-sm" id="btnLoadSubtitle" data-i18n="loadLocalSubtitle" title="Load a local SRT or WebVTT subtitle">زیرنویس محلی</button>
+                <input type="file" id="subtitleFileInput" accept=".srt,.vtt,application/x-subrip,text/vtt" style="display:none" />
+                <button class="chip-btn chip-btn-sm" id="btnKeyboardHelp" data-i18n="keyboardHelpButton" title="Keyboard shortcuts">⌨?</button>
                 <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Hides video only; does not convert a video stream to audio">📻 <span data-i18n="radioMode">رادیو / فقط صدا</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
                 <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
@@ -405,6 +436,7 @@
                 </select>
               </div>
               <p class="setting-note" data-i18n="playbackEngineDesc">انتخاب موتور فقط هنگام شروع پخش اعمال می‌شود؛ در حالت خودکار بازیابی محدود و بدون probe پس‌زمینه فعال است.</p>
+              <p class="setting-note" data-i18n="channelEngineNote">موتور دلخواه را از کنترل پخش انتخاب کنید؛ این override فقط برای کانال جاری ذخیره می‌شود و انتخاب موتور را دوباره اجرا می‌کند.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingBuffer" data-i18n="bufferProfile">پروفایل بافر</label>
                 <select id="settingBuffer" class="setting-input">
@@ -413,6 +445,7 @@
                   <option value="high">زیاد (پخش نرم‌تر)</option>
                 </select>
               </div>
+              <p class="setting-note" data-i18n="bufferProfileDesc">کم‌تأخیر بافر کوتاه‌تر دارد؛ پایدار بافر بزرگ‌تر و شروع کندتر. فقط HLS.js؛ پس از شروع پخش بعدی اعمال می‌شود.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingAdaptiveQuality" data-i18n="adaptiveQuality">کیفیت تطبیقی</label>
                 <label class="switch"><input type="checkbox" id="settingAdaptiveQuality" checked><span class="switch-ui"></span></label>
@@ -423,6 +456,11 @@
                 <label class="switch"><input type="checkbox" id="settingAutoNextMirror" checked><span class="switch-ui"></span></label>
               </div>
               <p class="setting-note" id="libVlcRuntimeStatus" role="status" aria-live="polite">در حال بررسی موتور libVLC…</p>
+              <div class="setting-actions">
+                <button class="btn-secondary" id="btnCheckCodecSupport" data-i18n="checkCodecSupport">بررسی محلی کدک‌ها</button>
+              </div>
+              <p class="setting-note" data-i18n="codecSupportNote">فقط قابلیت اعلام‌شدهٔ همین دستگاه بررسی می‌شود؛ هیچ استریم یا نشانی شبکه‌ای آزمایش نمی‌شود. پشتیبانی اعلام‌شده تضمین پخش هر فایل نیست.</p>
+              <div id="codecCapabilityResults" class="codec-capability-results" role="status" aria-live="polite" data-i18n="codecSupportNotChecked">گزارش کدک هنوز اجرا نشده است.</div>
               <div class="setting-row">
                 <label class="setting-label" for="settingResume" data-i18n="resumeLast">ادامهٔ آخرین کانال</label>
                 <label class="switch"><input type="checkbox" id="settingResume" checked><span class="switch-ui"></span></label>
@@ -511,13 +549,59 @@
               </div>
               <p class="setting-note" data-i18n="timeshiftMemoryNote">بافر HLS در حافظهٔ RAM نگه‌داری می‌شود؛ حالت دیسک وجود ندارد. صرفه‌جویی منابع کیفیت HLS را حداکثر به 720p محدود می‌کند.</p>
               <div class="setting-row">
+                <label class="setting-label" for="settingVideoFitDefault" data-i18n="videoFitDefault">پیش‌فرض نمایش</label>
+                <select id="settingVideoFitDefault" class="setting-input">
+                  <option value="contain" data-i18n="videoFitContain">کامل (بدون برش)</option>
+                  <option value="cover" data-i18n="videoFitCover">پر کردن (با برش)</option>
+                  <option value="fill" data-i18n="videoFitFill">کشیدن تصویر</option>
+                </select>
+              </div>
+              <p class="setting-note" data-i18n="videoFitNote">انتخاب نحوهٔ نمایش در کنترل پخش فقط برای همان کانال ذخیره می‌شود.</p>
+              <div class="setting-row">
+                <label class="setting-label" for="settingDefaultVolume" data-i18n="defaultVolume">حجم صدای پیش‌فرض</label>
+                <input id="settingDefaultVolume" class="setting-input" type="range" min="0" max="100" step="1" value="100">
+                <output id="settingDefaultVolumeValue" for="settingDefaultVolume">100%</output>
+              </div>
+              <p class="setting-note" data-i18n="channelVolumeNote">تغییر صدا هنگام پخش برای همان کانال ذخیره می‌شود؛ برای حذف آن و استفاده از پیش‌فرض، دکمهٔ بازنشانی کنار نوار صدا را بزنید.</p>
+              <div class="setting-row">
                 <label class="setting-label" for="settingPrefAudio" data-i18n="preferredAudioLang">زبان پیش‌فرض صدا</label>
                 <input id="settingPrefAudio" class="setting-input" type="text" placeholder="fa / en / ar">
               </div>
+              <p class="setting-note" data-i18n="audioChannelPreferenceNote">انتخاب ترک صدا هنگام پخش برای همان کانال ذخیره می‌شود؛ «پیش‌فرض» به زبان سراسری برمی‌گردد.</p>
               <div class="setting-row">
                 <label class="setting-label" for="settingPrefSub" data-i18n="preferredSubtitleLang">زبان پیش‌فرض زیرنویس</label>
-                <input id="settingPrefSub" class="setting-input" type="text" placeholder="off / fa / en">
+                <input id="settingPrefSub" class="setting-input" type="text" placeholder="off / fa / en" maxlength="32">
               </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingSubtitleSize" data-i18n="subtitleSize">اندازهٔ زیرنویس</label>
+                <select id="settingSubtitleSize" class="setting-input">
+                  <option value="small" data-i18n="subtitleSizeSmall">کوچک</option>
+                  <option value="normal" data-i18n="subtitleSizeNormal">معمولی</option>
+                  <option value="large" data-i18n="subtitleSizeLarge">بزرگ</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingChannelSubtitleSize" data-i18n="channelSubtitleSize">اندازهٔ زیرنویس این کانال</label>
+                <select id="settingChannelSubtitleSize" class="setting-input" disabled>
+                  <option value="default" data-i18n="channelSubtitleSizeDefault">استفاده از اندازهٔ پیش‌فرض</option>
+                  <option value="small" data-i18n="subtitleSizeSmall">کوچک</option>
+                  <option value="normal" data-i18n="subtitleSizeNormal">معمولی</option>
+                  <option value="large" data-i18n="subtitleSizeLarge">بزرگ</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <label class="setting-label" for="settingSubtitleDelay" data-i18n="subtitleDelay">تأخیر زیرنویس</label>
+                <input id="settingSubtitleDelay" class="setting-input" type="range" min="-5000" max="5000" step="250" value="0">
+                <output id="settingSubtitleDelayValue" for="settingSubtitleDelay">0 ms</output>
+              </div>
+              <p class="setting-note" data-i18n="subtitleDelayNote">از ۵ ثانیه زودتر تا ۵ ثانیه دیرتر؛ فقط cueهای قابل‌ویرایش اعمال می‌شوند.</p>
+              <div class="setting-row">
+                <label class="setting-label" for="settingChannelSubtitleDelay" data-i18n="channelSubtitleDelay">تأخیر زیرنویس این کانال</label>
+                <input id="settingChannelSubtitleDelay" class="setting-input" type="range" min="-5000" max="5000" step="250" value="0" disabled>
+                <output id="settingChannelSubtitleDelayValue" for="settingChannelSubtitleDelay">0 ms</output>
+                <button class="btn-secondary btn-small" id="btnResetChannelSubtitleDelay" data-i18n="resetChannelSubtitleDelay" disabled>بازنشانی تأخیر کانال</button>
+              </div>
+              <p class="setting-note" data-i18n="channelSubtitleDelayNote">این مقدار فقط برای کانال جاری ذخیره می‌شود؛ «بازنشانی» از مقدار پیش‌فرض استفاده می‌کند.</p>
               <div class="muted-note" id="desktopNetworkNote" style="margin-top:10px;font-size:12px;opacity:.8;"></div>
             </section>
 
@@ -601,9 +685,11 @@
                 <p class="setting-note" data-i18n="dataNote">خروجی/ورودی علاقه‌مندی‌ها، تنظیمات و منابع سفارشی (JSON).</p>
                 <div class="setting-actions">
                   <button class="btn-secondary" id="btnExportData" data-i18n="exportData">خروجی JSON</button>
+                  <button class="btn-secondary" id="btnExportFavoritesM3u" data-i18n="exportFavoritesM3u">خروجی علاقه‌مندی‌ها M3U</button>
                   <button class="btn-secondary" id="btnExportEncryptedData">خروجی رمزگذاری‌شده / Encrypted export</button>
                   <button class="btn-secondary" id="btnImportData" data-i18n="importData">ورود JSON / encrypted</button>
                 </div>
+                <p class="setting-note" data-i18n="exportFavoritesM3uNote">برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهای سفارشی در فایل نیستند.</p>
                 <p class="setting-note">برای انتقال بین دستگاه‌ها، فایل رمزگذاری‌شده را با گذرواژهٔ قوی صادر و جداگانه منتقل کنید. همگام‌سازی ابری خودکار نیست؛ گذرواژه روی دستگاه ذخیره نمی‌شود. / Encrypted portable transfer; no automatic cloud sync.</p>
                 <div class="setting-actions" style="margin-top:10px;">
                   <button class="btn-secondary" id="btnClearRecent" data-i18n="clearRecent">پاک کردن اخیر</button>
@@ -693,8 +779,21 @@
                   <button class="btn-secondary" id="btnEnableNotifications" data-i18n="enableNotifications">فعال‌سازی اعلان‌های دسکتاپ</button>
                   <span class="muted-note" id="notificationPermissionStatus" role="status" aria-live="polite"></span>
                 </div>
+                <div class="setting-row">
+                  <label class="setting-label" for="settingReminderLeadSeconds" data-i18n="reminderLeadTime">زمان هشدار پیش از شروع برنامه</label>
+                  <select id="settingReminderLeadSeconds" class="setting-input">
+                    <option value="30" data-i18n="reminderLead30s">۳۰ ثانیه</option>
+                    <option value="60" data-i18n="reminderLead1m">۱ دقیقه</option>
+                    <option value="300" data-i18n="reminderLead5m">۵ دقیقه</option>
+                    <option value="600" data-i18n="reminderLead10m">۱۰ دقیقه</option>
+                    <option value="900" data-i18n="reminderLead15m">۱۵ دقیقه</option>
+                    <option value="1800" data-i18n="reminderLead30m">۳۰ دقیقه</option>
+                  </select>
+                </div>
+                <p class="setting-note" data-i18n="reminderLeadNote">اعلان برنامه فقط وقتی برنامه باز است بررسی می‌شود؛ فایل ICS می‌تواند اعلان تقویم جداگانه بسازد.</p>
                 <div class="custom-sources-list" id="remindersList"><div class="muted-note">—</div></div>
                 <div class="setting-actions">
+                  <button class="btn-secondary" id="btnExportRemindersIcs" data-i18n="exportRemindersIcs">خروجی تقویم (.ics)</button>
                   <button class="btn-secondary" id="btnClearReminders" data-i18n="clearReminders">پاک کردن یادآورها</button>
                 </div>
               </div>
@@ -882,10 +981,54 @@
     </section>
   </div>
 
+  <div class="modal" id="keyboardShortcutsModal" aria-hidden="true">
+    <div class="modal-backdrop" id="keyboardShortcutsBackdrop"></div>
+    <section class="modal-card glass shortcut-modal-card" role="dialog" aria-modal="true" aria-labelledby="keyboardShortcutsTitle" aria-describedby="keyboardShortcutsDescription">
+      <div class="modal-title" id="keyboardShortcutsTitle" data-i18n="keyboardShortcutsTitle">میانبرهای صفحه‌کلید</div>
+      <div class="modal-sub" id="keyboardShortcutsDescription" data-i18n="keyboardShortcutsDescription">برای نمایش این راهنما، کلید ? را بزنید. میانبرها هنگام تایپ در ورودی‌ها غیرفعال‌اند.</div>
+      <div class="shortcut-list">
+        <div><span data-i18n="shortcutPlayPause">پخش / مکث</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="playPause">Space</button></div>
+        <div><span data-i18n="shortcutVolume">کم‌وزیاد کردن صدا</span><kbd>↑ / ↓</kbd></div>
+        <div><span data-i18n="shortcutSeek">حرکت در پخش</span><kbd>← / →</kbd></div>
+        <div><span data-i18n="shortcutMute">بی‌صدا</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="mute">M</button></div>
+        <div><span data-i18n="shortcutFullscreen">تمام‌صفحه</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="fullscreen">F</button></div>
+        <div><span data-i18n="shortcutNext">کانال بعدی</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="next">N</button></div>
+        <div><span data-i18n="shortcutPrevious">کانال قبلی</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="previous">P</button></div>
+        <div><span data-i18n="shortcutRetry">تلاش دوباره / آینه بعدی</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="retry">R</button></div>
+        <div><span data-i18n="shortcutStop">توقف</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="stop">S</button></div>
+        <div><span data-i18n="shortcutFavorite">علاقه‌مندی</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="favorite">L</button></div>
+        <div><span data-i18n="shortcutMiniPlayer">مینی‌پلیر</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="miniPlayer">I</button></div>
+        <div><span data-i18n="shortcutAlwaysOnTop">همیشه در بالا</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="alwaysOnTop">T</button></div>
+        <div><span data-i18n="shortcutSearch">جست‌وجو</span><kbd>/ · Ctrl/Cmd+K</kbd></div>
+        <div><span data-i18n="shortcutOpenVlc">باز کردن در VLC</span><button type="button" class="shortcut-bind-btn" data-shortcut-action="openVlc">V</button></div>
+        <div><span data-i18n="shortcutHelp">نمایش این راهنما</span><kbd>?</kbd></div>
+        <div><span data-i18n="shortcutClose">بستن پنجره / مینی‌پلیر</span><kbd>Esc</kbd></div>
+        <div><span data-i18n="shortcutChannelNumber">رفتن به شماره کانال</span><kbd>0–9</kbd></div>
+        <div><span data-i18n="shortcutPlaySelected">پخش کانال انتخاب‌شده</span><kbd>Enter</kbd></div>
+      </div>
+      <p class="setting-note shortcut-capture-hint" id="keyboardShortcutCaptureHint" role="status" aria-live="polite" data-i18n="keyboardShortcutCaptureHint">برای تغییر، روی یک کلید کلیک کنید؛ فقط حروف و Space پذیرفته می‌شوند. با Esc لغو کنید.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnResetKeyboardShortcuts" data-i18n="resetKeyboardShortcuts">بازنشانی میانبرها</button>
+        <div class="ctl-spacer"></div>
+        <button class="btn-primary" id="keyboardShortcutsClose" data-i18n="close">بستن</button>
+      </div>
+    </section>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./hls.min.js"></script>
   <script src="./playback-engine-policy.js"></script>
+  <script src="./codec-capability-policy.js"></script>
+  <script src="./buffer-profile-policy.js"></script>
+  <script src="./playback-diagnostics-policy.js"></script>
+  <script src="./subtitle-track-policy.js"></script>
+  <script src="./video-fit-policy.js"></script>
+  <script src="./channel-volume-policy.js"></script>
+  <script src="./channel-playback-engine-policy.js"></script>
+  <script src="./favorites-export-policy.js"></script>
+  <script src="./keyboard-shortcut-policy.js"></script>
+  <script src="./reminder-calendar-policy.js"></script>
   <script src="./import-adapter-api.js"></script>
   <script src="./app.js"></script>
 </body>

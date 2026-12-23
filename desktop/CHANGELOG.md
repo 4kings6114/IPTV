@@ -1,5 +1,11 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.5 — Windows test release
+
+- Added observed-buffer guidance after real playback stalls; suggestions never change buffer settings automatically.
+- Added local codec-family comparison between reported HLS codecs and device-declared capabilities; no stream probing or automatic codec installation.
+- Added a session-local playback summary for play time, stalls, and time by playback engine; stream URLs are not recorded.
+
 ## 1.14.4 — Windows release
 
 - Added an explicit playback-engine preference and visible active-engine state, with bounded same-source fallback between supported engines for eligible media errors; no background stream probing is used.

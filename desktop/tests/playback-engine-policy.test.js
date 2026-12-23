@@ -261,12 +261,15 @@ test('built-in import adapter contract is versioned, bounded, and rejects unknow
 });
 
 test('active engine indicator localizes direct starts, fallback, and stopped states', () => {
-  const state = { lang: 'fa', playing: { activeEngine: '' } };
+  const state = { lang: 'fa', playing: { activeEngine: '' }, playStats: {} };
   const status = { textContent: '', dataset: {} };
-  const setEngine = new Function('state', 'document', `${engineLabelSource}; return setActivePlaybackEngine;`)(state, { getElementById: id => id === 'infoEngine' ? status : null });
+  const emptyStats = engine => ({ engine, freshness: 'current', resolution: null, bitrate: null, buffer: null, liveLatency: null, dropped: null, codec: null });
+  const engineLabel = engine => ({ libvlc: state.lang === 'fa' ? 'libVLC توکار' : 'Embedded libVLC', 'html5-native': state.lang === 'fa' ? 'HTML5 بومی' : 'HTML5 native', stopped: state.lang === 'fa' ? 'متوقف' : 'Stopped', failed: state.lang === 'fa' ? 'پخش ناموفق' : 'Playback failed' })[engine] || (state.lang === 'fa' ? 'شروع نشده' : 'Not started');
+  const setEngine = new Function('state', 'document', 'emptyPlayStats', 'renderPlayStats', 'playbackEngineLabel', 'playbackSessionTelemetry', 'window', `${engineLabelSource}; return setActivePlaybackEngine;`)(state, { getElementById: id => id === 'infoEngine' ? status : null }, emptyStats, () => {}, engineLabel, null, {});
   setEngine('libvlc');
   assert.equal(status.textContent, 'libVLC توکار');
   assert.equal(status.dataset.engineState, 'active');
+  assert.equal(state.playStats.engine, 'libvlc');
   state.lang = 'en';
   setEngine('html5-native');
   assert.equal(status.textContent, 'HTML5 native');
@@ -312,7 +315,7 @@ test('renderer exposes a persisted, explicit playback engine selection', () => {
   assert.match(html, /id="infoEngine" data-engine-state="idle" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="infoEngineLabel"/);
   assert.match(fs.readFileSync(path.join(__dirname, '../renderer/styles.css'), 'utf8'), /#infoEngine\[data-engine-state="active"\]/);
   assert.match(app, /function setActivePlaybackEngine\(engine\)/);
-  assert.match(app, /status\.textContent = labels\[engine\]/);
+  assert.match(app, /status\.textContent = playbackEngineLabel\(engine\)/);
 });
 
 test('smart playback fallback retries the current HLS source with an alternate engine for eligible failures', () => {
