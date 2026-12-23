@@ -246,85 +246,85 @@ https://rundle.tv/proxy5.php?src=https://atlantida1.aquax001.shop/minimaxy/userg
 http://88.212.15.50/live/test_minimax/playlist.m3u8
 #EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="MoonbugKids.uk@SD" tvg-logo="https://i.imgur.com/auecTS3.png" tvg-country="uk" tvg-language="en" tvg-chno="3218",Moonbug Kids (720p)
 https://mumbai-edge.smartplaytv.in/Moonbug/index.m3u8
-#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@SD" tvg-name="Mr Bean Live Action" tvg-country="uk" tvg-language="en" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3219",Mr Bean Live Action [UK]
+#EXTINF:-1 tvg-id="MrBeanAnimated.uk@IT" tvg-name="Mr Bean Animated (IT)" tvg-country="uk" tvg-language="it" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3219",Mr Bean Animated
+https://amg00627-amg00627c29-rakuten-it-3989.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanitcc-rakutenit/playlist.m3u8
+#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@SD" tvg-name="Mr Bean Live Action" tvg-country="uk" tvg-language="en" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3220",Mr Bean Live Action [UK]
 https://amg00627-amg00627c39-samsung-gb-5569.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="MrBeanLiveAction.uk@English" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" tvg-country="uk" tvg-chno="3220",Mr Bean Live Action [English] (1080p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="MrBeanLiveAction.uk@English" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" tvg-country="uk" tvg-chno="3221",Mr Bean Live Action [English] (1080p)
 https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8
-#EXTINF:-1 tvg-id="Mult.ru@SD" tvg-logo="https://i.imgur.com/xi351Fx.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3221",Mult (576p)
+#EXTINF:-1 tvg-id="Mult.ru@SD" tvg-logo="https://i.imgur.com/xi351Fx.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3222",Mult (576p)
 https://stream8.cinerama.uz/1246/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="NickJrClub.au@AU" tvg-logo="https://images.pluto.tv/channels/5f121460b73ac6000719fbaf/colorLogoPNG_1748348856602.png" tvg-country="au" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3222",Nick Jr Club
+#EXTINF:-1 tvg-id="NickJrClub.au@AU" tvg-logo="https://images.pluto.tv/channels/5f121460b73ac6000719fbaf/colorLogoPNG_1748348856602.png" tvg-country="au" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3223",Nick Jr Club
 #EXTVLCOPT:http-user-agent=otg/1.5.1 (AppleTv Apple TV 4; tvOS16.0; appletv.client) libcurl/7.58.0 OpenSSL/1.0.2o zlib/1.2.11 clib/1.8.56
 https://i.mjh.nz/.r/10-nick-jr.m3u8|User-Agent=otg%2F1.5.1+%28AppleTv+Apple+TV+4%3B+tvOS16.0%3B+appletv.client%29+libcurl%2F7.58.0+OpenSSL%2F1.0.2o+zlib%2F1.2.11+clib%2F1.8.56
-#EXTINF:-1 tvg-id="NickJr.cz@SD" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="cz" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3223",Nick Jr. [CZ]
+#EXTINF:-1 tvg-id="NickJr.cz@SD" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="cz" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3224",Nick Jr. [CZ]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 http://88.212.15.50/live/test_nick_jr/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="NickJr.hu@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="hu" tvg-language="hu" group-title="کارتون انگلیسی و سایر" tvg-chno="3224",Nick Jr. [HU]
+#EXTINF:-1 tvg-id="NickJr.hu@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="hu" tvg-language="hu" group-title="کارتون انگلیسی و سایر" tvg-chno="3225",Nick Jr. [HU]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 http://88.212.7.14/live/nick_junior_hun/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Nick.Jr.ro" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="ro" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.ro@SD" tvg-chno="3225",Nick Jr. [RO]
+#EXTINF:-1 tvg-id="Nick.Jr.ro" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="ro" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.ro@SD" tvg-chno="3226",Nick Jr. [RO]
 http://91.235.165.117:8001/play/a038/index.m3u8
-#EXTINF:-1 tvg-id="Nick.Jr.it" tvg-logo="https://i.imgur.com/6p3eFgf.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.it@SD" tvg-chno="3226",Nick Jr. [IT]
+#EXTINF:-1 tvg-id="Nick.Jr.it" tvg-logo="https://i.imgur.com/6p3eFgf.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.it@SD" tvg-chno="3227",Nick Jr. [IT]
 https://streamer-jv9.pages.dev/italy/nickjr.m3u
-#EXTINF:-1 tvg-id="Nick.Jr..HD.uk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.uk@SD" tvg-chno="3227",Nick Jr. [UK] (1080p)
+#EXTINF:-1 tvg-id="Nick.Jr..HD.uk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.uk@SD" tvg-chno="3228",Nick Jr. [UK] (1080p)
 http://edge02.cdn.omxx.net/live/en/uk/unit/nick_jr/index.m3u8
-#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3228",Nick Jr. [East] (1080p)
+#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3229",Nick Jr. [East] (1080p)
 http://edge02.cdn.omxx.net/live/en/us/unit/nick_jr/index.m3u8
-#EXTINF:-1 tvg-id="NickJrLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3229",Nick Jr. Latin America (1080p)
+#EXTINF:-1 tvg-id="NickJrLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3230",Nick Jr. Latin America (1080p)
 https://streaming.onnethn.com/NICK_JR/playlist.m3u8
-#EXTINF:-1 tvg-id="Nick.Jr..Too.uk" tvg-logo="https://i.imgur.com/Fa9Nqt9.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJrToo.uk@SD" tvg-chno="3230",Nick Jr. Too (540p)
+#EXTINF:-1 tvg-id="Nick.Jr..Too.uk" tvg-logo="https://i.imgur.com/Fa9Nqt9.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJrToo.uk@SD" tvg-chno="3231",Nick Jr. Too (540p)
 http://edge02.cdn.omxx.net/live/en/uk/unit/nick_jr_too/index.m3u8
-#EXTINF:-1 tvg-id="NickComedyCentralPlus1.de@SD" tvg-logo="https://i.imgur.com/08ZUI9k.png" tvg-country="de" tvg-language="de" group-title="کارتون انگلیسی و سایر" tvg-chno="3231",Nick/Comedy Central +1
+#EXTINF:-1 tvg-id="NickComedyCentralPlus1.de@SD" tvg-logo="https://i.imgur.com/08ZUI9k.png" tvg-country="de" tvg-language="de" group-title="کارتون انگلیسی و سایر" tvg-chno="3232",Nick/Comedy Central +1
 http://90.183.52.46:4000/play/a046/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.cz@SD" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="cz" tvg-language="cs" group-title="کارتون انگلیسی و سایر" tvg-chno="3232",Nickelodeon [CZ]
+#EXTINF:-1 tvg-id="Nickelodeon.cz@SD" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="cz" tvg-language="cs" group-title="کارتون انگلیسی و سایر" tvg-chno="3233",Nickelodeon [CZ]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 http://88.212.15.50/live/test_nickelodeon_hevc_25p/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Nickelodeon.hu@SD" tvg-logo="https://i.imgur.com/fXs8f6a.png" tvg-country="hu" tvg-language="hu" group-title="کارتون انگلیسی و سایر" tvg-chno="3233",Nickelodeon [HU]
+#EXTINF:-1 tvg-id="Nickelodeon.hu@SD" tvg-logo="https://i.imgur.com/fXs8f6a.png" tvg-country="hu" tvg-language="hu" group-title="کارتون انگلیسی و سایر" tvg-chno="3234",Nickelodeon [HU]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://88.212.7.14/live/test_nickelodeon_hu_1200_atk/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Nickelodeon.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/6/60/Nickelodeon_Splat_2023.png/revision/latest?cb=20241009234318" tvg-country="ro" tvg-language="ro" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.ro@SD" tvg-chno="3234",Nickelodeon [RO]
+#EXTINF:-1 tvg-id="Nickelodeon.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/6/60/Nickelodeon_Splat_2023.png/revision/latest?cb=20241009234318" tvg-country="ro" tvg-language="ro" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.ro@SD" tvg-chno="3235",Nickelodeon [RO]
 http://91.235.165.117:8001/play/a05z/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.es@HD" tvg-name="Nickelodeon" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/E84jnP8.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3235",Nickelodeon [ES]
+#EXTINF:-1 tvg-id="Nickelodeon.es@HD" tvg-name="Nickelodeon" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/E84jnP8.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3236",Nickelodeon [ES]
 http://edge01.cdn.omxx.net/live/es/es/unit/nickelodeon/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.it" tvg-name="Nickelodeon" tvg-country="it" tvg-language="it" tvg-logo="https://i.imgur.com/E84jnP8.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" x-original-tvg-id="Nickelodeon.it@SD" tvg-chno="3236",Nickelodeon [IT]
+#EXTINF:-1 tvg-id="Nickelodeon.it" tvg-name="Nickelodeon" tvg-country="it" tvg-language="it" tvg-logo="https://i.imgur.com/E84jnP8.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" x-original-tvg-id="Nickelodeon.it@SD" tvg-chno="3237",Nickelodeon [IT]
 http://edge01.cdn.omxx.net/live/it/it/unit/nickelodeon/index.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="Nickelodeon.de@SD" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="de" tvg-language="de" tvg-chno="3237",Nickelodeon [DE]
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="Nickelodeon.de@SD" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="de" tvg-language="de" tvg-chno="3238",Nickelodeon [DE]
 https://ma.anixa.tv/clips/stream/nickelodeon/playlist.php
-#EXTINF:-1 tvg-id="NickelodeonHD.uk" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.uk@SD" tvg-chno="3238",Nickelodeon [UK] (1080p)
+#EXTINF:-1 tvg-id="NickelodeonHD.uk" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.uk@SD" tvg-chno="3239",Nickelodeon [UK] (1080p)
 http://85.237.89.70:9590/uk-s/Nickelodeon/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.br" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="br" tvg-language="pt" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.br@SD" tvg-chno="3239",Nickelodeon [BR] (480p)
+#EXTINF:-1 tvg-id="Nickelodeon.br" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="br" tvg-language="pt" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.br@SD" tvg-chno="3240",Nickelodeon [BR] (480p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
 https://stmv2.srvif.com/nicktoons/nicktoons/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Nickelodeon.se@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="se" tvg-language="sv" group-title="کارتون انگلیسی و سایر" tvg-chno="3240",Nickelodeon [SE] (540p)
+#EXTINF:-1 tvg-id="Nickelodeon.se@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="se" tvg-language="sv" group-title="کارتون انگلیسی و سایر" tvg-chno="3241",Nickelodeon [SE] (540p)
 http://edge02.cdn.omxx.net/live/se/se/nickelodeon/nickelodeon/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.no@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="no" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3241",Nickelodeon [NO] (720p)
+#EXTINF:-1 tvg-id="Nickelodeon.no@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="no" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3242",Nickelodeon [NO] (720p)
 http://edge02.cdn.omxx.net/live/no/no/nickelodeon/nickelodeon_hd/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3242",Nickelodeon [FR] (720p)
+#EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3243",Nickelodeon [FR] (720p)
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.Global.[EU].ua" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickelodeonGlobal.uk@SD" tvg-chno="3243",Nickelodeon Global (576p)
+#EXTINF:-1 tvg-id="Nickelodeon.Global.[EU].ua" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickelodeonGlobal.uk@SD" tvg-chno="3244",Nickelodeon Global (576p)
 http://62.210.114.45:4321/stream/nickelodeonruslithuania/master.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.Junior.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Nickelodeon_Junior.png/960px-Nickelodeon_Junior.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickelodeonJunior.fr@SD" tvg-chno="3244",Nickelodeon Junior (720p)
+#EXTINF:-1 tvg-id="Nickelodeon.Junior.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Nickelodeon_Junior.png/960px-Nickelodeon_Junior.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickelodeonJunior.fr@SD" tvg-chno="3245",Nickelodeon Junior (720p)
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="NickelodeonLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3245",Nickelodeon Latin America (1080p)
+#EXTINF:-1 tvg-id="NickelodeonLatinAmerica.us@Panregional" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3246",Nickelodeon Latin America (1080p)
 http://190.93.224.42/NICK/index.m3u8
-#EXTINF:-1 tvg-id="Nicktoons.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d8/Nicktoons_UK_Logo_2014.png" tvg-country="cz" tvg-language="cs" group-title="کارتون انگلیسی و سایر" tvg-chno="3246",Nicktoons [CZ]
+#EXTINF:-1 tvg-id="Nicktoons.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d8/Nicktoons_UK_Logo_2014.png" tvg-country="cz" tvg-language="cs" group-title="کارتون انگلیسی و سایر" tvg-chno="3247",Nicktoons [CZ]
 http://88.212.15.50/live/test_nicktoons/playlist.m3u8
-#EXTINF:-1 tvg-id="Nicktoons.hu@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d8/Nicktoons_UK_Logo_2014.png" tvg-country="hu" tvg-language="hu" group-title="کارتون انگلیسی و سایر" tvg-chno="3247",Nicktoons [HU]
+#EXTINF:-1 tvg-id="Nicktoons.hu@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d8/Nicktoons_UK_Logo_2014.png" tvg-country="hu" tvg-language="hu" group-title="کارتون انگلیسی و سایر" tvg-chno="3248",Nicktoons [HU]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 http://88.212.7.14/live/nicktoons_hungary/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="NickToons.au@AU" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Nicktoons_Logo_2023.svg/1920px-Nicktoons_Logo_2023.svg.png" tvg-country="au" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3248",NickToons [AU]
+#EXTINF:-1 tvg-id="NickToons.au@AU" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Nicktoons_Logo_2023.svg/1920px-Nicktoons_Logo_2023.svg.png" tvg-country="au" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3249",NickToons [AU]
 #EXTVLCOPT:http-user-agent=otg/1.5.1 (AppleTv Apple TV 4; tvOS16.0; appletv.client) libcurl/7.58.0 OpenSSL/1.0.2o zlib/1.2.11 clib/1.8.56
 https://i.mjh.nz/.r/10-nicktoons.m3u8|User-Agent=otg%2F1.5.1+%28AppleTv+Apple+TV+4%3B+tvOS16.0%3B+appletv.client%29+libcurl%2F7.58.0+OpenSSL%2F1.0.2o+zlib%2F1.2.11+clib%2F1.8.56
-#EXTINF:-1 tvg-id="Nicktoons.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/7/71/NickToons_US_2023_Splat_Variant.png/revision/latest?cb=20251214221939" tvg-country="ro" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nicktoons.ro@SD" tvg-chno="3249",Nicktoons [RO] (576p)
+#EXTINF:-1 tvg-id="Nicktoons.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/7/71/NickToons_US_2023_Splat_Variant.png/revision/latest?cb=20251214221939" tvg-country="ro" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nicktoons.ro@SD" tvg-chno="3250",Nicktoons [RO] (576p)
 http://91.235.165.117:8001/play/a061/index.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="Nicktoons.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="us" tvg-language="en" tvg-chno="3250",Nicktoons [East] (720p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="Nicktoons.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="us" tvg-language="en" tvg-chno="3251",Nicktoons [East] (720p)
 http://41.205.93.154/NICKTOONS/index.m3u8
-#EXTINF:-1 tvg-id="Nicktoons.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" tvg-chno="3251",Nicktoons [FR] (720p)
+#EXTINF:-1 tvg-id="Nicktoons.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" tvg-chno="3252",Nicktoons [FR] (720p)
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nicktoons/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="NickToons90s.au@AU" tvg-logo="https://images.pluto.tv/channels/64805525536e0c0008a19ca8/colorLogoPNG.png" tvg-country="au" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3252",NickToons 90s
+#EXTINF:-1 tvg-id="NickToons90s.au@AU" tvg-logo="https://images.pluto.tv/channels/64805525536e0c0008a19ca8/colorLogoPNG.png" tvg-country="au" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3253",NickToons 90s
 #EXTVLCOPT:http-user-agent=otg/1.5.1 (AppleTv Apple TV 4; tvOS16.0; appletv.client) libcurl/7.58.0 OpenSSL/1.0.2o zlib/1.2.11 clib/1.8.56
 https://i.mjh.nz/.r/10-nicktoons-90s.m3u8|User-Agent=otg%2F1.5.1+%28AppleTv+Apple+TV+4%3B+tvOS16.0%3B+appletv.client%29+libcurl%2F7.58.0+OpenSSL%2F1.0.2o+zlib%2F1.2.11+clib%2F1.8.56
-#EXTINF:-1 tvg-id="NicktoonsScandinavia.nl@SD" tvg-name="Nicktoons Scandinavia" tvg-country="nl" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d8/Nicktoons_UK_Logo_2014.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="3253",Nicktoons Scandinavia
-http://edge02.cdn.omxx.net/live/se/se/nickelodeon/nicktoons/index.m3u8
 #EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="ORFKids.at@SD" tvg-logo="https://i.imgur.com/Zxuah2b.png" tvg-country="at" tvg-language="de" tvg-chno="3254",ORF Kids (720p)
 https://web12.mdn.ors.at/orf/web12/qxa/manifest.mpd
 #EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="PBS.KIDS.HD.us2" tvg-logo="https://i.imgur.com/fg8c9WK.png" tvg-country="us" tvg-language="en" x-original-tvg-id="PBSKids.us@SD" tvg-chno="3255",PBS Kids (720p)
@@ -470,3 +470,5 @@ https://stmv6.voxtvhd.com.br/xtremacartoons/xtremacartoons/playlist.m3u8|Referer
 https://amg01796-amg01796c19-rakuten-gb-7486.playouts.now.amagi.tv/playlist/amg01796-fastmediafast-yugioh2en-rakutengb/playlist.m3u8
 #EXTINF:-1 tvg-name="Yu-Gi-Oh! – Pluto TV" tvg-logo="https://i.imgur.com/rmzSC1C.png" group-title="کارتون انگلیسی و سایر" tvg-id="63eb82e24e83e70008ab735f" tvg-chno="3324",Yu-Gi-Oh! – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/63eb82e24e83e70008ab735f/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="5966" tvg-logo="https://i.imgur.com/Ia3acCB.png" tvg-country="ru" tvg-language="bak" x-original-tvg-id="Tamyr.ru@SD" tvg-chno="3325",Тамыр (Уфа)
+https://bstonline.mediacdn.ru/cdn/tamyr/playlist.m3u8

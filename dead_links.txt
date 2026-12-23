@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 2590
+# count: 2562
 
 1+1 Ukraina
 http://stream.mcquack.net/219/index.m3u8
@@ -340,16 +340,6 @@ Afghan Nobel TV (720p)
 https://live.relentlessinnovations.net:1936/afghannobeltv/afghannobeltv/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Aflak TV
-https://live-aburayhan1105.telewebion.ir/ek/aflak/live/240p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T10:00:28.275972+00:00
-
-Aflak TV
-https://live-aburayhan1105.telewebion.ir/ek/aflak/live/576p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T10:00:35.036197+00:00
 
 Afontovo
 https://stream.afontovo.ru/hd.m3u8
@@ -758,7 +748,7 @@ last_success: unknown
 
 ATV (360p)
 http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_360p.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: 2026-12-21T22:37:24.044104+00:00
 
 ATV (360p)
@@ -1050,11 +1040,6 @@ BandNews (720p)
 http://45.177.114.115/BAND_NEWS/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Baran TV
-https://live-aburayhan1108.telewebion.ir/ek/baran/live/1080p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T10:20:42.165155+00:00
 
 Barricada TV
 https://www.youtube.com/channel/UC6YundoLrEuBJaPp_oEPWaA/live
@@ -1523,7 +1508,7 @@ last_success: unknown
 
 Canal 1 (1080p)
 http://190.109.2.92:8000/play/a010/index.m3u8
-http_error: Segment check failed: HTTP 404
+network_error: Segment check failed: Connection interrupted
 last_success: 2026-12-21T10:20:27.887919+00:00
 
 Canal 1 (1080p)
@@ -1731,7 +1716,7 @@ https://live20.bozztv.com/akamaissh101/ssh101/canal8sanjuan/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Canal 8 TV+ (720p)
+Canal 8 TV+
 https://video.ejeserver.com/live/canal8tv.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-12-05T20:34:46.263899+00:00
@@ -1836,7 +1821,7 @@ https://g4.vxral-hor.transport.edge-access.net/a11/ngrp:canal_luz01-100009_all/P
 restricted: HTTP 403
 last_success: unknown
 
-Canal Mas Television (720p)
+Canal Mas Television
 https://video.ejeserver.com/live/teledoradahd.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-12-05T20:34:40.188054+00:00
@@ -2601,16 +2586,6 @@ https://clubbingtv-samsunguk.amagi.tv/playlist.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
 
-CMAC 1
-https://reflect-vod-cmac.cablecast.tv/live-11/live/stream-1/live.m3u8
-restricted: HTTP 403
-last_success: 2026-12-19T09:05:45.639541+00:00
-
-CMAC 3
-https://reflect-vod-cmac.cablecast.tv/live-11/live/stream-3/live.m3u8
-restricted: HTTP 403
-last_success: 2026-12-19T09:04:59.226975+00:00
-
 CNBC
 https://www.youtube.com/c/CNBC/live
 invalid: Webpage URL, not a direct stream
@@ -2631,7 +2606,7 @@ http://181.79.86.130:8000/play/a02o/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-CNC Santander de Quilichao (480p)
+CNC Santander de Quilichao
 https://video.ejeserver.com/live/cncsantander.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-12-05T20:33:58.326851+00:00
@@ -2694,11 +2669,6 @@ last_success: unknown
 Commedia – Rakuten TV
 https://b8bc6c4b9be64bd6aeb3b92aa8521ed4.mediatailor.eu-west-1.amazonaws.com/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-LiveChannel-6184/master.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-CommunityTV Channel 189
-https://reflect-tacm.cablecast.tv/live-3/live/stream-1/live.m3u8
-restricted: HTTP 403
 last_success: unknown
 
 Conecta Mais TV (720p)
@@ -3261,7 +3231,7 @@ https://drlive01texthls.akamaized.net/hls/live/2014186/drlive01text/master.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-DR1 (1080p)
+DR1
 https://drlivedr1hls.akamaized.net/hls/live/2113625/drlivedr1/master.m3u8
 restricted: HTTP 403
 last_success: 2026-12-11T06:58:55.205561+00:00
@@ -3470,11 +3440,6 @@ Energy
 https://directos.energytv.es/orilinear03/live/linear03/main/main.isml/main-audio_spa=128000-video=1500000.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Energy
-https://ncdn.telewebion.ir/baenergy/live/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-23T09:54:44.482942+00:00
 
 Enlace Television (1080p)
 http://181.78.12.119:16123/play/ch33/index.m3u8
@@ -4466,31 +4431,6 @@ http://143.14.178.35/TCM-HD/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Golkhane Tv
-https://live-aburayhan1102.telewebion.ir/ek/golkhane/live/480p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:12:44.009311+00:00
-
-Golkhane Tv
-https://live-aburayhan1102.telewebion.ir/ek/golkhane/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:12:48.003052+00:00
-
-Golkhane Tv
-https://ncdn.telewebion.ir/golkhane/live/480p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:12:47.599397+00:00
-
-Golkhane Tv
-https://ncdn.telewebion.ir/golkhane/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:12:50.797575+00:00
-
-Golkhane Tv
-https://ncdn.telewebion.ir/golkhane/live/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:13:00.913674+00:00
-
 Golya TV (480p)
 https://stream.streaming4u.hu/GolyaTV/index.m3u8
 http_error: HTTP 404
@@ -4966,31 +4906,6 @@ https://live1.presstv.ir/live/iranpress/index.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
 
-IRIB 3
-https://live-aburayhan1107.telewebion.ir/ek/tv3/live/1080p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:12:37.277943+00:00
-
-IRIB 3
-https://ncdn.telewebion.ir/tv3/live/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:13:03.020816+00:00
-
-IRIB 4
-https://live-aburayhan1112.telewebion.ir/ek/tv4/live/240p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T16:32:28.269078+00:00
-
-IRIB TV1 + | شبکه یک پلاس
-https://live-aburayhan1107.telewebion.ir/ek/tv1plus/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T13:51:15.479038+00:00
-
-IRINN 2
-https://live-aburayhan1102.telewebion.ir/ek/irinn2/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T13:51:14.445985+00:00
-
 Iris
 https://live02-seg.msf.cdn.mediaset.net/live/ch-ki/ki-clr.isml/index.m3u8
 restricted: HTTP 403
@@ -5271,11 +5186,6 @@ http://176.118.197.101/KHL/index.m3u8
 http_error: HTTP 404
 last_success: 2026-11-29T10:40:38.954203+00:00
 
-Khorasan Razavi TV
-https://ncdn.telewebion.ir/khorasanrazavi/live/1080p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T10:20:12.189762+00:00
-
 Kino 24 (720p)
 http://sirius.greenhosting.ru/Kino24Ru/video.m3u8
 invalid: Non-public network target in stream URL
@@ -5290,11 +5200,6 @@ Kino TV (576p)
 http://flussonic.linkintel.ru/kino-tv/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Kish TV
-https://live-aburayhan1109.telewebion.ir/ek/kish/live/576p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T13:51:01.367449+00:00
 
 Kiskoros TV (720p)
 https://5cd03f21c7193.streamlock.net/kiskorostv/korostvlive/playlist.m3u8
@@ -5751,6 +5656,11 @@ https://5e2b3e3114872.streamlock.net:1443/lozlive/smil:lozlive/playlist.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
+Lone Star
+https://lonestar-rakuten.amagi.tv/playlist.m3u8
+restricted: Segment check failed: HTTP 403
+last_success: 2026-12-05T11:26:10.399618+00:00
+
 Lost Cartoon Treasures (480p)
 https://playout.vidiyo.com/[redacted]
 http_error: HTTP 404
@@ -5891,16 +5801,6 @@ https://mcdn.antennaplus.gr/live/media0/MAK/HLS/MAK.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Makran | شبکه مکران
-https://live-aburayhan1102.telewebion.ir/ek/makran/live/1080p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T13:50:43.692428+00:00
-
-Makran | شبکه مکران
-https://live-aburayhan1102.telewebion.ir/ek/makran/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-21T13:50:16.364222+00:00
-
 Mama (576p)
 http://flussonic.linkintel.ru/mama/index.m3u8
 timeout: Request timed out
@@ -5986,7 +5886,7 @@ http://45.5.118.152:8000/play/a03r/index.m3u8
 http_error: Segment check failed: HTTP 404
 last_success: 2026-12-05T11:22:48.573186+00:00
 
-MCI Television (1080p)
+MCI Television
 https://video.ejeserver.com/live/mcitelevision.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: 2026-12-05T20:33:04.724561+00:00
@@ -6528,7 +6428,7 @@ last_success: unknown
 
 News12 Bronx (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12XH_A1/index_new.m3u8?[redacted]
-http_error: HTTP 408
+timeout: Request timed out
 last_success: unknown
 
 News12 Brooklyn (720p)
@@ -6563,7 +6463,7 @@ last_success: 2026-11-29T13:02:48.748649+00:00
 
 News12+ Connecticut (1080p)
 https://mdc.ott.alticeusa.net/live4.ott.optimum.net/live4-uploads/N12PLUS_H_CT_A1/index_new.m3u8
-http_error: HTTP 408
+timeout: Request timed out
 last_success: 2026-12-06T11:27:39.395927+00:00
 
 News12+ Hudson Valley (1080p)
@@ -7756,16 +7656,6 @@ https://vs2140.vcdn.biz/[redacted]
 restricted: HTTP 403
 last_success: unknown
 
-Quran TV
-https://live-aburayhan1112.telewebion.ir/ek/quran/live/1080p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T16:32:17.553959+00:00
-
-Quran TV
-https://live-aburayhan1112.telewebion.ir/ek/quran/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T16:32:12.172353+00:00
-
 QVC (720p)
 https://qvcde-live.akamaized.net/hls/live/2097104/qvc/master.m3u8
 http_error: HTTP 404
@@ -8080,11 +7970,6 @@ RAV Espanol (720p)
 https://stream.weathernationtv.com/RAVESPFreeCast_kejgeuue3876UZE/RAVESPFreeCast.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
-
-Razavi TV
-https://live-aburayhan1109.telewebion.ir/ek/razavi/live/720p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T16:30:10.779969+00:00
 
 RBB Berlin Ⓖ
 https://rbb-hls-berlin.akamaized.net/hls/live/2017824/rbb_berlin/master.m3u8
@@ -8751,11 +8636,6 @@ https://v2.uk.live.s4c-cdn.co.uk/out/v1/S4C/UK_TX/uk_live/uk-tx-hls.m3u8
 restricted: HTTP 403
 last_success: 2026-12-05T11:24:49.399832+00:00
 
-Sabz TV
-https://live-aburayhan1107.telewebion.ir/ek/sabz/live/240p/index.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T10:00:29.324487+00:00
-
 Sahar Azeri
 https://s1-cloud.irib.ir/securelive3/saharazarsd/saharazarsd.m3u8
 network_error: Connection or DNS/TLS failure
@@ -8911,7 +8791,7 @@ http://92.114.85.87:8003/play/a007/index.m3u8
 timeout: Request timed out
 last_success: 2026-12-11T19:15:47.289845+00:00
 
-Semerkand TV
+Semerkand TV (1080p)
 https://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8
 http_error: HTTP 404
 last_success: 2026-12-22T10:00:13.419398+00:00
@@ -9901,11 +9781,6 @@ http://92.114.85.72:8000/play/a0la
 restricted: HTTP 403
 last_success: unknown
 
-Tamyr
-https://bstonline.mediacdn.ru/cdn/tamyr/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-23T09:53:50.501421+00:00
-
 Tapesh 2
 https://maxtvhls.wns.live/hls/stream.m3u8
 network_error: Connection or DNS/TLS failure
@@ -10188,7 +10063,7 @@ last_success: 2026-12-03T01:24:01.829023+00:00
 
 Telecafe (1080p)
 https://liveingesta318.cdnmedia.tv/telecafelive/smil:rtmp01.smil/playlist.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Telecafe (576p)
@@ -10486,11 +10361,6 @@ https://emision.arpamedia.es:4343/hls/tvsanvicenteweb.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Television Tarapoto
-https://live-evg11.tv360.bitel.com.pe/bitel/tvtarapotoSRT/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-12-19T09:05:56.782719+00:00
-
 Television Tarapoto (1080p)
 http://45.5.57.58:8000/play/a038/index.m3u8
 http_error: HTTP 404
@@ -10511,7 +10381,7 @@ https://173.212.247.21/live/tvprerov.m3u8
 network_error: Connection or DNS/TLS failure
 last_success: unknown
 
-Telewizja Luban
+Telewizja Luban (720p)
 http://stream.herissons.cloud/hls/tvluban.m3u8
 http_error: HTTP 404
 last_success: 2026-12-18T09:30:04.879243+00:00
@@ -11036,7 +10906,7 @@ http://45.177.114.115/TV_BRASIL/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-TV Brasil Oeste
+TV Brasil Oeste (720p)
 https://5ad482a77183d.streamlock.net/operacaotbomt.com/operacaotbomt.com/playlist.m3u8
 restricted: HTTP 403
 last_success: 2026-12-21T15:44:51.493679+00:00
@@ -12266,11 +12136,6 @@ https://tvlocales-live.freecaster.com/vedia/95d2f480-b0b0-4027-9f4a-057183312305
 restricted: HTTP 403
 last_success: unknown
 
-Velayat TV
-https://ncdn.telewebion.ir/velayat/live/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-22T13:13:00.270829+00:00
-
 Velvet. European Movies (1080p)
 https://cdn.rostelekom-tv.xyz/live/LQ3j0n7j0Kq4OQm8.m3u8
 network_error: Connection or DNS/TLS failure
@@ -12471,11 +12336,6 @@ https://lbgo.bozztv.com/ssh101/ssh101/visiononline/playlist.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
 
-Vision Sur
-https://live-evg8.tv360.bitel.com.pe/bitel/visionsur/playlist.m3u8
-http_error: HTTP 404
-last_success: 2026-12-19T09:04:46.695193+00:00
-
 Vision Sur (1080p)
 https://ott1.hdlatam.tv/live_abr/webtvVisionSur/playlist.m3u8
 invalid: Non-public network target in stream URL
@@ -12513,7 +12373,7 @@ last_success: unknown
 
 Volver (576p)
 http://138.121.113.175:8000/play/a04r/index.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 VOX Music TV (1080p)
