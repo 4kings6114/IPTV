@@ -342,7 +342,11 @@ def _live_guide_resources(options, channels, now):
         return []
     wanted = set()
     for channel in channels:
-        for value in (channel.attrs.get("tvg-id", ""), channel.channel_id):
+        for value in (
+            channel.attrs.get("tvg-id", ""),
+            channel.attrs.get("x-original-tvg-id", ""),
+            channel.channel_id,
+        ):
             if value and value.strip():
                 wanted.add(value.strip())
     aliases = telewebion_epg.TELEWEBION_IRIB_ALIASES
