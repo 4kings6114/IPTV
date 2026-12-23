@@ -60,6 +60,8 @@ class EPGOptions:
     aliases_file: str = "epg_aliases.json"
     keep_unverified: bool = True
     header_url: str = ""
+    # Fetch live IRIB schedules from the Telewebion/Sepehr APIs at build time.
+    live_irib_epg: bool = False
 
 
 @dataclass(frozen=True)
