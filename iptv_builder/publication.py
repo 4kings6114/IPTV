@@ -125,7 +125,7 @@ def restore_release(root: Path, snapshot: Path, dry_run: bool = True) -> list[st
                 if item.filename in outputs:
                     raise ValueError("Duplicate snapshot entry")
                 outputs[item.filename] = archive.read(item).decode("utf-8")
-                (stage / item.filename).write_text(outputs[item.filename])
+                (stage / item.filename).write_text(outputs[item.filename], encoding="utf-8")
         verify_manifest(stage)
         if not parse(outputs.get("playlist.m3u", "")):
             raise ValueError("Snapshot has no primary playlist")

@@ -330,7 +330,7 @@ class LocalBotTests(unittest.TestCase):
         self.bot.handle_update(update("/downloads"))
         text = self.telegram.send.call_args.args[1]
         self.assertIn("releases/download/v0.6.1/4kings-tv-0.6.1-universal.apk", text)
-        self.assertIn("releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe", text)
+        self.assertIn("releases/download/desktop-v1.15.2/4KingsTV-Desktop-1.15.2-Setup.exe", text)
 
     def test_failed_send_does_not_discard_telegram_update(self):
         self.telegram.updates.return_value = [update("/links", update_id=5)]
@@ -963,11 +963,22 @@ class LocalEnhancementBotTests(unittest.TestCase):
         self.bot.config = replace(self.bot.config, digest_hour=15)
         first = self.bot.check_digest(datetime(2026, 12, 20, 15, 5, tzinfo=timezone.utc))
         second = self.bot.check_digest(datetime(2026, 12, 20, 15, 30, tzinfo=timezone.utc))
-        other_hour = self.bot.check_digest(datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc))
+        late_next_day = self.bot.check_digest(datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc))
         self.assertTrue(first)
         self.assertFalse(second)
-        self.assertFalse(other_hour)
+        # A bot that was offline during the configured hour still catches up
+        # once per day instead of silently skipping the digest.
+        self.assertTrue(late_next_day)
         self.assertIn("دیجست روزانه", self.telegram.send.call_args.args[1])
+
+    def test_daily_digest_not_sent_before_configured_hour(self):
+        from datetime import datetime, timezone
+
+        self.bot.config = replace(self.bot.config, digest_hour=15)
+        early = self.bot.check_digest(datetime(2026, 12, 20, 14, 59, tzinfo=timezone.utc))
+        self.assertFalse(early)
+        self.assertNotIn("last_digest_date", self.bot.state)
+        self.assertEqual(self.telegram.send.call_count, 0)
 
     def test_version_notice_is_sent_once_per_remote_version(self):
         from datetime import datetime, timezone
@@ -980,6 +991,20 @@ class LocalEnhancementBotTests(unittest.TestCase):
         self.bot.save()
         again = self.bot.check_version(datetime(2026, 12, 21, 10, tzinfo=timezone.utc))
         self.assertFalse(again)
+
+    def test_version_check_retries_after_transient_network_error(self):
+        from datetime import datetime, timezone
+
+        self.github.bot_version.side_effect = ServiceError("GitHub")
+        first = self.bot.check_version(datetime(2026, 12, 20, 10, tzinfo=timezone.utc))
+        self.assertFalse(first)
+        # A transient failure must not mark the day as checked.
+        self.assertNotIn("version_date", self.bot.state)
+        self.github.bot_version.side_effect = None
+        self.github.bot_version.return_value = "9.9.9"
+        retry = self.bot.check_version(datetime(2026, 12, 20, 10, 30, tzinfo=timezone.utc))
+        self.assertTrue(retry)
+        self.assertIn("version_date", self.bot.state)
 
     def test_watch_reminder_fires_when_programme_starts(self):
         import time as _time
@@ -1115,7 +1140,7 @@ class DownloadsViewTests(unittest.TestCase):
             text,
         )
         self.assertIn(
-            "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe",
+            "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.15.2/4KingsTV-Desktop-1.15.2-Setup.exe",
             text,
         )
         self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
@@ -1162,7 +1187,7 @@ class DownloadsViewTests(unittest.TestCase):
                     text,
                 )
                 self.assertIn(
-                    "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.14.4/4KingsTV-Desktop-1.14.4-Setup.exe",
+                    "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.15.2/4KingsTV-Desktop-1.15.2-Setup.exe",
                     text,
                 )
 

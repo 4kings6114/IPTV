@@ -118,7 +118,9 @@ def full_audit(config: Path, directory: Path) -> dict:
         "generated_at": runtime.get("generated_at"),
         "channels": runtime.get("channels", 0),
         "previous_entries": runtime.get("previous_channels", 0),
-        "previous_unique_identities": len({item.identity for item in parse(baseline.read_text())})
+        "previous_unique_identities": len(
+            {item.identity for item in parse(baseline.read_text(encoding="utf-8"))}
+        )
         if baseline.is_file()
         else 0,
         "budget": runtime.get("budget", {}),
