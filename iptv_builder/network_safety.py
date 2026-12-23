@@ -201,9 +201,7 @@ class _PinnedHTTPHandler(HTTPHandler):
     def http_open(self, request):
         connect_ip = getattr(request, "_iptv_connect_ip", None)
         return self.do_open(
-            lambda host, **kwargs: _PinnedHTTPConnection(
-                host, connect_ip=connect_ip, **kwargs
-            ),
+            lambda host, **kwargs: _PinnedHTTPConnection(host, connect_ip=connect_ip, **kwargs),
             request,
         )
 
@@ -212,9 +210,7 @@ class _PinnedHTTPSHandler(HTTPSHandler):
     def https_open(self, request):
         connect_ip = getattr(request, "_iptv_connect_ip", None)
         return self.do_open(
-            lambda host, **kwargs: _PinnedHTTPSConnection(
-                host, connect_ip=connect_ip, **kwargs
-            ),
+            lambda host, **kwargs: _PinnedHTTPSConnection(host, connect_ip=connect_ip, **kwargs),
             request,
         )
 
@@ -274,11 +270,7 @@ def open_public_url(
     request._iptv_connect_ip = resolve_public_target(
         request.full_url, allow_private_for_tests=allow_private_for_tests
     )
-    redirects = (
-        _PublicRedirect(allow_private_for_tests)
-        if follow_redirects
-        else _NoRedirect()
-    )
+    redirects = _PublicRedirect(allow_private_for_tests) if follow_redirects else _NoRedirect()
     # No environment/system proxy: the actual socket must be the pinned target.
     opener = build_opener(
         ProxyHandler({}),
@@ -554,9 +546,7 @@ def open_pooled_url(
     conn = _pool_acquire(key)
     reused = conn is not None
     if not reused:
-        connect_ip = resolve_public_target(
-            url, allow_private_for_tests=allow_private_for_tests
-        )
+        connect_ip = resolve_public_target(url, allow_private_for_tests=allow_private_for_tests)
         conn = _new_pinned_connection(scheme, host, port, timeout, connect_ip)
     try:
         response = _send_over_connection(conn, method, target, headers, timeout)
@@ -574,9 +564,7 @@ def open_pooled_url(
             conn.close()
         except Exception:
             pass
-        connect_ip = resolve_public_target(
-            url, allow_private_for_tests=allow_private_for_tests
-        )
+        connect_ip = resolve_public_target(url, allow_private_for_tests=allow_private_for_tests)
         conn = _new_pinned_connection(scheme, host, port, timeout, connect_ip)
         try:
             response = _send_over_connection(conn, method, target, headers, timeout)

@@ -386,7 +386,9 @@ def _fetch(
                     and reason.errno in _NON_RETRYABLE_GAI_ERRNOS
                 )
             )
-            raise ProbeFailure("network_error", "Connection or DNS/TLS failure", retryable) from error
+            raise ProbeFailure(
+                "network_error", "Connection or DNS/TLS failure", retryable
+            ) from error
         except (OSError, HTTPException) as error:
             raise ProbeFailure("network_error", "Connection interrupted", True) from error
         except ValueError as error:
@@ -396,9 +398,7 @@ def _fetch(
 
 def _require_public_target(url: str, settings: Settings, context: str) -> None:
     try:
-        resolve_public_target(
-            url, allow_private_for_tests=settings._test_allow_private_network
-        )
+        resolve_public_target(url, allow_private_for_tests=settings._test_allow_private_network)
     except NetworkPolicyError as error:
         raise ProbeFailure("invalid", f"Non-public network target in {context}") from error
 
@@ -406,9 +406,7 @@ def _require_public_target(url: str, settings: Settings, context: str) -> None:
 def _validate_manifest_targets(data: bytes, base_url: str, settings: Settings, label: str) -> None:
     """Reject private network destinations declared by DASH/Smooth XML manifests."""
     root = _parse_safe_xml(data, label)
-    url_attributes = {
-        "href", "src", "media", "initialization", "sourceurl", "index", "url", "base"
-    }
+    url_attributes = {"href", "src", "media", "initialization", "sourceurl", "index", "url", "base"}
     for element in root.iter():
         tag = element.tag.rsplit("}", 1)[-1].casefold()
         candidates = []
@@ -425,7 +423,11 @@ def _validate_manifest_targets(data: bytes, base_url: str, settings: Settings, l
 
 
 def _manifest_limit(settings: Settings) -> int:
-    return max(settings.probe_bytes, settings.manifest_bytes) if settings.manifest_bytes else settings.probe_bytes
+    return (
+        max(settings.probe_bytes, settings.manifest_bytes)
+        if settings.manifest_bytes
+        else settings.probe_bytes
+    )
 
 
 def _looks_like_manifest(fetched: _Fetched, url: str) -> bool:
@@ -563,7 +565,9 @@ def _inspect(
                 raise ProbeFailure("invalid", f"Non-HTTP target in {context}")
             parsed_target = urlsplit(target)
             try:
-                port = parsed_target.port or (443 if parsed_target.scheme.casefold() == "https" else 80)
+                port = parsed_target.port or (
+                    443 if parsed_target.scheme.casefold() == "https" else 80
+                )
             except ValueError as error:
                 raise ProbeFailure("invalid", f"Invalid target in {context}") from error
             origin = (
@@ -978,9 +982,7 @@ def _probe_segment_bytes(
         return ProbeResult("invalid", "Non-HTTP HLS segment URL")
     for attempt in range(settings.link_attempts):
         try:
-            fetched = _fetch(
-                url, headers, settings, limiter, limit=settings.segment_probe_bytes
-            )
+            fetched = _fetch(url, headers, settings, limiter, limit=settings.segment_probe_bytes)
             if _binary_protocol(fetched.data, fetched.content_type, segment=True, icy=fetched.icy):
                 return ProbeResult("healthy", "Valid HLS segment sample")
             return ProbeResult(
@@ -1053,7 +1055,9 @@ def probe_selected_segment(
                 segment_url="",
                 segment_origin="",
             )
-    if verdict is None or (verdict.status == "http_error" and verdict.reason in {"HTTP 404", "HTTP 410"}):
+    if verdict is None or (
+        verdict.status == "http_error" and verdict.reason in {"HTTP 404", "HTTP 410"}
+    ):
         try:
             latest, fresh_origin = _refresh_segment_url(channel, origin, settings, limiter)
         except ProbeFailure as error:
