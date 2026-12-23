@@ -106,7 +106,9 @@ test('player controls are grouped by frequency and remain responsive and accessi
   assert.match(styles, /\.player-options-content/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*\.player-control-main/);
   assert.match(styles, /\.player-controls \[hidden\] \{ display: none !important; \}/);
-  assert.match(styles, /grid-template-columns: 40px minmax\(90px, 240px\) 40px/);
+  assert.match(styles, /grid-template-areas: "mute slider reset"/);
+  assert.match(styles, /grid-template-columns: 40px minmax\(48px, 1fr\) max-content/);
+  assert.match(styles, /\.player-volume-group \.player-volume-reset \{[\s\S]*white-space: nowrap/);
   assert.match(styles, /@media \(max-width: 760px\)[\s\S]*\.player-controls \.player-control-main \{ flex-direction: column; align-items: center;/);
 });
 
@@ -119,6 +121,20 @@ test('settings inspector includes a visual preview, responsive section navigatio
   assert.match(styles, /\.settings-nav-item:focus-visible/);
   assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
   assert.match(app, /button\.setAttribute\('aria-controls'/);
+});
+
+test('large playlists yield between parse chunks and settings paint before expensive summaries render', () => {
+  assert.match(app, /function\* parseM3uChunks\(text, yieldEveryLines = 0\)/);
+  assert.match(app, /yieldEveryLines > 0 && i > 0 && i % yieldEveryLines === 0/);
+  assert.match(app, /async function parseM3uAsync\(text, linesPerChunk = 4000\)/);
+  assert.match(app, /await new Promise\(resolve => setTimeout\(resolve, 0\)\)/);
+  assert.match(app, /const primaryEntries = await parseM3uAsync\(primaryRes\.text\)/);
+  assert.match(app, /altText \? parseM3uAsync\(altText\)/);
+  assert.match(app, /async function comparePlaylistText\([\s\S]*await Promise\.all\(/);
+  const settings = extractBlock('function showSettings()', '\n  function hideSettingsShowMain');
+  assert.match(settings, /applySettingsToUI\(\);[\s\S]*requestAnimationFrame\(/);
+  assert.match(settings, /renderSettings\(\)/);
+  assert.match(app, /let channelLookupSource = null;[\s\S]*channelLookup\.get\(key\)/);
 });
 
 test('libVLC fullscreen and mini-player changes resync the native child-window layout', () => {
@@ -540,8 +556,8 @@ test('approved EPG mappings can be reviewed and removed; suggestions require app
   assert.match(app, /delete state\.epgMappings\[key\]/);
 });
 
-test('playlist change comparison emits filtered, URL-free change rows', () => {
-  const code = extractBlock('function comparePlaylistText(', '\n  function announcePlaylistChanges');
+test('playlist change comparison emits filtered, URL-free change rows', async () => {
+  const code = extractBlock('async function comparePlaylistText(', '\n  function announcePlaylistChanges');
   const context = {
     state: { lang: 'en' },
     indexPlaylistEntries(text) {
@@ -563,7 +579,7 @@ test('playlist change comparison emits filtered, URL-free change rows', () => {
     { id: 'one', name: 'News HD', url: 'https://private.invalid/new', quality: 'FHD' },
     { id: 'new', name: '<b>Added</b>', url: 'https://private.invalid/new2', quality: '' },
   ]);
-  const result = context.comparePlaylistText(before, after);
+  const result = await context.comparePlaylistText(before, after);
   assert.deepEqual({ added: result.added, removed: result.removed, updated: result.updated }, { added: 1, removed: 1, updated: 1 });
   assert.deepEqual(Array.from(result.changes, change => change.type).sort(), ['added', 'removed', 'updated']);
   assert.ok(!JSON.stringify(result.changes).includes('private.invalid'), 'diff rows never disclose stream URLs');

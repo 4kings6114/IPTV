@@ -2676,7 +2676,7 @@
     return { url, ua, referer, origin };
   }
 
-  function parseM3u(text) {
+  function* parseM3uChunks(text, yieldEveryLines = 0) {
     const input = String(text || '');
     if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertTextInput('m3u', input);
     const lines = input.replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -2688,6 +2688,7 @@
     let origin = '';
 
     for (let i = 0; i < lines.length; i++) {
+      if (yieldEveryLines > 0 && i > 0 && i % yieldEveryLines === 0) yield i;
       const line = lines[i].trim();
       if (!line) continue;
       if (line.toUpperCase().startsWith('#EXTM3U')) {
@@ -2798,6 +2799,25 @@
     return entries;
   }
 
+  function parseM3u(text) {
+    const parser = parseM3uChunks(text);
+    let step = parser.next();
+    while (!step.done) step = parser.next();
+    return step.value;
+  }
+
+  async function parseM3uAsync(text, linesPerChunk = 4000) {
+    const parser = parseM3uChunks(text, linesPerChunk);
+    let step = parser.next();
+    while (!step.done) {
+      // Let Electron paint loading/settings UI and process input between large
+      // playlist chunks instead of monopolizing the renderer for seconds.
+      await new Promise(resolve => setTimeout(resolve, 0));
+      step = parser.next();
+    }
+    return step.value;
+  }
+
   function stableId(raw) {
     const s = String(raw || '').trim().toLowerCase();
     if (!s) return '';
@@ -2816,9 +2836,9 @@
     return name ? `name:${entry.country || 'xx'}:${name}` : '';
   }
 
-  function indexPlaylistEntries(text) {
+  async function indexPlaylistEntries(text) {
     const byIdentity = new Map();
-    for (const entry of parseM3u(text)) {
+    for (const entry of await parseM3uAsync(text)) {
       const identity = playlistEntryIdentity(entry);
       if (!identity) continue;
       const matches = byIdentity.get(identity) || [];
@@ -2828,9 +2848,10 @@
     return byIdentity;
   }
 
-  function comparePlaylistText(previousText, currentText) {
-    const previous = indexPlaylistEntries(previousText);
-    const current = indexPlaylistEntries(currentText);
+  async function comparePlaylistText(previousText, currentText) {
+    const [previous, current] = await Promise.all([
+      indexPlaylistEntries(previousText), indexPlaylistEntries(currentText),
+    ]);
     let added = 0, removed = 0, updated = 0;
     const changes = [];
     const identities = new Set([...previous.keys(), ...current.keys()]);
@@ -3512,7 +3533,7 @@
     if (pack._custom) {
       const channels = await loadCustomPack(pack);
       const refreshedCache = await loadCachedPackText(pack.id);
-      if (previousText && refreshedCache && refreshedCache.text) announcePlaylistChanges(comparePlaylistText(previousText, refreshedCache.text));
+      if (previousText && refreshedCache && refreshedCache.text) announcePlaylistChanges(await comparePlaylistText(previousText, refreshedCache.text));
       const sync = { kind: pack._local ? 'local-file' : 'custom-source', packId: pack.id, at: Date.now(), verifiedCount: 0, fileCount: 1 };
       if (isCurrentLoad()) {
         state.playlistSync = sync;
@@ -3533,7 +3554,7 @@
       throw error;
     }
 
-    const primaryEntries = parseM3u(primaryRes.text);
+    const primaryEntries = await parseM3uAsync(primaryRes.text);
     if (primaryEntries.length === 0) throw new Error('Empty playlist');
     const primaryMetadata = manifest && manifest.files && manifest.files[pack.path];
     if (primaryMetadata && primaryEntries.length !== primaryMetadata.channels) throw new Error('Parsed playlist count does not match publication manifest');
@@ -3555,7 +3576,7 @@
       verified: !!primaryMetadata, verifiedCount: initialSync.verifiedCount, fileCount: requestedFiles.length,
     });
     if (isCurrentLoad()) renderPlaylistSyncStatus();
-    if (previousText) announcePlaylistChanges(comparePlaylistText(previousText, primaryRes.text));
+    if (previousText) announcePlaylistChanges(await comparePlaylistText(previousText, primaryRes.text));
 
     // The verified primary list is usable now. Fetch the larger mirror bundles
     // asynchronously so a slow optional endpoint cannot hold the first render.
@@ -3567,8 +3588,10 @@
     ]).then(async ([altRes, backupRes]) => {
       const altText = altRes.status === 'fulfilled' ? altRes.value.text : '';
       const backupText = backupRes.status === 'fulfilled' ? backupRes.value.text : '';
-      const altEntries = altText ? parseM3u(altText) : [];
-      const backupEntries = backupText ? parseM3u(backupText) : [];
+      const [altEntries, backupEntries] = await Promise.all([
+        altText ? parseM3uAsync(altText) : Promise.resolve([]),
+        backupText ? parseM3uAsync(backupText) : Promise.resolve([]),
+      ]);
       const channels = buildChannelsWithMirrors(pack.id, primaryEntries, altEntries, backupEntries);
       const fetched = [
         { path: pack.path, ok: true },
@@ -3608,13 +3631,13 @@
 
   async function loadCustomPack(pack) {
     if (pack._localContent) {
-      const entries = parseM3u(pack._localContent);
+      const entries = await parseM3uAsync(pack._localContent);
       await saveCachedPackText(pack.id, pack._localContent);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     if (pack._url) {
       const text = await fetchText(pack._url, 25000);
-      const entries = parseM3u(text);
+      const entries = await parseM3uAsync(text);
       if (entries.length === 0) throw new Error('Empty playlist');
       await saveCachedPackText(pack.id, text);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
@@ -4205,10 +4228,18 @@
     return groups;
   }
 
+  let channelLookupSource = null;
+  let channelLookup = new Map();
+
   function getChannelByKey(key) {
     if (!key) return null;
-    // Search in current channels first
-    const found = state.channels.find(c => c.key === key);
+    // Rebuild only when the catalog array is replaced. A cached index avoids
+    // repeated linear scans while rendering settings and channel actions.
+    if (channelLookupSource !== state.channels) {
+      channelLookupSource = state.channels;
+      channelLookup = new Map((state.channels || []).map(channel => [channel.key, channel]));
+    }
+    const found = channelLookup.get(key);
     if (found) return found;
     // Search in favorites (stored snapshot)
     const fav = state.favorites[key];
@@ -5846,13 +5877,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (fallback) {
         try {
           countM3uEntries(fallback.text);
-          const entries = parseM3u(fallback.text);
-          const parseCachedEntries = text => {
+          const entries = await parseM3uAsync(fallback.text);
+          const parseCachedEntries = async text => {
             if (!text) return [];
-            try { countM3uEntries(text); return parseM3u(text); } catch (_) { return []; }
+            try { countM3uEntries(text); return await parseM3uAsync(text); } catch (_) { return []; }
           };
-          const alternatives = parseCachedEntries(fallback.alternativesText);
-          const backups = parseCachedEntries(fallback.backupText);
+          const [alternatives, backups] = await Promise.all([
+            parseCachedEntries(fallback.alternativesText), parseCachedEntries(fallback.backupText),
+          ]);
           if (entries.length > 0) {
             state.channels = buildChannelsWithMirrors(pack.id, entries, alternatives, backups);
             state.groups = computeGroups(state.channels);
@@ -6445,7 +6477,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           showToast('Empty file', 'error');
           return;
         }
-        if (!parseM3u(content).length) {
+        if (!(await parseM3uAsync(content)).length) {
           showToast(t('invalidPlaylistFile'), 'error');
           return;
         }
@@ -6473,7 +6505,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (!file) return;
         const content = await file.text();
         if (!content.trim()) { showToast('Empty file', 'error'); return; }
-        if (!parseM3u(content).length) { showToast(t('invalidPlaylistFile'), 'error'); return; }
+        if (!(await parseM3uAsync(content)).length) { showToast(t('invalidPlaylistFile'), 'error'); return; }
         const name = file.name || 'Local M3U';
         const id = 'local_' + hashKey(name + '|' + Date.now());
         const src = { id, name, url: '', content, _local: true };
@@ -6580,7 +6612,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (el.settingsView) el.settingsView.style.display = 'block';
     el.pageTitle.textContent = t('settings');
     el.pageSubtitle.textContent = t('officialRepo');
-    renderSettings();
+    // Paint the settings inspector before building the optional, data-heavy
+    // lists (diagnostics, EPG mappings, hidden channels, and profiles).
+    applySettingsToUI();
+    requestAnimationFrame(() => {
+      if (state.nav === 'settings' && el.settingsView && el.settingsView.style.display !== 'none') renderSettings();
+    });
   }
 
   function hideSettingsShowMain() {

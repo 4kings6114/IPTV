@@ -2329,15 +2329,25 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
 .player-transport-group .ctl-btn-primary { width: 48px; height: 48px; min-width: 48px; border-radius: 14px; }
 .player-volume-group {
   display: grid;
-  grid-template-columns: 40px minmax(90px, 240px) 40px;
+  grid-template-areas: "mute slider reset";
+  grid-template-columns: 40px minmax(48px, 1fr) max-content;
   align-items: center;
-  justify-items: center;
+  justify-items: stretch;
   gap: 8px;
-  width: min(100%, 340px);
+  width: min(100%, 440px);
   min-width: 0;
   padding: 2px 6px;
 }
-.player-volume-group .volume-range { width: 100%; min-width: 0; margin: 0; }
+.player-volume-group #btnMute { grid-area: mute; justify-self: center; }
+.player-volume-group .volume-range { grid-area: slider; width: 100%; min-width: 0; margin: 0; }
+.player-volume-group .player-volume-reset {
+  grid-area: reset;
+  position: relative;
+  z-index: 1;
+  min-width: max-content;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
 .player-options-disclosure { min-width: 0; }
 .player-options-summary {
   display: flex;
@@ -2410,6 +2420,8 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
   .player-controls .now-playing-name { font-size: 15px; }
   .player-controls .player-transport-group .ctl-btn { width: 35px; height: 35px; min-width: 35px; }
   .player-controls .player-transport-group .ctl-btn-primary { width: 42px; height: 42px; min-width: 42px; }
+  .player-controls .player-volume-group { grid-template-columns: 36px minmax(48px, 1fr) max-content; gap: 5px; padding-inline: 2px; }
+  .player-controls .player-volume-reset { padding-inline: 7px; font-size: 10px; }
   .player-options-summary { gap: 7px; padding-inline: 9px; }
   .player-options-summary-title { font-size: 11px; }
   .player-options-group { padding: 10px; }
