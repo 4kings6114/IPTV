@@ -1,0 +1,124 @@
+"""One-off network diagnostic (workflow_dispatch only): probe candidate EPG
+endpoints from a GitHub Actions runner and print what exists. Never part of
+the normal build."""
+
+import datetime
+import gzip
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
+
+
+def fetch(url, data=None, headers=None, timeout=25, max_bytes=3_000_000):
+    hdrs = dict(UA)
+    hdrs.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=hdrs)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw = r.read(max_bytes)
+            if r.headers.get("Content-Encoding", "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
+                raw = gzip.decompress(raw)
+            return r.status, raw.decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        return e.code, (e.read(2000).decode("utf-8", errors="replace") if e.fp else "")
+    except Exception as e:  # noqa: BLE001
+        return None, f"{type(e).__name__}: {e}"
+
+
+def sepehr_probe():
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    print("\n=== SEPEHR channel id probe (30..80) ===")
+    for cid in range(30, 81):
+        try:
+            items = sepehr_epg._api_json(cid, today)
+        except Exception as e:  # noqa: BLE001
+            print(f"  id={cid}: ERROR {type(e).__name__}: {str(e)[:120]}")
+            continue
+        titles = [str(i.get("title"))[:40] for i in items[:4] if isinstance(i, dict)]
+        if items:
+            print(f"  id={cid}: {len(items)} items | {titles}")
+
+
+def bbc_probe():
+    print("\n=== BBC schedules probe ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    for sid in ("p00fzl6g",):
+        url = f"https://www.bbc.co.uk/schedules/{sid}/{today:%Y}/{today:%m}/{today:%d}"
+        status, body = fetch(url)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            blocks = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', body, re.S)
+            print("    json-ld blocks:", len(blocks))
+    # BBC Persian TV page: does it link a schedule service id?
+    for url in ("https://www.bbc.com/persian/tv", "https://www.bbc.com/persian"):
+        status, body = fetch(url)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            ids = sorted(set(re.findall(r"/schedules/(p0[a-z0-9]+)", body)))
+            print("    schedule ids on page:", ids[:10])
+            names = sorted(set(re.findall(r"[Bb][Bb][Cc]\s+[Pp]ersian", body)))[:3]
+            print("    persian mentions:", names)
+    # direct guesses for the Persian TV schedule page
+    for url in (
+        f"https://www.bbc.co.uk/persian/tv/programmes/schedules/{today:%Y}/{today:%m}/{today:%d}",
+        "https://www.bbc.com/persian/tv/programmes/schedules",
+    ):
+        status, body = fetch(url)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            blocks = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', body, re.S)
+            print("    json-ld blocks:", len(blocks))
+
+
+def farda_avang_probe():
+    print("\n=== Radio Farda / Avang probes ===")
+    for url in ("https://www.radiofarda.com/", "https://www.avangtv.com/"):
+        status, body = fetch(url)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            links = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|guide|epg)[^"]*)"', body, re.I)))
+            print("    schedule-ish links:", links[:8])
+    # sat.tv: does it carry BBC Persian / Radio Farda / Avang in any lineup?
+    print("\n=== SAT.TV lineup scan (titles only) ===")
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    lineups = [(2, n) for n in (53, 54, 55, 56, 57, 58)] + [(1, n) for n in (33, 35, 37, 39, 41, 43, 45, 47, 49)] + [(8, n) for n in (62, 64, 66)]
+    targets = ("persian", "farda", "avang", "bbc")
+    for sat, lineup in lineups:
+        data = urllib.parse.urlencode({
+            "dateFiltre": today, "hoursFiltre": "0", "satLineup": lineup,
+            "satSatellite": sat, "userDateTime": "0", "userTimezone": "Europe/London",
+        }).encode()
+        status, body = fetch(
+            "https://www.sat.tv/wp-content/themes/twentytwenty-child/ajax_chaines.php",
+            data=data,
+            headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                     "Cookie": "pll_language=en"},
+            timeout=40, max_bytes=6_000_000,
+        )
+        if status != 200:
+            print(f"  {sat}#{lineup} -> {status}")
+            continue
+        titles = re.findall(r"class='channel-title'[^>]*>([^<]*)<", body)
+        hits = sorted({t.strip() for t in titles if any(p in t.casefold() for p in targets)})
+        print(f"  {sat}#{lineup} -> {len(body)}B, {len(titles)} channels | hits: {hits}")
+
+
+if __name__ == "__main__":
+    which = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if which in ("all", "sepehr"):
+        sepehr_probe()
+    if which in ("all", "bbc"):
+        bbc_probe()
+    if which in ("all", "farda"):
+        farda_avang_probe()
