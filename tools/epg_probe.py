@@ -122,23 +122,33 @@ def notice(line):
 
 
 if __name__ == "__main__":
-    # Rebind print inside probes to also emit notices.
-    import builtins
-    _real_print = builtins.print
+    # Collect every output line and emit them as a single workflow notice so
+    # the results are readable through the check-runs annotations API (job log
+    # blob storage is not reachable from the sandbox).
+    import traceback
+
+    lines = []
+    _real_print = print
 
     def _print(*args, **kwargs):
-        if kwargs.get("file") in (None, sys.stdout):
-            text = " ".join(str(a) for a in args)
-            if text.strip():
-                notice(text)
-        else:
-            _real_print(*args, **kwargs)
+        text = " ".join(str(a) for a in args)
+        lines.append(text)
+        _real_print(text)
 
-    builtins.print = _print
+    globals()["print"] = _print
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if which in ("all", "sepehr"):
-        sepehr_probe()
-    if which in ("all", "bbc"):
-        bbc_probe()
-    if which in ("all", "farda"):
-        farda_avang_probe()
+    try:
+        if which in ("all", "sepehr"):
+            sepehr_probe()
+        if which in ("all", "bbc"):
+            bbc_probe()
+        if which in ("all", "farda"):
+            farda_avang_probe()
+    except Exception:  # noqa: BLE001
+        lines.append("PROBE CRASH: " + traceback.format_exc())
+    finally:
+        body = "%0A".join(line.replace("\r", " ").replace("\n", " ") for line in lines)
+        # Annotations are capped; chunk the body into several notices.
+        chunk = 6000
+        for i in range(0, max(len(body), 1), chunk):
+            _real_print("::notice::" + body[i : i + chunk])
