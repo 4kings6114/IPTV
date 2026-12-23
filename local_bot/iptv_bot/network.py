@@ -293,6 +293,37 @@ class Telegram:
         return result
 
 
+def _version_key(tag):
+    """Numeric ordering key for a release tag, e.g. desktop-v1.14.4 -> (1, 14, 4)."""
+    match = re.search(r"(\d+(?:\.\d+)*)", tag or "")
+    if not match:
+        return ()
+    return tuple(int(part) for part in match.group(1).split("."))
+
+
+def _pick_android_asset(names):
+    """Mainstream APK preference: non-FOSS universal first, then non-FOSS, then any."""
+    apks = [name for name in names if name.lower().endswith(".apk")]
+    non_foss = [name for name in apks if "foss" not in name.lower()]
+    for pool in (
+        [name for name in non_foss if "universal" in name.lower()],
+        non_foss,
+        [name for name in apks if "universal" in name.lower()],
+        apks,
+    ):
+        if pool:
+            return pool[0]
+    return None
+
+
+def _pick_windows_asset(names):
+    exes = [name for name in names if name.lower().endswith(".exe")]
+    for pool in ([name for name in exes if "setup" in name.lower()], exes):
+        if pool:
+            return pool[0]
+    return None
+
+
 class GitHub:
     def __init__(self, config):
         self.config = config
@@ -521,25 +552,27 @@ class GitHub:
         return text
 
     def latest_release_assets(self):
-        """Latest stable Android APK and Windows installer asset names from Releases.
+        """Highest-version stable Android APK and Windows installer assets from Releases.
 
-        Skips drafts and prereleases (e.g. *-test builds) so only production
-        releases are offered. Returns {"android"/"windows": {"tag","asset"}} with
-        an entry per category that was found; both may be missing. The result is
-        cached for ten minutes so /downloads stays responsive.
+        Skips drafts and prereleases (e.g. *-test builds) and selects the highest
+        version number per platform -- not merely the first release in the API
+        list, which is not version-ordered. Android prefers the mainstream
+        non-FOSS universal APK. Returns {"android"/"windows": {"tag","asset"}}
+        with an entry per category that was found; both may be missing. The
+        result is cached for ten minutes so /downloads stays responsive.
         """
         now = time.monotonic()
         if self._release_cache is not None and now - self._release_cache_at < 600:
             return self._release_cache
-        query = urlencode({"per_page": 10})
+        query = urlencode({"per_page": 30})
         auth = self._api_auth()
-        kwargs = {"maximum": 2 * 1024 * 1024, "timeout": 30}
+        kwargs = {"maximum": 4 * 1024 * 1024, "timeout": 30}
         if auth:
             kwargs["extra_headers"] = auth
         rows = request_json("GitHub", f"{self.base}/releases?{query}", **kwargs)
         if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
             raise ServiceError("GitHub")
-        found = {}
+        candidates = {"android": [], "windows": []}
         for row in rows:
             if row.get("draft") is True or row.get("prerelease") is True:
                 continue
@@ -556,22 +589,17 @@ class GitHub:
                 name = item["name"]
                 if re.fullmatch(r"[\w.+-]{1,120}", name):
                     names.append(name)
-            if "android" not in found:
-                apks = [name for name in names if name.lower().endswith(".apk")]
-                pick = next((n for n in apks if "universal" in n.lower()), None)
-                if pick is None and apks:
-                    pick = apks[0]
-                if pick:
-                    found["android"] = {"tag": tag, "asset": pick}
-            if "windows" not in found:
-                exes = [name for name in names if name.lower().endswith(".exe")]
-                pick = next((n for n in exes if "setup" in n.lower()), None)
-                if pick is None and exes:
-                    pick = exes[0]
-                if pick:
-                    found["windows"] = {"tag": tag, "asset": pick}
-            if "android" in found and "windows" in found:
-                break
+            android = _pick_android_asset(names)
+            if android:
+                candidates["android"].append((tag, android))
+            windows = _pick_windows_asset(names)
+            if windows:
+                candidates["windows"].append((tag, windows))
+        found = {}
+        for key, pairs in candidates.items():
+            if pairs:
+                tag, asset = max(pairs, key=lambda pair: _version_key(pair[0]))
+                found[key] = {"tag": tag, "asset": asset}
         self._release_cache = found
         self._release_cache_at = now
         return found
