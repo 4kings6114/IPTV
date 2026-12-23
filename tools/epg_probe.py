@@ -351,6 +351,70 @@ def round4_probe():
                 print(f"    MATCH {sid}: {name}")
 
 
+def round5_probe():
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    tomorrow = today + datetime.timedelta(days=1)
+
+    print("\n=== VOA listing markup (around real times) ===")
+    for label, d in (("today", today), ("tomorrow", tomorrow)):
+        url = f"https://ir.voanews.com/schedule/tv/86/{d:%Y}/{d:%-m}/{d:%-d}"
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  [{label}] {url} -> {status}, {len(body)} bytes")
+        if status != 200:
+            continue
+        # زمان‌های فارسی واقعی — بعد از analytics script بگرد (دومی)
+        for m in re.finditer(r"[۰-۹]{2}:[۰-۹]{2}", body):
+            i = m.start()
+            ctx = body[max(0, i - 250):i + 600].replace("\n", " ").replace("\r", " ")
+            if "analytics" in ctx or "dataLayer" in ctx:
+                continue
+            print("  CTX:", ctx[:900])
+            break
+        # همهٔ زمان‌های واقعی و عناوین
+        times = [m.group(0) for m in re.finditer(r"[۰-۹]{2}:[۰-۹]{2}", body)]
+        print("  all persian times:", times[:30])
+        # نشانه‌های منطقهٔ زمانی
+        for kw in ("تهران", "گرینویچ", "UTC", "وقت", "EST", "timezone"):
+            for m in re.finditer(re.escape(kw), body):
+                i = m.start()
+                print(f"  TZ[{kw}]:", body[max(0, i - 120):i + 120].replace("\n", " ").replace("\r", " ")[:250])
+                break
+
+    print("\n=== Farda listing markup (around real times) ===")
+    for label, d in (("today", today), ("tomorrow", tomorrow)):
+        url = f"https://www.radiofarda.com/schedule/tv/97/{d:%Y}/{d:%-m}/{d:%-d}"
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  [{label}] {url} -> {status}, {len(body)} bytes")
+        if status != 200:
+            continue
+        shown = 0
+        for m in re.finditer(r"[۰-۹]{2}:[۰-۹]{2}", body):
+            i = m.start()
+            ctx = body[max(0, i - 300):i + 500].replace("\n", " ").replace("\r", " ")
+            if "analytics" in ctx or "dataLayer" in ctx:
+                continue
+            print("  CTX:", ctx[:800])
+            shown += 1
+            if shown >= 2:
+                break
+        for kw in ("تهران", "گرینویچ", "UTC", "وقت"):
+            for m in re.finditer(re.escape(kw), body):
+                i = m.start()
+                print(f"  TZ[{kw}]:", body[max(0, i - 120):i + 120].replace("\n", " ").replace("\r", " ")[:250])
+                break
+
+    print("\n=== BBC Persian programme page ===")
+    status, body = fetch("https://www.bbc.com/persian/bbc_persian_tv/tv/n12t27kdf", max_bytes=1_500_000)
+    print(f"  programme page -> {status}, {len(body)} bytes")
+    if status == 200:
+        m = re.search(r"<title[^>]*>([^<]*)", body)
+        print("  title:", m.group(1).strip() if m else "-")
+        for kw in ("schedule", "broadcast", "پخش", "schedules/p0"):
+            hits = [m.start() for m in re.finditer(re.escape(kw), body, re.I)][:2]
+            for i in hits:
+                print(f"  [{kw}]:", body[max(0, i - 150):i + 250].replace("\n", " ").replace("\r", " ")[:400])
+
+
 if __name__ == "__main__":
     # Collect every output line and emit them as a single workflow notice so
     # the results are readable through the check-runs annotations API (job log
@@ -380,6 +444,8 @@ if __name__ == "__main__":
             round3_probe()
         if which in ("all", "round4"):
             round4_probe()
+        if which in ("all", "round5"):
+            round5_probe()
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:
