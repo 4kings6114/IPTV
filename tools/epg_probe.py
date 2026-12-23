@@ -280,6 +280,77 @@ def round3_probe():
             print("    title:", m.group(1).strip()[:120] if m else "-")
 
 
+def round4_probe():
+    print("\n=== SEPEHR /channels/tv FULL LIST ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+    try:
+        url = sepehr_epg.API_BASE + "/channels/tv"
+        request = urllib.request.Request(url, headers={
+            "Authorization": sepehr_epg._oauth_header("GET", url),
+            "User-Agent": "okhttp/4.9.3",
+        })
+        with urllib.request.urlopen(request, timeout=20) as resp:
+            raw = resp.read(400_000).decode("utf-8", "replace")
+        import json as _json
+        data = _json.loads(raw)
+        rows = data.get("list") or data
+        print("  total channels:", len(rows))
+        for r in rows:
+            print(f"    id={r.get('id')} uid={r.get('uid')} name={r.get('name')}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ERROR {type(e).__name__}: {e}")
+
+    print("\n=== VOA schedule page body (programme listing) ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    for url in (f"https://ir.voanews.com/schedule/tv/86/{today:%Y}/{today:%-m}/{today:%-d}",
+                "https://ir.voanews.com/schedule/tv/86"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            times = re.findall(r"[0-9۰-۹]{1,2}:[0-9۰-۹]{2}", body)
+            print("    time-like tokens:", len(times), times[:12])
+            i = body.find("برنامه")
+            # بدنهٔ اصلی را با حذف nav پیدا کن — دنبال الگوی ساعت:عنوان بگرد
+            m2 = re.search(r".{400}[0-9۰-۹]{1,2}:[0-9۰-۹]{2}.{800}", body, re.S)
+            if m2:
+                print("    LISTING SNIPPET:", m2.group(0).replace("\n", " ").replace("\r", " ")[:1200])
+
+    print("\n=== Farda schedule page body (programme listing) ===")
+    for url in (f"https://www.radiofarda.com/schedule/tv/97/{today:%Y}/{today:%-m}/{today:%-d}",):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            times = re.findall(r"[0-9۰-۹]{1,2}:[0-9۰-۹]{2}", body)
+            print("    time-like tokens:", len(times), times[:12])
+            m2 = re.search(r".{400}[0-9۰-۹]{1,2}:[0-9۰-۹]{2}.{800}", body, re.S)
+            if m2:
+                print("    LISTING SNIPPET:", m2.group(0).replace("\n", " ").replace("\r", " ")[:1200])
+
+    print("\n=== BBC root link markup sample + Persian search ===")
+    status, body = fetch("https://www.bbc.co.uk/schedules", max_bytes=2_000_000)
+    if status == 200:
+        i = body.find("/schedules/p00fzl6h")
+        print("    markup around first link:", body[max(0, i - 300):i + 300].replace("\n", " ").replace("\r", " "))
+        n = len(re.findall(r"[Pp]ersian", body))
+        print("    persian occurrences:", n)
+        for m in re.finditer(r"[Pp]ersian", body):
+            j = m.start()
+            print("    CTX:", body[max(0, j - 200):j + 200].replace("\n", " "))
+            break
+        # متن لینک‌ها با الگوی spans تو در تو
+        pairs = re.findall(r'href="/schedules/(p0[a-z0-9]+)"[^>]*>\s*(?:<[^>]*>\s*)*([^<]{2,60})\s*<', body)
+        named = [(sid, name.strip()) for sid, name in pairs if name.strip()]
+        print("    named services:", len(named))
+        for sid, name in named:
+            if re.search(r"persian|farsi|iran|arabic", name, re.I):
+                print(f"    MATCH {sid}: {name}")
+
+
 if __name__ == "__main__":
     # Collect every output line and emit them as a single workflow notice so
     # the results are readable through the check-runs annotations API (job log
@@ -307,6 +378,8 @@ if __name__ == "__main__":
             deep_probe()
         if which in ("all", "round3"):
             round3_probe()
+        if which in ("all", "round4"):
+            round4_probe()
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:
