@@ -154,6 +154,9 @@ let frozenAt = '';
 let step = 'start';
 const pinger = (async () => {
   while (pinging) {
+    const pageStarted = Date.now();
+    try { await run('1', 12000); } catch (error) { if (pinging && !frozenAt) frozenAt = `${step}: ${error.message}`; }
+    if (Date.now() - pageStarted > 1000) note(`slow page: ${Date.now() - pageStarted} ms during "${step}"`);
     const started = Date.now();
     try { await run('window.desktopAPI.getAlwaysOnTop().then(() => 1)', 12000); } catch (error) { if (pinging && !frozenAt) frozenAt = `${step}: ${error.message}`; }
     const took = Date.now() - started;
@@ -174,6 +177,7 @@ try {
   const handle = await ps(`(Get-Process | Where-Object { $_.MainWindowTitle -like '4Kings TV*' } | Select-Object -First 1).MainWindowHandle.ToInt64()`);
   note(`screen ${await ps(`[E2E]::Fill([IntPtr]${handle})`)}`);
   await sleep(1500);
+  step = 'idle';
   const [originX, originY] = (await ps(`[E2E]::Origin([IntPtr]${handle})`)).split(',').map(Number);
   const ratio = await run('devicePixelRatio');
   note(`viewport ${await run('innerWidth + "x" + innerHeight')} at ${originX},${originY}, scale ${ratio}`);
@@ -232,6 +236,14 @@ try {
     check(share > 15, `${name} shows a picture (coloured ${share}%, engine "${await engine()}"; ${await underPlayer()})`);
   }
   await settingsRespond('during playback');
+  check(await colour() > 15, `libVLC picture returns after Settings (${await underPlayer()})`);
+  step = 'libVLC fullscreen';
+  const key = async () => { for (const type of ['rawKeyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'f', code: 'KeyF', windowsVirtualKeyCode: 70 }); await sleep(2500); };
+  await run('document.activeElement && document.activeElement.blur()');
+  await key();
+  check(await colour() > 15 && await run(`document.getElementById('playerVideoWrap').getBoundingClientRect().width > innerWidth * 0.95`), `libVLC fills the window in fullscreen (${await underPlayer()})`);
+  await key();
+  check(await colour() > 15 && await run(`document.getElementById('playerVideoWrap').getBoundingClientRect().width < innerWidth * 0.95`), `libVLC returns from fullscreen (${await underPlayer()})`);
   await play('Stalled');
   await sleep(20000);
   note(`stalled stream: engine "${await engine()}"`);

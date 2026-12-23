@@ -1,5 +1,14 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.2 — Windows release
+
+- Fixed Settings sections and Apply settings that did not react to the mouse: the native libVLC video window stayed on top of the page, even when it was not in use, and took every click in the player area.
+- Fixed the black picture on HLS channels, which played underneath that same window.
+- The libVLC picture now makes way for Settings, dialogs and menus, and returns afterwards.
+- libVLC is loaded on first use instead of at every start, and ships with a plugin index so it loads faster.
+- HLS streams with a video format the browser engine cannot decode, such as MPEG-2, now move on to libVLC.
+- The Windows build now starts the packaged app and checks it with real mouse input and test streams.
+
 ## 1.15.1 — Windows release
 
 - Fixed Settings opening empty: two stray closing tags pushed the Settings view outside the visible window.

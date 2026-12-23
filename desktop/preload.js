@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   controlLibVlc: (payload) => ipcRenderer.invoke('libvlc-control', payload),
   toggleLibVlcPageFullscreen: () => ipcRenderer.invoke('libvlc-toggle-page-fullscreen'),
   exitLibVlcFullscreen: () => ipcRenderer.invoke('libvlc-exit-fullscreen'),
+  setLibVlcSurfaceVisible: (visible) => ipcRenderer.invoke('libvlc-set-surface-visible', !!visible),
   notifyLibVlcLayoutChange: () => ipcRenderer.invoke('libvlc-layout-changed'),
   onLibVlcPlaybackEvent: (cb) => {
     if (typeof cb !== 'function') return () => {};

@@ -4483,9 +4483,40 @@
     if (libVlcStartupWatchdog) { clearTimeout(libVlcStartupWatchdog); libVlcStartupWatchdog = null; }
   }
 
+  let libVlcSurfaceTimer = null;
+  let libVlcSurfaceShown = false;
+  let libVlcSurfaceBounds = '';
+
+  // The libVLC picture is a native window above the page, so CSS cannot put Settings, a dialog
+  // or a menu over it. Show it only where the page itself would show the player.
+  function isPlayerAreaUncovered(host) {
+    const box = host.getBoundingClientRect();
+    if (box.width < 2 || box.height < 2) return false;
+    return [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]].every(([x, y]) => {
+      const top = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y);
+      return !!top && host.contains(top);
+    });
+  }
+
+  function syncLibVlcSurface() {
+    const api = window.desktopAPI;
+    const host = document.getElementById('playerVideoWrap');
+    if (!api || !api.setLibVlcSurfaceVisible || !host) return;
+    const visible = host.classList.contains('libvlc-active') && isPlayerAreaUncovered(host);
+    const box = host.getBoundingClientRect();
+    const bounds = [box.left, box.top, box.width, box.height].map(Math.round).join(',');
+    if (visible !== libVlcSurfaceShown) api.setLibVlcSurfaceVisible(visible).catch(() => {});
+    else if (visible && bounds !== libVlcSurfaceBounds) api.notifyLibVlcLayoutChange().catch(() => {});
+    libVlcSurfaceShown = visible;
+    libVlcSurfaceBounds = bounds;
+  }
+
   function setLibVlcSurfaceActive(active) {
     const host = document.getElementById('playerVideoWrap');
     if (host) host.classList.toggle('libvlc-active', !!active);
+    if (active && !libVlcSurfaceTimer) libVlcSurfaceTimer = setInterval(syncLibVlcSurface, 120);
+    if (!active && libVlcSurfaceTimer) { clearInterval(libVlcSurfaceTimer); libVlcSurfaceTimer = null; }
+    syncLibVlcSurface();
   }
 
   function handleLibVlcPlaybackEvent(payload = {}) {
@@ -5048,6 +5079,8 @@
         const p = el.video.play();
         if (p && typeof p.catch === 'function') {
           p.catch((e) => {
+            // Media-error recovery also rejects play(); the watchdog must survive that so libVLC gets its turn.
+            if (!e || e.name !== 'NotAllowedError') return;
             logEvent('warn', 'Autoplay blocked: ' + (e && e.message ? e.message : e));
             // Don't auto-failover when the stream is ready but browser blocked autoplay.
             clearStartupWatchdog();
