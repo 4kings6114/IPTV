@@ -95,6 +95,19 @@ test('buffering advice and session summary are playback-event driven and session
   assert.match(app, /sessionEngineBreakdown/);
 });
 
+test('libVLC fullscreen and mini-player changes resync the native child-window layout', () => {
+  assert.match(app, /activeEngine === 'libvlc'[\s\S]{0,260}toggleLibVlcPageFullscreen\(\)/);
+  assert.match(app, /function toggleMiniPlayer\(\)[\s\S]*?notifyLibVlcLayoutChange\(\)/);
+  assert.match(app, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) =>/);
+  assert.match(app, /exitLibVlcFullscreen\(\)\.then/);
+  assert.match(main, /ipcMain\.handle\('libvlc-toggle-page-fullscreen'[\s\S]*?setPageFullscreen\(fullscreen\)/);
+  assert.match(main, /ipcMain\.handle\('libvlc-exit-fullscreen'[\s\S]*?isFullScreen\(\)[\s\S]*?setFullScreen\(false\)[\s\S]*?setPageFullscreen\(false\)/);
+  assert.match(main, /ipcMain\.handle\('libvlc-layout-changed'[\s\S]*?notifyLayoutChange\(\)/);
+  const preload = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
+  assert.match(preload, /toggleLibVlcPageFullscreen: \(\) => ipcRenderer\.invoke\('libvlc-toggle-page-fullscreen'\)/);
+  assert.match(preload, /notifyLibVlcLayoutChange: \(\) => ipcRenderer\.invoke\('libvlc-layout-changed'\)/);
+});
+
 test('playback stats render the selected engine and explicit unknown fields', () => {
   const block = extractBlock('function emptyPlayStats(engine = \'\')', '\n  let codecCapabilityCheckGeneration');
   const labels = {

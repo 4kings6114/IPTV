@@ -289,12 +289,12 @@ jobs:
           cat > release-notes.md <<EOF
           ## 4Kings TV Desktop $RELEASE_VERSION — Windows test build
 
-          This is a pre-release for testing the new playback diagnostics:
-          - Buffer advice uses observed playback data and never changes settings automatically.
-          - Codec comparison uses the local device's declared capabilities; it does not probe a stream or install codecs.
-          - Session playback totals stay local and do not store stream URLs.
+          This is a pre-release to test the embedded libVLC layout fix:
+          - Fullscreen uses electron-vlc-player's layout-aware API so the native video child window stays aligned with the player container.
+          - Mini-player layout changes trigger a native bounds resync; Escape exits libVLC fullscreen in the correct order.
+          - Other playback engines keep their existing fullscreen behavior.
 
-          Download the installer below. Please report any issues before this build is considered stable.
+          Download the Windows installer below and test fullscreen, mini-player, and Escape while playing with libVLC. Please report any issues before this build is considered stable.
           EOF
           gh release create "$TAG" release-assets/* \
             --target "$GITHUB_SHA" \

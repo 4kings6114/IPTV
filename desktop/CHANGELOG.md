@@ -1,5 +1,10 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.6 — Windows test release
+
+- Fixed libVLC fullscreen to use the native player layout API instead of fullscreening only the DOM container.
+- Resyncs native libVLC video bounds after entering or leaving mini-player mode, and exits libVLC fullscreen correctly with Escape.
+
 ## 1.14.5 — Windows test release
 
 - Added observed-buffer guidance after real playback stalls; suggestions never change buffer settings automatically.

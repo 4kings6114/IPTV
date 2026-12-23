@@ -6503,6 +6503,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   async function toggleFullscreen() {
+    // libVLC renders in a native child window; use its layout-aware fullscreen API.
+    if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.toggleLibVlcPageFullscreen) {
+      const result = await window.desktopAPI.toggleLibVlcPageFullscreen();
+      if (!result || !result.ok) showToast(state.lang === 'fa' ? 'تغییر حالت تمام‌صفحهٔ libVLC ناموفق بود.' : 'Could not update libVLC fullscreen.', 'error');
+      return;
+    }
     // Try video fullscreen first (better UX for playback)
     const wrap = document.getElementById('playerVideoWrap');
     if (!document.fullscreenElement) {
@@ -7920,9 +7926,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   function toggleMiniPlayer() {
-    // Simple mini mode: shrink to player only by toggling a class
+    // Resize the native libVLC child window after CSS has resized its container.
     document.body.classList.toggle('mini-player');
     if (el.btnMiniPlayer) el.btnMiniPlayer.classList.toggle('active', document.body.classList.contains('mini-player'));
+    if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.notifyLibVlcLayoutChange) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.desktopAPI.notifyLibVlcLayoutChange().catch(() => {});
+      }));
+    }
   }
 
   async function openCurrentInVlc() {
@@ -9807,6 +9818,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show')) { setKeyboardShortcutsOpen(false); return; }
         if (el.streamHeadersModal && el.streamHeadersModal.classList.contains('show')) { closeStreamHeadersModal(); return; }
         if (el.urlModal && el.urlModal.classList.contains('show')) { closeUrlModal(); return; }
+        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.exitLibVlcFullscreen) {
+          e.preventDefault();
+          window.desktopAPI.exitLibVlcFullscreen().then((result) => {
+            if (!result || !result.handled) {
+              if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+              else if (document.body.classList.contains('mini-player')) toggleMiniPlayer();
+            }
+          }).catch(() => {});
+          return;
+        }
         if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
         if (document.body.classList.contains('mini-player')) { toggleMiniPlayer(); return; }
         if (typing) { e.target.blur(); return; }
