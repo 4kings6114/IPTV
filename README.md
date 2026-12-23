@@ -47,7 +47,7 @@
 
 فایل‌های قابل‌دریافت و نسخه‌های جاری را از [صفحهٔ Releases](https://github.com/4kings6114/IPTV/releases) ببینید. انتشار Android با روند نسخه‌بندی خود و Desktop با تگ‌های `desktop-vX.Y.Z` انجام می‌شود؛ این دو روند مستقل‌اند.
 
-- **Electron Desktop:** نسخهٔ بعدی `1.14.4` در حال آماده‌سازی است؛ پس از انتشار، نصب‌کنندهٔ Windows، ZIP و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.4) قرار می‌گیرند.
+- **Electron Desktop:** نسخهٔ پایدار فعلی `1.15.2` است؛ نصب‌کنندهٔ Windows، ZIP و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.15.2) قرار دارند.
 - **WPF Desktop:** کد و راهنمای نصب در `desktop-wpf/` است؛ برای فایل‌های انتشار به صفحهٔ Releases و workflow اختصاصی آن مراجعه کنید.
 - **Android:** APKها و checksumها از همان صفحهٔ Releases در دسترس‌اند؛ راهنمای flavorها، نصب و امضا در [راهنمای فارسی Android](android/README.fa.md) آمده است.
 
@@ -55,9 +55,9 @@
 
 ## اپ دسکتاپ Windows: 4Kings TV Desktop
 
-نسخهٔ Electron دسکتاپ **Windows x64** پلی‌لیست‌های مخزن یا M3U دلخواه را می‌خواند؛ این برنامه فقط پلیر است و استریم ویدئویی را میزبانی نمی‌کند. نسخهٔ بعدی **1.14.4** پس از تأیید ساخت Windows و انتشار رسمی در دسترس خواهد بود.
+نسخهٔ Electron دسکتاپ **Windows x64** پلی‌لیست‌های مخزن یا M3U دلخواه را می‌خواند؛ این برنامه فقط پلیر است و استریم ویدئویی را میزبانی نمی‌کند. نسخهٔ پایدار فعلی **1.15.2** است.
 
-- [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.14.4) (پس از انتشار)
+- [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.15.2)
 - [راهنمای دسکتاپ](desktop/README.md)
 - پلی‌لیست‌های مخزن از GitHub Pages و GitHub Raw به‌عنوان مسیر جایگزین دریافت می‌شوند؛ خود ویدئو از میزبان استریم منبع می‌آید و دسترس‌پذیری آن تضمین نمی‌شود.
 - راهنما: [desktop/README.md](desktop/README.md). نسخهٔ WPF مستقل است و راهنمای جداگانه دارد.
