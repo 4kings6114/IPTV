@@ -40,6 +40,7 @@ from .views import (
     LINKS,
     MENU,
     alerts_view,
+    archive_view,
     changes_document_text,
     channel_changes_lines,
     compact_report,
@@ -63,9 +64,8 @@ from .views import (
     stats,
     summary,
     total_listed_changes,
-    version_view,
-    archive_view,
     trend_view,
+    version_view,
     watch_view,
 )
 

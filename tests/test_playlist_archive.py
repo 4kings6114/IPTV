@@ -1,7 +1,7 @@
 """Offline coverage for the dated playlist archive snapshot tool."""
 
-import os
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
