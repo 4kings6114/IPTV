@@ -48,7 +48,7 @@
   https://www.bbc.com/persian/tv -> 200, 196608 bytes
     schedule ids on page: []
     persian mentions: ['BBC Persian']
-  https://www.bbc.com/persian -> 200, 430233 bytes
+  https://www.bbc.com/persian -> 200, 432810 bytes
     schedule ids on page: []
     persian mentions: []
   https://www.bbc.co.uk/persian/tv/programmes/schedules/2026/12/23 -> 404, 2000 bytes
@@ -101,7 +101,7 @@
     title: رادیو - پخش رادیویی, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
     links: ['/radio-programs', '/schedule/radio.html#live-now', '/schedule/radio/79', '/schedule/radio/79/2005/3/21', '/schedule/radio/79/2006/3/21', '/schedule/radio/79/2007/3/21', '/schedule/radio/79/2008/3/20', '/schedule/radio/79/2009/3/21', '/schedule/radio/79/2010/3/21', '/schedule/radio/79/2011/3/21', '/schedule/radio/79/2012/3/20', '/schedule/radio/79/2013/3/21', '/schedule/radio/79/2014/3/21', '/schedule/radio/79/2015/3/21', '/schedule/radio/79/2016/3/20']
     ld+json: 0
-  https://www.radiofarda.com/schedule/tv.html -> 200, 124731 bytes
+  https://www.radiofarda.com/schedule/tv.html -> 200, 124730 bytes
     title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
     links: ['/radio-programs', '/schedule/radio.html#live-now', '/schedule/tv/97', '/schedule/tv/97/2015/3/21', '/schedule/tv/97/2016/3/20', '/schedule/tv/97/2017/3/21', '/schedule/tv/97/2018/3/21', '/schedule/tv/97/2019/3/21', '/schedule/tv/97/2020/3/20', '/schedule/tv/97/2021/3/21', '/schedule/tv/97/2022/3/21', '/schedule/tv/97/2023/3/21', '/schedule/tv/97/2024/3/20', '/schedule/tv/97/2025/3/21', '/schedule/tv/97/2026/10/23']
     ld+json: 0
@@ -116,7 +116,7 @@
 === VOA Persian ===
   https://www.voanews.com/persian -> 404, 2000 bytes
   https://www.voanews.com/z/3521 -> 404, 2000 bytes
-  https://ir.voanews.com/ -> 200, 140170 bytes
+  https://ir.voanews.com/ -> 200, 139154 bytes
     links: ['/a/latvian-citizens-germany-sabotage-manufactures-drone-russia/8239233.html', '/programs/tv', '/schedule/tv.html#live-now', '/voa-tv-satellite-frequencies']
 
 === Sepehr full-day titles for ids 41/54/55/62 ===
@@ -375,7 +375,7 @@
   total unique ids: 184
 
 === VOA Persian TV schedule structure ===
-  https://ir.voanews.com/schedule/tv.html -> 200, 91867 bytes
+  https://ir.voanews.com/schedule/tv.html -> 200, 91866 bytes
     title: جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا
     ld+json blocks: 0
     around live-now: خش زنده"  >آرشیو پخش زنده</a>              </div>         </li>          <li class="main-nav__item">             <a class="main-nav__item-name main-nav__item-name--link" href="/programs/tv" title="برنامه های تلویزیونی"  >برنامه های تلویزیونی</a>         </li>          <li class="main-nav__item">             <a class="main-nav__item-name main-nav__item-name--link" href="/schedule/tv.html#live-now" title="جدول برنامه ها"  >جدول برنامه ها</a>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-1810">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-1810">                 صفحه‌های ویژه                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/fifa-world-cup-2026" title="جام جهانی ۲۰۲۶" data-item-name="FIFA World Cup 2026 Farsi" >جام جهانی ۲۰۲۶</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" hr
@@ -387,10 +387,10 @@
     links: ['/programs/radio', '/programs/tv', '/schedule/tv.html#live-now', 'https://ir.voanews.com/tv/programs']
 
 === Radio Farda TV schedule structure ===
-  https://www.radiofarda.com/schedule/tv/97/2026/12/23 -> 200, 124731 bytes
+  https://www.radiofarda.com/schedule/tv/97/2026/12/23 -> 200, 124730 bytes
     title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
     snippet: >                 رادیو                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/schedule/radio.html#live-now" title="انتخاب کنید و بشنوید"  >انتخاب کنید و بشنوید</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio-programs" title="برنامه‌های رادیویی" data-item-name="radio_programs" >برنامه‌های رادیویی</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio/digitalaudio" title="فرکانس‌ها"  >فرکانس‌ها</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/news-and-reports" title="بشنوید" data-item-name="news-and-reports" >بشنوید</a>              </div>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-633">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-633">                 پادکست                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/cafefarda" title="کافه فردا" data-item-name="cafefarda" >کافه فردا</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name
-  https://www.radiofarda.com/schedule/tv/97 -> 200, 124731 bytes
+  https://www.radiofarda.com/schedule/tv/97 -> 200, 124730 bytes
     title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
     snippet: >                 رادیو                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/schedule/radio.html#live-now" title="انتخاب کنید و بشنوید"  >انتخاب کنید و بشنوید</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio-programs" title="برنامه‌های رادیویی" data-item-name="radio_programs" >برنامه‌های رادیویی</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio/digitalaudio" title="فرکانس‌ها"  >فرکانس‌ها</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/news-and-reports" title="بشنوید" data-item-name="news-and-reports" >بشنوید</a>              </div>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-633">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-633">                 پادکست                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/cafefarda" title="کافه فردا" data-item-name="cafefarda" >کافه فردا</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name
 
@@ -410,4 +410,240 @@
   https://avangtv.net/ -> None, 62 bytes
   https://www.avangtv.org/ -> None, 62 bytes
   https://avangtv.ir/ -> None, 62 bytes
+
+=== SEPEHR /channels/tv FULL LIST ===
+  total channels: 212
+    id=31 uid=tv1 name=یک - HD
+    id=32 uid=tv2 name=دو - HD
+    id=39 uid=tv3 name=سه - HD
+    id=37 uid=tv4 name=چهار
+    id=61 uid=nasim name=نسیم - HD
+    id=42 uid=irinn name=خبر - HD
+    id=72 uid=amouzesh name=آموزش
+    id=46 uid=quran name=قرآن
+    id=44 uid=mostanad name=مستند - HD
+    id=45 uid=namayesh name=نمایش - HD
+    id=50 uid=pouya name=پویا - HD
+    id=51 uid=varzesh name=ورزش - HD
+    id=53 uid=ofogh name=افق
+    id=15701 uid=salamat name=سلامت
+    id=196462 uid=uhd name=پیشران فراتر (4K)
+    id=59 uid=omid name=امید
+    id=55 uid=tamasha name=تماشا - HD
+    id=38 uid=tv5 name=تهران - HD
+    id=63 uid=presstv name=پرس تی وی - HD
+    id=70 uid=alalam name=العالم - HD
+    id=16627 uid=hausatvha name=هوسا تی وی
+    id=57 uid=ifilmfa name=آی فیلم فارسی - HD
+    id=60 uid=ifilmen name=آی فیلم انگلیسی
+    id=15669 uid=ifilmdari name=آی فیلم 2
+    id=15671 uid=ifilmarabic name=آی فیلم عربی
+    id=66 uid=sahar1 name=سحر آذری
+    id=67 uid=sahar2 name=سحر اردو
+    id=68 uid=sahar3 name=سحر کردی
+    id=69 uid=sahar4 name=سحر بالکان
+    id=65 uid=alkosar name=الکوثر
+    id=117989 uid=saharafghan name=سحر افغانستان
+    id=15657 uid=hispan name=هیسپان
+    id=56 uid=jjtvn1 name=جام جم
+    id=15676 uid=abadan name=آبادان
+    id=15673 uid=azarbayjan name=آذربایجان غربی
+    id=15709 uid=sahand name=سهند - HD
+    id=36 uid=alborz name=البرز
+    id=15666 uid=esfahan name=اصفهان
+    id=15708 uid=sabalan name=سبلان
+    id=15667 uid=ilam name=ایلام
+    id=15670 uid=bushehr name=بوشهر
+    id=40 uid=jahanbin name=جهان بین
+    id=15680 uid=khorasanjonoobi name=خراسان جنوبی
+    id=15679 uid=khorasanrazavi name=خراسان رضوی - HD
+    id=47 uid=khorasanshomali name=خراسان شمالی - اترک
+    id=15662 uid=khalijefars name=خلیج فارس
+    id=43 uid=khoozestan name=خوزستان
+    id=15665 uid=eshragh name=اشراق
+    id=54 uid=semnan name=سمنان
+    id=15684 uid=hamoon name=هامون
+    id=15663 uid=fars name=فارس
+    id=15707 uid=qazvin name=قزوین
+    id=15706 uid=noor name=نور
+    id=15658 uid=kordestan name=کردستان
+    id=15664 uid=kerman name=کرمان
+    id=41 uid=kermanshah name=کرمانشاه
+    id=15668 uid=dena name=دنا
+    id=15678 uid=kish name=کیش
+    id=15661 uid=golestan name=گلستان
+    id=15705 uid=baran name=باران - HD
+    id=15675 uid=aflak name=افلاک
+    id=15710 uid=taban name=یزد
+    id=52 uid=mazandaran name=مازندران
+    id=15674 uid=aftab name=آفتاب
+    id=15677 uid=mahabad name=مهاباد
+    id=15659 uid=hamedan name=همدان
+    id=15704 uid=ara name=آرا  - HD
+    id=64 uid=nava name=نوا  - HD
+    id=15656 uid=labbaik name=لبیک
+    id=30685 uid=habibtv name=حبیب
+    id=173931 uid=velayat name=ولایت
+    id=181453 uid=razavi name=رضوی
+    id=194387 uid=rooyatv name=رویا
+    id=15672 uid=alalam-syria name=العالم سوریه
+    id=283884 uid=irinn2 name=خبر ۲
+    id=309415 uid=basij name=بسیج
+    id=15725 uid=rn-quran name=نمای قرآن
+    id=15735 uid=rn-tartil name=نمای ترتیل
+    id=15793 uid=rn-monasebati name=رادیو نمای مقاومت
+    id=15733 uid=rn-goftegoo name=نمای گفت و گو
+    id=15721 uid=rn-talavat name=نمای تلاوت
+    id=15728 uid=rn-saba name=نمای صبا
+    id=15726 uid=rn-namayesh name=نمای نمایش
+    id=15722 uid=rn-ava name=نمای آوا
+    id=15719 uid=rn-tehran name=نمای تهران
+    id=15729 uid=rn-eghtesad name=نمای اقتصاد
+    id=15731 uid=rn-varzesh name=نمای ورزش
+    id=15734 uid=rn-salamat name=نمای سلامت
+    id=15730 uid=rn-farhang name=نمای فرهنگ
+    id=15732 uid=rn-maaref name=نمای معارف
+    id=15724 uid=rn-javan name=نمای جوان
+    id=15727 uid=rn-payam name=نمای پیام
+    id=15723 uid=rn-iran name=نمای ایران
+    id=15720 uid=rn-ziarat name=نمای زیارت
+    id=15772 uid=rn-khjonoobi name=نمای خراسان جنوبی
+    id=15773 uid=rn-khalijefars name=نمای خلیج فارس
+    id=15778 uid=rn-fars name=نمای فارس
+    id=15779 uid=rn-khoozestan name=نمای خوزستان
+    id=15781 uid=rn-esfahan name=نمای اصفهان
+    id=15782 uid=rn-qazvin name=نمای قزوین
+    id=15784 uid=rn-ilam name=نمای ایلام
+    id=15785 uid=rn-golestan name=نمای گلستان
+    id=15786 uid=rn-tabriz name=نمای آذربایجان شرقی
+    id=15788 uid=rn-yasuj name=نمای دنا (یاسوج)
+    id=15789 uid=rn-khrazavi name=نمای خراسان رضوی
+    id=15790 uid=rn-alborz name=نمای البرز
+    id=15791 uid=rn-abadan name=نمای آبادان
+    id=15792 uid=rn-mazandaran name=نمای مازندران
+    id=15854 uid=rn-kermanshah name=نمای کرمانشاه
+    id=15855 uid=rn-ardebil name=نمای اردبیل
+    id=15856 uid=rn-bakhtiyari name=نمای چهارمحال بختیاری
+    id=15872 uid=rn-kerman name=نمای کرمان
+    id=15857 uid=rn-kordestan name=نمای کردستان
+    id=15873 uid=rn-azarbayjan name=نمای آذربایجان غربی
+    id=15874 uid=rn-hamedan name=نمای همدان
+    id=15875 uid=rn-bushehr name=نمای بوشهر
+    id=15883 uid=rn-semnan name=نمای سمنان
+    id=15884 uid=rn-khshomali name=نمای خراسان شمالی
+    id=76407 uid=rn-mahabad name=نمای مهاباد
+    id=15776 uid=rn-zanjan name=نمای زنجان
+    id=15771 uid=rn-zahedan name=نمای سیستان و بلوچستان
+    id=15783 uid=rn-qom name=نمای قم
+    id=15770 uid=rn-gilan name=نمای گیلان
+    id=15853 uid=rn-lorestan name=نمای لرستان
+    id=15777 uid=rn-yazd name=نمای یزد
+    id=15780 uid=rn-markazi name=نمای مرکزی
+    id=79039 uid=rn-kish name=نمای کیش
+    id=15761 uid=radiotartil name=رادیو ترتیل
+    id=15760 uid=radiomonasebati name=رادیو مقاومت
+    id=15759 uid=radiogoftegoo name=رادیو گفتگو
+    id=15758 uid=radiotalavat name=رادیو تلاوت
+    id=15756 uid=radiosaba name=رادیو صبا
+    id=15752 uid=radionamayesh name=رادیو نمایش
+    id=15747 uid=radioava name=رادیو آوا
+    id=15746 uid=radiotehran name=رادیو تهران
+    id=15745 uid=radioeghtesad name=رادیو اقتصاد
+    id=15744 uid=radiovarzesh name=رادیو ورزش
+    id=15743 uid=radiosalamat name=رادیو سلامت
+    id=15742 uid=radiofarhang name=رادیو فرهنگ
+    id=15741 uid=radioquran name=رادیو قرآن
+    id=15740 uid=radiomaaref name=رادیو معارف
+    id=15738 uid=radiojavan name=رادیو جوان
+    id=15737 uid=radiopayam name=رادیو پیام
+    id=15736 uid=radioiran name=رادیو ایران
+    id=15711 uid=radioabadan name=رادیو آبادان
+    id=15794 uid=radioazgharbi name=رادیو آذربایجان غربی
+    id=15808 uid=radiotabriz name=رادیو آذربایجان شرقی
+    id=15712 uid=radioalborz name=رادیو البرز
+    id=15715 uid=radioesfahan name=رادیو اصفهان
+    id=15809 uid=radioardebil name=رادیو اردبیل
+    id=15812 uid=radioilam name=رادیو ایلام
+    id=15714 uid=radiobushehr name=رادیو بوشهر
+    id=272278 uid=radiodena name=رادیو دنا
+    id=15795 uid=radiokhorsanshomali name=رادیو خراسان شمالی
+    id=15796 uid=radiobandarabas name=رادیو خلیج فارس
+    id=15797 uid=radiomarkazi name=رادیو مرکزی
+    id=15798 uid=radiozanjan name=رادیو زنجان
+    id=15799 uid=radiorasht name=رادیو گیلان
+    id=15800 uid=radiohamedan name=رادیو همدان
+    id=15801 uid=radioyazd name=رادیو یزد
+    id=15802 uid=radiofars name=رادیو فارس
+    id=15803 uid=radiokhorasanrazavi name=رادیو خراسان رضوی
+    id=15804 uid=radiokhorasanjonoobi name=رادیو خراسان جنوبی
+    id=15805 uid=radiomahabad name=رادیو مهاباد
+    id=15806 uid=radiosari name=رادیو مازندران
+    id=15807 uid=radiogorgan name=رادیو گلستان
+    id=15810 uid=radiokermanshah name=رادیو کرمانشاه
+    id=15811 uid=radiokordestan name=رادیو کردستان
+    id=15813 uid=radiokerman name=رادیو کرمان
+    id=15814 uid=radiozahedan name=رادیو سیستان و بلوچستان
+    id=15815 uid=radioqazvin name=رادیو قزوین
+    id=15816 uid=radioqom name=رادیو قم
+    id=15817 uid=radiosemnan name=رادیو سمنان
+    id=15818 uid=radiokish name=رادیو کیش
+    id=15718 uid=radiokhoozestan name=رادیو خوزستان
+    id=15717 uid=radiolorestan name=رادیو لرستان
+    id=15716 uid=radioshahrekord name=رادیو چهارمحال بختیاری
+    id=15762 uid=r-world1 name=رادیو برونمرزی ۱
+    id=15763 uid=r-world2 name=رادیو برونمرزی ۲
+    id=15764 uid=r-world3 name=رادیو برونمرزی ۳
+    id=15765 uid=r-world4 name=رادیو برونمرزی ۴
+    id=15766 uid=r-world5 name=رادیو برونمرزی ۵
+    id=15767 uid=r-world6 name=رادیو برونمرزی ۶
+    id=15769 uid=r-torkaman name=رادیو ترکمن
+    id=15768 uid=r-dari name=رادیو دری
+    id=349254 uid=radioboroonmarzi name=رادیو  برونمرزی
+    id=349255 uid=radioboroonmarzitabriz name=رادیو  برونمرزی (تبریز)
+    id=349256 uid=radioboroonmarzirazavi name=رادیو برونمرزی (رضوی)
+    id=349257 uid=radioboroonmarzigolestan name=رادیو برونمرزی (گلستان)
+    id=349258 uid=radioboroonmarzirasht name=رادیو برونمرزی (رشت)
+    id=349517 uid=rn-moghavemat name=رادیو نمای مقاومت (استودیو)
+    id=350228 uid=karoonplus name=کارون
+    id=350512 uid=nesfejahan name=نصف جهان
+    id=350513 uid=tv1plus name=مثبت یک
+    id=350514 uid=parseh name=پارسه
+    id=350542 uid=zaferan name=زعفران
+    id=350683 uid=negarestan name=نگارستان
+    id=350753 uid=makran name=مکران
+    id=350941 uid=taftan name=تفتان
+    id=351182 uid=caspian name=کاسپین
+    id=351431 uid=ganjine name=گنجینه
+    id=351062 uid=bazi name=شبکه بازی
+    id=351434 uid=motem name=متم
+    id=323859 uid=iribresearch name=مرکز تحقیقات صدا و سیما
+    id=351093 uid=ostanifull name=استانی 33 قاب
+    id=48 uid=pirib name=روابط عمومی سازمان
+    id=351094 uid=3x3 name=9 قاب
+    id=351446 uid=eco2026tehran name=اکو 2026 - تهران
+    id=204404 uid=TehranUniversity name=دانشگاه تهران
+    id=279429 uid=golkhane name=گلخانه
+    id=350229 uid=yjc name=باشگاه خبرنگاران جوان - yjc
+    id=350231 uid=iranman name=ایران من
+
+=== VOA schedule page body (programme listing) ===
+  https://ir.voanews.com/schedule/tv/86/2026/12/23 -> 200, 91866 bytes
+    title: جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا
+    time-like tokens: 19 ['19:13', '19:13', '۲۲:۴۳', '۲۳:۰۰', '۰۱:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۱۵:۰۰', '۱۷:۰۰', '۱۷:۰۰', '۱۹:۰۰', '۱۹:۰۰']
+    LISTING SNIPPET: link rel="sitemap" type="application/rss+xml" href="/sitemap.xml" />                            <script type="text/javascript">              var analyticsData = Object.assign(embedProperties, {url:"",property_id:"476",page_title:"جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا",page_type:"schedule",content_type:"schedule",subcontent_type:"schedule",last_modified:"2026-12-23 19:13:37Z",pub_datetime:"2026-12-23 19:13:37Z",section:"schedule",domain:"ir.voanews.com",language:"persian",language_service:"voa persian",platform:"web",copied:"no",copied_article:"not set",copied_title:"not set",runs_js:"yes",cms_release:"8.50.0.0.325",enviro_type:"prod",slug:"not set",entity:"voa",short_language_service:"per",platform_short:"w",page_name:"جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا"});              // Push Analytics data as GTM message (without "event" attribute and before GTM initialization)              window.dataLayer = window.dataLayer || [];              window.dataLayer.push(analyticsData);          </script>          <script type="text/javascript" data-cookiecategory="analytics">                var gtmEventObject = {event: 'page_meta_
+  https://ir.voanews.com/schedule/tv/86 -> 200, 91866 bytes
+    title: جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا
+    time-like tokens: 19 ['19:13', '19:13', '۲۲:۴۳', '۲۳:۰۰', '۰۱:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۱۵:۰۰', '۱۷:۰۰', '۱۷:۰۰', '۱۹:۰۰', '۱۹:۰۰']
+    LISTING SNIPPET: link rel="sitemap" type="application/rss+xml" href="/sitemap.xml" />                            <script type="text/javascript">              var analyticsData = Object.assign(embedProperties, {url:"",property_id:"476",page_title:"جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا",page_type:"schedule",content_type:"schedule",subcontent_type:"schedule",last_modified:"2026-12-23 19:13:24Z",pub_datetime:"2026-12-23 19:13:24Z",section:"schedule",domain:"ir.voanews.com",language:"persian",language_service:"voa persian",platform:"web",copied:"no",copied_article:"not set",copied_title:"not set",runs_js:"yes",cms_release:"8.50.0.0.325",enviro_type:"prod",slug:"not set",entity:"voa",short_language_service:"per",platform_short:"w",page_name:"جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا"});              // Push Analytics data as GTM message (without "event" attribute and before GTM initialization)              window.dataLayer = window.dataLayer || [];              window.dataLayer.push(analyticsData);          </script>          <script type="text/javascript" data-cookiecategory="analytics">                var gtmEventObject = {event: 'page_meta_
+
+=== Farda schedule page body (programme listing) ===
+  https://www.radiofarda.com/schedule/tv/97/2026/12/23 -> 200, 124730 bytes
+    title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
+    time-like tokens: 95 ['19:13', '19:13', '۲۲:۴۳', '۰۰:۰۰', '۰۰:۰۵', '۰۰:۰۵', '۰۱:۰۰', '۰۱:۰۰', '۰۱:۰۵', '۰۱:۰۵', '۰۲:۰۰', '۰۲:۰۰']
+    LISTING SNIPPET: link rel="sitemap" type="application/rss+xml" href="/sitemap.xml" />                            <script type="text/javascript">              var analyticsData = Object.assign(embedProperties, {url:"",property_id:"415",page_title:"انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا",page_type:"schedule",content_type:"schedule",subcontent_type:"schedule",last_modified:"2026-12-23 19:13:25Z",pub_datetime:"2026-12-23 19:13:25Z",section:"schedule",domain:"www.radiofarda.com",language:"persian",language_service:"radio farda persian",platform:"web",copied:"no",copied_article:"not set",copied_title:"not set",runs_js:"yes",cms_release:"8.50.0.0.396",enviro_type:"prod",slug:"not set",entity:"rfe",short_language_service:"far",platform_short:"w",page_name:"انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا"});              // Push Analytics data as GTM message (without "event" attribute and before GTM initialization)              window.dataLayer = window.dataLayer || [];              window.dataLayer.push(analyticsData);          </script>          <script type="text/javascript" data-cookiecategory="analytics">                var gtmEventObject = {event:
+
+=== BBC root link markup sample + Persian search ===
+    markup around first link: ">2010</li><li class="br-secondary-text-onborder">2020</li></ol>                 </div>                                                              <div class="sch-network-name gamma">BBC One</div>                                                         <a class="sch-service-row deemphasize" href="/schedules/p00fzl6h">         <div class="sch-service-name delta">Cambridgeshire</div>         <div class="sch-duration">             <div class="sch-duration__bar" title="1997/01/13 till present" style="width:27.219553475869%; margin-left: 70.03260571969%"></div>         </div>     </a>            
+    persian occurrences: 0
+    named services: 184
 ```
