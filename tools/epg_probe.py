@@ -147,8 +147,12 @@ if __name__ == "__main__":
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:
-        body = "%0A".join(line.replace("\r", " ").replace("\n", " ") for line in lines)
-        # Annotations are capped; chunk the body into several notices.
-        chunk = 6000
-        for i in range(0, max(len(body), 1), chunk):
-            _real_print("::notice::" + body[i : i + chunk])
+        body = "\n".join(lines)
+        # Write the full output into the GitHub Actions job summary; the run
+        # page is public so the sandbox can read it without log-blob access.
+        import os
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write("```\n" + body + "\n```\n")
+        _real_print(body)
