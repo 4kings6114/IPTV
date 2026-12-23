@@ -36,10 +36,16 @@ const server = http.createServer((request, response) => {
     response.flushHeaders();
     return;
   }
+  if (mode === 'silent') return; // Accepts the request and never answers it.
+  if (mode === 'segstall' && !String(file).endsWith('.m3u8')) { // The playlist works; no segment ever arrives.
+    response.writeHead(200, { 'Content-Type': 'video/mp2t', 'Access-Control-Allow-Origin': '*' });
+    response.write(fs.readFileSync(path.join(media, path.basename(file || ''))).subarray(0, 188 * 20));
+    return;
+  }
   const target = path.join(media, path.basename(file || ''));
   if (!fs.existsSync(target)) { response.writeHead(404).end(); return; }
   const headers = { 'Content-Type': target.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t' };
-  if (mode === 'cors') headers['Access-Control-Allow-Origin'] = '*';
+  if (mode === 'cors' || mode === 'segstall') headers['Access-Control-Allow-Origin'] = '*';
   response.writeHead(200, headers);
   if (path.basename(target) !== 'raw.ts') { fs.createReadStream(target).pipe(response); return; }
   // Live-like pacing for the raw transport stream.
@@ -60,6 +66,9 @@ const channels = {
   Mpeg2Hls: `${base}/cors/mpeg2.m3u8`,
   RawTs: `${base}/plain/raw.ts`,
   Stalled: `${base}/stall/live.ts`,
+  SilentHls: `${base}/silent/live.m3u8`,
+  HalfHls: `${base}/segstall/h264.m3u8`,
+  DeadHost: 'http://10.255.255.1/live.m3u8', // Unroutable: the connection itself never completes.
 };
 const playlist = '#EXTM3U\n' + Object.entries(channels).map(([name, url]) => `#EXTINF:-1 tvg-id="${name}" group-title="E2E",${name}\n${url}`).join('\n') + '\n';
 
@@ -149,6 +158,7 @@ async function run(expression, timeout) {
 
 // The main process owns the window, so a blocked one means a frozen application.
 let worstPing = 0;
+let slowest = 0;
 let pinging = true;
 let frozenAt = '';
 let step = 'start';
@@ -248,6 +258,23 @@ try {
   await sleep(20000);
   note(`stalled stream: engine "${await engine()}"`);
   await settingsRespond('with a stalled stream');
+  // Channels that no engine can play: HLS.js, then libVLC, then the browser engine. Follow the whole
+  // chain and watch the main process, which owns the window, at every switch.
+  for (const name of ['SilentHls', 'HalfHls', 'DeadHost']) {
+    await play(name);
+    step = `engine chain ${name}`;
+    const seen = [];
+    const started = Date.now();
+    worstPing = 0;
+    while (Date.now() - started < 50000) {
+      const now = await engine();
+      if (seen.at(-1)?.now !== now) seen.push({ now, at: Math.round((Date.now() - started) / 1000) });
+      await sleep(400);
+    }
+    note(`${name}: ${seen.map(item => `${item.at}s ${item.now}`).join(' -> ')}`);
+    check(worstPing < 1500, `${name}: the window keeps responding while engines switch (slowest answer ${worstPing} ms)`);
+    slowest = Math.max(slowest, worstPing);
+  }
   step = 'fast zapping';
   for (let round = 0; round < 8; round++) for (const name of ['Mpeg2Hls', 'RawTs', 'Stalled', 'HlsCors']) { await play(name); await sleep(round % 2 ? 1500 : 150); }
   step = 'after zapping';
@@ -262,7 +289,8 @@ try {
 pinging = false;
 await Promise.race([pinger, sleep(13000)]);
 check(!frozenAt, `the app never froze${frozenAt ? `, but it did at ${frozenAt}` : ''}`);
-check(worstPing < 2500, `slowest main-process answer ${worstPing} ms`);
+slowest = Math.max(slowest, worstPing);
+check(slowest < 2500, `slowest main-process answer ${slowest} ms`);
 check(exited === null, `the app did not crash${exited === null ? '' : ` (exit ${exited})`}`);
 
 const annotation = text => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');

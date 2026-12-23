@@ -100,7 +100,7 @@ jobs:
 
       - name: Check the packaged app with real mouse input
         shell: pwsh
-        timeout-minutes: 10
+        timeout-minutes: 15
         working-directory: desktop
         run: |
           python -m pip install --quiet imageio-ffmpeg==0.6.0
