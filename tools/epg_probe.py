@@ -415,6 +415,38 @@ def round5_probe():
                 print(f"  [{kw}]:", body[max(0, i - 150):i + 250].replace("\n", " ").replace("\r", " ")[:400])
 
 
+def round6_probe():
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    print("\n=== VOA full schedule item markup ===")
+    url = f"https://ir.voanews.com/schedule/tv/86/{today:%Y}/{today:%-m}/{today:%-d}"
+    status, body = fetch(url, max_bytes=1_500_000)
+    if status == 200:
+        i = body.find("schedule__item-time")
+        print("  VOA ITEM:", body[max(0, i - 300):i + 1600].replace("\n", " ").replace("\r", " ")[:1900])
+        n = body.count("schedule__item-time")
+        print("  item count:", n)
+    print("\n=== Farda full schedule item markup ===")
+    url = f"https://www.radiofarda.com/schedule/tv/97/{today:%Y}/{today:%-m}/{today:%-d}"
+    status, body = fetch(url, max_bytes=1_500_000)
+    if status == 200:
+        i = body.find("schedule__item-time")
+        print("  FARDA ITEM:", body[max(0, i - 300):i + 1600].replace("\n", " ").replace("\r", " ")[:1900])
+        n = body.count("schedule__item-time")
+        print("  item count:", n)
+    print("\n=== BBC Persian live page (now/next?) ===")
+    status, body = fetch("https://www.bbc.com/persian/watch/bbc_persian_tv/live", max_bytes=1_500_000)
+    print(f"  live page -> {status}, {len(body)} bytes")
+    if status == 200:
+        for kw in ("on-air", "now", "next", "schedule", "live"):
+            for m in re.finditer(re.escape(kw), body, re.I):
+                i = m.start()
+                ctx = body[max(0, i - 100):i + 200].replace("\n", " ").replace("\r", " ")
+                if "css-" in ctx and "config" in ctx:
+                    continue
+                print(f"  [{kw}]:", ctx[:280])
+                break
+
+
 if __name__ == "__main__":
     # Collect every output line and emit them as a single workflow notice so
     # the results are readable through the check-runs annotations API (job log
@@ -446,6 +478,8 @@ if __name__ == "__main__":
             round4_probe()
         if which in ("all", "round5"):
             round5_probe()
+        if which in ("all", "round6"):
+            round6_probe()
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:
