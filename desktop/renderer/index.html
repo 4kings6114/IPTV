@@ -214,80 +214,96 @@
                 <div class="now-playing-pill" id="nowPill">HLS</div>
               </div>
 
-              <div class="control-row">
-                <button class="ctl-btn" id="btnPrev" title="Previous channel">⏮</button>
-                <button class="ctl-btn ctl-btn-primary" id="btnPlayPause" title="Play/Pause">▶</button>
-                <button class="ctl-btn" id="btnNext" title="Next channel">⏭</button>
-                <button class="ctl-btn" id="btnStop" title="Stop">■</button>
-                <div class="ctl-sep"></div>
-                <button class="ctl-btn" id="btnMute" title="Mute">🔊</button>
-                <input type="range" id="volumeRange" class="volume-range" min="0" max="100" value="100" />
-                <button class="chip-btn chip-btn-sm" id="btnResetChannelVolume" data-i18n="resetChannelVolume" title="Reset channel volume">↺</button>
-                <div class="ctl-spacer"></div>
-                <button class="ctl-btn" id="btnFavorite" title="Favorite">☆</button>
-                <button class="ctl-btn" id="btnRetry" title="Retry / next mirror">↻</button>
-                <button class="ctl-btn" id="btnPiP" title="Picture in Picture">⧉</button>
-                <button class="ctl-btn" id="btnFullscreen" title="Fullscreen">⛶</button>
+              <div class="player-control-main" aria-label="Playback controls">
+                <div class="player-control-group player-transport-group" role="group" aria-label="Channel and playback">
+                  <button class="ctl-btn" id="btnPrev" title="Previous channel" aria-label="Previous channel">⏮</button>
+                  <button class="ctl-btn ctl-btn-primary" id="btnPlayPause" title="Play/Pause" aria-label="Play or pause">▶</button>
+                  <button class="ctl-btn" id="btnNext" title="Next channel" aria-label="Next channel">⏭</button>
+                </div>
+                <div class="player-control-group player-volume-group" role="group" aria-label="Volume">
+                  <button class="ctl-btn" id="btnMute" title="Mute" aria-label="Mute">🔊</button>
+                  <input type="range" id="volumeRange" class="volume-range" min="0" max="100" value="100" aria-label="Volume" />
+                  <button class="chip-btn chip-btn-sm" id="btnResetChannelVolume" data-i18n="resetChannelVolume" title="Reset channel volume" aria-label="Reset channel volume">↺</button>
+                </div>
               </div>
-
-              <div class="control-row control-row-secondary">
-                <div class="source-info" id="sourceInfo">—</div>
-                <div class="ctl-spacer"></div>
-                <button class="text-btn" id="btnStreamHeaders" title="Playback headers" data-i18n="streamHeaders">هدرهای پخش</button>
-                <button class="text-btn" id="btnCopyLink" title="Copy stream link">کپی لینک</button>
-                <button class="text-btn" id="btnOpenExternal" title="Open in browser">باز کردن در مرورگر</button>
-                <button class="text-btn" id="btnOpenVlc" title="Open in VLC">VLC</button>
-                <button class="text-btn" id="btnPinChannel" title="Pin favorite">📌 Pin</button>
-                <button class="text-btn" id="btnHideChannel" title="Hide channel">🙈 Hide</button>
+              <details class="player-options-disclosure" id="playerOptionsDisclosure">
+                  <summary class="player-options-summary">
+                    <span class="player-options-summary-title" data-i18n="playerMoreOptions">تنظیمات و ابزارهای بیشتر</span>
+                    <span class="player-options-summary-meta" data-i18n="playerMoreOptionsHint">کیفیت، تصویر، صدا و ابزارها</span>
+                    <span class="player-options-chevron" aria-hidden="true">⌄</span>
+                  </summary>
+                  <div class="player-options-content">
+                    <section class="player-options-group">
+                      <h3 class="player-options-heading" data-i18n="playerQualityEngineGroup">کیفیت و موتور پخش</h3>
+                      <label class="player-option-control"><span data-i18n="quality">کیفیت</span><select id="qualitySelect" class="mini-select"><option value="auto">Auto</option></select></label>
+                      <label class="player-option-control">
+                        <span data-i18n="channelPlaybackEngine">موتور این کانال</span>
+                        <select id="channelPlaybackEngineSelect" class="mini-select">
+                          <option value="default" data-i18n="channelEngineDefault">پیش‌فرض سراسری</option>
+                          <option value="auto" data-i18n="channelEngineAuto">خودکار</option>
+                          <option value="libvlc" data-i18n="channelEngineLibVlc">libVLC</option>
+                          <option value="browser" data-i18n="channelEngineBrowser">مرورگر (HLS.js / HTML5)</option>
+                        </select>
+                      </label>
+                    </section>
+                    <section class="player-options-group">
+                      <h3 class="player-options-heading" data-i18n="playerDisplayGroup">نمایش تصویر</h3>
+                      <label class="player-option-control">
+                        <span data-i18n="videoFit">نحوهٔ نمایش تصویر</span>
+                        <select id="videoFitSelect" class="mini-select">
+                          <option value="default" data-i18n="videoFitChannelDefault">پیش‌فرض سراسری</option>
+                          <option value="contain" data-i18n="videoFitContain">کامل (بدون برش)</option>
+                          <option value="cover" data-i18n="videoFitCover">پر کردن (با برش)</option>
+                          <option value="fill" data-i18n="videoFitFill">کشیدن تصویر</option>
+                        </select>
+                      </label>
+                      <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Hides video only; does not convert a video stream to audio">📻 <span data-i18n="radioMode">رادیو / فقط صدا</span></button>
+                      <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
+                      <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
+                    </section>
+                    <section class="player-options-group">
+                      <h3 class="player-options-heading" data-i18n="playerTracksGroup">صدا و زیرنویس</h3>
+                      <label class="player-option-control"><span data-i18n="audioTrack">صدا</span><select id="audioTrackSelect" class="mini-select"><option value="-1">Default</option></select></label>
+                      <label class="player-option-control">
+                        <span data-i18n="subtitleTrack">زیرنویس</span>
+                        <select id="subtitleTrackSelect" class="mini-select" disabled aria-label="Subtitle track">
+                          <option value="default" data-i18n="subtitleDefault">استفاده از زبان پیش‌فرض</option>
+                          <option value="off" data-i18n="subtitleOff">خاموش</option>
+                        </select>
+                      </label>
+                      <button class="chip-btn chip-btn-sm" id="btnLoadSubtitle" data-i18n="loadLocalSubtitle" title="Load a local SRT or WebVTT subtitle">زیرنویس محلی</button>
+                      <input type="file" id="subtitleFileInput" accept=".srt,.vtt,application/x-subrip,text/vtt" style="display:none" />
+                    </section>
+                    <section class="player-options-group player-tools-group">
+                      <h3 class="player-options-heading" data-i18n="playerToolsGroup">ابزار کانال</h3>
+                      <div class="player-quick-group player-options-quick-group">
+                        <button class="ctl-btn" id="btnFavorite" title="Favorite" aria-label="Favorite">☆</button>
+                        <button class="ctl-btn" id="btnRetry" title="Retry / next mirror" aria-label="Retry or next mirror">↻</button>
+                        <button class="ctl-btn" id="btnPiP" title="Picture in Picture" aria-label="Picture in Picture">⧉</button>
+                        <button class="ctl-btn" id="btnFullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+                        <button class="ctl-btn" id="btnStop" title="Stop" aria-label="Stop">■</button>
+                      </div>
+                      <div class="player-option-actions">
+                        <button class="text-btn" id="btnStreamHeaders" title="Playback headers" data-i18n="streamHeaders">هدرهای پخش</button>
+                        <button class="text-btn" id="btnCopyLink" title="Copy stream link">کپی لینک</button>
+                        <button class="text-btn" id="btnOpenExternal" title="Open in browser">باز کردن در مرورگر</button>
+                        <button class="text-btn" id="btnOpenVlc" title="Open in VLC">VLC</button>
+                        <button class="text-btn" id="btnPinChannel" title="Pin favorite">📌 Pin</button>
+                        <button class="text-btn" id="btnHideChannel" title="Hide channel">🙈 Hide</button>
+                        <button class="chip-btn chip-btn-sm" id="btnKeyboardHelp" data-i18n="keyboardHelpButton" title="Keyboard shortcuts">⌨?</button>
+                      </div>
+                      <div class="player-options-source-label" data-i18n="source">منبع</div>
+                      <div class="player-options-source-info source-info" id="sourceInfo">—</div>
+                    </section>
+                    <section class="player-options-group player-diagnostics-group">
+                      <h3 class="player-options-heading" data-i18n="playerDiagnosticsGroup">وضعیت و آمار پخش</h3>
+                      <div class="stats-line" id="playStats"></div>
+                      <div id="bufferingAdvice" class="playback-advice" role="status" aria-live="polite" hidden></div>
+                      <div id="playbackSessionSummary" class="playback-session-summary" role="group" aria-label="Playback session summary" hidden></div>
+                    </section>
+                  </div>
+                </details>
               </div>
-              <div class="stats-line" id="playStats"></div>
-              <div id="bufferingAdvice" class="playback-advice" role="status" aria-live="polite" hidden></div>
-              <div id="playbackSessionSummary" class="playback-session-summary" role="group" aria-label="Playback session summary" hidden></div>
-
-              <div class="control-row control-row-tertiary">
-                <label class="inline-control">
-                  <span data-i18n="quality">کیفیت</span>
-                  <select id="qualitySelect" class="mini-select">
-                    <option value="auto">Auto</option>
-                  </select>
-                </label>
-                <label class="inline-control">
-                  <span data-i18n="channelPlaybackEngine">موتور این کانال</span>
-                  <select id="channelPlaybackEngineSelect" class="mini-select">
-                    <option value="default" data-i18n="channelEngineDefault">پیش‌فرض سراسری</option>
-                    <option value="auto" data-i18n="channelEngineAuto">خودکار</option>
-                    <option value="libvlc" data-i18n="channelEngineLibVlc">libVLC</option>
-                    <option value="browser" data-i18n="channelEngineBrowser">مرورگر (HLS.js / HTML5)</option>
-                  </select>
-                </label>
-                <label class="inline-control">
-                  <span data-i18n="videoFit">نحوهٔ نمایش تصویر</span>
-                  <select id="videoFitSelect" class="mini-select">
-                    <option value="default" data-i18n="videoFitChannelDefault">پیش‌فرض سراسری</option>
-                    <option value="contain" data-i18n="videoFitContain">کامل (بدون برش)</option>
-                    <option value="cover" data-i18n="videoFitCover">پر کردن (با برش)</option>
-                    <option value="fill" data-i18n="videoFitFill">کشیدن تصویر</option>
-                  </select>
-                </label>
-                <label class="inline-control">
-                  <span data-i18n="audioTrack">صدا</span>
-                  <select id="audioTrackSelect" class="mini-select">
-                    <option value="-1">Default</option>
-                  </select>
-                </label>
-                <label class="inline-control">
-                  <span data-i18n="subtitleTrack">زیرنویس</span>
-                  <select id="subtitleTrackSelect" class="mini-select" disabled aria-label="Subtitle track">
-                    <option value="default" data-i18n="subtitleDefault">استفاده از زبان پیش‌فرض</option>
-                    <option value="off" data-i18n="subtitleOff">خاموش</option>
-                  </select>
-                </label>
-                <button class="chip-btn chip-btn-sm" id="btnLoadSubtitle" data-i18n="loadLocalSubtitle" title="Load a local SRT or WebVTT subtitle">زیرنویس محلی</button>
-                <input type="file" id="subtitleFileInput" accept=".srt,.vtt,application/x-subrip,text/vtt" style="display:none" />
-                <button class="chip-btn chip-btn-sm" id="btnKeyboardHelp" data-i18n="keyboardHelpButton" title="Keyboard shortcuts">⌨?</button>
-                <button class="chip-btn chip-btn-sm" id="btnAudioOnly" title="Hides video only; does not convert a video stream to audio">📻 <span data-i18n="radioMode">رادیو / فقط صدا</span></button>
-                <button class="chip-btn chip-btn-sm" id="btnAlwaysOnTop" title="Always on top">📌 <span data-i18n="alwaysOnTop">همیشه رو</span></button>
-                <button class="chip-btn chip-btn-sm" id="btnMiniPlayer" title="Mini player">▣ <span data-i18n="miniPlayer">مینی</span></button>
               </div>
           </div>
 
@@ -328,7 +344,7 @@
         </div>
 
         <div class="settings-inspector">
-          <aside class="settings-inspector-nav glass">
+          <nav class="settings-inspector-nav glass" aria-label="Settings sections">
             <div class="settings-nav-group" data-i18n="settingsGroupGeneral">عمومی</div>
             <button class="settings-nav-item active" data-settings-panel="appearance">
               <span class="settings-nav-icon">🎨</span>
@@ -364,7 +380,7 @@
               <span class="settings-nav-icon">ℹ️</span>
               <span class="settings-nav-text"><span class="settings-nav-title" data-i18n="aboutApp">درباره</span><span class="settings-nav-desc" data-i18n="aboutDesc">اطلاعات برنامه</span></span>
             </button>
-          </aside>
+          </nav>
 
           <main class="settings-inspector-main glass">
             <!-- Appearance -->
@@ -418,6 +434,15 @@
               <div class="settings-preview-box">
                 <div class="settings-preview-title" data-i18n="preview">پیش‌نمایش</div>
                 <div class="muted" data-i18n="previewHint">تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.</div>
+                <div class="settings-preview-demo" aria-hidden="true">
+                  <div class="settings-preview-mark"><span class="settings-preview-live-dot"></span><span data-i18n="previewLive">در حال پخش</span></div>
+                  <div class="settings-preview-content">
+                    <div class="settings-preview-logo">4K</div>
+                    <div class="settings-preview-copy"><strong data-i18n="previewChannel">نمونهٔ کانال</strong><span data-i18n="previewChannelMeta">زنده · HD</span></div>
+                    <span class="settings-preview-play">▶</span>
+                  </div>
+                  <div class="settings-preview-tags"><span data-i18n="previewTagOne">ورزش</span><span data-i18n="previewTagTwo">علاقه‌مندی</span></div>
+                </div>
               </div>
             </section>
 

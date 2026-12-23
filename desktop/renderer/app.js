@@ -432,6 +432,13 @@
       hideGeo: 'حذف Geo',
       epgOffset: 'افست EPG (دقیقه)',
       maxQuality: 'حداکثر کیفیت',
+      playerMoreOptions: 'تنظیمات و ابزارهای بیشتر',
+      playerMoreOptionsHint: 'کیفیت، تصویر، صدا و ابزارها',
+      playerQualityEngineGroup: 'کیفیت و موتور پخش',
+      playerDisplayGroup: 'نمایش تصویر',
+      playerTracksGroup: 'صدا و زیرنویس',
+      playerToolsGroup: 'ابزارهای کانال',
+      playerDiagnosticsGroup: 'وضعیت و آمار پخش',
       weakNetworkMode: 'حالت اینترنت ضعیف',
       batterySaverMode: 'صرفه‌جویی باتری/منابع',
       preferredAudioLang: 'زبان پیش‌فرض صدا',
@@ -574,6 +581,11 @@
       applySettings: 'اعمال تنظیمات',
       preview: 'پیش‌نمایش',
       previewHint: 'تغییرات تم/فونت/اکسنت را اعمال کنید تا روی کل برنامه اثر بگذارد.',
+      previewLive: 'در حال پخش',
+      previewChannel: 'نمونهٔ کانال',
+      previewChannelMeta: 'زنده · HD',
+      previewTagOne: 'ورزش',
+      previewTagTwo: 'علاقه‌مندی',
       refreshEpg: 'بروزرسانی EPG',
       epgNow: 'EPG / الان',
       clearFavorites: 'پاک کردن علاقه‌مندی‌ها',
@@ -824,6 +836,13 @@
       hideGeo: 'Hide Geo',
       epgOffset: 'EPG offset (minutes)',
       maxQuality: 'Max quality',
+      playerMoreOptions: 'More playback options',
+      playerMoreOptionsHint: 'Quality, display, audio, and tools',
+      playerQualityEngineGroup: 'Quality and playback engine',
+      playerDisplayGroup: 'Video display',
+      playerTracksGroup: 'Audio and subtitles',
+      playerToolsGroup: 'Channel tools',
+      playerDiagnosticsGroup: 'Playback status and stats',
       weakNetworkMode: 'Weak network mode',
       batterySaverMode: 'Battery/resource saver',
       preferredAudioLang: 'Preferred audio language',
@@ -966,6 +985,11 @@
       applySettings: 'Apply settings',
       preview: 'Preview',
       previewHint: 'Apply theme/font/accent changes to affect the whole app.',
+      previewLive: 'ON AIR',
+      previewChannel: 'Sample channel',
+      previewChannelMeta: 'Live · HD',
+      previewTagOne: 'Sports',
+      previewTagTwo: 'Favorite',
       refreshEpg: 'Refresh EPG',
       epgNow: 'EPG / Now',
       clearFavorites: 'Clear favorites',
@@ -8268,13 +8292,28 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const navItems = Array.from(document.querySelectorAll('.settings-nav-item[data-settings-panel]'));
     const panels = Array.from(document.querySelectorAll('.settings-panel[data-settings-panel]'));
     if (!navItems.length || !panels.length) return;
-    navItems.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const panel = btn.getAttribute('data-settings-panel');
-        navItems.forEach(b => b.classList.toggle('active', b === btn));
-        panels.forEach(p => p.classList.toggle('active', p.getAttribute('data-settings-panel') === panel));
-      });
+    panels.forEach(panel => {
+      if (!panel.id) panel.id = `settings-panel-${panel.getAttribute('data-settings-panel')}`;
     });
+    const activatePanel = panelKey => {
+      navItems.forEach(button => {
+        const active = button.getAttribute('data-settings-panel') === panelKey;
+        button.classList.toggle('active', active);
+        if (active) {
+          button.setAttribute('aria-current', 'page');
+          button.setAttribute('aria-controls', `settings-panel-${panelKey}`);
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+      panels.forEach(panel => panel.classList.toggle('active', panel.getAttribute('data-settings-panel') === panelKey));
+    };
+    navItems.forEach(button => {
+      button.setAttribute('aria-controls', `settings-panel-${button.getAttribute('data-settings-panel')}`);
+      button.addEventListener('click', () => activatePanel(button.getAttribute('data-settings-panel')));
+    });
+    const initiallyActive = navItems.find(button => button.classList.contains('active')) || navItems[0];
+    activatePanel(initiallyActive.getAttribute('data-settings-panel'));
   }
 
   function exportRemindersIcs() {

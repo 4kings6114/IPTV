@@ -95,6 +95,32 @@ test('buffering advice and session summary are playback-event driven and session
   assert.match(app, /sessionEngineBreakdown/);
 });
 
+test('player controls are grouped by frequency and remain responsive and accessible', () => {
+  assert.match(html, /class="player-control-main"/);
+  assert.match(html, /id="playerOptionsDisclosure"/);
+  assert.match(html, /data-i18n="playerQualityEngineGroup"/);
+  assert.match(html, /data-i18n="playerTracksGroup"/);
+  assert.match(html, /id="qualitySelect"/);
+  assert.match(html, /id="btnStreamHeaders"/);
+  assert.match(html, /id="playStats"/);
+  assert.match(styles, /\.player-options-content/);
+  assert.match(styles, /@media \(max-width: 760px\)[\s\S]*\.player-control-main/);
+  assert.match(styles, /\.player-controls \[hidden\] \{ display: none !important; \}/);
+  assert.match(styles, /grid-template-columns: 40px minmax\(90px, 240px\) 40px/);
+  assert.match(styles, /@media \(max-width: 760px\)[\s\S]*\.player-controls \.player-control-main \{ flex-direction: column; align-items: center;/);
+});
+
+test('settings inspector includes a visual preview, responsive section navigation, and active navigation semantics', () => {
+  assert.match(html, /<nav class="settings-inspector-nav glass" aria-label="Settings sections">/);
+  assert.match(html, /class="settings-preview-demo"/);
+  assert.match(html, /data-i18n="previewChannel"/);
+  assert.match(styles, /\.settings-preview-demo/);
+  assert.match(styles, /@media \(max-width: 1100px\)[\s\S]*\.settings-inspector-nav[\s\S]*overflow-x: auto/);
+  assert.match(styles, /\.settings-nav-item:focus-visible/);
+  assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
+  assert.match(app, /button\.setAttribute\('aria-controls'/);
+});
+
 test('libVLC fullscreen and mini-player changes resync the native child-window layout', () => {
   assert.match(app, /activeEngine === 'libvlc'[\s\S]{0,260}toggleLibVlcPageFullscreen\(\)/);
   assert.match(app, /function toggleMiniPlayer\(\)[\s\S]*?notifyLibVlcLayoutChange\(\)/);

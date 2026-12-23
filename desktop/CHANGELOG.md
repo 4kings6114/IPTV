@@ -1,5 +1,11 @@
 # 4Kings TV Desktop changelog
 
+## 1.14.7 — Windows test release
+
+- Reorganized the player controls so channel transport and volume have a balanced, prominent layout; less-frequent playback options now live in an accessible expandable panel grouped by purpose.
+- Refined the settings inspector with a responsive section navigator, visible keyboard focus/active state, and a localized appearance preview while preserving the existing visual palette.
+- Includes the libVLC fullscreen and mini-player native layout synchronization fix from 1.14.6.
+
 ## 1.14.6 — Windows test release
 
 - Fixed libVLC fullscreen to use the native player layout API instead of fullscreening only the DOM container.
