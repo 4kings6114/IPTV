@@ -966,3 +966,28 @@ class DataVersionViewTests(unittest.TestCase):
     def test_summary_includes_data_version_line(self):
         text = summary(self._config(), self._report(), self._report()["publication_sha"], initial=False)
         self.assertIn("📦 نسخه داده: archive/playlist-20261222-2045.m3u · rev a8d15e3", text)
+
+
+class DownloadsViewTests(unittest.TestCase):
+    def _config(self):
+        return Config(
+            token="12345:abcdefghijklmnopqrstuvwxyzABCDEFG",
+            repository="4kings6114/IPTV",
+            branch="main",
+        )
+
+    def _report(self):
+        return {
+            "generated_at": "2026-12-22T20:45:47.972882+00:00",
+            "channels": 4825,
+            "publication_sha": "a8d15e3ff872a92db7c9c49e3a5982a600034433",
+        }
+
+    def test_downloads_view_lists_android_windows_and_m3u(self):
+        from local_bot.iptv_bot.views import downloads_view
+
+        text = downloads_view(self._config(), self._report(), self._report()["publication_sha"])
+        self.assertIn("https://github.com/4kings6114/IPTV/releases", text)
+        self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
+        self.assertIn("4825", text)
+        self.assertIn("archive/playlist-20261222-2045.m3u", text)

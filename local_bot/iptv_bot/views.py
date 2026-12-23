@@ -151,6 +151,7 @@ MENU = {
         ["📈 روند", "⚙️ تنظیمات"],
         ["🔁 اصلی + جایگزین دستی", "🌐 داشبورد"],
         ["📦 آخرین نسخه", "🗄 آرشیو"],
+        ["📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u"],
         ["⚙️ راهنما"],
     ],
     "resize_keyboard": True,
@@ -214,6 +215,24 @@ def archive_view(config, report, sha):
         lines.append("آرشیو در دسترس نیست.")
     lines.append("")
     lines.append(raw_url(config, "playlist.m3u"))
+    return "\n".join(lines)
+
+
+def downloads_view(config, report, sha):
+    """Direct download links for the latest Android app, Windows software, and the M3U playlist."""
+    releases = f"https://github.com/{config.repository}/releases"
+    lines = ["📲 دانلودها — آخرین نسخه‌ها"]
+    lines.append(f"🤖 اندروید (APK): {releases}")
+    lines.append(f"💻 ویندوز / دسکتاپ: {releases}")
+    channels = report.get("channels") if isinstance(report, dict) else None
+    lines.append("")
+    lines.append("📄 آخرین فایل پلی‌لیست (M3U)" + (f" — {channels} شبکه" if channels else "") + ":")
+    lines.append(raw_url(config, "playlist.m3u"))
+    archive = archive_name(report) if isinstance(report, dict) else None
+    if archive:
+        lines.append("")
+        lines.append("🗄 نسخهٔ آرشیو تاریخ‌دار (اختیاری):")
+        lines.append(raw_url(config, archive))
     return "\n".join(lines)
 
 
@@ -1068,7 +1087,7 @@ HELP = (
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
     "/status — آخرین وضعیت Update playlist + نتیجهٔ گیت و انتشار Pages\n"
     "/changes — فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شدهٔ آخرین انتشار\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
-    "/version — آخرین نسخهٔ داده (زمان انتشار، شبکه‌ها، فایل آرشیو، commit)\n/archive — فایل آرشیو تاریخ‌دار جدیدترین انتشار\n"
+    "/version — آخرین نسخهٔ داده (زمان انتشار، شبکه‌ها، فایل آرشیو، commit)\n/archive — فایل آرشیو تاریخ‌دار جدیدترین انتشار\n/downloads — لینک دانلود آخرین اندروید، ویندوز و فایل M3U\n"
     "/trigger [force|playback|dry|indian|quick|full] — اجرای دستی ساخت با منوی دکمه (اختیاری؛ پیش‌فرض غیرفعال)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."
