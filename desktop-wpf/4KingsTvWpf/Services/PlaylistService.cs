@@ -20,10 +20,11 @@ public class PlaylistService
 {
     private readonly HttpClient _http;
     private readonly string _cacheDir;
+    private TimeSpan _requestTimeout = TimeSpan.FromSeconds(25);
 
     public PlaylistService(HttpClient? httpClient = null)
     {
-        _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+        _http = httpClient ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         Configure(25, "4KingsTV-WPF/0.61");
 
         _cacheDir = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "4KingsTV-WPF", "cache");
@@ -33,7 +34,9 @@ public class PlaylistService
     public void Configure(int timeoutSeconds, string? userAgent)
     {
         var sec = Math.Clamp(timeoutSeconds <= 0 ? 25 : timeoutSeconds, 5, 120);
-        _http.Timeout = TimeSpan.FromSeconds(sec);
+        // HttpClient.Timeout throws once a request has been sent, which made every later
+        // settings change (and the state save that follows it) fail. Apply it per request.
+        _requestTimeout = TimeSpan.FromSeconds(sec);
 
         var ua = string.IsNullOrWhiteSpace(userAgent) ? "4KingsTV-WPF/0.61" : userAgent.Trim();
         _http.DefaultRequestHeaders.UserAgent.Clear();
@@ -44,6 +47,20 @@ public class PlaylistService
         catch
         {
             _http.DefaultRequestHeaders.UserAgent.ParseAdd("4KingsTV-WPF/0.61");
+        }
+    }
+
+    private async Task<HttpResponseMessage> SendWithTimeoutAsync(HttpRequestMessage request, HttpCompletionOption completion, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(_requestTimeout);
+        try
+        {
+            return await _http.SendAsync(request, completion, timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            throw new TaskCanceledException($"The request timed out after {_requestTimeout.TotalSeconds:0} seconds.", new TimeoutException(ex.Message, ex));
         }
     }
 
@@ -126,7 +143,7 @@ public class PlaylistService
         using var req = new HttpRequestMessage(HttpMethod.Get, api);
         req.Headers.UserAgent.ParseAdd("4KingsTV-WPF/0.61");
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
-        using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+        using var resp = await SendWithTimeoutAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode) return;
 
         await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
@@ -265,7 +282,8 @@ public class PlaylistService
         try
         {
             var url = RawRepo("playlist-version.json");
-            using var resp = await _http.GetAsync(url, ct).ConfigureAwait(false);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            using var resp = await SendWithTimeoutAsync(req, HttpCompletionOption.ResponseContentRead, ct).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode) return null;
             await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
             using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
@@ -327,7 +345,7 @@ public class PlaylistService
                     req.Headers.TryAddWithoutValidation("If-Modified-Since", meta.LastModified);
             }
 
-            using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            using var resp = await SendWithTimeoutAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
 
             if ((int)resp.StatusCode == 304 && !string.IsNullOrWhiteSpace(cachedText))
             {

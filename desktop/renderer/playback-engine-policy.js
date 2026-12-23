@@ -18,8 +18,11 @@
 
   function shouldAttemptAlternativeEngine(input = {}) {
     return input.autoFailover === true && normalizeEnginePreference(input.preference) !== 'browser' &&
-      ['hls.js', 'libvlc'].includes(String(input.activeEngine || '')) &&
-      input.isHls === true &&
+      // HLS can switch between HLS.js and libVLC. Other streams (e.g. raw MPEG-TS)
+      // start in the browser engine and can only move to libVLC.
+      (input.isHls === true
+        ? ['hls.js', 'libvlc'].includes(String(input.activeEngine || ''))
+        : String(input.activeEngine || '') === 'html5-native') &&
       input.alternativeAlreadyTried !== true &&
       ['startup-timeout', 'media', 'unsupported'].includes(String(input.reason || ''));
   }

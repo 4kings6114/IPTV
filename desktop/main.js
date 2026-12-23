@@ -217,7 +217,19 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+// A second copy would share the same profile folder, where Chromium locks storage,
+// so its settings would not be saved. Focus the running window instead.
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) app.quit();
+app.on('second-instance', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+});
+
 app.whenReady().then(() => {
+  if (!hasSingleInstanceLock) return;
   try {
     session.defaultSession.setUserAgent(
       `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 4KingsTV/${app.getVersion()}`
@@ -346,7 +358,8 @@ ipcMain.handle('open-m3u-file', async (event, requestedExtensions) => {
   return { canceled: false, filePath, name: path.basename(filePath), content };
 });
 
-ipcMain.handle('save-text-file', async (_event, { defaultName, content, filters }) => {
+ipcMain.handle('save-text-file', async (event, { defaultName, content, filters } = {}) => {
+  if (!isTrustedRenderer(event)) return { canceled: true };
   const owner = mainWindow || undefined;
   const res = await dialog.showSaveDialog(owner, {
     title: 'Save file',
@@ -676,7 +689,8 @@ ipcMain.handle('cache-epg', async (event, content) => {
   }
 });
 
-ipcMain.handle('open-external', async (_event, url) => {
+ipcMain.handle('open-external', async (event, url) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
     await shell.openExternal(url);
     return { ok: true };
@@ -757,7 +771,8 @@ function setPlaybackPowerLock(active) {
   } catch (_) {}
 }
 
-ipcMain.handle('set-network-preferences', (_event, prefs) => {
+ipcMain.handle('set-network-preferences', (event, prefs) => {
+  if (!isTrustedRenderer(event)) return { ok: false };
   applyNetworkPreferences(prefs || {});
   if (prefs && Object.prototype.hasOwnProperty.call(prefs, 'playbackActive')) {
     setPlaybackPowerLock(!!prefs.playbackActive);
@@ -769,7 +784,8 @@ ipcMain.handle('set-playback-active', (_event, active) => {
   setPlaybackPowerLock(!!active);
   return { ok: true, active: !!active, blocked: _powerSaveBlockerId !== null };
 });
-ipcMain.handle('open-in-vlc', async (_event, url) => {
+ipcMain.handle('open-in-vlc', async (event, url) => {
+  if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
   // Best-effort: try common VLC paths, else fall back to shell.openExternal
   const candidates = process.platform === 'win32'
@@ -786,8 +802,12 @@ ipcMain.handle('open-in-vlc', async (_event, url) => {
       if (cmd.includes('\\') || cmd.includes('/Applications')) {
         if (!fs.existsSync(cmd)) continue;
       }
-      const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
-      child.unref();
+      // A missing or blocked executable is reported through 'error', not thrown.
+      await new Promise((resolve, reject) => {
+        const child = spawn(cmd, [url], { detached: true, stdio: 'ignore' });
+        child.once('error', reject);
+        child.once('spawn', () => { child.unref(); resolve(); });
+      });
       return { ok: true, cmd };
     } catch (_) { /* try next */ }
   }

@@ -105,7 +105,7 @@ function makeAsyncM3uParser(state, onYield) {
 }
 
 test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
-  assert.equal(packageJson.version, '1.15.0');
+  assert.equal(packageJson.version, '1.15.1');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
   assert.equal(packageJson.engines.node, '>=22.22.2');
@@ -212,7 +212,9 @@ test('local playlist import rejects content without supported entries before add
   const openFile = app.slice(app.indexOf('async function openLocalFile'), app.indexOf('function ' , app.indexOf('async function openLocalFile') + 10));
   assert.match(openFile, /await parseM3uAsync\(content\)\)\.length/);
   assert.match(openFile, /invalidPlaylistFile/);
-  assert.ok(openFile.indexOf('parseM3u(content)') < openFile.indexOf('state.customSources.push(src)'));
+  const parsedAt = openFile.indexOf('parseM3uAsync(content)');
+  const addedAt = openFile.indexOf('addLocalSource(src)');
+  assert.ok(parsedAt !== -1 && addedAt !== -1 && parsedAt < addedAt);
 });
 
 test('XMLTV adapter swaps guide data only after successful validation', async () => {

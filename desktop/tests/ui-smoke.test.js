@@ -125,7 +125,7 @@ test('settings inspector includes a visual preview, responsive section navigatio
 
 test('selected Aurora settings redesign uses responsive section tiles and theme-aware cards', () => {
   assert.match(styles, /Settings redesign, selected concept 8: Aurora cards \+ tile navigation/);
-  assert.match(styles, /\.settings-inspector-nav \{[\s\S]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(styles, /\.settings-inspector-nav \{[\s\S]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(styles, /\.settings-nav-item\.active \{[\s\S]*var\(--accent-glow/);
   assert.match(styles, /\.settings-panel \{[\s\S]*radial-gradient\(ellipse at 100% 0%/);
   assert.match(styles, /:root\[data-theme="light"\] \.settings-panel/);

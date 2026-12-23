@@ -1,5 +1,23 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.1 — Windows release
+
+- Fixed Settings opening empty: two stray closing tags pushed the Settings view outside the visible window.
+- Made the settings tiles compact and bring the chosen section into view, so its options are visible in small windows.
+- Replaced the native text prompt, which Electron does not support, with an in-app dialog. Channel actions (rename, pin, hide, lock, reminder), source and profile naming, and channel-number entry work again.
+- Pinned channels are now listed first, and channel numbers of favorites and recents are kept.
+- Play works again after Stop or a failed attempt.
+- Streams the browser engine cannot open, such as raw MPEG-TS, now fall back to the embedded libVLC engine in Auto mode.
+- An active parental lock can no longer be cleared, replaced, or disabled without the PIN.
+- The update check ignores test pre-releases and looks past the 10 newest releases.
+- A local playlist too large for permanent storage no longer stops other settings from being saved.
+- Dropped files are validated before they are added; XMLTV times without seconds are accepted; duplicate reminders with an EPG offset are prevented.
+- Fixed channel-list scroll drift, the unreadable language button, two untranslated settings labels, and the missing active state on the Settings button.
+- The TV guide is refreshed from the network after start-up, and Refresh EPG no longer reloads the old disk cache. An XMLTV file you imported is still kept.
+- Keyboard shortcuts and channel numbers work after clicking a button, and both Pin controls share one state.
+- Starting the app twice focuses the running window instead of opening a copy whose settings are not saved.
+- Opening VLC reports a launch failure instead of raising an unhandled error, and the remaining main-process handlers verify the calling page.
+
 ## 1.15.0 — Windows test release
 
 - Applied the selected Aurora settings redesign: full-width grouped section tiles above the active settings panel, teal focus/selection states, and refreshed gradient cards with theme-aware light styling.

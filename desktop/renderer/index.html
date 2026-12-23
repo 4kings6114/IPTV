@@ -302,9 +302,7 @@
                       <div id="playbackSessionSummary" class="playback-session-summary" role="group" aria-label="Playback session summary" hidden></div>
                     </section>
                   </div>
-                </details>
-              </div>
-              </div>
+              </details>
           </div>
 
           <details class="player-details-disclosure">
@@ -986,6 +984,22 @@
         <button class="btn-primary" id="urlModalOk">افزودن</button>
       </div>
     </div>
+  </div>
+
+  <div class="modal" id="appDialog" aria-hidden="true">
+    <div class="modal-backdrop" id="appDialogBackdrop"></div>
+    <section class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle">
+      <div class="modal-title" id="appDialogTitle"></div>
+      <div class="modal-sub" id="appDialogSub"></div>
+      <label class="field" id="appDialogField">
+        <input type="text" id="appDialogInput" class="field-input" aria-labelledby="appDialogTitle" maxlength="200" autocomplete="off" />
+      </label>
+      <div class="app-dialog-actions" id="appDialogActions"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="appDialogCancel" type="button"></button>
+        <button class="btn-primary" id="appDialogOk" type="button"></button>
+      </div>
+    </section>
   </div>
 
   <div class="modal" id="streamHeadersModal" aria-hidden="true">

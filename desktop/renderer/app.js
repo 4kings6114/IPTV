@@ -582,6 +582,9 @@
       clearRecent: 'پاک کردن اخیر',
       unhideAll: 'نمایش همهٔ کانال‌های پنهان',
       cacheCleared: 'کش پاک شد',
+      ok: 'تأیید',
+      showHidden: 'نمایش کانال‌های پنهان',
+      customSources: 'منابع سفارشی',
       resumed: 'ادامهٔ آخرین پخش',
     },
     en: {
@@ -985,6 +988,9 @@
       clearRecent: 'Clear recent',
       unhideAll: 'Unhide all channels',
       cacheCleared: 'Cache cleared',
+      ok: 'OK',
+      showHidden: 'Show hidden channels',
+      customSources: 'Custom sources',
       resumed: 'Resumed last playback',
     },
   };
@@ -1276,6 +1282,15 @@
     playbackSessionSummary: $('playbackSessionSummary'),
     btnApplySettings: $('btnApplySettings'),
     urlModal: $('urlModal'),
+    appDialog: $('appDialog'),
+    appDialogBackdrop: $('appDialogBackdrop'),
+    appDialogTitle: $('appDialogTitle'),
+    appDialogSub: $('appDialogSub'),
+    appDialogField: $('appDialogField'),
+    appDialogInput: $('appDialogInput'),
+    appDialogActions: $('appDialogActions'),
+    appDialogCancel: $('appDialogCancel'),
+    appDialogOk: $('appDialogOk'),
     urlModalBackdrop: $('urlModalBackdrop'),
     urlModalTitle: $('urlModalTitle'),
     urlModalSub: $('urlModalSub'),
@@ -2012,14 +2027,22 @@
     };
   }
 
+  let persistFailureReported = false;
+
   function persist() {
     try {
       if (state.profileData && state.activeProfileId) state.profileData[state.activeProfileId] = captureProfileSnapshot();
+      const storable = sources => (sources || []).filter(source => source && !source._sessionOnly);
+      const profileData = {};
+      for (const [id, snapshot] of Object.entries(state.profileData || {})) {
+        // The active profile's sources are already stored at the top level; a second copy only eats the quota.
+        profileData[id] = { ...snapshot, customSources: id === state.activeProfileId ? [] : storable(snapshot && snapshot.customSources) };
+      }
       const payload = {
         v: 2,
         lang: state.lang,
         activePackId: state.activePackId,
-        customSources: state.customSources,
+        customSources: storable(state.customSources),
         streamHeaderOverrides: state.streamHeaderOverrides || {},
         favorites: state.favorites,
         recent: state.recent.slice(0, 80),
@@ -2044,7 +2067,7 @@
         keywordAlerts: (state.keywordAlerts || []).slice(0, 50),
         profiles: (state.profiles || [{id:'default',name:'Default'}]).slice(0, 10),
         activeProfileId: state.activeProfileId || 'default',
-        profileData: state.profileData || {},
+        profileData,
         onboardingComplete: !!state.onboardingComplete,
         countryFilter: state.countryFilter || '__all__',
         qualityFilter: state.qualityFilter || '__all__',
@@ -2053,7 +2076,25 @@
         playbackAttempts: (state.playbackAttempts || []).slice(-120).map(({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,bufferMode,bandwidthBps,detail}) => ({id,channelKey,sourceIndex,sourceLabel,status,startedAt,endedAt,durationMs,bufferMode,bandwidthBps,detail})),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch (_) { /* ignore */ }
+      persistFailureReported = false;
+      return true;
+    } catch (error) {
+      if (!persistFailureReported) {
+        persistFailureReported = true;
+        logEvent('error', 'Settings could not be saved: ' + String(error && error.name || 'unknown'));
+      }
+      return false;
+    }
+  }
+
+  // A local playlist that does not fit the storage quota must not stop every
+  // later settings change from being saved: keep it for this session only.
+  function addLocalSource(source) {
+    state.customSources.push(source);
+    if (persist()) { showToast(t('fileLoaded'), 'good'); return; }
+    source._sessionOnly = true;
+    persist();
+    showToast(state.lang === 'fa' ? 'فایل باز شد، اما برای ذخیرهٔ دائمی بزرگ است و پس از بستن برنامه باید دوباره باز شود.' : 'File opened, but it is too large to save; reopen it after restarting the app.', 'warn');
   }
 
   function loadPersisted() {
@@ -2200,6 +2241,12 @@
     // normalize state maps
     state.channelRenames = state.channelRenames && typeof state.channelRenames === 'object' ? state.channelRenames : {};
     state.pinnedChannels = state.pinnedChannels && typeof state.pinnedChannels === 'object' ? state.pinnedChannels : {};
+    // Older builds stored the player's Pin button on the favorite itself.
+    for (const favorite of Object.values(state.favorites || {})) {
+      if (!favorite || !favorite.pinned) continue;
+      if (favorite.key) state.pinnedChannels[favorite.key] = true;
+      delete favorite.pinned;
+    }
     state.lockedGroups = state.lockedGroups && typeof state.lockedGroups === 'object' ? state.lockedGroups : {};
     state.lockedChannels = state.lockedChannels && typeof state.lockedChannels === 'object' ? state.lockedChannels : {};
     state.reminders = Array.isArray(state.reminders) ? state.reminders.slice(0, 200) : [];
@@ -3638,6 +3685,7 @@
   async function loadCustomPack(pack) {
     if (pack._localContent) {
       const entries = await parseM3uAsync(pack._localContent);
+      if (entries.length === 0) throw new Error('Empty playlist');
       await saveCachedPackText(pack.id, pack._localContent);
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
@@ -3721,6 +3769,7 @@
     el.navHome.classList.toggle('active', state.nav === 'home');
     el.navFavorites.classList.toggle('active', state.nav === 'favorites');
     el.navRecent.classList.toggle('active', state.nav === 'recent');
+    if (el.navSettings) el.navSettings.classList.toggle('active', state.nav === 'settings');
     const favN = Object.keys(state.favorites).length;
     el.favCount.textContent = String(favN);
   }
@@ -4053,7 +4102,8 @@
       return;
     }
     // Windowed rendering keeps only viewport rows plus a small overscan in the DOM.
-    const rowHeight = state.settings.viewMode === 'compact' ? 60 : 96;
+    // Fixed row height plus its 4px margin (feature-polish.css).
+    const rowHeight = state.settings.viewMode === 'compact' ? 58 : 92;
     const overscan = 8;
     let lastFirst = -1, lastLast = -1;
     const updateWindow = () => {
@@ -4129,36 +4179,114 @@
       </div>`;
   }
 
-  function promptChannelActions(ch) {
+  // Electron does not implement the native text prompt, so text entry and action menus
+  // use one in-app dialog. Resolves to the entered text, the chosen action id,
+  // or null when dismissed.
+  let appDialogResolve = null;
+
+  function isAppDialogOpen() {
+    return !!(el.appDialog && el.appDialog.classList.contains('show'));
+  }
+
+  function closeAppDialog(result = null) {
+    if (el.appDialog) {
+      el.appDialog.classList.remove('show');
+      el.appDialog.setAttribute('aria-hidden', 'true');
+    }
+    const resolve = appDialogResolve;
+    appDialogResolve = null;
+    if (resolve) resolve(result);
+  }
+
+  function openAppDialog({ title, sub = '', value = null, inputMode = 'text', actions = null }) {
+    closeAppDialog(null);
+    if (!el.appDialog) return Promise.resolve(null);
+    const menu = Array.isArray(actions);
+    el.appDialogTitle.textContent = title;
+    el.appDialogSub.textContent = sub;
+    el.appDialogSub.hidden = !sub;
+    el.appDialogField.hidden = menu;
+    el.appDialogOk.hidden = menu;
+    el.appDialogOk.textContent = t('ok');
+    el.appDialogCancel.textContent = t('cancel');
+    el.appDialogActions.hidden = !menu;
+    el.appDialogActions.replaceChildren();
+    for (const action of (menu ? actions : [])) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn-secondary';
+      button.textContent = action.label;
+      button.addEventListener('click', () => closeAppDialog(action.id));
+      el.appDialogActions.appendChild(button);
+    }
+    el.appDialogInput.value = value === null ? '' : String(value);
+    el.appDialogInput.inputMode = inputMode;
+    el.appDialog.classList.add('show');
+    el.appDialog.setAttribute('aria-hidden', 'false');
+    setTimeout(() => {
+      if (!isAppDialogOpen()) return;
+      if (menu) { const first = el.appDialogActions.querySelector('button'); if (first) first.focus(); }
+      else { el.appDialogInput.focus(); el.appDialogInput.select(); }
+    }, 0);
+    return new Promise(resolve => { appDialogResolve = resolve; });
+  }
+
+  function promptText(title, value = '', inputMode = 'text') {
+    return openAppDialog({ title, value, inputMode });
+  }
+
+  function bindAppDialog() {
+    if (!el.appDialog) return;
+    el.appDialogBackdrop.addEventListener('click', () => closeAppDialog(null));
+    el.appDialogCancel.addEventListener('click', () => closeAppDialog(null));
+    el.appDialogOk.addEventListener('click', () => closeAppDialog(el.appDialogInput.value));
+    el.appDialogInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); closeAppDialog(el.appDialogInput.value); }
+    });
+  }
+
+  async function promptChannelActions(ch) {
     if (!ch) return;
-    const isPinned = !!(state.pinnedChannels && state.pinnedChannels[ch.key]);
-    const isLocked = !!(state.lockedChannels && state.lockedChannels[ch.key]);
-    const isHidden = !!(state.hiddenChannels && state.hiddenChannels[ch.key]);
-    const msg = state.lang === 'fa'
-      ? `عملیات برای: ${channelDisplayName(ch)}\n1 = تغییر نام\n2 = ${isPinned?'برداشتن پین':'پین'}\n3 = ${isHidden?'نمایش':'پنهان کردن'}\n4 = ${isLocked?'باز کردن قفل کانال':'قفل کردن کانال'}\n5 = کپی لینک\n6 = افزودن یادآور (EPG بعدی)`
-      : `Action for: ${channelDisplayName(ch)}\n1 = Rename\n2 = ${isPinned?'Unpin':'Pin'}\n3 = ${isHidden?'Unhide':'Hide'}\n4 = ${isLocked?'Unlock channel':'Lock channel'}\n5 = Copy URL\n6 = Add reminder (next EPG)`;
-    const ans = window.prompt(msg, '1');
-    if (!ans) return;
-    const a = ans.trim();
-    if (a === '1') {
-      const next = window.prompt(state.lang==='fa'?'نام جدید:':'New name:', channelDisplayName(ch));
+    const fa = state.lang === 'fa';
+    const has = map => !!(map && map[ch.key]);
+    const action = await openAppDialog({
+      title: channelDisplayName(ch),
+      sub: fa ? 'یک عملیات را انتخاب کنید' : 'Choose an action',
+      actions: [
+        { id: 'rename', label: fa ? 'تغییر نام' : 'Rename' },
+        { id: 'pin', label: has(state.pinnedChannels) ? (fa ? 'برداشتن پین' : 'Unpin') : (fa ? 'پین' : 'Pin') },
+        { id: 'hide', label: has(state.hiddenChannels) ? (fa ? 'نمایش' : 'Unhide') : (fa ? 'پنهان کردن' : 'Hide') },
+        { id: 'lock', label: has(state.lockedChannels) ? (fa ? 'باز کردن قفل کانال' : 'Unlock channel') : (fa ? 'قفل کردن کانال' : 'Lock channel') },
+        { id: 'copy', label: fa ? 'کپی لینک' : 'Copy URL' },
+        { id: 'remind', label: fa ? 'افزودن یادآور (EPG بعدی)' : 'Add reminder (next EPG)' },
+      ],
+    });
+    const toggle = map => { if (map[ch.key]) delete map[ch.key]; else map[ch.key] = true; };
+    if (action === 'rename') {
+      const next = await promptText(fa ? 'نام جدید:' : 'New name:', channelDisplayName(ch));
       if (next === null) return;
-      const v = String(next).trim();
-      if (!v) delete state.channelRenames[ch.key]; else state.channelRenames[ch.key] = v;
-      persist(); renderChannelList(); updateNowPlayingUI(getChannelByKey(state.playing.channelKey), (getChannelByKey(state.playing.channelKey)||{}).sources?.[state.playing.sourceIndex], state.playing.sourceIndex);
-    } else if (a === '2') {
-      if (isPinned) delete state.pinnedChannels[ch.key]; else state.pinnedChannels[ch.key] = true;
+      const v = next.trim();
+      if (!v || v === ch.name) delete state.channelRenames[ch.key]; else state.channelRenames[ch.key] = v;
       persist(); renderChannelList();
-    } else if (a === '3') {
-      if (isHidden) delete state.hiddenChannels[ch.key]; else state.hiddenChannels[ch.key] = true;
+      const playing = getChannelByKey(state.playing.channelKey);
+      if (playing) updateNowPlayingUI(playing, (playing.sources || [])[state.playing.sourceIndex], state.playing.sourceIndex);
+    } else if (action === 'pin') {
+      toggle(state.pinnedChannels);
       persist(); applyFilter(); renderChannelList();
-    } else if (a === '4') {
-      if (isLocked) delete state.lockedChannels[ch.key]; else state.lockedChannels[ch.key] = true;
-      persist(); renderChannelList();
-    } else if (a === '5') {
+    } else if (action === 'hide') {
+      toggle(state.hiddenChannels);
+      persist(); applyFilter(); renderChannelList();
+    } else if (action === 'lock') {
+      if (isParentalControlLocked()) { showParentalPinRequired(); return; }
+      toggle(state.lockedChannels);
+      persist(); applyFilter(); renderChannelList(); renderParentalStatus();
+      if (state.lockedChannels[ch.key] && !state.settings.parentalEnabled) {
+        showToast(fa ? 'برای اثر کردن قفل، در تنظیمات یک PIN ثبت کنید.' : 'Set a PIN in Settings for the lock to take effect.', 'warn');
+      }
+    } else if (action === 'copy') {
       const url = ch.sources && ch.sources[0] && ch.sources[0].url;
       if (url) navigator.clipboard?.writeText(url).then(()=>showToast(t('linkCopied'), 'good')).catch(()=>{});
-    } else if (a === '6') {
+    } else if (action === 'remind') {
       addReminderForChannel(ch);
     }
   }
@@ -4171,7 +4299,8 @@
     const nn = getNowNextForChannel(ch);
     const target = nn && (nn.next || nn.now);
     if (!target) { showToast(state.lang==='fa'?'EPG برای این کانال موجود نیست':'No EPG available for this channel', 'error'); return; }
-    const id = ch.key + '|' + target.s;
+    // Same id as the guide: based on the unshifted EPG start time.
+    const id = ch.key + '|' + (target.s - epgOffsetMs());
     if ((state.reminders||[]).some(r => r.id === id)) { showToast(state.lang==='fa'?'یادآور قبلاً ثبت شده':'Reminder already exists', 'warn'); return; }
     const overlaps = overlappingReminders(target.s, target.e);
     state.reminders.push({ id, channelKey: ch.key, channelName: channelDisplayName(ch), title: target.t, startMs: target.s, stopMs: target.e, packId: state.activePackId });
@@ -4263,7 +4392,6 @@
         logoUrl: fav.logoUrl || '',
         quality: fav.quality || '',
         sources: fav.sources,
-        number: null,
       };
     }
     // Search in recent
@@ -4283,7 +4411,6 @@
         logoUrl: rec.logoUrl || '',
         quality: rec.quality || '',
         sources: rec.sources,
-        number: null,
       };
     }
     return null;
@@ -4332,7 +4459,8 @@
       // If already playing, don't failover
       if (!el.video.paused && el.video.currentTime > 0.2) return;
       logEvent('warn', `Startup timeout (${ms}ms) on mirror ${sourceIndex + 1}/${(cur.sources||[]).length} for ${cur.name || ''}`);
-      if (hlsInstance && tryAlternativePlaybackFallback(cur, sourceIndex, 'startup-timeout')) return;
+      if (hlsInstance ? tryAlternativePlaybackFallback(cur, sourceIndex, 'startup-timeout')
+        : tryLibVlcPlaybackFallback(cur, sourceIndex, 'startup-timeout')) return;
       try { if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; } } catch(_){}
       failoverToNextMirror(cur, 'timeout');
     }, ms);
@@ -4510,15 +4638,16 @@
     libVlcFallbackSources.add(sourceIndex);
     const requestId = playbackRequestId;
     clearStartupWatchdog();
-    finishPlaybackAttempt('failed', `HLS.js ${reason}; trying embedded libVLC`);
+    const failedEngine = state.playing.activeEngine === 'hls.js' ? 'HLS.js' : 'HTML5';
+    finishPlaybackAttempt('failed', `${failedEngine} ${reason}; trying embedded libVLC`);
     beginPlaybackAttempt(channel, sourceIndex);
     try { if (hlsInstance) hlsInstance.destroy(); } catch (_) { /* best effort */ }
     hlsInstance = null;
     try { el.video.pause(); el.video.removeAttribute('src'); el.video.load(); } catch (_) {}
     libVlcIsPlaying = false;
     const fa = state.lang === 'fa';
-    showToast(fa ? 'HLS.js ناموفق بود؛ در حال امتحان libVLC داخل برنامه…' : 'HLS.js failed; trying the embedded libVLC engine…', 'warn');
-    logEvent('warn', `Engine fallback: HLS.js -> embedded libVLC on mirror ${sourceIndex + 1} (${reason})`);
+    showToast(fa ? `${failedEngine} ناموفق بود؛ در حال امتحان libVLC داخل برنامه…` : `${failedEngine} failed; trying the embedded libVLC engine…`, 'warn');
+    logEvent('warn', `Engine fallback: ${failedEngine} -> embedded libVLC on mirror ${sourceIndex + 1} (${reason})`);
     return startEmbeddedLibVlc(channel, sourceIndex, url, requestId);
   }
 
@@ -4779,7 +4908,7 @@
     renderPlayStats();
 
     // Smart mirror QoS: pick fastest mirror (desktop-feasible best-effort) before first attempt.
-    if (state.settings && state.settings.smartMirrorQos && (channel.sources||[]).length > 1 && !opts.forceSourceIndex) {
+    if (state.settings && state.settings.smartMirrorQos && (channel.sources||[]).length > 1 && !Number.isFinite(opts.forceSourceIndex)) {
       try {
         const bestIdx = await pickBestMirrorIndex(channel, channel.sources);
         if (requestId !== playbackRequestId) return;
@@ -5637,6 +5766,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (key) playChannelByKey(key);
       return;
     }
+    if (!hlsInstance && !el.video.getAttribute('src')) {
+      // Stop and failed attempts release the media source, so play() alone does nothing.
+      playChannelByKey(state.playing.channelKey);
+      return;
+    }
     if (el.video.paused) {
       const p = el.video.play();
       if (p && p.catch) p.catch(() => {});
@@ -5953,7 +6087,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.pageSubtitle.textContent = t('officialRepo');
 
     const items = Object.values(state.favorites)
-      .sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.savedAt || 0) - (a.savedAt || 0)))
+      .sort((a, b) => (Number(!!state.pinnedChannels[b.key]) - Number(!!state.pinnedChannels[a.key])) || ((b.savedAt || 0) - (a.savedAt || 0)))
       .map(f => ({
         key: f.key,
         packId: f.packId || '',
@@ -6488,10 +6622,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         }
         const id = 'local_' + hashKey((res.filePath || name) + '|' + Date.now());
         const src = { id, name, url: '', content, _local: true };
-        state.customSources.push(src);
-        persist();
+        addLocalSource(src);
         renderPacks();
-        showToast(t('fileLoaded'), 'good');
         await selectPack(id);
       } catch (err) {
         console.error(err);
@@ -6514,10 +6646,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         const name = file.name || 'Local M3U';
         const id = 'local_' + hashKey(name + '|' + Date.now());
         const src = { id, name, url: '', content, _local: true };
-        state.customSources.push(src);
-        persist();
+        addLocalSource(src);
         renderPacks();
-        showToast(t('fileLoaded'), 'good');
         await selectPack(id);
       };
       input.click();
@@ -6655,7 +6785,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function renderSettings(options = {}) {
     if (options.applyControls !== false) applySettingsToUI();
     updateEmbeddedEngineStatus({ available: libVlcAvailable, bundled: libVlcRuntimeBundled, reason: libVlcStatusReason });
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '—');
     if (el.settingLastSync) {
       const meta = formatBuildMetaShort(state.buildMeta);
       el.settingLastSync.textContent = meta || (state.lang === 'fa' ? 'نامشخص' : 'Unknown');
@@ -6743,11 +6873,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       });
     });
     el.customSourcesList.querySelectorAll('[data-rename-source]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-rename-source');
         const src = (state.customSources || []).find(s => s.id === id);
         if (!src) return;
-        const next = prompt(state.lang === 'fa' ? 'نام جدید منبع:' : 'New source name:', src.name || '');
+        const next = await promptText(state.lang === 'fa' ? 'نام جدید منبع:' : 'New source name:', src.name || '');
         if (next === null) return;
         src.name = String(next).trim() || src.name || 'Custom';
         persist(); renderPacks(); renderCustomSourcesList();
@@ -6861,6 +6991,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         Math.min(40, (Number(state.watchHabits && state.watchHabits[ch.key] && state.watchHabits[ch.key][hour]) || 0) * 8);
       arr.sort((a,b) => score(b) - score(a) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
     }
+    const pinned = state.pinnedChannels || {};
+    if (Object.keys(pinned).length) arr.sort((a,b) => (pinned[b.key] ? 1 : 0) - (pinned[a.key] ? 1 : 0));
     return arr;
   }
 
@@ -6883,6 +7015,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (!state.settings || !state.settings.parentalEnabled) return false;
     if (state.parentalUnlocked) return false;
     return isChannelLocked(ch);
+  }
+  // While a PIN lock is active, the controls that would remove it need the PIN too.
+  function isParentalControlLocked() {
+    return !!(state.settings && state.settings.parentalEnabled && state.parentalPinHash && state.parentalPinSalt && !state.parentalUnlocked);
+  }
+  function showParentalPinRequired() {
+    showToast(state.lang === 'fa' ? 'ابتدا در تنظیمات والدین، PIN فعلی را وارد و قفل را باز کنید.' : 'Unlock with the current PIN in parental settings first.', 'error');
   }
   function channelHasEpg(ch) {
     if (!ch) return false;
@@ -7329,14 +7468,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.updateStatus.textContent = t('checkingUpdate');
     if (el.updateLatest) el.updateLatest.textContent = '';
     try {
-      const res = await fetch('https://api.github.com/repos/4kings6114/IPTV/releases?per_page=10', {
+      const res = await fetch('https://api.github.com/repos/4kings6114/IPTV/releases?per_page=100', {
         headers: { 'Accept': 'application/vnd.github+json' },
         cache: 'no-store'
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const releases = await res.json();
       const desktopReleases = (Array.isArray(releases) ? releases : [])
-        .filter(r => r && typeof r.tag_name === 'string' && /^desktop-v\d/i.test(r.tag_name) && !r.draft);
+        .filter(r => r && typeof r.tag_name === 'string' && /^desktop-v\d/i.test(r.tag_name) && !r.draft && !r.prerelease);
       desktopReleases.sort((a,b) => compareVersions(b.tag_name, a.tag_name));
       const latest = desktopReleases[0] || null;
       if (!latest) throw new Error('No desktop release found');
@@ -7416,9 +7555,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   function updateUpdateUI() {
-    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
+    if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '—');
     if (el.updateStatus && !state.updateInfo) {
-      const base = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.2');
+      const base = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '—');
       el.updateStatus.textContent = base;
       fetchDataVersion().then((dv) => {
         if (dv && el.updateStatus && !state.updateInfo) {
@@ -7459,7 +7598,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     return {
       schema: 2,
       app: '4KingsTV-Desktop',
-      appVersion: window._appVersion || '1.14.2',
+      appVersion: window._appVersion || '',
       exportedAt: new Date().toISOString(),
       lang: state.lang,
       activePackId: state.activePackId,
@@ -8084,9 +8223,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function parseEpgDate(s){
     // XMLTV: 20261210120000 +0000
     if (!s) return null;
-    const m = String(s).trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4})?/);
+    const m = String(s).trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
     if (!m) return null;
-    const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${m[7] ? (m[7].slice(0,3)+':'+m[7].slice(3)) : 'Z'}`;
+    const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || '00'}${m[7] ? (m[7].slice(0,3)+':'+m[7].slice(3)) : 'Z'}`;
     const d = new Date(iso);
     return isNaN(d.getTime()) ? null : d;
   }
@@ -8097,6 +8236,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     } catch (_) { return false; }
   }
 
+  const EPG_LOCAL_GUIDE_KEY = '4kings_desktop_epg_local';
   async function fetchEpg(preloadedXml = '', preloadedSource = '', skipCache = false) {
     if (state.epg.loading) return false;
     const hasProvidedXml = typeof preloadedXml === 'string' && preloadedXml.length > 0;
@@ -8214,7 +8354,19 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       Object.keys(map).forEach(k => map[k].sort((a,b)=>a.s-b.s));
       state.epg.map = map;
       state.epg.loaded = true;
-      state.epg.lastFetch = Date.now();
+      const fromCache = sourceUrl === 'local compressed cache';
+      if (!fromCache) {
+        try {
+          if (hasProvidedXml) localStorage.setItem(EPG_LOCAL_GUIDE_KEY, '1');
+          else localStorage.removeItem(EPG_LOCAL_GUIDE_KEY);
+        } catch (_) {}
+      }
+      // The disk cache has no age, so show it at once but still ask the network for a newer guide.
+      // A guide the user imported from a file is kept as is.
+      let refreshCachedGuide = fromCache;
+      try { if (localStorage.getItem(EPG_LOCAL_GUIDE_KEY)) refreshCachedGuide = false; } catch (_) {}
+      state.epg.lastFetch = refreshCachedGuide ? 0 : Date.now();
+      if (refreshCachedGuide) setTimeout(() => { fetchEpg().catch(() => {}); }, 4000);
       if (window.desktopAPI && window.desktopAPI.cacheEpg && sourceUrl !== 'local compressed cache') {
         window.desktopAPI.cacheEpg(xmlText).catch(() => {});
       }
@@ -8401,7 +8553,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     };
     navItems.forEach(button => {
       button.setAttribute('aria-controls', `settings-panel-${button.getAttribute('data-settings-panel')}`);
-      button.addEventListener('click', () => activatePanel(button.getAttribute('data-settings-panel')));
+      button.addEventListener('click', () => {
+        const panelKey = button.getAttribute('data-settings-panel');
+        activatePanel(panelKey);
+        // Small windows can leave the chosen panel below the fold, which looks like nothing happened.
+        const panel = document.getElementById(`settings-panel-${panelKey}`);
+        if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.6) panel.scrollIntoView({ block: 'start' });
+      });
     });
     const initiallyActive = navItems.find(button => button.classList.contains('active')) || navItems[0];
     activatePanel(initiallyActive.getAttribute('data-settings-panel'));
@@ -8684,7 +8842,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   function commitNumberJump() {
-    const buf = String(state.numberJumpBuffer || '').trim();
+    const buf = String(state.numberJumpBuffer || '').trim()
+      .replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x06f0))
+      .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
     state.numberJumpBuffer = '';
     if (!buf) return;
     const n = parseInt(buf, 10);
@@ -8744,8 +8904,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (el.epgGuideSearch) el.epgGuideSearch.addEventListener('input', debounce(renderEpgGuide, 180));
     if (el.epgGuideNowOnly) el.epgGuideNowOnly.addEventListener('change', renderEpgGuide);
     if (el.btnCloseEpgGuide) el.btnCloseEpgGuide.addEventListener('click', () => { if (el.epgGuidePanel) el.epgGuidePanel.style.display = 'none'; });
-    if (el.btnNumberJump) el.btnNumberJump.addEventListener('click', () => {
-      const v = window.prompt(state.lang==='fa'?'شماره کانال:':'Channel number:', state.numberJumpBuffer || '');
+    if (el.btnNumberJump) el.btnNumberJump.addEventListener('click', async () => {
+      const v = await promptText(state.lang==='fa'?'شماره کانال:':'Channel number:', state.numberJumpBuffer || '', 'numeric');
       if (v === null) return; state.numberJumpBuffer = String(v).trim(); commitNumberJump();
     });
 
@@ -8754,6 +8914,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const unlockBtn = document.getElementById('btnUnlockParental');
     const clearPinBtn = document.getElementById('btnClearPin');
     if (setPinBtn) setPinBtn.addEventListener('click', async () => {
+      if (isParentalControlLocked()) { showParentalPinRequired(); return; }
       const inp = document.getElementById('parentalPinInput');
       const pin = String(inp && inp.value || '').trim();
       if (!/^\d{4}$/.test(pin)) { showToast(state.lang==='fa'?'PIN باید ۴ رقم باشد':'PIN must be 4 digits', 'error'); return; }
@@ -8775,6 +8936,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       else showToast(state.lang==='fa'?'PIN اشتباه است':'Wrong PIN', 'error');
     });
     if (clearPinBtn) clearPinBtn.addEventListener('click', () => {
+      if (isParentalControlLocked()) { showParentalPinRequired(); return; }
       state.parentalPinHash = ''; state.parentalPinSalt = ''; state.parentalUnlocked = false; state.settings.parentalEnabled = false;
       const pe = document.getElementById('settingParentalEnabled'); if (pe) pe.checked = false;
       persist(); renderParentalStatus(); showToast(state.lang==='fa'?'PIN حذف شد':'PIN cleared', 'good');
@@ -8785,19 +8947,19 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const btnDeleteProfile = document.getElementById('btnDeleteProfile');
     const profileSelect = document.getElementById('profileSelect');
     if (profileSelect) profileSelect.addEventListener('change', () => { switchActiveProfile(profileSelect.value).catch(() => {}); });
-    if (btnAddProfile) btnAddProfile.addEventListener('click', () => {
+    if (btnAddProfile) btnAddProfile.addEventListener('click', async () => {
       if ((state.profiles || []).length >= 10) { showToast(state.lang === 'fa' ? 'حداکثر ۱۰ پروفایل مجاز است' : 'Up to 10 profiles are supported', 'warn'); return; }
-      const name = window.prompt(state.lang==='fa'?'نام پروفایل:':'Profile name:', 'Profile ' + ((state.profiles||[]).length+1));
-      if (!name) return;
+      const name = await promptText(state.lang==='fa'?'نام پروفایل:':'Profile name:', 'Profile ' + ((state.profiles||[]).length+1));
+      if (!name || !name.trim()) return;
       const id = 'p_' + Date.now().toString(36);
       state.profiles.push({id, name: name.trim()});
       state.profileData[id] = createEmptyProfileSnapshot();
       persist(); renderProfilesUi();
       switchActiveProfile(id).catch(() => {});
     });
-    if (btnRenameProfile) btnRenameProfile.addEventListener('click', () => {
+    if (btnRenameProfile) btnRenameProfile.addEventListener('click', async () => {
       const p = (state.profiles||[]).find(x=>x.id===state.activeProfileId); if(!p) return;
-      const name = window.prompt(state.lang==='fa'?'نام جدید:':'New name:', p.name); if(name===null) return; p.name = String(name).trim()||p.name; persist(); renderProfilesUi();
+      const name = await promptText(state.lang==='fa'?'نام جدید:':'New name:', p.name); if(name===null) return; p.name = String(name).trim()||p.name; persist(); renderProfilesUi();
     });
     if (btnDeleteProfile) btnDeleteProfile.addEventListener('click', async () => {
       if ((state.profiles||[]).length <= 1) return;
@@ -8833,8 +8995,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // numeric channel jump
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      const typing = ['input', 'textarea', 'select', 'button', 'a'].includes(tag) || (e.target && e.target.isContentEditable);
-      if (typing || e.ctrlKey || e.metaKey || e.altKey || (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show'))) return;
+      const typing = ['input', 'textarea', 'select'].includes(tag) || (e.target && e.target.isContentEditable);
+      if (typing || e.ctrlKey || e.metaKey || e.altKey || isAppDialogOpen() || (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show'))) return;
       if (/^[0-9]$/.test(e.key)) {
         state.numberJumpBuffer = String(state.numberJumpBuffer||'') + e.key;
         showNumberJumpOsd('CH ' + state.numberJumpBuffer);
@@ -9111,19 +9273,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const key = state.selectedChannelKey || state.playing.channelKey;
       const ch = getChannelByKey(key);
       if (!ch) return;
-      if (!state.favorites[key]) {
-        state.favorites[key] = {
-          key: ch.key, name: ch.name, logoUrl: ch.logoUrl || '', group: ch.group || '',
-          quality: ch.quality || '', packId: ch.packId || state.activePackId,
-          sources: (ch.sources || []).slice(0, 8), savedAt: Date.now(), pinned: true,
-        };
-      } else {
-        state.favorites[key].pinned = !state.favorites[key].pinned;
-      }
+      // Same pin state as the channel menu, so both controls always agree.
+      state.pinnedChannels = state.pinnedChannels || {};
+      const pinned = !state.pinnedChannels[key];
+      if (pinned) state.pinnedChannels[key] = true;
+      else delete state.pinnedChannels[key];
       persist();
-      renderChannelList();
       if (state.nav === 'favorites') showFavorites();
-      const pinned = !!(state.favorites[key] && state.favorites[key].pinned);
+      else { applyFilter(); renderChannelList(); }
       showToast(pinned ? (state.lang==='fa'?'پین شد':'Pinned') : (state.lang==='fa'?'پین برداشته شد':'Unpinned'), 'good');
     });
     if (el.btnUnhideAll) el.btnUnhideAll.addEventListener('click', () => {
@@ -9232,10 +9389,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const btnShowBuildChanges = document.getElementById('btnShowBuildChanges');
     if (btnShowBuildChanges) btnShowBuildChanges.addEventListener('click', showLatestBuildChanges);
     const btnRefreshEpg = document.getElementById('btnRefreshEpg');
-    if (btnRefreshEpg) btnRefreshEpg.addEventListener('click', () => {
-      state.epg.loaded = false; state.epg.loading = false; state.epg.lastFetch = 0; state.epg.map = {};
-      fetchEpg();
+    if (btnRefreshEpg) btnRefreshEpg.addEventListener('click', async () => {
+      if (!state.epg.loading) state.epg.lastFetch = 0;
       showToast(state.lang==='fa'?'در حال دریافت EPG...':'Fetching EPG...', 'good');
+      if (state.epg.loading) return;
+      // Skips the disk cache; the current guide stays in place until a new one is parsed.
+      const updated = await fetchEpg('', '', true);
+      if (!updated) showToast(state.lang==='fa'?'دریافت EPG ناموفق بود':'Could not refresh the EPG', 'bad');
     });
     if (el.btnClearCache) el.btnClearCache.addEventListener('click', async () => {
       state.packCache.clear();
@@ -9323,8 +9483,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (sv('settingReminderLeadSeconds') !== undefined) state.settings.reminderLeadSeconds = window.ReminderCalendarPolicy.normalizeReminderLeadSeconds(sv('settingReminderLeadSeconds'));
       if (sv('settingSubtitleSize') !== undefined) state.settings.subtitleSize = window.SubtitleTrackPolicy.normalizeSubtitleSize(sv('settingSubtitleSize'));
       if (sv('settingSubtitleDelay') !== undefined) state.settings.subtitleDelayMs = window.SubtitleTrackPolicy.normalizeSubtitleDelay(sv('settingSubtitleDelay'));
-      if (sc('settingKidsMode') !== undefined) state.settings.kidsMode = sc('settingKidsMode');
-      if (sc('settingParentalEnabled') !== undefined) state.settings.parentalEnabled = sc('settingParentalEnabled');
+      const nextKidsMode = sc('settingKidsMode');
+      const nextParentalEnabled = sc('settingParentalEnabled');
+      if (isParentalControlLocked()) {
+        if ((nextKidsMode !== undefined && nextKidsMode !== !!state.settings.kidsMode) || nextParentalEnabled === false) showParentalPinRequired();
+      } else {
+        if (nextKidsMode !== undefined) state.settings.kidsMode = nextKidsMode;
+        if (nextParentalEnabled !== undefined) state.settings.parentalEnabled = nextParentalEnabled;
+      }
       normalizeSettings();
       applySettingsToUI();
       applyPreferredSubtitleTrack();
@@ -9358,9 +9524,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (!/\.(m3u8?|txt)$/i.test(name)) return;
       const content = await f.text();
       if (!content.trim()) return;
+      if (!(await parseM3uAsync(content)).length) { showToast(t('invalidPlaylistFile'), 'error'); return; }
       const id = 'local_' + hashKey(name + '|' + Date.now());
-      state.customSources.push({ id, name, url: '', content, _local: true });
-      persist(); renderPacks(); showToast(t('fileLoaded'), 'good'); await selectPack(id);
+      addLocalSource({ id, name, url: '', content, _local: true });
+      renderPacks(); await selectPack(id);
     });
 
     if (window.desktopAPI && window.desktopAPI.onTrayCommand) {
@@ -9735,6 +9902,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function bindEvents() {
     bindExtraFeatures();
+    bindAppDialog();
     let channelListResizeFrame = 0;
     window.addEventListener('resize', () => {
       if (channelListResizeFrame) return;
@@ -9935,6 +10103,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (!ch) return;
       // Don't failover if we just cleared src
       if (!el.video.getAttribute('src') && !el.video.currentSrc) return;
+      // Chromium cannot demux raw MPEG-TS and some other containers; libVLC can.
+      if (tryLibVlcPlaybackFallback(ch, state.playing.sourceIndex, 'unsupported')) return;
       console.warn('Video element error, failing over');
       failoverToNextMirror(ch, 'video-error');
     });
@@ -9942,9 +10112,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      const typing = ['input', 'textarea', 'select', 'button', 'a'].includes(tag) || (e.target && e.target.isContentEditable);
+      const typing = ['input', 'textarea', 'select'].includes(tag) || (e.target && e.target.isContentEditable);
+      // A clicked button keeps focus: leave it Space and Enter, but let other shortcuts through.
+      const activatesControl = ['button', 'a', 'summary'].includes(tag) && (e.key === ' ' || e.key === 'Enter');
 
       if (e.key === 'Escape') {
+        if (isAppDialogOpen()) { closeAppDialog(null); return; }
         if (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show')) { setKeyboardShortcutsOpen(false); return; }
         if (el.streamHeadersModal && el.streamHeadersModal.classList.contains('show')) { closeStreamHeadersModal(); return; }
         if (el.urlModal && el.urlModal.classList.contains('show')) { closeUrlModal(); return; }
@@ -9963,6 +10136,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (typing) { e.target.blur(); return; }
         return;
       }
+      if (isAppDialogOpen()) return;
       if (el.keyboardShortcutsModal && el.keyboardShortcutsModal.classList.contains('show')) return;
       if (!typing && e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
@@ -9975,7 +10149,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (typing) return;
+      if (typing || activatesControl) return;
 
       const k = (e.key || '').toLowerCase();
       const shortcutAction = window.KeyboardShortcutPolicy.actionForKey(state.settings.keyboardShortcuts, e.code);
@@ -10079,6 +10253,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // is no longer part of the Windows desktop catalog; remove any old local copy.
     clearRetiredIndianPackCache();
     normalizeSettings();
+    state.profileData[state.activeProfileId] = captureProfileSnapshot();
     connectEmbeddedEngineEvents();
     applySettingsToUI();
     bindEvents();
@@ -10099,7 +10274,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         }
       }
     } catch (_) { /* ignore */ }
-    if (!window._appVersion) window._appVersion = '1.14.2';
+    if (!window._appVersion) window._appVersion = '';
 
     // Always-on-top initial state
     try {
