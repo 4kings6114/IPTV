@@ -101,7 +101,7 @@
     title: رادیو - پخش رادیویی, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
     links: ['/radio-programs', '/schedule/radio.html#live-now', '/schedule/radio/79', '/schedule/radio/79/2005/3/21', '/schedule/radio/79/2006/3/21', '/schedule/radio/79/2007/3/21', '/schedule/radio/79/2008/3/20', '/schedule/radio/79/2009/3/21', '/schedule/radio/79/2010/3/21', '/schedule/radio/79/2011/3/21', '/schedule/radio/79/2012/3/20', '/schedule/radio/79/2013/3/21', '/schedule/radio/79/2014/3/21', '/schedule/radio/79/2015/3/21', '/schedule/radio/79/2016/3/20']
     ld+json: 0
-  https://www.radiofarda.com/schedule/tv.html -> 200, 124730 bytes
+  https://www.radiofarda.com/schedule/tv.html -> 200, 124731 bytes
     title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
     links: ['/radio-programs', '/schedule/radio.html#live-now', '/schedule/tv/97', '/schedule/tv/97/2015/3/21', '/schedule/tv/97/2016/3/20', '/schedule/tv/97/2017/3/21', '/schedule/tv/97/2018/3/21', '/schedule/tv/97/2019/3/21', '/schedule/tv/97/2020/3/20', '/schedule/tv/97/2021/3/21', '/schedule/tv/97/2022/3/21', '/schedule/tv/97/2023/3/21', '/schedule/tv/97/2024/3/20', '/schedule/tv/97/2025/3/21', '/schedule/tv/97/2026/10/23']
     ld+json: 0
@@ -116,7 +116,7 @@
 === VOA Persian ===
   https://www.voanews.com/persian -> 404, 2000 bytes
   https://www.voanews.com/z/3521 -> 404, 2000 bytes
-  https://ir.voanews.com/ -> 200, 139154 bytes
+  https://ir.voanews.com/ -> 200, 140170 bytes
     links: ['/a/latvian-citizens-germany-sabotage-manufactures-drone-russia/8239233.html', '/programs/tv', '/schedule/tv.html#live-now', '/voa-tv-satellite-frequencies']
 
 === Sepehr full-day titles for ids 41/54/55/62 ===
@@ -185,4 +185,229 @@
     - نشان اذان
     - سخنان رهبر شهید
   id=62: 0 items, 0 unique
+
+=== BBC root: service names + ids ===
+  service links with names: 184
+    p00fzl6h: 
+    p00fzl6j: 
+    p00fzl6k: 
+    p00fzl6l: 
+    p00fzl6p: 
+    p00fzl6r: 
+    p00fzl6s: 
+    p00fzl6q: 
+    p00zskxc: 
+    p00fzl6t: 
+    p00fzl6v: 
+    p013blmc: 
+    p00fzl6w: 
+    p00fzl6x: 
+    p00fzl6y: 
+    p00fzl6z: 
+    p013bkc7: 
+    p00fzl70: 
+    p00fzl71: 
+    p00fzl6m: 
+    p00fzl72: 
+    p00fzl97: 
+    p015pksy: 
+    p00fzl99: 
+    p06ngcbm: 
+    p00fzl9d: 
+    p06ngc52: 
+    p00fzl95: 
+    p01kv7xf: 
+    p00fzl6b: 
+    p01kv81d: 
+    p00fzl9r: 
+    p01kv86b: 
+    p00fzl9s: 
+    p01kv8yz: 
+    p00fzl9g: 
+    p00fzl9h: 
+    p00fzl9j: 
+    p00fzl9k: 
+    p00fzl9l: 
+    p00fzl9m: 
+    p00fzl9n: 
+    p00fzl6g: 
+    p01kv924: 
+    p00fzl73: 
+    p00fzl67: 
+    p020dmkf: 
+    p06kvypx: 
+    p06p396y: 
+    p0f61j1t: 
+    p00fzl86: 
+    p00fzl64: 
+    p0hyc2r0: 
+    p080kbtk: 
+    p00fzl8v: 
+    p00fzl8t: 
+    p0hyc31m: 
+    p00fzl7j: 
+    p00fzl7l: 
+    p00fzl7g: 
+    p00fzl7h: 
+    p0kpw9wk: 
+    p0kpw9z6: 
+    p00fzl65: 
+    p0nkl37k: 
+    p00fzl68: 
+    p02y9hr1: 
+    p02y9px0: 
+    p02y9rxx: 
+    p02y9rvj: 
+    p02y9rgr: 
+    p00fzl9p: 
+    p02y9rlv: 
+    p02zbmb3: 
+    p02y9s47: 
+    p02jf21y: 
+    p07l9mpn: 
+    p0h7380w: 
+    p00fzl8b: 
+    p00fzl8j: 
+    p00fzl8g: 
+    p00fzl8d: 
+    p05pkt1d: 
+    p00fzl81: 
+    p00fzl8w: 
+    p00fzl7m: 
+    p00fzl8x: 
+    p00fzl8y: 
+    p00fzl7b: 
+    p00fzl74: 
+    p00fzl75: 
+    p00fzl76: 
+    p00fzl77: 
+    p00fzl78: 
+    p00fzl79: 
+    p00fzl7c: 
+    p00fzl7d: 
+    p00fzl7f: 
+    p00fzl7n: 
+    p00fzl7p: 
+    p00fzl7q: 
+    p00fzl7r: 
+    p00fzl7s: 
+    p00fzl7t: 
+    p00fzl7v: 
+    p00fzl7w: 
+    p00fzl7x: 
+    p00fzl7y: 
+    p00fzl6f: 
+    p00fzl7z: 
+    p00fzl80: 
+    p00fzl82: 
+    p00fzl83: 
+    p00fzl84: 
+    p00fzl85: 
+    p00fzl8c: 
+    p00fzl8h: 
+    p00fzl8k: 
+    p00fzl8l: 
+    p0356spd: 
+    p00fzl8m: 
+    p00fzl8n: 
+    p00fzl8p: 
+    p00fzl8q: 
+    p00fzl8r: 
+    p00fzl93: 
+    p00fzl96: 
+    p00fzl8z: 
+    p00fzl9f: 
+    p00fzl90: 
+    p09z27yx: 
+    p09z27x6: 
+    p069dkfn: 
+    p069dkd6: 
+    p069dk90: 
+    p069dk6p: 
+    p069dkhc: 
+    p069dkcl: 
+    p069dkbw: 
+    p00fzl6n: 
+    p01b9l9w: 
+    p00fzl98: 
+    p00fzl9b: 
+    p01b9lc4: 
+    p00fzl9c: 
+    p015c0hm: 
+    p00fzl7k: 
+    p00fzl8f: 
+    p00rfdrb: 
+    p07nkf54: 
+    p00fzl69: 
+    p00hvstl: 
+    p00hvs4d: 
+    p00hvsrp: 
+    p00fzl6c: 
+    p00fzl6d: 
+    p031h0bc: 
+    p00fzl87: 
+    p093xs25: 
+    p00fzl88: 
+    p0572jvl: 
+    p00fzl89: 
+    p07khbpl: 
+    p00fzl66: 
+    p0424m0t: 
+    p078jk57: 
+    p048pnmp: 
+    p03hn7kw: 
+    p00fzl92: 
+    p00fzl8s: 
+    p00fzl94: 
+    p00lx701: 
+    p00lx7d3: 
+    p00lx76x: 
+    p00fzlb3: 
+    p00fzlb7: 
+    p00fzlb8: 
+    p00fzlfq: 
+    p00fzlg5: 
+    p02hyyrj: 
+    p02q2ldk: 
+    p00fzlgf: 
+    p00fzl91: 
+    p00fzlgq: 
+  total unique ids: 184
+
+=== VOA Persian TV schedule structure ===
+  https://ir.voanews.com/schedule/tv.html -> 200, 91867 bytes
+    title: جدول برنامه‌های تلویزیونی - تلویزیون, چهارشنبه ۲ دی ۱۴۰۵ - صدای آمریکا
+    ld+json blocks: 0
+    around live-now: خش زنده"  >آرشیو پخش زنده</a>              </div>         </li>          <li class="main-nav__item">             <a class="main-nav__item-name main-nav__item-name--link" href="/programs/tv" title="برنامه های تلویزیونی"  >برنامه های تلویزیونی</a>         </li>          <li class="main-nav__item">             <a class="main-nav__item-name main-nav__item-name--link" href="/schedule/tv.html#live-now" title="جدول برنامه ها"  >جدول برنامه ها</a>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-1810">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-1810">                 صفحه‌های ویژه                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/fifa-world-cup-2026" title="جام جهانی ۲۰۲۶" data-item-name="FIFA World Cup 2026 Farsi" >جام جهانی ۲۰۲۶</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" hr
+    links: ['/programs/tv', '/schedule/tv.html#live-now', '/schedule/tv/86', '/schedule/tv/86/2013/3/21', '/schedule/tv/86/2014/3/21', '/schedule/tv/86/2015/3/21', '/schedule/tv/86/2016/3/20', '/schedule/tv/86/2017/3/21', '/schedule/tv/86/2018/3/21', '/schedule/tv/86/2019/3/21', '/schedule/tv/86/2020/3/20', '/schedule/tv/86/2021/3/21', '/schedule/tv/86/2022/3/21', '/schedule/tv/86/2023/3/21', '/schedule/tv/86/2024/3/20', '/schedule/tv/86/2025/3/21', '/schedule/tv/86/2026/10/23', '/schedule/tv/86/2026/11/22', '/schedule/tv/86/2026/12/19', '/schedule/tv/86/2026/12/20']
+  https://ir.voanews.com/programs/tv -> 200, 68578 bytes
+    title: برنامه‌های تلویزیون - صدای آمریکا
+    ld+json blocks: 0
+    around live-now: خش زنده"  >آرشیو پخش زنده</a>              </div>         </li>          <li class="main-nav__item">             <a class="main-nav__item-name main-nav__item-name--link" href="/programs/tv" title="برنامه های تلویزیونی"  >برنامه های تلویزیونی</a>         </li>          <li class="main-nav__item">             <a class="main-nav__item-name main-nav__item-name--link" href="/schedule/tv.html#live-now" title="جدول برنامه ها"  >جدول برنامه ها</a>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-1810">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-1810">                 صفحه‌های ویژه                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/fifa-world-cup-2026" title="جام جهانی ۲۰۲۶" data-item-name="FIFA World Cup 2026 Farsi" >جام جهانی ۲۰۲۶</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" hr
+    links: ['/programs/radio', '/programs/tv', '/schedule/tv.html#live-now', 'https://ir.voanews.com/tv/programs']
+
+=== Radio Farda TV schedule structure ===
+  https://www.radiofarda.com/schedule/tv/97/2026/12/23 -> 200, 124731 bytes
+    title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
+    snippet: >                 رادیو                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/schedule/radio.html#live-now" title="انتخاب کنید و بشنوید"  >انتخاب کنید و بشنوید</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio-programs" title="برنامه‌های رادیویی" data-item-name="radio_programs" >برنامه‌های رادیویی</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio/digitalaudio" title="فرکانس‌ها"  >فرکانس‌ها</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/news-and-reports" title="بشنوید" data-item-name="news-and-reports" >بشنوید</a>              </div>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-633">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-633">                 پادکست                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/cafefarda" title="کافه فردا" data-item-name="cafefarda" >کافه فردا</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name
+  https://www.radiofarda.com/schedule/tv/97 -> 200, 124731 bytes
+    title: انتخاب کنید و ببینید - پخش ماهواره‌ای, چهارشنبه ۲ دی ۱۴۰۵ - رادیو فردا
+    snippet: >                 رادیو                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/schedule/radio.html#live-now" title="انتخاب کنید و بشنوید"  >انتخاب کنید و بشنوید</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio-programs" title="برنامه‌های رادیویی" data-item-name="radio_programs" >برنامه‌های رادیویی</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/radio/digitalaudio" title="فرکانس‌ها"  >فرکانس‌ها</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/news-and-reports" title="بشنوید" data-item-name="news-and-reports" >بشنوید</a>              </div>         </li>          <li class="main-nav__item accordeon__item" data-switch-target="menu-item-633">             <label class="main-nav__item-name main-nav__item-name--label accordeon__control-label" data-switcher-trigger="true" data-for="menu-item-633">                 پادکست                 <span class="ico ico-chevron-down main-nav__chev"></span>             </label>             <div class="main-nav__sub-list">                      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name--sub" href="/cafefarda" title="کافه فردا" data-item-name="cafefarda" >کافه فردا</a>      <a class="main-nav__item-name main-nav__item-name--link main-nav__item-name
+
+=== Sepehr channel-list endpoint guesses ===
+  /tv/channels -> HTTPError: HTTP Error 404: Not Found
+  /channels -> HTTPError: HTTP Error 404: Not Found
+  /epg/channels -> HTTPError: HTTP Error 404: Not Found
+  /tvchannels -> HTTPError: HTTP Error 404: Not Found
+  /tv/channel/list -> HTTPError: HTTP Error 404: Not Found
+  /epg/channel/list -> HTTPError: HTTP Error 404: Not Found
+  /tv/channels/list -> HTTPError: HTTP Error 404: Not Found
+  /channels/tv -> 200 {"list":[{"id":31,"uid":"tv1","cuid":31,"name":"\u06cc\u06a9 - HD","description":"\u067e\u062e\u0634 \u0632\u0646\u062f\u0647 \u0634\u0628\u06a9\u0647 \u06cc\u06a9\u060c \u0634\u06
+  /tv -> HTTPError: HTTP Error 404: Not Found
+
+=== Avang alternate domains ===
+  https://www.avang.tv/ -> None, 62 bytes
+  https://avangtv.net/ -> None, 62 bytes
+  https://www.avangtv.org/ -> None, 62 bytes
+  https://avangtv.ir/ -> None, 62 bytes
 ```
