@@ -73,7 +73,8 @@ test('non-HLS streams can move from the browser engine to libVLC once, in automa
 });
 
 test('XMLTV times parse with and without seconds', () => {
-  const parse = vm.runInNewContext(`${block('function parseEpgDate(', '\n  function isValidXmltvText')}; parseEpgDate`);
+  const { parseDate } = require('../renderer/epg-parser');
+  const parse = value => { const time = parseDate(value); return Number.isNaN(time) ? null : new Date(time); };
   assert.equal(parse('20261210120000 +0330').toISOString(), '2026-12-10T08:30:00.000Z');
   assert.equal(parse('202612101200 +0330').toISOString(), '2026-12-10T08:30:00.000Z');
   assert.equal(parse('202612101200').toISOString(), '2026-12-10T12:00:00.000Z');
@@ -144,15 +145,13 @@ test('a cached guide is shown at once and then refreshed from the network, unles
   const run = async imported => {
     const store = new Map(imported ? [['4kings_desktop_epg_local', '1']] : []);
     const timers = [];
-    const nodes = [{ getAttribute: () => '', getElementsByTagName: () => [], textContent: '' }];
     const context = {
       el: {}, renderEpgGuide() {},
       state: { lang: 'en', playing: {}, epg: { loaded: false, loading: false, lastFetch: 0, map: {} } },
-      window: { desktopAPI: { getCachedEpg: async () => '<tv></tv>' } },
+      window: { desktopAPI: { getCachedEpg: async () => '<tv></tv>' }, EpgParser: { parseInWorker: async () => ({ map: {}, count: 0 }) } },
       document: { getElementById: () => null },
       localStorage: { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
-      DOMParser: class { parseFromString() { return { getElementsByTagName: name => name === 'tv' ? nodes : [] }; } },
-      setTimeout: fn => timers.push(fn), isValidXmltvText: () => true, epgNorm: String,
+      setTimeout: fn => timers.push(fn), isValidXmltvText: () => true,
       logEvent() {}, showToast() {}, getChannelByKey: () => null, renderSmartHome() {},
     };
     vm.createContext(context);

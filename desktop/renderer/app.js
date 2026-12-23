@@ -8243,31 +8243,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   // ---------------- EPG (lightweight) ----------------
   state.epg = { loaded:false, loading:false, lastFetch:0, map:{}, playlistUrl: state._pendingEpgUrl || '' }; // map: normalized id/name -> [{s,e,t}]
-  function epgNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,'').trim(); }
-  function epgSimplifyId(s){
-    let v = String(s||'').trim();
-    if (!v) return '';
-    // drop XMLTV quality suffix like @SD / @HD
-    v = v.replace(/@[A-Za-z0-9]+$/, '');
-    // drop trailing country code like .ir .us .tr (common in tvg-id)
-    v = v.replace(/\.[a-z]{2,3}$/i, '');
-    return v;
-  }
-  function parseEpgDate(s){
-    // XMLTV: 20261210120000 +0000
-    if (!s) return null;
-    const m = String(s).trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
-    if (!m) return null;
-    const iso = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] || '00'}${m[7] ? (m[7].slice(0,3)+':'+m[7].slice(3)) : 'Z'}`;
-    const d = new Date(iso);
-    return isNaN(d.getTime()) ? null : d;
-  }
-  function isValidXmltvText(xml) {
-    try {
-      const doc = new DOMParser().parseFromString(String(xml || ''), 'text/xml');
-      return doc.getElementsByTagName('parsererror').length === 0 && doc.getElementsByTagName('tv').length > 0;
-    } catch (_) { return false; }
-  }
+  const { normalizeKey: epgNorm, simplifyId: epgSimplifyId } = window.EpgParser;
+  // Cheap check only: the worker rejects guides that are cut off or unreadable.
+  function isValidXmltvText(xml) { return /<tv[\s>]/i.test(String(xml || '').slice(0, 65536)); }
 
   const EPG_LOCAL_GUIDE_KEY = '4kings_desktop_epg_local';
   async function fetchEpg(preloadedXml = '', preloadedSource = '', skipCache = false) {
@@ -8329,62 +8307,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
     try {
       if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertTextInput('xmltv', xmlText);
-      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-      if (doc.getElementsByTagName('parsererror').length || !doc.getElementsByTagName('tv').length) throw new Error('Invalid XMLTV document');
-      const map = {};
-      const add = (key, item) => {
-        const k = epgNorm(key);
-        if (!k) return;
-        (map[k] = map[k] || []).push(item);
-      };
-      const addAll = (keys, item) => {
-        const seen = new Set();
-        for (const key of keys) {
-          const k = epgNorm(key);
-          if (!k || seen.has(k)) continue;
-          seen.add(k);
-          (map[k] = map[k] || []).push(item);
-        }
-      };
-
-      // Map channel id -> display names (so programmes can be indexed by name too).
-      const channelNames = new Map(); // rawId -> [names]
-      const channelNodes = Array.from(doc.getElementsByTagName('channel'));
-      for (const c of channelNodes) {
-        const id = c.getAttribute('id') || '';
-        if (!id) continue;
-        const names = [];
-        const dn = Array.from(c.getElementsByTagName('display-name'));
-        for (const n of dn) {
-          const t = (n.textContent || '').trim();
-          if (t) names.push(t);
-        }
-        // also include icon src hints? no
-        if (names.length) channelNames.set(id, names);
-        // index the channel id itself as a key with no programme yet (harmless) by adding a sentinel? no.
-      }
-
-      const progs = Array.from(doc.getElementsByTagName('programme'));
-      if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('xmltv', progs.length);
-      for (const p of progs) {
-        const ch = p.getAttribute('channel') || '';
-        const start = parseEpgDate(p.getAttribute('start'));
-        const stop = parseEpgDate(p.getAttribute('stop'));
-        const titleNode = p.getElementsByTagName('title')[0];
-        const descNode = p.getElementsByTagName('desc')[0];
-        const title = titleNode ? titleNode.textContent.trim() : '';
-        const desc = descNode ? descNode.textContent.trim() : '';
-        if (!ch || !title || !start || !stop) continue;
-        const item = { s:start.getTime(), e:stop.getTime(), t:title, d:desc };
-        const keys = [ch, epgSimplifyId(ch)];
-        const names = channelNames.get(ch);
-        if (names) {
-          for (const nm of names) keys.push(nm);
-        }
-        addAll(keys, item);
-      }
-      // sort each
-      Object.keys(map).forEach(k => map[k].sort((a,b)=>a.s-b.s));
+      const adapter = window.ImportAdapterAPI && window.ImportAdapterAPI.getAdapter('xmltv');
+      const { map, count: programmeCount } = await window.EpgParser.parseInWorker(xmlText, adapter ? adapter.maxRecords : 500000);
+      if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('xmltv', programmeCount);
       state.epg.map = map;
       state.epg.loaded = true;
       const fromCache = sourceUrl === 'local compressed cache';
@@ -8403,10 +8328,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (window.desktopAPI && window.desktopAPI.cacheEpg && sourceUrl !== 'local compressed cache') {
         window.desktopAPI.cacheEpg(xmlText).catch(() => {});
       }
-      logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' keys, ' + progs.length + ' programmes (' + sourceUrl + ')');
+      logEvent('good', 'EPG parsed: ' + Object.keys(map).length + ' keys, ' + programmeCount + ' programmes (' + sourceUrl + ')');
       if (sourceUrl !== 'local compressed cache') showToast(state.lang === 'fa'
-        ? `راهنمای برنامه‌ها به‌روز شد · ${progs.length.toLocaleString('fa-IR')} برنامه`
-        : `TV guide updated · ${progs.length.toLocaleString('en-US')} programmes`, 'notice-epg');
+        ? `راهنمای برنامه‌ها به‌روز شد · ${programmeCount.toLocaleString('fa-IR')} برنامه`
+        : `TV guide updated · ${programmeCount.toLocaleString('en-US')} programmes`, 'notice-epg');
       // refresh current channel info
       const cur = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
       if (cur) updateChannelInfoPanel(cur);

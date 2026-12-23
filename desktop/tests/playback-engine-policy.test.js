@@ -31,36 +31,25 @@ const compressionHelpers = new Function('zlib', `${compressionSource}; return { 
 const m3uParserSource = app.slice(app.indexOf('function* parseM3uChunks('), app.indexOf('async function parseM3uAsync('));
 const m3uAsyncParserSource = app.slice(app.indexOf('async function parseM3uAsync('), app.indexOf('function stableId('));
 const engineLabelSource = app.slice(app.indexOf('function setActivePlaybackEngine('), app.indexOf('function updatePlayStatsFromHls('));
+const epgParserApi = require('../renderer/epg-parser');
 const fetchEpgSource = app.slice(app.indexOf('async function fetchEpg('), app.indexOf('function epgOffsetMs('));
 function makeFetchEpg(state, recordLimit = 500000) {
-  const channel = {
-    getAttribute(name) { return name === 'id' ? 'news' : ''; },
-    getElementsByTagName(name) { return name === 'display-name' ? [{ textContent: 'News' }] : []; },
-  };
-  const programme = {
-    getAttribute(name) { return ({ channel: 'news', start: '20260101000000 +0000', stop: '20260101010000 +0000' })[name] || ''; },
-    getElementsByTagName(name) { return name === 'title' ? [{ textContent: 'Headlines' }] : name === 'desc' ? [{ textContent: 'Local bulletin' }] : []; },
-  };
-  class FakeDOMParser {
-    parseFromString() {
-      return { getElementsByTagName(name) {
-        if (name === 'parsererror') return [];
-        if (name === 'tv') return [{}];
-        if (name === 'channel') return [channel];
-        if (name === 'programme') return [programme];
-        return [];
-      } };
-    }
-  }
+  // Same parser as the app, without the worker around it.
+  const EpgParser = { ...epgParserApi, async parseInWorker(xml, maxRecords) {
+    const { channels, count } = epgParserApi.parse(xml, maxRecords);
+    const map = Object.create(null);
+    epgParserApi.addChannels(map, channels);
+    return { map, count };
+  } };
   const adapter = {
+    getAdapter: () => ({ maxRecords: recordLimit }),
     assertTextInput(_id, value) { if (value.length > 2000) throw new RangeError('XMLTV too large'); },
     assertRecordCount(_id, count) { if (count > recordLimit) throw new RangeError('programme limit'); },
   };
   const dependencies = {
-    window: { ImportAdapterAPI: adapter }, state, DOMParser: FakeDOMParser,
+    window: { ImportAdapterAPI: adapter, EpgParser }, state,
     document: { getElementById: () => ({ textContent: '' }) }, el: { epgGuidePanel: null },
-    logEvent() {}, epgNorm: value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ''),
-    epgSimplifyId: value => String(value || ''), parseEpgDate: () => new Date(1000),
+    logEvent() {},
     getChannelByKey: () => null, updateChannelInfoPanel() {}, renderSmartHome() {}, renderEpgGuide() {}, showToast() {},
   };
   const names = Object.keys(dependencies);
@@ -220,7 +209,7 @@ test('local playlist import rejects content without supported entries before add
 test('XMLTV adapter swaps guide data only after successful validation', async () => {
   const previousMap = { old: [{ s: 1, e: 2, t: 'Old guide' }] };
   const state = { lang: 'en', selectedChannelKey: '', playing: {}, epg: { loaded: true, loading: false, lastFetch: 1, map: previousMap, playlistUrl: '' } };
-  const successful = await makeFetchEpg(state)('<tv><channel id="news"/><programme/></tv>', 'unit fixture', true);
+  const successful = await makeFetchEpg(state)('<tv><channel id="news"/><programme channel="news" start="20260101000000 +0000" stop="20260101010000 +0000"><title>Headlines</title></programme></tv>', 'unit fixture', true);
   assert.equal(successful, true);
   assert.notEqual(state.epg.map, previousMap);
   assert.equal(state.epg.loaded, true);

@@ -6,6 +6,7 @@
 - Fixed the black picture on HLS channels, which played underneath that same window.
 - The libVLC picture now makes way for Settings, dialogs and menus, and returns afterwards.
 - libVLC is loaded on first use instead of at every start, and ships with a plugin index so it loads faster.
+- Fixed the freeze a few seconds after start-up: the TV guide is now read once, in a background thread, instead of twice on the window's own thread.
 - HLS streams with a video format the browser engine cannot decode, such as MPEG-2, now move on to libVLC.
 - The Windows build now starts the packaged app and checks it with real mouse input and test streams.
 
