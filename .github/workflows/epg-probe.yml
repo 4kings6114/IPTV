@@ -1,0 +1,24 @@
+name: EPG source probe (diagnostic)
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: sepehr, bbc, farda or all
+        type: choice
+        options: [all, sepehr, bbc, farda]
+        default: all
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Probe candidate EPG endpoints
+        run: python tools/epg_probe.py "${{ inputs.which }}"
