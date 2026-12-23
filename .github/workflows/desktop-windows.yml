@@ -106,6 +106,8 @@ jobs:
           python -m pip install --quiet imageio-ffmpeg==0.6.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          # The runner starts at 1024x768, below the app's minimum window size.
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
           node tests-e2e/windows-app.mjs "dist/win-unpacked/4Kings TV.exe" $ffmpeg
           exit $LASTEXITCODE
 

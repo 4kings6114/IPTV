@@ -98,6 +98,10 @@ public static class E2E {
     mouse_event(2, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(30); mouse_event(4, 0, 0, 0, UIntPtr.Zero);
     return s.ToString();
   }
+  public static string At(int x, int y) { P p = new P(); p.X = x; p.Y = y; StringBuilder s = new StringBuilder(200); GetClassName(WindowFromPoint(p), s, 200); return s.ToString(); }
+  [DllImport("user32.dll")] static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r);
+  [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+  public static string Fill(IntPtr h) { int w = Math.Min(1500, GetSystemMetrics(0)), t = Math.Min(940, GetSystemMetrics(1) - 40); MoveWindow(h, 0, 0, w, t, true); return GetSystemMetrics(0) + "x" + GetSystemMetrics(1); }
   public static bool Alive(IntPtr h, uint ms) { IntPtr r; return SendMessageTimeout(h, 0, IntPtr.Zero, IntPtr.Zero, 2, ms, out r) != IntPtr.Zero; }
   // Share of clearly coloured pixels: the test pattern is colourful, an empty player is black.
   public static string Colour(int x, int y, int w, int h) {
@@ -168,21 +172,35 @@ try {
   note(`libVLC status: ${await run('window.desktopAPI.getLibVlcStatus().then(JSON.stringify)')}`);
 
   const handle = await ps(`(Get-Process | Where-Object { $_.MainWindowTitle -like '4Kings TV*' } | Select-Object -First 1).MainWindowHandle.ToInt64()`);
+  note(`screen ${await ps(`[E2E]::Fill([IntPtr]${handle})`)}`);
+  await sleep(1500);
   const [originX, originY] = (await ps(`[E2E]::Origin([IntPtr]${handle})`)).split(',').map(Number);
   const ratio = await run('devicePixelRatio');
   note(`viewport ${await run('innerWidth + "x" + innerHeight')} at ${originX},${originY}, scale ${ratio}`);
-  const boxOf = selector => run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()`);
+  // The page scrolls smoothly, so measure only once the element has stopped moving.
+  const boxOf = selector => run(`(async () => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null;
+    e.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    let r = e.getBoundingClientRect();
+    for (let still = 0, i = 0; still < 3 && i < 40; i++) { await new Promise(done => setTimeout(done, 50)); const n = e.getBoundingClientRect(); still = n.top === r.top && n.left === r.left ? still + 1 : 0; r = n; }
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { x: r.left, y: r.top, w: r.width, h: r.height, reachable: !!top && (e === top || e.contains(top)), top: top ? top.tagName + '#' + top.id + '.' + top.className : 'nothing' }; })()`);
   async function click(selector) {
     const box = await boxOf(selector);
     if (!box || !box.w) throw new Error(`not visible: ${selector}`);
     const hit = await ps(`[E2E]::Click(${Math.round(originX + (box.x + box.w / 2) * ratio)}, ${Math.round(originY + (box.y + box.h / 2) * ratio)})`);
     await sleep(350);
-    return hit;
+    return box.reachable ? hit : `${hit}, page element ${box.top}`;
   }
   async function colour() {
     const box = await boxOf('#playerVideoWrap');
     return Number(await ps(`[E2E]::Colour(${Math.round(originX + box.x * ratio)}, ${Math.round(originY + box.y * ratio)}, ${Math.round(box.w * ratio)}, ${Math.round(box.h * ratio)})`));
   }
+  const underPlayer = async () => {
+    const box = await boxOf('#playerVideoWrap');
+    const owner = await ps(`[E2E]::At(${Math.round(originX + (box.x + box.w / 2) * ratio)}, ${Math.round(originY + (box.y + box.h / 2) * ratio)})`);
+    const video = await run(`(() => { const v = document.getElementById('video'); return 'ready ' + v.readyState + ', ' + v.videoWidth + 'x' + v.videoHeight + ', t=' + v.currentTime.toFixed(1) + (v.error ? ', error ' + v.error.code : ''); })()`);
+    return `box ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.w)}x${Math.round(box.h)}, window on top ${owner}, <video> ${video}`;
+  };
   const engine = () => run(`document.getElementById('infoEngine').textContent`);
   async function play(name) {
     step = `play ${name}`;
@@ -211,7 +229,7 @@ try {
     await play(name);
     await sleep(wait);
     const share = await colour();
-    check(share > 15, `${name} shows a picture (coloured ${share}%, engine "${await engine()}")`);
+    check(share > 15, `${name} shows a picture (coloured ${share}%, engine "${await engine()}"; ${await underPlayer()})`);
   }
   await settingsRespond('during playback');
   await play('Stalled');
