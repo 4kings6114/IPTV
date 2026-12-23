@@ -14,6 +14,7 @@ from iptv_builder.epg import _live_guide_resources, validate_epg
 from iptv_builder.m3u import Channel
 from tests.helpers import ROOT
 from tests.helpers import settings as test_settings
+from tests.test_telewebion_epg import episode
 
 NOW = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
 ALIASES = {"tv1": "IRIB1.ir", "varzesh": "VarzeshTV.ir"}
@@ -172,3 +173,71 @@ class LiveGuideIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlugFormCoverageTests(unittest.TestCase):
+    """The playlist references many IRIB channels by their raw telewebion slug
+    (kgkaku-style short ids) or via x-original-tvg-id; live guides must emit
+    programmes under exactly those requested ids."""
+
+    def test_telewebion_emits_slug_and_canonical_forms(self):
+        calls = []
+
+        def fake_api(slug, from_date, to_date):
+            calls.append(slug)
+            return [
+                episode("2026-12-23T15:00:00", "2026-12-23T16:00:00", title="سریال")
+            ]
+
+        wanted = {"aflak", "AflakTV.ir", "hdtest"}
+        with patch.object(telewebion_epg, "_api_json", side_effect=fake_api):
+            xml = telewebion_epg.xmltv(wanted, NOW, telewebion_epg.TELEWEBION_IRIB_ALIASES)
+        root = ET.fromstring(xml.decode("utf-8"))
+        channel_ids = {c.get("id") for c in root.findall("channel")}
+        self.assertEqual(channel_ids, {"aflak", "AflakTV.ir", "hdtest"})
+        prog_channels = {p.get("channel") for p in root.findall("programme")}
+        self.assertEqual(prog_channels, {"aflak", "AflakTV.ir", "hdtest"})
+        self.assertEqual(sorted(calls), ["aflak", "hdtest"])  # fetched once per slug
+
+    def test_sepehr_emits_slug_and_canonical_forms(self):
+        def fake_api(channel_id, date_str):
+            start = datetime(2026, 12, 24, 14, 0, tzinfo=timezone.utc)
+            return [{"start": int(start.timestamp() * 1000), "duration": 60, "title": "خبر"}]
+
+        wanted = {"tv1", "IRIB1.ir", "sabz"}
+        aliases = {"tv1": "IRIB1.ir", "sabz": "SabzTV.ir", "bushehr": "BoushehrTV.ir"}
+        with patch.object(sepehr_epg, "_api_json", side_effect=fake_api):
+            xml = sepehr_epg.xmltv(wanted, NOW, aliases)
+        root = ET.fromstring(xml.decode("utf-8"))
+        channel_ids = {c.get("id") for c in root.findall("channel")}
+        # slug form "tv1", canonical form "IRIB1.ir" and slug form "sabz" are
+        # emitted; "bushehr" is skipped (no verified Sepehr channel id).
+        self.assertEqual(channel_ids, {"tv1", "IRIB1.ir", "sabz"})
+
+    def test_validate_epg_covers_rewritten_short_id_channel_from_live_guide(self):
+        # Aflak TV: tvg-id rewritten to the short slug, original preserved.
+        ch = Channel(
+            ('#EXTINF:-1 tvg-id="aflak" x-original-tvg-id="AflakTV.ir",Aflak TV',),
+            "https://a.test/1.m3u8",
+        )
+        cfg = test_settings(epg=EPGOptions(enabled=True, live_irib_epg=True), epg_urls=())
+
+        def fake_sepehr(wanted, now, aliases):
+            self.assertIn("aflak", wanted)
+            start = now + timedelta(hours=1)
+            stop = start + timedelta(hours=1)
+            return (
+                '<?xml version="1.0" encoding="UTF-8"?><tv>'
+                '<channel id="aflak"><display-name>aflak</display-name></channel>'
+                f'<programme channel="aflak" start="{start:%Y%m%d%H%M%S} +0000" '
+                f'stop="{stop:%Y%m%d%H%M%S} +0000"><title>خبر</title></programme></tv>'
+            ).encode()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(sepehr_epg, "xmltv", side_effect=fake_sepehr), patch.object(
+                telewebion_epg, "xmltv", side_effect=ValueError("none")
+            ):
+                final, urls, report, status = validate_epg(cfg, [ch], root / "cache", root, NOW)
+        self.assertEqual(status[ch.identity], "covered")
+        self.assertEqual(final[0].attrs["tvg-id"], "aflak")  # no needless rewrite

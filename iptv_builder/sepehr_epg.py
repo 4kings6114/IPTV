@@ -100,6 +100,10 @@ SEPEHR_CHANNEL_IDS: dict[str, int] = {
     "kordestan": 15658,
     "taban": 15710,
     "sepehr": 49,
+    "sabz": 15661,
+    "makran": 350753,
+    "golkhane": 279429,
+    "labbayk": 15656,
 }
 
 
@@ -189,7 +193,7 @@ def _fetch_one(item):
             row = _programme_rows(entry)
             if row is not None:
                 rows.append(row)
-    return canonical_id, rows
+    return channel_id, canonical_id, rows
 
 
 def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> bytes:
@@ -201,10 +205,18 @@ def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> by
     ever invented.
     """
     wanted: dict[int, str] = {}
+    emit: dict[int, list[str]] = {}
     for slug, canonical_id in aliases.items():
         channel_id = SEPEHR_CHANNEL_IDS.get(slug)
-        if channel_id and canonical_id in canonical_ids:
+        if not channel_id:
+            continue
+        # The playlist may reference the channel by its canonical id or by the
+        # raw telewebion slug (kgkaku-style short ids); both are emitted under
+        # the exact requested id so the playlist channel matches either way.
+        emit_ids = [i for i in (canonical_id, slug) if i in canonical_ids]
+        if emit_ids:
             wanted.setdefault(channel_id, canonical_id)
+            emit[channel_id] = emit_ids
     if not wanted:
         raise ValueError("No requested Sepehr channels")
     if len(wanted) > _MAX_CHANNELS:
@@ -223,27 +235,28 @@ def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> by
     # Channel declarations must precede programmes in document order: the
     # extraction pipeline treats a programme as orphaned until its channel id
     # has been declared earlier in the stream.
-    for canonical_id, rows in results:
+    for channel_id, canonical_id, rows in results:
         if rows:
-            covered.add(canonical_id)
+            covered.update(emit[channel_id])
     if not covered:
         raise ValueError("Sepehr returned no usable schedules")
-    for canonical_id in sorted(covered):
-        channel = ET.SubElement(root, "channel", {"id": canonical_id})
-        ET.SubElement(channel, "display-name").text = canonical_id
-    for canonical_id, rows in results:
+    for emit_id in sorted(covered):
+        channel = ET.SubElement(root, "channel", {"id": emit_id})
+        ET.SubElement(channel, "display-name").text = emit_id
+    for channel_id, canonical_id, rows in results:
         for title, start, stop in rows:
             if programmes >= _MAX_PROGRAMMES:
                 break
-            programme = ET.SubElement(
-                root,
-                "programme",
-                {
-                    "start": start.strftime("%Y%m%d%H%M%S +0000"),
-                    "stop": stop.strftime("%Y%m%d%H%M%S +0000"),
-                    "channel": canonical_id,
-                },
-            )
-            ET.SubElement(programme, "title", {"lang": "fa"}).text = title
-            programmes += 1
+            for emit_id in emit[channel_id]:
+                programme = ET.SubElement(
+                    root,
+                    "programme",
+                    {
+                        "start": start.strftime("%Y%m%d%H%M%S +0000"),
+                        "stop": stop.strftime("%Y%m%d%H%M%S +0000"),
+                        "channel": emit_id,
+                    },
+                )
+                ET.SubElement(programme, "title", {"lang": "fa"}).text = title
+                programmes += 1
     return b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="utf-8")

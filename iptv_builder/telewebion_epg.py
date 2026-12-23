@@ -172,13 +172,13 @@ def _fetch_one(item):
     try:
         episodes = _api_json(slug, from_date, to_date)
     except Exception:  # One dead slug must not lose the other channels.
-        return canonical_id, []
+        return slug, []
     rows = []
     for episode in episodes[:_MAX_EPISODES_PER_CHANNEL]:
         row = _episode_rows(episode)
         if row is not None:
             rows.append(row)
-    return canonical_id, rows
+    return slug, rows
 
 
 def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> bytes:
@@ -189,9 +189,17 @@ def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> by
     fetched, so the cost is bounded by what the published playlists contain.
     """
     wanted = {}
+    emit = {}
     for slug, canonical_id in aliases.items():
-        if canonical_id in canonical_ids and slug and canonical_id:
+        if not (slug and canonical_id):
+            continue
+        # The playlist may reference the channel by its canonical id or by the
+        # raw telewebion slug (kgkaku-style short ids); both are emitted under
+        # the exact requested id so the playlist channel matches either way.
+        emit_ids = [i for i in (canonical_id, slug) if i in canonical_ids]
+        if emit_ids:
             wanted.setdefault(slug, canonical_id)
+            emit[slug] = emit_ids
     if not wanted:
         raise ValueError("No requested Telewebion channels")
     if len(wanted) > _MAX_CHANNELS:
@@ -202,35 +210,36 @@ def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> by
     items = [(slug, cid, from_date, to_date) for slug, cid in wanted.items()]
     root = ET.Element("tv")
     programmes = 0
-    covered = set()
     with ThreadPoolExecutor(max_workers=min(6, len(items))) as pool:
         results = list(pool.map(_fetch_one, items))
     # Channel declarations must precede programmes in document order: the
     # extraction pipeline treats a programme as orphaned until its channel id
     # has been declared earlier in the stream.
-    for canonical_id, rows in results:
+    covered_emit = set()
+    for slug, rows in results:
         if rows:
-            covered.add(canonical_id)
-    if not covered:
+            covered_emit.update(emit[slug])
+    if not covered_emit:
         raise ValueError("Telewebion returned no usable schedules")
-    for canonical_id in sorted(covered):
-        channel = ET.SubElement(root, "channel", {"id": canonical_id})
-        ET.SubElement(channel, "display-name").text = canonical_id
-    for canonical_id, rows in results:
+    for emit_id in sorted(covered_emit):
+        channel = ET.SubElement(root, "channel", {"id": emit_id})
+        ET.SubElement(channel, "display-name").text = emit_id
+    for slug, rows in results:
         for title, start, stop, sub_title in rows:
             if programmes >= _MAX_PROGRAMMES:
                 break
-            programme = ET.SubElement(
-                root,
-                "programme",
-                {
-                    "start": start.strftime("%Y%m%d%H%M%S +0330"),
-                    "stop": stop.strftime("%Y%m%d%H%M%S +0330"),
-                    "channel": canonical_id,
-                },
-            )
-            ET.SubElement(programme, "title", {"lang": "fa"}).text = title
-            if sub_title:
-                ET.SubElement(programme, "sub-title", {"lang": "fa"}).text = sub_title
-            programmes += 1
+            for emit_id in emit[slug]:
+                programme = ET.SubElement(
+                    root,
+                    "programme",
+                    {
+                        "start": start.strftime("%Y%m%d%H%M%S +0330"),
+                        "stop": stop.strftime("%Y%m%d%H%M%S +0330"),
+                        "channel": emit_id,
+                    },
+                )
+                ET.SubElement(programme, "title", {"lang": "fa"}).text = title
+                if sub_title:
+                    ET.SubElement(programme, "sub-title", {"lang": "fa"}).text = sub_title
+                programmes += 1
     return b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="utf-8")
