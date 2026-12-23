@@ -9,8 +9,9 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
-from . import budget
+from . import budget, sepehr_epg, telewebion_epg
 from .classification import override_id
 from .config import Settings, country_code, http_url
 from .m3u import Channel, canonical_xmltv_ids, stable_id
@@ -319,6 +320,55 @@ def _coverage(item: dict, now: datetime, freshness_hours: float) -> str:
         return "invalid"
 
 
+_LIVE_GUIDE_SOURCES = (
+    ("telewebion://live/gateway.telewebion.net/kandoo", telewebion_epg, "xmltv"),
+    ("sepehr://live/sepehrapi.sepehrtv.ir/beta/v0", sepehr_epg, "xmltv"),
+)
+
+
+def _live_guide_resources(options, channels, now):
+    """Fetch live IRIB schedule guides directly from their public APIs.
+
+    URL-based guides go through the Actions cache and Pages publication, so a
+    freshly built guide only reaches the *next* build ~13 hours later — far
+    too late for same-day programme windows. When ``live_irib_epg`` is on,
+    the builder asks Telewebion's anonymous gateway and the official Sepehr
+    EPG API directly, at build time, for exactly the IRIB ids the playlist
+    uses. Both are best-effort and bounded: a failing API just adds a failed
+    guide entry, and no id is ever invented (the ids are the same verified
+    ``.ir`` ids used across the project).
+    """
+    if not getattr(options, "live_irib_epg", False):
+        return []
+    wanted = set()
+    for channel in channels:
+        for value in (
+            channel.attrs.get("tvg-id", ""),
+            channel.attrs.get("x-original-tvg-id", ""),
+            channel.channel_id,
+        ):
+            if value and value.strip():
+                wanted.add(value.strip())
+    aliases = telewebion_epg.TELEWEBION_IRIB_ALIASES
+    if not wanted & set(aliases.values()):
+        return []  # no IRIB ids in this build; nothing to fetch
+    resources = []
+    for label, module, builder_name in _LIVE_GUIDE_SOURCES:
+        try:
+            data = getattr(module, builder_name)(wanted, now, aliases)
+            if len(data) > options.max_bytes:
+                raise ValueError("Live guide exceeds max_bytes")
+            value = parse_xmltv(data)
+            resources.append(
+                SimpleNamespace(url=label, status="live", error="", value=value)
+            )
+        except Exception as exc:  # noqa: BLE001 - any live failure is contained
+            resources.append(
+                SimpleNamespace(url=label, status="failed", error=type(exc).__name__, value={})
+            )
+    return resources
+
+
 def validate_epg(
     settings: Settings,
     channels: list[Channel],
@@ -360,6 +410,7 @@ def validate_epg(
     # configured source_workers fully instead of queuing behind six downloads.
     with ThreadPoolExecutor(max_workers=min(max(settings.source_workers, 6), 12)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
+    resources.extend(_live_guide_resources(options, channels, now))
     guides, mapping, icons_map, usable_urls = [], {}, {}, []
     name_index: dict[str, set[str]] = {}
     for resource in resources:
@@ -387,7 +438,7 @@ def validate_epg(
                 "orphan_programmes": value.get("orphan_programmes", 0),
             }
         )
-        if "covered" in coverage.values():
+        if "covered" in coverage.values() and resource.url.startswith(("http://", "https://")):
             usable_urls.append(resource.url)
         source_mapping = source_aliases.get(resource.url, {})
         for key, status in coverage.items():

@@ -2,6 +2,9 @@
 
 Sources are public third-party guides; only exact or resolution-only feed IDs
 are matched. The output goes to the Actions cache/Pages, never to Git history.
+Alongside the plain XMLTV URLs, ``TELEWEBION_EPG_SOURCE`` is an in-process
+source that renders real IRIB schedules from Telewebion's anonymous EPG API
+(see telewebion_epg.py) and feeds them through the same validation pipeline.
 """
 
 import argparse
@@ -17,10 +20,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request
 
+from . import telewebion_epg
 from .epg import _XMLReader, xmltv_time
 from .m3u import canonical_xmltv_ids, parse, stable_id
 from .network_safety import open_public_url
 from .storage import atomic_write, json_text, read_json
+
+# In-process pseudo-source: telewebion_epg.xmltv() renders real IRIB
+# schedules for the requested playlist ids from Telewebion's anonymous API.
+TELEWEBION_EPG_SOURCE = "telewebion://gateway.telewebion.net/kandoo/channel/getChannelEpisodesByDate"
 
 SOURCES = (
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
@@ -149,70 +157,7 @@ SOURCES = (
 
 # Exact, verified 1-to-1 source-scoped XMLTV channel slug aliases (never name guessing,
 # never applied across unrelated feeds, never collapses @Regional feeds).
-_TELEWEBION_IRIB_ALIASES: dict[str, str] = {
-    "tv1": "IRIB1.ir",
-    "tv1plus": "IRIB1Plus.ir",
-    "tv2": "IRIB2.ir",
-    "tv3": "IRIB3.ir",
-    "tv4": "IRIB4.ir",
-    "irinn": "IRINN.ir",
-    "irinn2": "IRINN2.ir",
-    "nasim": "Nasim.ir",
-    "varzesh": "VarzeshTV.ir",
-    "hdtest": "Tamasha.ir",
-    "pooya": "PooyaTV.ir",
-    "ifilm": "iFilmPersian.ir",
-    "namayesh": "NamayeshTV.ir",
-    "tehran": "TehranTV.ir",
-    "mostanad": "IRIBMostanad.ir",
-    "quran": "QuranTV.ir",
-    "amouzesh": "AmouzeshTV.ir",
-    "salamat": "SalamatTV.ir",
-    "ofogh": "OfoghTV.ir",
-    "omid": "IRIBOmid.ir",
-    "faratar": "IRIBUHD.ir",
-    "sport1": "TelewebionSport1.ir",
-    "sport2": "TelewebionSport2.ir",
-    "sport3": "TelewebionSport3.ir",
-    "abadan": "AbadanTV.ir",
-    "aflak": "AflakTV.ir",
-    "aftab": "AftabTV.ir",
-    "alborz": "AlborzTV.ir",
-    "atrak": "AtrakTV.ir",
-    "azarbayjangharbi": "WestAzerbaijanTV.ir",
-    "baran": "BaranTV.ir",
-    "bushehr": "BoushehrTV.ir",
-    "dena": "DenaTV.ir",
-    "esfahan": "IsfahanTV.ir",
-    "eshragh": "EshraghNetwork.ir",
-    "fars": "FarsTV.ir",
-    "golkhane": "GolkhaneTv.ir",
-    "hamoon": "HamoonTV.ir",
-    "ilam": "IlamTV.ir",
-    "jahanbin": "JahanbinTV.ir",
-    "karoon": "KaroonTV.ir",
-    "kerman": "KermanTV.ir",
-    "khalijefars": "KhalijeFarsTV.ir",
-    "khavaran": "KhavaranTV.ir",
-    "khoozestan": "KhozestanTV.ir",
-    "khorasanrazavi": "KhorasanRazaviTV.ir",
-    "kish": "KishTV.ir",
-    "kordestan": "KordestanTV.ir",
-    "labbayk": "LabbaykTV.ir",
-    "mahabad": "MahabadTV.ir",
-    "makran": "MakranTV.ir",
-    "noor": "NoorTV.ir",
-    "qazvin": "QazvinTV.ir",
-    "razavi": "RazaviTV.ir",
-    "sabalan": "SabalanTV.ir",
-    "sabz": "SabzTV.ir",
-    "sahand": "SahandTV.ir",
-    "semnan": "SemnanTV.ir",
-    "sina": "HamedanTV.ir",
-    "taban": "YazdTV.ir",
-    "tabarestan": "TabarestanTV.ir",
-    "zagros": "ZagrosTV.ir",
-}
+_TELEWEBION_IRIB_ALIASES = telewebion_epg.TELEWEBION_IRIB_ALIASES
 
 SOURCE_CHANNEL_ALIASES: dict[str, dict[str, str]] = {
     "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml": _TELEWEBION_IRIB_ALIASES,
@@ -408,6 +353,16 @@ def _write_accepted(spool_path, records, id_to_targets, fragment):
     return written
 
 
+def _fetch_source(url, path, requested, now, fetch):
+    """Fetch one source to `path`; the telewebion pseudo-source is in-process."""
+    if url == TELEWEBION_EPG_SOURCE:
+        path.write_bytes(
+            telewebion_epg.xmltv(set(requested), now, _TELEWEBION_IRIB_ALIASES)
+        )
+    else:
+        fetch(url, path)
+
+
 def create(paths, destination, sources=SOURCES, now=None, fetch=download):
     """Publish only after complete validation, retaining previous output on failure."""
     now = now or datetime.now(timezone.utc)
@@ -441,7 +396,7 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
             def fetch_and_extract(idx, src_url):
                 src_path = temp / f"source-{idx}"
                 spool_path = temp / f"spool-{idx}"
-                fetch(src_url, src_path)
+                _fetch_source(src_url, src_path, requested, now, fetch)
                 aliases = SOURCE_CHANNEL_ALIASES.get(src_url)
                 if cpu_pool is not None:
                     return cpu_pool.submit(
@@ -471,7 +426,7 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
                         if dl_pool:
                             live_ids, records = futures[index].result()
                         else:
-                            fetch(url, path)
+                            _fetch_source(url, path, requested, now, fetch)
                             live_ids, records = _extract_source(
                                 str(path),
                                 str(spool_path),
@@ -611,7 +566,11 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=Path(".cache/iptv/project-epg"))
     args = parser.parse_args(argv)
     try:
-        report = create({"main": args.main, "indian": args.indian}, args.output)
+        report = create(
+            {"main": args.main, "indian": args.indian},
+            args.output,
+            sources=SOURCES + (TELEWEBION_EPG_SOURCE,),
+        )
         print(
             json.dumps(
                 {

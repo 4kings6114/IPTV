@@ -1,34 +1,33 @@
-OK: 4820 channels
-Added: 8 | Removed: 61 | Unavailable links: 2748
-URL changes: 253 | Quality up/down: 14/26 | Recovered: 49
-Checked now: 2659 | Cached successes: 5449 | Dead backoff: 899
-Retained unverified: 45
-Channels with manual alternative: 978
+OK: 4908 channels
+Added: 1 | Removed: 28 | Unavailable links: 2590
+URL changes: 244 | Quality up/down: 1/0 | Recovered: 19
+Checked now: 844 | Cached successes: 6368 | Dead backoff: 1768
+Retained unverified: 0
+Channels with manual alternative: 986
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 3842 (no candidate: 3367 | no healthy candidate: 428 | candidate taken: 2 | primary unhealthy: 45)
+Without alternative: 3922 (no candidate: 3477 | no healthy candidate: 443 | candidate taken: 2 | primary unhealthy: 0)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 45 published links failing now — ABC Teleshow (720p) (http_error), ABTelevision (720p) (http_error), Alma TV (timeout)
-EPG: 2228/4820 covered (46.2%) | Missing: 2592 | Rewritten IDs: 641
+EPG: 2324/4908 covered (47.4%) | Missing: 2584 | Rewritten IDs: 660
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
-Uptime: avg 95% over 4589 channels with ≥7 observed days
-Stable list: 4054 channels (uptime ≥90% over ≥7 days)
-  فارسی - تلویزیون: 110
+Uptime: avg 94% over 4693 channels with ≥7 observed days
+Stable list: 4063 channels (uptime ≥90% over ≥7 days)
+  فارسی - تلویزیون: 106
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
   اخبار - فارسی: 23
-  اخبار انگلیسی و سایر زبان‌ها: 317
-  ورزشی: 246
-  esport -poker: 18
-  موزیک انگلیسی و سایر: 389
-  موزیک راک و کلاسیک: 116
-  فیلم وسریال انگلیسی-سایر: 471
-  فیلم اکشن: 15
+  اخبار انگلیسی و سایر زبان‌ها: 321
+  ورزشی: 264
+  esport -poker: 19
+  موزیک انگلیسی و سایر: 399
+  موزیک راک و کلاسیک: 117
+  فیلم وسریال انگلیسی-سایر: 482
+  فیلم اکشن: 16
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2515
-  کارتون انگلیسی و سایر: 213
-  مستند وعلمی انگلیسی-سایر زبان ها: 182
-  سبک زندگی، آشپزی و سفر: 131
+  سرگرمی انگلیسی و سایر: 2543
+  کارتون انگلیسی و سایر: 225
+  مستند وعلمی انگلیسی-سایر زبان ها: 187
+  سبک زندگی، آشپزی و سفر: 132
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-23T09:43:39.639271+00:00
+Published: 2026-12-23T17:49:48.789224+00:00
