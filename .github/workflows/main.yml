@@ -151,6 +151,25 @@ jobs:
           echo "pid=$!" >> "$GITHUB_OUTPUT"
           echo "Indian playlist build started in the background."
 
+      # Overlap ffmpeg playback sampling with the main build's long health
+      # phase: sample the previously published playlist in the background and
+      # let the build consume .cache/iptv/playback-prefetch.json instead of
+      # sampling inline. Purely diagnostic, like inline sampling: any failure
+      # here leaves the build's inline fallback in place.
+      - name: Launch background playback sampling
+        id: playback-prefetch
+        if: steps.playback.outputs.enabled == 'true' && steps.pipeline.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p .playback-prefetch
+          (
+            set +e
+            timeout --signal=TERM --kill-after=30s 20m python -m tools.playback_prefetch >playback-prefetch.log 2>&1
+            echo "$?" > .playback-prefetch/exit-code
+          ) >/dev/null 2>&1 &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+          echo "Playback sampling started in the background."
+
       - name: Build playlist
         id: build
         if: steps.pipeline.outputs.skip != 'true'
@@ -311,6 +330,8 @@ jobs:
           path: |
             build.log
             indian-build.log
+            playback-prefetch.log
+            .playback-prefetch/exit-code
             .indian-build/exit-code
             .cache/iptv/last_run.json
             indian/.cache/iptv/last_run.json

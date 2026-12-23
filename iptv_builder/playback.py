@@ -521,3 +521,218 @@ def sample_channels(
         "summary": summarize_playback(records),
         "samples": records,
     }, state
+
+
+# ---------------------------------------------------------------------------
+# Background playback prefetch.
+#
+# Bounded ffmpeg sampling used to run inside the build job after link health,
+# which made the Sunday/Wednesday runs the longest of the week. The workflow
+# now launches ``python -m tools.playback_prefetch`` in the background right
+# after checkout: it samples the previously published playlist with the same
+# rotation policy and writes ``playback-prefetch.json`` into the build cache.
+# When the build reaches its playback phase it consumes those samples instead
+# of sampling inline. Candidates come from the previous publication, so a
+# channel added by the current build is first sampled on a later run — the
+# same trade-off the rotation already makes for every unsampled channel.
+# Diagnostic only, exactly like inline sampling; any missing, stale or broken
+# prefetch file simply falls back to the existing inline path.
+# ---------------------------------------------------------------------------
+
+PREFETCH_FILE = "playback-prefetch.json"
+PREFETCH_RUNNING_FILE = "playback-prefetch.running.json"
+PREFETCH_SCHEMA = 1
+PREFETCH_MAX_AGE_SECONDS = 3 * 3600
+PREFETCH_RUNNING_MAX_SECONDS = 45 * 60
+PREFETCH_WAIT_SECONDS = 300.0
+PREFETCH_POLL_SECONDS = 5.0
+
+
+def _prefetch_age_seconds(stamp: object) -> float | None:
+    if not isinstance(stamp, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(stamp)
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - moment).total_seconds()
+
+
+def _pid_alive(pid: object) -> bool:
+    import os
+
+    if type(pid) is not int or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return True
+
+
+def prefetch_samples(
+    settings: Settings,
+    input_dir,
+    output_dir,
+    cache_dir,
+) -> dict:
+    """Sample the previously published playlist and persist the result.
+
+    Published files (playlist.m3u, playlist-alternatives.m3u) are read from
+    ``output_dir``; favourites/important lists from ``input_dir``, matching
+    the builder. Runs standalone inside ``tools.playback_prefetch``; never
+    raises for per-channel problems, only for unreadable input files.
+    """
+    from pathlib import Path
+
+    from .alerts import load_watch_ids
+    from .alternatives import ALTERNATIVES_FILE
+    from .m3u import parse
+    from .personalization import load_personalization
+    from .storage import atomic_write, json_text, read_json
+
+    input_dir = Path(input_dir)
+    output_dir = Path(output_dir)
+    cache_dir = Path(cache_dir)
+    playlist_path = output_dir / "playlist.m3u"
+    channels = parse(playlist_path.read_text(encoding="utf-8", errors="replace"))
+    previous = read_json(cache_dir / "playback.json")
+    if not isinstance(previous, dict):
+        previous = {}
+    favorites, _profiles = load_personalization(settings, input_dir)
+    important = load_watch_ids(input_dir / settings.personalization.important_file)
+    watched = favorites | important
+    primary_keys = {channel.identity: channel.probe_key for channel in channels}
+    backup_by_id: dict[str, Channel] = {}
+    alternatives_path = output_dir / ALTERNATIVES_FILE
+    if alternatives_path.exists():
+        alternatives = parse(alternatives_path.read_text(encoding="utf-8", errors="replace"))
+        for entry in alternatives:
+            if entry.identity not in backup_by_id and entry.probe_key != primary_keys.get(
+                entry.identity
+            ):
+                backup_by_id[entry.identity] = entry
+    report, state = sample_channels(
+        channels,
+        settings,
+        previous,
+        priority_ids=watched,
+        alternatives=backup_by_id,
+    )
+    state_updates = {
+        key: value
+        for key, value in state.items()
+        if isinstance(value, dict) and previous.get(key) != value
+    }
+    result = {
+        "schema": PREFETCH_SCHEMA,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "candidates": len(channels),
+        "sampled": report.get("sampled", 0),
+        "records": report.get("samples", []),
+        "state_updates": state_updates,
+    }
+    atomic_write(cache_dir / PREFETCH_FILE, json_text(result))
+    return result
+
+
+def _fresh_prefetch(cache_dir):
+    from .storage import read_json
+
+    data = read_json(cache_dir / PREFETCH_FILE)
+    if not isinstance(data, dict) or data.get("schema") != PREFETCH_SCHEMA:
+        return None
+    age = _prefetch_age_seconds(data.get("generated_at"))
+    if age is None or not 0 <= age <= PREFETCH_MAX_AGE_SECONDS:
+        return None
+    if not isinstance(data.get("records"), list) or not isinstance(data.get("state_updates"), dict):
+        return None
+    return data
+
+
+def _prefetch_running(cache_dir) -> bool:
+    from .storage import read_json
+
+    marker = read_json(cache_dir / PREFETCH_RUNNING_FILE)
+    if not isinstance(marker, dict):
+        return False
+    age = _prefetch_age_seconds(marker.get("started_at"))
+    return (
+        age is not None
+        and 0 <= age <= PREFETCH_RUNNING_MAX_SECONDS
+        and _pid_alive(marker.get("pid"))
+    )
+
+
+def load_prefetch(cache_dir) -> dict | None:
+    """Return a fresh prefetch result, briefly waiting for a running prefetch.
+
+    Returns ``None`` whenever the caller should fall back to inline sampling.
+    """
+    from pathlib import Path
+
+    cache_dir = Path(cache_dir)
+    data = _fresh_prefetch(cache_dir)
+    if data is not None:
+        return data
+    if not _prefetch_running(cache_dir):
+        return None
+    deadline = time.monotonic() + PREFETCH_WAIT_SECONDS
+    while time.monotonic() < deadline:
+        try:
+            budget.check()
+        except budget.BudgetExceeded:
+            return None
+        time.sleep(PREFETCH_POLL_SECONDS)
+        data = _fresh_prefetch(cache_dir)
+        if data is not None:
+            return data
+        if not _prefetch_running(cache_dir):
+            return None
+    return None
+
+
+def consume_prefetch(
+    cache_dir,
+    channels: list[Channel],
+    previous: dict,
+) -> tuple[dict, dict] | None:
+    """Turn a fresh prefetch file into this run's playback report and state.
+
+    Mirrors the inline ``sample_channels`` contract: the returned state keeps
+    only entries for channels that exist in this build, and report records are
+    filtered to those channels. ``None`` means "sample inline instead".
+    """
+    data = load_prefetch(cache_dir)
+    if data is None:
+        return None
+    known_keys = {channel.probe_key for channel in channels}
+    known_ids = {channel.identity for channel in channels}
+    state = {
+        key: value
+        for key, value in previous.items()
+        if key in known_keys and isinstance(value, dict)
+    }
+    for key, value in data["state_updates"].items():
+        if key in known_keys and isinstance(value, dict):
+            state[key] = value
+    records = [
+        item
+        for item in data["records"]
+        if isinstance(item, dict) and item.get("identity") in known_ids
+    ]
+    return {
+        "enabled": True,
+        "prefetched": True,
+        "prefetch_generated_at": data.get("generated_at", ""),
+        "sampled": len(records),
+        "total_channels": len(channels),
+        "summary": summarize_playback(records),
+        "samples": records,
+    }, state

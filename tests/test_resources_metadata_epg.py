@@ -6,7 +6,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 from iptv_builder import catalog as g
 from iptv_builder.classification import prepare_channels
@@ -354,12 +354,16 @@ class EPGTests(unittest.TestCase):
             "iFilmPersian.ir",
         )
         source_ids = {
-            next(source_id for source_id, channel_id in source_aliases.items() if channel_id == item): item
+            next(
+                source_id for source_id, channel_id in source_aliases.items() if channel_id == item
+            ): item
             for item in canonical_ids
         }
         body = ["<tv>"]
         for source_id in source_ids:
-            body.append(f'<channel id="{source_id}"><display-name>{source_id}</display-name></channel>')
+            body.append(
+                f'<channel id="{source_id}"><display-name>{source_id}</display-name></channel>'
+            )
             body.append(
                 f'<programme channel="{source_id}" start="20261110110000 +0000" '
                 'stop="20261110140000 +0000"><title>News</title></programme>'
@@ -373,7 +377,9 @@ class EPGTests(unittest.TestCase):
         final, _, report, coverage = validate_epg(config, items, self.root, self.root, NOW)
         self.assertEqual(report["covered"], len(canonical_ids))
         self.assertTrue(all(coverage[item.identity] == "covered" for item in items))
-        self.assertTrue(all(row.identity == original.identity for row, original in zip(final, items)))
+        self.assertTrue(
+            all(row.identity == original.identity for row, original in zip(final, items))
+        )
 
     @patch("iptv_builder.resources.urlopen")
     def test_source_scoped_alias_does_not_cross_match_an_unrelated_guide(self, opened):
@@ -384,6 +390,7 @@ class EPGTests(unittest.TestCase):
         alias_path = self.root / "epg_aliases.json"
         alias_path.write_text((ROOT / "epg_aliases.json").read_text(encoding="utf-8"))
         config = replace(self.config, epg_urls=(source_url, other_url))
+
         def guide_response(request, timeout):
             if request.full_url == source_url:
                 return Response(xmltv(identifier="other"), url=source_url)
@@ -467,7 +474,9 @@ class EPGTests(unittest.TestCase):
     def _guide_body(*pairs):
         rows = ["<tv>"]
         for channel_id, display in pairs:
-            rows.append(f'<channel id="{channel_id}"><display-name>{display}</display-name></channel>')
+            rows.append(
+                f'<channel id="{channel_id}"><display-name>{display}</display-name></channel>'
+            )
             rows.append(
                 f'<programme channel="{channel_id}" start="20261110110000 +0000" '
                 'stop="20261110140000 +0000"><title>News</title></programme>'
@@ -603,3 +612,83 @@ class StreamingXMLTVTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 parse_xmltv_stream(Chunks(body), 2048)
+
+
+class ConditionalRequestTests(unittest.TestCase):
+    """ETag/If-Modified-Since revalidation for cached optional resources."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.config = settings(source_attempts=1)
+        self.url = "https://resource.test/guide.xml"
+
+    def fetch(self):
+        return fetch_resource(
+            self.url,
+            "test",
+            self.config,
+            self.root,
+            lambda body: {"schema_version": 1, "items": json.loads(body)},
+            4096,
+            24,
+            0,
+        )
+
+    def cache_file(self):
+        return resource_path(self.root, "test", self.url)
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_fresh_fetch_stores_validators_and_next_refresh_sends_them(self, opened):
+        opened.return_value = Response(
+            b'["v1"]',
+            headers={"ETag": '"abc123"', "Last-Modified": "Wed, 21 Oct 2026 07:28:00 GMT"},
+        )
+        first = self.fetch()
+        self.assertEqual(first.status, "fresh")
+        stored = json.loads(self.cache_file().read_text(encoding="utf-8"))
+        self.assertEqual(stored["etag"], '"abc123"')
+        self.assertEqual(stored["last_modified"], "Wed, 21 Oct 2026 07:28:00 GMT")
+        opened.reset_mock()
+        opened.return_value = Response(b'["v1"]', headers={"ETag": '"abc123"'})
+        second = self.fetch()  # refresh_hours=0 -> conditional revalidation
+        self.assertEqual(second.status, "fresh")
+        request = opened.call_args.args[0]
+        self.assertEqual(request.get_header("If-none-match"), '"abc123"')
+        self.assertEqual(request.get_header("If-modified-since"), "Wed, 21 Oct 2026 07:28:00 GMT")
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_not_modified_renews_cache_without_reparsing(self, opened):
+        opened.return_value = Response(b'["v1"]', headers={"ETag": '"abc123"'})
+        self.fetch()
+        before = json.loads(self.cache_file().read_text(encoding="utf-8"))
+        opened.reset_mock()
+        opened.side_effect = HTTPError(self.url, 304, "Not Modified", {}, None)
+        second = self.fetch()
+        self.assertEqual(second.status, "cached")
+        self.assertEqual(second.value, {"schema_version": 1, "items": ["v1"]})
+        after = json.loads(self.cache_file().read_text(encoding="utf-8"))
+        self.assertEqual(after["value"], before["value"])
+        self.assertEqual(after["etag"], '"abc123"')
+        self.assertGreaterEqual(after["fetched_at"], before["fetched_at"])
+        self.assertEqual(opened.call_count, 1)
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_not_modified_without_a_cache_entry_fails_instead_of_inventing_data(self, opened):
+        opened.side_effect = HTTPError(self.url, 304, "Not Modified", {}, None)
+        result = self.fetch()
+        self.assertEqual(result.status, "failed")
+        self.assertEqual(result.error, "HTTP 304")
+
+    @patch("iptv_builder.resources.urlopen")
+    def test_changed_content_replaces_stored_validators(self, opened):
+        opened.return_value = Response(b'["v1"]', headers={"ETag": '"v1"'})
+        self.fetch()
+        opened.reset_mock()
+        opened.return_value = Response(b'["v2"]', headers={"ETag": '"v2"'})
+        second = self.fetch()
+        self.assertEqual(second.status, "fresh")
+        stored = json.loads(self.cache_file().read_text(encoding="utf-8"))
+        self.assertEqual(stored["etag"], '"v2"')
+        self.assertEqual(second.value, {"schema_version": 1, "items": ["v2"]})

@@ -40,7 +40,9 @@ owner-state.json
 private-verify-*/
 key-proof-*/
 
-# Desktop (Windows player) build outputs
+# Desktop (Windows player) build outputs. Standalone binaries are
+# distributed through GitHub Releases only and must never be committed;
+# previously tracked copies were removed from the index in December 2026.
 desktop/dist/
 desktop/dist-standalone/
 desktop/*.exe

@@ -28,7 +28,9 @@ ROOT = Path(__file__).resolve().parent.parent
 class Phase3ConfigAndInputsTests(unittest.TestCase):
     def test_repo_config_and_indian_config_enable_backoff_and_persian_epg(self):
         cfg = load_settings(ROOT / "config.json")
-        self.assertIn(
+        # sepehr-irib-epg was pruned after zero covered channels in four
+        # consecutive published runs (see docs/epg-source-evidence.md).
+        self.assertNotIn(
             "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
             cfg.epg_urls,
         )
@@ -137,7 +139,12 @@ class NegativeCacheBackoffTests(unittest.TestCase):
 
         # Eligible: HTTP 404 with 5 consecutive failures inside 72h window
         hit = _cached_dead_result(
-            {"status": "http_error", "reason": "HTTP 404", "consecutive_failures": 5, "checked_at": old_checked},
+            {
+                "status": "http_error",
+                "reason": "HTTP 404",
+                "consecutive_failures": 5,
+                "checked_at": old_checked,
+            },
             cfg,
             now,
         )
@@ -150,14 +157,24 @@ class NegativeCacheBackoffTests(unittest.TestCase):
         age_100h = (now - timedelta(hours=100)).isoformat()
         self.assertIsNone(
             _cached_dead_result(
-                {"status": "http_error", "reason": "HTTP 410", "consecutive_failures": 5, "checked_at": age_100h},
+                {
+                    "status": "http_error",
+                    "reason": "HTTP 410",
+                    "consecutive_failures": 5,
+                    "checked_at": age_100h,
+                },
                 cfg,
                 now,
             )
         )
         self.assertIsNotNone(
             _cached_dead_result(
-                {"status": "http_error", "reason": "HTTP 410", "consecutive_failures": 10, "checked_at": age_100h},
+                {
+                    "status": "http_error",
+                    "reason": "HTTP 410",
+                    "consecutive_failures": 10,
+                    "checked_at": age_100h,
+                },
                 cfg,
                 now,
             )
@@ -167,7 +184,12 @@ class NegativeCacheBackoffTests(unittest.TestCase):
         age_170h = (now - timedelta(hours=170)).isoformat()
         self.assertIsNone(
             _cached_dead_result(
-                {"status": "invalid", "reason": "HTML page", "consecutive_failures": 40, "checked_at": age_170h},
+                {
+                    "status": "invalid",
+                    "reason": "HTML page",
+                    "consecutive_failures": 40,
+                    "checked_at": age_170h,
+                },
                 cfg,
                 now,
             )
@@ -176,7 +198,12 @@ class NegativeCacheBackoffTests(unittest.TestCase):
         # Eligible: network_error also gets backoff after threshold
         self.assertIsNotNone(
             _cached_dead_result(
-                {"status": "network_error", "reason": "DNS failed", "consecutive_failures": 5, "checked_at": old_checked},
+                {
+                    "status": "network_error",
+                    "reason": "DNS failed",
+                    "consecutive_failures": 5,
+                    "checked_at": old_checked,
+                },
                 cfg,
                 now,
             )
@@ -184,12 +211,42 @@ class NegativeCacheBackoffTests(unittest.TestCase):
 
         # Excluded: below threshold or transient/geo-restricted codes
         for entry in (
-            {"status": "http_error", "reason": "HTTP 404", "consecutive_failures": 4, "checked_at": old_checked},
-            {"status": "restricted", "reason": "HTTP 403", "consecutive_failures": 20, "checked_at": old_checked},
-            {"status": "restricted", "reason": "HTTP 451", "consecutive_failures": 20, "checked_at": old_checked},
-            {"status": "http_error", "reason": "HTTP 429", "consecutive_failures": 20, "checked_at": old_checked},
-            {"status": "http_error", "reason": "HTTP 503", "consecutive_failures": 20, "checked_at": old_checked},
-            {"status": "timeout", "reason": "Timed out", "consecutive_failures": 20, "checked_at": old_checked},
+            {
+                "status": "http_error",
+                "reason": "HTTP 404",
+                "consecutive_failures": 4,
+                "checked_at": old_checked,
+            },
+            {
+                "status": "restricted",
+                "reason": "HTTP 403",
+                "consecutive_failures": 20,
+                "checked_at": old_checked,
+            },
+            {
+                "status": "restricted",
+                "reason": "HTTP 451",
+                "consecutive_failures": 20,
+                "checked_at": old_checked,
+            },
+            {
+                "status": "http_error",
+                "reason": "HTTP 429",
+                "consecutive_failures": 20,
+                "checked_at": old_checked,
+            },
+            {
+                "status": "http_error",
+                "reason": "HTTP 503",
+                "consecutive_failures": 20,
+                "checked_at": old_checked,
+            },
+            {
+                "status": "timeout",
+                "reason": "Timed out",
+                "consecutive_failures": 20,
+                "checked_at": old_checked,
+            },
         ):
             self.assertIsNone(_cached_dead_result(entry, cfg, now), entry)
 
@@ -207,7 +264,9 @@ class NegativeCacheBackoffTests(unittest.TestCase):
         }
         cfg = settings(
             check_links=True,
-            health_cache=HealthCacheOptions(dead_hours=72, dead_max_hours=168, dead_after_failures=5),
+            health_cache=HealthCacheOptions(
+                dead_hours=72, dead_max_hours=168, dead_after_failures=5
+            ),
         )
         with (
             patch("iptv_builder.health.probe") as probe_mock,
@@ -250,7 +309,9 @@ class ManualAuditTests(unittest.TestCase):
             manual = root / "manual.m3u"
             manual.write_text(manual_text, encoding="utf-8")
             playlist = root / "playlist.m3u"
-            playlist.write_text("#EXTM3U\n#EXTINF:-1,Active One\nhttps://ok.test/1.m3u8\n", encoding="utf-8")
+            playlist.write_text(
+                "#EXTM3U\n#EXTINF:-1,Active One\nhttps://ok.test/1.m3u8\n", encoding="utf-8"
+            )
             alts = root / "playlist-alternatives.m3u"
             alts.write_text(
                 "#EXTM3U\n#EXTINF:-1,Active One\nhttps://ok.test/1.m3u8\n"
@@ -291,7 +352,15 @@ class ManualAuditTests(unittest.TestCase):
             buf = io.StringIO()
             with redirect_stdout(buf):
                 rc = manual_audit_main(
-                    ["--manual", str(manual), "--playlist", str(playlist), "--dead", str(dead), "--json"]
+                    [
+                        "--manual",
+                        str(manual),
+                        "--playlist",
+                        str(playlist),
+                        "--dead",
+                        str(dead),
+                        "--json",
+                    ]
                 )
             self.assertEqual(rc, 0)
             parsed = json.loads(buf.getvalue())
@@ -322,8 +391,9 @@ class PerformanceOptimizationTests(unittest.TestCase):
             link_attempts=2,
             health_cache=HealthCacheOptions(hours=6, max_hours=48),
         )
-        with patch("iptv_builder.health.probe", side_effect=fake_probe), redirect_stdout(
-            io.StringIO()
+        with (
+            patch("iptv_builder.health.probe", side_effect=fake_probe),
+            redirect_stdout(io.StringIO()),
         ):
             check_candidates([flaky, fresh], cached_cfg, previous)
         self.assertEqual(seen_attempts, {"Slow TV": 1, "Fresh TV": 2})
@@ -335,8 +405,9 @@ class PerformanceOptimizationTests(unittest.TestCase):
             link_attempts=2,
             health_cache=HealthCacheOptions(hours=0, dead_hours=0),
         )
-        with patch("iptv_builder.health.probe", side_effect=fake_probe), redirect_stdout(
-            io.StringIO()
+        with (
+            patch("iptv_builder.health.probe", side_effect=fake_probe),
+            redirect_stdout(io.StringIO()),
         ):
             check_candidates([flaky, fresh], forced_cfg, previous)
         self.assertEqual(seen_attempts, {"Slow TV": 2, "Fresh TV": 2})
@@ -363,7 +434,9 @@ class PerformanceOptimizationTests(unittest.TestCase):
         ch = channel(name="Old", group="G1", tvg_id="One.ir")
         self.assertEqual((ch.name, ch.group, ch.identity), ("Old", "G1", "id:one.ir"))
         updated = ch.with_group("G2").with_attribute("tvg-id", "Two.ir").renamed("New")
-        self.assertEqual((updated.name, updated.group, updated.identity), ("New", "G2", "id:two.ir"))
+        self.assertEqual(
+            (updated.name, updated.group, updated.identity), ("New", "G2", "id:two.ir")
+        )
         # Original remains untouched.
         self.assertEqual((ch.name, ch.group, ch.identity), ("Old", "G1", "id:one.ir"))
 
@@ -402,7 +475,6 @@ class PerformanceOptimizationTests(unittest.TestCase):
 
     def test_project_epg_sources_drop_stale_and_include_verified_guides(self):
         for expected in (
-            "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
             "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
             "https://raw.githubusercontent.com/mitthu786/tvepg/main/jiotv/epg.xml.gz",
             "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz",
@@ -412,7 +484,6 @@ class PerformanceOptimizationTests(unittest.TestCase):
             "https://raw.githubusercontent.com/Brock92/ITVX-EPG/main/guide.xml.gz",
             "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
             "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
-            "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
             "https://epg.lat/files/ae.xml.gz",
             "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
             "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
@@ -430,6 +501,10 @@ class PerformanceOptimizationTests(unittest.TestCase):
             "tedwin-main.github.io",
             "andreiyurik.github.io",
             "Kaimandura/epg-de",
+            # Pruned in the December 2026 source audit: failed / zero covered
+            # channels in four consecutive published runs.
+            "sepehr-irib-epg",
+            "epg_ripper_US_LOCALS1",
         ):
             self.assertFalse(any(stale in u for u in PROJECT_EPG_SOURCES), stale)
 

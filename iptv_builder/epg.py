@@ -34,7 +34,7 @@ def xmltv_time(value: str) -> datetime | None:
 
 
 _SAFE_XMLTV_DOCTYPE = re.compile(
-    rb'^(?P<bom>\xef\xbb\xbf)?(?P<decl><\?xml[^?>]{0,120}\?>[ \t\r\n]*)?'
+    rb"^(?P<bom>\xef\xbb\xbf)?(?P<decl><\?xml[^?>]{0,120}\?>[ \t\r\n]*)?"
     rb'<!DOCTYPE[ \t\r\n]+tv[ \t\r\n]+SYSTEM[ \t\r\n]+"xmltv\.dtd">[ \t\r\n]*(?=<tv[\s>])'
 )
 
@@ -61,7 +61,9 @@ class _XMLReader:
             self._prolog_checked = True
             match = _SAFE_XMLTV_DOCTYPE.match(body)
             if match:
-                body = (match.group("bom") or b"") + (match.group("decl") or b"") + body[match.end() :]
+                body = (
+                    (match.group("bom") or b"") + (match.group("decl") or b"") + body[match.end() :]
+                )
         if self.total > self.maximum:
             raise ResourceValidationError("Expanded resource exceeds byte limit")
         try:
@@ -353,7 +355,10 @@ def validate_epg(
             stream_parser=lambda stream: parse_xmltv_stream(stream, options.max_expanded_bytes),
         )
 
-    with ThreadPoolExecutor(max_workers=min(settings.source_workers, 6)) as pool:
+    # Guides live on a handful of distinct hosts (GitHub raw, epg.pw, epg.lat,
+    # epgshare01); raising the cap from 6 to 12 lets a 64-guide refresh use the
+    # configured source_workers fully instead of queuing behind six downloads.
+    with ThreadPoolExecutor(max_workers=min(max(settings.source_workers, 6), 12)) as pool:
         resources = list(pool.map(fetch, dict.fromkeys(settings.epg_urls)))
     guides, mapping, icons_map, usable_urls = [], {}, {}, []
     name_index: dict[str, set[str]] = {}
@@ -418,9 +423,7 @@ def validate_epg(
         if existing is None or (status == "covered" and mapping.get(existing) != "covered"):
             folded_mapping[folded] = key
         if status == "covered":
-            for canon_key, quality_stripped in canonical_xmltv_ids(
-                key, allow_source_suffix=True
-            ):
+            for canon_key, quality_stripped in canonical_xmltv_ids(key, allow_source_suffix=True):
                 rank = (1 if quality_stripped else 0, key)
                 prev = canonical_mapping.get(canon_key)
                 if prev is None or rank < prev:
@@ -442,7 +445,11 @@ def validate_epg(
             matched = next((key for key in candidates if key and key in mapping), "")
         if not matched:
             matched = next(
-                (folded_mapping[key.casefold()] for key in candidates if key and key.casefold() in folded_mapping),
+                (
+                    folded_mapping[key.casefold()]
+                    for key in candidates
+                    if key and key.casefold() in folded_mapping
+                ),
                 "",
             )
         if mapping.get(matched) != "covered" and original_id:

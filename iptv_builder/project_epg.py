@@ -24,7 +24,6 @@ from .storage import atomic_write, json_text, read_json
 
 SOURCES = (
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml",
-    "https://raw.githubusercontent.com/Samhouston010/sepehr-irib-epg/main/sepehr.xml.gz",
     "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml",
     "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
     "https://fehmi.github.io/world-epg/guide.xml.gz",
@@ -137,7 +136,6 @@ SOURCES = (
     # every feed remains subject to the same size, XMLTV, freshness and ID checks.
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
-    "https://epgshare01.online/epgshare01/epg_ripper_US_LOCALS1.xml.gz",
     "https://epg.lat/files/ae.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
