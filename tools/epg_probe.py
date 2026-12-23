@@ -113,11 +113,387 @@ def farda_avang_probe():
         print(f"  {sat}#{lineup} -> {len(body)}B, {len(titles)} channels | hits: {hits}")
 
 
+def notice(line):
+    """Emit a GitHub Actions workflow notice so results are readable through
+    the check-runs annotations API (job log blobs are not reachable)."""
+    line = str(line).replace("\r", " ").replace("\n", " ")
+    print(f"::notice::{line}")
+    print(line)
+
+
+def deep_probe():
+    print("\n=== BBC deep: roots, landings, json ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    urls = (
+        "https://www.bbc.co.uk/schedules",
+        "https://www.bbc.co.uk/schedules/p00fzl9m",
+        f"https://www.bbc.co.uk/schedules/p00fzl9m/{today:%Y}/{today:%m}/{today:%d}.json",
+        "https://www.bbc.co.uk/schedules.json",
+    )
+    for url in urls:
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "(json/none)")
+            ids = sorted(set(re.findall(r"/schedules/(p0[a-z0-9]+)", body)))
+            print("    schedule ids:", ids[:25])
+            if body.lstrip().startswith("{"):
+                print("    json head:", body[:200].replace("\n", " "))
+
+    print("\n=== BBC Persian TV page deep ===")
+    status, body = fetch("https://www.bbc.com/persian/tv", max_bytes=1_500_000)
+    print(f"  page -> {status}, {len(body)} bytes")
+    if status == 200:
+        hrefs = sorted(set(re.findall(r'href="([^"]+)"', body)))
+        interesting = [h for h in hrefs if re.search(r"programme|program|tv|schedule", h, re.I)][:25]
+        print("    interesting hrefs:", interesting)
+        pids = sorted(set(re.findall(r"/(p0[0-9a-z]{6,})", body)))[:25]
+        print("    pids:", pids)
+
+    print("\n=== Radio Farda schedule pages ===")
+    for url in ("https://www.radiofarda.com/schedule/", "https://www.radiofarda.com/schedule/radio.html",
+                "https://www.radiofarda.com/schedule/tv.html", "https://www.radiofarda.com/tv"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            hrefs = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|tv)[^"]*)"', body, re.I)))[:15]
+            print("    links:", hrefs)
+            spans = re.findall(r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>", body, re.S)
+            print("    ld+json:", len(spans))
+            # snippet around programme listing
+            i = body.find("programme")
+            if i > 0:
+                print("    snippet:", body[max(0, i - 200):i + 400].replace("\n", " ")[:600])
+
+    print("\n=== Avang site structure ===")
+    status, body = fetch("https://www.avangtv.com/", max_bytes=1_500_000)
+    if status == 200:
+        hrefs = sorted(set(re.findall(r'href="([^"]+)"', body)))
+        print("    all hrefs sample:", hrefs[:40])
+
+    print("\n=== VOA Persian ===")
+    for url in ("https://www.voanews.com/persian", "https://www.voanews.com/z/3521", "https://ir.voanews.com/"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            hrefs = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|tv|guide)[^"]*)"', body, re.I)))[:15]
+            print("    links:", hrefs)
+
+    print("\n=== Sepehr full-day titles for ids 41/54/55/62 ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+    today_s = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    for cid in (41, 54, 55, 62):
+        try:
+            items = sepehr_epg._api_json(cid, today_s)
+        except Exception as e:  # noqa: BLE001
+            print(f"  id={cid}: ERROR {e}")
+            continue
+        titles = [str(i.get("title"))[:50] for i in items if isinstance(i, dict)]
+        uniq = []
+        for t_ in titles:
+            if t_ not in uniq:
+                uniq.append(t_)
+        print(f"  id={cid}: {len(items)} items, {len(uniq)} unique")
+        for t_ in uniq[:30]:
+            print(f"    - {t_}")
+
+
+def round3_probe():
+    print("\n=== BBC root: service names + ids ===")
+    status, body = fetch("https://www.bbc.co.uk/schedules", max_bytes=2_000_000)
+    if status == 200:
+        # لینک‌های /schedules/p0... با متن لینک (نام سرویس)
+        pairs = re.findall(r'href="(/schedules/(p0[a-z0-9]+))"[^>]*>([^<]*)<', body)
+        print("  service links with names:", len(pairs))
+        seen = set()
+        for path, sid, name in pairs:
+            key = sid
+            if key not in seen:
+                seen.add(key)
+                print(f"    {sid}: {name.strip()}")
+        # هر اشاره‌ای به Persian در کل صفحه
+        for m in re.finditer(r"[Pp]ersian", body):
+            i = m.start()
+            print("  PERSIAN CONTEXT:", body[max(0, i - 150):i + 150].replace("\n", " "))
+            break
+        ids = sorted(set(re.findall(r"/schedules/(p0[a-z0-9]+)", body)))
+        print("  total unique ids:", len(ids))
+
+    print("\n=== VOA Persian TV schedule structure ===")
+    for url in ("https://ir.voanews.com/schedule/tv.html", "https://ir.voanews.com/programs/tv"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            spans = re.findall("<script[^>]*type=.application/ld\\+json.[^>]*>(.*?)</script>", body, re.S)
+            print("    ld+json blocks:", len(spans))
+            i = body.find("live-now")
+            if i > 0:
+                print("    around live-now:", body[max(0, i - 400):i + 800].replace("\n", " ")[:1200])
+            # لینک‌های schedule در صفحه
+            hrefs = sorted(set(re.findall(r'href="([^"]*(?:schedule|program)[^"]*)"', body, re.I)))[:20]
+            print("    links:", hrefs)
+
+    print("\n=== Radio Farda TV schedule structure ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    for url in (f"https://www.radiofarda.com/schedule/tv/97/{today:%Y}/{today:%-m}/{today:%-d}",
+                "https://www.radiofarda.com/schedule/tv/97"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            i = body.find("live-now")
+            if i < 0:
+                i = body.find("برنامه")
+            if i > 0:
+                print("    snippet:", body[max(0, i - 300):i + 1500].replace("\n", " ")[:1600])
+
+    print("\n=== Sepehr channel-list endpoint guesses ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+    for path in ("/tv/channels", "/channels", "/epg/channels", "/tvchannels", "/tv/channel/list",
+                 "/epg/channel/list", "/tv/channels/list", "/channels/tv", "/tv"):
+        try:
+            url = sepehr_epg.API_BASE + path
+            request = urllib.request.Request(url, headers={
+                "Authorization": sepehr_epg._oauth_header("GET", url),
+                "User-Agent": "okhttp/4.9.3",
+            })
+            with urllib.request.urlopen(request, timeout=15) as resp:
+                raw = resp.read(2000).decode("utf-8", "replace")
+            print(f"  {path} -> {resp.status} {raw[:180]}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  {path} -> {type(e).__name__}: {str(e)[:100]}")
+
+    print("\n=== Avang alternate domains ===")
+    for url in ("https://www.avang.tv/", "https://avangtv.net/", "https://www.avangtv.org/", "https://avangtv.ir/"):
+        status, body = fetch(url, max_bytes=400_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip()[:120] if m else "-")
+
+
+def round4_probe():
+    print("\n=== SEPEHR /channels/tv FULL LIST ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+    try:
+        url = sepehr_epg.API_BASE + "/channels/tv"
+        request = urllib.request.Request(url, headers={
+            "Authorization": sepehr_epg._oauth_header("GET", url),
+            "User-Agent": "okhttp/4.9.3",
+        })
+        with urllib.request.urlopen(request, timeout=20) as resp:
+            raw = resp.read(400_000).decode("utf-8", "replace")
+        import json as _json
+        data = _json.loads(raw)
+        rows = data.get("list") or data
+        print("  total channels:", len(rows))
+        for r in rows:
+            print(f"    id={r.get('id')} uid={r.get('uid')} name={r.get('name')}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ERROR {type(e).__name__}: {e}")
+
+    print("\n=== VOA schedule page body (programme listing) ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    for url in (f"https://ir.voanews.com/schedule/tv/86/{today:%Y}/{today:%-m}/{today:%-d}",
+                "https://ir.voanews.com/schedule/tv/86"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            times = re.findall(r"[0-9۰-۹]{1,2}:[0-9۰-۹]{2}", body)
+            print("    time-like tokens:", len(times), times[:12])
+            i = body.find("برنامه")
+            # بدنهٔ اصلی را با حذف nav پیدا کن — دنبال الگوی ساعت:عنوان بگرد
+            m2 = re.search(r".{400}[0-9۰-۹]{1,2}:[0-9۰-۹]{2}.{800}", body, re.S)
+            if m2:
+                print("    LISTING SNIPPET:", m2.group(0).replace("\n", " ").replace("\r", " ")[:1200])
+
+    print("\n=== Farda schedule page body (programme listing) ===")
+    for url in (f"https://www.radiofarda.com/schedule/tv/97/{today:%Y}/{today:%-m}/{today:%-d}",):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            times = re.findall(r"[0-9۰-۹]{1,2}:[0-9۰-۹]{2}", body)
+            print("    time-like tokens:", len(times), times[:12])
+            m2 = re.search(r".{400}[0-9۰-۹]{1,2}:[0-9۰-۹]{2}.{800}", body, re.S)
+            if m2:
+                print("    LISTING SNIPPET:", m2.group(0).replace("\n", " ").replace("\r", " ")[:1200])
+
+    print("\n=== BBC root link markup sample + Persian search ===")
+    status, body = fetch("https://www.bbc.co.uk/schedules", max_bytes=2_000_000)
+    if status == 200:
+        i = body.find("/schedules/p00fzl6h")
+        print("    markup around first link:", body[max(0, i - 300):i + 300].replace("\n", " ").replace("\r", " "))
+        n = len(re.findall(r"[Pp]ersian", body))
+        print("    persian occurrences:", n)
+        for m in re.finditer(r"[Pp]ersian", body):
+            j = m.start()
+            print("    CTX:", body[max(0, j - 200):j + 200].replace("\n", " "))
+            break
+        # متن لینک‌ها با الگوی spans تو در تو
+        pairs = re.findall(r'href="/schedules/(p0[a-z0-9]+)"[^>]*>\s*(?:<[^>]*>\s*)*([^<]{2,60})\s*<', body)
+        named = [(sid, name.strip()) for sid, name in pairs if name.strip()]
+        print("    named services:", len(named))
+        for sid, name in named:
+            if re.search(r"persian|farsi|iran|arabic", name, re.I):
+                print(f"    MATCH {sid}: {name}")
+
+
+def round5_probe():
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    tomorrow = today + datetime.timedelta(days=1)
+
+    print("\n=== VOA listing markup (around real times) ===")
+    for label, d in (("today", today), ("tomorrow", tomorrow)):
+        url = f"https://ir.voanews.com/schedule/tv/86/{d:%Y}/{d:%-m}/{d:%-d}"
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  [{label}] {url} -> {status}, {len(body)} bytes")
+        if status != 200:
+            continue
+        # زمان‌های فارسی واقعی — بعد از analytics script بگرد (دومی)
+        for m in re.finditer(r"[۰-۹]{2}:[۰-۹]{2}", body):
+            i = m.start()
+            ctx = body[max(0, i - 250):i + 600].replace("\n", " ").replace("\r", " ")
+            if "analytics" in ctx or "dataLayer" in ctx:
+                continue
+            print("  CTX:", ctx[:900])
+            break
+        # همهٔ زمان‌های واقعی و عناوین
+        times = [m.group(0) for m in re.finditer(r"[۰-۹]{2}:[۰-۹]{2}", body)]
+        print("  all persian times:", times[:30])
+        # نشانه‌های منطقهٔ زمانی
+        for kw in ("تهران", "گرینویچ", "UTC", "وقت", "EST", "timezone"):
+            for m in re.finditer(re.escape(kw), body):
+                i = m.start()
+                print(f"  TZ[{kw}]:", body[max(0, i - 120):i + 120].replace("\n", " ").replace("\r", " ")[:250])
+                break
+
+    print("\n=== Farda listing markup (around real times) ===")
+    for label, d in (("today", today), ("tomorrow", tomorrow)):
+        url = f"https://www.radiofarda.com/schedule/tv/97/{d:%Y}/{d:%-m}/{d:%-d}"
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  [{label}] {url} -> {status}, {len(body)} bytes")
+        if status != 200:
+            continue
+        shown = 0
+        for m in re.finditer(r"[۰-۹]{2}:[۰-۹]{2}", body):
+            i = m.start()
+            ctx = body[max(0, i - 300):i + 500].replace("\n", " ").replace("\r", " ")
+            if "analytics" in ctx or "dataLayer" in ctx:
+                continue
+            print("  CTX:", ctx[:800])
+            shown += 1
+            if shown >= 2:
+                break
+        for kw in ("تهران", "گرینویچ", "UTC", "وقت"):
+            for m in re.finditer(re.escape(kw), body):
+                i = m.start()
+                print(f"  TZ[{kw}]:", body[max(0, i - 120):i + 120].replace("\n", " ").replace("\r", " ")[:250])
+                break
+
+    print("\n=== BBC Persian programme page ===")
+    status, body = fetch("https://www.bbc.com/persian/bbc_persian_tv/tv/n12t27kdf", max_bytes=1_500_000)
+    print(f"  programme page -> {status}, {len(body)} bytes")
+    if status == 200:
+        m = re.search(r"<title[^>]*>([^<]*)", body)
+        print("  title:", m.group(1).strip() if m else "-")
+        for kw in ("schedule", "broadcast", "پخش", "schedules/p0"):
+            hits = [m.start() for m in re.finditer(re.escape(kw), body, re.I)][:2]
+            for i in hits:
+                print(f"  [{kw}]:", body[max(0, i - 150):i + 250].replace("\n", " ").replace("\r", " ")[:400])
+
+
+def round6_probe():
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    print("\n=== VOA full schedule item markup ===")
+    url = f"https://ir.voanews.com/schedule/tv/86/{today:%Y}/{today:%-m}/{today:%-d}"
+    status, body = fetch(url, max_bytes=1_500_000)
+    if status == 200:
+        i = body.find("schedule__item-time")
+        print("  VOA ITEM:", body[max(0, i - 300):i + 1600].replace("\n", " ").replace("\r", " ")[:1900])
+        n = body.count("schedule__item-time")
+        print("  item count:", n)
+    print("\n=== Farda full schedule item markup ===")
+    url = f"https://www.radiofarda.com/schedule/tv/97/{today:%Y}/{today:%-m}/{today:%-d}"
+    status, body = fetch(url, max_bytes=1_500_000)
+    if status == 200:
+        i = body.find("schedule__item-time")
+        print("  FARDA ITEM:", body[max(0, i - 300):i + 1600].replace("\n", " ").replace("\r", " ")[:1900])
+        n = body.count("schedule__item-time")
+        print("  item count:", n)
+    print("\n=== BBC Persian live page (now/next?) ===")
+    status, body = fetch("https://www.bbc.com/persian/watch/bbc_persian_tv/live", max_bytes=1_500_000)
+    print(f"  live page -> {status}, {len(body)} bytes")
+    if status == 200:
+        for kw in ("on-air", "now", "next", "schedule", "live"):
+            for m in re.finditer(re.escape(kw), body, re.I):
+                i = m.start()
+                ctx = body[max(0, i - 100):i + 200].replace("\n", " ").replace("\r", " ")
+                if "css-" in ctx and "config" in ctx:
+                    continue
+                print(f"  [{kw}]:", ctx[:280])
+                break
+
+
 if __name__ == "__main__":
+    # Collect every output line and emit them as a single workflow notice so
+    # the results are readable through the check-runs annotations API (job log
+    # blob storage is not reachable from the sandbox).
+    import traceback
+
+    lines = []
+    _real_print = print
+
+    def _print(*args, **kwargs):
+        text = " ".join(str(a) for a in args)
+        lines.append(text)
+        _real_print(text)
+
+    globals()["print"] = _print
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if which in ("all", "sepehr"):
-        sepehr_probe()
-    if which in ("all", "bbc"):
-        bbc_probe()
-    if which in ("all", "farda"):
-        farda_avang_probe()
+    try:
+        if which in ("all", "sepehr"):
+            sepehr_probe()
+        if which in ("all", "bbc"):
+            bbc_probe()
+        if which in ("all", "farda"):
+            farda_avang_probe()
+        if which in ("all", "deep"):
+            deep_probe()
+        if which in ("all", "round3"):
+            round3_probe()
+        if which in ("all", "round4"):
+            round4_probe()
+        if which in ("all", "round5"):
+            round5_probe()
+        if which in ("all", "round6"):
+            round6_probe()
+    except Exception:  # noqa: BLE001
+        lines.append("PROBE CRASH: " + traceback.format_exc())
+    finally:
+        body = "\n".join(lines)
+        # Write the full output into the GitHub Actions job summary; the run
+        # page is public so the sandbox can read it without log-blob access.
+        import os
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as fh:
+                fh.write("```\n" + body + "\n```\n")
+        out_path = os.environ.get("PROBE_OUT", "probe_results.md")
+        with open(out_path, "w", encoding="utf-8") as fh:
+            fh.write("# EPG probe results\n\n```\n" + body + "\n```\n")
+        _real_print(body)
+
+

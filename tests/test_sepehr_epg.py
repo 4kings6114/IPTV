@@ -83,6 +83,43 @@ class SepehrClientTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sepehr_epg.xmltv({"IRIB1.ir"}, NOW, ALIASES)
 
+    def test_tamasha_hdtest_and_tamasha_slugs_share_channel_55_and_union_emit(self):
+        calls = []
+
+        def fake_api(channel_id, date_str):
+            calls.append(channel_id)
+            start = NOW + timedelta(hours=2)
+            return api_rows(start, title="فیلم سینمایی")
+
+        aliases = {"hdtest": "Tamasha.ir", "tamasha": "Tamasha.ir"}
+        with patch.object(sepehr_epg, "_api_json", side_effect=fake_api):
+            xml = sepehr_epg.xmltv({"Tamasha.ir", "hdtest"}, NOW, aliases)
+        root = ET.fromstring(xml.decode("utf-8"))
+        # exactly one Sepehr channel fetched, but both requested ids emitted
+        self.assertEqual(set(calls), {55})
+        self.assertEqual(
+            {c.get("id") for c in root.findall("channel")}, {"Tamasha.ir", "hdtest"}
+        )
+        self.assertTrue(all(p.get("channel") in {"Tamasha.ir", "hdtest"} for p in root.findall("programme")))
+
+    def test_verified_2026_12_23_channel_ids_are_present(self):
+        # ids verified against the live /channels/tv list and real schedule rows
+        expected = {
+            "hdtest": 55, "tamasha": 55, "ara": 15704, "bushehr": 15670,
+            "tv1plus": 350513, "kerman": 15664, "khoozestan": 43, "kish": 15678,
+            "noor": 15706, "razavi": 181453, "velayat": 173931, "alalam": 70,
+            "alalamnews": 70, "hispan": 15657, "presstv": 63, "ifilmarabic": 15671,
+            "ifilmen": 60, "ifilm2": 15669, "alkosar": 65, "karoon": 350228,
+            "habib": 30685, "aflak": 15675, "azarbayjangharbi": 15673,
+        }
+        for slug, channel_id in expected.items():
+            self.assertEqual(sepehr_epg.SEPEHR_CHANNEL_IDS.get(slug), channel_id, slug)
+        # every canonical id is present in the real telewebion alias table
+        for slug in expected:
+            if slug in ("hdtest", "tamasha", "alalam", "alalamnews"):
+                continue
+            self.assertIn(slug, telewebion_epg.TELEWEBION_IRIB_ALIASES, slug)
+
 
 class LiveGuideIntegrationTests(unittest.TestCase):
     def _config(self, live=True):

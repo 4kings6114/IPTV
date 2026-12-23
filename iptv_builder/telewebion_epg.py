@@ -39,7 +39,7 @@ API_HEADERS = {
 }
 _TEHRAN = timezone(timedelta(hours=3, minutes=30))
 _MAX_EPISODES_PER_CHANNEL = 300
-_MAX_CHANNELS = 64
+_MAX_CHANNELS = 80
 _MAX_PROGRAMMES = 200000
 
 # Verified telewebion/kandoo channel slug -> canonical playlist id
@@ -107,6 +107,21 @@ TELEWEBION_IRIB_ALIASES: dict[str, str] = {
     "taban": "YazdTV.ir",
     "tabarestan": "TabarestanTV.ir",
     "zagros": "ZagrosTV.ir",
+    # Added 2026-12-23 after verifying the Sepehr /channels/tv list and real
+    # schedule rows for every id; each canonical id below is present verbatim
+    # in the published playlists (including raw iptv-org ids with suffixes).
+    "tamasha": "Tamasha.ir",
+    "ara": "AraTV.ir",
+    "velayat": "VelayatTV.ir",
+    "alalam": "AlAlam.ir",
+    "alalamnews": "AlalamNewsChannel.ir",
+    "hispan": "HispanTV.ir",
+    "presstv": "PressTV.ir@SD",
+    "ifilmarabic": "iFilmArabic.ir@SD",
+    "ifilmen": "iFilmEnglish.ir@SD",
+    "ifilm2": "iFilm2.ir@SD",
+    "alkosar": "AlKawtharTV.ir",
+    "habib": "HabibTV.ir",
 }
 
 
