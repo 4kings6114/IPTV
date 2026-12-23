@@ -121,6 +121,87 @@ def notice(line):
     print(line)
 
 
+def deep_probe():
+    print("\n=== BBC deep: roots, landings, json ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    urls = (
+        "https://www.bbc.co.uk/schedules",
+        "https://www.bbc.co.uk/schedules/p00fzl9m",
+        f"https://www.bbc.co.uk/schedules/p00fzl9m/{today:%Y}/{today:%m}/{today:%d}.json",
+        "https://www.bbc.co.uk/schedules.json",
+    )
+    for url in urls:
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "(json/none)")
+            ids = sorted(set(re.findall(r"/schedules/(p0[a-z0-9]+)", body)))
+            print("    schedule ids:", ids[:25])
+            if body.lstrip().startswith("{"):
+                print("    json head:", body[:200].replace("\n", " "))
+
+    print("\n=== BBC Persian TV page deep ===")
+    status, body = fetch("https://www.bbc.com/persian/tv", max_bytes=1_500_000)
+    print(f"  page -> {status}, {len(body)} bytes")
+    if status == 200:
+        hrefs = sorted(set(re.findall(r'href="([^"]+)"', body)))
+        interesting = [h for h in hrefs if re.search(r"programme|program|tv|schedule", h, re.I)][:25]
+        print("    interesting hrefs:", interesting)
+        pids = sorted(set(re.findall(r"/(p0[0-9a-z]{6,})", body)))[:25]
+        print("    pids:", pids)
+
+    print("\n=== Radio Farda schedule pages ===")
+    for url in ("https://www.radiofarda.com/schedule/", "https://www.radiofarda.com/schedule/radio.html",
+                "https://www.radiofarda.com/schedule/tv.html", "https://www.radiofarda.com/tv"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            hrefs = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|tv)[^"]*)"', body, re.I)))[:15]
+            print("    links:", hrefs)
+            spans = re.findall(r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>", body, re.S)
+            print("    ld+json:", len(spans))
+            # snippet around programme listing
+            i = body.find("programme")
+            if i > 0:
+                print("    snippet:", body[max(0, i - 200):i + 400].replace("\n", " ")[:600])
+
+    print("\n=== Avang site structure ===")
+    status, body = fetch("https://www.avangtv.com/", max_bytes=1_500_000)
+    if status == 200:
+        hrefs = sorted(set(re.findall(r'href="([^"]+)"', body)))
+        print("    all hrefs sample:", hrefs[:40])
+
+    print("\n=== VOA Persian ===")
+    for url in ("https://www.voanews.com/persian", "https://www.voanews.com/z/3521", "https://ir.voanews.com/"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            hrefs = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|tv|guide)[^"]*)"', body, re.I)))[:15]
+            print("    links:", hrefs)
+
+    print("\n=== Sepehr full-day titles for ids 41/54/55/62 ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+    today_s = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    for cid in (41, 54, 55, 62):
+        try:
+            items = sepehr_epg._api_json(cid, today_s)
+        except Exception as e:  # noqa: BLE001
+            print(f"  id={cid}: ERROR {e}")
+            continue
+        titles = [str(i.get("title"))[:50] for i in items if isinstance(i, dict)]
+        uniq = []
+        for t_ in titles:
+            if t_ not in uniq:
+                uniq.append(t_)
+        print(f"  id={cid}: {len(items)} items, {len(uniq)} unique")
+        for t_ in uniq[:30]:
+            print(f"    - {t_}")
+
+
 if __name__ == "__main__":
     # Collect every output line and emit them as a single workflow notice so
     # the results are readable through the check-runs annotations API (job log
@@ -144,6 +225,8 @@ if __name__ == "__main__":
             bbc_probe()
         if which in ("all", "farda"):
             farda_avang_probe()
+        if which in ("all", "deep"):
+            deep_probe()
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:
@@ -159,3 +242,5 @@ if __name__ == "__main__":
         with open(out_path, "w", encoding="utf-8") as fh:
             fh.write("# EPG probe results\n\n```\n" + body + "\n```\n")
         _real_print(body)
+
+
