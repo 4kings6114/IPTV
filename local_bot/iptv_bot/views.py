@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from datetime import datetime
 from urllib.parse import quote
 
 from .config import ConfigurationError
@@ -149,6 +150,7 @@ MENU = {
         ["⭐ علاقه‌مندی‌ها", "🎲 شبکه تصادفی"],
         ["📈 روند", "⚙️ تنظیمات"],
         ["🔁 اصلی + جایگزین دستی", "🌐 داشبورد"],
+        ["📦 آخرین نسخه", "🗄 آرشیو"],
         ["⚙️ راهنما"],
     ],
     "resize_keyboard": True,
@@ -167,6 +169,52 @@ def normalized(value):
 
 def raw_url(config, filename):
     return f"https://raw.githubusercontent.com/{config.repository}/{quote(config.branch, safe='/')}/{filename}"
+
+
+def archive_name(report):
+    """Best-effort dated archive path for the report's publication time, or None."""
+    raw = report.get("generated_at") if isinstance(report, dict) else None
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return f"archive/playlist-{dt.strftime('%Y%m%d-%H%M')}.m3u"
+
+
+def version_view(config, report, sha):
+    """Human-readable data-version card: when published, how many channels, archive, commit."""
+    lines = ["📦 آخرین نسخهٔ داده"]
+    lines.append(f"زمان انتشار: {report.get('generated_at', 'نامشخص')}")
+    lines.append(f"شبکه‌ها: {report.get('channels', '؟')}")
+    archive = archive_name(report)
+    if archive:
+        lines.append(f"فایل آرشیو: {archive}")
+        lines.append(raw_url(config, archive))
+    short = (sha or "")[:7]
+    if short:
+        lines.append(f"شناسه انتشار (commit): {short}")
+        lines.append(f"https://github.com/{config.repository}/commit/{sha}")
+    lines.append("")
+    lines.append("پلی‌لیست اصلی:")
+    lines.append(raw_url(config, "playlist.m3u"))
+    return "\n".join(lines)
+
+
+def archive_view(config, report, sha):
+    """The dated archive snapshot for the current publication plus its raw link."""
+    lines = ["🗄 آرشیو نسخه‌های تاریخ‌دار پلی‌لیست"]
+    archive = archive_name(report)
+    if archive:
+        lines.append(f"جدیدترین نسخه آرشیو: {archive}")
+        lines.append(raw_url(config, archive))
+        lines.append("۳۰ نسخهٔ آخر (به‌وقت UTC) نگه داشته می‌شوند.")
+    else:
+        lines.append("آرشیو در دسترس نیست.")
+    lines.append("")
+    lines.append(raw_url(config, "playlist.m3u"))
+    return "\n".join(lines)
 
 
 def dashboard_url(config):
@@ -489,6 +537,7 @@ def summary(config, report, sha, initial=False, *, include_all_changes=True):
     lines = [
         title,
         f"زمان گزارش: {report.get('generated_at', 'نامشخص')}",
+        f"📦 نسخه داده: {archive_name(report) or 'نامشخص'} · rev {(sha or '')[:7]}",
         f"شبکه‌ها: {report['channels']} | دارای جایگزین: {report.get('alternatives', 0)}",
         f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
         f"تغییر آدرس: {report.get('changed_urls', 0)} | بازیابی: {report.get('recovered', 0)}",
@@ -1019,6 +1068,7 @@ HELP = (
     "/stats — آمار\n/epg — گزارش پوشش EPG\n/health — وضعیت سلامت لینک‌ها و کش\n"
     "/status — آخرین وضعیت Update playlist + نتیجهٔ گیت و انتشار Pages\n"
     "/changes — فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شدهٔ آخرین انتشار\n/profiles — پروفایل‌ها\n/dashboard — داشبورد\n"
+    "/version — آخرین نسخهٔ داده (زمان انتشار، شبکه‌ها، فایل آرشیو، commit)\n/archive — فایل آرشیو تاریخ‌دار جدیدترین انتشار\n"
     "/trigger [force|playback|dry|indian|quick|full] — اجرای دستی ساخت با منوی دکمه (اختیاری؛ پیش‌فرض غیرفعال)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."

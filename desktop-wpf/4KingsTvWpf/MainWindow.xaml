@@ -62,6 +62,7 @@
                         </StackPanel>
                     </Border>
                     <TextBlock Text="v0.61.1 - Persian + faster switching + anti-lag" Foreground="#7F93A8" FontSize="11" Margin="4,10,0,0"/>
+                    <TextBlock Text="{Binding DataVersionText}" Foreground="#7F93A8" FontSize="11" Margin="4,2,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

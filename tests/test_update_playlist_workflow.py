@@ -488,6 +488,14 @@ class StageGeneratedFilesTests(unittest.TestCase):
         self.assertNotIn("archive/playlist-EVIL.m3u", names)
         self.assertNotIn("archive/notes.txt", names)
 
+    def test_version_file_is_allowlisted(self):
+        from tools.stage_generated_files import ROOT_NAMES, build_names
+
+        self._write_report([])
+        self.assertIn("playlist-version.json", ROOT_NAMES)
+        names = build_names(self.root, None)
+        self.assertIn("playlist-version.json", names)
+
     def test_stable_playlist_is_allowlisted_for_main_and_indian(self):
         from tools.stage_generated_files import INDIAN_NAMES, ROOT_NAMES
 

@@ -26,6 +26,7 @@ ROOT_NAMES = (
     "dead_links.txt",
     "favorites.m3u",
     "publication.json",
+    "playlist-version.json",
 )
 INDIAN_NAMES = (
     "playlist.m3u",

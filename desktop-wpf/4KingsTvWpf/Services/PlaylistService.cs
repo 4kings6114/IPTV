@@ -249,8 +249,40 @@ public class PlaylistService
         });
     }
 
-    public string GetCacheDirectory() => _cacheDir;
+        public string GetCacheDirectory() => _cacheDir;
     public string LastSuccessfulBackupPath => IOPath.Combine(_cacheDir, "last_successful.m3u");
+
+    /// <summary>Published data-version marker (playlist-version.json) or null when unavailable.</summary>
+    public class DataVersionInfo
+    {
+        public string? Archive { get; set; }
+        public string? Commit { get; set; }
+        public string? GeneratedAt { get; set; }
+    }
+
+    public async Task<DataVersionInfo?> FetchDataVersionAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var url = RawRepo("playlist-version.json");
+            using var resp = await _http.GetAsync(url, ct).ConfigureAwait(false);
+            if (!resp.IsSuccessStatusCode) return null;
+            await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return null;
+            return new DataVersionInfo
+            {
+                Archive = root.TryGetProperty("archive", out var a) ? a.GetString() : null,
+                Commit = root.TryGetProperty("commit", out var c) ? c.GetString() : null,
+                GeneratedAt = root.TryGetProperty("generated_at", out var g) ? g.GetString() : null,
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     public Task<PlaylistLoadResult> LoadLastBackupAsync()
     {

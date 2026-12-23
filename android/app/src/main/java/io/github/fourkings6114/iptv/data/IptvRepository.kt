@@ -54,6 +54,36 @@ class IptvRepository(
         if (path == null) return emptyList()
         return try { fetchM3uEntriesWithFallback(path) } catch (error: IOException) { emptyList() }
     }
+
+    /** Cache the published data-version marker locally (best-effort; never fails the sync). */
+    private suspend fun refreshDataVersion() {
+        try {
+            val text = fetchTextWithFallback("playlist-version.json")
+            if (text.isNotBlank()) db.putMeta(META_DATA_VERSION_JSON, text)
+        } catch (_: IOException) {
+            // Offline or marker missing: keep the previously cached value.
+        }
+    }
+
+    /**
+     * Keep a raw copy of the playlist on local storage in addition to the parsed DB rows,
+     * so the exact published file is available inside the app (offline / export / sharing).
+     */
+    private suspend fun persistLocalPlaylistCopy(path: String) {
+        val dir = appFilesDir ?: return
+        try {
+            val text = fetchTextWithFallback(path)
+            if (text.isNotBlank()) {
+                File(dir, "playlist.m3u").writeText(text)
+            }
+        } catch (_: IOException) {
+            // Best-effort local mirror; ignore network/storage errors.
+        }
+    }
+
+    /** Last published data-version marker (raw playlist-version.json text), or null before first sync. */
+    val dataVersionText: String?
+        get() = db.getMeta(META_DATA_VERSION_JSON)
     private val _syncProgress = MutableStateFlow(SyncProgress())
     val syncProgress: StateFlow<SyncProgress> = _syncProgress.asStateFlow()
 
@@ -317,6 +347,8 @@ class IptvRepository(
 
                         } finally { metadataMutex.unlock() }
                     }
+                    runCatching { refreshDataVersion() }
+                    if (needsPlaylist) runCatching { persistLocalPlaylistCopy(pack.path) }
                     _syncProgress.value = SyncProgress(isSyncing = activeSyncs.get() > 1, fraction = 1f)
                     Result.success(channels)
                 } catch (cancelled: CancellationException) {
@@ -858,9 +890,10 @@ class IptvRepository(
 
     companion object {
         const val APP_USER_AGENT = "FourKingsTV-Android/${BuildConfig.VERSION_NAME} (github.com/4kings6114/IPTV)"
-        private const val META_SUMMARY_JSON = "build_summary_json"
-        private const val META_COVERAGE_JSON = "coverage_json"
-        private const val META_SUMMARY_TS = "build_summary_ts"
-        private const val META_LOGO_MANIFEST_JSON = "logo_mirror_manifest_json"
+    private const val META_SUMMARY_JSON = "build_summary_json"
+    private const val META_COVERAGE_JSON = "coverage_json"
+    private const val META_SUMMARY_TS = "build_summary_ts"
+    private const val META_LOGO_MANIFEST_JSON = "logo_mirror_manifest_json"
+    private const val META_DATA_VERSION_JSON = "data_version_json"
     }
 }

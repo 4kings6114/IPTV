@@ -24,7 +24,15 @@ from local_bot.iptv_bot.config import (
     read_json,
 )
 from local_bot.iptv_bot.network import GitHub, ServiceError, Telegram, request_json, text_chunks
-from local_bot.iptv_bot.views import MENU, compact_report, links_text, search, summary
+from local_bot.iptv_bot.views import (
+    MENU,
+    archive_view,
+    compact_report,
+    links_text,
+    search,
+    summary,
+    version_view,
+)
 from tests.helpers import ROOT, Response
 from tools.package_local_bot import FILES, package
 
@@ -915,3 +923,46 @@ class LocalEnhancementBotTests(unittest.TestCase):
 
         self.assertIn("VERSION", FILES)
         self.assertRegex(local_bot_version(), r"^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$")
+
+
+class DataVersionViewTests(unittest.TestCase):
+    def _config(self):
+        return Config(
+            token="12345:abcdefghijklmnopqrstuvwxyzABCDEFG",
+            repository="4kings6114/IPTV",
+            branch="main",
+        )
+
+    def _report(self):
+        return {
+            "generated_at": "2026-12-22T20:45:47.972882+00:00",
+            "channels": 4825,
+            "alternatives": 10,
+            "added": 1,
+            "removed": 0,
+            "changed_urls": 5,
+            "recovered": 3,
+            "upgraded": 2,
+            "downgraded": 1,
+            "retained_unverified": 0,
+            "unavailable_count": 100,
+            "publication_sha": "a8d15e3ff872a92db7c9c49e3a5982a600034433",
+            "epg": {"enabled": False},
+            "sources": {"total": 1},
+        }
+
+    def test_version_view_reports_dated_archive_and_commit(self):
+        text = version_view(self._config(), self._report(), self._report()["publication_sha"])
+        self.assertIn("archive/playlist-20261222-2045.m3u", text)
+        self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/archive/playlist-20261222-2045.m3u", text)
+        self.assertIn("a8d15e3", text)
+        self.assertIn("https://github.com/4kings6114/IPTV/commit/a8d15e3ff872a92db7c9c49e3a5982a600034433", text)
+
+    def test_archive_view_links_latest_snapshot(self):
+        text = archive_view(self._config(), self._report(), self._report()["publication_sha"])
+        self.assertIn("archive/playlist-20261222-2045.m3u", text)
+        self.assertIn("۳۰ نسخه", text)
+
+    def test_summary_includes_data_version_line(self):
+        text = summary(self._config(), self._report(), self._report()["publication_sha"], initial=False)
+        self.assertIn("📦 نسخه داده: archive/playlist-20261222-2045.m3u · rev a8d15e3", text)
