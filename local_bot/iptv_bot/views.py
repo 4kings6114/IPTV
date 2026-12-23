@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import quote
 
 from .config import ConfigurationError
@@ -10,10 +10,12 @@ from .config import ConfigurationError
 LINKS = (
     ("📥 همهٔ کانال‌ها", "playlist.m3u"),
     ("🔁 اصلی + جایگزین دستی", "playlist-alternatives.m3u"),
+    ("🔁 با جایگزین", "playlist-alternatives.m3u"),
     ("🇮🇷 فارسی", "persian.m3u"),
     ("🇮🇷 فارسی پاک (زنده)", "profile-persian-clean.m3u"),
     ("🇮🇷 فارسی HD (720p+)", "profile-persian-hd.m3u"),
     ("📺 تلویزیون هوشمند (Smart TV)", "profile-smart-tv.m3u"),
+    ("📺 Smart TV", "profile-smart-tv.m3u"),
     ("🔒 سازگار Apple/TV (HTTPS+HLS)", "profile-https-hls.m3u"),
     ("⚽ ورزش HD (50/60fps)", "profile-sports-hd.m3u"),
     ("🎮 گیمینگ، Esports و پوکر", "gaming.m3u"),
@@ -138,21 +140,20 @@ def get_inline_keyboard():
     }
 MENU = {
     "keyboard": [
-        ["🇮🇷 فارسی", "📺 تلویزیون هوشمند (Smart TV)"],
+        ["📥 همه لینک‌ها", "🔎 جستجو"],
+        ["📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u"],
+        ["🇮🇷 فارسی", "📺 Smart TV"],
         ["📰 اخبار", "🎵 موسیقی"],
         ["⚽ ورزشی", "🎬 فیلم"],
         ["👶 کودک", "🇮🇳 هندی"],
-        ["📺 الآن در پخش", "🚨 هشدار شبکه‌ها"],
-        ["📥 همه لینک‌ها", "🔎 جستجو"],
+        ["📺 الآن در پخش", "🎲 شبکه تصادفی"],
+        ["⭐ علاقه‌مندی‌ها", "🚨 هشدارها"],
+        ["🔄 آخرین تغییرات", "📈 روند"],
         ["📊 آمار", "✅ وضعیت ساخت"],
         ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
-        ["📶 پروفایل‌ها", "🔄 آخرین تغییرات"],
-        ["⭐ علاقه‌مندی‌ها", "🎲 شبکه تصادفی"],
-        ["📈 روند", "⚙️ تنظیمات"],
-        ["🔁 اصلی + جایگزین دستی", "🌐 داشبورد"],
+        ["📶 پروفایل‌ها", "🔁 با جایگزین"],
         ["📦 آخرین نسخه", "🗄 آرشیو"],
-        ["📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u"],
-        ["⚙️ راهنما"],
+        ["🌐 داشبورد", "⚙️ تنظیمات", "❓ راهنما"],
     ],
     "resize_keyboard": True,
     "is_persistent": True,
@@ -184,10 +185,31 @@ def archive_name(report):
     return f"archive/playlist-{dt.strftime('%Y%m%d-%H%M')}.m3u"
 
 
+def format_time(raw):
+    """Compact readable UTC timestamp, e.g. 2026-12-23 09:43 UTC."""
+    if not raw:
+        return "نامشخص"
+    try:
+        dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return clean(raw, 40) or "نامشخص"
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime("%Y-%m-%d %H:%M UTC")
+
+
+def _alternatives_count(report):
+    """Manual-alternative channel count, normalized from int or report dict."""
+    alt = report.get("alternatives", 0) if isinstance(report, dict) else 0
+    if isinstance(alt, dict):
+        alt = alt.get("channels_with_alternative", 0)
+    return alt if type(alt) is int and alt >= 0 else 0
+
+
 def version_view(config, report, sha):
     """Human-readable data-version card: when published, how many channels, archive, commit."""
     lines = ["📦 آخرین نسخهٔ داده"]
-    lines.append(f"زمان انتشار: {report.get('generated_at', 'نامشخص')}")
+    lines.append(f"زمان انتشار: {format_time(report.get('generated_at'))}")
     lines.append(f"شبکه‌ها: {report.get('channels', '؟')}")
     archive = archive_name(report)
     if archive:
@@ -587,9 +609,9 @@ def summary(config, report, sha, initial=False, *, include_all_changes=True):
     title = "📌 آخرین تصویر منتشرشده (شروع پایش محلی)" if initial else "✅ انتشار جدید پلی‌لیست"
     lines = [
         title,
-        f"زمان گزارش: {report.get('generated_at', 'نامشخص')}",
+        f"زمان گزارش: {format_time(report.get('generated_at'))}",
         f"📦 نسخه داده: {archive_name(report) or 'نامشخص'} · rev {(sha or '')[:7]}",
-        f"شبکه‌ها: {report['channels']} | دارای جایگزین: {report.get('alternatives', 0)}",
+        f"شبکه‌ها: {report['channels']} | دارای جایگزین: {_alternatives_count(report)}",
         f"اضافه: {report.get('added', 0)} | حذف: {report.get('removed', 0)}",
         f"تغییر آدرس: {report.get('changed_urls', 0)} | بازیابی: {report.get('recovered', 0)}",
         f"کیفیت بهتر/کمتر: {report.get('upgraded', 0)}/{report.get('downgraded', 0)}",
@@ -647,11 +669,79 @@ def summary(config, report, sha, initial=False, *, include_all_changes=True):
     return "\n".join(lines)
 
 
+def update_summary(config, report, sha, initial=False):
+    """Compact publication notification: what changed, when, and where to get it.
+
+    Deliberately short; full statistics live in /stats and the complete
+    added/recovered/removed lists in /changes.
+    """
+    title = "📌 شروع پایش — آخرین انتشار" if initial else "✅ پلی‌لیست به‌روز شد"
+    data = report if isinstance(report, dict) else {}
+    rev = (sha or "")[:7] or "—"
+    lines = [
+        title,
+        f"🕒 {format_time(data.get('generated_at'))} · rev {rev}",
+        f"📺 {data.get('channels', '؟')} شبکه",
+    ]
+    changes = []
+    for key, emoji in (
+        ("added", "➕"),
+        ("removed", "➖"),
+        ("changed_urls", "🔗"),
+        ("recovered", "♻️"),
+    ):
+        value = data.get(key, 0)
+        if type(value) is int and value > 0:
+            changes.append(f"{emoji}{value}")
+    lines.append("تغییرات: " + (" ".join(changes) if changes else "بدون تغییر"))
+    lines.append("")
+    lines.append("📥 " + raw_url(config, "playlist.m3u"))
+    archive = archive_name(data)
+    if archive:
+        lines.append(f"🗄 آرشیو: {archive.rsplit('/', 1)[-1]}")
+    lines.append("")
+    lines.append("جزئیات: /stats · /changes · /health · /version")
+    return "\n".join(lines)
+
+
+def changes_view(config, report, sha, *, include_all_changes=True):
+    """Full added/recovered/removed channel lists for the last publication."""
+    data = report if isinstance(report, dict) else {}
+    rev = (sha or "")[:7] or "—"
+    lines = [
+        "🔄 آخرین تغییرات انتشار",
+        f"🕒 {format_time(data.get('generated_at'))} · rev {rev} · 📺 {data.get('channels', '؟')} شبکه",
+    ]
+    counts = []
+    for key, label in (
+        ("added", "➕ اضافه"),
+        ("recovered", "♻️ بازیابی"),
+        ("removed", "➖ حذف"),
+        ("changed_urls", "🔗 تغییر آدرس"),
+    ):
+        value = data.get(key, 0)
+        if type(value) is int and value > 0:
+            counts.append(f"{label}: {value}")
+    lines.append(" | ".join(counts) if counts else "در این انتشار تغییری ثبت نشده است.")
+    if include_all_changes:
+        lines.extend(channel_changes_lines(report))
+    else:
+        total_changes = total_listed_changes(report)
+        if total_changes:
+            lines.append("")
+            lines.append(
+                f"📎 به‌دلیل تعداد زیاد تغییرات ({total_changes} شبکه)، فهرست کامل شبکه‌های اضافه‌شده، بازیابی‌شده و حذف‌شده در فایل متنی ضمیمه ارسال شد."
+            )
+    lines.append("")
+    lines.append("📥 " + raw_url(config, "playlist.m3u"))
+    return "\n".join(lines)
+
+
 def stats(report):
     lines = [
         "📊 آمار آخرین تصویر منتشرشده",
-        f"زمان: {report.get('generated_at', 'نامشخص')}",
-        f"شبکه‌ها: {report['channels']} | دارای جایگزین: {report.get('alternatives', 0)}",
+        f"زمان: {format_time(report.get('generated_at'))}",
+        f"شبکه‌ها: {report['channels']} | دارای جایگزین: {_alternatives_count(report)}",
     ]
     epg = report.get("epg")
     if isinstance(epg, dict) and epg.get("enabled"):
@@ -1122,5 +1212,6 @@ HELP = (
     "/version — آخرین نسخهٔ داده (زمان انتشار، شبکه‌ها، فایل آرشیو، commit)\n/archive — فایل آرشیو تاریخ‌دار جدیدترین انتشار\n/downloads — لینک دانلود آخرین اندروید، ویندوز و فایل M3U\n"
     "/trigger [force|playback|dry|indian|quick|full] — اجرای دستی ساخت با منوی دکمه (اختیاری؛ پیش‌فرض غیرفعال)\n"
     "پایش انتشارها خودکار است؛ بات باید روی کامپیوتر روشن بماند.\n"
+    "اعلان هر انتشار کوتاه است؛ آمار کامل با /stats و فهرست کامل تغییرات با /changes در دسترس است.\n"
     "داشبورد فقط در صورت فعال بودن GitHub Pages در دسترس است."
 )

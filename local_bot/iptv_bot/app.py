@@ -42,6 +42,7 @@ from .views import (
     alerts_view,
     archive_view,
     changes_document_text,
+    changes_view,
     channel_changes_lines,
     compact_report,
     dashboard_url,
@@ -63,9 +64,9 @@ from .views import (
     search,
     settings_view,
     stats,
-    summary,
     total_listed_changes,
     trend_view,
+    update_summary,
     version_view,
     watch_view,
 )
@@ -335,20 +336,22 @@ class Bot:
         atomic_json(self.data_dir / "favorites.json", self.favorites)
 
     def _send_publication_summary(self, report, sha, *, initial=False, auto=False, note=None):
-        if auto and quiet_active(self.config):
-            text = summary(self.config, report, sha, initial=initial)
+        if auto:
+            # Compact notification; full statistics are in /stats and the
+            # complete added/recovered/removed lists in /changes.
+            text = update_summary(self.config, report, sha, initial=initial)
             if note:
                 text += "\n\n" + note
             self.push(text)
             return
-        emit = self.push if auto else self.send
+        # Manual /changes: full lists inline when small, .txt document when large.
         total = total_listed_changes(report)
         send_doc = getattr(self.telegram, "send_document", None)
         if total > INLINE_CHANGES_LIMIT and callable(send_doc) and self.config.owner_chat_id:
-            head = summary(self.config, report, sha, initial=initial, include_all_changes=False)
+            head = changes_view(self.config, report, sha, include_all_changes=False)
             if note:
                 head += "\n\n" + note
-            emit(head)
+            self.send(head)
             doc_bytes = changes_document_text(report, sha).encode("utf-8")
             short_sha = (sha or "latest")[:7]
             try:
@@ -360,12 +363,12 @@ class Bot:
                 )
                 return
             except ServiceError:
-                emit("\n".join(channel_changes_lines(report)).lstrip("\n"))
+                self.send("\n".join(channel_changes_lines(report)).lstrip("\n"))
                 return
-        text = summary(self.config, report, sha, initial=initial)
+        text = changes_view(self.config, report, sha)
         if note:
             text += "\n\n" + note
-        emit(text)
+        self.send(text)
 
     def latest_run(self, now):
         if now - self.run_checked >= 60:
@@ -1516,7 +1519,7 @@ class Bot:
             if command == "/cancel":
                 self.send("لغو شد.")
                 return
-        if command in {"/start", "/help"} or text == "⚙️ راهنما":
+        if command in {"/start", "/help"} or text in {"⚙️ راهنما", "❓ راهنما"}:
             self.send(HELP)
         elif command == "/links" or text == "📥 همه لینک‌ها":
             self.send(links_text(self.config))
@@ -1713,7 +1716,7 @@ class Bot:
             self.send(
                 "گزارش هنوز دریافت نشده است؛ لینک‌ها آماده‌اند، دریافت گزارش به‌صورت خودکار تلاش می‌شود."
             )
-        elif command == "/alerts" or text == "🚨 هشدار شبکه‌ها":
+        elif command == "/alerts" or text in {"🚨 هشدار شبکه‌ها", "🚨 هشدارها"}:
             targets = self._alert_targets()
             if targets:
                 self.telegram.send(
@@ -1897,19 +1900,30 @@ class Bot:
                     for command, description in (
                     ("start", "منوی اصلی"),
                     ("links", "لینک‌های M3U"),
+                    ("get", "ارسال فایل M3U/DVR/lineup"),
                     ("search", "جستجوی شبکه"),
+                    ("now", "الآن در پخش (EPG)"),
+                    ("alerts", "هشدار شبکه‌های مهم"),
+                    ("changes", "فهرست کامل تغییرات"),
+                    ("stats", "آمار کامل انتشار"),
+                    ("epg", "گزارش پوشش EPG"),
+                    ("health", "سلامت لینک‌ها"),
+                    ("status", "وضعیت ساخت"),
+                    ("version", "آخرین نسخهٔ داده"),
+                    ("archive", "آرشیو تاریخ‌دار"),
+                    ("downloads", "دانلود اندروید/ویندوز/m3u"),
+                    ("important", "تست شبکه‌های مهم"),
+                    ("best", "مقایسه جایگزین‌ها"),
+                    ("probe", "تست زندهٔ شبکه"),
+                    ("clip", "ضبط کلیپ تست"),
                     ("fav", "علاقه‌مندی‌های شخصی"),
                     ("watch", "یادآور برنامه"),
                     ("random", "کانال تصادفی"),
                     ("trend", "روند انتشارها"),
-                    ("settings", "تنظیمات بات"),
-                    ("stats", "آمار"),
-                    ("status", "وضعیت ساخت"),
-                    ("important", "تست شبکه‌های مهم"),
-                    ("best", "مقایسه جایگزین‌ها"),
-                    ("changes", "آخرین تغییرات"),
                     ("profiles", "پروفایل‌ها"),
                     ("dashboard", "داشبورد"),
+                    ("settings", "تنظیمات بات"),
+                    ("trigger", "اجرای دستی ساخت"),
                     ("help", "راهنما"),
                     )
                 ]
