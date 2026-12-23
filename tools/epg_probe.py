@@ -4,7 +4,6 @@ the normal build."""
 
 import datetime
 import gzip
-import json
 import re
 import sys
 import urllib.error
