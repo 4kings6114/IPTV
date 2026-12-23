@@ -25,6 +25,7 @@ let libVlcStatus = { available: false, reason: 'not-initialized' };
 let libVlcIsPlaying = false;
 let libVlcPlayerPromise = null;
 let libVlcSurfaceVisible = false;
+let libVlcProgressReported = false;
 let libVlcRequestId = 0;
 
 const MEDIA_EXT_RE = /\.(m3u8?|ts|m4s|mp4|mkv|aac|mp3|vtt|key)(\?|#|$)/i;
@@ -197,6 +198,15 @@ async function createLibVlcPlayer() {
         }
       });
     }
+    // libVLC reports "playing" as soon as a stream opens, even if no picture or sound ever follows.
+    // Only a moving clock proves playback; tell the page once per stream.
+    player.on('timeChanged', () => {
+      if (libVlcProgressReported) return;
+      libVlcProgressReported = true;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('libvlc-playback-event', { event: 'progress' });
+      }
+    });
     return player;
   } catch (error) {
     try { if (player) player.destroy(); } catch (_) { /* best effort */ }
@@ -478,6 +488,7 @@ ipcMain.handle('libvlc-play', async (event, payload = {}) => {
   if (requestId !== libVlcRequestId) return { ok: false, error: 'Playback request was replaced.' };
   try {
     libVlcIsPlaying = false;
+    libVlcProgressReported = false;
     player.setSource(source, { mediaOptions });
     return { ok: true };
   } catch (_) {

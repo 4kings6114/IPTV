@@ -1,5 +1,12 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.3 — Windows release
+
+- Fixed the whole application freezing after libVLC failed to show a channel and playback moved on: stopping a stream now happens off the window's own thread, so a server that never answers can no longer hold it.
+- A channel that libVLC opens but never plays no longer stays black for good; after the start-up timeout the next engine or mirror is tried, and an error is shown when none works.
+- Late events of a previous libVLC stream are no longer taken for the current one.
+- Updated the HLS engine, hls.js, from 1.5.18 to 1.7.5.
+
 ## 1.15.2 — Windows release
 
 - Fixed Settings sections and Apply settings that did not react to the mouse: the native libVLC video window stayed on top of the page, even when it was not in use, and took every click in the player area.

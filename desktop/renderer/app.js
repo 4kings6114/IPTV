@@ -4523,16 +4523,23 @@
     const eventName = String(payload.event || '');
     if (eventName === 'playing') {
       libVlcIsPlaying = true;
-      clearLibVlcStartupWatchdog();
       if (state.playing.activeEngine === 'libvlc') {
         setPlayStatsFreshness('current');
         recordPlaybackResumed();
         el.btnPlayPause.textContent = '⏸';
-        finishPlaybackAttempt('playing');
         notifyPlaybackActive(true);
       }
       return;
     }
+    // The start-up watchdog keeps running until the stream really moves: libVLC also reports
+    // "playing" for a stream that opened and then sent nothing, which left a black player.
+    if (eventName === 'progress') {
+      if (state.playing.activeEngine !== 'libvlc') return;
+      clearLibVlcStartupWatchdog();
+      finishPlaybackAttempt('playing');
+      return;
+    }
+    if (eventName === 'paused') clearLibVlcStartupWatchdog();
     if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
     if (eventName === 'buffering' && state.playing.activeEngine === 'libvlc') {
       recordPlaybackWaiting();
@@ -4605,7 +4612,7 @@
     libVlcStartupWatchdog = setTimeout(() => {
       libVlcStartupWatchdog = null;
       if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc' ||
-          state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex || libVlcIsPlaying) return;
+          state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return;
       logEvent('warn', `libVLC startup timeout on mirror ${sourceIndex + 1}`);
       if (tryNativePlaybackFallback(channel, sourceIndex, 'startup-timeout')) return;
       stopEmbeddedLibVlc();
