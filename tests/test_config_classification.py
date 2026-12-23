@@ -49,6 +49,7 @@ class ConfigTests(unittest.TestCase):
             "https://epg.lat/files/au.xml.gz",
             "https://epg.lat/files/br.xml.gz",
             "https://epg.lat/files/pl.xml.gz",
+            "https://raw.githubusercontent.com/Nimd809/Persiana_epg/main/epg.xml.gz",
         ):
             self.assertIn(added_epg, config.epg_urls)
         for removed_epg in (
