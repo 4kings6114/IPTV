@@ -655,6 +655,46 @@ class LocalEnhancementNetworkTests(unittest.TestCase):
             {"tag": "desktop-v1.14.4", "asset": "4KingsTV-Desktop-1.14.4-Setup.exe"},
         )
 
+    def test_latest_release_assets_pick_highest_version_not_first_listed(self):
+        # Regression: the Releases API is not version-ordered; an old release can
+        # be listed first. The bot must still offer the highest version.
+        rows = [
+            {"tag_name": "desktop-v1.7.1", "assets": [{"name": "4KingsTV-Desktop-1.7.1-Setup.exe"}]},
+            {"tag_name": "desktop-v1.14.4", "assets": [{"name": "4KingsTV-Desktop-1.14.4-Setup.exe"}]},
+        ]
+        with patch("local_bot.iptv_bot.network.request_json", return_value=rows):
+            out = GitHub(Config(TOKEN)).latest_release_assets()
+        self.assertEqual(
+            out["windows"],
+            {"tag": "desktop-v1.14.4", "asset": "4KingsTV-Desktop-1.14.4-Setup.exe"},
+        )
+
+    def test_latest_release_assets_compare_versions_numerically_not_lexically(self):
+        # Regression: "0.10.0" > "0.9.0" numerically but < as strings.
+        rows = [
+            {"tag_name": "v0.9.0", "assets": [{"name": "app-0.9.0-universal.apk"}]},
+            {"tag_name": "v0.10.0", "assets": [{"name": "app-0.10.0-universal.apk"}]},
+        ]
+        with patch("local_bot.iptv_bot.network.request_json", return_value=rows):
+            out = GitHub(Config(TOKEN)).latest_release_assets()
+        self.assertEqual(out["android"], {"tag": "v0.10.0", "asset": "app-0.10.0-universal.apk"})
+
+    def test_latest_release_assets_prefer_mainstream_universal_apk_over_foss(self):
+        # Regression: the FOSS variant is listed before the mainstream universal
+        # APK; the mainstream build must win.
+        rows = [
+            {
+                "tag_name": "v0.6.1",
+                "assets": [
+                    {"name": "4kings-tv-0.6.1-foss-universal.apk"},
+                    {"name": "4kings-tv-0.6.1-universal.apk"},
+                ],
+            }
+        ]
+        with patch("local_bot.iptv_bot.network.request_json", return_value=rows):
+            out = GitHub(Config(TOKEN)).latest_release_assets()
+        self.assertEqual(out["android"], {"tag": "v0.6.1", "asset": "4kings-tv-0.6.1-universal.apk"})
+
     def test_latest_release_assets_cache_avoids_repeat_calls(self):
         with patch(
             "local_bot.iptv_bot.network.request_json", return_value=self._releases_rows()
