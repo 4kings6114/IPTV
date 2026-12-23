@@ -202,6 +202,84 @@ def deep_probe():
             print(f"    - {t_}")
 
 
+def round3_probe():
+    print("\n=== BBC root: service names + ids ===")
+    status, body = fetch("https://www.bbc.co.uk/schedules", max_bytes=2_000_000)
+    if status == 200:
+        # لینک‌های /schedules/p0... با متن لینک (نام سرویس)
+        pairs = re.findall(r'href="(/schedules/(p0[a-z0-9]+))"[^>]*>([^<]*)<', body)
+        print("  service links with names:", len(pairs))
+        seen = set()
+        for path, sid, name in pairs:
+            key = sid
+            if key not in seen:
+                seen.add(key)
+                print(f"    {sid}: {name.strip()}")
+        # هر اشاره‌ای به Persian در کل صفحه
+        for m in re.finditer(r"[Pp]ersian", body):
+            i = m.start()
+            print("  PERSIAN CONTEXT:", body[max(0, i - 150):i + 150].replace("\n", " "))
+            break
+        ids = sorted(set(re.findall(r"/schedules/(p0[a-z0-9]+)", body)))
+        print("  total unique ids:", len(ids))
+
+    print("\n=== VOA Persian TV schedule structure ===")
+    for url in ("https://ir.voanews.com/schedule/tv.html", "https://ir.voanews.com/programs/tv"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            spans = re.findall("<script[^>]*type=.application/ld\\+json.[^>]*>(.*?)</script>", body, re.S)
+            print("    ld+json blocks:", len(spans))
+            i = body.find("live-now")
+            if i > 0:
+                print("    around live-now:", body[max(0, i - 400):i + 800].replace("\n", " ")[:1200])
+            # لینک‌های schedule در صفحه
+            hrefs = sorted(set(re.findall(r'href="([^"]*(?:schedule|program)[^"]*)"', body, re.I)))[:20]
+            print("    links:", hrefs)
+
+    print("\n=== Radio Farda TV schedule structure ===")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    for url in (f"https://www.radiofarda.com/schedule/tv/97/{today:%Y}/{today:%-m}/{today:%-d}",
+                "https://www.radiofarda.com/schedule/tv/97"):
+        status, body = fetch(url, max_bytes=1_500_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip() if m else "-")
+            i = body.find("live-now")
+            if i < 0:
+                i = body.find("برنامه")
+            if i > 0:
+                print("    snippet:", body[max(0, i - 300):i + 1500].replace("\n", " ")[:1600])
+
+    print("\n=== Sepehr channel-list endpoint guesses ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import sepehr_epg
+    for path in ("/tv/channels", "/channels", "/epg/channels", "/tvchannels", "/tv/channel/list",
+                 "/epg/channel/list", "/tv/channels/list", "/channels/tv", "/tv"):
+        try:
+            url = sepehr_epg.API_BASE + path
+            request = urllib.request.Request(url, headers={
+                "Authorization": sepehr_epg._oauth_header("GET", url),
+                "User-Agent": "okhttp/4.9.3",
+            })
+            with urllib.request.urlopen(request, timeout=15) as resp:
+                raw = resp.read(2000).decode("utf-8", "replace")
+            print(f"  {path} -> {resp.status} {raw[:180]}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  {path} -> {type(e).__name__}: {str(e)[:100]}")
+
+    print("\n=== Avang alternate domains ===")
+    for url in ("https://www.avang.tv/", "https://avangtv.net/", "https://www.avangtv.org/", "https://avangtv.ir/"):
+        status, body = fetch(url, max_bytes=400_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            m = re.search(r"<title[^>]*>([^<]*)", body)
+            print("    title:", m.group(1).strip()[:120] if m else "-")
+
+
 if __name__ == "__main__":
     # Collect every output line and emit them as a single workflow notice so
     # the results are readable through the check-runs annotations API (job log
@@ -227,6 +305,8 @@ if __name__ == "__main__":
             farda_avang_probe()
         if which in ("all", "deep"):
             deep_probe()
+        if which in ("all", "round3"):
+            round3_probe()
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:
