@@ -68,3 +68,41 @@
 ### منبع افزونهٔ persiana — ۲۳ دسامبر ۲۰۲۶
 
 مخزن [Nimd809/Persiana_epg](https://github.com/Nimd809/Persiana_epg) (فعال، به‌روزرسانی خودکار از `persianagroup.com/api/v1/home`) بررسی شد: ۲۱ کانال با شناسه‌های دقیق برند persiana (cinema، series، family، comedy، junior، korea، docs، medical، plus و…) و برنامه‌های واقعی فارسی با بازهٔ ۲۲ تا ۲۶ دسامبر (۴ روز رو به فردا، ۷۵ کیلوبایت). نه شناسهٔ مشترک با پلی‌لیست (cinema، comedy، docs، family، junior، korea، medical، plus، series) دقیقاً همان‌هایی هستند که منبع فعلی `Samhouston010/persiana-tv-epg` هم پوشش می‌دهد؛ بنابراین این منبع **افزونگی** است (سازنده و مسیر API متفاوت در برابر قطعی هر کدام) و با همان الگوی مستندشده به `epg_urls` اضافه شد.
+
+## VOA Persian TV / Radio Farda TV (2026-12-23)
+
+Live schedule sources for the diaspora channels, verified from GitHub Actions
+runners (the same infrastructure the production build uses):
+
+- **VOA Persian TV** — `https://ir.voanews.com/schedule/tv/86/<Y>/<M>/<D>` returns
+  200 with the full daily satellite schedule (8 items). The page states
+  «ساعت به وقت ایران» — all programme windows are Tehran wall clock (UTC+3:30).
+  Item markup (Pangea CMS 8.50.0.0): `span.date.schedule__time` carries a
+  Persian-digit window `۲۳:۰۰ - ۰۱:۰۰` (may cross midnight) and the title sits in
+  `h4.schedule__item-title` (inside an `<a>` on VOA, plain text with a trailing
+  `&#xA;` on Radio Farda).
+- **Radio Farda TV** — `https://www.radiofarda.com/schedule/tv/97/<Y>/<M>/<D>`
+  returns 200 with 45 items per day (5-minute slot grid). Same CMS and markup;
+  the page clock is shown as «تهران», so windows are Tehran time as well.
+
+Both are parsed at build time by `iptv_builder/rferl_epg.py`
+(`voa_xmltv`/`farda_xmltv`), gated by `epg.live_diaspora_epg`, and emit the
+exact requested playlist ids (`VoATVPersian.us@SD` / `RadioFardaTV.us`).
+
+## Sepehr API /channels/tv census (2026-12-23)
+
+`GET /beta/v0/channels/tv` (same OAuth1 signing) returns the authoritative
+212-channel list `[{"id":…,"uid":…,"name":…}]`, e.g. `id=55 uid=tamasha
+name=تماشا - HD`. Every id added to `SEPEHR_CHANNEL_IDS` was verified by
+fetching its real `/epg/tvprogram` rows from a runner and reading the returned
+Persian programme titles. New mappings include Tamasha (hdtest/tamasha → 55),
+Ara (15704), Boushehr (15670), TV1+ (350513), Kerman (15664), Khozestan (43),
+Kish (15678), Noor (15706), Razavi (181453), Velayat (173931), Al-Alam (70),
+Hispan (15657), Press TV (63), iFilm Arabic/English/2 (15671/60/15669),
+Al-Kawthar (65), Karoon (350228), Habib (30685), Aflak (15675), West
+Azerbaijan (15673).
+
+Checked and **not available**: BBC Persian (the `bbc.co.uk/schedules` directory
+lists 184 UK services only — no Persian; bbc.com programme pages carry past
+broadcasts but no forward schedule) and Avang TV (avangtv.com has been taken
+over by a gambling site; alternate domains unreachable).

@@ -62,6 +62,9 @@ class EPGOptions:
     header_url: str = ""
     # Fetch live IRIB schedules from the Telewebion/Sepehr APIs at build time.
     live_irib_epg: bool = False
+    # Fetch live schedules for diaspora channels (VOA Persian, Radio Farda TV)
+    # from their public schedule pages at build time.
+    live_diaspora_epg: bool = False
 
 
 @dataclass(frozen=True)

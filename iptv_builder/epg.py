@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import budget, sepehr_epg, telewebion_epg
+from . import budget, rferl_epg, sepehr_epg, telewebion_epg
 from .classification import override_id
 from .config import Settings, country_code, http_url
 from .m3u import Channel, canonical_xmltv_ids, stable_id
@@ -325,21 +325,39 @@ _LIVE_GUIDE_SOURCES = (
     ("sepehr://live/sepehrapi.sepehrtv.ir/beta/v0", sepehr_epg, "xmltv"),
 )
 
+# Diaspora broadcasters publish schedules on their own public pages instead of
+# the IRIB APIs; each builder only fetches when its own ids are requested.
+_LIVE_DIASPORA_SOURCES = (
+    ("voa://live/ir.voanews.com/schedule/tv/86", rferl_epg, "voa_xmltv"),
+    ("farda://live/radiofarda.com/schedule/tv/97", rferl_epg, "farda_xmltv"),
+)
+
+
+def _live_source_resource(label, builder, wanted, now, options, aliases):
+    """Run one live-source builder; any failure becomes a contained entry."""
+    try:
+        data = builder(wanted, now, aliases)
+        if len(data) > options.max_bytes:
+            raise ValueError("Live guide exceeds max_bytes")
+        value = parse_xmltv(data)
+        return SimpleNamespace(url=label, status="live", error="", value=value)
+    except Exception as exc:  # noqa: BLE001 - any live failure is contained
+        return SimpleNamespace(url=label, status="failed", error=type(exc).__name__, value={})
+
 
 def _live_guide_resources(options, channels, now):
-    """Fetch live IRIB schedule guides directly from their public APIs.
+    """Fetch live schedule guides directly from their public pages/APIs.
 
     URL-based guides go through the Actions cache and Pages publication, so a
     freshly built guide only reaches the *next* build ~13 hours later — far
     too late for same-day programme windows. When ``live_irib_epg`` is on,
     the builder asks Telewebion's anonymous gateway and the official Sepehr
     EPG API directly, at build time, for exactly the IRIB ids the playlist
-    uses. Both are best-effort and bounded: a failing API just adds a failed
-    guide entry, and no id is ever invented (the ids are the same verified
-    ``.ir`` ids used across the project).
+    uses. ``live_diaspora_epg`` does the same for VOA Persian TV and Radio
+    Farda TV from their own schedule pages. All sources are best-effort and
+    bounded: a failing source just adds a failed guide entry, and no id is
+    ever invented (the ids are the same verified ids used across the project).
     """
-    if not getattr(options, "live_irib_epg", False):
-        return []
     wanted = set()
     for channel in channels:
         for value in (
@@ -350,21 +368,25 @@ def _live_guide_resources(options, channels, now):
             if value and value.strip():
                 wanted.add(value.strip())
     aliases = telewebion_epg.TELEWEBION_IRIB_ALIASES
-    if not wanted & set(aliases.values()):
-        return []  # no IRIB ids in this build; nothing to fetch
     resources = []
-    for label, module, builder_name in _LIVE_GUIDE_SOURCES:
-        try:
-            data = getattr(module, builder_name)(wanted, now, aliases)
-            if len(data) > options.max_bytes:
-                raise ValueError("Live guide exceeds max_bytes")
-            value = parse_xmltv(data)
+    if getattr(options, "live_irib_epg", False) and wanted & set(aliases.values()):
+        for label, module, builder_name in _LIVE_GUIDE_SOURCES:
             resources.append(
-                SimpleNamespace(url=label, status="live", error="", value=value)
+                _live_source_resource(
+                    label, getattr(module, builder_name), wanted, now, options, aliases
+                )
             )
-        except Exception as exc:  # noqa: BLE001 - any live failure is contained
+    if getattr(options, "live_diaspora_epg", False):
+        by_label = {src.label: src for src in rferl_epg.SOURCES}
+        for label, module, builder_name in _LIVE_DIASPORA_SOURCES:
+            # Gate per source so a build without e.g. VOA ids never records a
+            # bogus failed entry for it.
+            if not wanted & set(by_label[label].ids):
+                continue
             resources.append(
-                SimpleNamespace(url=label, status="failed", error=type(exc).__name__, value={})
+                _live_source_resource(
+                    label, getattr(module, builder_name), wanted, now, options, aliases
+                )
             )
     return resources
 

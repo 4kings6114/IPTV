@@ -353,7 +353,8 @@
     "keep_unverified": true,
     "max_expanded_bytes": 536870912,
     "refresh_hours": 6,
-    "live_irib_epg": true
+    "live_irib_epg": true,
+    "live_diaspora_epg": true
   },
   "playback": {
     "enabled": false,

@@ -50,7 +50,7 @@ REQUEST_HEADERS = {
 _TEHRAN = timezone(timedelta(hours=3, minutes=30))
 _DAYS_AHEAD = 2
 _REQUEST_TIMEOUT = 20
-_MAX_CHANNELS = 64
+_MAX_CHANNELS = 80
 _MAX_PROGRAMMES = 200000
 
 # Telewebion/Sepehr channel slug -> Sepehr API channel_id, verified against
@@ -104,6 +104,32 @@ SEPEHR_CHANNEL_IDS: dict[str, int] = {
     "makran": 350753,
     "golkhane": 279429,
     "labbayk": 15656,
+    # Verified against the public /channels/tv list of the Sepehr API and the
+    # real schedule rows each id returned (2026-12-23): تماشا and the rest of
+    # the IRIB family the published playlists carry under raw iptv-org ids.
+    "hdtest": 55,  # Tamasha.ir is published under the kgkaku-style id hdtest
+    "tamasha": 55,
+    "ara": 15704,
+    "bushehr": 15670,
+    "tv1plus": 350513,
+    "kerman": 15664,
+    "khoozestan": 43,
+    "kish": 15678,
+    "noor": 15706,
+    "razavi": 181453,
+    "velayat": 173931,
+    "alalam": 70,
+    "alalamnews": 70,
+    "hispan": 15657,
+    "presstv": 63,
+    "ifilmarabic": 15671,
+    "ifilmen": 60,
+    "ifilm2": 15669,
+    "alkosar": 65,
+    "karoon": 350228,
+    "habib": 30685,
+    "aflak": 15675,
+    "azarbayjangharbi": 15673,
 }
 
 
@@ -213,10 +239,15 @@ def xmltv(canonical_ids: set[str], now: datetime, aliases: dict[str, str]) -> by
         # The playlist may reference the channel by its canonical id or by the
         # raw telewebion slug (kgkaku-style short ids); both are emitted under
         # the exact requested id so the playlist channel matches either way.
+        # Several slugs can share one Sepehr channel (hdtest/tamasha, alalam/
+        # alalamnews), so the emit list is a union, never an overwrite.
         emit_ids = [i for i in (canonical_id, slug) if i in canonical_ids]
         if emit_ids:
             wanted.setdefault(channel_id, canonical_id)
-            emit[channel_id] = emit_ids
+            bucket = emit.setdefault(channel_id, [])
+            for emit_id in emit_ids:
+                if emit_id not in bucket:
+                    bucket.append(emit_id)
     if not wanted:
         raise ValueError("No requested Sepehr channels")
     if len(wanted) > _MAX_CHANNELS:
