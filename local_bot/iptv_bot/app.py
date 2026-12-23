@@ -46,6 +46,7 @@ from .views import (
     compact_report,
     dashboard_url,
     digest_view,
+    downloads_view,
     epg_view,
     favorites_view,
     get_inline_keyboard,
@@ -1746,6 +1747,14 @@ class Bot:
         elif command == "/archive" or text == "🗄 آرشیو":
             self.send(
                 archive_view(
+                    self.config,
+                    self.report,
+                    self.report.get("publication_sha", self.state.get("report_sha", "")),
+                )
+            )
+        elif command == "/downloads" or text in {"📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u"}:
+            self.send(
+                downloads_view(
                     self.config,
                     self.report,
                     self.report.get("publication_sha", self.state.get("report_sha", "")),
