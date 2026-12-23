@@ -399,6 +399,27 @@ internal fun SettingsHubOverview(
                     badgeColor = if (hasUpdate) palette.liveRed else palette.emerald,
                     onClick = { onSelectSection(SettingsSection.ABOUT) },
                 )
+                state.dataVersion?.let { raw ->
+                    val label = runCatching { org.json.JSONObject(raw) }.fold(
+                        onSuccess = { j ->
+                            val archive = j.optString("archive", "")
+                            val commit = (j.optString("commit", "")).take(7)
+                            buildString {
+                                if (archive.isNotBlank()) append(archive)
+                                if (commit.isNotBlank()) append(" · rev $commit")
+                            }
+                        },
+                        onFailure = { raw },
+                    )
+                    if (label.isNotBlank()) {
+                        Text(
+                            text = tr("نسخه دادهٔ منتشرشده: ", "Published data version: ") + label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textMuted,
+                            modifier = Modifier.padding(start = 66.dp, end = 14.dp, bottom = 10.dp),
+                        )
+                    }
+                }
             }
         }
 

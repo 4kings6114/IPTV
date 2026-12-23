@@ -63,6 +63,8 @@ from .views import (
     stats,
     summary,
     total_listed_changes,
+    version_view,
+    archive_view,
     trend_view,
     watch_view,
 )
@@ -1732,6 +1734,22 @@ class Bot:
             self._send_publication_summary(
                 self.report,
                 self.report.get("publication_sha", self.state.get("report_sha", "")),
+            )
+        elif command == "/version" or text == "📦 آخرین نسخه":
+            self.send(
+                version_view(
+                    self.config,
+                    self.report,
+                    self.report.get("publication_sha", self.state.get("report_sha", "")),
+                )
+            )
+        elif command == "/archive" or text == "🗄 آرشیو":
+            self.send(
+                archive_view(
+                    self.config,
+                    self.report,
+                    self.report.get("publication_sha", self.state.get("report_sha", "")),
+                )
             )
         elif command == "/search":
             self.send(search(self.config, self.report, argument))

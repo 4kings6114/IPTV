@@ -6214,8 +6214,34 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function updateUpdateUI() {
     if (el.settingsAppVersion) el.settingsAppVersion.textContent = 'v' + (window._appVersion || '1.14.2');
     if (el.updateStatus && !state.updateInfo) {
-      el.updateStatus.textContent = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.2');
+      const base = (state.lang === 'fa' ? 'نسخه فعلی: ' : 'Current version: ') + 'v' + (window._appVersion || '1.14.2');
+      el.updateStatus.textContent = base;
+      fetchDataVersion().then((dv) => {
+        if (dv && el.updateStatus && !state.updateInfo) {
+          const extra = (state.lang === 'fa' ? ' · نسخه داده: ' : ' · data: ') +
+            (dv.archive || '') + (dv.commit ? ' · rev ' + String(dv.commit).slice(0, 7) : '');
+          el.updateStatus.textContent = base + extra;
+        }
+      }).catch(() => {});
     }
+  }
+
+  async function fetchDataVersion() {
+    const candidates = [PAGES_BASE + 'playlist-version.json', RAW_BASE + 'playlist-version.json'];
+    for (const url of candidates) {
+      try {
+        const text = await fetchText(url, 12000);
+        const j = JSON.parse(text);
+        if (j && typeof j === 'object') {
+          return {
+            archive: j.archive || '',
+            commit: j.commit || '',
+            generatedAt: j.generated_at || '',
+          };
+        }
+      } catch (_) { /* try next */ }
+    }
+    return null;
   }
 
   function buildBackupPayload(includeHistory = false) {

@@ -1,11 +1,13 @@
 """Offline coverage for the dated playlist archive snapshot tool."""
 
+import os
+import json
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tools.playlist_archive import main, snapshot
+from tools.playlist_archive import main, snapshot, write_version_file
 
 
 class PlaylistArchiveTests(unittest.TestCase):
@@ -45,6 +47,31 @@ class PlaylistArchiveTests(unittest.TestCase):
 
     def test_missing_source_returns_none(self):
         self.assertIsNone(snapshot(self.root / "absent.m3u", self.archive))
+
+    def test_write_version_file_records_dated_archive_revision_and_channels(self):
+        (self.root / "publication.json").write_text(
+            json.dumps({"revision": "deadbeef", "files": {}, "schema_version": 1}), encoding="utf-8"
+        )
+        (self.root / "build_summary.json").write_text(
+            json.dumps({"channels": 2, "generated_at": "2026-12-22T20:45:00+00:00"}), encoding="utf-8"
+        )
+        now = datetime(2026, 12, 22, 16, 40, tzinfo=timezone.utc)
+        target = snapshot(self.source, self.archive, keep=30, now=now)
+        version_path = write_version_file(self.root, target, self.source, now=now)
+        data = json.loads(version_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["archive"], "archive/playlist-20261222-1640.m3u")
+        self.assertEqual(data["revision"], "deadbeef")
+        self.assertEqual(data["channels"], 2)
+        self.assertEqual(data["generated_at"], "2026-12-22T16:40:00Z")
+        self.assertEqual(data["playlist"], "playlist.m3u")
+        self.assertIn(data["commit"], {"local", os.environ.get("GITHUB_SHA", "local")})
+
+    def test_write_version_file_falls_back_to_line_count_without_summary(self):
+        now = datetime(2026, 12, 22, 16, 40, tzinfo=timezone.utc)
+        target = snapshot(self.source, self.archive, keep=30, now=now)
+        version_path = write_version_file(self.root, target, self.source, now=now)
+        data = json.loads(version_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["channels"], 0)
 
     def test_keep_must_be_positive(self):
         with self.assertRaises(ValueError):

@@ -168,6 +168,15 @@ public class MainViewModel : INotifyPropertyChanged
         set { _playlistStatusText = value; OnPropertyChanged(); }
     }
 
+    private string? _dataVersionText;
+    public string? DataVersionText
+    {
+        get => _dataVersionText;
+        private set { _dataVersionText = value; OnPropertyChanged(); }
+    }
+
+    public void SetDataVersion(string? value) => DataVersionText = value;
+
     public bool HideFailedChannels
     {
         get => _hideFailedChannels;

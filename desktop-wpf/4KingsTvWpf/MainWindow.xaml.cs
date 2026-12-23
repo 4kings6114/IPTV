@@ -210,6 +210,26 @@ public partial class MainWindow : Window
         {
             _isInitializing = false;
         }
+
+        _ = RefreshDataVersionAsync();
+    }
+
+    private async Task RefreshDataVersionAsync()
+    {
+        try
+        {
+            var info = await _playlistService.FetchDataVersionAsync();
+            if (info == null) return;
+            var label = (info.Archive ?? "").Trim();
+            if (!string.IsNullOrWhiteSpace(info.Commit))
+                label += (label.Length == 0 ? "" : " · ") + "rev " + (info.Commit.Length > 7 ? info.Commit[..7] : info.Commit);
+            if (label.Length > 0)
+                _vm.SetDataVersion(label);
+        }
+        catch
+        {
+            // best-effort; ignore
+        }
     }
 
     private string _playerInitError = "";
