@@ -8,17 +8,22 @@ on:
         options: [all, sepehr, bbc, farda]
         default: all
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
       - name: Probe candidate EPG endpoints
         run: python tools/epg_probe.py "${{ inputs.which }}"
+      - name: Commit results to the dispatched branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f probe_results.md
+          git commit -m "EPG probe results (${{ inputs.which }})" || echo "no changes"
+          git push origin "HEAD:${{ github.ref_name }}"

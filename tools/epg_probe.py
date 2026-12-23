@@ -155,4 +155,7 @@ if __name__ == "__main__":
         if summary:
             with open(summary, "a", encoding="utf-8") as fh:
                 fh.write("```\n" + body + "\n```\n")
+        out_path = os.environ.get("PROBE_OUT", "probe_results.md")
+        with open(out_path, "w", encoding="utf-8") as fh:
+            fh.write("# EPG probe results\n\n```\n" + body + "\n```\n")
         _real_print(body)
