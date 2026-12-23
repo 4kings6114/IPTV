@@ -26,7 +26,7 @@ from .personalization import (
     load_personalization,
     personalized_outputs,
 )
-from .playback import sample_channels
+from .playback import consume_prefetch, sample_channels
 from .privacy import exportable_channel, public_channel, public_data, public_url
 from .publication import archive_release, category_changes, verify_files
 from .reliability import daily_observation, uptime
@@ -153,9 +153,7 @@ def _attach_probe_referers(channels: list, results: dict) -> list:
     for channel in channels:
         result = results.get(channel.probe_key)
         referer = result.referer if result else ""
-        if not referer or "referer" in channel.headers or any(
-            char in referer for char in "\r\n"
-        ):
+        if not referer or "referer" in channel.headers or any(char in referer for char in "\r\n"):
             attached.append(channel)
             continue
         updated = replace(
@@ -197,6 +195,38 @@ def _unavailable(
         for key, channel in distinct.items()
         if results[key].status not in {"healthy", "unchecked"}
     ]
+
+
+def _playback_phase(
+    final: list[Channel],
+    settings: Settings,
+    playback_state: dict,
+    watched: set[str],
+    backup_by_id: dict[str, Channel],
+    cache_dir: Path,
+) -> tuple[dict, dict]:
+    """Fresh background-prefetched samples win; otherwise sample inline.
+
+    The workflow samples the previously published playlist in a background
+    process while this build runs its health phase. When those samples are
+    present and fresh they replace inline ffmpeg sampling entirely; every
+    other case (disabled, missing, stale, broken or still-running prefetch
+    after a bounded wait) falls back to the original inline behaviour.
+    """
+    if settings.playback.enabled:
+        try:
+            prefetched = consume_prefetch(cache_dir, final, playback_state)
+        except (OSError, ValueError):
+            prefetched = None
+        if prefetched is not None:
+            return prefetched
+    return sample_channels(
+        final,
+        settings,
+        playback_state,
+        priority_ids=watched,
+        alternatives=backup_by_id,
+    )
 
 
 def _quality_band(height: int) -> str:
@@ -274,9 +304,7 @@ def _apply_playback_policy(
     return kept, fixes, quarantined
 
 
-def _at_risk_rows(
-    final: list[Channel], results: dict[str, ProbeResult], history: dict
-) -> dict:
+def _at_risk_rows(final: list[Channel], results: dict[str, ProbeResult], history: dict) -> dict:
     """Published links that are failing right now, before the drop threshold."""
     rows = []
     for channel in final:
@@ -405,8 +433,8 @@ def _build(
     if not channels:
         raise BuildError("No eligible channel candidates. Previous output preserved.")
     checkpoint("metadata_classification")
-    channels, epg_urls, epg_report, epg_status = budget.stage_call("epg", 900, validate_epg,
-        settings, channels, cache_dir, input_dir
+    channels, epg_urls, epg_report, epg_status = budget.stage_call(
+        "epg", 900, validate_epg, settings, channels, cache_dir, input_dir
     )
     runtime["epg"] = epg_report
     if epg_report.get("enabled"):
@@ -435,7 +463,9 @@ def _build(
     )
     output_epg_urls = (guide_header_url,) if guide_header_url else ()
     checkpoint("epg")
-    results = budget.stage_call("health", 3600, check_candidates, channels, settings, previous_history)
+    results = budget.stage_call(
+        "health", 3600, check_candidates, channels, settings, previous_history
+    )
     seg_enabled = bool(
         settings.check_links and settings.verify_selected_segments and not settings.check_segments
     )
@@ -447,7 +477,15 @@ def _build(
     if seg_enabled:
         initial_primary = {channel.identity: channel.probe_key for channel in selection.channels}
         for _ in range(3):
-            updates = budget.stage_call("segments", 600, verify_segments, selection.channels, results, settings, verified_keys)
+            updates = budget.stage_call(
+                "segments",
+                600,
+                verify_segments,
+                selection.channels,
+                results,
+                settings,
+                verified_keys,
+            )
             if not updates:
                 break
             verified_keys.update(updates)
@@ -467,9 +505,7 @@ def _build(
             and initial_primary[channel.identity] != channel.probe_key
         )
     final = [
-        safe
-        for channel in selection.channels
-        if (safe := public_channel(channel)) is not None
+        safe for channel in selection.channels if (safe := public_channel(channel)) is not None
     ]
     alternative_channels = []
     alternative_source_results = []
@@ -506,23 +542,16 @@ def _build(
                 )
                 suggestion_pool.extend(prepared)
                 alternative_channels.extend(
-                    channel
-                    for channel in prepared
-                    if channel.identity in target_identities
+                    channel for channel in prepared if channel.identity in target_identities
                 )
         primary_urls = {channel.request_url for channel in final}
         unique_alternatives = {}
         for channel in alternative_channels:
-            if (
-                channel.request_url not in primary_urls
-                and exportable_channel(channel)
-            ):
+            if channel.request_url not in primary_urls and exportable_channel(channel):
                 unique_alternatives.setdefault(channel.probe_key, channel)
         alternative_channels = list(unique_alternatives.values())
         pending_alternatives = [
-            channel
-            for channel in alternative_channels
-            if channel.probe_key not in results
+            channel for channel in alternative_channels if channel.probe_key not in results
         ]
         if pending_alternatives:
             alternative_results = budget.stage_call(
@@ -545,7 +574,15 @@ def _build(
             alt_only = [
                 channel for channel in alternative_entries if channel.probe_key not in primary_keys
             ]
-            updates = budget.stage_call("alternative_segments", 600, verify_segments, alt_only, results, settings, verified_keys)
+            updates = budget.stage_call(
+                "alternative_segments",
+                600,
+                verify_segments,
+                alt_only,
+                results,
+                settings,
+                verified_keys,
+            )
             if not updates:
                 break
             verified_keys.update(updates)
@@ -587,9 +624,7 @@ def _build(
     final = _attach_probe_referers(final, results)
     alternative_entries = _attach_probe_referers(alternative_entries, results)
     final = [
-        safe
-        for channel in ensure_logos(final)
-        if (safe := public_channel(channel)) is not None
+        safe for channel in ensure_logos(final) if (safe := public_channel(channel)) is not None
     ]
     final = disambiguate_names(final)
     final = assign_channel_numbers(final, set(favorites))
@@ -772,12 +807,16 @@ def _build(
         ):
             backup_by_id[entry.identity] = entry
     checkpoint("selection_segments")
-    playback, next_playback_state = budget.stage_call("playback", 600, sample_channels,
+    playback, next_playback_state = budget.stage_call(
+        "playback",
+        600,
+        _playback_phase,
         final,
         settings,
         playback_state,
-        priority_ids=watched,
-        alternatives=backup_by_id,
+        watched,
+        backup_by_id,
+        cache_dir,
     )
     report["category_changes"] = category_changes(old_channels, final)
     report["playback"] = playback
@@ -827,9 +866,7 @@ def _build(
     checkpoint("playback")
     # Post-playback policy: quality corrections and quarantine reshape `final`
     # before any output renders, so guard/report/EPG counts are reconciled here.
-    final, quality_fixes, quarantined = _apply_playback_policy(
-        final, next_playback_state, settings
-    )
+    final, quality_fixes, quarantined = _apply_playback_policy(final, next_playback_state, settings)
     if quality_fixes:
         report["playback"]["quality_fixes"] = len(quality_fixes)
         report["playback"]["quality_fixes_detail"] = quality_fixes[:40]
@@ -846,9 +883,7 @@ def _build(
             for row in report.get("channel_catalog", [])
             if isinstance(row, dict) and row.get("identity") in removed_ids
         }
-        removed_covered = sum(
-            1 for status in status_by_identity.values() if status == "covered"
-        )
+        removed_covered = sum(1 for status in status_by_identity.values() if status == "covered")
         removed_missing = len(status_by_identity) - removed_covered
         report["channel_catalog"] = [
             row
@@ -881,18 +916,14 @@ def _build(
             channels=len(final),
             healthy=health_counts.get("healthy", 0),
             unavailable=len(failures),
-            epg_covered=epg_report.get("covered", 0)
-            if isinstance(epg_report, dict)
-            else 0,
+            epg_covered=epg_report.get("covered", 0) if isinstance(epg_report, dict) else 0,
             persian_covered=persian_covered,
             persian_total=persian_total,
         )
         report["trend_history"] = trend_history
     # Uptime aggregate, stable list, and the first-strike early warning.
     uptimes = {
-        channel.identity: uptime(
-            history.get(channel.probe_key, {}), runtime["generated_at"]
-        )
+        channel.identity: uptime(history.get(channel.probe_key, {}), runtime["generated_at"])
         for channel in final
     }
     observed = [
@@ -941,9 +972,7 @@ def _build(
     )
     old_personalization = old_report.get("personalization", {})
     old_managed = (
-        old_personalization.get("managed_files")
-        if isinstance(old_personalization, dict)
-        else None
+        old_personalization.get("managed_files") if isinstance(old_personalization, dict) else None
     )
     if not isinstance(old_managed, list):
         cached_managed = report_state.get("managed_files")
