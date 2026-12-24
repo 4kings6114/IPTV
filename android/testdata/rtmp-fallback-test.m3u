@@ -1,0 +1,3 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="rtmp-fallback-test" tvg-name="RTMP Fallback Test" group-title="Test",RTMP Fallback Test
+rtmp://liteavapp.qcloud.com/live/liteavdemoplayerstreamid
