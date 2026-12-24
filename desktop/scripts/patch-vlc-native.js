@@ -88,6 +88,11 @@ void VlcWaitForRetiredPlayers(int timeout_ms);
   ['vlc_binding.cc', '  VlcClearPlayerEventHandler(id);\n', '  VlcClearPlayerEventHandler(id);\n  VlcRetireMediaPlayer(VlcFindPlayer(id));\n  VlcWaitForRetiredPlayers(1500);\n'],
   ['vlc_media_util.cc', '  if (!VlcEnsureMediaPlayer(state, error)) {\n', '  if (state->media) VlcRetireMediaPlayer(state);\n  if (!VlcEnsureMediaPlayer(state, error)) {\n'],
 
+  // Only http, https and file links were taken as links; rtsp, rtmp, udp and rtp were opened as file names.
+  ['vlc_media_util.cc', `  const bool isUrl = src.rfind("http://", 0) == 0 || src.rfind("https://", 0) == 0 ||
+                     src.rfind("file://", 0) == 0;
+`, '  const bool isUrl = src.find("://") != std::string::npos;\n'],
+
   // Callbacks run on libVLC threads that a stop waits for: they must not call back into libVLC.
   ['libvlc_dynload.cc', `      } else if (p_libvlc_media_player_get_time) {
         state->time_ms = p_libvlc_media_player_get_time(state->mp);
@@ -151,7 +156,7 @@ function patchVlcNative(addonRoot = path.resolve(__dirname, '..', 'node_modules'
     sources.set(file, source.slice(0, at) + replacement + source.slice(at + find.length));
   }
   for (const [file, source] of sources) fs.writeFileSync(path.join(directory, file), source, 'utf8');
-  console.log(`Patched electron-vlc-player ${EXPECTED_VLC_PLAYER_VERSION}: Windows header fix and stopping streams off the main thread.`);
+  console.log(`Patched electron-vlc-player ${EXPECTED_VLC_PLAYER_VERSION}: Windows header fix, stopping streams off the main thread, and network links of every kind.`);
   return true;
 }
 
