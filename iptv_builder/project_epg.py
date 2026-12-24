@@ -132,6 +132,9 @@ SOURCES = (
     "https://iptv-epg.org/files/epg-gr.xml.gz",
     "https://iptv-epg.org/files/epg-ro.xml.gz",
     "https://iptv-epg.org/files/epg-it.xml.gz",
+    # Iran country guide (4 channels incl. exact id RoyaTV.ir, verified from
+    # runners 2026-12-24: 155 fresh programmes under the playlist's own id).
+    "https://iptv-epg.org/files/epg-ir.xml.gz",
     # Additional epgshare01 country feeds matched via canonical XMLTV IDs (7 sources).
     "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_RO2.xml.gz",

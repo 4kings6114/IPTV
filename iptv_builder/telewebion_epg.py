@@ -122,6 +122,11 @@ TELEWEBION_IRIB_ALIASES: dict[str, str] = {
     "ifilm2": "iFilm2.ir@SD",
     "alkosar": "AlKawtharTV.ir",
     "habib": "HabibTV.ir",
+    # Verified 2026-12-24 against the Sepehr /channels/tv census: uid rooyatv
+    # (id 194387, name رویا) is the Persian feed of Roya TV that the published
+    # playlist carries verbatim as RoyaTV.ir (iptv-org database: country IR,
+    # languages fas, Asia/Tehran). The exact uid is the only evidence used.
+    "rooyatv": "RoyaTV.ir",
 }
 
 
