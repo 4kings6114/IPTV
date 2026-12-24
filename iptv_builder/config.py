@@ -246,6 +246,15 @@ class Settings:
     personalization: PersonalizationOptions = field(default_factory=PersonalizationOptions)
     preferred_sources: tuple[str, ...] = ()
     dashboard: bool = True
+    # Bounded, evidence-based link repair for watched/Persian channels that
+    # selection would otherwise drop (see repair.py).
+    repair_watched: bool = True
+    # Try the https twin of published http:// links; adopt only when healthy
+    # (see https_upgrade.py).
+    upgrade_https: bool = True
+    # Optional hard filter: drop non-manual candidates hosted on bare IP
+    # addresses. Off by default; selection already demotes raw-IP endpoints.
+    drop_raw_ip: bool = False
     budget: BudgetOptions = field(default_factory=BudgetOptions)
     # Test fixtures only. load_settings() rejects this key so public build config
     # can never disable the outbound public-IP policy.
@@ -341,6 +350,9 @@ def load_settings(path: Path) -> Settings:
         "verify_selected_segments",
         "save_backup",
         "dashboard",
+        "repair_watched",
+        "upgrade_https",
+        "drop_raw_ip",
     ):
         if type(getattr(settings, key)) is not bool:
             raise ValueError(f"{key} must be a boolean")

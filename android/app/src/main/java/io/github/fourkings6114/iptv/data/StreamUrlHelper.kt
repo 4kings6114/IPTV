@@ -13,7 +13,24 @@ data class PlaybackAttempt(
     val origin: String,
     val tagFa: String,
     val tagEn: String,
-)
+    /** Validated stream credentials, populated only when this attempt keeps the source origin. */
+    val sensitiveHeaders: Map<String, String> = emptyMap(),
+    /** Authorized HTTP(S) origin; the network interceptor strips scoped headers after redirects. */
+    val headerOrigin: String? = null,
+) {
+    fun headersForRequest(): Map<String, String> {
+        val candidates = LinkedHashMap<String, String>(5).apply {
+            put("User-Agent", userAgent)
+            if (referer.isNotBlank()) put("Referer", referer)
+            if (origin.isNotBlank()) put("Origin", origin)
+            putAll(sensitiveHeaders)
+        }
+        return StreamHeaderPolicy.headersForRequest(candidates, headerOrigin, url)
+    }
+
+    override fun toString(): String =
+        "PlaybackAttempt(headerNames=${headersForRequest().keys.sorted()}, tagEn=$tagEn)"
+}
 
 data class HttpErrorDiagnosis(
     val statusCode: Int?,
@@ -84,15 +101,62 @@ object StreamUrlHelper {
     ): List<PlaybackAttempt> {
         val out = ArrayList<PlaybackAttempt>(5)
         val seen = HashSet<String>()
-        fun add(url: String, ua: String, ref: String, org: String, fa: String, en: String) {
-            val key = "$url|$ua|$ref|$org"
+        val safeSourceHeaders = source.headers()
+        val safeSensitiveHeaders = StreamHeaderPolicy.sanitizeSensitiveHeaders(source.sensitiveHeaders)
+        val sourceOrigin = StreamHeaderPolicy.originOf(source.url)
+
+        fun add(
+            url: String,
+            ua: String,
+            ref: String,
+            org: String,
+            fa: String,
+            en: String,
+            trustedTargetReferrer: Boolean = false,
+        ) {
+            val targetOrigin = StreamHeaderPolicy.originOf(url)
+            val safeHeaderCandidates = LinkedHashMap<String, String>(3).apply {
+                put("User-Agent", ua)
+                if (ref.isNotBlank()) put("Referer", ref)
+                if (org.isNotBlank()) put("Origin", org)
+            }
+            val referrerScope = if (trustedTargetReferrer) targetOrigin else sourceOrigin
+            val scoped = LinkedHashMap(
+                StreamHeaderPolicy.headersForRequest(safeHeaderCandidates, referrerScope, url)
+            )
+            val scopedSensitive = if (targetOrigin != null && targetOrigin == sourceOrigin) {
+                safeSensitiveHeaders
+            } else {
+                emptyMap()
+            }
+            scoped.putAll(scopedSensitive)
+            val safeUa = scoped["User-Agent"] ?: UA_DESKTOP_CHROME
+            val safeRef = scoped["Referer"].orEmpty()
+            val safeOrg = scoped["Origin"].orEmpty()
+            val headerScope = targetOrigin?.takeIf {
+                scoped.keys.any { name -> name != "User-Agent" }
+            }
+            val secretKeyPart = scopedSensitive.entries.sortedBy { it.key }
+                .joinToString(";") { "${it.key}=${it.value}" }
+            val key = "$url|$safeUa|$safeRef|$safeOrg|$secretKeyPart"
             if (seen.add(key)) {
-                out.add(PlaybackAttempt(url, ua, ref, org, fa, en))
+                out.add(
+                    PlaybackAttempt(
+                        url = url,
+                        userAgent = safeUa,
+                        referer = safeRef,
+                        origin = safeOrg,
+                        tagFa = fa,
+                        tagEn = en,
+                        sensitiveHeaders = scopedSensitive,
+                        headerOrigin = headerScope,
+                    )
+                )
             }
         }
 
-        val hasExplicitUa = source.userAgent.isNotBlank()
-        val primaryUa = source.userAgent.ifBlank { UA_DESKTOP_CHROME }
+        val hasExplicitUa = safeSourceHeaders.containsKey("User-Agent")
+        val primaryUa = safeSourceHeaders["User-Agent"] ?: UA_DESKTOP_CHROME
         val plutoId = extractPlutoChannelId(source.url)
         val isExpiredPlutoJwt = plutoId != null && HAS_JWT_RE.containsMatchIn(source.url)
 
@@ -141,6 +205,7 @@ object StreamUrlHelper {
                 org = "https://pluto.tv",
                 fa = "تلاش با سشن جدید Pluto Web...",
                 en = "Trying fresh Pluto Web session...",
+                trustedTargetReferrer = true,
             )
         } else if (!hasExplicitUa) {
             // Some IPTV CDNs reject Chrome User-Agent with HTTP 403 but allow VLC/LibVLC.

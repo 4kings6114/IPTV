@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from .config import ConfigurationError
@@ -86,6 +86,9 @@ DOWNLOAD_ALIASES = {
     "indian-lineup": "indian/lineup.json",
 }
 
+# Iran abolished DST in 2022; Tehran is a fixed UTC+03:30 all year.
+TEHRAN_TZ = timezone(timedelta(hours=3, minutes=30))
+
 NOW_FILTERS = (
     ("all", "همه", ""),
     ("fa", "🇮🇷 فارسی", "فارسی"),
@@ -146,10 +149,10 @@ MENU = {
         ["📰 اخبار", "🎵 موسیقی"],
         ["⚽ ورزشی", "🎬 فیلم"],
         ["👶 کودک", "🇮🇳 هندی"],
-        ["📺 الآن در پخش", "🎲 شبکه تصادفی"],
+        ["📺 الآن در پخش", "📅 برنامهٔ امروز", "🎲 شبکه تصادفی"],
         ["⭐ علاقه‌مندی‌ها", "🚨 هشدارها"],
-        ["🔄 آخرین تغییرات", "📈 روند"],
-        ["📊 آمار", "✅ وضعیت ساخت"],
+        ["🔄 آخرین تغییرات", "📈 روند", "🫀 پایداری"],
+        ["📊 آمار", "✅ وضعیت ساخت", "🗓 گزارش هفتگی"],
         ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
         ["📶 پروفایل‌ها", "🔁 با جایگزین"],
         ["📦 آخرین نسخه", "🗄 آرشیو"],
@@ -431,6 +434,27 @@ def _compact_report(data):
                 if type(v) is int and v >= 0
             }
         result["epg"] = epg_out
+    raw_removed = data.get("watched_removed")
+    if isinstance(raw_removed, list):
+        result["watched_removed"] = [
+            {key: clean(item.get(key, ""), 120) for key in ("identity", "name")}
+            for item in raw_removed[:50]
+            if isinstance(item, dict)
+        ]
+    raw_repair = data.get("watched_repair")
+    if isinstance(raw_repair, dict):
+        still = raw_repair.get("still_missing")
+        result["watched_repair"] = {
+            "enabled": raw_repair.get("enabled") is True,
+            "repaired_count": raw_repair.get("repaired_count", 0)
+            if type(raw_repair.get("repaired_count")) is int
+            else 0,
+            "still_missing": [
+                {key: clean(item.get(key, ""), 120) for key in ("identity", "name")}
+                for item in (still if isinstance(still, list) else [])[:50]
+                if isinstance(item, dict)
+            ],
+        }
     raw_pb = data.get("playback")
     if isinstance(raw_pb, dict) and raw_pb.get("enabled") is True:
         raw_sum = raw_pb.get("summary") if isinstance(raw_pb.get("summary"), dict) else {}
@@ -945,6 +969,185 @@ def now_playing_view(catalog, query="", now_epoch=None):
     return "\n".join(lines)
 
 
+def schedule_view(catalog, query, now_epoch=None, max_lines=14):
+    """Today's (and tomorrow's) programme list for one channel, Tehran time."""
+    import time as _time
+
+    now = _time.time() if now_epoch is None else float(now_epoch)
+    term = normalized(query or "")
+    if not term:
+        return (
+            "📅 برای دیدن برنامهٔ امروز، نام شبکه را بفرستید:\n"
+            "مثال: /schedule شبکه سه\n"
+            "یا: /schedule BBC Persian"
+        )
+    matches = []
+    for row in catalog or []:
+        if not isinstance(row, dict) or not row.get("programmes"):
+            continue
+        haystack = normalized(
+            f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
+        )
+        if term in haystack:
+            matches.append(row)
+    if not matches:
+        return (
+            "📅 شبکه‌ای با این نام در راهنمای فعلی EPG پیدا نشد.\n"
+            "راهنما بعد از هر انتشار پلی‌لیست به‌روز می‌شود؛ /now را هم امتحان کنید."
+        )
+    matches.sort(
+        key=lambda r: (
+            normalized(r.get("name", "")) != term,
+            len(str(r.get("name", ""))),
+            str(r.get("name", "")),
+        )
+    )
+    row = matches[0]
+    now_dt = datetime.fromtimestamp(now, TEHRAN_TZ)
+    today = now_dt.date()
+    tomorrow = today + timedelta(days=1)
+    entries = []
+    for item in row.get("programmes") or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            start = datetime.fromisoformat(str(item.get("start", "")).replace("Z", "+00:00"))
+            stop = datetime.fromisoformat(str(item.get("stop", "")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        start_local = start.astimezone(TEHRAN_TZ)
+        stop_local = stop.astimezone(TEHRAN_TZ)
+        if stop.timestamp() <= now:
+            continue
+        title = clean(item.get("title", ""), 100)
+        if not title:
+            continue
+        current = start.timestamp() <= now < stop.timestamp()
+        entries.append((start_local, stop_local, title, current))
+    if not entries:
+        return (
+            f"📅 برای «{clean(row.get('name', ''), 80)}» برنامهٔ آینده‌ای در راهنمای فعلی نیست.\n"
+            "ممکن است راهنما قدیمی باشد؛ پس از انتشار بعدی دوباره امتحان کنید."
+        )
+    entries.sort(key=lambda item: (item[0], item[1], item[2]))
+    chno = clean(str(row.get("chno", "")), 10)
+    prefix = f"#{chno} · " if chno else ""
+    lines = [
+        f"📅 برنامهٔ «{prefix}{clean(row.get('name', ''), 80)}» — به وقت تهران:"
+    ]
+    if len(matches) > 1:
+        lines.append(f"(از بین {len(matches)} نتیجه؛ برای دقت بیشتر نام دقیق‌تری بفرستید)")
+    shown = 0
+    truncated = 0
+    current_day = None
+    day_labels = {today: "امروز", tomorrow: "فردا"}
+    for start_local, stop_local, title, current in entries:
+        label = day_labels.get(start_local.date())
+        if label is None and start_local.date() > tomorrow:
+            truncated += 1
+            continue
+        if shown >= max_lines:
+            truncated += 1
+            continue
+        if start_local.date() != current_day:
+            current_day = start_local.date()
+            lines.append(f"\n— {label or current_day.strftime('%Y-%m-%d')} —")
+        marker = "▶ " if current else "• "
+        lines.append(
+            f"{marker}{start_local.strftime('%H:%M')}–{stop_local.strftime('%H:%M')} {title}"
+        )
+        shown += 1
+    if truncated:
+        lines.append(f"\n… و {truncated} برنامهٔ دیگر در راهنما")
+    return "\n".join(lines)
+
+
+def _uptime_parts(row):
+    """Validated (percent, observed_days, observations, score) for a catalog row."""
+    up = row.get("uptime") if isinstance(row, dict) else None
+    rel = row.get("reliability") if isinstance(row, dict) else None
+    percent = up.get("percent") if isinstance(up, dict) else None
+    days = up.get("observed_days", 0) if isinstance(up, dict) else 0
+    observations = up.get("observations", 0) if isinstance(up, dict) else 0
+    score = rel.get("score") if isinstance(rel, dict) else None
+    if type(percent) is not int or type(days) is not int or days <= 0:
+        return None
+    return percent, days, observations if type(observations) is int else 0, score
+
+
+def uptime_view(catalog, query="", now_epoch=None):
+    """30-day observed uptime for one channel, or a compact fleet summary."""
+    rows = [row for row in (catalog or []) if isinstance(row, dict)]
+    term = normalized(query or "")
+    if term:
+        matches = []
+        for row in rows:
+            parts = _uptime_parts(row)
+            if parts is None:
+                continue
+            haystack = normalized(
+                f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
+            )
+            if term in haystack:
+                matches.append((row, parts))
+        if not matches:
+            return (
+                "🫀 برای این شبکه هنوز سابقهٔ پایداری ثبت نشده است.\n"
+                "سابقه با هر build کامل‌تر می‌شود؛ نام دقیق‌تری را امتحان کنید."
+            )
+        matches.sort(
+            key=lambda item: (
+                normalized(item[0].get("name", "")) != term,
+                len(str(item[0].get("name", ""))),
+                str(item[0].get("name", "")),
+            )
+        )
+        row, (percent, days, observations, score) = matches[0]
+        chno = clean(str(row.get("chno", "")), 10)
+        prefix = f"#{chno} · " if chno else ""
+        icon = "✅" if percent >= 90 else ("⚠️" if percent >= 70 else "❌")
+        lines = [
+            f"🫀 پایداری «{prefix}{clean(row.get('name', ''), 80)}» (۳۰ روز اخیر):",
+            f"{icon} آپ‌تایم: {percent}% ({days} روز مشاهده، {observations} بررسی)",
+        ]
+        if type(score) is int:
+            lines.append(f"امتیاز پایداری: {score} از ۱۰۰")
+        status = clean(row.get("status", ""), 24)
+        if status:
+            lines.append(f"وضعیت آخرین بررسی: {status}")
+        checked = clean(str(row.get("checked_at", "") or ""), 32)
+        if checked:
+            lines.append(f"زمان بررسی: {checked}")
+        if len(matches) > 1:
+            lines.append(f"(از بین {len(matches)} نتیجه؛ برای دقت بیشتر نام دقیق‌تری بفرستید)")
+        return "\n".join(lines)
+    tracked = []
+    for row in rows:
+        parts = _uptime_parts(row)
+        if parts is not None:
+            tracked.append((row, parts))
+    if not tracked:
+        return (
+            "🫀 هنوز سابقهٔ پایداری در دسترس نیست.\n"
+            "داده پس از چند build پیوسته جمع می‌شود؛ بعداً دوباره امتحان کنید."
+        )
+    good = sum(1 for _, (p, *_rest) in tracked if p >= 90)
+    mid = sum(1 for _, (p, *_rest) in tracked if 70 <= p < 90)
+    bad = sum(1 for _, (p, *_rest) in tracked if p < 70)
+    lines = [
+        f"🫀 پایداری لینک‌ها (۳۰ روز اخیر، {len(tracked)} شبکه دارای سابقه):",
+        f"✅ ۹۰٪ به بالا: {good} | ⚠️ ۷۰ تا ۸۹٪: {mid} | ❌ زیر ۷۰٪: {bad}",
+    ]
+    worst = sorted(tracked, key=lambda item: (item[1][0], str(item[0].get("name", ""))))[:5]
+    if worst and worst[0][1][0] < 70:
+        lines.append("\nکم‌پایدارترین‌ها:")
+        for row, (percent, days, observations, _score) in worst:
+            name = clean(row.get("name", ""), 60) or clean(row.get("identity", ""), 60)
+            lines.append(f"• {name} — {percent}% ({observations} بررسی در {days} روز)")
+    lines.append("\nبرای یک شبکهٔ مشخص: /uptime <نام شبکه>")
+    return "\n".join(lines)
+
+
 def now_playing_page(catalog, filter_key="all", page=0, now_epoch=None, per_page=8):
     """Build paginated Now & Next text plus Telegram inline filter/navigation keyboard."""
     filter_map = {key: (label, term) for key, label, term in NOW_FILTERS}
@@ -1007,12 +1210,25 @@ def now_playing_page(catalog, filter_key="all", page=0, now_epoch=None, per_page
 
 def alerts_view(report):
     items = report.get("watched_failures")
+    removed = report.get("watched_removed") if isinstance(report.get("watched_removed"), list) else []
+    repair = report.get("watched_repair") if isinstance(report.get("watched_repair"), dict) else {}
+    repair_missing = repair.get("still_missing") if isinstance(repair.get("still_missing"), list) else []
     pb = report.get("playback") if isinstance(report.get("playback"), dict) else {}
     pb_issues = pb.get("issues") if pb.get("enabled") and isinstance(pb.get("issues"), list) else []
     has_watched = isinstance(items, list) and bool(items)
-    if not has_watched and not pb_issues:
+    if not has_watched and not pb_issues and not removed and not repair_missing:
         return "🚨 هشدار شبکه‌های مهم: همهٔ شبکه‌های فهرست important_channels.json سالم هستند (یا خطایی ثبت نشده)."
     lines = []
+    if removed:
+        lines.append(f"⛔ {len(removed)} شبکهٔ مهم از پلی‌لیست حذف شده است:")
+        for item in removed[:15]:
+            name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+            lines.append(f"• {name}")
+    if repair_missing:
+        lines.append(f"🛠 ترمیم خودکار برای {len(repair_missing)} شبکهٔ مهم ناموفق بود:")
+        for item in repair_missing[:15]:
+            name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+            lines.append(f"• {name}")
     if has_watched:
         lines.append(f"🚨 {len(items)} شبکهٔ مهم در آخرین بررسی ناموفق بوده‌اند:")
         for item in items[:25]:
@@ -1021,7 +1237,7 @@ def alerts_view(report):
             reason = clean(item.get("reason", ""), 100)
             detail = f"{status}: {reason}" if reason else status
             lines.append(f"• {name}" + (f" — {detail}" if detail else ""))
-    else:
+    elif not removed and not repair_missing:
         lines.append("✅ همهٔ شبکه‌های مهم از نظر بررسی لینک سالم هستند.")
     if pb_issues:
         anom_fa = {
@@ -1166,6 +1382,90 @@ def digest_view(report, favorites, trend):
             diff = last["channels"] - first["channels"]
             sign = "+" if diff >= 0 else "−"
             lines.append(f"• روند کانال‌ها: {sign}{abs(diff)} از ابتدا")
+    return "\n".join(lines)
+
+
+def weekly_view(report, catalog, trend, now_epoch=None):
+    """Compact weekly report: 7-day trend deltas, worst links, improvements."""
+    import time as _time
+
+    now = _time.time() if now_epoch is None else float(now_epoch)
+    lines = ["🗓 گزارش هفتگی بات"]
+    entries = [item for item in (trend or []) if isinstance(item, dict)]
+    cutoff = datetime.fromtimestamp(now, timezone.utc) - timedelta(days=7)
+    week = []
+    for item in entries:
+        try:
+            stamp = datetime.fromisoformat(str(item.get("ts", "")))
+        except ValueError:
+            continue
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        if stamp >= cutoff:
+            week.append((stamp, item))
+    if len(week) >= 2:
+        first, last = week[0][1], week[-1][1]
+
+        def delta_line(label, key, good_down=False):
+            old, new = first.get(key), last.get(key)
+            if type(old) is not int or type(new) is not int or new == old:
+                return None
+            diff = new - old
+            sign = "+" if diff > 0 else "−"
+            icon = ""
+            if good_down:
+                icon = " ✅" if diff < 0 else " ⚠️"
+            return f"• {label}: {new} ({sign}{abs(diff)} در ۷ روز){icon}"
+
+        lines.append(f"📈 روند ۷ روز اخیر ({len(week)} انتشار):")
+        for args in (
+            ("کانال‌ها", "channels", False),
+            ("لینک‌های بدون پخش", "dead", True),
+        ):
+            line = delta_line(*args)
+            if line:
+                lines.append(line)
+        epg_points = [
+            item.get("epg") for _s, item in week if isinstance(item.get("epg"), (int, float))
+        ]
+        if len(epg_points) >= 2 and epg_points[0] is not None and epg_points[-1] is not None:
+            diff = round(epg_points[-1] - epg_points[0], 1)
+            if diff:
+                sign = "+" if diff > 0 else "−"
+                lines.append(f"• پوشش EPG: {epg_points[-1]}٪ ({sign}{abs(diff)} در ۷ روز)")
+    elif entries:
+        lines.append("📈 برای روند هفتگی هنوز دادهٔ کافی نیست؛ بات چند روز روشن بماند.")
+    else:
+        lines.append("📈 هنوز روندی ثبت نشده است.")
+    tracked = []
+    for row in catalog or []:
+        if not isinstance(row, dict):
+            continue
+        parts = _uptime_parts(row)
+        if parts is not None:
+            tracked.append((row, parts))
+    worst = sorted(tracked, key=lambda item: (item[1][0], str(item[0].get("name", ""))))[:5]
+    if worst and worst[0][1][0] < 70:
+        lines.append("\n🔻 کم‌پایدارترین‌ها (۳۰ روز اخیر):")
+        for row, (percent, days, observations, _score) in worst:
+            name = clean(row.get("name", ""), 60) or clean(row.get("identity", ""), 60)
+            lines.append(f"• {name} — {percent}% ({observations} بررسی)")
+    elif tracked:
+        lines.append("\n✅ هیچ شبکهٔ دارای سابقه‌ای زیر ۷۰٪ پایداری نیست.")
+    bits = []
+    if isinstance(report, dict) and report:
+        if type(report.get("recovered")) is int and report.get("recovered"):
+            bits.append(f"بازیابی‌شده: {report['recovered']}")
+        repair = report.get("watched_repair")
+        if isinstance(repair, dict) and type(repair.get("repaired_count")) is int and repair["repaired_count"]:
+            bits.append(f"ترمیم کانال مهم: {repair['repaired_count']}")
+        upgrade = report.get("https_upgrade")
+        if isinstance(upgrade, dict) and type(upgrade.get("upgraded")) is int and upgrade["upgraded"]:
+            bits.append(f"ارتقای https: {upgrade['upgraded']}")
+    if bits:
+        lines.append("\n🔧 در آخرین انتشار: " + " | ".join(bits))
+    elif isinstance(report, dict) and report:
+        lines.append("\n🔧 در آخرین انتشار بهبودی ثبت نشد.")
     return "\n".join(lines)
 
 

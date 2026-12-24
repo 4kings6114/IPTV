@@ -140,6 +140,8 @@ import io.github.fourkings6114.iptv.data.AspectMode
 import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
+import io.github.fourkings6114.iptv.data.LibVlcAutoFallbackPolicy
+import io.github.fourkings6114.iptv.data.LibVlcPlaybackSpec
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
@@ -270,6 +272,9 @@ class PlayerActivity : ComponentActivity() {
     private var activityStarted = false
     private var resumeAfterLifecycleStop = false
     private var enteringFloatingOverlay = false
+    private var handingOffToLibVlc = false
+    private var libVlcResumeOnReturn = false
+    private var autoLibVlcFallbackKey: String? = null
     private var appliedAudioSessionId = C.AUDIO_SESSION_ID_UNSET
     private var timeshiftEngine: TimeshiftBufferEngine? = null
     private var inDiskTimeshiftReplay = false
@@ -630,6 +635,7 @@ class PlayerActivity : ComponentActivity() {
                         finish()
                     },
                     onOpenExternal = { openInExternalPlayer(active, active.sources.getOrElse(mirrorIdx) { active.primarySource }) },
+                    onOpenLibVlc = { openInLibVlcFallback(active, active.sources.getOrElse(mirrorIdx) { active.primarySource }) },
                     onToggleOrientation = { toggleOrientation() },
                     onSleepExpire = {
                         exoPlayer?.pause()
@@ -688,8 +694,8 @@ class PlayerActivity : ComponentActivity() {
             finishing = isFinishing,
             changingConfiguration = isChangingConfigurations,
             floatingHandoff = enteringFloatingOverlay,
-            backgroundAudio = app.prefs.current.backgroundAudio,
-            wantedPlayback = exoPlayer?.playWhenReady == true || waitingForReconnect,
+            backgroundAudio = app.prefs.current.backgroundAudio && !handingOffToLibVlc,
+            wantedPlayback = exoPlayer?.playWhenReady == true || waitingForReconnect || libVlcResumeOnReturn,
         )
         resumeAfterLifecycleStop = decision.resumeOnStart
         if (decision.pause) {
@@ -711,6 +717,11 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (libVlcResumeOnReturn && exoPlayer?.playWhenReady != true && !isFinishing) {
+            exoPlayer?.play()
+        }
+        libVlcResumeOnReturn = false
+        handingOffToLibVlc = false
         enteringFloatingOverlay = false
         refreshParentalCache()
         if (app.prefs.current.smartWeakNetworkMode) {
@@ -1149,9 +1160,13 @@ class PlayerActivity : ComponentActivity() {
         if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
             catchupUrlOverride = null
             catchupTitleOverride = null
+            autoLibVlcFallbackKey = null
         }
         val safeIdx = mirrorIndex.coerceIn(0, (channel.sources.size - 1).coerceAtLeast(0))
-        if (resetTried) triedMirrors.clear()
+        if (resetTried) {
+            triedMirrors.clear()
+            autoLibVlcFallbackKey = null
+        }
         triedMirrors.add(safeIdx)
 
         currentChannelState.value = channel
@@ -1370,6 +1385,8 @@ class PlayerActivity : ComponentActivity() {
         } else {
             baseAttempt
         }
+        activeAttemptUrl = attempt.url
+        val activeChannel = currentChannelState.value
         val unsupportedScheme = PlaybackProtocolSupport.unsupportedInternalScheme(attempt.url)
         if (unsupportedScheme != null) {
             stallWatchdogJob?.cancel()
@@ -1385,6 +1402,9 @@ class PlayerActivity : ComponentActivity() {
                 "پروتکل $unsupportedScheme در پلیر داخلی پشتیبانی نمی‌شود؛ از پخش‌کنندهٔ خارجی استفاده کنید.",
                 "$unsupportedScheme is not supported by the built-in player; try an external player.",
             )
+            if (activeChannel != null) {
+                tryAutoLibVlcFallback(activeChannel, libVlcSourceFor(activeChannel, attempt))
+            }
             return
         }
         measuredBandwidthBps = -1L
@@ -1522,6 +1542,7 @@ class PlayerActivity : ComponentActivity() {
                 app.repository.recordHostQos(failedUrl, ok = false, httpCode = diag.statusCode)
             }
         }
+        tryAutoLibVlcFallback(ch, libVlcSourceFor(ch, mirrorAttempts.getOrNull(mirrorAttemptIdx)))
     }
 
     private fun enterFloatingOverlay(channel: Channel, mirrorIdx: Int) {
@@ -1655,6 +1676,123 @@ class PlayerActivity : ComponentActivity() {
         }.onFailure {
             Toast.makeText(this, "No external video player found", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun openInLibVlcFallback(channel: Channel, source: StreamSource) {
+        val spec = createLibVlcSpec(channel, source)
+        if (spec == null) {
+            Toast.makeText(
+                this,
+                trLang(
+                    app.prefs.current.language,
+                    "این لینک به‌دلیل قالب یا اطلاعات ورودِ جاسازی‌شده به LibVLC منتقل نمی‌شود.",
+                    "This URL cannot be handed to LibVLC because of its format or embedded credentials.",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
+            return
+        }
+        launchLibVlc(
+            spec = spec,
+            resumeMedia3OnReturn = errorDiagnosisState.value == null,
+            automaticFallback = false,
+            manualHandoff = true,
+        )
+    }
+
+    private fun tryAutoLibVlcFallback(channel: Channel, source: StreamSource): Boolean {
+        val mirrorIdx = currentMirrorIdxState.value
+        val attemptKey = "${channel.key}::$mirrorIdx"
+        val alreadyAttempted = autoLibVlcFallbackKey == attemptKey
+        if (alreadyAttempted) return false
+        autoLibVlcFallbackKey = attemptKey
+
+        val available = LibVlcPlayerActivity.isLibVlcAvailable(this)
+        val spec = createLibVlcSpec(channel, source)
+        if (!LibVlcAutoFallbackPolicy.shouldAttempt(available, alreadyAttempted, spec)) {
+            if (!available) {
+                statusToastState.value = trLang(
+                    app.prefs.current.language,
+                    "انتقال خودکار ممکن نیست؛ برای فعال‌سازی، AAR محلی LibVLC را طبق راهنما اضافه کنید.",
+                    "Automatic fallback is unavailable; add the local LibVLC AAR using the integration guide.",
+                )
+            } else if (spec == null) {
+                statusToastState.value = trLang(
+                    app.prefs.current.language,
+                    "این لینک برای انتقال امن به LibVLC مناسب نیست؛ پخشگر داخلی را امتحان کنید.",
+                    "This URL is not safe to hand to LibVLC; retry with the built-in player.",
+                )
+            }
+            return false
+        }
+
+        statusToastState.value = trLang(
+            app.prefs.current.language,
+            "پخشگر داخلی ناموفق بود؛ انتقال خودکار به LibVLC...",
+            "Built-in playback failed; switching to LibVLC...",
+        )
+        return launchLibVlc(
+            spec = spec!!,
+            resumeMedia3OnReturn = false,
+            automaticFallback = true,
+            manualHandoff = false,
+        )
+    }
+
+    private fun createLibVlcSpec(channel: Channel, source: StreamSource): LibVlcPlaybackSpec? =
+        LibVlcPlaybackSpec.from(
+            source = source,
+            title = channel.cleanName,
+            networkCachingMs = LibVlcPlaybackSpec.cachingFor(app.prefs.current.bufferPreset),
+        )
+
+    private fun libVlcSourceFor(channel: Channel, attempt: PlaybackAttempt?): StreamSource {
+        val sourceIdx = currentMirrorIdxState.value.coerceIn(0, (channel.sources.size - 1).coerceAtLeast(0))
+        val source = channel.sources.getOrElse(sourceIdx) { channel.primarySource }
+        return source.copy(
+            url = activeAttemptUrl.takeIf { it.isNotBlank() } ?: attempt?.url ?: source.url,
+            userAgent = attempt?.userAgent?.takeIf { it.isNotBlank() } ?: source.userAgent,
+            referer = attempt?.referer ?: source.referer,
+            origin = attempt?.origin ?: source.origin,
+        )
+    }
+
+    private fun launchLibVlc(
+        spec: LibVlcPlaybackSpec,
+        resumeMedia3OnReturn: Boolean,
+        automaticFallback: Boolean,
+        manualHandoff: Boolean,
+    ): Boolean {
+        val wantedPlayback = exoPlayer?.playWhenReady == true || isPlayingState.value || waitingForReconnect
+        libVlcResumeOnReturn = resumeMedia3OnReturn && wantedPlayback
+        handingOffToLibVlc = true
+        reconnectJob?.cancel()
+        stallWatchdogJob?.cancel()
+        waitingForReconnect = false
+        exoPlayer?.pause()
+        PlaybackSession.setPlaying(false)
+        if (manualHandoff) isBufferingState.value = false
+
+        val started = runCatching {
+            startActivity(LibVlcPlayerActivity.createIntent(this, spec, automaticFallback))
+        }.isSuccess
+        if (started) return true
+
+        handingOffToLibVlc = false
+        if (automaticFallback) autoLibVlcFallbackKey = null
+        if (libVlcResumeOnReturn) {
+            exoPlayer?.let { player ->
+                if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
+                player.play()
+            }
+        }
+        libVlcResumeOnReturn = false
+        Toast.makeText(
+            this,
+            trLang(app.prefs.current.language, "بازکردن موتور LibVLC ممکن نشد.", "Could not open the LibVLC player."),
+            Toast.LENGTH_SHORT,
+        ).show()
+        return false
     }
 
     private fun enterPipSafe() {
@@ -1797,6 +1935,7 @@ private fun PlayerRoot(
     onEnterFloating: () -> Unit,
     onOpenMultiView: () -> Unit,
     onOpenExternal: () -> Unit,
+    onOpenLibVlc: () -> Unit,
     onToggleOrientation: () -> Unit,
     onSleepExpire: () -> Unit,
     onAdjustBrightness: (Float) -> Float,
@@ -2073,6 +2212,32 @@ private fun PlayerRoot(
                     color = if (diagnosis.likelyGeoBlocked) Color(0xFFFDE68A) else Color(0xFFFCA5A5),
                     textAlign = TextAlign.Center,
                 )
+                diagnosis.statusCode?.let { statusCode ->
+                    val statusDetail = when (statusCode) {
+                        401 -> tr(
+                            "کد 401: ممکن است ورود یا مجوز منبع لازم باشد.",
+                            "HTTP 401: the source may require valid authorization.",
+                        )
+                        403 -> tr(
+                            "کد 403: منبع دسترسی را نپذیرفت؛ ممکن است هدر یا مجوز لازم باشد.",
+                            "HTTP 403: the source denied access; a required header or permission may be missing.",
+                        )
+                        451 -> tr(
+                            "کد 451: منبع محدودیت منطقه‌ای یا قانونی اعلام کرده است.",
+                            "HTTP 451: the source reports a regional or legal restriction.",
+                        )
+                        else -> tr(
+                            "کد پاسخ سرور: HTTP $statusCode",
+                            "Server response: HTTP $statusCode",
+                        )
+                    }
+                    Text(
+                        text = statusDetail,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textMuted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -2992,6 +3157,14 @@ private fun PlayerRoot(
                         tint = if (sleepRemainingSec > 0L) palette.gold else palette.textPrimary,
                     ) {
                         activeSheet = PlayerSheet.SLEEP_TIMER
+                    },
+                    PlayerToolTile(
+                        AppIcons.Activity,
+                        tr("موتور جایگزین LibVLC", "LibVLC fallback"),
+                        tint = palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.NONE
+                        onOpenLibVlc()
                     },
                     PlayerToolTile(
                         AppIcons.External,
