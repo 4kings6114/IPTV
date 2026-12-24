@@ -384,9 +384,9 @@ private fun MissingLibVlcCard(isFa: Boolean, onBack: () -> Unit) {
         )
         Text(
             text = if (isFa) {
-                "برای فعال‌شدن این موتور، فایل AAR نسخهٔ مستقل LibVLC را خودتان در مسیر android/app/libs/libvlc-all.aar قرار دهید و پروژه را دوباره بسازید. هیچ فایلی خودکار دانلود نمی‌شود."
+                "این build بدون موتور LibVLC ساخته شده است (نسخه‌های عادی آن را به‌صورت پیش‌فرض دارند). برای فعال‌سازی، پروژه را بدون گزینهٔ PlibVlcEnabled=false دوباره بسازید یا یک فایل AAR محلی در android/app/libs/libvlc-all.aar قرار دهید."
             } else {
-                "To enable this engine, place the standalone LibVLC AAR at android/app/libs/libvlc-all.aar and rebuild. Nothing is downloaded automatically."
+                "This build was produced without the LibVLC engine (default builds include it). To enable it, rebuild without -PlibVlcEnabled=false or place a local AAR at android/app/libs/libvlc-all.aar."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = palette.textSecondary,

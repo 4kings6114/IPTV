@@ -177,13 +177,16 @@ class FloatingPlayerService : Service() {
     }
 
     private fun tryNextAttempt() {
-        if (!app.prefs.current.autoFailover) return
-        if (attemptIndex + 1 < attemptQueue.size) {
+        // Always surface a visible failure state: silently keeping the last (dead) attempt
+        // on screen makes the overlay look frozen when failover is disabled or exhausted.
+        if (app.prefs.current.autoFailover && attemptIndex + 1 < attemptQueue.size) {
             attemptIndex++
             startCurrentAttempt()
         } else {
             spinner?.visibility = View.GONE
             titleView?.text = "${activeChannel?.cleanName.orEmpty()} (⚠)"
+            PlaybackSession.setPlaying(false)
+            updateOverlayKeepScreenOn(false)
         }
     }
 
