@@ -106,3 +106,49 @@ Checked and **not available**: BBC Persian (the `bbc.co.uk/schedules` directory
 lists 184 UK services only — no Persian; bbc.com programme pages carry past
 broadcasts but no forward schedule) and Avang TV (avangtv.com has been taken
 over by a gambling site; alternate domains unreachable).
+
+## کاوش پوشش EPG فارسی — Roya TV و بررسی جامع منابع (۲۴ دسامبر ۲۰۲۶)
+
+ممیزی کامل پوشش فارسی از روی گزارش منتشرشده (اجرای ۲۰۲۶-۱۲-۲۴ ساعت ۰۹:۵۹، رانر):
+**۷۲ از ۱۷۰** کانال فارسی پوشش‌دار و **۹۸** بدون برنامه. فهرست ۹۸ کانال غایب با
+شناسه، گروه و وضعیت استخراج و هر مسیر ممکن به‌صورت سیستماتیک آزموده شد. نتیجه:
+
+**یافته‌های مثبت (اعمال‌شده):**
+
+- `https://iptv-epg.org/files/epg-ir.xml.gz` **وجود دارد** و دقیقاً چهار کانال
+  دارد؛ از جمله شناسهٔ عیناً `RoyaTV.ir` با ۱۵۵ برنامهٔ تازه. این راهنما تاکنون در
+  هیچ‌کدام از دو مسیر ساخت (`config.json epg_urls` و `project_epg.SOURCES`)
+  نبود. اکنون به هر دو اضافه شد؛ تطبیق شناسهٔ دقیق، کانال Roya TV را با برنامهٔ
+  واقعی پوشش می‌دهد.
+- سرشماری سپهر (همان اجرای رانر) uid `rooyatv` (id=194387، نام «رویا») را فهرست
+  می‌کند؛ پایگاه دادهٔ iptv-org تأیید می‌کند `RoyaTV.ir` فید **فارسی‌زبان** رویا
+  (کشور IR، زبان fas، منطقهٔ زمانی Asia/Tehran) است — همان شناسهٔ عیناً موجود در
+  پلی‌لیست. نگاشت دقیق `rooyatv → RoyaTV.ir` به `TELEWEBION_IRIB_ALIASES` و
+  `SEPEHR_CHANNEL_IDS` اضافه شد تا منبع زندهٔ سپهر هم پوشش پشتیبان بدهد.
+
+**بررسی‌شده و منتفی (تکرار نشود):**
+
+- **۲۳ راهنمای کشور دیگر iptv-epg.org** (tr, gb, fr, ae, de, se, nl, pt, ch, be,
+  ie, no, sk, cz, au, nz, in, pl, dk, ar, cl, co, pe و af که وجود ندارد): در
+  برابر هر ۹۸ شناسهٔ غایب، **صفر** تطبیق دقیق یا هم‌ارز حروفی — از جمله برای
+  4UTV.tr@SD / 4UFamily.tr / GrandCinema.tr@SD و شبکه‌های uk. هیچ راهنمای کشور
+  IR دیگری هم در epg.pw / epgshare01 / epg.lat / open-epg وجود ندارد (همه ۴۰۴).
+- **فیدهای persiana**: هر دو مخزن (Samhouston010 و Nimd809) شناسه‌های دقیق
+  iranian / nostalgia / music / folk / Rap / setmix / Podcast / Voyage / fight
+  / travel را **اعلام می‌کنند ولی با صفر برنامه** — خودِ بالادست
+  `persianagroup.com/api/v1/home` برای این شناسه‌ها برنامه‌ای ندارد (ترجمهٔ
+  مستقیم پاسخ API). شبکهٔ Persiana Turkiye فقط ۹ آیتم کهنه (stale) دارد. پس این
+  ۷ کانال با جدول alias قابل نجات نیستند.
+- **تطبیق نام نمایشی دقیق** با راهنمای منتشرشدهٔ پروژه (۲۳۴۹ کانال پوشش‌دار):
+  فقط دو نام همسان پیدا شد — `Asil.TV.ae` برای Asil TV و `NETTV.ar@SD` برای
+  Net TV — که به‌علت تعارض کشور (ae/ar در برابر ir/us) و نبود مدرک هویت یکسان،
+  **عمداً پذیرفته نشدند** (سیاست: فقط تطبیق دقیقِ راستی‌آزمایی‌شده).
+- **تلوبیون** برنامهٔ آینده منتشر نمی‌کند (تأیید مجدد از README پروژهٔ عمومی
+  telewebion-mcp)؛ Khavaran و Tabarestan در سپهر هم کانال ندارند و فقط به
+  فید نوسان‌دار kgkaku وابسته‌اند (در اجرای ۲۴ دسامبر count=0).
+- **BBC Persian و Avang TV**: همچنان بدون هیچ منبع برنامهٔ عمومی (قطعی، پایش
+  نشود). شبکه‌های خصوصی/برون‌مرزی باقی‌مانده (Mihan، IRNA، IranPress، Amu،
+  Didgah و ده‌ها شبکهٔ کوچک) هیچ منبع برنامهٔ عمومی شناخته‌شده‌ای ندارند.
+
+اثر مورد انتظار: پوشش فارسی ۷۲ → ۷۳ با دادهٔ واقعی؛ عدد دقیق در هر اجرا با
+نوسان فید kgkaku تغییر می‌کند. تست‌ها: `tests/test_persian_epg_coverage.py`.

@@ -4,10 +4,12 @@ the normal build."""
 
 import datetime
 import gzip
+import io
 import re
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
 
@@ -111,6 +113,398 @@ def farda_avang_probe():
         titles = re.findall(r"class='channel-title'[^>]*>([^<]*)<", body)
         hits = sorted({t.strip() for t in titles if any(p in t.casefold() for p in targets)})
         print(f"  {sat}#{lineup} -> {len(body)}B, {len(titles)} channels | hits: {hits}")
+
+
+def coverage_probe():
+    """Persian EPG coverage audit: what is missing and what Sepehr can serve.
+
+    Fetches the project's own published report and playlist from Pages
+    (reachable from runners), lists every Persian channel without EPG, then
+    walks the full Sepehr /channels/tv census and checks which ids return
+    real schedules (placeholder rows are flagged, never counted as real).
+    """
+    import json as _json
+
+    sys.path.insert(0, ".")
+    print("\n=== Persian EPG coverage audit ===")
+    status, body = fetch("https://4kings6114.github.io/IPTV/build_report.json", max_bytes=30_000_000)
+    if status != 200:
+        print("  report fetch failed:", status, body[:200])
+        return
+    report = _json.loads(body)
+    epg = report.get("epg", {}) if isinstance(report.get("epg"), dict) else {}
+    print("  generated_at:", report.get("generated_at"))
+    print("  persian:", epg.get("persian_covered"), "/", epg.get("persian_total"))
+    guides = epg.get("guides", []) if isinstance(epg.get("guides"), list) else []
+    print("  -- guides not fresh/cached-live or with 0 covered (persian-relevant hosts) --")
+    for g in guides:
+        if not isinstance(g, dict):
+            continue
+        url = str(g.get("url", ""))
+        cov = g.get("coverage", {}) if isinstance(g.get("coverage"), dict) else {}
+        flag = g.get("status") not in ("cached", "live") or not cov.get("covered")
+        if flag and any(k in url for k in ("persiana", "IRIB", "iranintl", "sepehr", "telewebion", "voa", "farda", "4kings6114")):
+            print(f"    {g.get('status')} | covered={cov.get('covered', 0)} ch={g.get('channels')} | {url[:110]}")
+    groups, names = {}, {}
+    catalog = report.get("channel_catalog", [])
+    for row in catalog if isinstance(catalog, list) else []:
+        if isinstance(row, dict):
+            groups[row.get("identity", "")] = str(row.get("group", ""))
+            names[row.get("identity", "")] = str(row.get("name", ""))
+
+    def is_fa(identity):
+        grp = groups.get(identity, "")
+        return grp.startswith("فارسی") or grp == "اخبار - فارسی"
+
+    missing = epg.get("missing_channels", []) if isinstance(epg.get("missing_channels"), list) else []
+    fa_missing = [m for m in missing if isinstance(m, dict) and is_fa(str(m.get("identity", "")))]
+    print(f"  -- Persian missing ({len(fa_missing)}) --")
+    for m in sorted(fa_missing, key=lambda m: (groups.get(str(m.get("identity", "")), ""), str(m.get("id", "")))):
+        print(
+            f"    {groups.get(str(m.get('identity', '')), '')} | id={m.get('id', '')} | "
+            f"target={m.get('target', '')} | {m.get('status', '')} | {str(m.get('name', ''))[:40]}"
+        )
+    fa_covered = [
+        row for row in (catalog if isinstance(catalog, list) else [])
+        if isinstance(row, dict) and is_fa(str(row.get("identity", ""))) and row.get("epg") == "covered"
+    ]
+    print(f"  -- Persian covered ({len(fa_covered)}) --")
+    for row in fa_covered:
+        print(f"    COV {row.get('identity', '')} | {str(row.get('name', ''))[:40]}")
+
+    # identity -> current published tvg-id (including x-original rewrites).
+    print("  -- published playlist tvg-ids for persian channels --")
+    status, body = fetch("https://4kings6114.github.io/IPTV/playlist.m3u", max_bytes=10_000_000)
+    if status == 200:
+        from iptv_builder.m3u import parse as parse_m3u
+
+        try:
+            for channel in parse_m3u(body):
+                if is_fa(channel.identity):
+                    tvg = channel.attrs.get("tvg-id", "")
+                    orig = channel.attrs.get("x-original-tvg-id", "")
+                    print(f"    {channel.identity} | tvg-id={tvg} | orig={orig}")
+        except Exception as e:  # noqa: BLE001
+            print("    playlist parse failed:", type(e).__name__, e)
+    else:
+        print("  playlist fetch failed:", status)
+
+    # Full Sepehr census + real-schedule check for every id.
+    from concurrent.futures import ThreadPoolExecutor
+
+    from iptv_builder import sepehr_epg
+
+    print("  -- Sepehr /channels/tv census --")
+    try:
+        url = sepehr_epg.API_BASE + "/channels/tv"
+        request = urllib.request.Request(url, headers={
+            "Authorization": sepehr_epg._oauth_header("GET", url),
+            "User-Agent": "okhttp/4.9.3",
+        })
+        with urllib.request.urlopen(request, timeout=25) as resp:
+            data = _json.loads(resp.read(2_000_000).decode("utf-8", "replace"))
+        rows = data.get("list") or data
+        rows = rows if isinstance(rows, list) else []
+        print("  total channels:", len(rows))
+        for r in rows:
+            if isinstance(r, dict):
+                print(f"    id={r.get('id')} uid={r.get('uid')} name={r.get('name')}")
+    except Exception as e:  # noqa: BLE001
+        print("  census ERROR:", type(e).__name__, e)
+        rows = []
+
+    print("  -- Sepehr tvprogram today, per census id (R=real, P=placeholder, 0=empty) --")
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    ids = [r.get("id") for r in rows if isinstance(r, dict) and isinstance(r.get("id"), int)]
+
+    def check(cid):
+        try:
+            items = sepehr_epg._api_json(cid, today)
+        except Exception as e:  # noqa: BLE001
+            return cid, "ERR", [f"{type(e).__name__}"]
+        titles = [str(i.get("title", ""))[:38] for i in items if isinstance(i, dict)]
+        real = [t for t in titles if not re.fullmatch(r"[0-9: -]+", t)]
+        kind = "R" if real else ("P" if titles else "0")
+        return cid, kind, (real or titles)[:2]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for cid, kind, sample in pool.map(check, ids):
+            print(f"    id={cid} {kind} {sample}")
+
+
+def evidence_probe():
+    """Second-round evidence hunt: exact display-name matches in covered guides.
+
+    For every Persian channel missing from EPG, look for *exact* (normalized)
+    display-name matches in the project's own published guide and in the
+    persiana/kgkaku feeds, and list per-id programme counts. Evidence only —
+    nothing here writes an alias.
+    """
+    import json as _json
+
+    sys.path.insert(0, ".")
+    from iptv_builder import project_epg
+    from iptv_builder.epg import guide_name_key
+
+    print("\n=== Persian EPG evidence hunt ===")
+    status, body = fetch("https://4kings6114.github.io/IPTV/build_report.json", max_bytes=30_000_000)
+    if status != 200:
+        print("  report fetch failed:", status)
+        return
+    report = _json.loads(body)
+    epg = report.get("epg", {}) if isinstance(report.get("epg"), dict) else {}
+    catalog = report.get("channel_catalog", []) if isinstance(report.get("channel_catalog"), list) else []
+    groups = {r.get("identity", ""): str(r.get("group", "")) for r in catalog if isinstance(r, dict)}
+    fa_ids = {i for i, g in groups.items() if g.startswith("فارسی") or g == "اخبار - فارسی"}
+    missing = epg.get("missing_channels", []) if isinstance(epg.get("missing_channels"), list) else []
+    fa_missing = [m for m in missing if isinstance(m, dict) and str(m.get("identity", "")) in fa_ids]
+    print(f"  missing persian: {len(fa_missing)}")
+
+    print("  -- guides with status not in (cached, live) --")
+    for g in epg.get("guides", []) if isinstance(epg.get("guides"), list) else []:
+        if isinstance(g, dict) and g.get("status") not in ("cached", "live"):
+            print(f"    {g.get('status')} {g.get('error', '')} | {str(g.get('url', ''))[:100]}")
+
+    print("  -- persian entries in report name_suggestions --")
+    sugg = epg.get("name_suggestions", []) if isinstance(epg.get("name_suggestions"), list) else []
+    hit = [s for s in sugg if isinstance(s, dict) and str(s.get("identity", "")) in fa_ids]
+    print(f"  total suggestions: {len(sugg)}, persian: {len(hit)}")
+    for s in hit:
+        print(f"    {s.get('id', '')} | {s.get('name', '')} | candidates={s.get('candidates')}")
+
+    # Published guide channel index: exact normalized display-name hits.
+    print("  -- exact display-name hits in published guide.xml.gz --")
+    import gzip as _gzip
+    import tempfile as _tempfile
+
+    with _tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "guide.xml.gz"
+        try:
+            project_epg.download("https://4kings6114.github.io/IPTV/epg/guide.xml.gz", path)
+        except Exception as e:  # noqa: BLE001
+            print("  guide download failed:", type(e).__name__, e)
+            return
+        try:
+            from iptv_builder.epg import parse_xmltv_stream
+
+            with _gzip.open(path, "rb") as stream:
+                data = parse_xmltv_stream(stream, 512 * 1024 * 1024)
+        except Exception as e:  # noqa: BLE001
+            print("  guide parse failed:", type(e).__name__, e)
+            return
+    channels = data.get("channels", {})
+    covered = {
+        cid for cid, item in channels.items()
+        if isinstance(item, dict) and item.get("count") and item.get("windows")
+    }
+    print(f"  guide channels: {len(channels)}, with programmes: {len(covered)}")
+    name_index = {}
+    for cid in covered:
+        item = channels.get(cid) or {}
+        for nm in item.get("names", []) if isinstance(item.get("names"), list) else []:
+            key = guide_name_key(nm)
+            if key:
+                name_index.setdefault(key, set()).add(cid)
+    for m in sorted(fa_missing, key=lambda m: str(m.get("id", ""))):
+        nm = str(m.get("name", ""))
+        base = nm.split("|")[0].strip()
+        key = guide_name_key(base)
+        cand = sorted(name_index.get(key, ()))
+        if cand:
+            print(f"    HIT {m.get('id', '')} | {base[:40]} -> {cand[:6]}")
+
+    # persiana + kgkaku feeds: per-id programme counts.
+    print("  -- persiana feeds per-id counts --")
+    for url in (
+        "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+        "https://raw.githubusercontent.com/Nimd809/Persiana_epg/main/epg.xml.gz",
+    ):
+        with _tempfile.TemporaryDirectory() as tmp:
+            p2 = Path(tmp) / "f"
+            try:
+                project_epg.download(url, p2)
+                with _gzip.open(p2, "rb") as stream:
+                    d2 = parse_xmltv_stream(stream, 256 * 1024 * 1024)
+            except Exception as e:  # noqa: BLE001
+                print(f"    {url[:70]} ERROR {type(e).__name__}")
+                continue
+        chans = d2.get("channels", {})
+        print(f"    {url[:80]} -> {len(chans)} channels")
+        for cid, item in sorted(chans.items()):
+            if not isinstance(item, dict):
+                continue
+            nms = item.get("names", [])
+            cnt = item.get("count", 0)
+            print(f"      id={cid} count={cnt} names={nms[:2]}")
+    print("  -- kgkaku declared ids --")
+    with _tempfile.TemporaryDirectory() as tmp:
+        p3 = Path(tmp) / "k"
+        try:
+            project_epg.download("https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml", p3)
+            with open(p3, "rb") as raw:
+                d3 = parse_xmltv_stream(raw, 64 * 1024 * 1024)
+        except Exception as e:  # noqa: BLE001
+            print("    kgkaku ERROR", type(e).__name__, e)
+            d3 = {}
+    chans = d3.get("channels", {})
+    print(f"    channels: {len(chans)}")
+    for cid, item in sorted(chans.items()):
+        if isinstance(item, dict):
+            print(f"      id={cid} count={item.get('count', 0)} names={item.get('names', [])[:1]}")
+
+
+def sources_probe():
+    """Third round: verify concrete candidate sources for missing Persian channels.
+
+    1) backend.roya.tv schedule API (Roya Media Group, official) — does it
+       carry the Persian/IR feed that playlist id RoyaTV.ir refers to?
+    2) Country-code IR guides from the big XMLTV aggregators — if one exists
+       it will use exact iptv-org ids like MihanTV.ir@SD.
+    3) Quick look at rta.af and mazandaran.irib.ir official schedule pages.
+    """
+    import json as _json
+    from collections import Counter
+
+    print("\n=== Roya backend schedule API ===")
+    for day in (0, 1, 2):
+        url = f"https://backend.roya.tv/api/v01/channels/schedule-pagination?day_number={day}"
+        status, body = fetch(url, max_bytes=3_000_000, headers={"Accept": "application/json", "Referer": "https://roya.tv/"})
+        print(f"  day={day} -> {status}, {len(body)} bytes")
+        if status != 200:
+            print("    body head:", body[:150])
+            continue
+        try:
+            data = _json.loads(body)
+            days = data.get("data") or []
+            for day_obj in days if isinstance(days, list) else []:
+                date_str = day_obj.get("date")
+                chans = day_obj.get("channel") or []
+                print(f"    date={date_str} channels={len(chans)}")
+                for ch in chans:
+                    if not isinstance(ch, dict):
+                        continue
+                    progs = ch.get("programs") or []
+                    titles = [str(p.get("name", ""))[:36] for p in progs[:3] if isinstance(p, dict)]
+                    print(f"      ch id={ch.get('id')} title={ch.get('title')} progs={len(progs)} {titles}")
+        except Exception as e:  # noqa: BLE001
+            print("    parse error:", type(e).__name__, e)
+
+    print("\n=== IR country guides from aggregators ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import project_epg
+    from iptv_builder.epg import parse_xmltv_stream
+
+    candidates = (
+        "https://epg.pw/xmltv/epg_IR.xml",
+        "https://epgshare01.online/epgshare01/epg_ripper_IR1.xml.gz",
+        "https://epgshare01.online/epgshare01/epg_ripper_IR2.xml.gz",
+        "https://epg.lat/files/ir.xml.gz",
+        "https://www.open-epg.com/files/iran.xml.gz",
+        "https://iptv-epg.org/files/epg-ir.xml.gz",
+    )
+    import tempfile as _tempfile
+
+    for url in candidates:
+        with _tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "g"
+            try:
+                project_epg.download(url, path)
+            except Exception as e:  # noqa: BLE001
+                print(f"  {url} -> {type(e).__name__}: {str(e)[:80]}")
+                continue
+            try:
+                raw = path.read_bytes()
+                import gzip as _g
+
+                if raw[:2] == b"\x1f\x8b":
+                    raw = _g.decompress(raw)
+                data = parse_xmltv_stream(io.BytesIO(raw), 256 * 1024 * 1024)
+            except Exception as e:  # noqa: BLE001
+                print(f"  {url} -> parse {type(e).__name__}")
+                continue
+        chans = data.get("channels", {})
+        counts = Counter()
+        for cid, item in chans.items():
+            if isinstance(item, dict) and item.get("count"):
+                counts[cid] = item["count"]
+        irish = {cid: n for cid, n in counts.items() if cid.endswith(".ir") or "iran" in cid.lower()}
+        print(f"  {url} -> {len(chans)} channels, {len(counts)} with programmes, {len(irish)} ir-ish")
+        for cid, n in sorted(irish.items())[:130]:
+            print(f"    {cid} count={n} names={chans[cid].get('names', [])[:1]}")
+
+    print("\n=== rta.af schedule look ===")
+    for url in ("https://rta.af/", "https://rta.af/schedule", "https://rta.af/programme-schedule"):
+        status, body = fetch(url, max_bytes=800_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            links = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|epg)[^"]*)"', body, re.I)))[:10]
+            print("    links:", links)
+
+    print("\n=== mazandaran.irib.ir schedule look ===")
+    for url in ("http://mazandaran.irib.ir/", "http://mazandaran.irib.ir/program"):
+        status, body = fetch(url, max_bytes=800_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            links = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|epg)[^"]*)"', body, re.I)))[:10]
+            print("    links:", links)
+
+
+def countrysweep_probe():
+    """Fourth round: sweep unused iptv-epg.org country guides for exact id hits.
+
+    Downloads each candidate country guide that is NOT already wired into the
+    build and greps every currently-missing Persian channel id (exact and
+    case-insensitive). Evidence only.
+    """
+    import json as _json
+
+    print("\n=== iptv-epg.org country sweep for missing persian ids ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import project_epg
+    from iptv_builder.epg import parse_xmltv_stream
+
+    status, body = fetch("https://4kings6114.github.io/IPTV/build_report.json", max_bytes=30_000_000)
+    if status != 200:
+        print("  report fetch failed:", status)
+        return
+    report = _json.loads(body)
+    epg = report.get("epg", {}) if isinstance(report.get("epg"), dict) else {}
+    catalog = report.get("channel_catalog", []) if isinstance(report.get("channel_catalog"), list) else []
+    groups = {r.get("identity", ""): str(r.get("group", "")) for r in catalog if isinstance(r, dict)}
+    fa_ids = {i for i, g in groups.items() if g.startswith("فارسی") or g == "اخبار - فارسی"}
+    missing = epg.get("missing_channels", []) if isinstance(epg.get("missing_channels"), list) else []
+    fa_missing = {str(m.get("id", "")) for m in missing if isinstance(m, dict) and str(m.get("identity", "")) in fa_ids}
+    print(f"  missing persian ids: {len(fa_missing)}")
+
+    import tempfile as _tempfile
+
+    for code in ("tr", "gb", "af", "fr", "ae", "de", "se", "nl", "pt", "ch", "be", "ie", "no", "sk", "cz", "au", "nz", "in", "pl", "dk", "ar", "cl", "co", "pe"):
+        url = f"https://iptv-epg.org/files/epg-{code}.xml.gz"
+        with _tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "g"
+            try:
+                project_epg.download(url, path)
+                raw = path.read_bytes()
+                if raw[:2] == b"\x1f\x8b":
+                    import gzip as _g
+
+                    raw = _g.decompress(raw)
+                data = parse_xmltv_stream(io.BytesIO(raw), 256 * 1024 * 1024)
+            except Exception as e:  # noqa: BLE001
+                print(f"  epg-{code}: {type(e).__name__}")
+                continue
+        chans = data.get("channels", {})
+        hits = []
+        for cid, item in chans.items():
+            if not (isinstance(item, dict) and item.get("count")):
+                continue
+            low = cid.lower()
+            for m in fa_missing:
+                if low == m.lower() or low == m.split("@")[0].lower():
+                    hits.append((cid, m, item["count"], item.get("names", [])[:1]))
+        print(f"  epg-{code}: {len(chans)} channels, hits={len(hits)}")
+        for cid, m, n, nms in hits:
+            print(f"    HIT {m} -> {cid} count={n} names={nms}")
 
 
 def notice(line):
@@ -464,8 +858,21 @@ if __name__ == "__main__":
     globals()["print"] = _print
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     try:
-        if which in ("all", "sepehr"):
+        if which == "all":
             sepehr_probe()
+            coverage_probe()
+            evidence_probe()
+            sources_probe()
+        if which == "sepehr":
+            sources_probe()
+            countrysweep_probe()
+        if which == "sweep":
+            countrysweep_probe()
+        if which == "coverage":
+            coverage_probe()
+            evidence_probe()
+        if which == "sources":
+            sources_probe()
         if which in ("all", "bbc"):
             bbc_probe()
         if which in ("all", "farda"):

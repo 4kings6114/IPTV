@@ -130,6 +130,13 @@ SEPEHR_CHANNEL_IDS: dict[str, int] = {
     "habib": 30685,
     "aflak": 15675,
     "azarbayjangharbi": 15673,
+    # Verified 2026-12-24 against the Sepehr /channels/tv census (probe run
+    # 51564753878): uid rooyatv, name رویا — the Persian feed of Roya TV,
+    # published in the playlists verbatim as RoyaTV.ir. Today's schedule is
+    # the API's standard all-day placeholder, like many covered IRIB ids, so
+    # this entry is the bounded fallback for the dedicated iptv-epg.org IR
+    # guide; the exact census uid is the only evidence used.
+    "rooyatv": 194387,
 }
 
 
