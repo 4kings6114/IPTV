@@ -246,6 +246,9 @@ class Settings:
     personalization: PersonalizationOptions = field(default_factory=PersonalizationOptions)
     preferred_sources: tuple[str, ...] = ()
     dashboard: bool = True
+    # Bounded, evidence-based link repair for watched/Persian channels that
+    # selection would otherwise drop (see repair.py).
+    repair_watched: bool = True
     budget: BudgetOptions = field(default_factory=BudgetOptions)
     # Test fixtures only. load_settings() rejects this key so public build config
     # can never disable the outbound public-IP policy.
@@ -341,6 +344,7 @@ def load_settings(path: Path) -> Settings:
         "verify_selected_segments",
         "save_backup",
         "dashboard",
+        "repair_watched",
     ):
         if type(getattr(settings, key)) is not bool:
             raise ValueError(f"{key} must be a boolean")
