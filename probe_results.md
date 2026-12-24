@@ -3,7 +3,7 @@
 ```
 
 === Roya backend schedule API ===
-  day=0 -> 200, 1110119 bytes
+  day=0 -> 200, 1110293 bytes
     date=2026-12-24 channels=10
       ch id=1 title=Roya TV progs=18 ['ولاد سلطان', 'نبض البلد', 'دنيا يا دنيا']
       ch id=21 title=Roya News progs=37 ['رؤيا الإخبارية', 'نبض البلد', 'الظل الخامس']
@@ -21,7 +21,7 @@
     date=2026-12-28 channels=0
     date=2026-12-29 channels=0
     date=2026-12-30 channels=0
-  day=1 -> 200, 776508 bytes
+  day=1 -> 200, 776682 bytes
     date=2026-12-24 channels=0
     date=2026-12-25 channels=10
       ch id=1 title=Roya TV progs=20 ['قداس عيد الميلاد المجيد - كنيسة المه', 'دنيا يا دنيا', 'مطبخ رؤيا']
@@ -39,7 +39,7 @@
     date=2026-12-28 channels=0
     date=2026-12-29 channels=0
     date=2026-12-30 channels=0
-  day=2 -> 200, 770354 bytes
+  day=2 -> 200, 770528 bytes
     date=2026-12-24 channels=0
     date=2026-12-25 channels=0
     date=2026-12-26 channels=10
@@ -81,4 +81,31 @@
 === mazandaran.irib.ir schedule look ===
   http://mazandaran.irib.ir/ -> None, 35 bytes
   http://mazandaran.irib.ir/program -> None, 35 bytes
+
+=== iptv-epg.org country sweep for missing persian ids ===
+  missing persian ids: 98
+  epg-tr: 80 channels, hits=0
+  epg-gb: 866 channels, hits=0
+  epg-af: HTTPError
+  epg-fr: 376 channels, hits=0
+  epg-ae: 40 channels, hits=0
+  epg-de: 382 channels, hits=0
+  epg-se: 80 channels, hits=0
+  epg-nl: 136 channels, hits=0
+  epg-pt: 146 channels, hits=0
+  epg-ch: 484 channels, hits=0
+  epg-be: 137 channels, hits=0
+  epg-ie: 55 channels, hits=0
+  epg-no: 83 channels, hits=0
+  epg-sk: 40 channels, hits=0
+  epg-cz: 218 channels, hits=0
+  epg-au: 481 channels, hits=0
+  epg-nz: 93 channels, hits=0
+  epg-in: 268 channels, hits=0
+  epg-pl: 398 channels, hits=0
+  epg-dk: 165 channels, hits=0
+  epg-ar: 137 channels, hits=0
+  epg-cl: 135 channels, hits=0
+  epg-co: 141 channels, hits=0
+  epg-pe: 100 channels, hits=0
 ```
