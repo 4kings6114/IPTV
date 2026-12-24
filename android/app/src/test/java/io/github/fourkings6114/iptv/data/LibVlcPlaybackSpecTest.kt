@@ -53,7 +53,14 @@ class LibVlcPlaybackSpecTest {
         val spec = LibVlcPlaybackSpec.from(source, "News")!!
 
         assertEquals(StreamUrlHelper.UA_DESKTOP_CHROME, spec.userAgent)
-        assertTrue(spec.mediaOptions().none { it.contains(":network-caching=1") })
+        assertEquals(
+            listOf(
+                ":network-caching=1500",
+                ":live-caching=1500",
+                ":http-user-agent=${StreamUrlHelper.UA_DESKTOP_CHROME}",
+            ),
+            spec.mediaOptions(),
+        )
     }
 
     @Test

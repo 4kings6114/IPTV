@@ -82,7 +82,10 @@ class StreamHeaderPolicyTest {
 
             val firstHeaders = firstRequest.get().orEmpty().map { it.lowercase(Locale.ROOT) }
             val redirectedHeaders = secondRequest.get().orEmpty().map { it.lowercase(Locale.ROOT) }
-            assertTrue(firstHeaders.any { it == "cookie: jar=jar-value; session=private-cookie" })
+            assertEquals(
+                setOf("jar=jar-value", "session=private-cookie"),
+                cookiePairs(firstHeaders),
+            )
             assertTrue(firstHeaders.any { it == "authorization: bearer private-token" })
             assertTrue(firstHeaders.any { it == "referer: https://portal.example/watch" })
             assertFalse(firstHeaders.any { it.startsWith("${StreamHeaderPolicy.REQUEST_SCOPE_HEADER.lowercase(Locale.ROOT)}:") })
@@ -90,7 +93,7 @@ class StreamHeaderPolicyTest {
             assertFalse(firstHeaders.any { it.startsWith("${StreamHeaderPolicy.REQUEST_AUTHORIZATION_HEADER.lowercase(Locale.ROOT)}:") })
 
             assertTrue(redirectedHeaders.any { it == "user-agent: PlaylistAgent/1.0" })
-            assertTrue(redirectedHeaders.any { it == "cookie: jar=jar-value" })
+            assertEquals(setOf("jar=jar-value"), cookiePairs(redirectedHeaders))
             assertFalse(redirectedHeaders.any { it.startsWith("cookie:") && "private-cookie" in it })
             assertFalse(redirectedHeaders.any { it.startsWith("authorization:") })
             assertFalse(redirectedHeaders.any { it.startsWith("referer:") })
@@ -103,6 +106,14 @@ class StreamHeaderPolicyTest {
             secondServer.close()
         }
     }
+
+    private fun cookiePairs(headers: List<String>): Set<String> =
+        headers.asSequence()
+            .filter { it.startsWith("cookie:") }
+            .flatMap { it.substringAfter(':').split(';').asSequence() }
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .toSet()
 
     private fun readRequestHeaders(socket: Socket): List<String> {
         val reader = BufferedReader(InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))
