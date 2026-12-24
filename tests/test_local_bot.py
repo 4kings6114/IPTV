@@ -11,6 +11,7 @@ import unittest
 import zipfile
 from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
 
@@ -939,16 +940,23 @@ class LocalEnhancementBotTests(unittest.TestCase):
 
         from local_bot.iptv_bot.config import quiet_active  # noqa: F401
 
-        self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=23)
+        # Quiet hours are forced through the config flags instead of the wall
+        # clock so the test is deterministic at any time of day (it used to
+        # fail between 23:00 and 23:59 UTC because the window ended at 23).
+        self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=1)
         self.bot.state["last_seen"] = SHA_A
         self.github.commits.return_value = [SHA_B, SHA_A]
-        self.bot.check_publications(0)
-        self.assertEqual(self.telegram.send.call_count, 0)
-        self.assertEqual(len(self.bot.state["deferred"]), 1)
-        self.bot.config = replace(self.bot.config, quiet_start=-1, quiet_end=-1)
-        self.bot.flush_deferred()
-        self.assertEqual(self.telegram.send.call_count, 1)
-        self.assertNotIn("deferred", self.bot.state)
+        with mock.patch(
+            "local_bot.iptv_bot.app.quiet_active",
+            side_effect=lambda cfg, now_utc=None: cfg.quiet_start >= 0 and cfg.quiet_end >= 0,
+        ):
+            self.bot.check_publications(0)
+            self.assertEqual(self.telegram.send.call_count, 0)
+            self.assertEqual(len(self.bot.state["deferred"]), 1)
+            self.bot.config = replace(self.bot.config, quiet_start=-1, quiet_end=-1)
+            self.bot.flush_deferred()
+            self.assertEqual(self.telegram.send.call_count, 1)
+            self.assertNotIn("deferred", self.bot.state)
 
     def test_failed_run_alert_bypasses_quiet_hours(self):
         self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=23)
