@@ -820,4 +820,283 @@
     id=279429 P ['00:00 - 02:00', '02:00 - 04:00']
     id=350229 P ['00:00 - 02:00', '02:00 - 04:00']
     id=350231 P ['00:00 - 02:00', '02:00 - 04:00']
+
+=== Persian EPG evidence hunt ===
+  missing persian: 98
+  -- guides with status not in (cached, live) --
+    fresh  | https://4kings6114.github.io/IPTV/epg/guide.xml.gz
+    fresh  | https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml
+    fresh  | https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml
+    fresh  | https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz
+    fresh  | https://raw.githubusercontent.com/Nimd809/Persiana_epg/main/epg.xml.gz
+    fresh  | https://epg.pw/xmltv/epg_US.xml
+    fresh  | https://epg.pw/xmltv/epg_GB.xml
+    fresh  | https://epg.pw/xmltv/epg_DE.xml
+    fresh  | https://epg.pw/xmltv/epg_FR.xml
+    fresh  | https://epg.pw/xmltv/epg_CA.xml
+    fresh  | https://epg.pw/xmltv/epg_AU.xml
+    fresh  | https://epg.pw/xmltv/epg_BR.xml
+    fresh  | https://epg.pw/xmltv/epg_RU.xml
+    fresh  | https://epg.pw/xmltv/epg_NZ.xml
+    fresh  | https://epg.lat/files/ae.xml.gz
+    fresh  | https://epg.lat/files/tr.xml.gz
+    fresh  | https://epg.lat/files/ua.xml.gz
+    fresh  | https://epg.lat/files/au.xml.gz
+    fresh  | https://epg.lat/files/br.xml.gz
+    fresh  | https://epg.lat/files/pl.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_TR1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_CL1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_CO1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_PE1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_GR1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_FI1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz
+    fresh  | https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/us.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/gb.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/it.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/ca.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/es.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/us.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/gb.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/de.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/fr.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/it.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/es.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/ar.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/mx.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/cl.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/no.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/es.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/mx.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/Plex/us.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PBS/all.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/MeTV/epg.xml.gz
+    fresh  | https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/in.xml.gz
+  -- persian entries in report name_suggestions --
+  total suggestions: 150, persian: 1
+    AsilTV.ir@SD | Asil TV (576p) | candidates=['Asil.TV.ae']
+  -- exact display-name hits in published guide.xml.gz --
+  guide channels: 2349, with programmes: 2349
+    HIT NetTV.us | Net TV -> ['NETTV.ar@SD']
+  -- persiana feeds per-id counts --
+    https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xm -> 89 channels
+      id=Podcast count=0 names=['Podcast', 'Podcast']
+      id=Rap count=0 names=['Rap', 'Rap']
+      id=Voyage count=0 names=['Voyage', 'Voyage']
+      id=cinema count=29 names=['Cinema', 'Cinema']
+      id=comedy count=32 names=['Comedy', 'Comedy']
+      id=docs count=28 names=['Docs', 'Docs']
+      id=family count=32 names=['Family', 'Family']
+      id=fight count=0 names=['Fight', 'Fight']
+      id=folk count=0 names=['سنتی', 'Folk']
+      id=iranian count=0 names=['Iranian', 'Iranian']
+      id=junior count=67 names=['Junior', 'Junior']
+      id=korea count=23 names=['Korea', 'Korea']
+      id=medical count=38 names=['Medical', 'Medical']
+      id=music count=0 names=['Music', 'Music']
+      id=nostalgia count=0 names=['Nostalgia', 'Nostalgia']
+      id=plus count=47 names=['Persiana+', 'Persiana+']
+      id=reality count=9 names=['Reality', 'Reality']
+      id=series count=32 names=['Series', 'Series']
+      id=setmix count=0 names=['SetMix', 'SetMix']
+      id=shahid-1001845 count=132 names=['Asharq Discovery']
+      id=shahid-1003218 count=14 names=['Al Arabiya Business']
+      id=shahid-1029746 count=3 names=['Alkhuzama Radio']
+      id=shahid-387238 count=86 names=['MBC1']
+      id=shahid-387248 count=3 names=['MBC1']
+      id=shahid-387251 count=111 names=['MBC Drama']
+      id=shahid-387286 count=160 names=['Al Arabiya']
+      id=shahid-387288 count=96 names=['Al Hadath']
+      id=shahid-387290 count=113 names=['MBC Masr']
+      id=shahid-387293 count=126 names=['MBC Masr2']
+      id=shahid-387294 count=105 names=['MBC Iraq']
+      id=shahid-387296 count=99 names=['MBC Plus Drama']
+      id=shahid-387937 count=132 names=['MBC5']
+      id=shahid-388566 count=3 names=['Panorama FM']
+      id=shahid-388567 count=3 names=['MBC FM']
+      id=shahid-400917 count=79 names=['MBC2']
+      id=shahid-400919 count=142 names=['MBC4']
+      id=shahid-400921 count=114 names=['MBC Action']
+      id=shahid-400924 count=81 names=['MBC MAX']
+      id=shahid-409385 count=311 names=['MBC3']
+      id=shahid-409387 count=79 names=['MBC Bollywood']
+      id=shahid-418308 count=121 names=['MBC Persia']
+      id=shahid-49922714770529 count=3 names=['Al Sahraa']
+      id=shahid-49922763510387 count=3 names=['Tarab']
+      id=shahid-49922763891977 count=3 names=['Majid Almohandis']
+      id=shahid-49922904934759 count=3 names=['Big Time Plus']
+      id=shahid-49923122575716 count=70 names=['MBC Masr Drama']
+      id=shahid-49923172117967 count=694 names=['Rabeh Saqer']
+      id=shahid-49923172215352 count=1137 names=['Fairuz']
+      id=shahid-49923518527492 count=37 names=['MTV Lebanon']
+      id=shahid-49923697545394 count=230 names=['The Holy Quran Recited By Al Sudais']
+      id=shahid-49923733029294 count=3 names=['Al Arabiya Program']
+      id=shahid-49923766677799 count=195 names=['Jak Al Elm Channel']
+      id=shahid-49923775805582 count=3 names=['Al Souriya TV']
+      id=shahid-49923781913188 count=56 names=['AWSN']
+      id=shahid-49923857275647 count=3 names=['Iqraa Channel']
+      id=shahid-49923890387395 count=3 names=['MBC Mood']
+      id=shahid-49924010545146 count=97 names=['Boq’at Daw’ Channel']
+      id=shahid-49924265837783 count=38 names=['Red Bull Arabia']
+      id=shahid-816764 count=100 names=['MBC1']
+      id=shahid-816771 count=348 names=['MBC3']
+      id=shahid-816776 count=99 names=['MBC Masr']
+      id=shahid-816781 count=115 names=['MBC Drama']
+      id=shahid-862837 count=170 names=['Asharq Bloomberg']
+      id=shahid-946938 count=3 names=['AlSaudia']
+      id=shahid-946940 count=3 names=['SBC']
+      id=shahid-946942 count=3 names=['Al Sunnah al Nabawiyah']
+      id=shahid-946945 count=3 names=['Thikrayat']
+      id=shahid-946946 count=3 names=['Al Quraan al Kareem']
+      id=shahid-946948 count=3 names=['Alikhbariya']
+      id=shahid-951783 count=3 names=['BIG TIME']
+      id=shahid-963543 count=134 names=['Tash Channel']
+      id=shahid-969745 count=129 names=['Nasser Al Qassabi']
+      id=shahid-975435 count=89 names=['Bab Al Hara Channel']
+      id=shahid-976272 count=112 names=['El Kebeer Awi Channel']
+      id=shahid-977946 count=79 names=['Al Asouf Channel']
+      id=shahid-983124 count=56 names=['Masrah Masr Channel']
+      id=shahid-986014 count=3 names=['Abdul Majeed Abdullah']
+      id=shahid-986024 count=3 names=['Rashed Al-Majed']
+      id=shahid-986064 count=42 names=['Movies Action']
+      id=shahid-986069 count=43 names=['Movies Thriller']
+      id=shahid-986346 count=3 names=['Mohammed Abdu']
+      id=shahid-988045 count=89 names=['Maraya Channel']
+      id=shahid-989622 count=46 names=['Aflam']
+      id=shahid-992538 count=117 names=["El Le'ba Channel"]
+      id=shahid-995495 count=3 names=['AlThaqafeya']
+      id=shahid-997605 count=130 names=['Asharq Documentary']
+      id=shahid-999927 count=3 names=['KSA Now']
+      id=travel count=0 names=['Travel', 'Travel']
+      id=turkey count=9 names=['Türkiye', 'Türkiye']
+    https://raw.githubusercontent.com/Nimd809/Persiana_epg/main/epg.xml.gz -> 21 channels
+      id=Podcast count=0 names=['Podcast', 'Podcast']
+      id=Rap count=0 names=['Rap', 'Rap']
+      id=Voyage count=0 names=['Voyage', 'Voyage']
+      id=cinema count=29 names=['Cinema', 'Cinema']
+      id=comedy count=32 names=['Comedy', 'Comedy']
+      id=docs count=28 names=['Docs', 'Docs']
+      id=family count=32 names=['Family', 'Family']
+      id=fight count=0 names=['Fight', 'Fight']
+      id=folk count=0 names=['سنتی', 'Folk']
+      id=iranian count=0 names=['Iranian', 'Iranian']
+      id=junior count=67 names=['Junior', 'Junior']
+      id=korea count=23 names=['Korea', 'Korea']
+      id=medical count=38 names=['Medical', 'Medical']
+      id=music count=0 names=['Music', 'Music']
+      id=nostalgia count=0 names=['Nostalgia', 'Nostalgia']
+      id=plus count=47 names=['Persiana+', 'Persiana+']
+      id=reality count=9 names=['Reality', 'Reality']
+      id=series count=32 names=['Series', 'Series']
+      id=setmix count=0 names=['SetMix', 'SetMix']
+      id=travel count=0 names=['Travel', 'Travel']
+      id=turkey count=9 names=['Türkiye', 'Türkiye']
+  -- kgkaku declared ids --
+    channels: 91
+      id=abadan count=0 names=['abadan']
+      id=aflak count=0 names=['aflak channel']
+      id=aftab count=3 names=['aftab channel']
+      id=alalam count=0 names=['alalam']
+      id=alborz count=0 names=['alborz']
+      id=amouzesh count=3 names=['channel amouzesh']
+      id=ara count=0 names=['Ara']
+      id=atrak count=0 names=['atrak']
+      id=azarbayjangharbi count=0 names=['azarbayjangharbi']
+      id=baran count=0 names=['Baran Channel']
+      id=basij count=0 names=['basij']
+      id=bushehr count=0 names=['bushehr']
+      id=caspian count=0 names=['caspian channel']
+      id=dena count=0 names=['dena']
+      id=energy count=0 names=['energy']
+      id=esfahan count=0 names=['channel esfahan']
+      id=eshragh count=0 names=['eshragh']
+      id=faratar count=0 names=['faratar']
+      id=fars count=0 names=['channel fars']
+      id=golkhane count=0 names=['golkhane']
+      id=habib count=0 names=['habib']
+      id=hamoon count=0 names=['hamoon']
+      id=hdtest count=0 names=['Tamasha']
+      id=ifilm count=0 names=['channel ifilm']
+      id=ilam count=0 names=['ilam']
+      id=iribu count=0 names=['iribu']
+      id=irinn count=8 names=['channel irinn']
+      id=irinn2 count=0 names=['irinn2']
+      id=jahanbin count=0 names=['jahanbin']
+      id=karoon count=0 names=['karoon channel']
+      id=kawthar count=0 names=['kawthar']
+      id=kerman count=0 names=['kerman']
+      id=khalijefars count=0 names=['persian gulf channel']
+      id=khavaran count=0 names=['khavaran']
+      id=khoozestan count=1 names=['IRIB Khoozestan']
+      id=khorasanrazavi count=0 names=['Khorasan Razavi']
+      id=kish count=0 names=['kish']
+      id=kordestan count=0 names=['kordestan channel']
+      id=labbayk count=0 names=['labbayk']
+      id=mahabad count=0 names=['mahabad']
+      id=makran count=0 names=['Makoran']
+      id=mostanad count=0 names=['channel mostanad']
+      id=namayesh count=0 names=['channel namayesh']
+      id=nasim count=0 names=['Nasim']
+      id=negarestan count=0 names=['negarestan']
+      id=nesfejahan count=0 names=['nesfejahan channel']
+      id=noor count=0 names=['noor']
+      id=ofogh count=2 names=['Ofogh']
+      id=omid count=1 names=['Omid']
+      id=pooya count=0 names=['channel pooya']
+      id=presstv count=0 names=['Press TV channel']
+      id=qazvin count=0 names=['qazvin']
+      id=quran count=19 names=['channel quarn']
+      id=radioava count=0 names=['radioava']
+      id=radioeghtesad count=0 names=['radioeghtesad']
+      id=radiofarhang count=0 names=['radiofarhang']
+      id=radiogoftogo count=0 names=['radiogoftogo']
+      id=radioiran count=0 names=['radioiran']
+      id=radiojavan count=0 names=['radiojavan']
+      id=radiomaaref count=0 names=['radiomaaref']
+      id=radionamayesh count=0 names=['radionamayesh']
+      id=radiopayam count=0 names=['radiopayam']
+      id=radioquran count=0 names=['radioquran']
+      id=radiosaba count=0 names=['radiosaba']
+      id=radiosalamat count=0 names=['radiosalamat']
+      id=radiotartil count=0 names=['radiotartil']
+      id=radiotehran count=0 names=['radiotehran']
+      id=radiovarzesh count=0 names=['radiovarzesh']
+      id=radioziarat count=0 names=['radioziarat']
+      id=razavi count=0 names=['razavi']
+      id=sabalan count=0 names=['sabalan']
+      id=sabz count=0 names=['sabz']
+      id=sahand count=4 names=['channel sahand']
+      id=salamat count=0 names=['channel salamat']
+      id=semnan count=0 names=['channel semnan']
+      id=sina count=0 names=['hamedan']
+      id=sport1 count=0 names=['sport1']
+      id=sport2 count=0 names=['sport2']
+      id=sport3 count=0 names=['sport3']
+      id=taban count=0 names=['taban']
+      id=tabarestan count=0 names=['tabarestan']
+      id=tehran count=1 names=['channel tehran']
+      id=tv1 count=0 names=['channel 1']
+      id=tv1plus count=0 names=['channel 1 plus']
+      id=tv2 count=0 names=['channel 2']
+      id=tv3 count=4 names=['channel 3']
+      id=tv4 count=2 names=['channel 4']
+      id=varzesh count=1 names=['channel varzesh']
+      id=velayat count=0 names=['velayat']
+      id=zaferan count=0 names=['zaferan']
+      id=zagros count=0 names=['zagros']
 ```
