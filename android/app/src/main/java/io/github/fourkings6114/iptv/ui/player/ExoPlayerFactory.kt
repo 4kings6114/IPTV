@@ -33,6 +33,7 @@ import io.github.fourkings6114.iptv.data.MeteredDataPolicy
 import io.github.fourkings6114.iptv.data.PlaybackAttempt
 import io.github.fourkings6114.iptv.data.UserSettings
 import io.github.fourkings6114.iptv.data.StreamUrlHelper
+import io.github.fourkings6114.iptv.data.StreamHeaderPolicy
 import io.github.fourkings6114.iptv.data.WeakNetLevel
 import io.github.fourkings6114.iptv.data.WeakNetworkAdvisor
 import io.github.fourkings6114.iptv.dvr.TimeshiftBufferEngine
@@ -305,11 +306,25 @@ object ExoPlayerFactory {
         artworkUrl: String? = null,
         timeshiftTee: TimeshiftBufferEngine? = null,
     ): MediaSource {
-        val headers = LinkedHashMap<String, String>(4).apply {
-            put("User-Agent", attempt.userAgent.ifBlank { StreamUrlHelper.UA_DESKTOP_CHROME })
+        val requestHeaders = attempt.headersForRequest()
+        val headers = LinkedHashMap<String, String>(requestHeaders.size + 2).apply {
+            put("User-Agent", requestHeaders["User-Agent"] ?: StreamUrlHelper.UA_DESKTOP_CHROME)
             put("Accept", "*/*")
-            if (attempt.referer.isNotBlank()) put("Referer", attempt.referer)
-            if (attempt.origin.isNotBlank()) put("Origin", attempt.origin)
+            requestHeaders.forEach { (name, value) ->
+                if (name != "User-Agent" && !StreamHeaderPolicy.isSensitive(name)) put(name, value)
+            }
+            val scope = attempt.headerOrigin
+            if (
+                !scope.isNullOrBlank() &&
+                StreamHeaderPolicy.originOf(attempt.url) == scope &&
+                requestHeaders.keys.any { it != "User-Agent" }
+            ) {
+                put(StreamHeaderPolicy.REQUEST_SCOPE_HEADER, scope)
+                requestHeaders["Cookie"]?.let { put(StreamHeaderPolicy.REQUEST_COOKIE_HEADER, it) }
+                requestHeaders["Authorization"]?.let {
+                    put(StreamHeaderPolicy.REQUEST_AUTHORIZATION_HEADER, it)
+                }
+            }
         }
         val okFactory: DataSource.Factory = OkHttpDataSource.Factory(app.streamHttpClient)
             .setDefaultRequestProperties(headers)

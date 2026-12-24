@@ -24,7 +24,19 @@ data class RawM3uEntry(
     val catchupMode: String = "",
     val catchupSource: String = "",
     val catchupDays: Int = 0,
+    /** Playlist headers such as Cookie/Authorization; filtered, encrypted at rest and origin-scoped. */
+    val sensitiveHeaders: Map<String, String> = emptyMap(),
 ) {
+    override fun toString(): String {
+        val safeHeaderNames = listOfNotNull(
+            StreamHeaderPolicy.parseHeader("User-Agent", userAgent)?.first,
+            StreamHeaderPolicy.parseHeader("Referer", referer)?.first,
+            StreamHeaderPolicy.parseHeader("Origin", origin)?.first,
+        ) + StreamHeaderPolicy.sanitizeSensitiveHeaders(sensitiveHeaders).keys
+        return "RawM3uEntry(name=$name, group=$group, tvgId=$tvgId, " +
+            "headerNames=${safeHeaderNames.sorted()})"
+    }
+
     val isAlternativeLabel: Boolean
         get() = name.contains("[جایگزین]") ||
             tvgName.contains("[جایگزین]") ||
@@ -52,6 +64,19 @@ object M3uParser {
         var ua = ""
         var referer = ""
         var origin = ""
+        val sensitiveHeaders = LinkedHashMap<String, String>(2)
+
+        fun applyHeader(rawName: String, rawValue: String, onlyIfMissing: Boolean) {
+            val (name, value) = StreamHeaderPolicy.parseHeader(rawName, rawValue) ?: return
+            when (name) {
+                "User-Agent" -> if (!onlyIfMissing || ua.isEmpty()) ua = value
+                "Referer" -> if (!onlyIfMissing || referer.isEmpty()) referer = value
+                "Origin" -> if (!onlyIfMissing || origin.isEmpty()) origin = value
+                "Cookie", "Authorization" -> {
+                    if (!onlyIfMissing || name !in sensitiveHeaders) sensitiveHeaders[name] = value
+                }
+            }
+        }
 
         buffered.forEachLine { rawLine ->
             val line = rawLine.removePrefix("\uFEFF").trim()
@@ -96,18 +121,13 @@ object M3uParser {
                     ua = ""
                     referer = ""
                     origin = ""
+                    sensitiveHeaders.clear()
                 }
                 line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> {
                     val opt = line.substring(11).trim()
                     val eq = opt.indexOf('=')
                     if (eq > 0) {
-                        val k = opt.substring(0, eq).trim().lowercase()
-                        val v = opt.substring(eq + 1).trim()
-                        when (k) {
-                            "http-user-agent" -> ua = v
-                            "http-referrer", "http-referer" -> referer = v
-                            "http-origin" -> origin = v
-                        }
+                        applyHeader(opt.substring(0, eq), opt.substring(eq + 1), onlyIfMissing = false)
                     }
                 }
                 line.startsWith("#KODIPROP:", ignoreCase = true) -> {
@@ -121,11 +141,7 @@ object M3uParser {
                             k == "inputstream.adaptive.manifest_headers"
                         ) {
                             parseInlineHeaders(v).forEach { (hk, hv) ->
-                                when (hk.lowercase()) {
-                                    "user-agent" -> if (ua.isEmpty()) ua = hv
-                                    "referer", "referrer" -> if (referer.isEmpty()) referer = hv
-                                    "origin" -> if (origin.isEmpty()) origin = hv
-                                }
+                                applyHeader(hk, hv, onlyIfMissing = true)
                             }
                         }
                     }
@@ -134,8 +150,12 @@ object M3uParser {
                     // Ignore other comments/metadata lines.
                 }
                 pendingExtinf != null -> {
-                    val (cleanUrl, inlineUa, inlineRef, inlineOrigin) = splitPipeUrl(line)
-                    if (!isAllowedStreamUrl(cleanUrl)) {
+                    val split = splitPipeUrl(line)
+                    val mergedSensitiveHeaders = LinkedHashMap(sensitiveHeaders)
+                    split.sensitiveHeaders.forEach { (name, value) ->
+                        if (name !in mergedSensitiveHeaders) mergedSensitiveHeaders[name] = value
+                    }
+                    if (!isAllowedStreamUrl(split.url)) {
                         if (strict) throw IOException("Playlist contains an unsupported stream URL")
                     } else {
                         val ext = pendingExtinf!!
@@ -162,13 +182,14 @@ object M3uParser {
                                 language = attrs["tvg-language"].orEmpty().trim().lowercase(),
                                 quality = quality,
                                 number = attrs["tvg-chno"]?.trim()?.toIntOrNull(),
-                                url = cleanUrl,
-                                userAgent = ua.ifEmpty { inlineUa },
-                                referer = referer.ifEmpty { inlineRef },
-                                origin = origin.ifEmpty { inlineOrigin },
+                                url = split.url,
+                                userAgent = ua.ifEmpty { split.userAgent },
+                                referer = referer.ifEmpty { split.referer },
+                                origin = origin.ifEmpty { split.origin },
                                 catchupMode = catchupMode,
                                 catchupSource = catchupSource,
                                 catchupDays = catchupDays,
+                                sensitiveHeaders = mergedSensitiveHeaders,
                             )
                         )
                     }
@@ -176,6 +197,7 @@ object M3uParser {
                     ua = ""
                     referer = ""
                     origin = ""
+                    sensitiveHeaders.clear()
                 }
                 !line.startsWith("#") && strict -> {
                     throw IOException("Playlist contains a stream URL without EXTINF metadata")
@@ -218,6 +240,7 @@ object M3uParser {
                 referer = entry.referer,
                 origin = entry.origin,
                 isBackup = false,
+                sensitiveHeaders = entry.sensitiveHeaders,
             )
             val mirrorList = ArrayList<StreamSource>(2).apply { add(primarySource) }
             byKey[key] = mirrorList
@@ -274,6 +297,7 @@ object M3uParser {
                             referer = entry.referer,
                             origin = entry.origin,
                             isBackup = isBackup,
+                            sensitiveHeaders = entry.sensitiveHeaders,
                         )
                     )
                 }
@@ -359,27 +383,24 @@ object M3uParser {
 
     private data class SplitUrl(
         val url: String,
-        val ua: String,
+        val userAgent: String,
         val referer: String,
         val origin: String,
+        val sensitiveHeaders: Map<String, String>,
     )
 
     private fun splitPipeUrl(line: String): SplitUrl {
         val pipeIdx = line.indexOf('|')
-        if (pipeIdx <= 0) return SplitUrl(line.trim(), "", "", "")
+        if (pipeIdx <= 0) return SplitUrl(line.trim(), "", "", "", emptyMap())
         val base = line.substring(0, pipeIdx).trim()
         val headers = parseInlineHeaders(line.substring(pipeIdx + 1))
-        var ua = ""
-        var ref = ""
-        var orig = ""
-        headers.forEach { (k, v) ->
-            when (k.lowercase()) {
-                "user-agent" -> ua = v
-                "referer", "referrer" -> ref = v
-                "origin" -> orig = v
-            }
-        }
-        return SplitUrl(base, ua, ref, orig)
+        return SplitUrl(
+            url = base,
+            userAgent = headers["User-Agent"].orEmpty(),
+            referer = headers["Referer"].orEmpty(),
+            origin = headers["Origin"].orEmpty(),
+            sensitiveHeaders = headers.filterKeys(StreamHeaderPolicy::isSensitive),
+        )
     }
 
     private fun parseInlineHeaders(raw: String): Map<String, String> {
@@ -387,11 +408,14 @@ object M3uParser {
         raw.split('&').forEach { part ->
             val eq = part.indexOf('=')
             if (eq > 0) {
-                val k = part.substring(0, eq).trim()
-                val v = runCatching {
-                    URLDecoder.decode(part.substring(eq + 1).trim(), "UTF-8")
-                }.getOrDefault(part.substring(eq + 1).trim())
-                if (k.isNotEmpty() && v.isNotEmpty()) out[k] = v
+                val rawName = part.substring(0, eq).trim()
+                val encodedValue = part.substring(eq + 1).trim()
+                // Unlike form/query decoding, a literal '+' is valid in tokens and must survive.
+                val value = runCatching { URLDecoder.decode(encodedValue.replace("+", "%2B"), "UTF-8") }
+                    .getOrDefault(encodedValue)
+                StreamHeaderPolicy.parseHeader(rawName, value)?.let { (name, safeValue) ->
+                    out[name] = safeValue
+                }
             }
         }
         return out

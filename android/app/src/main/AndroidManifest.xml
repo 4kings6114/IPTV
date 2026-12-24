@@ -79,6 +79,13 @@
             android:theme="@style/Theme.FourKingsTV.Player" />
 
         <activity
+            android:name=".ui.player.LibVlcPlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.FourKingsTV.Player" />
+
+        <activity
             android:name=".ui.player.MultiViewActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
             android:exported="false"

@@ -1,3 +1,7 @@
+# Keep the optional, reflection-driven LibVLC 3 API when a local AAR is supplied.
+-keep class org.videolan.libvlc.** { *; }
+-keep interface org.videolan.libvlc.** { *; }
+
 # Keep Jellyfin Media3 FFmpeg audio extension discovered via reflection by DefaultRenderersFactory.
 -keep class androidx.media3.decoder.ffmpeg.** { *; }
 -keepclassmembers class androidx.media3.decoder.ffmpeg.** { *; }
