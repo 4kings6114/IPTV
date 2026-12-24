@@ -1,14 +1,16 @@
 OK: 99 channels
-Added: 0 | Removed: 0 | Unavailable links: 23
-URL changes: 0 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 8 | Cached successes: 155 | Dead backoff: 15
-Retained unverified: 0
+Added: 0 | Removed: 0 | Unavailable links: 25
+URL changes: 1 | Quality up/down: 1/0 | Recovered: 0
+Checked now: 12 | Cached successes: 151 | Dead backoff: 15
+Retained unverified: 1
 Channels with manual alternative: 64
-Without alternative: 35 (no candidate: 26 | no healthy candidate: 9 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 48/99 covered (48.5%) | Missing: 51 | Rewritten IDs: 56
+Raw-IP published: 4 (http: 4)
+Without alternative: 35 (no candidate: 25 | no healthy candidate: 9 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — Tunes 6 (720p) (timeout)
+EPG: 66/99 covered (66.7%) | Missing: 33 | Rewritten IDs: 58
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
-Uptime: avg 98% over 99 channels with ≥7 observed days
-Stable list: 92 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 97% over 99 channels with ≥7 observed days
+Stable list: 91 channels (uptime ≥90% over ≥7 days)
   فیلم هندی و بالیوود: 51
   موزیک هندی: 48
-Published: 2026-12-23T20:30:14.765399+00:00
+Published: 2026-12-24T09:59:10.968787+00:00

@@ -1,33 +1,35 @@
-OK: 4939 channels
-Added: 0 | Removed: 0 | Unavailable links: 2548
-URL changes: 234 | Quality up/down: 0/0 | Recovered: 12
-Checked now: 789 | Cached successes: 6437 | Dead backoff: 1773
-Retained unverified: 0
-Channels with manual alternative: 992
+OK: 4943 channels
+Added: 1 | Removed: 5 | Unavailable links: 2737
+URL changes: 350 | Quality up/down: 38/30 | Recovered: 6
+Checked now: 2124 | Cached successes: 5200 | Dead backoff: 1673
+Retained unverified: 153
+Channels with manual alternative: 1003
+Raw-IP published: 620 (http: 620)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 3947 (no candidate: 3495 | no healthy candidate: 450 | candidate taken: 2 | primary unhealthy: 0)
+Without alternative: 3940 (no candidate: 3363 | no healthy candidate: 423 | candidate taken: 1 | primary unhealthy: 153)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-EPG: 2340/4939 covered (47.4%) | Missing: 2599 | Rewritten IDs: 665
+At risk: 153 published links failing now — ABC Teleshow (720p) (http_error), ABTelevision (720p) (http_error), Acasa (576p) (http_error)
+EPG: 2330/4943 covered (47.1%) | Missing: 2613 | Rewritten IDs: 677
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
-Uptime: avg 94% over 4719 channels with ≥7 observed days
-Stable list: 4075 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 94% over 4664 channels with ≥7 observed days
+Stable list: 4008 channels (uptime ≥90% over ≥7 days)
   فارسی - تلویزیون: 106
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
   اخبار - فارسی: 23
-  اخبار انگلیسی و سایر زبان‌ها: 326
+  اخبار انگلیسی و سایر زبان‌ها: 327
   ورزشی: 265
   esport -poker: 19
   موزیک انگلیسی و سایر: 401
   موزیک راک و کلاسیک: 118
-  فیلم وسریال انگلیسی-سایر: 482
-  فیلم اکشن: 16
+  فیلم وسریال انگلیسی-سایر: 483
+  فیلم اکشن: 17
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2557
-  کارتون انگلیسی و سایر: 227
-  مستند وعلمی انگلیسی-سایر زبان ها: 190
+  سرگرمی انگلیسی و سایر: 2560
+  کارتون انگلیسی و سایر: 226
+  مستند وعلمی انگلیسی-سایر زبان ها: 189
   سبک زندگی، آشپزی و سفر: 135
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-23T20:30:14.767425+00:00
+Published: 2026-12-24T09:59:10.973739+00:00
