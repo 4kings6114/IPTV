@@ -257,6 +257,7 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     ).is_file()
     ids = {c.attrs.get("tvg-id", "") for c in original}
     ids.update(c.get("tvg_id", "") for c in indian)
+    ids.update(c.get("tvg_id", "") for c in eastasia)
     programmes = guide_programmes(root / ".cache/iptv/project-epg", ids - {""})
     ids_by_identity = {c.identity: c.attrs.get("tvg-id", "") for c in original}
     for row in report.get("channel_catalog", []):
@@ -266,6 +267,12 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
         else:
             row.pop("programmes", None)
     for row in indian:
+        shows = programmes.get(row.get("tvg_id", ""), [])
+        if shows:
+            row["programmes"] = shows
+        else:
+            row.pop("programmes", None)
+    for row in eastasia:
         shows = programmes.get(row.get("tvg_id", ""), [])
         if shows:
             row["programmes"] = shows

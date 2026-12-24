@@ -158,6 +158,32 @@ class EastAsiaStagingTests(unittest.TestCase):
             manifest = read_json(output / "publication.json")
             self.assertNotIn("eastasia/playlist.m3u", manifest.get("files", {}))
 
+    def test_eastasia_rows_get_programmes_from_the_digest_verified_guide(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = self._stage(tmp)
+            epg_dir = source / ".cache/iptv/project-epg"
+            epg_dir.mkdir(parents=True)
+            from datetime import datetime, timedelta, timezone
+
+            now = datetime.now(timezone.utc)
+            start = (now - timedelta(hours=1)).strftime("%Y%m%d%H%M%S +0000")
+            stop = (now + timedelta(hours=2)).strftime("%Y%m%d%H%M%S +0000")
+            body = (
+                '<?xml version="1.0" encoding="UTF-8"?>\n<tv>'
+                '<programme channel="KBS1.kr" start="' + start + '" stop="' + stop + '">'
+                "<title>Morning News</title></programme></tv>"
+            ).encode("utf-8")
+            guide = epg_dir / "guide.xml.gz"
+            guide.write_bytes(gzip.compress(body))
+            (epg_dir / "coverage.json").write_text(
+                json.dumps({"sha256": hashlib.sha256(guide.read_bytes()).hexdigest()}),
+                encoding="utf-8",
+            )
+            stage_site(source, source / "runtime.json", output)
+            report = read_json(output / "build_report.json")
+            rows = report["eastasia_catalog"]
+            self.assertEqual(rows[0]["programmes"][0]["title"], "Morning News")
+
     def test_eastasia_guide_flag_requires_matching_digest_and_staged_playlist(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, output = self._stage(tmp)
