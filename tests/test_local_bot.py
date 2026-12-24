@@ -936,17 +936,17 @@ class LocalEnhancementBotTests(unittest.TestCase):
         self.assertTrue(any("بازگردانی" in text for text in messages))
 
     def test_quiet_hours_defer_publication_and_flush_later(self):
-
-        from local_bot.iptv_bot.config import quiet_active  # noqa: F401
-
+        # quiet_active uses the wall clock; 0..23 is inactive during hour 23,
+        # so force quiet on/off instead of depending on the current UTC hour.
         self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=23)
         self.bot.state["last_seen"] = SHA_A
         self.github.commits.return_value = [SHA_B, SHA_A]
-        self.bot.check_publications(0)
+        with patch("local_bot.iptv_bot.app.quiet_active", return_value=True):
+            self.bot.check_publications(0)
         self.assertEqual(self.telegram.send.call_count, 0)
         self.assertEqual(len(self.bot.state["deferred"]), 1)
-        self.bot.config = replace(self.bot.config, quiet_start=-1, quiet_end=-1)
-        self.bot.flush_deferred()
+        with patch("local_bot.iptv_bot.app.quiet_active", return_value=False):
+            self.bot.flush_deferred()
         self.assertEqual(self.telegram.send.call_count, 1)
         self.assertNotIn("deferred", self.bot.state)
 
@@ -954,8 +954,45 @@ class LocalEnhancementBotTests(unittest.TestCase):
         self.bot.config = replace(self.bot.config, quiet_start=0, quiet_end=23)
         self.github.commits.return_value = []
         self.github.latest_run.return_value["conclusion"] = "failure"
-        self.bot.check_publications(0)
+        with patch("local_bot.iptv_bot.app.quiet_active", return_value=True):
+            self.bot.check_publications(0)
         self.assertEqual(self.telegram.send.call_count, 1)
+
+    def test_full_deferred_queue_keeps_newest_and_never_silently_drops(self):
+        with patch("local_bot.iptv_bot.app.quiet_active", return_value=True):
+            for index in range(12):
+                self.bot.push(f"msg-{index}")
+        deferred = self.bot.state["deferred"]
+        self.assertEqual(len(deferred), 10)
+        self.assertEqual(deferred[0], "msg-2")
+        self.assertEqual(deferred[-1], "msg-11")
+        self.telegram.send.assert_not_called()
+
+    def test_flush_deferred_keeps_unsent_messages_when_telegram_fails(self):
+        self.bot.state["deferred"] = ["ok-1", "ok-2", "ok-3"]
+        self.telegram.send.side_effect = [
+            None,
+            ServiceError("Telegram", 500),
+        ]
+        with patch("local_bot.iptv_bot.app.quiet_active", return_value=False):
+            with self.assertRaises(ServiceError):
+                self.bot.flush_deferred()
+        self.assertEqual(self.telegram.send.call_count, 2)
+        self.assertEqual(self.bot.state["deferred"], ["ok-2", "ok-3"])
+
+    def test_digest_is_not_marked_sent_when_push_fails(self):
+        from datetime import datetime, timezone
+
+        self.bot.config = replace(self.bot.config, digest_hour=15)
+        self.telegram.send.side_effect = ServiceError("Telegram", 500)
+        with self.assertRaises(ServiceError):
+            self.bot.check_digest(datetime(2026, 12, 20, 15, 5, tzinfo=timezone.utc))
+        self.assertNotIn("last_digest_date", self.bot.state)
+        self.telegram.send.side_effect = None
+        self.assertTrue(
+            self.bot.check_digest(datetime(2026, 12, 20, 15, 30, tzinfo=timezone.utc))
+        )
+        self.assertEqual(self.bot.state["last_digest_date"], "2026-12-20")
 
     def test_daily_digest_sent_once_at_configured_hour(self):
         from datetime import datetime, timezone

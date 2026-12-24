@@ -317,23 +317,36 @@ class Bot:
             deferred = self.state.get("deferred")
             if not isinstance(deferred, list):
                 deferred = []
-            if len(deferred) < 10:
-                deferred.append(text)
-                self.state["deferred"] = deferred
-                self.save()
+            # Keep the newest 10; never silently drop the incoming message
+            # just because the deferred queue is already full.
+            deferred.append(text)
+            self.state["deferred"] = deferred[-10:]
+            self.save()
             return
         self.send(text)
 
     def flush_deferred(self):
         if quiet_active(self.config):
             return
-        items = self.state.pop("deferred", None)
-        if not items:
-            return
-        self.save()
-        for text in items:
-            if isinstance(text, str):
-                self.send(text)
+        # Deliver one message at a time and only remove it after Telegram
+        # accepted it, so a mid-loop failure retries the rest instead of
+        # wiping the whole queue from disk.
+        while True:
+            items = self.state.get("deferred")
+            if not items:
+                return
+            text = items[0]
+            if not isinstance(text, str):
+                self.state["deferred"] = items[1:]
+                if not self.state["deferred"]:
+                    self.state.pop("deferred", None)
+                self.save()
+                continue
+            self.send(text)
+            self.state["deferred"] = items[1:]
+            if not self.state["deferred"]:
+                self.state.pop("deferred", None)
+            self.save()
 
     def _save_favorites(self):
         atomic_json(self.data_dir / "favorites.json", self.favorites)
@@ -929,9 +942,11 @@ class Bot:
         # that exact hour never silently skips the whole day's digest.
         if now.hour < hour or self.state.get("last_digest_date") == today:
             return False
+        # Push first: a Telegram failure must not mark the day as delivered.
+        # Quiet-hour deferral still records the message inside push().
+        self.push(digest_view(self.report, self.favorites, self._read_trend()))
         self.state["last_digest_date"] = today
         self.save()
-        self.push(digest_view(self.report, self.favorites, self._read_trend()))
         return True
 
     def check_weekly(self, utc_now=None):
@@ -945,9 +960,10 @@ class Bot:
         week = now.strftime("%G-W%V")
         if self.state.get("last_weekly_week") == week:
             return False
+        # Deliver (or defer) before marking the week so a failed send retries.
+        self.push(weekly_view(self.report, self._load_epg_catalog(), self._read_trend()))
         self.state["last_weekly_week"] = week
         self.save()
-        self.push(weekly_view(self.report, self._load_epg_catalog(), self._read_trend()))
         return True
 
     def check_version(self, utc_now=None):
@@ -965,22 +981,26 @@ class Bot:
             # Transient failure: retry on the next poll instead of silently
             # suppressing the version check for the rest of the day.
             return False
-        self.state["version_date"] = today
-        self.save()
         if not isinstance(remote, str) or not remote or remote == local:
+            self.state["version_date"] = today
+            self.save()
             return False
         seen = self.state.get("seen_versions")
         if not isinstance(seen, list):
             seen = []
         if remote in seen:
+            self.state["version_date"] = today
+            self.save()
             return False
-        seen = (seen + [remote])[-10:]
-        self.state["seen_versions"] = seen
-        self.save()
+        # Notify first; only mark the day/version after Telegram accepted the
+        # message (or queued it for quiet hours) so a failed send can retry.
         self.push(
             f"🆕 نسخهٔ جدید بات محلی: {remote} (نسخهٔ فعلی {local}).\n"
             "برای ارتقا، بستهٔ جدید را دانلود کنید و پوشهٔ data را به آن منتقل کنید."
         )
+        self.state["version_date"] = today
+        self.state["seen_versions"] = (seen + [remote])[-10:]
+        self.save()
         return True
 
     def _send_random(self, group=""):
