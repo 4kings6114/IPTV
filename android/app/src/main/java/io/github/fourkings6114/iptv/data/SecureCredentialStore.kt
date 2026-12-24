@@ -16,7 +16,8 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * Keeps parental PIN hash/salt and the WebDAV endpoint, username and password in a dedicated
  * `fourkings_secrets.xml` SharedPreferences file that is explicitly excluded from Android
- * cloud backups and device transfers, without pulling in deprecated `security-crypto` alphas.
+ * cloud backups and device transfers. The same Keystore key also encrypts playlist Cookie and
+ * Authorization blobs before they are written into the app-private channel database.
  */
 class SecureCredentialStore(context: Context) {
     private val secretPrefs: SharedPreferences =
@@ -43,6 +44,14 @@ class SecureCredentialStore(context: Context) {
     fun removeSecret(key: String) {
         runCatching { secretPrefs.edit().remove(key).commit() }
     }
+
+    /** Encrypts a value for storage in another app-private file or database column. */
+    fun encryptForLocalStorage(plaintext: String): String? =
+        if (plaintext.isEmpty()) "" else runCatching { encrypt(plaintext) }.getOrNull()
+
+    /** Decrypts an app-private encrypted blob; malformed data or a missing device key returns empty. */
+    fun decryptFromLocalStorage(encoded: String): String =
+        if (encoded.isEmpty()) "" else runCatching { decrypt(encoded) }.getOrDefault("")
 
     private fun getOrCreateKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }

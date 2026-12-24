@@ -16,6 +16,7 @@ fun computeSemVerCode(version: String): Int {
 
 val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.0"
 val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: computeSemVerCode(appVersionName)
+val optionalLibVlcAar = file("libs/libvlc-all.aar")
 
 val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
@@ -173,6 +174,11 @@ dependencies {
     implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-common:$media3Version")
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
+
+    // Optional, manually supplied VideoLAN LibVLC AAR. No artifact is downloaded by this project.
+    if (optionalLibVlcAar.isFile) {
+        implementation(files(optionalLibVlcAar))
+    }
 
     // Networking, image loading (PNG/JPEG/WebP + SVG + GIF channel logos), background periodic sync
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

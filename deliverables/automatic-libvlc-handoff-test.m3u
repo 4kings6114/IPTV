@@ -1,0 +1,3 @@
+#EXTM3U
+#EXTINF:-1 group-title="4Kings diagnostics",Automatic LibVLC handoff check (not a real stream)
+rtmp://handoff-test.invalid/live

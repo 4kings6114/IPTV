@@ -18,6 +18,7 @@ import io.github.fourkings6114.iptv.data.LocalDatabase
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.SmartIpv4FirstDns
 import io.github.fourkings6114.iptv.data.StreamCookieJar
+import io.github.fourkings6114.iptv.data.StreamHeaderPolicy
 import io.github.fourkings6114.iptv.data.StreamingTrafficGuard
 import io.github.fourkings6114.iptv.data.SyncWorker
 import io.github.fourkings6114.iptv.data.VideoPrioritySocketFactory
@@ -131,6 +132,8 @@ class FourKingsApp : Application(), ImageLoaderFactory {
             )
             .dns(SmartIpv4FirstDns(isPreferIpv4 = { prefs.current.preferIpv4 }))
             .cookieJar(streamCookieJar)
+            .addInterceptor(StreamHeaderPolicy.scopeTagInterceptor())
+            .addNetworkInterceptor(StreamHeaderPolicy.credentialScopeInterceptor())
             .connectTimeout(18, TimeUnit.SECONDS)
             .readTimeout(32, TimeUnit.SECONDS)
             .followRedirects(true)
