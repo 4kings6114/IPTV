@@ -14,7 +14,7 @@ fun computeSemVerCode(version: String): Int {
     return (major * 10_000 + minor * 100 + patch).coerceAtLeast(1)
 }
 
-val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.0"
+val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.2"
 val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: computeSemVerCode(appVersionName)
 val optionalLibVlcAar = file("libs/libvlc-all.aar")
 

@@ -8,6 +8,7 @@ object RepoCatalog {
     val latestReleaseApiUrl: String =
         "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest"
     val repoWebUrl: String = "https://github.com/${BuildConfig.GITHUB_REPO}"
+    const val userGuidePagePath: String = "guide.html"
 
     const val MAIN_EPG_PATH = "epg/guide.xml.gz"
     const val INDIAN_EPG_PATH = "epg/indian-guide.xml.gz"
@@ -31,6 +32,23 @@ object RepoCatalog {
             badge = "ALL",
             startColor = 0xFF0EA5E9,
             endColor = 0xFF4F46E5,
+        ),
+
+        // Most reliable channels only (uptime >= 90% across daily observations)
+        PlaylistPack(
+            id = "stable",
+            path = "playlist-stable.m3u",
+            alternativesPath = "playlist-alternatives.m3u",
+            backupPath = "playlist-backup.m3u",
+            epgPath = MAIN_EPG_PATH,
+            category = PackCategory.PROFILE,
+            titleFa = "پایدارترین‌ها",
+            titleEn = "Most Stable",
+            subtitleFa = "فقط کانال‌های با آپ‌تایم ≥۹۰٪ در مشاهدات روزانه",
+            subtitleEn = "Only channels with >=90% observed uptime",
+            badge = "90+",
+            startColor = 0xFF16A34A,
+            endColor = 0xFF065F46,
         ),
 
         // Curated profiles (11 exact profiles matching profiles.json)
