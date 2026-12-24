@@ -22,6 +22,7 @@
     MAIN: 'MAIN',
     PROFILE: 'PROFILE',
     CATEGORY: 'CATEGORY',
+    REGIONAL: 'REGIONAL',
     CUSTOM: 'CUSTOM',
   };
 
@@ -178,6 +179,14 @@
       subtitleFa: 'ای‌اسپورتس و پوکر زنده', subtitleEn: 'Esports & live poker streams',
       badge: 'GG', p1: '#D946EF', p2: '#A21CAF',
     },
+    {
+      id: 'eastasia', path: 'eastasia/playlist.m3u',
+      alternativesPath: 'eastasia/playlist-alternatives.m3u', backupPath: 'eastasia/playlist-backup.m3u',
+      category: PackCategory.REGIONAL,
+      titleFa: 'پکیج شبکه‌های شرق آسیا', titleEn: 'East Asia Pack',
+      subtitleFa: 'کرهٔ جنوبی، تایوان، تایلند، هنگ‌کنگ، چین، ژاپن و مغولستان با EPG اختصاصی', subtitleEn: 'Korea, Taiwan, Thailand, Hong Kong, China, Japan & Mongolia with EPG',
+      badge: 'EA', p1: '#EF4444', p2: '#F97316',
+    },
   ];
 
   const I18N = {
@@ -231,6 +240,7 @@
       mainPacks: 'اصلی',
       profilePacks: 'پروفایل‌ها',
       categoryPacks: 'دسته‌بندی‌ها',
+      regionalPacks: 'منطقه‌ای',
       customPacks: 'منابع شخصی',
       linkCopied: 'لینک کپی شد',
       noLink: 'لینکی برای کپی وجود ندارد',
@@ -643,6 +653,7 @@
       mainPacks: 'Main',
       profilePacks: 'Profiles',
       categoryPacks: 'Categories',
+      regionalPacks: 'Regional',
       customPacks: 'Custom sources',
       linkCopied: 'Link copied',
       noLink: 'No link to copy',
@@ -3775,6 +3786,7 @@
       { cat: PackCategory.MAIN, label: t('mainPacks') },
       { cat: PackCategory.PROFILE, label: t('profilePacks') },
       { cat: PackCategory.CATEGORY, label: t('categoryPacks') },
+      { cat: PackCategory.REGIONAL, label: t('regionalPacks') },
       { cat: PackCategory.CUSTOM, label: t('customPacks') },
     ];
 
