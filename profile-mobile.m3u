@@ -414,99 +414,101 @@ https://a-cdn.herringnetwork.com/affiliate/oane/live/oane_480p/chunks.m3u8
 https://live77cdn2.antenaplay.ro/live_ObservatorNews/live_ObservatorNews_1400k.m3u8
 #EXTINF:-1 tvg-name="oe24" tvg-logo="https://i.imgur.com/8UTkcPn.png" tvg-id="Oe24TV.at" tvg-chno="687" tvg-country="at" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="de",oe24.TV (360p)
 https://oe24.mdn.ors.at/live/eds/oe24tv_hd/hls_nodrm/oe24tv_hd-avc1_1200000=10005.m3u8
-#EXTINF:-1 tvg-id="PBO.pe@SD" tvg-logo="https://i.imgur.com/vBpxX4S.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="691",PBO (480p)
+#EXTINF:-1 tvg-id="PBO.pe@SD" tvg-logo="https://i.imgur.com/vBpxX4S.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="693",PBO (480p)
 https://live-evg11.tv360.bitel.com.pe/bitel/pbo_abr/bitel/pbo_480p/chunks.m3u8
-#EXTINF:-1 tvg-id="PervyyRespublikanskiy.ru@SD" tvg-name="Pervyy Respublikanskiy" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/ti4OMBv.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="692",Pervyy Respublikanskiy (360p)
+#EXTINF:-1 tvg-id="PervyyRespublikanskiy.ru@SD" tvg-name="Pervyy Respublikanskiy" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/ti4OMBv.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="694",Pervyy Respublikanskiy (360p)
 https://streaming.televizor24.cc/live/27-req_offset_28000000-req_window_0-2k_v5.m3u8
-#EXTINF:-1 tvg-id="presstv" tvg-name="Press TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Press_TV_logo.svg/960px-Press_TV_logo.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" tvg-quality="HD" tvg-country="ir" x-original-tvg-id="PressTV.ir" tvg-chno="694",Press TV (576p)
+#EXTINF:-1 tvg-id="presstv" tvg-name="Press TV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Press_TV_logo.svg/960px-Press_TV_logo.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" tvg-quality="HD" tvg-country="ir" x-original-tvg-id="PressTV.ir" tvg-chno="696",Press TV (576p)
 https://live-aburayhan1111.telewebion.ir/ek/presstv/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="RadioCapitalTiVu.it@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/it/3/38/Radio_Capital_logo_%282020%29.svg" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="2576",Radio Capital TiVu (576p)
 https://StreamCdnB4-4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/chunklist_b1728000.m3u8
-#EXTINF:-1 tvg-id="RadioUnoTacna.pe@SD" tvg-logo="https://i.imgur.com/PswowQP.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="704",Radio Uno Tacna (720p)
+#EXTINF:-1 tvg-id="RadioUnoTacna.pe@SD" tvg-logo="https://i.imgur.com/PswowQP.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="706",Radio Uno Tacna (720p)
 https://live-evg7.tv360.bitel.com.pe/bitel/radiounotv/chunks.m3u8
-#EXTINF:-1 tvg-id="RaiNews24.it" tvg-logo="https://i.imgur.com/n2u57y3.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RaiNews24.it@HD" tvg-chno="705",Rai News 24 (540p)
+#EXTINF:-1 tvg-id="RaiNews24.it" tvg-logo="https://i.imgur.com/n2u57y3.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RaiNews24.it@HD" tvg-chno="707",Rai News 24 (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rai_news_24/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="Record.News.br" tvg-logo="https://i.imgur.com/HZDRG0K.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RecordNews.br@SD" tvg-chno="707",Record News (480p)
+#EXTINF:-1 tvg-id="Record.News.br" tvg-logo="https://i.imgur.com/HZDRG0K.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RecordNews.br@SD" tvg-chno="709",Record News (480p)
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn_480p.m3u8
 #EXTINF:-1 tvg-id="RedPlus.co@SD" tvg-logo="https://i.imgur.com/kuqkTMC.png" tvg-country="co" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="5786",Red+ (386p)
 https://inforedvos.lcdn.claro.net.co/Content/HLS_HLS_DIR/Live/channel(REDMASHDWEB)/03.m3u8
-#EXTINF:-1 tvg-id="ReutersTV.us" tvg-name="Reuters TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/6eQ2nCJ.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="ReutersTV.us@SD" tvg-chno="710",Reuters TV (480p)
+#EXTINF:-1 tvg-id="ReutersTV.us" tvg-name="Reuters TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/6eQ2nCJ.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="ReutersTV.us@SD" tvg-chno="712",Reuters TV (480p)
 https://amg00453-reuters-amg00453c1-xumo-us-2073.playouts.now.amagi.tv/reuters-reuters-hls/playlist480P.m3u8
-#EXTINF:-1 tvg-id="RPPTV.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/36/RPP_logo.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="711",RPP TV (480p)
+#EXTINF:-1 tvg-id="RPPTV.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/36/RPP_logo.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="713",RPP TV (480p)
 https://jireh-6-hls-video-us-isp.dps.live/hls-video/567ffde3fa319fadf3419efda25619456231dfea/rpptv/rpptv.smil/rpptv/livestream2/chunks.m3u8?dpssid=a28dbcb66b8dbafb1fb1a0ce&sid=51892e2b3be48bd44527f585&ndvc=1
-#EXTINF:-1 tvg-id="RSelvaTV.pe@SD" tvg-logo="https://i.imgur.com/DAK5ZnD.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="712",RSelvaTV (720p)
+#EXTINF:-1 tvg-id="RSelvaTV.pe@SD" tvg-logo="https://i.imgur.com/DAK5ZnD.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="714",RSelvaTV (720p)
 https://live-evg11.tv360.bitel.com.pe/bitel/selvaticaSRT/chunks.m3u8
-#EXTINF:-1 tvg-name="Russia Today" tvg-logo="https://dtil.tmsimg.com/assets/s142401_ld_h15_aa.png?lock=720x540" tvg-id="RT.ru" tvg-chno="713" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ru" tvg-language="en",RT (540p)
+#EXTINF:-1 tvg-name="Russia Today" tvg-logo="https://dtil.tmsimg.com/assets/s142401_ld_h15_aa.png?lock=720x540" tvg-id="RT.ru" tvg-chno="715" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ru" tvg-language="en",RT (540p)
 https://rt-glb.rttv.com/live/rtnews/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-name="RT العربية" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/500px-Russia-today-logo.svg.png" tvg-id="RTArabic.ru" tvg-chno="714" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ru" tvg-language="ar",RT Arabic (540p)
+#EXTINF:-1 tvg-name="RT العربية" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/500px-Russia-today-logo.svg.png" tvg-id="RTArabic.ru" tvg-chno="716" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="ru" tvg-language="ar",RT Arabic (540p)
 https://rt-arb.rttv.com/dvr/rtarab/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="RTBalkan.ru@SD" tvg-logo="https://pbs.twimg.com/media/FiHmjBrWIBsN41d.jpg" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="715",RT Balkan (360p)
+#EXTINF:-1 tvg-id="RTBalkan.ru@SD" tvg-logo="https://pbs.twimg.com/media/FiHmjBrWIBsN41d.jpg" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="717",RT Balkan (360p)
 https://rt-srb.rttv.com/live/rtbalkan/playlist_800Kb.m3u8
-#EXTINF:-1 tvg-id="RTDE.de@SD" tvg-logo="https://i.imgur.com/v1PIbB2.png" tvg-country="de" tvg-language="de" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="716",RT DE (540p)
+#EXTINF:-1 tvg-id="RTDE.de@SD" tvg-logo="https://i.imgur.com/v1PIbB2.png" tvg-country="de" tvg-language="de" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="718",RT DE (540p)
 https://rt-ger.rttv.com/live/rtdeutsch/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/500px-Russia-today-logo.svg.png" tvg-country="ru" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="717",RT en Espanol (576p)
+#EXTINF:-1 tvg-id="RTenEspanol.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/500px-Russia-today-logo.svg.png" tvg-country="ru" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="719",RT en Espanol (576p)
 https://streamtv.onliv3.online:1936/exito-tv/exito-tv/playlist.m3u8
-#EXTINF:-1 tvg-id="RTFrance.fr@SD" tvg-name="RT France" tvg-country="fr" tvg-language="fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/RT-France-logo.svg/960px-RT-France-logo.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="718",RT France (540p)
+#EXTINF:-1 tvg-id="RTFrance.fr@SD" tvg-name="RT France" tvg-country="fr" tvg-language="fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/RT-France-logo.svg/960px-RT-France-logo.svg.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="720",RT France (540p)
 https://rt-fra.rttv.com/live/rtfrance/playlist_1600Kb.m3u8
-#EXTINF:-1 tvg-id="RTP.Notícias.HD.pt" tvg-logo="https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtpnoticias_2026.png" tvg-country="pt" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RTPNoticias.pt@HD" tvg-chno="720",RTP Noticias (720p)
+#EXTINF:-1 tvg-id="RTP.Notícias.HD.pt" tvg-logo="https://cdn-images.rtp.pt/common/img/channels/logos/color/horizontal/rtpnoticias_2026.png" tvg-country="pt" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="RTPNoticias.pt@HD" tvg-chno="722",RTP Noticias (720p)
 https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/chunklist_b1290000_slpor.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%3B+rv%3A93.0%29+Gecko%2F20100101+Firefox%2F93.0
-#EXTINF:-1 tvg-id="Russia24.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Rossiya-24_Logo.svg/960px-Rossiya-24_Logo.svg.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="722",Russia-24 (576p)
+#EXTINF:-1 tvg-id="Russia24.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Rossiya-24_Logo.svg/960px-Rossiya-24_Logo.svg.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="724",Russia-24 (576p)
 https://live.smotrim.ru/vgtrk/0/russia24-hd/792000_576p.m3u8
-#EXTINF:-1 tvg-id="SBTNews.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="724",SBT News (360p)
+#EXTINF:-1 tvg-id="SBTNews.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/42/SBT_News_2025.svg" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="726",SBT News (360p)
 https://dai.google.com/linear/hls/pa/event/1XSOdtQ0SH2G8OEmEfGgjQ/stream/6dbf9d9e-0d84-473c-b363-2e1aa0985335:CHS/variant/34f4a658cabf6a860a662eeca0fea4ce/bandwidth/1311756.m3u8
-#EXTINF:-1 tvg-id="SCCurrents.us@SD" tvg-name="SC Currents" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/8FZsNyK.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="725",SC Currents (540p)
+#EXTINF:-1 tvg-id="SCCurrents.us@SD" tvg-name="SC Currents" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/8FZsNyK.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="727",SC Currents (540p)
 https://reflect-communitytv.cablecast.tv/live-5/live/stream-3/WIFI-1596k-540p.m3u8
-#EXTINF:-1 tvg-name="Scripps News" tvg-logo="https://i.imgur.com/W0Jvi5o.png" tvg-id="Scripps.News.us2" tvg-chno="726" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en" x-original-tvg-id="ScrippsNews.us",Scripps News (360p)
+#EXTINF:-1 tvg-name="Scripps News" tvg-logo="https://i.imgur.com/W0Jvi5o.png" tvg-id="Scripps.News.us2" tvg-chno="728" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en" x-original-tvg-id="ScrippsNews.us",Scripps News (360p)
 https://content-ausw2-up-2.uplynk.com/channel/4bb4901b934c4e029fd4c1abfc766c37/a.m3u8?pbs=8d6a6a74a0b04b78906c29fd8bcdcb6f
-#EXTINF:-1 tvg-id="SkyNewsExtra1.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="729",Sky News Extra 1 (468p)
+#EXTINF:-1 tvg-id="SkyNewsExtra1.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="731",Sky News Extra 1 (468p)
 https://skynewsau-live.akamaized.net/hls/live/2002689/skynewsau-extra1/master_468p.m3u8
-#EXTINF:-1 tvg-id="SkyNewsExtra2.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="730",Sky News Extra 2 (468p)
+#EXTINF:-1 tvg-id="SkyNewsExtra2.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="732",Sky News Extra 2 (468p)
 https://skynewsau-live.akamaized.net/hls/live/2002690/skynewsau-extra2/master_468p.m3u8
-#EXTINF:-1 tvg-id="SkyNewsExtra3.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="731",Sky News Extra 3 (468p)
+#EXTINF:-1 tvg-id="SkyNewsExtra3.au@SD" tvg-logo="https://i.imgur.com/ZsPb8nL.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="733",Sky News Extra 3 (468p)
 https://skynewsau-live.akamaized.net/hls/live/2002691/skynewsau-extra3/master_468p.m3u8
-#EXTINF:-1 tvg-name="Sky News Weather" tvg-logo="https://pbs.twimg.com/profile_images/1604994875459518464/lGt2wEqM_400x400.jpg" tvg-id="SkyNewsWeather.uk" tvg-chno="732" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="uk" tvg-language="en",Sky News Weather (360p)
+#EXTINF:-1 tvg-name="Sky News Weather" tvg-logo="https://pbs.twimg.com/profile_images/1604994875459518464/lGt2wEqM_400x400.jpg" tvg-id="SkyNewsWeather.uk" tvg-chno="734" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="uk" tvg-language="en",Sky News Weather (360p)
 https://distro001-gb-hls1-prd.delivery.skycdp.com/easel_cdn/ngrp:weather_loop.stream_all/chunklist_b696000.m3u8
-#EXTINF:-1 tvg-id="StarKentrikisElladas.gr@SD" tvg-logo="https://i.imgur.com/ZBt6beo.png" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="734",Star Kentrikis Elladas (360p)
+#EXTINF:-1 tvg-id="StarKentrikisElladas.gr@SD" tvg-logo="https://i.imgur.com/ZBt6beo.png" tvg-country="gr" tvg-language="el" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="736",Star Kentrikis Elladas (360p)
 https://telmaco-cdn.akamaized.net/starcgr/default/LAMIAStar-audio_384221_und=384000-video=800000.m3u8
-#EXTINF:-1 tvg-id="SterkTV.be@SD" tvg-logo="https://i.imgur.com/bIheNAI.png" tvg-country="be" tvg-language="kur" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="735",Sterk TV (720p)
+#EXTINF:-1 tvg-id="SterkTV.be@SD" tvg-logo="https://i.imgur.com/bIheNAI.png" tvg-country="be" tvg-language="kur" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="737",Sterk TV (720p)
 https://hlspackager.akamaized.net/live/DB/STERK_TV/HLS/STERK_TV-avc1_1500000=10001.m3u8
-#EXTINF:-1 tvg-name="Super Express TV (1080p)" tvg-logo="https://i.imgur.com/HuIsALV.png" tvg-id="SuperExpressTV.pl" tvg-chno="737" tvg-country="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="pl",Super Express TV (360p)
+#EXTINF:-1 tvg-name="Super Express TV (1080p)" tvg-logo="https://i.imgur.com/HuIsALV.png" tvg-id="SuperExpressTV.pl" tvg-chno="739" tvg-country="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="pl",Super Express TV (360p)
 https://prx-y5cf8.mediatool.tv/playout/sepl-abr67/tracks-v4a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="T13EnVivo.cl@SD" tvg-logo="https://i.imgur.com/2Vlkl2x.png" tvg-country="cl" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="738",T13 En Vivo (360p)
+#EXTINF:-1 tvg-id="T13EnVivo.cl@SD" tvg-logo="https://i.imgur.com/2Vlkl2x.png" tvg-country="cl" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="740",T13 En Vivo (360p)
 https://jireh-4-hls-video-us-isp.dps.live/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/t13/t13.smil/playlist_900.m3u8?dpssid=a069a45284d482760eb80f7a&sid=6646ec66c68b0fc456c666ff&ndvc=1
-#EXTINF:-1 tvg-id="Telegela647.it@SD" tvg-logo="https://i.imgur.com/ppkX45f.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="740",Telegela 647 (720p)
+#EXTINF:-1 tvg-id="Telegela647.it@SD" tvg-logo="https://i.imgur.com/ppkX45f.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="742",Telegela 647 (720p)
 https://64b16f23efbee.streamlock.net/telegela/telegela/chunklist_w526100200.m3u8
-#EXTINF:-1 tvg-id="TGCom24.it@SD" tvg-logo="https://i.imgur.com/fPmvbGH.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="742",TGCom24 (540p)
+#EXTINF:-1 tvg-id="TGCom24.it@SD" tvg-logo="https://i.imgur.com/fPmvbGH.png" tvg-country="it" tvg-language="it" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="744",TGCom24 (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/tgcom24/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TheFirstTV.us@SD" tvg-logo="https://i.imgur.com/rOSlp93.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="744",The First TV (240p)
+#EXTINF:-1 tvg-id="TheFirstTV.us@SD" tvg-logo="https://i.imgur.com/rOSlp93.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="746",The First TV (240p)
 https://thefirst-oando.amagi.tv/240p-cc/index.m3u8
-#EXTINF:-1 tvg-id="TheYoungTurks.us@SD" tvg-name="The Young Turks" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/XDNXJCl.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="745",The Young Turks (480p)
+#EXTINF:-1 tvg-id="TheYoungTurks.us@SD" tvg-name="The Young Turks" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/XDNXJCl.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="747",The Young Turks (480p)
 https://tyt-samsungus.amagi.tv/playlist480p.m3u8
-#EXTINF:-1 tvg-id="tickerNews.au@SD" tvg-logo="https://i.imgur.com/z7M0QxV.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="746",ticker News (480p)
+#EXTINF:-1 tvg-id="tickerNews.au@SD" tvg-logo="https://i.imgur.com/z7M0QxV.png" tvg-country="au" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="748",ticker News (480p)
 https://live-hls-7agy.livepush.io/live_abr_cdn/nsitWAl1pTZtwca/emnmZbKZcO8RfwJR/tracks-v3a1/mono.m3u8
-#EXTINF:-1 tvg-id="TimesBrasil.br@SD" tvg-logo="https://i.ibb.co/yTZgcyQ/timesbr.jpg" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="747",Times Brasil (360p)
+#EXTINF:-1 tvg-id="TimesBrasil.br@SD" tvg-logo="https://i.ibb.co/yTZgcyQ/timesbr.jpg" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="749",Times Brasil (360p)
 https://ssai2-ads.api.leiniao.com/global-adinsertion-api/hls/live/v2/21fdb6dd7491406bba86497a24390a25/manifest_abr/a7321fc8-5534-4603-b8d3-e91d0b4660b9/946cafd578f628eba5b742ec27dd1e98/2.m3u8
-#EXTINF:-1 tvg-id="TODAYAllDay.us@SD" tvg-name="TODAY All Day" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/LhbQ8Mr.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="748",TODAY All Day (432p)
+#EXTINF:-1 tvg-id="TODAYAllDay.us@SD" tvg-name="TODAY All Day" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/LhbQ8Mr.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="750",TODAY All Day (432p)
 https://d37kx062o4ii0p.cloudfront.net/master_1.m3u8
-#EXTINF:-1 tvg-id="Tolk.ru@HD" tvg-name="Tolk" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/l7JZ79P.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="749",Tolk
+#EXTINF:-1 tvg-id="Tolk.ru@HD" tvg-name="Tolk" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/l7JZ79P.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="751",Tolk
 https://live-tolknews.cdnvideo.ru/tolknews/stream/playlist.m3u8
-#EXTINF:-1 tvg-id="TRTArabi.tr@SD" tvg-logo="https://i.imgur.com/dEfI2M9.png" tvg-country="tr" tvg-language="ar" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="751",TRT Arabi (360p)
+#EXTINF:-1 tvg-id="TRTArabi.tr@SD" tvg-logo="https://i.imgur.com/dEfI2M9.png" tvg-country="tr" tvg-language="ar" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="753",TRT Arabi (360p)
 https://tv-trtarabi.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRT.HABER.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TRTHaber.tr@SD" tvg-chno="752",TRT Haber (360p)
+#EXTINF:-1 tvg-id="TRT.HABER.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg/960px-TRT_Haber_Eyl%C3%BCl_2020_Logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TRTHaber.tr@SD" tvg-chno="754",TRT Haber (360p)
 https://tv-trthaber.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRT.WORLD.HD.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" tvg-country="tr" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TRTWorld.tr@SD" tvg-chno="753",TRT World (360p)
+#EXTINF:-1 tvg-id="TRT.WORLD.HD.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png" tvg-country="tr" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TRTWorld.tr@SD" tvg-chno="755",TRT World (360p)
 https://cdn.pishow.tv/ott/live/266/266_2.m3u8
-#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="756",TV Brusque (720p)
+#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="758",TV Brusque (720p)
 https://5ad482a77183d.streamlock.net/rodrigotvbrusque.com.br/5d880199c902eb4a1e8df00d/chunklist_w377830107.m3u8
-#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="762",TVR Info (480p)
+#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="760",TV5Monde Info (576p)
+https://c9851ec-rbm-hilv-fsly.cdn.redbee.live/L4/b21193ce/2ee2c40a.isml/2ee2c40a-video=700000.m3u8
+#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="764",TVR Info (480p)
 https://tvr-info.lg.mncdn.com/tvrinfo/smil:tvrinfo.smil/chunklist_b1600000.m3u8
-#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="765",VEJA+ TV (540p)
+#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="767",VEJA+ TV (540p)
 https://gpa-vja.otteravision.com/gpa/vja/vja_540.m3u8
-#EXTINF:-1 tvg-id="VoATV.us@SD" tvg-name="VoA TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/rtRnlqN.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="769",VoA TV (480p)
+#EXTINF:-1 tvg-id="VoATV.us@SD" tvg-name="VoA TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/rtRnlqN.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="771",VoA TV (480p)
 https://voa-ingest.akamaized.net/hls/live/2033874/tvmc06/playlist_0480.m3u8
-#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="W14DKD142.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/NewsNetLogo2022.png" tvg-country="us" tvg-language="en" tvg-chno="770",W14DK-D 14.2 NEWSNET
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="W14DKD142.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/NewsNetLogo2022.png" tvg-country="us" tvg-language="en" tvg-chno="772",W14DK-D 14.2 NEWSNET
 https://2-fss-2.streamhoster.com/pl_118/204972-1954106-1/playlist.m3u8
-#EXTINF:-1 tvg-id="WFTSTV321.us@HD" tvg-name="WFTS-TV 32.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/27/WWAY_logo.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="772",WFTS-TV 32.1 (288p)
+#EXTINF:-1 tvg-id="WFTSTV321.us@HD" tvg-name="WFTS-TV 32.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/27/WWAY_logo.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="774",WFTS-TV 32.1 (288p)
 https://amg01438-amg01438c12-vizio-us-10904.playouts.now.amagi.tv/playlistR288p.m3u8
 #EXTINF:-1 tvg-id="30AGolfKingdom.us@SD" tvg-name="30A Golf Kingdom" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Lv53nh4.png" group-title="ورزشی" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="900",30A Golf Kingdom (720p)
 https://30a-tv.com/feeds/720p/53.m3u8
@@ -772,11 +774,11 @@ https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e18f
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e198784bdc_1/chunklist.m3u8
 #EXTINF:-1 tvg-id="Number1TV.tr@SD" tvg-logo="https://i.imgur.com/02cDIBi.png" tvg-country="tr" tvg-language="tr" group-title="موزیک انگلیسی و سایر" tvg-chno="2522",Number 1 TV (720p)
 https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/chunklist_b400000.m3u8
-#EXTINF:-1 tvg-id="Ocko.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/%C3%93%C4%8Dko_logo_2012.png/960px-%C3%93%C4%8Dko_logo_2012.png" tvg-country="cz" tvg-language="cs" group-title="موزیک انگلیسی و سایر" tvg-chno="2759",Ocko (540p)
+#EXTINF:-1 tvg-id="Ocko.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/%C3%93%C4%8Dko_logo_2012.png/960px-%C3%93%C4%8Dko_logo_2012.png" tvg-country="cz" tvg-language="cs" group-title="موزیک انگلیسی و سایر" tvg-chno="2760",Ocko (540p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko/playlist/cze/live_ao.m3u8?offsetSeconds=0&url=0
-#EXTINF:-1 tvg-id="OckoExpres.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/%C3%93%C4%8Dko_Expres_logo.png/960px-%C3%93%C4%8Dko_Expres_logo.png" tvg-country="cz" tvg-language="cs" group-title="موزیک انگلیسی و سایر" tvg-chno="2760",Ocko Expres (540p)
+#EXTINF:-1 tvg-id="OckoExpres.cz@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/%C3%93%C4%8Dko_Expres_logo.png/960px-%C3%93%C4%8Dko_Expres_logo.png" tvg-country="cz" tvg-language="cs" group-title="موزیک انگلیسی و سایر" tvg-chno="2761",Ocko Expres (540p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko_expres/playlist/cze/live_ao.m3u8?offsetSeconds=0&url=0
-#EXTINF:-1 tvg-id="OckoGold.cz@SD" tvg-logo="https://i.imgur.com/nrWNyLc.jpg" tvg-country="cz" tvg-language="cs" group-title="موزیک انگلیسی و سایر" tvg-chno="2761",Ocko Gold (540p)
+#EXTINF:-1 tvg-id="OckoGold.cz@SD" tvg-logo="https://i.imgur.com/nrWNyLc.jpg" tvg-country="cz" tvg-language="cs" group-title="موزیک انگلیسی و سایر" tvg-chno="2762",Ocko Gold (540p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko_gold/playlist/cze/live_ao.m3u8?offsetSeconds=0&url=0
 #EXTINF:-1 tvg-name="Óčko Star" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/ocko-star-cz.png" tvg-id="OckoStar.cz@SD" tvg-chno="2524" tvg-country="cz" group-title="موزیک انگلیسی و سایر" tvg-language="cs" x-original-tvg-id="OckoStar.cz",Ocko Star (360p)
 https://ocko-live.ssl.cdn.cra.cz/channels/ocko_gold/playlist/cze/live_lq.m3u8?offsetSeconds=0&url=0
@@ -924,43 +926,43 @@ https://lotus.stingray.com/manifest/ose-185ads-montreal/samsungtvplus/9dc7cb32-d
 https://live-stranafm.cdnvideo.ru/stranafm/smil:stranafm.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="StuBru.be@SD" tvg-logo="https://i.ibb.co/y0TcsXw/512px-VRT-Stu-Bru-logo-svg.png" tvg-country="be" tvg-language="nl" group-title="موزیک انگلیسی و سایر" tvg-chno="2705",StuBru (432p)
 https://live.vrtcdn.be/groupb/live/450aa9d1-7173-47f3-aaaa-9701426f8ddd/live.isml/live-audio_track_0_0_dut=128000-video_track=1300000.m3u8
-#EXTINF:-1 tvg-id="SWR3VisualRadio.de@SD" tvg-logo="https://i.imgur.com/PxSgxRO.jpg" tvg-country="de" tvg-language="de" group-title="موزیک انگلیسی و سایر" tvg-chno="2707",SWR 3 Visual Radio (270p)
+#EXTINF:-1 tvg-id="SWR3VisualRadio.de@SD" tvg-logo="https://i.imgur.com/PxSgxRO.jpg" tvg-country="de" tvg-language="de" group-title="موزیک انگلیسی و سایر" tvg-chno="2708",SWR 3 Visual Radio (270p)
 https://swrswr3vr-hls.akamaized.net/hls/live/2018683/swr3vr/master-270p-828.m3u8
-#EXTINF:-1 tvg-id="TheCountryNetwork.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/d/dd/The_Country_Network_Logo.png" tvg-country="us" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-chno="2713",The Country Network (480p)
+#EXTINF:-1 tvg-id="TheCountryNetwork.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/d/dd/The_Country_Network_Logo.png" tvg-country="us" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-chno="2714",The Country Network (480p)
 https://amg00600-amg00600c1-thecountrynetwork-us-5497.playouts.now.amagi.tv/playlist480p.m3u8
-#EXTINF:-1 tvg-id="TitoTV.es@HD" tvg-logo="https://tvomix.com/Logos/Titotv.png" tvg-country="es" tvg-language="es" group-title="موزیک انگلیسی و سایر" tvg-chno="2715",Tito TV (720p)
+#EXTINF:-1 tvg-id="TitoTV.es@HD" tvg-logo="https://tvomix.com/Logos/Titotv.png" tvg-country="es" tvg-language="es" group-title="موزیک انگلیسی و سایر" tvg-chno="2716",Tito TV (720p)
 https://cloud.tvomix.com/TITOTV/index.m3u8
-#EXTINF:-1 tvg-id="Trace.Latina.fr" tvg-name="Trace Latina" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/CUVAi4u.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="TraceLatina.fr@SD" tvg-chno="2721",Trace Latina (480p)
+#EXTINF:-1 tvg-id="Trace.Latina.fr" tvg-name="Trace Latina" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/CUVAi4u.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="TraceLatina.fr@SD" tvg-chno="2722",Trace Latina (480p)
 https://amg01131-tracetv-tracelatina-glewed-vtnk7.amagi.tv/playlist480P.m3u8
-#EXTINF:-1 tvg-name="TRL Tele Radio Leo" tvg-logo="https://i.imgur.com/qAagkJT.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2723",TRL Tele Radio Leo (720p)
+#EXTINF:-1 tvg-name="TRL Tele Radio Leo" tvg-logo="https://i.imgur.com/qAagkJT.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2724",TRL Tele Radio Leo (720p)
 https://5db313b643fd8.streamlock.net/TRL/TRL/chunklist_w831378826.m3u8
-#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVOMIX.es@HD" tvg-logo="https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png" tvg-country="es" tvg-language="es" tvg-chno="2732",TVOMIX (1080p)
+#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVOMIX.es@HD" tvg-logo="https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png" tvg-country="es" tvg-language="es" tvg-chno="2733",TVOMIX (1080p)
 https://cloud.tvomix.com/TVOMIX/index.m3u8
-#EXTINF:-1 tvg-id="TVR.Folclor.ro" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TVR_Folclor_Logo_2023.svg/960px-TVR_Folclor_Logo_2023.svg.png" tvg-country="ro" tvg-language="ro" group-title="موزیک انگلیسی و سایر" x-original-tvg-id="TVRFolclor.ro@SD" tvg-chno="2733",TVR Folclor (480p)
+#EXTINF:-1 tvg-id="TVR.Folclor.ro" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/TVR_Folclor_Logo_2023.svg/960px-TVR_Folclor_Logo_2023.svg.png" tvg-country="ro" tvg-language="ro" group-title="موزیک انگلیسی و سایر" x-original-tvg-id="TVRFolclor.ro@SD" tvg-chno="2734",TVR Folclor (480p)
 https://tvr-folclor.lg.mncdn.com/tvrfolclor/smil:tvrfolclor.smil/chunklist_b1300000.m3u8
-#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVSMusicNetwork.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="2734",TVS Music Network (720p)
+#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVSMusicNetwork.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="2735",TVS Music Network (720p)
 https://rpn.bozztv.com/gusa/gusa-tvsmusic/index.m3u8
-#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVUNO.pe@SD" tvg-logo="https://i.imgur.com/dht94P4.png" tvg-country="pe" tvg-language="es" tvg-chno="2735",TVUNO (720p)
+#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVUNO.pe@SD" tvg-logo="https://i.imgur.com/dht94P4.png" tvg-country="pe" tvg-language="es" tvg-chno="2736",TVUNO (720p)
 https://streamtv.onliv3.online:1936/karibtv/karibtv/playlist.m3u8
-#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="Vevo.Latino.us2" tvg-logo="https://i.imgur.com/D7SwmuB.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoLatino.us" tvg-chno="2737",Vevo Latino (US) (360p)
+#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="Vevo.Latino.us2" tvg-logo="https://i.imgur.com/D7SwmuB.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoLatino.us" tvg-chno="2738",Vevo Latino (US) (360p)
 https://pb-7addg0hciejxe.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-7addg0hciejxe/ea0fde57-269b-4945-b193-256d0007c3d9/0.m3u8
-#EXTINF:-1 tvg-name="Vevo Pop" tvg-logo="https://i.imgur.com/DPqMpQC.png" tvg-chno="2738" group-title="موزیک انگلیسی و سایر",Vevo Pop (360p)
+#EXTINF:-1 tvg-name="Vevo Pop" tvg-logo="https://i.imgur.com/DPqMpQC.png" tvg-chno="2739" group-title="موزیک انگلیسی و سایر",Vevo Pop (360p)
 https://amg00056-amg00056c8-rakuten-it-3239.playouts.now.amagi.tv/playlist640x360p.m3u8
-#EXTINF:-1 tvg-id="FRBC2100001YY" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100001YY_20241015T040412SQUARE.png" tvg-chno="2740",Vevo Pop France (360p)
+#EXTINF:-1 tvg-id="FRBC2100001YY" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100001YY_20241015T040412SQUARE.png" tvg-chno="2741",Vevo Pop France (360p)
 https://dxjjczhzl3d73.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-qkf498mh6fyde/4568f623-2402-4f80-b823-0dd1000ccd7e/0.m3u8
-#EXTINF:-1 tvg-id="VevoPop.us@Germany" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/dZHktKR.png" tvg-country="us" tvg-chno="2741",Vevo Pop Germany (360p)
+#EXTINF:-1 tvg-id="VevoPop.us@Germany" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/dZHktKR.png" tvg-country="us" tvg-chno="2742",Vevo Pop Germany (360p)
 https://amg00056-amg00056c7-rakuten-de-3245.playouts.now.amagi.tv/playlist640x360p.m3u8
-#EXTINF:-1 tvg-id="Vevo.Pop.us2" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC19000017V_20250107T025833SQUARE.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoPop.us" tvg-chno="2739",Vevo Pop UK (360p)
+#EXTINF:-1 tvg-id="Vevo.Pop.us2" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC19000017V_20250107T025833SQUARE.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoPop.us" tvg-chno="2740",Vevo Pop UK (360p)
 https://d3vozqshwmzka8.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-4gaocq9h7j3r3/37a0fe6a-60da-4177-a819-f5db0d6109d8/0.m3u8
-#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="VisionTelevision.mx@SD" tvg-logo="https://i.imgur.com/HV5tgcM.png" tvg-country="mx" tvg-language="es" tvg-chno="2748",Visión Televisión (720p)
+#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="VisionTelevision.mx@SD" tvg-logo="https://i.imgur.com/HV5tgcM.png" tvg-country="mx" tvg-language="es" tvg-chno="2749",Visión Televisión (720p)
 https://cloudvideo.servers10.com:8081/8016/index.m3u8
-#EXTINF:-1 tvg-id="USBD3300004RH" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300004RH_20260421T141846SQUARE.png" tvg-chno="2754",XITE Hits (US) (480p)
+#EXTINF:-1 tvg-id="USBD3300004RH" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300004RH_20260421T141846SQUARE.png" tvg-chno="2755",XITE Hits (US) (480p)
 https://pb-sdyacyk3thxf9.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-sdyacyk3thxf9/0cd850b3-6cb5-4221-9ed0-78f80baa7b8f/1.m3u8
-#EXTINF:-1 tvg-id="USBB2300003JZ" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB2300003JZ_20240716T002652SQUARE.png" tvg-chno="2755",XITE Just Chill (US) (480p)
+#EXTINF:-1 tvg-id="USBB2300003JZ" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB2300003JZ_20240716T002652SQUARE.png" tvg-chno="2756",XITE Just Chill (US) (480p)
 https://pb-f3g283h4xdy8r.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-f3g283h4xdy8r/d1234876-7c0d-45eb-a146-7a0909f7a198/1.m3u8
-#EXTINF:-1 tvg-id="USBD3300007PB" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300007PB_20260421T141851SQUARE.png" tvg-chno="2756",XITE Nuevo Latino (US) (480p)
+#EXTINF:-1 tvg-id="USBD3300007PB" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3300007PB_20260421T141851SQUARE.png" tvg-chno="2757",XITE Nuevo Latino (US) (480p)
 https://pb-dgcrtrqyg4f3h.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-dgcrtrqyg4f3h/e78f9ca5-20e8-4fb3-b85f-d8420ab1faff/1.m3u8
-#EXTINF:-1 tvg-id="XPTV1.es@SD" tvg-logo="https://i.imgur.com/Ty7GkoN.png" tvg-country="es" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-chno="2757",XPTV1 (480p)
+#EXTINF:-1 tvg-id="XPTV1.es@SD" tvg-logo="https://i.imgur.com/Ty7GkoN.png" tvg-country="es" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-chno="2758",XPTV1 (480p)
 https://janus.xpbroadcasting.com:8443/hls/xptv1_mid.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="2162",AllHipHop (540p)
 https://stream.ads.ottera.tv/cl/261222dclab49f1l4s73e7nj1g/960x540_900000_4_f.m3u8?i=475_11877
@@ -1715,6 +1717,8 @@ https://ovp-live.akamaized.net/ac115_live/canale3.smil/playlist.m3u8
 https://router.xdevel.com/video0s975911-633/stream/playlist_dvr.m3u8
 #EXTINF:-1 tvg-id="CasmaTV.pe@SD" tvg-logo="https://i.imgur.com/42aE0nm.jpeg" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="4707",Casma TV (720p)
 https://live-evg7.tv360.bitel.com.pe/bitel/casmatvSRT-TRA/chunks.m3u8
+#EXTINF:-1 tvg-name="Castrovillari Tv" tvg-logo="https://i.imgur.com/V0kjYNG.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="4708",Castrovillari Tv (360p)
+https://msh0062.stream.seeweb.it/live/flv:stream00.sdp/chunklist_w1804507961.m3u8
 #EXTINF:-1 tvg-id="CatholicFaithNetwork.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/0/07/Catholic_Faith_Network_2018.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="4709",Catholic Faith Network (720p)
 https://uni8rtmp.tulix.tv/cfntv/cfntv/chunklist_w1627226261.m3u8
 #EXTINF:-1 tvg-id="CatholicTV.us@SD" tvg-logo="https://i.imgur.com/EL0rWD3.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="4710",Catholic TV (720p)
@@ -2672,7 +2676,7 @@ https://livestream.telvue.com/santamariactv3/f7b44cfafd5c52223d5498196c8a2e7b.sd
 https://live-evg11.tv360.bitel.com.pe/bitel/solartvSRT/chunks.m3u8
 #EXTINF:-1 tvg-name="Соловьёв Live" tvg-logo="https://i.imgur.com/v0OYe1d.png" tvg-id="354852" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر" tvg-language="ru" x-original-tvg-id="SolovyovLive.ru" tvg-chno="6016",Solovyov Live (240p)
 https://stream.smotrim.ru/hls/solovievlive/playlist_1.m3u8
-#EXTINF:-1 tvg-id="SonicTV.us@SD" tvg-logo="https://i.imgur.com/TKhRlrR.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="3276",Sonic TV (360p)
+#EXTINF:-1 tvg-id="SonicTV.us@SD" tvg-logo="https://i.imgur.com/TKhRlrR.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="3278",Sonic TV (360p)
 https://stream-us-east-1.getpublica.com/cl/261222dclabsj65pls73fg2u9g/640x360_788351_3_f.m3u8?i=513_16764
 #EXTINF:-1 tvg-id="SonyChannel.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Sony_Channel_Logo.png/960px-Sony_Channel_Logo.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6022",Sony Channel (480p)
 https://cdn-6.nxplay.com.br/SONY_CHANNEL/tracks-v1a1/mono.ts.m3u8
@@ -2754,457 +2758,461 @@ https://prx-y5cf8.mediatool.tv/playout/tbn-abr67/tracks-v4a1/mono.ts.m3u8
 https://live-tbn-ssai.simplestreamcdn.com/v1/manifest/774d979dd66704abea7c5b62cb34c6815fda0d35/tbn-live/db8145e9-0488-4617-a924-9a4f05459be3/0.m3u8
 #EXTINF:-1 tvg-name="Tcf Tv" tvg-logo="https://i.imgur.com/fiylFs2.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6136",Tcf Tv
 https://stream10.xdevel.com/video1s977294-1864/stream/playlist.m3u8
-#EXTINF:-1 tvg-id="TCT.us2" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGBjGJG3-J1NDvN8RAumzg3xBfekso6UxwD5LWr7fCgRUl0h4nk6SWgB5jILg9jqRU6UQ&usqp=CAU" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TCT.us@SD" tvg-chno="6139",TCT (360p)
+#EXTINF:-1 tvg-id="TCT.us2" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGBjGJG3-J1NDvN8RAumzg3xBfekso6UxwD5LWr7fCgRUl0h4nk6SWgB5jILg9jqRU6UQ&usqp=CAU" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TCT.us@SD" tvg-chno="6140",TCT (360p)
 https://d16yptpbiuldtt.cloudfront.net/0b4ebb8be00f40ee83c024f661a85dcd/index_1.m3u8
-#EXTINF:-1 tvg-id="TeleAmiga.co@SD" tvg-logo="https://i.imgur.com/gBZFZNv.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6147",Tele Amiga (720p)
+#EXTINF:-1 tvg-id="TeleAmiga.co@SD" tvg-logo="https://i.imgur.com/gBZFZNv.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6148",Tele Amiga (720p)
 https://liveingesta118.cdnmedia.tv/teleamigatvlive/dvrlive-1500/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-name="Tele Belluno" tvg-logo="https://i.imgur.com/YiM2Z7E.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6149",Tele Belluno (720p)
+#EXTINF:-1 tvg-name="Tele Belluno" tvg-logo="https://i.imgur.com/YiM2Z7E.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6150",Tele Belluno (720p)
 https://g2qd3exzy7an-hls-live.mariatvcdn.it/livetelebelluno/be0e3154b820953ce1a94a937bb2bb5d.sdp/chunks.m3u8
-#EXTINF:-1 tvg-name="Tele Boario" tvg-logo="https://i.imgur.com/LlLD3L6.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6150",Tele Boario
+#EXTINF:-1 tvg-name="Tele Boario" tvg-logo="https://i.imgur.com/LlLD3L6.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6151",Tele Boario
 https://stream7.xdevel.com/video0s976425-1244/stream/playlist_dvr.m3u8
-#EXTINF:-1 tvg-name="Tele Foggia" tvg-logo="https://i.imgur.com/M7tqBu9.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6194",Tele Foggia
+#EXTINF:-1 tvg-name="Tele Foggia" tvg-logo="https://i.imgur.com/M7tqBu9.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6195",Tele Foggia
 https://59d7d6f47d7fc.streamlock.net/telefoggia/telefoggia/playlist.m3u8
 #EXTINF:-1 tvg-name="Tele Gela" tvg-logo="https://i.imgur.com/sjrxbgP.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="9019",Tele Gela
 https://64b16f23efbee.streamlock.net/telegela/telegela/playlist.m3u8
-#EXTINF:-1 tvg-name="Tele Golfo RTG" tvg-logo="https://hostux.pics/images/2026/09/11/23_tele_golfo_rtg82613af55dc2f27c.png" tvg-chno="6156" tvg-country="it" group-title="سرگرمی انگلیسی و سایر",Tele Golfo RTG (720p)
+#EXTINF:-1 tvg-name="Tele Golfo RTG" tvg-logo="https://hostux.pics/images/2026/09/11/23_tele_golfo_rtg82613af55dc2f27c.png" tvg-chno="6157" tvg-country="it" group-title="سرگرمی انگلیسی و سایر",Tele Golfo RTG (720p)
 https://nrvideo1.newradio.it:1936/vmbjrayngd/vmbjrayngd/chunklist_w962032335.m3u8
-#EXTINF:-1 tvg-name="Tele Laser" tvg-logo="https://hostux.pics/images/2026/09/11/26_tele_lasera82328430bd5c30c.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6160",Tele Laser (614p)
+#EXTINF:-1 tvg-name="Tele Jonio" tvg-logo="https://i.imgur.com/qJeDV8R.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6160",Tele Jonio (576p)
+https://59d7d6f47d7fc.streamlock.net/telejonio/telejonio/chunklist_w44748527.m3u8
+#EXTINF:-1 tvg-name="Tele Laser" tvg-logo="https://hostux.pics/images/2026/09/11/26_tele_lasera82328430bd5c30c.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6161",Tele Laser (614p)
 https://585b674743bbb.streamlock.net/9022/9022/chunklist_w1851166835.m3u8
-#EXTINF:-1 tvg-id="TeleLiguriaSud.it@SD" tvg-logo="https://i.imgur.com/OxgSGUW.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6162",Tele Liguria Sud (720p)
+#EXTINF:-1 tvg-id="TeleLiguriaSud.it@SD" tvg-logo="https://i.imgur.com/OxgSGUW.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6163",Tele Liguria Sud (720p)
 https://5f22d76e220e1.streamlock.net/tls/tls/chunklist_w720851489.m3u8
-#EXTINF:-1 tvg-name="Tele Mantova" tvg-logo="https://i.imgur.com/bkSPcs4.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6207",Tele Mantova
+#EXTINF:-1 tvg-name="Tele Mantova" tvg-logo="https://i.imgur.com/bkSPcs4.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6208",Tele Mantova
 https://5ce9406b73c33.streamlock.net/TeleMantova/livestream/playlist.m3u8
-#EXTINF:-1 tvg-id="TeleMB.be@SD" tvg-logo="https://i.imgur.com/XAggjM4.png" tvg-country="be" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6163",Tele MB (324p)
+#EXTINF:-1 tvg-id="TeleMB.be@SD" tvg-logo="https://i.imgur.com/XAggjM4.png" tvg-country="be" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6164",Tele MB (324p)
 https://dlgt0tdl2hpq3.cloudfront.net/rtbf/clr-rtbf/d14f1e64/video-576x324p25-800/index.m3u8
-#EXTINF:-1 tvg-id="TeleMocoaCanal10.co@SD" tvg-logo="https://i.imgur.com/XHtpEfu.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6164",Tele Mocoa Canal 10 (720p)
+#EXTINF:-1 tvg-id="TeleMocoaCanal10.co@SD" tvg-logo="https://i.imgur.com/XHtpEfu.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6165",Tele Mocoa Canal 10 (720p)
 https://live.amelbatv.co:81/telemocoalive/index.m3u8
-#EXTINF:-1 tvg-name="Tele Nord Genova" tvg-logo="https://i.imgur.com/I6yegEK.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6165",Tele Nord Genova (576p)
+#EXTINF:-1 tvg-name="Tele Nord Genova" tvg-logo="https://i.imgur.com/I6yegEK.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6166",Tele Nord Genova (576p)
 https://64b16f23efbee.streamlock.net/telenord/telenord/chunklist_w595218147.m3u8
-#EXTINF:-1 tvg-name="Tele Pace Trento" tvg-logo="https://i.imgur.com/o5sQCpF.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6224",Tele Pace Trento
+#EXTINF:-1 tvg-name="Tele Pace Trento" tvg-logo="https://i.imgur.com/o5sQCpF.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6225",Tele Pace Trento
 https://5a1178b42cc03.streamlock.net/telepacetrento/telepacetrento/playlist.m3u8
-#EXTINF:-1 tvg-id="TeleSafor.es@SD" tvg-logo="https://i.imgur.com/EowJfr0.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6169",Tele Safor (720p)
+#EXTINF:-1 tvg-id="TeleSafor.es@SD" tvg-logo="https://i.imgur.com/EowJfr0.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6170",Tele Safor (720p)
 https://video.telesafor.com/hls/video.m3u8
-#EXTINF:-1 tvg-name="Tele Tricolore" tvg-logo="https://i.imgur.com/A2XouAd.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6237",Tele Tricolore
+#EXTINF:-1 tvg-name="Tele Tricolore" tvg-logo="https://i.imgur.com/A2XouAd.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6238",Tele Tricolore
 https://59d7d6f47d7fc.streamlock.net/rs2/rs2/playlist.m3u8
-#EXTINF:-1 tvg-id="TELEVID.co" tvg-logo="https://i.imgur.com/OZ4kiXP.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TeleVid.co@SD" tvg-chno="6171",Tele Vid (368p)
+#EXTINF:-1 tvg-id="TELEVID.co" tvg-logo="https://i.imgur.com/OZ4kiXP.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TeleVid.co@SD" tvg-chno="6172",Tele Vid (368p)
 https://liveingesta118.cdnmedia.tv/televidtvlive/rtmp01-900/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-name="Tele8 Tv" tvg-logo="https://i.imgur.com/dM0HE6O.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6174",Tele8 Tv (360p)
+#EXTINF:-1 tvg-name="Tele8 Tv" tvg-logo="https://i.imgur.com/dM0HE6O.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6175",Tele8 Tv (360p)
 https://57068da1deb21.streamlock.net/teletv8/teletv8/chunklist_w1418191497.m3u8
-#EXTINF:-1 tvg-id="Teleantioquia.co" tvg-logo="https://i.imgur.com/6WMV2Az.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="Teleantioquia.co@SD" tvg-chno="6176",Teleantioquia (720p)
+#EXTINF:-1 tvg-id="Teleantioquia.co" tvg-logo="https://i.imgur.com/6WMV2Az.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="Teleantioquia.co@SD" tvg-chno="6177",Teleantioquia (720p)
 https://liveingesta118.cdnmedia.tv/teleantioquialive/dvrlive-1500/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-id="TeleArena.it@SD" tvg-logo="https://i.imgur.com/cTmsGJD.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6177",TeleArena (720p)
+#EXTINF:-1 tvg-id="TeleArena.it@SD" tvg-logo="https://i.imgur.com/cTmsGJD.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6178",TeleArena (720p)
 https://5ce9406b73c33.streamlock.net/TeleArena/TeleArena.stream/chunklist_w1992407602.m3u8
-#EXTINF:-1 tvg-id="Telecaribe.co@SD" tvg-logo="https://i.imgur.com/E35cXHt.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6180",Telecaribe (368p)
+#EXTINF:-1 tvg-id="Telecaribe.co@SD" tvg-logo="https://i.imgur.com/E35cXHt.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6181",Telecaribe (368p)
 https://liveingesta118.cdnmedia.tv/telecaribetvlive/rtmp01-900/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-id="TelecaribePlus.co@SD" tvg-logo="https://i.imgur.com/su7Y5bC.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6181",Telecaribe Plus (368p)
+#EXTINF:-1 tvg-id="TelecaribePlus.co@SD" tvg-logo="https://i.imgur.com/su7Y5bC.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6182",Telecaribe Plus (368p)
 https://liveingesta118.cdnmedia.tv/telecaribetvlive/rtmp02-900/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-id="TelecolorLombardia.it@SD" tvg-logo="https://i.imgur.com/QfJqBno.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6186",Telecolor Lombardia (480p)
+#EXTINF:-1 tvg-id="TelecolorLombardia.it@SD" tvg-logo="https://i.imgur.com/QfJqBno.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6187",Telecolor Lombardia (480p)
 https://StreamCdnB3-1aadf145546f475282c5b4e658c0ac4b.msvdn.net/live/324149/hlbAWtl/chunklist_b1064000.m3u8
-#EXTINF:-1 tvg-name="Telecolor Sicilia" tvg-logo="https://i.imgur.com/rfNg6fw.png" tvg-chno="6187" tvg-country="it" group-title="سرگرمی انگلیسی و سایر",Telecolor Sicilia (576p)
+#EXTINF:-1 tvg-name="Telecolor Sicilia" tvg-logo="https://i.imgur.com/rfNg6fw.png" tvg-chno="6188" tvg-country="it" group-title="سرگرمی انگلیسی و سایر",Telecolor Sicilia (576p)
 https://antennasicilialive.cdn.netrw.it/antennasicilialive/hls/ccr/telecolor/media-video-stream-3.m3u8
-#EXTINF:-1 tvg-name="Telegenova" tvg-logo="https://i.imgur.com/D6HC0So.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6198",Telegenova (576p)
+#EXTINF:-1 tvg-name="Telegenova" tvg-logo="https://i.imgur.com/D6HC0So.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6199",Telegenova (576p)
 https://64b16f23efbee.streamlock.net/telegenova/telegenova/chunklist_w71944166.m3u8
-#EXTINF:-1 tvg-id="Teleislas.co@SD" tvg-logo="https://i.imgur.com/aKHGRyk.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6200",Teleislas (404p)
+#EXTINF:-1 tvg-id="Teleislas.co@SD" tvg-logo="https://i.imgur.com/aKHGRyk.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6201",Teleislas (404p)
 https://5ab772334c39c.streamlock.net/live-teleislas/teleislas/chunklist_w1212070847.m3u8
-#EXTINF:-1 tvg-name="TeleMajg" tvg-logo="https://i.imgur.com/9tefonp.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6206",TeleMajg
+#EXTINF:-1 tvg-name="TeleMajg" tvg-logo="https://i.imgur.com/9tefonp.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6207",TeleMajg
 https://59d7d6f47d7fc.streamlock.net/telemajg/telemajg/playlist.m3u8
-#EXTINF:-1 tvg-id="TELEMEDELLIN.co" tvg-logo="https://i.imgur.com/6NGOIhH.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="Telemedellin.co@SD" tvg-chno="6210",Telemedellin (368p)
+#EXTINF:-1 tvg-id="TELEMEDELLIN.co" tvg-logo="https://i.imgur.com/6NGOIhH.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="Telemedellin.co@SD" tvg-chno="6211",Telemedellin (368p)
 https://liveingesta118.cdnmedia.tv/tvtelemedellinlive/rtmp01-900/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-id="Telemino.es@SD" tvg-logo="https://i.imgur.com/8hWehAQ.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6213",Telemino (480p)
+#EXTINF:-1 tvg-id="Telemino.es@SD" tvg-logo="https://i.imgur.com/8hWehAQ.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6214",Telemino (480p)
 https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/LaRegion/live1_480p/chunks.m3u8
-#EXTINF:-1 tvg-name="Telenorba" tvg-logo="https://upload.wikimedia.org/wikipedia/it/thumb/2/28/Telenorba_-_Logo_2014.svg/500px-Telenorba_-_Logo_2014.svg.png" tvg-id="Telenorba.it" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-language="it" tvg-chno="6218",Telenorba (432p)
+#EXTINF:-1 tvg-name="Telenorba" tvg-logo="https://upload.wikimedia.org/wikipedia/it/thumb/2/28/Telenorba_-_Logo_2014.svg/500px-Telenorba_-_Logo_2014.svg.png" tvg-id="Telenorba.it" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-language="it" tvg-chno="6219",Telenorba (432p)
 https://live-telenorba.cdn.netrw.it/telenorba/hls/ccr/telenorba/media-video-stream-3.m3u8
-#EXTINF:-1 tvg-id="TelePaks.hu@SD" tvg-logo="https://i.imgur.com/T8ueztB.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6226",TelePaks (396p)
+#EXTINF:-1 tvg-id="TelePaks.hu@SD" tvg-logo="https://i.imgur.com/T8ueztB.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6227",TelePaks (396p)
 https://cloudfront44.lexanetwork.com:1344/relay02/livestream004.sdp/playlist.m3u8
-#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="TeleplaySureste.mx@SD" tvg-logo="https://i.imgur.com/MeV5N08.png" tvg-country="mx" tvg-language="es" tvg-chno="6227",Teleplay Sureste (720p)
+#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="TeleplaySureste.mx@SD" tvg-logo="https://i.imgur.com/MeV5N08.png" tvg-country="mx" tvg-language="es" tvg-chno="6228",Teleplay Sureste (720p)
 https://player.tvstream.mx/livestream/teleplay/livehd/playlist.m3u8
-#EXTINF:-1 tvg-name="Telerama" tvg-logo="https://i.imgur.com/enfqUlI.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6228",Telerama
+#EXTINF:-1 tvg-name="Telerama" tvg-logo="https://i.imgur.com/enfqUlI.jpg" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6229",Telerama
 https://58d921499d3d3.streamlock.net/TeleRama/livestream/playlist.m3u8
-#EXTINF:-1 tvg-id="Teleromagna.it@SD" tvg-logo="https://i.imgur.com/GGPtHX3.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6230",Teleromagna (480p)
+#EXTINF:-1 tvg-id="Teleromagna.it@SD" tvg-logo="https://i.imgur.com/GGPtHX3.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6231",Teleromagna (480p)
 https://livetr.teleromagna.it/teleromagna/live/playlist.m3u8
-#EXTINF:-1 tvg-id="Telesambre.be@SD" tvg-logo="https://i.imgur.com/TuIAkA3.png" tvg-country="be" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6231",Telesambre (324p)
+#EXTINF:-1 tvg-id="Telesambre.be@SD" tvg-logo="https://i.imgur.com/TuIAkA3.png" tvg-country="be" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6232",Telesambre (324p)
 https://dlgt0tdl2hpq3.cloudfront.net/rtbf/clr-rtbf/2f00284b/video-576x324p25-800/index.m3u8
-#EXTINF:-1 tvg-id="Teleselva.pe@SD" tvg-logo="https://i.imgur.com/cu7hTn8.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6233",Teleselva (720p)
+#EXTINF:-1 tvg-id="Teleselva.pe@SD" tvg-logo="https://i.imgur.com/cu7hTn8.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6234",Teleselva (720p)
 https://live-evg7.tv360.bitel.com.pe/bitel/teleselva/chunks.m3u8
-#EXTINF:-1 tvg-id="Tele.Ticino.ch" tvg-logo="https://i.imgur.com/u6dLKa9.png" tvg-country="ch" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TeleTicino.ch@SD" tvg-chno="6236",TeleTicino (360p)
+#EXTINF:-1 tvg-id="Tele.Ticino.ch" tvg-logo="https://i.imgur.com/u6dLKa9.png" tvg-country="ch" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TeleTicino.ch@SD" tvg-chno="6237",TeleTicino (360p)
 https://vstream-cdn.ch/hls/teleticino_360p/index.m3u8
-#EXTINF:-1 tvg-id="TelevisionArandadeDuero.es@SD" tvg-logo="https://i.imgur.com/FwIIdKG.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6243",Television Aranda de Duero (720p)
+#EXTINF:-1 tvg-id="TelevisionArandadeDuero.es@SD" tvg-logo="https://i.imgur.com/FwIIdKG.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6244",Television Aranda de Duero (720p)
 https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8
-#EXTINF:-1 tvg-id="TelevisionCanaria.es@SD" tvg-logo="https://rtvc.es/archivos/2020/03/logo-mobilretina.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6244",Television Canaria (576p)
+#EXTINF:-1 tvg-id="TelevisionCanaria.es@SD" tvg-logo="https://rtvc.es/archivos/2020/03/logo-mobilretina.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6245",Television Canaria (576p)
 https://d1oyt3v08gcy18.cloudfront.net/index-events_audio.m3u8
-#EXTINF:-1 tvg-id="TelevisionCaribe.us@HD" tvg-logo="https://televisioncaribe.com/logo.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6245",Television Caribe (480p)
+#EXTINF:-1 tvg-id="TelevisionCaribe.us@HD" tvg-logo="https://televisioncaribe.com/logo.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6246",Television Caribe (480p)
 https://televisioncaribe.com/index_480.m3u8
-#EXTINF:-1 tvg-id="TelewizjaBiznesowa.pl@SD" tvg-logo="https://i.imgur.com/XC7i7ZL.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6249",Telewizja Biznesowa (540p)
+#EXTINF:-1 tvg-id="TelewizjaBiznesowa.pl@SD" tvg-logo="https://i.imgur.com/XC7i7ZL.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6250",Telewizja Biznesowa (540p)
 https://s-pl-01.mediatool.tv/playout/tbpl-abr/tracks-v3a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="TelewizjaImperium.pl@SD" tvg-logo="https://i.ibb.co/k2jQkHq/Cropped-mperiumczarne-768x243-1-1.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6250",Telewizja Imperium (360p)
+#EXTINF:-1 tvg-id="TelewizjaImperium.pl@SD" tvg-logo="https://i.ibb.co/k2jQkHq/Cropped-mperiumczarne-768x243-1-1.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6251",Telewizja Imperium (360p)
 https://str10.imperiummedia.pl/TVIMPERIUM/tracks-v3a1/mono.m3u8
-#EXTINF:-1 tvg-id="Telplus.ru@SD" tvg-logo="https://i.imgur.com/1zbcZ3p.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6256",Telplus (240p)
+#EXTINF:-1 tvg-id="Telplus.ru@SD" tvg-logo="https://i.imgur.com/1zbcZ3p.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6257",Telplus (240p)
 https://streaming.astrakhan.ru/telplushd/tracks-v5a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="TempoTV.tr@SD" tvg-logo="https://i.imgur.com/tZpx32y.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6258",Tempo TV (720p)
+#EXTINF:-1 tvg-id="TempoTV.tr@SD" tvg-logo="https://i.imgur.com/tZpx32y.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6259",Tempo TV (720p)
 https://live.artidijitalmedya.com/artidijital_tempotv/tempotv/playlist.m3u8
-#EXTINF:-1 tvg-id="TerraViva.br@SD" tvg-logo="https://i.imgur.com/wnYsE3O.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6261",Terra Viva (360p)
+#EXTINF:-1 tvg-id="TerraViva.br@SD" tvg-logo="https://i.imgur.com/wnYsE3O.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6262",Terra Viva (360p)
 https://9ada494d.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfVXBseW5rLU5ld2NvX0hMUw/1ebe169a-6a95-42c4-8fcd-35cf0e43f66c/0.m3u8
-#EXTINF:-1 tvg-id="Téva.fr" tvg-logo="https://i.imgur.com/kDW0hN5.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="Teva.fr@SD" tvg-chno="6263",Teva (540p)
+#EXTINF:-1 tvg-id="Téva.fr" tvg-logo="https://i.imgur.com/kDW0hN5.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="Teva.fr@SD" tvg-chno="6264",Teva (540p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/teva/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TeveVidaNetwork.us@SD" tvg-logo="https://i.imgur.com/lCpf5P1.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6265",Teve Vida Network (480p)
+#EXTINF:-1 tvg-id="TeveVidaNetwork.us@SD" tvg-logo="https://i.imgur.com/lCpf5P1.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6266",Teve Vida Network (480p)
 https://5bf8041cb3fed.streamlock.net/Tevevida/Tevevida/.m3u8
-#EXTINF:-1 tvg-id="TF1.fr" tvg-logo="https://photos.tf1.fr/0/40/logo-tf1-2020-min-1c7c27-a19dbf-0@1x.avif" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TF1.fr@SD" tvg-chno="6269",TF1 (360p)
+#EXTINF:-1 tvg-id="TF1.fr" tvg-logo="https://photos.tf1.fr/0/40/logo-tf1-2020-min-1c7c27-a19dbf-0@1x.avif" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TF1.fr@SD" tvg-chno="6270",TF1 (360p)
 https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/tf1/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 tvg-id="TFX.fr" tvg-logo="https://i.imgur.com/d91GcVf.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TFX.fr@SD" tvg-chno="6270",TFX (360p)
+#EXTINF:-1 tvg-id="TFX.fr" tvg-logo="https://i.imgur.com/d91GcVf.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TFX.fr@SD" tvg-chno="6271",TFX (360p)
 https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/tfx/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 tvg-name="TG Norba 24" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Tg_norba24.png/500px-Tg_norba24.png" tvg-id="TGNorba24.it" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-language="it" tvg-chno="6271",TG Norba 24 (432p)
+#EXTINF:-1 tvg-name="TG Norba 24" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Tg_norba24.png/500px-Tg_norba24.png" tvg-id="TGNorba24.it" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-language="it" tvg-chno="6272",TG Norba 24 (432p)
 https://live-telenorba.cdn.netrw.it/telenorba/hls/ccr/tgnorba/media-video-stream-3.m3u8
-#EXTINF:-1 tvg-name="TGS Telegiornale di Sicilia" tvg-logo="https://hostux.pics/images/2026/09/11/29_tgs_telegiornale_di_sicilia6c915db0091ed7a6.png" tvg-chno="6273" tvg-country="it" group-title="سرگرمی انگلیسی و سایر",TGS Telegiornale di Sicilia
+#EXTINF:-1 tvg-name="TGS Telegiornale di Sicilia" tvg-logo="https://hostux.pics/images/2026/09/11/29_tgs_telegiornale_di_sicilia6c915db0091ed7a6.png" tvg-chno="6274" tvg-country="it" group-title="سرگرمی انگلیسی و سایر",TGS Telegiornale di Sicilia
 https://stream9.xdevel.com/video1s975436-830/stream/playlist.m3u8
-#EXTINF:-1 tvg-id="TheCW.us@WWBT" tvg-name="The CW (WWBT)" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/The_CW_2024.svg/960px-The_CW_2024.svg.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6275",The CW (480p)
+#EXTINF:-1 tvg-id="TheCW.us@WWBT" tvg-name="The CW (WWBT)" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/The_CW_2024.svg/960px-The_CW_2024.svg.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6276",The CW (480p)
 https://amg00312-amg00312c35-amgplt0022.playout.now3.amagi.tv/ts-us-e2-n2/playlist/amg00312-amg00312c35-amgplt0022/6f768c60-ff81-11f1-bae2-522802e04432/117/848x480_1481634/index.m3u8
-#EXTINF:-1 tvg-id="TheGrahamNortonShow.uk@SD" tvg-logo="https://image.tmdb.org/t/p/w500/xZkWYamzlT6nFu9MI2Rr6NkjedX.png" tvg-country="uk" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6278",The Graham Norton Show (480p)
+#EXTINF:-1 tvg-id="TheGrahamNortonShow.uk@SD" tvg-logo="https://image.tmdb.org/t/p/w500/xZkWYamzlT6nFu9MI2Rr6NkjedX.png" tvg-country="uk" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6279",The Graham Norton Show (480p)
 https://amg00654-itv-amg00654c35-rakuten-gb-7598.playouts.now.amagi.tv/playlist480_p.m3u8
-#EXTINF:-1 tvg-id="TheHillTV.us@SD" tvg-name="The Hill TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Ioh5xbx.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6279",The Hill TV (576p)
+#EXTINF:-1 tvg-id="TheHillTV.us@SD" tvg-name="The Hill TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Ioh5xbx.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6280",The Hill TV (576p)
 https://linear-1178.frequency.stream/mt/vizio/1178/hls/master/playlist_1024x576.m3u8
-#EXTINF:-1 tvg-id="Tivi6.tr@SD" tvg-logo="https://i.imgur.com/Mbi0jbz.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6296",Tivi 6 (720p)
+#EXTINF:-1 tvg-id="Tivi6.tr@SD" tvg-logo="https://i.imgur.com/Mbi0jbz.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6297",Tivi 6 (720p)
 https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/playlist.m3u8
-#EXTINF:-1 tvg-id="TJC.HD.uk" tvg-logo="https://i.imgur.com/fk5rEje.png" tvg-country="uk" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TJC.uk@SD" tvg-chno="6297",TJC (270p)
+#EXTINF:-1 tvg-id="TJC.HD.uk" tvg-logo="https://i.imgur.com/fk5rEje.png" tvg-country="uk" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TJC.uk@SD" tvg-chno="6298",TJC (270p)
 https://cdn-shop-lc-01.akamaized.net/Content/HLS_HLS/Live/channel(TJCOTT)/01.m3u8
-#EXTINF:-1 tvg-id="TLN.ca@KQSL" tvg-name="TLN (KQSL)" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/TLN_2015.png/500px-TLN_2015.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="6301",TLN (720p)
+#EXTINF:-1 tvg-id="TLN.ca@KQSL" tvg-name="TLN (KQSL)" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/TLN_2015.png/500px-TLN_2015.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="6302",TLN (720p)
 https://uni01rtmp.tulix.tv/kqsltv/kqsltv/chunklist_w229105369.m3u8
-#EXTINF:-1 tvg-id="TLNMediaChicago.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6302",TLN Media Chicago (360p)
+#EXTINF:-1 tvg-id="TLNMediaChicago.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6303",TLN Media Chicago (360p)
 https://stream.fuelmedia.io/play/media-fast/4595c48d-912c-4c03-95b3-d27472b7e66d/cb165faa-41c9-42ad-83ee-ad5ca9fb927c/6S600K360AWS/content.m3u8
-#EXTINF:-1 tvg-id="TLNMediaSanFrancisco.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6303",TLN Media San Francisco (360p)
+#EXTINF:-1 tvg-id="TLNMediaSanFrancisco.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6304",TLN Media San Francisco (360p)
 https://stream.fuelmedia.io/play/media-fast/cefe5b97-793e-49ad-8948-04ef1123ac45/b29d27bb-88af-42d1-937a-5bdf76b71c17/6S600K360AWS/content.m3u8
-#EXTINF:-1 tvg-id="TMC.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/5/54/TMC_logo.svg/960px-TMC_logo.svg.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TMC.fr@SD" tvg-chno="6305",TMC (360p)
+#EXTINF:-1 tvg-id="TMC.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/5/54/TMC_logo.svg/960px-TMC_logo.svg.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TMC.fr@SD" tvg-chno="6306",TMC (360p)
 https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/tmc_fr/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 tvg-id="TMZ.us@SD" tvg-name="TMZ" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/eLIe7Va.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6306",TMZ (360p)
+#EXTINF:-1 tvg-id="TMZ.us@SD" tvg-name="TMZ" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/eLIe7Va.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6307",TMZ (360p)
 https://pb-ryciga1q62u8o.akamaized.net/TMZ360P.m3u8
-#EXTINF:-1 tvg-name="TN Live" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-cz.png" tvg-chno="6307" tvg-country="cz" group-title="سرگرمی انگلیسی و سایر",TN Live (360p)
+#EXTINF:-1 tvg-name="TN Live" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-cz.png" tvg-chno="6308" tvg-country="cz" group-title="سرگرمی انگلیسی و سایر",TN Live (360p)
 https://sktv.mxnticek.eu/new/proxy.php?url=https%3A%2F%2Fnova-ott-live-tn-sec.ssl.cdn.cra.cz%2Fr24F7uKtSVG_yM5blbD-Ng%3D%3D%2C1798115684%2Fchannels%2Fnova-news%2Fplaylist%2Fcze%2Flive_lq.m3u8%3FoffsetSeconds%3D0%26url%3D0&ref=https%3A%2F%2Fmediatn.cms.nova.cz%2F
-#EXTINF:-1 tvg-id="TNE.cl@SD" tvg-logo="https://i.imgur.com/8QbvXva.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6308",TNE (720p)
+#EXTINF:-1 tvg-id="TNE.cl@SD" tvg-logo="https://i.imgur.com/8QbvXva.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6309",TNE (720p)
 https://v2.tustreaming.cl/tnetv/index.m3u8
-#EXTINF:-1 tvg-id="TNT.ru@SD" tvg-logo="https://i.imgur.com/T4A6rEI.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6309",TNT (360p)
+#EXTINF:-1 tvg-id="TNT.ru@SD" tvg-logo="https://i.imgur.com/T4A6rEI.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6310",TNT (360p)
 https://streaming.thestream.cyou/live/38-req_offset_28000000-req_window_0-2k_v5.m3u8
-#EXTINF:-1 tvg-id="TNVTatarstan.ru@SD" tvg-logo="https://i.imgur.com/58u9TQT.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6314",TNV-Tatarstan (480p)
+#EXTINF:-1 tvg-id="TNVTatarstan.ru@SD" tvg-logo="https://i.imgur.com/58u9TQT.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6315",TNV-Tatarstan (480p)
 https://user91229.clients-cdnnow.ru/hls/user91229_1_480/index.m3u8
-#EXTINF:-1 tvg-id="TOP.CHANNEL.gr" tvg-logo="https://i.imgur.com/SfV2gJg.png" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TopChannel.gr@SD" tvg-chno="6319",Top Channel (720p)
+#EXTINF:-1 tvg-id="TOP.CHANNEL.gr" tvg-logo="https://i.imgur.com/SfV2gJg.png" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TopChannel.gr@SD" tvg-chno="6320",Top Channel (720p)
 https://fr.crystalweb.net:1936/topchannel/topchannel/chunklist_w971982498.m3u8
-#EXTINF:-1 tvg-id="Toute.l'Histoire.fr" tvg-logo="https://i.imgur.com/xRfyQYn.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ToutelHistoire.fr@SD" tvg-chno="6323",Toute l'Histoire (540p)
+#EXTINF:-1 tvg-id="Toute.l'Histoire.fr" tvg-logo="https://i.imgur.com/xRfyQYn.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ToutelHistoire.fr@SD" tvg-chno="6324",Toute l'Histoire (540p)
 https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/toute_lhistoire/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="Trece.co@SD" tvg-logo="https://i.imgur.com/jsuXXIg.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6328",Trece (720p)
+#EXTINF:-1 tvg-id="Trece.co@SD" tvg-logo="https://i.imgur.com/jsuXXIg.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6329",Trece (720p)
 https://liveingesta118.cdnmedia.tv/trecetvlive/rtmp01-1500/chunklist.m3u8|user-agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F83.0.4103.97+Safari%2F537.36+CrKey%2F1.44.191160
-#EXTINF:-1 tvg-id="TRT.1.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRT1.tr@HD" tvg-chno="6332",TRT 1 (360p)
+#EXTINF:-1 tvg-id="TRT.1.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/TRT_1_logo_%282021-%29.svg/960px-TRT_1_logo_%282021-%29.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRT1.tr@HD" tvg-chno="6333",TRT 1 (360p)
 https://tv-trt1.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="444108" tvg-logo="https://i.imgur.com/iOCQdyD.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRT2.tr@SD" tvg-chno="6333",TRT 2 (360p)
+#EXTINF:-1 tvg-id="444108" tvg-logo="https://i.imgur.com/iOCQdyD.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRT2.tr@SD" tvg-chno="6334",TRT 2 (360p)
 https://tv-trt2.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRT.AVAZ.HD.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRTAvaz.tr@SD" tvg-chno="6334",TRT Avaz (360p)
+#EXTINF:-1 tvg-id="TRT.AVAZ.HD.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TRT_Avaz_logo.svg/960px-TRT_Avaz_logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRTAvaz.tr@SD" tvg-chno="6335",TRT Avaz (360p)
 https://tv-trtavaz.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRT.KURDİ.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/TRT_Kurd%C3%AE_logo.svg/960px-TRT_Kurd%C3%AE_logo.svg.png" tvg-country="tr" tvg-language="kur" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRTKurdi.tr@SD" tvg-chno="6335",TRT Kurdi (360p)
+#EXTINF:-1 tvg-id="TRTGenc.tr@SD" tvg-logo="https://i.imgur.com/fCHQYWS.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6336",TRT Genc (360p)
+https://tv-trtgenc.medya.trt.com.tr/master_360.m3u8
+#EXTINF:-1 tvg-id="TRT.KURDİ.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/TRT_Kurd%C3%AE_logo.svg/960px-TRT_Kurd%C3%AE_logo.svg.png" tvg-country="tr" tvg-language="kur" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRTKurdi.tr@SD" tvg-chno="6337",TRT Kurdi (360p)
 https://tv-trtkurdi.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-name="TRT Müzik" tvg-logo="https://i.imgur.com/fIVFCEd.png" tvg-chno="6336" tvg-country="tr" group-title="سرگرمی انگلیسی و سایر" tvg-id="TRT.MÜZİK.tr",TRT Müzik (360p)
+#EXTINF:-1 tvg-name="TRT Müzik" tvg-logo="https://i.imgur.com/fIVFCEd.png" tvg-chno="6338" tvg-country="tr" group-title="سرگرمی انگلیسی و سایر" tvg-id="TRT.MÜZİK.tr",TRT Müzik (360p)
 https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRT.TÜRK.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/TRT_T%C3%BCrk_logo.svg/960px-TRT_T%C3%BCrk_logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRTTurk.tr@SD" tvg-chno="6337",TRT Turk (540p)
+#EXTINF:-1 tvg-id="TRT.TÜRK.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/TRT_T%C3%BCrk_logo.svg/960px-TRT_T%C3%BCrk_logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TRTTurk.tr@SD" tvg-chno="6339",TRT Turk (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/trt_turk/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TsargradTV.ru@SD" tvg-logo="https://i.imgur.com/34RINpb.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6340",Tsargrad TV (360p)
+#EXTINF:-1 tvg-id="TsargradTV.ru@SD" tvg-logo="https://i.imgur.com/34RINpb.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6342",Tsargrad TV (360p)
 https://river-1.rutube.ru/stream/genetta-320.m9.rutube.ru/AR-fem9pYxo5YAcDnB2jIg/1798561814/91815da4edb167b5bd617bae490e57da/360p_stream.m3u8
-#EXTINF:-1 tvg-id="TSC.ca2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/TSC_logo.svg/960px-TSC_logo.svg.png" tvg-country="ca" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TSC.ca@SD" tvg-chno="6341",TSC (720p)
+#EXTINF:-1 tvg-id="TSC.ca2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/TSC_logo.svg/960px-TSC_logo.svg.png" tvg-country="ca" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TSC.ca@SD" tvg-chno="6343",TSC (720p)
 https://tscamd.akamaized.net/hls/live/503340/TSCLive/audio_0_eng/audio_0_eng.m3u8
-#EXTINF:-1 tvg-id="TSTV.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6342",TSTV (226p)
+#EXTINF:-1 tvg-id="TSTV.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6344",TSTV (226p)
 https://reflector.watchtstv.com/hls/livestream_low/index.m3u8
-#EXTINF:-1 tvg-id="TuUniversoTV.co@SD" tvg-logo="https://i.imgur.com/e6esjLZ.jpg" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6344",Tu Universo TV (720p)
+#EXTINF:-1 tvg-id="TuUniversoTV.co@SD" tvg-logo="https://i.imgur.com/e6esjLZ.jpg" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6346",Tu Universo TV (720p)
 https://5bf8041cb3fed.streamlock.net/TUUNIVERSOTV/TUUNIVERSOTV/chunklist_w568756546.m3u8
-#EXTINF:-1 tvg-id="TuyaLaJandaTelevision.es@SD" tvg-logo="https://tuyatv.com/wp-content/uploads/2023/11/Tuya-TV-La-Janda-en-directo-Online-1-400x225.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6346",Tuya La Janda Television (480p)
+#EXTINF:-1 tvg-id="TuyaLaJandaTelevision.es@SD" tvg-logo="https://tuyatv.com/wp-content/uploads/2023/11/Tuya-TV-La-Janda-en-directo-Online-1-400x225.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6348",Tuya La Janda Television (480p)
 https://nimble.tuyapro.es/app/tv-480/playlist.m3u8
-#EXTINF:-1 tvg-id="TV1.tr@SD" tvg-logo="https://i.imgur.com/8CtrYVb.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6347",TV 1 (720p)
+#EXTINF:-1 tvg-id="TV1.tr@SD" tvg-logo="https://i.imgur.com/8CtrYVb.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6349",TV 1 (720p)
 https://edge.taksimbilisim.com/tv1/bant1/playlist.m3u8
-#EXTINF:-1 tvg-id="TV1Oberosterreich.at@SD" tvg-logo="https://i.imgur.com/KbMkEIn.png" tvg-country="at" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6348",TV 1 Oberosterreich (360p)
+#EXTINF:-1 tvg-id="TV1Oberosterreich.at@SD" tvg-logo="https://i.imgur.com/KbMkEIn.png" tvg-country="at" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6350",TV 1 Oberosterreich (360p)
 https://streaming10.huberwebmedia.at/LiveApp/streams/238985177034727564068269_360p500kbps.m3u8
-#EXTINF:-1 tvg-id="TV100.gr" tvg-logo="https://i.imgur.com/OBH2DfE.png" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TV100.gr@SD" tvg-chno="6349",TV 100 (480p)
+#EXTINF:-1 tvg-id="TV100.gr" tvg-logo="https://i.imgur.com/OBH2DfE.png" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TV100.gr@SD" tvg-chno="6351",TV 100 (480p)
 https://gwebstream.net/hls/stream_1.m3u8
-#EXTINF:-1 tvg-id="TV2Bornholm.dk@SD" tvg-logo="https://i.imgur.com/cEOpXU6.png" tvg-country="dk" tvg-language="dan" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6351",TV 2/Bornholm (270p)
+#EXTINF:-1 tvg-id="TV2Bornholm.dk@SD" tvg-logo="https://i.imgur.com/cEOpXU6.png" tvg-country="dk" tvg-language="dan" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6353",TV 2/Bornholm (270p)
 https://livecdn.euw1-0005.jwplive.com/live/sites/J42OBHtp/media/vvNWt4O9/live.isml/live-video=600000.m3u8
-#EXTINF:-1 tvg-id="TV264.tr@SD" tvg-logo="https://i.imgur.com/tudXdOZ.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6352",TV 264 (540p)
+#EXTINF:-1 tvg-id="TV264.tr@SD" tvg-logo="https://i.imgur.com/tudXdOZ.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6354",TV 264 (540p)
 https://b01c02nl.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee244263fd6d.smil/mt_1.m3u8
-#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-logo="https://i.imgur.com/UpsQsbd.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6353",TV 4 (720p)
+#EXTINF:-1 tvg-id="TV4.tr@SD" tvg-logo="https://i.imgur.com/UpsQsbd.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6355",TV 4 (720p)
 https://tv4-live.lg.mncdn.com/tv4_turkmedya/live_480p1250000kbps/index.m3u8
-#EXTINF:-1 tvg-id="TV41.tr@SD" tvg-logo="https://i.imgur.com/6T472LM.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6354",TV 41 (720p)
+#EXTINF:-1 tvg-id="TV41.tr@SD" tvg-logo="https://i.imgur.com/6T472LM.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6356",TV 41 (720p)
 https://live.artidijitalmedya.com/artidijital_tv41/tv41/playlist.m3u8
-#EXTINF:-1 tvg-id="TV42.tr@SD" tvg-logo="https://www.tv42.com.tr/logo.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6355",TV 42 (1080p)
+#EXTINF:-1 tvg-id="TV42.tr@SD" tvg-logo="https://www.tv42.com.tr/logo.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6357",TV 42 (1080p)
 https://canliyayin.tv42.com.tr/memfs/0c8c4bc7-550a-4239-8e3d-6f4d768391bb.m3u8
-#EXTINF:-1 tvg-id="TVAlmassora.es@SD" tvg-logo="https://i.imgur.com/syeJXGh.png" tvg-country="es" tvg-language="cat" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6360",TV Almassora (480p)
+#EXTINF:-1 tvg-id="TVAlmassora.es@SD" tvg-logo="https://i.imgur.com/syeJXGh.png" tvg-country="es" tvg-language="cat" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6362",TV Almassora (480p)
 https://play.turesportmedia.com/hls/abr_tvalmassora/2_5/index.m3u8?tkn=2998265321
-#EXTINF:-1 tvg-id="TVArapuan.br@SD" tvg-logo="https://i.imgur.com/3395A2h.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6366",TV Arapuan (720p)
+#EXTINF:-1 tvg-id="TVArapuan.br@SD" tvg-logo="https://i.imgur.com/3395A2h.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6368",TV Arapuan (720p)
 https://5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/chunklist_w606493919_b1131072.m3u8
-#EXTINF:-1 tvg-id="TV.Brasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVBrasil.br@SD" tvg-chno="6370",TV Brasil (480p)
+#EXTINF:-1 tvg-id="TV.Brasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVBrasil.br@SD" tvg-chno="6372",TV Brasil (480p)
 https://cdn-6.nxplay.com.br/TV_BRASIL/tracks-v1a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="TV.Breizh.fr" tvg-logo="https://i.imgur.com/O8W4yhn.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVBreizh.fr@SD" tvg-chno="6371",TV Breizh (540p)
+#EXTINF:-1 tvg-id="TV.Breizh.fr" tvg-logo="https://i.imgur.com/O8W4yhn.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVBreizh.fr@SD" tvg-chno="6373",TV Breizh (540p)
 https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/tv_breizh/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TVCampane1.it@SD" tvg-logo="https://i.imgur.com/GsdVpll.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6377",TV Campane 1 (720p)
+#EXTINF:-1 tvg-id="TVCampane1.it@SD" tvg-logo="https://i.imgur.com/GsdVpll.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6379",TV Campane 1 (720p)
 https://eu1.servers10.com:8081/8032/index.m3u8
-#EXTINF:-1 tvg-id="TVCentr.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/72/TV_Tsentr_2013_Logo.svg" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6381",TV Centr (480p)
+#EXTINF:-1 tvg-id="TVCentr.ru@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/72/TV_Tsentr_2013_Logo.svg" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6383",TV Centr (480p)
 https://tvc-hls.cdnvideo.ru/tvc-res/smil:vd9221.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="TVComunitaria.br@SD" tvg-logo="https://i.imgur.com/uxefHY3.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6384",TV Comunitaria (360p)
+#EXTINF:-1 tvg-id="TVComunitaria.br@SD" tvg-logo="https://i.imgur.com/uxefHY3.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6386",TV Comunitaria (360p)
 https://5b7f3c45ab7c2.streamlock.net/8008/smil:8008.smil/chunklist_w145672747_b1000000_slen.m3u8
-#EXTINF:-1 tvg-id="TVCuatro41.mx" tvg-name="TV Cuatro 4.1" tvg-country="mx" tvg-language="es" tvg-logo="https://i.imgur.com/Of044Jx.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="6386",TV Cuatro 4.1 (240p)
+#EXTINF:-1 tvg-id="TVCuatro41.mx" tvg-name="TV Cuatro 4.1" tvg-country="mx" tvg-language="es" tvg-logo="https://i.imgur.com/Of044Jx.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="6388",TV Cuatro 4.1 (240p)
 https://5f1af61612fb5.streamlock.net/tv4/videotv4/chunklist_w18963547.m3u8
-#EXTINF:-1 tvg-id="TVCultura.br@SD" tvg-logo="https://i.ibb.co/nm0jXMM/cultura-3x.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6387",TV Cultura
+#EXTINF:-1 tvg-id="TVCultura.br@SD" tvg-logo="https://i.ibb.co/nm0jXMM/cultura-3x.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6389",TV Cultura
 https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
-#EXTINF:-1 tvg-id="TVGloboSaoPaulo.br@SD" tvg-logo="https://i.imgur.com/OoSUg78.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6396",TV Globo Sao Paulo (480p)
+#EXTINF:-1 tvg-id="TVGloboSaoPaulo.br@SD" tvg-logo="https://i.imgur.com/OoSUg78.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6398",TV Globo Sao Paulo (480p)
 https://cdn-6.nxplay.com.br/GLOBO_SP_TK/tracks-v2a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="TVIngolstadt.de@SD" tvg-logo="https://i.imgur.com/Ymh11VV.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6402",TV Ingolstadt (480p)
+#EXTINF:-1 tvg-id="TVIngolstadt.de@SD" tvg-logo="https://i.imgur.com/Ymh11VV.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6404",TV Ingolstadt (480p)
 https://stream01.welocal.stream/stream/fhd-tvingolstadt_44349/ngrp:stream_all/chunklist_b946000.m3u8
-#EXTINF:-1 tvg-id="TVKeszthely.hu@SD" tvg-logo="https://i.imgur.com/2LE8xSW.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6405",TV Keszthely (360p)
+#EXTINF:-1 tvg-id="TVKeszthely.hu@SD" tvg-logo="https://i.imgur.com/2LE8xSW.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6407",TV Keszthely (360p)
 https://cloudfront44.lexanetwork.com:1344/freerelay/keszthelyivtv.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Tv Luna Napoli" tvg-logo="https://i.imgur.com/jxhuoyE.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6409",Tv Luna Napoli (480p)
+#EXTINF:-1 tvg-name="Tv Luna Napoli" tvg-logo="https://i.imgur.com/jxhuoyE.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6411",Tv Luna Napoli (480p)
 https://diretta.arcapuglia.it:8080/live/teleluna/sd/prog.m3u8
-#EXTINF:-1 tvg-id="TVLux.be@SD" tvg-logo="https://i.imgur.com/ljbdWkC.png" tvg-country="be" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6410",TV Lux (324p)
+#EXTINF:-1 tvg-id="TVLux.be@SD" tvg-logo="https://i.imgur.com/ljbdWkC.png" tvg-country="be" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6412",TV Lux (324p)
 https://dlgt0tdl2hpq3.cloudfront.net/rtbf/clr-rtbf/764748cd/video-576x324p25-800/index.m3u8
-#EXTINF:-1 tvg-id="TVMaanaim.br@SD" tvg-logo="https://i.imgur.com/PZhdHvf.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6411",TV Maanaim (480p)
+#EXTINF:-1 tvg-id="TVMaanaim.br@SD" tvg-logo="https://i.imgur.com/PZhdHvf.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6413",TV Maanaim (480p)
 https://cpbr.appflux.com.br:2000/hls/maranatalive1/480p.m3u8
-#EXTINF:-1 tvg-id="TVMana1.pt@SD" tvg-logo="https://i.imgur.com/6jNqpTP.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6414",TV Mana 1 (720p)
+#EXTINF:-1 tvg-id="TVMana1.pt@SD" tvg-logo="https://i.imgur.com/6jNqpTP.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6416",TV Mana 1 (720p)
 https://w1.manasat.com/tvmana-1/smil:tvmana-1.smil/chunklist_w2144066248_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVMana2.pt@SD" tvg-logo="https://i.imgur.com/VYNjVov.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6415",TV Mana 2 (720p)
+#EXTINF:-1 tvg-id="TVMana2.pt@SD" tvg-logo="https://i.imgur.com/VYNjVov.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6417",TV Mana 2 (720p)
 https://w1.manasat.com/tvmana-2/smil:tvmana-2.smil/chunklist_w853719095_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVManaBrasil.pt@SD" tvg-logo="https://i.imgur.com/AFb712e.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6416",TV Mana Brasil (720p)
+#EXTINF:-1 tvg-id="TVManaBrasil.pt@SD" tvg-logo="https://i.imgur.com/AFb712e.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6418",TV Mana Brasil (720p)
 https://w1.manasat.com/tvmana-brasil/smil:tvmana-brasil.smil/chunklist_w1098018766_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVManaEnglish.pt@SD" tvg-logo="https://i.imgur.com/I66IkCw.png" tvg-country="pt" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6417",TV Mana English (720p)
+#EXTINF:-1 tvg-id="TVManaEnglish.pt@SD" tvg-logo="https://i.imgur.com/I66IkCw.png" tvg-country="pt" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6419",TV Mana English (720p)
 https://w1.manasat.com/tvmana-english/smil:tvmana-english.smil/chunklist_w937697144_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVManaEspanhol.pt@SD" tvg-logo="https://i.imgur.com/sUlrSwP.png" tvg-country="pt" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6418",TV Mana Espanhol (720p)
+#EXTINF:-1 tvg-id="TVManaEspanhol.pt@SD" tvg-logo="https://i.imgur.com/sUlrSwP.png" tvg-country="pt" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6420",TV Mana Espanhol (720p)
 https://w1.manasat.com/tvmana-espanol/smil:tvmana-espanol.smil/chunklist_w1074510125_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVManaRusskiy.pt@SD" tvg-logo="https://i.imgur.com/fACHqmY.png" tvg-country="pt" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6419",TV Mana Russkiy (720p)
+#EXTINF:-1 tvg-id="TVManaRusskiy.pt@SD" tvg-logo="https://i.imgur.com/fACHqmY.png" tvg-country="pt" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6421",TV Mana Russkiy (720p)
 https://w1.manasat.com/tvmana-leste/smil:tvmana-leste.smil/chunklist_w1115845470_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVMarLaPaz.mx@SD" tvg-logo="https://i.imgur.com/z9iVlMn.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6420",TV Mar La Paz (720p)
+#EXTINF:-1 tvg-id="TVMarLaPaz.mx@SD" tvg-logo="https://i.imgur.com/z9iVlMn.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6422",TV Mar La Paz (720p)
 https://5fc584f3f19c9.streamlock.net/tvmarlapaz/smil:tvmarlapaz.smil/chunklist_w420276390_b1428000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-logo="https://i.imgur.com/9d9vBN7.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6423",TV Marajoara (720p)
+#EXTINF:-1 tvg-id="TVMarajoara.br@SD" tvg-logo="https://i.imgur.com/9d9vBN7.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6425",TV Marajoara (720p)
 https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/chunklist_w44494221.m3u8
-#EXTINF:-1 tvg-id="TVMegaBrejo.br@HD" tvg-logo="https://i.postimg.cc/C57vfsDw/Whats-App-Image-2026-11-30-at-21-30-08.jpg" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6425",TV Mega Brejo (720p)
+#EXTINF:-1 tvg-id="TVMegaBrejo.br@HD" tvg-logo="https://i.postimg.cc/C57vfsDw/Whats-App-Image-2026-11-30-at-21-30-08.jpg" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6427",TV Mega Brejo (720p)
 https://video11.logicahost.com.br/megabrejo/megabrejo/main_stream.m3u8
-#EXTINF:-1 tvg-id="TVMetropole.br@SD" tvg-logo="https://i.imgur.com/bJyjLpg.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6426",TV Metropole (720p)
+#EXTINF:-1 tvg-id="TVMetropole.br@SD" tvg-logo="https://i.imgur.com/bJyjLpg.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6428",TV Metropole (720p)
 https://cdn-fundacao-2110.ciclano.io:1443/fundacao-2110/fundacao-2110/chunklist_w1248275431.m3u8
-#EXTINF:-1 tvg-id="TVNorteChiclayo.pe@SD" tvg-logo="https://i.imgur.com/0fg6m2L.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6431",TV Norte Chiclayo (720p)
+#EXTINF:-1 tvg-id="TVNorteChiclayo.pe@SD" tvg-logo="https://i.imgur.com/0fg6m2L.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6433",TV Norte Chiclayo (720p)
 https://live-evg5.tv360.bitel.com.pe/bitel/tvnorte/chunks.m3u8
-#EXTINF:-1 tvg-name="TV Nova" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-cz.png" tvg-id="tvnova.cz" tvg-chno="6432" tvg-country="cz" group-title="سرگرمی انگلیسی و سایر" tvg-language="cs",TV Nova (432p)
+#EXTINF:-1 tvg-name="TV Nova" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-cz.png" tvg-id="tvnova.cz" tvg-chno="6434" tvg-country="cz" group-title="سرگرمی انگلیسی و سایر" tvg-language="cs",TV Nova (432p)
 https://sktv.mxnticek.eu/new/proxy.php?url=https%3A%2F%2Fnova-ott-live-avod-sec.ssl.cdn.cra.cz%2FIMCRdS8fuhMkHbiiSYXF7Q%3D%3D%2C1798055769%2Fchannels%2Fnova_avod%2Fplaylist%2Fcze%2Flive_mq.m3u8%3FoffsetSeconds%3D0%26url%3D0&ref=https%3A%2F%2Fmedia.cms.nova.cz%2F
-#EXTINF:-1 tvg-id="TVPadreCicero.br@SD" tvg-logo="https://i.imgur.com/Y7b29VG.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6435",TV Padre Cicero (720p)
+#EXTINF:-1 tvg-id="TVPadreCicero.br@SD" tvg-logo="https://i.imgur.com/Y7b29VG.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6437",TV Padre Cicero (720p)
 https://video01.logicahost.com.br/tvpadrecicero/tvpadrecicero/main_stream.m3u8
-#EXTINF:-1 tvg-id="TV.Puls.pl" tvg-logo="https://i.imgur.com/gXA7pai.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPuls.pl@SD" tvg-chno="6445",TV Puls (720p)
+#EXTINF:-1 tvg-id="TV.Puls.pl" tvg-logo="https://i.imgur.com/gXA7pai.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPuls.pl@SD" tvg-chno="6447",TV Puls (720p)
 https://edge01.cdn.emitel.pl/bpk-tv/Puls_HD/hbbtv-hls/Puls_HD-audio_198800_pol=196800-video=1169600.m3u8?mm_sp
-#EXTINF:-1 tvg-name="Tv Qui Modena" tvg-logo="https://i.imgur.com/4bOYlfg.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6446",Tv Qui Modena
+#EXTINF:-1 tvg-name="Tv Qui Modena" tvg-logo="https://i.imgur.com/4bOYlfg.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6448",Tv Qui Modena
 https://59d7d6f47d7fc.streamlock.net/tvqui/tvqui/playlist.m3u8
-#EXTINF:-1 tvg-id="TVRain.nl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Tvrain.svg/960px-Tvrain.svg.png" tvg-country="nl" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6448",TV Rain (480p)
+#EXTINF:-1 tvg-id="TVRain.nl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Tvrain.svg/960px-Tvrain.svg.png" tvg-country="nl" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6450",TV Rain (480p)
 https://wl.tvrain.tv/transcode/ngrp:ses_all/chunklist_b1628000.m3u8
-#EXTINF:-1 tvg-id="TVSenado.cl@SD" tvg-logo="https://i.imgur.com/CNUZ6ig.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6454",TV Senado (360p)
+#EXTINF:-1 tvg-id="TVSenado.cl@SD" tvg-logo="https://i.imgur.com/CNUZ6ig.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6456",TV Senado (360p)
 https://janus-tv-ply.senado.cl/playlist/stream.m3u8?s=lq&t=&id=93f28c21-970c-4692-aa74-f8457607d0d7&q=1&d=u
-#EXTINF:-1 tvg-name="TV Syd+" tvg-logo="https://i.imgur.com/k2jf591.png" tvg-id="TVSYD.dk" tvg-chno="6458" tvg-country="dk" group-title="سرگرمی انگلیسی و سایر" tvg-language="dan",TV SYD (270p)
+#EXTINF:-1 tvg-name="TV Syd+" tvg-logo="https://i.imgur.com/k2jf591.png" tvg-id="TVSYD.dk" tvg-chno="6460" tvg-country="dk" group-title="سرگرمی انگلیسی و سایر" tvg-language="dan",TV SYD (270p)
 https://livecdn.euw1-0005.jwplive.com/live/sites/ZzdficfW/media/bcZFHqNK/live.isml/live-video=600000.m3u8
-#EXTINF:-1 tvg-id="TVTerceiroAnjo.br@SD" tvg-logo="https://i.imgur.com/PExKWNv.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6459",TV Terceiro Anjo (720p)
+#EXTINF:-1 tvg-id="TVTerceiroAnjo.br@SD" tvg-logo="https://i.imgur.com/PExKWNv.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6461",TV Terceiro Anjo (720p)
 https://streamer1.streamhost.org/salive/GMI3anjoh/chunklist_w2049327913.m3u8
-#EXTINF:-1 tvg-id="TVUniversal.br@SD" tvg-logo="https://i.imgur.com/TIsk5zN.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6464",TV Universal (480p)
+#EXTINF:-1 tvg-id="TVUniversal.br@SD" tvg-logo="https://i.imgur.com/TIsk5zN.png" tvg-country="br" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6466",TV Universal (480p)
 https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/chunklist_dbcd5c4d-afb8-485d-a066-6dfbd9ca8cd9.m3u8
-#EXTINF:-1 tvg-id="TVPlus.cl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/TV%2B_%282018%29.png/960px-TV%2B_%282018%29.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6469",TV+ (480p)
+#EXTINF:-1 tvg-id="TVPlus.cl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/TV%2B_%282018%29.png/960px-TV%2B_%282018%29.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6471",TV+ (480p)
 https://jireh-8-hls-video-us-isp.dps.live/hls-video/ey6283je82983je9823je8jowowiekldk9838274/tvmas/tvmas.smil/tvmas/livestream2/chunks.m3u8?dpssid=b3f931d676fade40b026b331732da0a6&sid=c569acda7e9f8f708f015db9&ndvc=0
-#EXTINF:-1 tvg-id="TV38SudostNiedersachen.de@SD" tvg-logo="https://i.imgur.com/ob9JJPU.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6477",TV38 Sudost-Niedersachen (480p)
+#EXTINF:-1 tvg-id="TV38SudostNiedersachen.de@SD" tvg-logo="https://i.imgur.com/ob9JJPU.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6479",TV38 Sudost-Niedersachen (480p)
 https://h057.video-stream-hosting.de/tv38-live/_definst_/smil:livestream.smil/chunklist_w333225210_b1200000.m3u8?ref=
-#EXTINF:-1 tvg-name="TV3Cat" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/TV3CAT.svg/500px-TV3CAT.svg.png" tvg-id="TV3CAT.es" tvg-chno="6478" tvg-country="es" group-title="سرگرمی انگلیسی و سایر" tvg-language="cat",TV3CAT (480p)
+#EXTINF:-1 tvg-name="TV3Cat" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/TV3CAT.svg/500px-TV3CAT.svg.png" tvg-id="TV3CAT.es" tvg-chno="6480" tvg-country="es" group-title="سرگرمی انگلیسی و سایر" tvg-language="cat",TV3CAT (480p)
 https://directes3-tv-int.3catdirectes.cat/live-content/tvi-hls/bitrate_1.m3u8
-#EXTINF:-1 tvg-id="TV5Linares.cl@SD" tvg-logo="https://i.imgur.com/PNKlJBj.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6484",TV5 Linares (720p)
+#EXTINF:-1 tvg-id="TV5Linares.cl@SD" tvg-logo="https://i.imgur.com/PNKlJBj.png" tvg-country="cl" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6486",TV5 Linares (720p)
 https://v1.tustreaming.cl/tv5linares/index.m3u8
-#EXTINF:-1 tvg-id="TV5MondeEurope.fr@SD" tvg-logo="https://i.imgur.com/rPAbMSu.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6487",TV5Monde Europe (360p)
+#EXTINF:-1 tvg-id="TV5MondeEurope.fr@SD" tvg-logo="https://i.imgur.com/rPAbMSu.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6489",TV5Monde Europe (360p)
 https://702e2e484b144c71ba38bca0d41f37cd.msvdn.net/bpk-tv/TV5/default/TV5-video=812000.m3u8
-#EXTINF:-1 tvg-id="TV5MondeFranceBelgiumSwitzerlandMonaco.fr@SD" tvg-logo="https://i.imgur.com/WmRbudc.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6488",TV5Monde France Belgium Switzerland Monaco (540p)
+#EXTINF:-1 tvg-id="TV5MondeFranceBelgiumSwitzerlandMonaco.fr@SD" tvg-logo="https://i.imgur.com/WmRbudc.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6490",TV5Monde France Belgium Switzerland Monaco (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tv5_monde_fbs/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TV7Colmar.fr@SD" tvg-logo="https://i.imgur.com/kSdGi43.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6490",TV7 Colmar (576p)
+#EXTINF:-1 tvg-id="TV7Colmar.fr@SD" tvg-logo="https://i.imgur.com/kSdGi43.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6492",TV7 Colmar (576p)
 https://tv7.live-kd.com/live/tv7/livestream/chunklist_w417240098.m3u8
-#EXTINF:-1 tvg-id="TVEInternacionalEurope.es@SD" tvg-logo="https://i.ibb.co/RpKLCMvp/tve.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6501",TVE Internacional Europe (540p)
+#EXTINF:-1 tvg-id="TVEInternacionalEurope.es@SD" tvg-logo="https://i.ibb.co/RpKLCMvp/tve.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6503",TVE Internacional Europe (540p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/tve/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TVG2.es@SD" tvg-logo="https://i.imgur.com/yFy6gxg.png" tvg-country="es" tvg-language="glg" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6503",TVG2 (360p)
+#EXTINF:-1 tvg-id="TVG2.es@SD" tvg-logo="https://i.imgur.com/yFy6gxg.png" tvg-country="es" tvg-language="glg" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6505",TVG2 (360p)
 https://crtvg-tvg2.flumotion.cloud/crtvg/tvg2_low/chunks.m3u8
-#EXTINF:-1 tvg-id="TVI.HD.pt" tvg-logo="https://i.imgur.com/H9AZgJq.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVI.pt@SD" tvg-chno="6505",TVI (720p)
+#EXTINF:-1 tvg-id="TVI.HD.pt" tvg-logo="https://i.imgur.com/H9AZgJq.png" tvg-country="pt" tvg-language="pt" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVI.pt@SD" tvg-chno="6507",TVI (720p)
 https://raw.githubusercontent.com/thomraider12/canaistvpt/main/m3u8s/tvi.m3u8
-#EXTINF:-1 tvg-name="TVL (TV Libera Pistoia)" tvg-logo="https://i.imgur.com/07geF0L.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6509",TVL (TV Libera Pistoia) (720p)
+#EXTINF:-1 tvg-name="TVL (TV Libera Pistoia)" tvg-logo="https://i.imgur.com/07geF0L.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6511",TVL (TV Libera Pistoia) (720p)
 https://oj7lnw79lg82-hls-live.mariatvcdn.it/mariatvcdn/70564e1c6884c007c76f0c128d679eed.sdp/chunks.m3u8
-#EXTINF:-1 tvg-id="TVPCuliacan.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6525",TVP Culiacan (720p)
+#EXTINF:-1 tvg-id="TVPCuliacan.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6527",TVP Culiacan (720p)
 https://5ca3e84a76d30.streamlock.net/gpacifico1/smil:gpculiacan.smil/chunklist_w318842476_b1428000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVP.Dokument.pl" tvg-logo="https://i.imgur.com/oQUNtzs.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPDokument.pl@SD" tvg-chno="6526",TVP Dokument (226p)
+#EXTINF:-1 tvg-id="TVP.Dokument.pl" tvg-logo="https://i.imgur.com/oQUNtzs.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPDokument.pl@SD" tvg-chno="6528",TVP Dokument (226p)
 https://tvpi.bartek.lol/tvpdokument/p/video-2.m3u8
-#EXTINF:-1 tvg-id="TVP.Info.pl" tvg-logo="https://i.imgur.com/qXrrNxv.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPInfo.pl@SD" tvg-chno="6527",TVP Info (226p)
+#EXTINF:-1 tvg-id="TVP.Info.pl" tvg-logo="https://i.imgur.com/qXrrNxv.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPInfo.pl@SD" tvg-chno="6529",TVP Info (226p)
 https://tvpi.bartek.lol/tvpinfo/p/video-2.m3u8
-#EXTINF:-1 tvg-id="TVPLosMochis.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6528",TVP Los Mochis (720p)
+#EXTINF:-1 tvg-id="TVPLosMochis.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6530",TVP Los Mochis (720p)
 https://5ca3e84a76d30.streamlock.net/gpacifico2/mochis.smil/chunklist_w228332108_b1428000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVPMazatlan.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6529",TVP Mazatlan (720p)
+#EXTINF:-1 tvg-id="TVPMazatlan.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6531",TVP Mazatlan (720p)
 https://5ca3e84a76d30.streamlock.net/gpacifico4/smil:mazatlan.smil/chunklist_w1169771176_b1428000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVP.Nauka.pl" tvg-logo="https://i.imgur.com/ga5Z8jf.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPNauka.pl@SD" tvg-chno="6530",TVP Nauka (226p)
+#EXTINF:-1 tvg-id="TVP.Nauka.pl" tvg-logo="https://i.imgur.com/ga5Z8jf.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPNauka.pl@SD" tvg-chno="6532",TVP Nauka (226p)
 https://tvpi.bartek.lol/tvpnauka/p/video-2.m3u8
-#EXTINF:-1 tvg-id="TVPObregon.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6531",TVP Obregon (720p)
+#EXTINF:-1 tvg-id="TVPObregon.mx@SD" tvg-logo="https://i.imgur.com/uX1S3kt.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6533",TVP Obregon (720p)
 https://5ca3e84a76d30.streamlock.net/gpacifico3/obregon.smil/chunklist_w965902287_b1428000_sleng.m3u8
-#EXTINF:-1 tvg-id="TVP.Polonia.pl" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TVP_Polonia_Logo_2020.svg/960px-TVP_Polonia_Logo_2020.svg.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPPolonia.pl@SD" tvg-chno="6532",TVP Polonia (540p)
+#EXTINF:-1 tvg-id="TVP.Polonia.pl" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TVP_Polonia_Logo_2020.svg/960px-TVP_Polonia_Logo_2020.svg.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVPPolonia.pl@SD" tvg-chno="6534",TVP Polonia (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tvp_polonia/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TVP.1.pl" tvg-logo="https://i.imgur.com/ewpSjBs.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVP1.pl@SD" tvg-chno="6534",TVP1 (226p)
+#EXTINF:-1 tvg-id="TVP.1.pl" tvg-logo="https://i.imgur.com/ewpSjBs.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVP1.pl@SD" tvg-chno="6536",TVP1 (226p)
 https://tvpi.bartek.lol/tvp1/p/video-2.m3u8
-#EXTINF:-1 tvg-id="TVP.2.pl" tvg-logo="https://i.imgur.com/XxCc32B.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVP2.pl@SD" tvg-chno="6535",TVP2 (226p)
+#EXTINF:-1 tvg-id="TVP.2.pl" tvg-logo="https://i.imgur.com/XxCc32B.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVP2.pl@SD" tvg-chno="6537",TVP2 (226p)
 https://tvpi.bartek.lol/tvp2/p/video-2.m3u8
-#EXTINF:-1 tvg-id="TVR.1.ro" tvg-logo="https://i.imgur.com/CcUX1gB.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVR1.ro@SD" tvg-chno="6538",TVR 1 (480p)
+#EXTINF:-1 tvg-id="TVR.1.ro" tvg-logo="https://i.imgur.com/CcUX1gB.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVR1.ro@SD" tvg-chno="6540",TVR 1 (480p)
 https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/chunklist_b1600000.m3u8
-#EXTINF:-1 tvg-id="TVR.2.ro" tvg-logo="https://i.imgur.com/mKouHIZ.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVR2.ro@SD" tvg-chno="6539",TVR 2 (480p)
+#EXTINF:-1 tvg-id="TVR.2.ro" tvg-logo="https://i.imgur.com/mKouHIZ.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVR2.ro@SD" tvg-chno="6541",TVR 2 (480p)
 https://tvr-2.lg.mncdn.com/tvr2/smil:tvr2.smil/chunklist_b1250000.m3u8
-#EXTINF:-1 tvg-id="TVR.3.ro" tvg-logo="https://i.imgur.com/yHCuTap.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVR3.ro@SD" tvg-chno="6540",TVR 3 (480p)
+#EXTINF:-1 tvg-id="TVR.3.ro" tvg-logo="https://i.imgur.com/yHCuTap.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVR3.ro@SD" tvg-chno="6542",TVR 3 (480p)
 https://tvr-3.lg.mncdn.com/tvr3/smil:tvr3.smil/chunklist_b1300000.m3u8
-#EXTINF:-1 tvg-id="TVR.Cluj.ro" tvg-logo="https://i.imgur.com/RkDra93.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRCluj.ro@SD" tvg-chno="6541",TVR Cluj (480p)
+#EXTINF:-1 tvg-id="TVR.Cluj.ro" tvg-logo="https://i.imgur.com/RkDra93.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRCluj.ro@SD" tvg-chno="6543",TVR Cluj (480p)
 https://tvr-cluj.lg.mncdn.com/tvrcluj/smil:tvrcluj.smil/chunklist_b1250000.m3u8
-#EXTINF:-1 tvg-id="TVR.Craiova.ro" tvg-logo="https://i.imgur.com/vxWbQiy.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRCraiova.ro@SD" tvg-chno="6542",TVR Craiova (480p)
+#EXTINF:-1 tvg-id="TVR.Craiova.ro" tvg-logo="https://i.imgur.com/vxWbQiy.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRCraiova.ro@SD" tvg-chno="6544",TVR Craiova (480p)
 https://tvr-craiova.lg.mncdn.com/tvrcraiova/smil:tvrcraiova.smil/chunklist_b1250000.m3u8
-#EXTINF:-1 tvg-id="TVR.Cultural.ro" tvg-logo="https://i.imgur.com/U9i70C9.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRCultural.ro@SD" tvg-chno="6543",TVR Cultural (480p)
+#EXTINF:-1 tvg-id="TVR.Cultural.ro" tvg-logo="https://i.imgur.com/U9i70C9.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRCultural.ro@SD" tvg-chno="6545",TVR Cultural (480p)
 https://tvr-cultural.lg.mncdn.com/tvrcultural/smil:tvrcultural.smil/chunklist_b1300000.m3u8
-#EXTINF:-1 tvg-id="TVR.Iași.ro" tvg-logo="https://i.imgur.com/Kxkihds.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRIasi.ro@SD" tvg-chno="6544",TVR Iasi (480p)
+#EXTINF:-1 tvg-id="TVR.Iași.ro" tvg-logo="https://i.imgur.com/Kxkihds.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRIasi.ro@SD" tvg-chno="6546",TVR Iasi (480p)
 https://tvr-iasi.lg.mncdn.com/tvriasi/smil:tvriasi.smil/chunklist_b1250000.m3u8
-#EXTINF:-1 tvg-id="TVR.International.ro" tvg-logo="https://i.imgur.com/w28wcHs.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRInternational.ro@SD" tvg-chno="6545",TVR International (540p)
+#EXTINF:-1 tvg-id="TVR.International.ro" tvg-logo="https://i.imgur.com/w28wcHs.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRInternational.ro@SD" tvg-chno="6547",TVR International (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tvr_international/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="TVR.Târgu.Mureș.ro" tvg-logo="https://i.imgur.com/9Hptdqj.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRTarguMures.ro@SD" tvg-chno="6546",TVR Targu-Mures (480p)
+#EXTINF:-1 tvg-id="TVR.Târgu.Mureș.ro" tvg-logo="https://i.imgur.com/9Hptdqj.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRTarguMures.ro@SD" tvg-chno="6548",TVR Targu-Mures (480p)
 https://tvr-tgmures.lg.mncdn.com/tvrtgmures/smil:tvrtgmures.smil/chunklist_b1250000.m3u8
-#EXTINF:-1 tvg-id="TVR.Timișoara.ro" tvg-logo="https://i.imgur.com/0x6Edei.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRTimisoara.ro@SD" tvg-chno="6547",TVR Timisoara (480p)
+#EXTINF:-1 tvg-id="TVR.Timișoara.ro" tvg-logo="https://i.imgur.com/0x6Edei.png" tvg-country="ro" tvg-language="ro" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TVRTimisoara.ro@SD" tvg-chno="6549",TVR Timisoara (480p)
 https://tvr-timisoara.lg.mncdn.com/tvrtimisoara/smil:tvrtimisoara.smil/chunklist_b1250000.m3u8
-#EXTINF:-1 tvg-id="TVSConsumerDirect.us@SD" tvg-logo="https://www.watchyour.tv/channels/logo/tvs-consumer-direct.jpg" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6551",TVS Consumer Direct (720p)
+#EXTINF:-1 tvg-id="TVSConsumerDirect.us@SD" tvg-logo="https://www.watchyour.tv/channels/logo/tvs-consumer-direct.jpg" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6553",TVS Consumer Direct (720p)
 https://rpn.bozztv.com/gusa/gusa-ConsumerDirect/index.m3u8
-#EXTINF:-1 tvg-id="TVSFamilyChannel.us@SD" tvg-logo="https://i.imgur.com/Y3EV3DL.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6552",TVS Family Channel (360p)
+#EXTINF:-1 tvg-id="TVSFamilyChannel.us@SD" tvg-logo="https://i.imgur.com/Y3EV3DL.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6554",TVS Family Channel (360p)
 https://rpn.bozztv.com/gusa/gusa-TVSFamilyChannel/index.m3u8
-#EXTINF:-1 tvg-id="TVSFlashbackNetwork.us@SD" tvg-logo="https://www.watchyour.tv/channels/logo/tvs-flashback-network.jpg" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6553",TVS Flashback Network (360p)
+#EXTINF:-1 tvg-id="TVSFlashbackNetwork.us@SD" tvg-logo="https://www.watchyour.tv/channels/logo/tvs-flashback-network.jpg" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6555",TVS Flashback Network (360p)
 https://rpn.bozztv.com/gusa/gusa-TVSFlashback/index.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6554",TVS Frontier Network (360p)
+#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6556",TVS Frontier Network (360p)
 https://rpn.bozztv.com/gusa/gusa-tvsfrontier/index.m3u8
-#EXTINF:-1 tvg-id="TVSTelevisionNetwork.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6556",TVS Television Network (480p)
+#EXTINF:-1 tvg-id="TVSTelevisionNetwork.us@SD" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6558",TVS Television Network (480p)
 https://rpn.bozztv.com/gusa/gusa-tvstn/index.m3u8
-#EXTINF:-1 tvg-id="TVSAGovernmentChannel.us@SD" tvg-logo="https://i.imgur.com/3Om5TUc.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6557",TVSA Government Channel (720p)
+#EXTINF:-1 tvg-id="TVSAGovernmentChannel.us@SD" tvg-logo="https://i.imgur.com/3Om5TUc.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6559",TVSA Government Channel (720p)
 https://edge-f.swagit.com/live/sanantoniotx/live-1-a/chunklist.m3u8
-#EXTINF:-1 tvg-id="Twoja.TV.pl" tvg-logo="https://i.ibb.co/vxntQD60/twojatv-hd-online.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TwojaTV.pl@SD" tvg-chno="6560",Twoja.TV (270p)
+#EXTINF:-1 tvg-id="Twoja.TV.pl" tvg-logo="https://i.ibb.co/vxntQD60/twojatv-hd-online.png" tvg-country="pl" tvg-language="pl" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="TwojaTV.pl@SD" tvg-chno="6562",Twoja.TV (270p)
 https://stream.twoja.tv/ttv_hls/live_270p/index.m3u8
-#EXTINF:-1 tvg-id="U.ru@SD" tvg-logo="https://i.imgur.com/KDZvt0Q.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6561",U (360p)
+#EXTINF:-1 tvg-id="U.ru@SD" tvg-logo="https://i.imgur.com/KDZvt0Q.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6563",U (360p)
 https://river-1.rutube.ru/stream/genetta-330.m9.rutube.ru/QL4ndeLUDdpl8_MpEw2J2w/1798561671/5c9327074e25ca86f3111d4085cbbb65/360p_stream.m3u8
-#EXTINF:-1 tvg-name="UCV Televisión" tvg-logo="https://i.imgur.com/2VL4Pts.png" tvg-id="UCVTV.cl" tvg-chno="6564" tvg-country="cl" group-title="سرگرمی انگلیسی و سایر" tvg-language="es",UCV TV
+#EXTINF:-1 tvg-name="UCV Televisión" tvg-logo="https://i.imgur.com/2VL4Pts.png" tvg-id="UCVTV.cl" tvg-chno="6566" tvg-country="cl" group-title="سرگرمی انگلیسی و سایر" tvg-language="es",UCV TV
 https://unlimited1-cl-isp.dps.live/ucvtv2/ucvtv2.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="UltraTVPuebla.mx@SD" tvg-logo="https://www.ultralaradio.mx/sad/imagenes/sucursales/1.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6566",Ultra TV Puebla (720p)
+#EXTINF:-1 tvg-id="UltraTVPuebla.mx@SD" tvg-logo="https://www.ultralaradio.mx/sad/imagenes/sucursales/1.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6568",Ultra TV Puebla (720p)
 https://5e50264bd6766.streamlock.net/telemetrika2/smil:telemetrika2.smil/chunklist_w988942325_b1428000_sleng.m3u8
-#EXTINF:-1 tvg-id="UmbriaTV.it@SD" tvg-logo="https://i.imgur.com/olJIJ7c.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6568",Umbria TV (576p)
+#EXTINF:-1 tvg-id="UmbriaTV.it@SD" tvg-logo="https://i.imgur.com/olJIJ7c.png" tvg-country="it" tvg-language="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6570",Umbria TV (576p)
 https://umbriatv.stream.rubidia.it:8083/live/umbriatv/playlist.m3u8
-#EXTINF:-1 tvg-id="UMCTV.co@SD" tvg-logo="https://i.imgur.com/YQUK4wO.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6569",UMC TV (720p)
+#EXTINF:-1 tvg-id="UMCTV.co@SD" tvg-logo="https://i.imgur.com/YQUK4wO.png" tvg-country="co" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6571",UMC TV (720p)
 https://streaming5.globalhostla.com/rtplive/unamirad/chunklist_w1742597884.m3u8
-#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-logo="https://i.imgur.com/TLM592m.png" tvg-country="ar" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6574",Unife TV (720p)
+#EXTINF:-1 tvg-id="UnifeTV.ar@SD" tvg-logo="https://i.imgur.com/TLM592m.png" tvg-country="ar" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6576",Unife TV (720p)
 https://cdn.mycloudstream.io/hls/live/broadcast/pgv5kerk/index.m3u8
-#EXTINF:-1 tvg-id="UniMas.us@KFTRDT" tvg-logo="https://i.imgur.com/e3Z2wzG.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6576",UniMas (432p)
+#EXTINF:-1 tvg-id="UniMas.us@KFTRDT" tvg-logo="https://i.imgur.com/e3Z2wzG.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6578",UniMas (432p)
 https://streaming-live-fcdn.api.prd.univisionnow.com/kftr/kftr.isml/hls/kftr-audio_eng=64000-video=700000.m3u8
-#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="UniversTV.es@SD" tvg-logo="https://i.imgur.com/EW2bfix.png" tvg-country="es" tvg-language="es" tvg-chno="6585",Univers TV (720p)
+#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="UniversTV.es@SD" tvg-logo="https://i.imgur.com/EW2bfix.png" tvg-country="es" tvg-language="es" tvg-chno="6587",Univers TV (720p)
 https://cloud2.streaminglivehd.com:1936/universfaller/universfaller/playlist.m3u8
-#EXTINF:-1 tvg-id="UniversitariaTV.pe@SD" tvg-logo="https://i.imgur.com/OcDimHX.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6589",Universitaria TV (720p)
+#EXTINF:-1 tvg-id="UniversitariaTV.pe@SD" tvg-logo="https://i.imgur.com/OcDimHX.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6591",Universitaria TV (720p)
 https://live-evg11.tv360.bitel.com.pe/bitel/uraniotv/chunks.m3u8
-#EXTINF:-1 tvg-id="Univision.us@KMEXDT" tvg-logo="https://i.imgur.com/D65iNay.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6590",Univision (432p)
+#EXTINF:-1 tvg-id="Univision.us@KMEXDT" tvg-logo="https://i.imgur.com/D65iNay.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6592",Univision (432p)
 https://streaming-live-fcdn.api.prd.univisionnow.com/kmex/kmex.isml/hls/kmex-audio_eng=64000-video=700000.m3u8
-#EXTINF:-1 tvg-id="UrolaTelebista.es@SD" tvg-logo="https://i.imgur.com/V23bltn.png" tvg-country="es" tvg-language="eus" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6603",Urola Telebista (720p)
+#EXTINF:-1 tvg-id="UrolaTelebista.es@SD" tvg-logo="https://i.imgur.com/V23bltn.png" tvg-country="es" tvg-language="eus" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6605",Urola Telebista (720p)
 https://5940924978228.streamlock.net/j_Directo2/mp4:j_Directo2/chunklist_w1740306524.m3u8
-#EXTINF:-1 tvg-id="Ushuaia.TV.fr" tvg-logo="https://i.imgur.com/WjjlqbP.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="UshuaiaTV.fr@SD" tvg-chno="6605",Ushuaia TV (540p)
+#EXTINF:-1 tvg-id="Ushuaia.TV.fr" tvg-logo="https://i.imgur.com/WjjlqbP.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="UshuaiaTV.fr@SD" tvg-chno="6607",Ushuaia TV (540p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/ushuaia/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="UStad.nl@SD" tvg-logo="https://i.imgur.com/9F8ieEz.png" tvg-country="nl" tvg-language="nl" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6607",UStad (270p)
+#EXTINF:-1 tvg-id="UStad.nl@SD" tvg-logo="https://i.imgur.com/9F8ieEz.png" tvg-country="nl" tvg-language="nl" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6609",UStad (270p)
 https://d18rwjdhpr8dcw.cloudfront.net/live/rtvutrecht/ustad/1794475239-fast-480-270-1150000-index.m3u8
-#EXTINF:-1 tvg-id="Van65TV.tr@SD" tvg-logo="https://van65tv.com/assets/images/logo/logo.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6615",Van 65 TV (720p)
+#EXTINF:-1 tvg-id="Van65TV.tr@SD" tvg-logo="https://van65tv.com/assets/images/logo/logo.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6617",Van 65 TV (720p)
 https://live.artidijitalmedya.com/artidijital_van65/van65/playlist.m3u8
-#EXTINF:-1 tvg-id="VavTV.tr@SD" tvg-logo="https://i.imgur.com/jw0gB8L.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6616",Vav TV (480p)
+#EXTINF:-1 tvg-id="VavTV.tr@SD" tvg-logo="https://i.imgur.com/jw0gB8L.png" tvg-country="tr" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6618",Vav TV (480p)
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/kltr-sanat-tv/playlist/2.m3u8
-#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="VBMediaTV.mx@SD" tvg-logo="https://i.imgur.com/5qlVblr.png" tvg-country="mx" tvg-language="es" tvg-chno="6617",VB Media TV (1080p)
+#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="VBMediaTV.mx@SD" tvg-logo="https://i.imgur.com/5qlVblr.png" tvg-country="mx" tvg-language="es" tvg-chno="6619",VB Media TV (1080p)
 https://capomo01-enitv.eninetworks.com/locales_vbmedia_publico/index.m3u8
-#EXTINF:-1 tvg-id="VentdelnordTV.es@SD" tvg-logo="https://i.imgur.com/6sUkVOd.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6620",Ventdelnord TV (480p)
+#EXTINF:-1 tvg-id="VentdelnordTV.es@SD" tvg-logo="https://i.imgur.com/6sUkVOd.png" tvg-country="es" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6622",Ventdelnord TV (480p)
 https://ventdelnord.tv:8080/hls/directe.m3u8
-#EXTINF:-1 tvg-name="Vera Tv" tvg-logo="https://i.imgur.com/djMvkvN.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6621",Vera Tv (720p)
+#EXTINF:-1 tvg-name="Vera Tv" tvg-logo="https://i.imgur.com/djMvkvN.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6623",Vera Tv (720p)
 https://cdn9.streamshow.it/cloud-veratv/veratv/chunklist.m3u8
-#EXTINF:-1 tvg-id="VidaMejorTV.us@SD" tvg-logo="https://i.imgur.com/1hJ16i0.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6633",Vida Mejor TV (480p)
+#EXTINF:-1 tvg-id="VidaMejorTV.us@SD" tvg-logo="https://i.imgur.com/1hJ16i0.png" tvg-country="us" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6635",Vida Mejor TV (480p)
 https://tgn.bozztv.com/betterlife/bettervida/bettervida/index.m3u8
-#EXTINF:-1 tvg-name="Video Regione Sicilia" tvg-logo="https://i.imgur.com/0szwnR3.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6637",Video Regione Sicilia (472p)
+#EXTINF:-1 tvg-name="Video Regione Sicilia" tvg-logo="https://i.imgur.com/0szwnR3.png" tvg-country="it" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6639",Video Regione Sicilia (472p)
 https://StreamCdnG10-57214cb172d84f8cb311b91513952b03.msvdn.net/live/S40896499/ZuaLjACsWIL4/chunklist_b864000.m3u8
-#EXTINF:-1 tvg-id="VmesteRF.ru@SD" tvg-logo="https://i.imgur.com/KI1qZNc.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6647",Vmeste-RF (360p)
+#EXTINF:-1 tvg-id="VmesteRF.ru@SD" tvg-logo="https://i.imgur.com/KI1qZNc.png" tvg-country="ru" tvg-language="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6649",Vmeste-RF (360p)
 https://streaming.thestream.cyou/live/7006-req_offset_28000000-req_window_0-2k_v5.m3u8
-#EXTINF:-1 tvg-name="Vouli TV" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6654",Vouli TV
+#EXTINF:-1 tvg-name="Vouli TV" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6656",Vouli TV
 https://diavlos-cache.cnt.grnet.gr/parltv/webtv-1b.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="W14DKD141.us@HD" tvg-logo="https://i.imgur.com/TjQP7kS.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6660",W14DK-D 14.1 (720p)
+#EXTINF:-1 tvg-id="W14DKD141.us@HD" tvg-logo="https://i.imgur.com/TjQP7kS.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6662",W14DK-D 14.1 (720p)
 https://2-fss-2.streamhoster.com/pl_118/amlst:204972-1949480/chunklist_b2000000.m3u8
-#EXTINF:-1 tvg-id="W24.at@SD" tvg-logo="https://i.imgur.com/FpVNrxk.png" tvg-country="at" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6661",W24 (360p)
+#EXTINF:-1 tvg-id="W24.at@SD" tvg-logo="https://i.imgur.com/FpVNrxk.png" tvg-country="at" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6663",W24 (360p)
 https://ms01.w24.at/W24/smil:liveevent.smil/chunklist_w774844820_b1088000_slger.m3u8
-#EXTINF:-1 tvg-id="W9.fr" tvg-logo="https://i.imgur.com/reYeMuE.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="W9.fr@SD" tvg-chno="6662",W9 (360p)
+#EXTINF:-1 tvg-id="W9.fr" tvg-logo="https://i.imgur.com/reYeMuE.png" tvg-country="fr" tvg-language="fr" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="W9.fr@SD" tvg-chno="6664",W9 (360p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/w9_fr/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 tvg-id="WaypointTV.us@SD" tvg-name="Waypoint TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/9vvlJN9.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6667",Waypoint TV (480p)
+#EXTINF:-1 tvg-id="WaypointTV.us@SD" tvg-name="Waypoint TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/9vvlJN9.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6669",Waypoint TV (480p)
 https://waypoint-waypointtv-firetv.amagi.tv/playlist480p-cc.m3u8
-#EXTINF:-1 tvg-id="WBTV641.us@HD" tvg-name="WBTV 64.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/CBS_logo_%282020%29.svg/960px-CBS_logo_%282020%29.svg.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="6669",WBTV 64.1 (486p)
+#EXTINF:-1 tvg-id="WBTV641.us@HD" tvg-name="WBTV 64.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/CBS_logo_%282020%29.svg/960px-CBS_logo_%282020%29.svg.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="6671",WBTV 64.1 (486p)
 https://d2ugl2g2gz1giy.cloudfront.net/wbtv-xos1-input-1-audio_eng=128000-video=1050000.m3u8
-#EXTINF:-1 tvg-id="WCOT.us@SD" tvg-name="WCOT" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://i.imgur.com/WMUBDzY.jpg" tvg-chno="6670",WCOT (360p)
+#EXTINF:-1 tvg-id="WCOT.us@SD" tvg-name="WCOT" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://i.imgur.com/WMUBDzY.jpg" tvg-chno="6672",WCOT (360p)
 https://stream.talgov.net/WCOT/smil:WCOT.smil/chunklist_w1505368723_b1648000_sleng.m3u8
-#EXTINF:-1 tvg-id="WDRFernsehen.de@Koln" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/WDR_Fernsehen_Logo_2018.svg/960px-WDR_Fernsehen_Logo_2018.svg.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6672",WDR Fernsehen (270p)
+#EXTINF:-1 tvg-id="WDRFernsehen.de@Koln" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/WDR_Fernsehen_Logo_2018.svg/960px-WDR_Fernsehen_Logo_2018.svg.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6674",WDR Fernsehen (270p)
 https://wdr-live.ard-mcdn.de/wdr/live/hls/int/master-270p-700.m3u8
-#EXTINF:-1 tvg-name="WDR" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Wdr_fernsehen_logo_2016.svg/500px-Wdr_fernsehen_logo_2016.svg.png" tvg-id="WDR.de" tvg-chno="6683" tvg-country="de" group-title="سرگرمی انگلیسی و سایر",WDR Ⓖ (270p)
+#EXTINF:-1 tvg-name="WDR" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Wdr_fernsehen_logo_2016.svg/500px-Wdr_fernsehen_logo_2016.svg.png" tvg-id="WDR.de" tvg-chno="6685" tvg-country="de" group-title="سرگرمی انگلیسی و سایر",WDR Ⓖ (270p)
 https://wdrfsww247.akamaized.net/hls/live/2009628/wdr_msl4_fs247ww/master_828.m3u8
-#EXTINF:-1 tvg-id="WeatherNation.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/WeatherNation_Logo.svg/960px-WeatherNation_Logo.svg.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6684",WeatherNation (360p)
+#EXTINF:-1 tvg-id="WeatherNation.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/WeatherNation_Logo.svg/960px-WeatherNation_Logo.svg.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6686",WeatherNation (360p)
 https://d2ferbiwcx1539.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-8zd06wicndthf-ssai-prd/d2c1a5b5-415c-4349-b518-c4e20592233d/2.m3u8
-#EXTINF:-1 tvg-id="WeatherSpy.us@SD" tvg-name="WeatherSpy" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/yHUUIIz.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="6685",WeatherSpy (360p)
+#EXTINF:-1 tvg-id="WeatherSpy.us@SD" tvg-name="WeatherSpy" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/yHUUIIz.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="6687",WeatherSpy (360p)
 https://d12gab6t5iutxf.cloudfront.net/playlist_640x360.m3u8
-#EXTINF:-1 tvg-id="WhitePlainsCommunityMedia.us@SD" tvg-name="White Plains Community Media" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/XGQfBbW.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="6696",White Plains Community Media (360p)
+#EXTINF:-1 tvg-id="WhitePlainsCommunityMedia.us@SD" tvg-name="White Plains Community Media" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/XGQfBbW.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="6698",White Plains Community Media (360p)
 https://stream.swagit.com/live-edge/whiteplainsny/smil:std-4x3-1-b/chunklist_b512000.m3u8
-#EXTINF:-1 tvg-id="WHOHTV.us@SD" tvg-logo="https://i.imgur.com/jTD9nLE.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6697",WHOH-TV (360p)
+#EXTINF:-1 tvg-id="WHOHTV.us@SD" tvg-logo="https://i.imgur.com/jTD9nLE.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6699",WHOH-TV (360p)
 https://stream.swagit.com/live-edge/hastingsonhudsonny/smil:std-4x3-1-a/chunklist_b512000.m3u8
-#EXTINF:-1 tvg-id="WindowTV.us@SD" tvg-logo="https://whiplash.cc/assets/img/channels/windowtv.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6699",Window TV (720p)
+#EXTINF:-1 tvg-id="WindowTV.us@SD" tvg-logo="https://whiplash.cc/assets/img/channels/windowtv.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6701",Window TV (720p)
 https://cdn.whiplash.cc/whiplash-windowtv/index.m3u8
-#EXTINF:-1 tvg-id="WineWatchesWhiskey.us@HD" tvg-logo="https://i.imgur.com/MN89dfS.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6700",Wine Watches & Whiskey (432p)
+#EXTINF:-1 tvg-id="WineWatchesWhiskey.us@HD" tvg-logo="https://i.imgur.com/MN89dfS.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6702",Wine Watches & Whiskey (432p)
 https://w3-orka.b-cdn.net/W3-ORKA/tracks-v3a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="WipeoutXtra.us@SD" tvg-name="Wipeout Xtra" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/UDeCRW1.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6701",Wipeout Xtra (480p)
+#EXTINF:-1 tvg-id="WipeoutXtra.us@SD" tvg-name="Wipeout Xtra" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/UDeCRW1.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6703",Wipeout Xtra (480p)
 https://djoigjo2g1xzo.cloudfront.net/480p-vtt/index.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6705",WNBC-DT1 (432p)
+#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6707",WNBC-DT1 (432p)
 https://d368vp0qqzvkid.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_nbc-direct/e88de49c-b963-4a84-b2e0-6dd506691eb0/0.m3u8
-#EXTINF:-1 tvg-name="World Billiards" tvg-logo="https://images-3.rakuten.tv/storage/global-live-channel/translation/artwork/80af06f2-a12e-4406-bd13-b932fd69fffe-width200-quality90.png" tvg-id="WorldBilliards.pl" tvg-chno="6707" tvg-country="pl" group-title="سرگرمی انگلیسی و سایر" tvg-language="en",World Billiards (360p)
+#EXTINF:-1 tvg-name="World Billiards" tvg-logo="https://images-3.rakuten.tv/storage/global-live-channel/translation/artwork/80af06f2-a12e-4406-bd13-b932fd69fffe-width200-quality90.png" tvg-id="WorldBilliards.pl" tvg-chno="6709" tvg-country="pl" group-title="سرگرمی انگلیسی و سایر" tvg-language="en",World Billiards (360p)
 https://9a81dd4ee3884d0dbcacafaf0d81327a.mediatailor.us-east-1.amazonaws.com/v1/manifest/04fd913bb278d8775298c26fdca9d9841f37601f/RakutenTV-eu_BilliardsTV/b3e9434c-661e-4981-804e-aeca0f828764/0.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6710",WRC-DT1 (432p)
+#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6712",WRC-DT1 (432p)
 https://d368vp0qqzvkid.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_nbc-direct/f84a066e-677a-4cf2-8f8a-eb7601ec8e3f/0.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6711",WSB-DT1 (480p)
+#EXTINF:-1 tvg-id="" tvg-country="us" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/entertainment.png" tvg-chno="6713",WSB-DT1 (480p)
 https://amg00327-coxmediagroup-wsbbreakingnews-ono-iakcm.amagi.tv/ts-us-w2-n2/playlist/amg00327-coxmediagroup-wsbbreakingnews-ono/29bdc837-fe25-11f1-842e-8e76c11b8a90/119/848x480_1985360/index.m3u8
-#EXTINF:-1 tvg-id="WVVHCD181.us@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/3/3f/WVVH-CD_logo.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6713",WVVH-CD 18.1 (720p)
+#EXTINF:-1 tvg-id="WVVHCD181.us@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/en/3/3f/WVVH-CD_logo.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6715",WVVH-CD 18.1 (720p)
 https://2-fss-2.streamhoster.com/pl_138/amlst:207282-6094500/chunklist_b1996000.m3u8
-#EXTINF:-1 tvg-id="466090" tvg-logo="https://i.imgur.com/oRudPXX.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="XHIJTDT.mx@SD" tvg-chno="6719",XHIJ-TDT (720p)
+#EXTINF:-1 tvg-id="466090" tvg-logo="https://i.imgur.com/oRudPXX.png" tvg-country="mx" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="XHIJTDT.mx@SD" tvg-chno="6721",XHIJ-TDT (720p)
 https://5e50264bd6766.streamlock.net/canal44/videocanal44/chunklist_w1133115891.m3u8
-#EXTINF:-1 tvg-id="XploreTV.us@SD" tvg-name="Xplore TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/WaGRlFO.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6722",Xplore TV (240p)
+#EXTINF:-1 tvg-id="XploreTV.us@SD" tvg-name="Xplore TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/WaGRlFO.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6724",Xplore TV (240p)
 https://xplore-vizio.amagi.tv/240p-cc/index.m3u8
-#EXTINF:-1 tvg-id="XPTV2.es@SD" tvg-logo="https://i.imgur.com/74Z8ATB.png" tvg-country="es" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6723",XPTV2 (480p)
+#EXTINF:-1 tvg-id="XPTV2.es@SD" tvg-logo="https://i.imgur.com/74Z8ATB.png" tvg-country="es" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6725",XPTV2 (480p)
 https://janus.xpbroadcasting.com:8443/hls/xptv2_mid.m3u8
-#EXTINF:-1 tvg-id="XVTV.hu@SD" tvg-logo="https://i.ibb.co/hH2KF6W/4792.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6724",XV TV (480p)
+#EXTINF:-1 tvg-id="XVTV.hu@SD" tvg-logo="https://i.ibb.co/hH2KF6W/4792.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6726",XV TV (480p)
 https://cloudfront44.lexanetwork.com:1344/relay01/HDE051.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="YahooFinance.us@SD" tvg-logo="https://i.imgur.com/43oHsHL.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6725",Yahoo! Finance (480p)
+#EXTINF:-1 tvg-id="YahooFinance.us@SD" tvg-logo="https://i.imgur.com/43oHsHL.png" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6727",Yahoo! Finance (480p)
 https://d1ewctnvcwvvvu.cloudfront.net/480p-es-cc/index.m3u8
-#EXTINF:-1 tvg-name="Якутия 24" tvg-logo="https://i.imgur.com/2BAQklm.png" tvg-id="6247" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر" tvg-language="ru" x-original-tvg-id="Yakutiya24.ru" tvg-chno="6726",Yakutiya 24 (480p)
+#EXTINF:-1 tvg-name="Якутия 24" tvg-logo="https://i.imgur.com/2BAQklm.png" tvg-id="6247" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر" tvg-language="ru" x-original-tvg-id="Yakutiya24.ru" tvg-chno="6728",Yakutiya 24 (480p)
 https://live-saha.cdnvideo.ru/saha2/yak24rtmp_live.smil/tracks-v3a1/mono.ts.m3u8?hls_proxy_host=99420c7437b26c1acdf5e19b0b5a11b5
-#EXTINF:-1 tvg-id="Yle.Teema.Fem.fi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Yle_Teema_%26_Fem.svg/960px-Yle_Teema_%26_Fem.svg.png" tvg-country="fi" tvg-language="fin" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="YleTeemaFem.fi@SD" tvg-chno="6727",Yle Teema & Fem (270p)
+#EXTINF:-1 tvg-id="Yle.Teema.Fem.fi" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Yle_Teema_%26_Fem.svg/960px-Yle_Teema_%26_Fem.svg.png" tvg-country="fi" tvg-language="fin" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="YleTeemaFem.fi@SD" tvg-chno="6729",Yle Teema & Fem (270p)
 https://yletvworld.akamaized.net/hls/live/622547/yletvteemafemw/yletv_video270p.m3u8
-#EXTINF:-1 tvg-id="YLE.TV1.fi" tvg-logo="https://i.imgur.com/6yXZwUL.png" tvg-country="fi" tvg-language="fin" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="YleTV1.fi@SD" tvg-chno="6728",Yle TV1 (270p)
+#EXTINF:-1 tvg-id="YLE.TV1.fi" tvg-logo="https://i.imgur.com/6yXZwUL.png" tvg-country="fi" tvg-language="fin" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="YleTV1.fi@SD" tvg-chno="6730",Yle TV1 (270p)
 https://yletvworld.akamaized.net/hls/live/622540/yletv1w/yletv_video270p.m3u8
-#EXTINF:-1 tvg-id="YLE.TV2.fi" tvg-logo="https://i.imgur.com/4xkc6PL.png" tvg-country="fi" tvg-language="fin" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="YleTV2.fi@SD" tvg-chno="6729",Yle TV2 (270p)
+#EXTINF:-1 tvg-id="YLE.TV2.fi" tvg-logo="https://i.imgur.com/4xkc6PL.png" tvg-country="fi" tvg-language="fin" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="YleTV2.fi@SD" tvg-chno="6731",Yle TV2 (270p)
 https://yletvworld.akamaized.net/hls/live/622541/yletv2w/yletv_video270p.m3u8
-#EXTINF:-1 tvg-id="YOLTV.de@SD" tvg-logo="https://i.imgur.com/rTBX6lS.png" tvg-country="de" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6730",YOL TV (720p)
+#EXTINF:-1 tvg-id="YOLTV.de@SD" tvg-logo="https://i.imgur.com/rTBX6lS.png" tvg-country="de" tvg-language="tr" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6732",YOL TV (720p)
 https://live.yoltv.com/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="YouDotGov.us@SD" tvg-name="YouDotGov" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/4Mc7baR.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6731",YouDotGov (540p)
+#EXTINF:-1 tvg-id="YouDotGov.us@SD" tvg-name="YouDotGov" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/4Mc7baR.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="6733",YouDotGov (540p)
 https://reflect-communitytv.cablecast.tv/live-3/live/stream-1/WIFI-1596k-540p.m3u8
-#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="YTATV.us@SD" tvg-logo="https://i.imgur.com/UDpDJ7v.png" tvg-country="us" tvg-language="en" tvg-chno="6732",YTA TV (720p)
+#EXTINF:-1 group-title="سرگرمی انگلیسی و سایر" tvg-id="YTATV.us@SD" tvg-logo="https://i.imgur.com/UDpDJ7v.png" tvg-country="us" tvg-language="en" tvg-chno="6734",YTA TV (720p)
 https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=16767
-#EXTINF:-1 tvg-id="YumaChannel72.us@SD" tvg-name="Yuma Channel 72" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://i.imgur.com/QsFBCWv.png" tvg-chno="6733",Yuma Channel 72 (360p)
+#EXTINF:-1 tvg-id="YumaChannel72.us@SD" tvg-name="Yuma Channel 72" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://i.imgur.com/QsFBCWv.png" tvg-chno="6735",Yuma Channel 72 (360p)
 https://livestream.telvue.com/yumaaz1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/yumaaz1/stream2/chunks.m3u8
-#EXTINF:-1 tvg-id="YumaChannel73.us@SD" tvg-name="Yuma Channel 73" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://i.imgur.com/QsFBCWv.png" tvg-chno="6734",Yuma Channel 73 (360p)
+#EXTINF:-1 tvg-id="YumaChannel73.us@SD" tvg-name="Yuma Channel 73" tvg-country="us" tvg-language="en" group-title="سرگرمی انگلیسی و سایر" tvg-logo="https://i.imgur.com/QsFBCWv.png" tvg-chno="6736",Yuma Channel 73 (360p)
 https://livestream.telvue.com/yumaaz2/f7b44cfafd5c52223d5498196c8a2e7b.sdp/yumaaz2/stream2/chunks.m3u8
-#EXTINF:-1 tvg-id="YurimaguasTV.pe@SD" tvg-logo="https://i.imgur.com/VWC6Pt1.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6735",Yurimaguas TV (720p)
+#EXTINF:-1 tvg-id="YurimaguasTV.pe@SD" tvg-logo="https://i.imgur.com/VWC6Pt1.png" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6737",Yurimaguas TV (720p)
 https://live-evg7.tv360.bitel.com.pe/bitel/yurimaguastvSRT/chunks.m3u8
-#EXTINF:-1 tvg-id="ZaTV.ru@SD" tvg-name="Za! TV" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/pVPTl8J.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="6738",Za! TV (360p)
+#EXTINF:-1 tvg-id="ZaTV.ru@SD" tvg-name="Za! TV" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/pVPTl8J.png" group-title="سرگرمی انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="sd" tvg-chno="6740",Za! TV (360p)
 https://streaming.televizor24.cc/live/25-req_offset_28000000-req_window_0-2k_v5.m3u8
-#EXTINF:-1 tvg-id="ZalaegerszegiTV.hu@SD" tvg-logo="https://i.imgur.com/MLVPf0i.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6740",Zalaegerszegi TV (360p)
+#EXTINF:-1 tvg-id="ZalaegerszegiTV.hu@SD" tvg-logo="https://i.imgur.com/MLVPf0i.png" tvg-country="hu" tvg-language="hu" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6742",Zalaegerszegi TV (360p)
 https://cloudfront44.lexanetwork.com:1344/freerelay/zegtv.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="76627" tvg-logo="https://i.imgur.com/rtLb6m9.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ZDF.de@HD" tvg-chno="6743",ZDF (540p)
+#EXTINF:-1 tvg-id="76627" tvg-logo="https://i.imgur.com/rtLb6m9.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ZDF.de@HD" tvg-chno="6745",ZDF (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/zdf/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="ZDFinfo.de" tvg-logo="https://i.imgur.com/vtq1IWp.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ZDFinfo.de@SD" tvg-chno="6744",ZDFinfo (540p)
+#EXTINF:-1 tvg-id="ZDFinfo.de" tvg-logo="https://i.imgur.com/vtq1IWp.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ZDFinfo.de@SD" tvg-chno="6746",ZDFinfo (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/zdfinfo/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="ZDFneo.de" tvg-logo="https://i.imgur.com/1JIIGgL.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ZDFneo.de@SD" tvg-chno="6745",ZDFneo (540p)
+#EXTINF:-1 tvg-id="ZDFneo.de" tvg-logo="https://i.imgur.com/1JIIGgL.png" tvg-country="de" tvg-language="de" group-title="سرگرمی انگلیسی و سایر" x-original-tvg-id="ZDFneo.de@SD" tvg-chno="6747",ZDFneo (540p)
 https://n-2-2.eu.cdn-redge.media/livehls/oeu/mt/live/zdfneo/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="ZeleveTV.pe@SD" tvg-logo="https://i.imgur.com/CGWaunJ.jpeg" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6747",Zeleve TV (720p)
+#EXTINF:-1 tvg-id="ZeleveTV.pe@SD" tvg-logo="https://i.imgur.com/CGWaunJ.jpeg" tvg-country="pe" tvg-language="es" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6749",Zeleve TV (720p)
 https://live-evg11.tv360.bitel.com.pe/bitel/zeleve/chunks.m3u8
-#EXTINF:-1 tvg-id="ZouglaTV.gr@SD" tvg-logo="https://i.imgur.com/AmW9d6H.jpg" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6751",Zougla TV (720p)
+#EXTINF:-1 tvg-id="ZouglaTV.gr@SD" tvg-logo="https://i.imgur.com/AmW9d6H.jpg" tvg-country="gr" tvg-language="el" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6753",Zougla TV (720p)
 https://zouglacam-mdc-secure.akamaized.net/zouglalive/backup/chunks.m3u8
-#EXTINF:-1 tvg-name="Вести ФМ" tvg-logo="https://cdn-st3.smotrim.ru/vh/pictures/r/371/033/8.png" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6753",Вести ФМ (240p)
+#EXTINF:-1 tvg-name="Вести ФМ" tvg-logo="https://cdn-st3.smotrim.ru/vh/pictures/r/371/033/8.png" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر" tvg-chno="6755",Вести ФМ (240p)
 https://stream.smotrim.ru/hls/vesti_fm/playlist_1.m3u8
-#EXTINF:-1 tvg-name="Звезда" tvg-logo="https://i.imgur.com/c0L0ncA.png" tvg-id="TelekanalZvezda.ru" tvg-chno="6754" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر",Звезда (576p)
+#EXTINF:-1 tvg-name="Звезда" tvg-logo="https://i.imgur.com/c0L0ncA.png" tvg-id="TelekanalZvezda.ru" tvg-chno="6756" tvg-country="ru" group-title="سرگرمی انگلیسی و سایر",Звезда (576p)
 https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist_sdhigh.m3u8
 #EXTINF:-1 tvg-id="13Kids.cl@SD" tvg-logo="https://i.imgur.com/8WJUbSD.png" tvg-country="cl" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3100",13 Kids (480p)
 https://dai.google.com/linear/hls/pa/event/LhHrVtyeQkKZ-Ye_xEU75g/stream/5ef6cf84-130b-4a6d-86dd-39d2e26f0550:DLS/variant/e39cfe804a012b82b694d927f1618bd9/bandwidth/1649831.m3u8
@@ -3224,109 +3232,109 @@ https://stream.paroledivita.org/bjy/live/stream_2.m3u8
 https://streams2.sofast.tv/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/04072b68-dc6a-4d5e-98af-f356ba8d5063/226a6cca7027845892de2b7779b6756c/2.m3u8
 #EXTINF:-1 tvg-id="CampSpoopy.us@SD" tvg-logo="https://img2.static-ottera.com/prod/tg/linear_channel/logo/640x360/camp-spoopy-2021_1920-x-1080_option-5.jpg" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3123",Camp Spoopy (540p)
 https://stream.ads.ottera.tv/cl/261222dclabqp0r4ss739h3qug/960x540_900000_4_f.m3u8?i=475_269
-#EXTINF:-1 tvg-id="CartoonNetworkLatinAmerica.us@Brazil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3136",Cartoon Network Latin America (480p)
+#EXTINF:-1 tvg-id="CartoonNetworkLatinAmerica.us@Brazil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3137",Cartoon Network Latin America (480p)
 https://cdn-1.netplaygo.com.br/CARTOON_NETWORK/tracks-v1a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="CartoonitoLatinAmerica.us@Brazil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3143",Cartoonito Latin America (480p)
+#EXTINF:-1 tvg-id="CartoonitoLatinAmerica.us@Brazil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3144",Cartoonito Latin America (480p)
 https://cdn-1.netplaygo.com.br/CARTOONITO/tracks-v1a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="ChristianYouthChannelCYC.us@SD" tvg-logo="https://i.imgur.com/61eV77C.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3147",Christian Youth Channel CYC (720p)
+#EXTINF:-1 tvg-id="ChristianYouthChannelCYC.us@SD" tvg-logo="https://i.imgur.com/61eV77C.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3148",Christian Youth Channel CYC (720p)
 https://m5.livecdn.io/cycnow.com/cyc.smil/chunklist_w63968751_b1828000_slar.m3u8
-#EXTINF:-1 tvg-id="Clan.es@SD" tvg-logo="https://i.ibb.co/vv3FC2Nv/clan.png" tvg-country="es" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3148",Clan (540p)
+#EXTINF:-1 tvg-id="Clan.es@SD" tvg-logo="https://i.ibb.co/vv3FC2Nv/clan.png" tvg-country="es" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3149",Clan (540p)
 https://stream.ads.ottera.tv/cl/261222dcl7ecqnr5ic73eeb29g/960x540_1240800_1_f.m3u8?i=475_15620
-#EXTINF:-1 tvg-id="DiscoveryKidsLatinAmerica.us@Brazil" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Discovery_Kids_2021_2D_sin_wordmark.svg/960px-Discovery_Kids_2021_2D_sin_wordmark.svg.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3154",Discovery Kids Latin America (480p)
+#EXTINF:-1 tvg-id="DiscoveryKidsLatinAmerica.us@Brazil" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Discovery_Kids_2021_2D_sin_wordmark.svg/960px-Discovery_Kids_2021_2D_sin_wordmark.svg.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3155",Discovery Kids Latin America (480p)
 https://cdn-1.netplaygo.com.br/DISCOVERY_KIDS/tracks-v2a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="ar" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3167",Disney Jr. Latin America (432p)
+#EXTINF:-1 tvg-id="DisneyJrLatinAmerica.ar@South" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/2024_Disney_Jr._Logo.svg" tvg-country="ar" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3168",Disney Jr. Latin America (432p)
 https://ats-edge-iqui-1.live.clarovtrcdn.vtrplay.com/disneyjrhdchi/vxfmt=dp/h_764f57cde7d0c5b132978bd101cf8c7b/var2300000/vid/playlist.m3u8?device_profile=hls_hlsdrm_verimatrix
-#EXTINF:-1 tvg-name="duckTV" tvg-logo="https://i.imgur.com/BKoAJZV.jpeg" tvg-chno="3177" group-title="کارتون انگلیسی و سایر",duckTV (360p)
+#EXTINF:-1 tvg-name="duckTV" tvg-logo="https://i.imgur.com/BKoAJZV.jpeg" tvg-chno="3179" group-title="کارتون انگلیسی و سایر",duckTV (360p)
 https://d6lk10bkdgfae.cloudfront.net/DuckTVHDSAMS/DuckTVHDSAMS_360p_AAC.stream/chunks.m3u8
-#EXTINF:-1 tvg-id="France.4..fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/France_4_2018.svg/960px-France_4_2018.svg.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="France4.fr@SD" tvg-chno="3181",France 4 (360p)
+#EXTINF:-1 tvg-id="France.4..fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/France_4_2018.svg/960px-France_4_2018.svg.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="France4.fr@SD" tvg-chno="3183",France 4 (360p)
 https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/france_4/live.livx/playlist.m3u8?bitrate=692000&audioId=1&videoId=16
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="GiggleMug.us@SD" tvg-logo="https://i.imgur.com/NbNHJXo.png" tvg-country="us" tvg-language="en" tvg-chno="3183",Giggle Mug (576p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="GiggleMug.us@SD" tvg-logo="https://i.imgur.com/NbNHJXo.png" tvg-country="us" tvg-language="en" tvg-chno="3185",Giggle Mug (576p)
 https://tvsen6.aynaott.com/ytv/index.m3u8
-#EXTINF:-1 tvg-id="Gulli.fr" tvg-logo="https://i.imgur.com/kqYssbW.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Gulli.fr@SD" tvg-chno="3185",Gulli (540p)
+#EXTINF:-1 tvg-id="Gulli.fr" tvg-logo="https://i.imgur.com/kqYssbW.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Gulli.fr@SD" tvg-chno="3187",Gulli (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/gulli/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="USBC44000072I" tvg-name="HappyKids" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/cPrUCFw.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="HappyKids.us@SD" tvg-chno="3187",HappyKids (404p)
+#EXTINF:-1 tvg-id="USBC44000072I" tvg-name="HappyKids" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/cPrUCFw.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="HappyKids.us@SD" tvg-chno="3189",HappyKids (404p)
 https://dil9xdvretp0f.cloudfront.net/index/3.m3u8
-#EXTINF:-1 tvg-id="HasbroLegends.us@SD" tvg-logo="https://i.imgur.com/JDM9rEV.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3188",Hasbro Legends (480p)
+#EXTINF:-1 tvg-id="HasbroLegends.us@SD" tvg-logo="https://i.imgur.com/JDM9rEV.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3190",Hasbro Legends (480p)
 https://amg02713-amg02713c11-amgplt0852.playout.now3.amagi.tv/ts-us-e2-n2/playlist/amg02713-amg02713c11-amgplt0852/4bde3115-fe09-11f1-898d-f2db07e52bf7/23/848x480_1200000/index.m3u8
 #EXTINF:-1 tvg-name="IRIB Omid" tvg-logo="https://i.imgur.com/s9iUe1l.png" tvg-id="IRIBOmid.ir" tvg-chno="136" tvg-country="ir" group-title="کارتون انگلیسی و سایر" tvg-language="fa",IRIB Omid (480p)
 https://live-aburayhan1112.telewebion.ir/ek/omid/live/480p/index.m3u8
-#EXTINF:-1 tvg-id="IuniorTV.it@SD" tvg-logo="https://i.imgur.com/FBOJnfT.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" tvg-chno="3189",Iunior TV (720p)
+#EXTINF:-1 tvg-id="IuniorTV.it@SD" tvg-logo="https://i.imgur.com/FBOJnfT.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" tvg-chno="3191",Iunior TV (720p)
 https://5f22d76e220e1.streamlock.net/iuniortv/iuniortv/chunklist_w1492767600.m3u8
-#EXTINF:-1 tvg-id="Kartoon.Channel.us2" tvg-logo="https://i.imgur.com/1luzP3T.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="KartoonChannel.us@SD" tvg-chno="3194",Kartoon Channel! (720p)
+#EXTINF:-1 tvg-id="Kartoon.Channel.us2" tvg-logo="https://i.imgur.com/1luzP3T.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="KartoonChannel.us@SD" tvg-chno="3196",Kartoon Channel! (720p)
 https://hlspackager.akamaized.net/live/DB/KARTOON_CHANNEL/HLS/KARTOON_CHANNEL-avc1_1500000=10001.m3u8
-#EXTINF:-1 tvg-id="KidsFlix.us@SD" tvg-name="KidsFlix" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/4Pn0ADQ.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3198",KidsFlix (540p)
+#EXTINF:-1 tvg-id="KidsFlix.us@SD" tvg-name="KidsFlix" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/4Pn0ADQ.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3200",KidsFlix (540p)
 https://stream.ads.ottera.tv/cl/261222dcla9vo78trc73c3qhcg/960x540_900000_4_f.m3u8?i=475_50
-#EXTINF:-1 tvg-id="KIKA.de" tvg-logo="https://i.imgur.com/vZdNp5S.png" tvg-country="de" tvg-language="de" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="KiKA.de@SD" tvg-chno="3199",KiKA (360p)
+#EXTINF:-1 tvg-id="KIKA.de" tvg-logo="https://i.imgur.com/vZdNp5S.png" tvg-country="de" tvg-language="de" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="KiKA.de@SD" tvg-chno="3201",KiKA (360p)
 https://kikahls.akamaized.net/hls/live/2022690/livetvkika_ww/master-360p-1200.m3u8
-#EXTINF:-1 tvg-id="KnowledgeNetwork.ca@SD" tvg-logo="https://i.imgur.com/VfofmZZ.png" tvg-country="ca" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3200",Knowledge Network (480p)
+#EXTINF:-1 tvg-id="KnowledgeNetwork.ca@SD" tvg-logo="https://i.imgur.com/VfofmZZ.png" tvg-country="ca" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3202",Knowledge Network (480p)
 https://d1wal6k3d7ssin.cloudfront.net/out/v1/ea91db0906c847a4931b46a9ec36e77b/index_2.m3u8
-#EXTINF:-1 tvg-id="KuriakosKids.pt@SD" tvg-logo="https://i.imgur.com/SRX6EPY.png" tvg-country="pt" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3202",Kuriakos Kids (720p)
+#EXTINF:-1 tvg-id="KuriakosKids.pt@SD" tvg-logo="https://i.imgur.com/SRX6EPY.png" tvg-country="pt" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3204",Kuriakos Kids (720p)
 https://w2.manasat.com/kkids/smil:kkids.smil/chunklist_w796331583_b1548000_sleng.m3u8
-#EXTINF:-1 tvg-id="LegoChannel.us@SD" tvg-name="Lego Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/xePwW13.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3204",Lego Channel (404p)
+#EXTINF:-1 tvg-id="LegoChannel.us@SD" tvg-name="Lego Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/xePwW13.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3206",Lego Channel (404p)
 https://dltiqboxjw21d.cloudfront.net/index/3.m3u8
-#EXTINF:-1 tvg-id="MaxcineKids.us@HD" tvg-logo="https://gia.tv/streams/pptv/209909.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3206",Maxcine Kids (720p)
+#EXTINF:-1 tvg-id="MaxcineKids.us@HD" tvg-logo="https://gia.tv/streams/pptv/209909.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3208",Maxcine Kids (720p)
 https://183.giatvcdn.com/giatvplayout7/giatv-209909/playlist.m3u8
-#EXTINF:-1 tvg-id="MBC3USA.us@SD" tvg-logo="https://i.imgur.com/PVt8OPN.png" tvg-country="us" tvg-language="ar" group-title="کارتون انگلیسی و سایر" tvg-chno="3207",MBC 3 USA (468p)
+#EXTINF:-1 tvg-id="MBC3USA.us@SD" tvg-logo="https://i.imgur.com/PVt8OPN.png" tvg-country="us" tvg-language="ar" group-title="کارتون انگلیسی و سایر" tvg-chno="3209",MBC 3 USA (468p)
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/manifest/video/468p750kbps/video.m3u8
-#EXTINF:-1 tvg-id="MİNİKA.ÇOCUK.tr" tvg-logo="https://i.imgur.com/VCywMTv.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="MinikaCocuk.tr@SD" tvg-chno="3211",Minika Cocuk (720p)
+#EXTINF:-1 tvg-id="MİNİKA.ÇOCUK.tr" tvg-logo="https://i.imgur.com/VCywMTv.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="MinikaCocuk.tr@SD" tvg-chno="3213",Minika Cocuk (720p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8
-#EXTINF:-1 tvg-id="MİNİKA.GO.tr" tvg-logo="https://i.imgur.com/qIoipDq.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="MinikaGo.tr@SD" tvg-chno="3212",Minika Go (720p)
+#EXTINF:-1 tvg-id="MİNİKA.GO.tr" tvg-logo="https://i.imgur.com/qIoipDq.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="MinikaGo.tr@SD" tvg-chno="3214",Minika Go (720p)
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8
-#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" tvg-name="Moonbug Kids" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/auecTS3.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3216",Moonbug Kids (480p)
+#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" tvg-name="Moonbug Kids" tvg-country="uk" tvg-language="en" tvg-logo="https://i.imgur.com/auecTS3.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3218",Moonbug Kids (480p)
 https://moonbug-rokuus.amagi.tv/480p-cc/index.m3u8
-#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@SD" tvg-name="Mr Bean Live Action" tvg-country="uk" tvg-language="en" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3218",Mr Bean Live Action (480p)
+#EXTINF:-1 tvg-id="MrBeanLiveAction.uk@SD" tvg-name="Mr Bean Live Action" tvg-country="uk" tvg-language="en" tvg-logo="https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3220",Mr Bean Live Action (480p)
 https://amg00627-amg00627c39-samsung-gb-5569.playouts.now.amagi.tv/480p-vtt/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3241",Nickelodeon (540p)
+#EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3243",Nickelodeon (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="Nickelodeon.Junior.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Nickelodeon_Junior.png/960px-Nickelodeon_Junior.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickelodeonJunior.fr@SD" tvg-chno="3243",Nickelodeon Junior (540p)
+#EXTINF:-1 tvg-id="Nickelodeon.Junior.fr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Nickelodeon_Junior.png/960px-Nickelodeon_Junior.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickelodeonJunior.fr@SD" tvg-chno="3245",Nickelodeon Junior (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="Nicktoons.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" tvg-chno="3250",Nicktoons (540p)
+#EXTINF:-1 tvg-id="Nicktoons.fr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/be/Nicktoons_Logo_2023.svg" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" tvg-chno="3252",Nicktoons (540p)
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/nicktoons/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="PBS.KIDS.HD.us2" tvg-logo="https://i.imgur.com/fg8c9WK.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="PBSKids.us@SD" tvg-chno="3253",PBS Kids (432p)
+#EXTINF:-1 tvg-id="PBS.KIDS.HD.us2" tvg-logo="https://i.imgur.com/fg8c9WK.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="PBSKids.us@SD" tvg-chno="3255",PBS Kids (432p)
 https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsAlaska.us@SD" tvg-name="PBS Kids Alaska" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-chno="3254",PBS Kids Alaska (432p)
+#EXTINF:-1 tvg-id="PBSKidsAlaska.us@SD" tvg-name="PBS Kids Alaska" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-chno="3256",PBS Kids Alaska (432p)
 https://livestream.pbskids.org/out/v1/94b88ad58fc14f84a9382341f1c00b82/akst_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsHawaii.us@SD" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3255",PBS Kids Hawaii (432p)
+#EXTINF:-1 tvg-id="PBSKidsHawaii.us@SD" tvg-logo="https://i.imgur.com/ambc9le.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3257",PBS Kids Hawaii (432p)
 https://livestream.pbskids.org/out/v1/aa31792fee094b24b09045483f04d150/hast_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsMountain.us@SD" tvg-name="PBS Kids Mountain" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3256",PBS Kids Mountain (432p)
+#EXTINF:-1 tvg-id="PBSKidsMountain.us@SD" tvg-name="PBS Kids Mountain" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3258",PBS Kids Mountain (432p)
 https://livestream.pbskids.org/out/v1/3fe3030a2c8045a3932f4289d9eba3e6/mst_3.m3u8
-#EXTINF:-1 tvg-id="PBSKidsPacific.us@SD" tvg-name="PBS Kids Pacific" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3257",PBS Kids Pacific (432p)
+#EXTINF:-1 tvg-id="PBSKidsPacific.us@SD" tvg-name="PBS Kids Pacific" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e3/PBS_Kids_logo_%282022%29.svg" tvg-chno="3259",PBS Kids Pacific (432p)
 https://livestream.pbskids.org/out/v1/11f2e6b73eaa4887b3746cb863960e79/pst_3.m3u8
-#EXTINF:-1 tvg-id="pocketwatch.us@SD" tvg-name="pocket.watch" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/T0V90Lz.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3263",pocket.watch (360p)
+#EXTINF:-1 tvg-id="pocketwatch.us@SD" tvg-name="pocket.watch" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/T0V90Lz.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3265",pocket.watch (360p)
 https://dl74gpgmnb7i8.cloudfront.net/360p-vtt/index.m3u8
 #EXTINF:-1 tvg-name="IRIB Pooya & Nahal" tvg-logo="https://i.imgur.com/hjeQUtg.png" tvg-id="PooyaTV.ir" tvg-chno="9" tvg-country="ir" group-title="کارتون انگلیسی و سایر" tvg-language="fa",Pooya TV (480p)
 https://live-aburayhan1103.telewebion.ir/ek/pooya/live/480p/index.m3u8
-#EXTINF:-1 tvg-id="RaiYoyo.it" tvg-logo="https://i.imgur.com/9gCxiDy.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="RaiYoyo.it@SD" tvg-chno="3266",Rai Yoyo (540p)
+#EXTINF:-1 tvg-id="RaiYoyo.it" tvg-logo="https://i.imgur.com/9gCxiDy.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="RaiYoyo.it@SD" tvg-chno="3268",Rai Yoyo (540p)
 https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/rai_yoyo/live.livx/playlist.m3u8?bitrate=1192000&audioId=1&videoId=12
-#EXTINF:-1 tvg-id="RyanandFriends.us@SD" tvg-name="Ryan and Friends" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/jcIprmt.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3268",Ryan and Friends (360p)
+#EXTINF:-1 tvg-id="RyanandFriends.us@SD" tvg-name="Ryan and Friends" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/jcIprmt.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3270",Ryan and Friends (360p)
 https://ryanandfriends-samsungau.amagi.tv/360p-vtt/index.m3u8
-#EXTINF:-1 tvg-id="SkwadPlay.us@SD" tvg-logo="https://i.imgur.com/cP56PrG.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3270",Skwad Play (540p)
+#EXTINF:-1 tvg-id="SkwadPlay.us@SD" tvg-logo="https://i.imgur.com/cP56PrG.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3272",Skwad Play (540p)
 https://stream.ads.ottera.tv/cl/261222dclac25ukpgs73cj7pt0/960x540_900000_4_f.m3u8?i=475_71
-#EXTINF:-1 tvg-id="SmileTV.ru@HD" tvg-logo="https://static.tildacdn.com/tild3936-3138-4234-b536-326531343933/-_13x.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3272",Smile TV (360p)
+#EXTINF:-1 tvg-id="SmileTV.ru@HD" tvg-logo="https://static.tildacdn.com/tild3936-3138-4234-b536-326531343933/-_13x.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3274",Smile TV (360p)
 https://5d23269b3ec0c.streamlock.net/WEB_Smilik/ngrp:Smilik.stream-adaptive/chunklist_w1999079688_b1322291.m3u8
-#EXTINF:-1 tvg-id="SmurfTV.us@SD" tvg-logo="https://img.static-ottera.com/prod/tg/linear_channel/thumbnails/widescreen/EJIyYyBMkbW5UntSCAkGp-uLla7Z8KWHvDjyEqoOf3k.jpg" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3274",Smurf TV (480p)
+#EXTINF:-1 tvg-id="SmurfTV.us@SD" tvg-logo="https://img.static-ottera.com/prod/tg/linear_channel/thumbnails/widescreen/EJIyYyBMkbW5UntSCAkGp-uLla7Z8KWHvDjyEqoOf3k.jpg" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3276",Smurf TV (480p)
 https://stream.ads.ottera.tv/cl/261222dclabjh48c5s73ftpesg/854x480_1355200_2_f.m3u8?i=475_4065
-#EXTINF:-1 tvg-id="Solnce.ru@SD" tvg-logo="https://i.imgur.com/HCefxaK.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3275",Solnce (270p)
+#EXTINF:-1 tvg-id="Solnce.ru@SD" tvg-logo="https://i.imgur.com/HCefxaK.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3277",Solnce (270p)
 https://tv.mediacdn.ru/live/solntse/playlist_1000k.m3u8
-#EXTINF:-1 tvg-id="SpacetoonTurkey.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" tvg-chno="3277",Spacetoon Turkey (720p)
+#EXTINF:-1 tvg-id="SpacetoonTurkey.tr@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/tr/2/2b/Spacetoon_logo.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" tvg-chno="3279",Spacetoon Turkey (720p)
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/ST_TR_NEXT_1080p.m3u8?pkg_media=video&pkg_alone=1&pkg_hm=h7qefeiwfbjn1.m3u8&pkg_svc=1&pkg_vcodec=avc1|referer=https%3A%2F%2Fspacetoon.com.tr%2F
-#EXTINF:-1 tvg-id="Tamyr.ru@SD" tvg-logo="https://i.imgur.com/Ia3acCB.png" tvg-country="ru" tvg-language="bak" group-title="کارتون انگلیسی و سایر" tvg-chno="3322",Tamyr (360p)
+#EXTINF:-1 tvg-id="Tamyr.ru@SD" tvg-logo="https://i.imgur.com/Ia3acCB.png" tvg-country="ru" tvg-language="bak" group-title="کارتون انگلیسی و سایر" tvg-chno="3324",Tamyr (360p)
 https://bstonline.mediacdn.ru/cdn/tamyr/tracks-v2a1/mono.ts.m3u8?filter.tracks=v1v2v3a1
-#EXTINF:-1 tvg-id="TGJunior.us@SD" tvg-name="TG Junior" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/aqane40.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3294",TG Junior (480p)
+#EXTINF:-1 tvg-id="TGJunior.us@SD" tvg-name="TG Junior" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/aqane40.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3296",TG Junior (480p)
 https://d3i6upqaqzosi1.cloudfront.net/tg/jr_us/tg_jr_us_480.m3u8
-#EXTINF:-1 tvg-id="Tooncast.us@Brazil" tvg-logo="https://i.imgur.com/3yXRbQy.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3303",Tooncast (480p)
+#EXTINF:-1 tvg-id="Tooncast.us@Brazil" tvg-logo="https://i.imgur.com/3yXRbQy.png" tvg-country="us" tvg-language="pt" group-title="کارتون انگلیسی و سایر" tvg-chno="3305",Tooncast (480p)
 https://cdn-1.netplaygo.com.br/TOONCAST/tracks-v1a1/mono.ts.m3u8
-#EXTINF:-1 tvg-id="ToonGoggles.us@SD" tvg-logo="https://i.imgur.com/JMnxswq.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3305",ToonGoggles (540p)
+#EXTINF:-1 tvg-id="ToonGoggles.us@SD" tvg-logo="https://i.imgur.com/JMnxswq.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3307",ToonGoggles (540p)
 https://d1eg24xrsfr6kv.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-b4b1bzxkt1uzo-prod/eec495ed-2849-43ed-8a18-41ce0d73e180/1.m3u8
-#EXTINF:-1 tvg-id="TRT.ÇOCUK.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TRT_%C3%87ocuk_logo_%282021%29.svg/960px-TRT_%C3%87ocuk_logo_%282021%29.svg.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="TRTCocuk.tr@SD" tvg-chno="3308",TRT Cocuk (360p)
+#EXTINF:-1 tvg-id="TRT.ÇOCUK.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TRT_%C3%87ocuk_logo_%282021%29.svg/960px-TRT_%C3%87ocuk_logo_%282021%29.svg.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="TRTCocuk.tr@SD" tvg-chno="3310",TRT Cocuk (360p)
 https://tv-trtcocuk.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 tvg-id="TRTDiyanetCocuk.tr@SD" tvg-logo="https://i.imgur.com/8PmXz9t.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" tvg-chno="3309",TRT Diyanet Cocuk (360p)
+#EXTINF:-1 tvg-id="TRTDiyanetCocuk.tr@SD" tvg-logo="https://i.imgur.com/8PmXz9t.png" tvg-country="tr" tvg-language="tr" group-title="کارتون انگلیسی و سایر" tvg-chno="3311",TRT Diyanet Cocuk (360p)
 https://tv-trtdiyanetcocuk.medya.trt.com.tr/master_360.m3u8
-#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="TVSPinballNetwork.us@SD" tvg-logo="https://i.imgur.com/HHmc14i.png" tvg-country="us" tvg-language="en" tvg-chno="3316",TVS Pinball Network (480p)
+#EXTINF:-1 group-title="کارتون انگلیسی و سایر" tvg-id="TVSPinballNetwork.us@SD" tvg-logo="https://i.imgur.com/HHmc14i.png" tvg-country="us" tvg-language="en" tvg-chno="3318",TVS Pinball Network (480p)
 https://rpn.bozztv.com/gusa/gusa-TVSCartoonNetwork/index.m3u8
-#EXTINF:-1 tvg-id="WatchitKID.us@SD" tvg-logo="https://i.imgur.com/YNx0j1b.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3318",Watch it KID! (360p)
+#EXTINF:-1 tvg-id="WatchitKID.us@SD" tvg-logo="https://i.imgur.com/YNx0j1b.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3320",Watch it KID! (360p)
 https://stream-us-east-1.getpublica.com/cl/261222dclabmvfrs3c73c782t0/484x360_800101_2_f.m3u8?i=513_2245
-#EXTINF:-1 tvg-id="YuGiOh.us@SD" tvg-name="Yu-Gi-Oh!" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Tl6aW2u.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3320",Yu-Gi-Oh! (576p)
+#EXTINF:-1 tvg-id="YuGiOh.us@SD" tvg-name="Yu-Gi-Oh!" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Tl6aW2u.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3322",Yu-Gi-Oh! (576p)
 https://dwgcgcahlni2h.cloudfront.net/playlist_1024x576.m3u8
 #EXTINF:-1 tvg-id="AdventureEarth.de@SD" tvg-logo="https://d3b6luslimvglo.cloudfront.net/images/79/rlaxximages/channels-rescaled/icon-white/adventureearth_white.png" tvg-country="de" tvg-language="en" group-title="مستند وعلمی انگلیسی-سایر زبان ها" tvg-chno="3700",Adventure Earth (360p)
 https://autentic-adventure-earth-1-eu.rakuten.wurl.tv/1200.m3u8
@@ -3436,7 +3444,7 @@ https://livestream.telvue.com/santamariactv2/f7b44cfafd5c52223d5498196c8a2e7b.sd
 https://53ff3982.wurl.com/manifest/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/96c50e75-83ad-4867-ac73-9a1d039f026d/2.m3u8
 #EXTINF:-1 tvg-id="TheExplorers.ru@SD" tvg-logo="https://www.oreol.tv/img/news/Logo_The_Explorers_Bleu.png" tvg-country="ru" tvg-language="ru" group-title="مستند وعلمی انگلیسی-سایر زبان ها" tvg-chno="3865",The Explorers (360p)
 https://sofast-yupptv.vgcdn.net/v1/manifest/611d79b11b77e2f571934fd80ca1413453772ac7/4804aca3-dd54-43d1-8caa-0b836a76d9e9/a293bed81d5324b0b5dd292cbfe9bbac/0.m3u8
-#EXTINF:-1 tvg-id="The.Nest.us2" tvg-logo="https://iili.io/JGqD21e.png" tvg-country="us" tvg-language="en" group-title="مستند وعلمی انگلیسی-سایر زبان ها" x-original-tvg-id="TheNest.us@SD" tvg-chno="6282",The Nest (360p)
+#EXTINF:-1 tvg-id="The.Nest.us2" tvg-logo="https://iili.io/JGqD21e.png" tvg-country="us" tvg-language="en" group-title="مستند وعلمی انگلیسی-سایر زبان ها" x-original-tvg-id="TheNest.us@SD" tvg-chno="6283",The Nest (360p)
 https://fast-channels.sinclairstoryline.com/THENEST/index_4.m3u8
 #EXTINF:-1 tvg-id="TrueHistory.us@SD" tvg-name="True History" tvg-country="us" tvg-language="en" tvg-logo="https://a.jsrdn.com/hls/23001/true-history/extras/1080_logo.png" group-title="مستند وعلمی انگلیسی-سایر زبان ها" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="3867",True History (360p)
 https://linear-188.frequency.stream/dist/glewedtv/188/hls/master/playlist_640x360.m3u8
