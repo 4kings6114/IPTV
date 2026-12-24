@@ -10,13 +10,14 @@ from pathlib import Path
 from . import budget
 from .alerts import load_watch_ids, watched_failures
 from .alternatives import ALTERNATIVES_FILE, manual_alternatives, suggest_alternatives
-from .catalog import SPLIT
+from .catalog import ORDER, SPLIT
 from .changes import channel_changes, remember_channels
 from .classification import load_excludes, load_overrides, prepare_channels
 from .config import Settings, Source
 from .dashboard import dashboard_revision, render_dashboard
 from .epg import validate_epg
 from .health import ProbeResult, check_candidates, verify_segments
+from .https_upgrade import apply_upgrades, plan_upgrades
 from .icons import ensure_logos, is_fallback_logo
 from .m3u import Channel, parse, render_m3u, valid_source, validate_output
 from .metadata import load_metadata
@@ -30,6 +31,7 @@ from .playback import consume_prefetch, sample_channels
 from .privacy import exportable_channel, public_channel, public_data, public_url
 from .publication import archive_release, category_changes, verify_files
 from .reliability import daily_observation, uptime
+from .repair import apply_repairs, collect_repair_candidates, repair_targets
 from .reporting import (
     _catalog as _catalog,
 )
@@ -507,6 +509,7 @@ def _build(
     final = [
         safe for channel in selection.channels if (safe := public_channel(channel)) is not None
     ]
+    repair_report: dict = {"enabled": False, "targets": 0}
     alternative_channels = []
     alternative_source_results = []
     suggestion_pool: list[Channel] = []
@@ -565,6 +568,99 @@ def _build(
             results.update(alternative_results)
             history = update_history(results, previous_history, runtime["generated_at"])
         alternative_pool = [*channels, *alternative_channels]
+    # Bounded repair of watched/Persian channels that selection dropped or kept
+    # only through the grace window; adopted links pass the normal health gate.
+    # Runs after alternative sources are prepared so fresh candidate URLs from
+    # those feeds are part of the search space.
+    if settings.repair_watched and settings.check_links:
+        repair_target_ids = repair_targets(watched, final, previous, results)
+        if repair_target_ids:
+            ready_candidates, pending_candidates = collect_repair_candidates(
+                repair_target_ids,
+                previous,
+                [*channels, *suggestion_pool],
+                results,
+                {channel.request_url for channel in final},
+                settings,
+            )
+            if pending_candidates:
+                repair_results = budget.stage_call(
+                    "repair_health",
+                    900,
+                    check_candidates,
+                    pending_candidates,
+                    settings,
+                    previous_history,
+                )
+                results.update(repair_results)
+                history = update_history(results, previous_history, runtime["generated_at"])
+            repaired_channels, repair_report = apply_repairs(
+                repair_target_ids,
+                previous,
+                [*ready_candidates, *pending_candidates],
+                results,
+                settings,
+            )
+            if repaired_channels:
+                repaired_by_identity = {channel.identity: channel for channel in repaired_channels}
+                merged_final = []
+                for channel in final:
+                    replacement = repaired_by_identity.pop(channel.identity, None)
+                    merged_final.append(replacement if replacement is not None else channel)
+                merged_final.extend(repaired_by_identity.values())
+                order = {group: index for index, group in enumerate(ORDER)}
+                final = sorted(
+                    merged_final,
+                    key=lambda channel: (
+                        order.get(channel.group, len(order)),
+                        channel.name.casefold(),
+                        channel.url,
+                    ),
+                )
+        else:
+            repair_report = {
+                "enabled": True,
+                "targets": 0,
+                "repaired_count": 0,
+                "still_missing_count": 0,
+            }
+    runtime["watched_repair"] = repair_report
+    # Health-gated http -> https upgrade for published channels; failures keep
+    # the original URL and are cached like any other observation.
+    upgrade_report: dict = {"enabled": False, "upgraded": 0}
+    if settings.upgrade_https and settings.check_links:
+        planned_upgrades, http_count = plan_upgrades(
+            final, results, previous_history, watched
+        )
+        if planned_upgrades:
+            upgrade_results = budget.stage_call(
+                "https_upgrade_health",
+                900,
+                check_candidates,
+                planned_upgrades,
+                settings,
+                previous_history,
+            )
+            results.update(upgrade_results)
+            history = update_history(results, previous_history, runtime["generated_at"])
+        final, upgraded_items = apply_upgrades(final, results)
+        order = {group: index for index, group in enumerate(ORDER)}
+        final = sorted(
+            final,
+            key=lambda channel: (
+                order.get(channel.group, len(order)),
+                channel.name.casefold(),
+                channel.url,
+            ),
+        )
+        upgrade_report = {
+            "enabled": True,
+            "http_channels": http_count,
+            "probed": len(planned_upgrades),
+            "upgraded": len(upgraded_items),
+            "upgraded_detail": upgraded_items[:100],
+        }
+    runtime["https_upgrade"] = upgrade_report
     alternative_entries, alternative_report = manual_alternatives(
         alternative_pool, final, results, history, settings, select_channels
     )
@@ -742,6 +838,8 @@ def _build(
     )
     report = {
         "alternatives": alternative_report,
+        "watched_repair": repair_report,
+        "https_upgrade": upgrade_report,
         "alternative_suggestions": alternative_suggestions,
         "segment_verification": segment_report,
         "schema_version": 2,
