@@ -178,7 +178,8 @@ class EpgAndDashboardTests(unittest.TestCase):
         self.assertIn("id=\"android-app-card\"", html)
         self.assertIn("releases/latest/download/SHA256SUMS.txt", html)
         self.assertIn("id=\"trends-panel\"", html)
-        self.assertIn("connect-src 'none'", html)
+        self.assertIn("connect-src https: http:", html)
+        self.assertIn("media-src https: http: blob:", html)
 
 
 class LocalBotImportantAndAuthTests(unittest.TestCase):

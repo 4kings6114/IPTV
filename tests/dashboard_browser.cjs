@@ -33,6 +33,11 @@ const dom = new JSDOM(payload, {runScripts: 'dangerously', url: 'https://example
     window.URL.createObjectURL = () => 'blob:https://example.test/local';
     window.URL.revokeObjectURL = () => {};
     window.HTMLAnchorElement.prototype.click = function () { downloads.push(this.download); };
+    // jsdom does not implement media playback; the preview logic only needs these to exist.
+    window.HTMLMediaElement.prototype.pause = function () {};
+    window.HTMLMediaElement.prototype.load = function () {};
+    window.HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+    window.HTMLMediaElement.prototype.canPlayType = function () { return ''; };
   }});
 const window = dom.window, document = window.document, $ = id => document.getElementById(id);
 function change(id, value) { $(id).value = value; $(id).dispatchEvent(new window.Event('change')); }
@@ -166,7 +171,34 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   $('download-personal-dvr').click();
   $('download-personal-lineup').click();
   assert.deepEqual(downloads.slice(dlBefore), ['personal-dvr.m3u', 'personal-lineup.json']);
+  // Opt-in playback preview: guards, honest labels, no autoplay, clean stop.
+  assert.ok($('player-dialog'), 'player dialog rendered');
+  assert.ok($('detail-preview'), 'detail preview button rendered');
+  const video = $('player-video');
+  assert.ok(video, 'video element rendered');
+  assert.equal(video.hasAttribute('autoplay'), false, 'preview is never automatic');
+  assert.equal(video.getAttribute('preload'), 'none');
+  assert.equal(video.getAttribute('playsinline'), '');
+  assert.match(document.querySelector('.notice').textContent, /پیش‌نمایش پخش فقط با کلیک صریح شما/);
+  assert.match($('guide-grid').textContent, /Current programme/);
+  const guidePreviewButtons = document.querySelectorAll('#guide-grid button[title]');
+  assert.ok(guidePreviewButtons.length >= 1, 'guide card offers opt-in preview button');
+  // Guards called directly (classic script top-level functions are on window).
+  window.openPreview({name: 'No URL', url: ''});
+  assert.notEqual($('player-status').textContent, 'در حال آماده‌سازی…', 'empty url never starts');
+  window.openPreview({name: 'DRM Channel', url: 'https://streams.test/drm.mpd', drm: true});
+  assert.match($('player-status').textContent, /DRM دارد/);
+  window.openPreview({name: 'Channel 0', chno: 1, url: 'https://streams.test/0.m3u8', drm: false, protocol: 'hls'});
+  assert.match($('player-title').textContent, /Channel 0/);
+  assert.match($('player-status').textContent, /در حال آماده‌سازی|در حال بارگیری/);
+  assert.equal(video.hasAttribute('src'), false, 'no direct src while the lazy player loads');
+  assert.ok(document.querySelector('script[src="hls.min.js"]'), 'hls.js requested same-origin only after the click');
+  $('player-stop').click();
+  assert.match($('player-status').textContent, /پخش متوقف شد/);
+  assert.equal(video.hasAttribute('src'), false);
+  $('close-player').click();
+  assert.equal(video.hasAttribute('src'), false);
   assert.equal(errors.length, 0, errors.map(error => error.stack).join('\n'));
-  process.stdout.write('Dashboard DOM, filtering, pagination, local favorites/profile/M3U downloads, QR, theme, guide, sorting, cap semantics, import limits, injection and CSP hash: PASS\n');
+  process.stdout.write('Dashboard DOM, filtering, pagination, local favorites/profile/M3U downloads, QR, theme, guide, sorting, cap semantics, import limits, injection, CSP hash and opt-in preview: PASS\n');
   window.close();
 })().catch(error => { process.stderr.write(error.stack + '\n'); window.close(); process.exitCode = 1; });
