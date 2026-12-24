@@ -1013,19 +1013,28 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Detects streams that stay in BUFFERING without ever raising a Media3 error (silent network
+     * stalls). Smart weak-network mode adds an earlier ABR downshift; every mode ends with a mirror
+     * switch and, when no mirror is left, an automatic handoff to the LibVLC engine.
+     */
     private fun armStallWatchdog() {
         stallWatchdogJob?.cancel()
-        if (!app.prefs.current.smartWeakNetworkMode) return
         stallWatchdogJob = lifecycleScope.launch {
-            delay(12_000L)
-            val p = exoPlayer ?: return@launch
-            if (!canAutoRecover() || p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
-            // Step 1: downshift ABR cap live without stopping playback
-            onMidPlaybackStall()
-            delay(10_000L)
+            val smart = app.prefs.current.smartWeakNetworkMode
+            if (smart) {
+                delay(12_000L)
+                val p = exoPlayer ?: return@launch
+                if (!canAutoRecover() || p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
+                // Step 1: downshift ABR cap live without stopping playback
+                onMidPlaybackStall()
+                delay(10_000L)
+            } else {
+                delay(22_000L)
+            }
             val p2 = exoPlayer ?: return@launch
             if (!canAutoRecover() || p2.playbackState != Player.STATE_BUFFERING || !p2.playWhenReady) return@launch
-            // Step 2: if still stuck buffering for 22s total, try backup mirror or gently refresh live edge
+            // Step 2: still buffering after 22s total -> backup mirror first
             val ch = currentChannelState.value ?: return@launch
             val lang = app.prefs.current.language
             if (app.prefs.current.autoFailover && ch.sources.size > 1) {
@@ -1045,6 +1054,12 @@ class PlayerActivity : ComponentActivity() {
                     return@launch
                 }
             }
+            // Step 3: no mirror left -> hand the same link to the LibVLC engine automatically
+            if (tryAutoLibVlcFallback(ch, libVlcSourceFor(ch, mirrorAttempts.getOrNull(mirrorAttemptIdx)))) {
+                return@launch
+            }
+            if (!smart) return@launch
+            // Step 4 (smart mode only): gently refresh the live edge
             statusToastState.value = trLang(
                 lang,
                 "تازه‌سازی هوشمند اتصال زنده...",
