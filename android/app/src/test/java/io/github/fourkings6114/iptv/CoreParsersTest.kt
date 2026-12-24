@@ -345,9 +345,9 @@ class CoreParsersTest {
     fun repoCatalogHasUniqueIdsAndMatchesAllProfiles() {
         val ids = RepoCatalog.packs.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
-        assertEquals(21, ids.size)
+        assertEquals(22, ids.size)
         val required = setOf(
-            "full", "stable", "indian", "fa-en", "low-bandwidth", "persian-clean", "https-hls",
+            "full", "stable", "indian", "eastasia", "fa-en", "low-bandwidth", "persian-clean", "https-hls",
             "smart-tv", "music-pack", "cinema-hd", "4k-fhd", "persian-hd", "sports-hd", "gaming-poker",
         )
         assertTrue(ids.containsAll(required))
