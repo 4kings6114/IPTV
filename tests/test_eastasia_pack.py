@@ -301,5 +301,33 @@ class EastAsiaStageGeneratedFilesTests(unittest.TestCase):
             self.assertFalse(any(name.startswith("eastasia/") for name in failed))
 
 
+class PipelineSkipSafetyTests(unittest.TestCase):
+    def test_stage_generated_files_is_a_no_op_without_a_build_report(self):
+        import os
+
+        from tools.stage_generated_files import main as stage_main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = os.getcwd()
+            try:
+                os.chdir(tmp)
+                os.environ.pop("INDIAN_BUILD_OUTCOME", None)
+                os.environ.pop("EASTASIA_BUILD_OUTCOME", None)
+                self.assertEqual(stage_main([]), 0)
+            finally:
+                os.chdir(cwd)
+
+    def test_eastasia_inputs_participate_in_the_pipeline_skip_fingerprint(self):
+        from tools.pipeline_gate import LOCAL_INPUTS
+
+        for name in (
+            "eastasia/config.json",
+            "eastasia/channels.m3u",
+            "eastasia/exclude.txt",
+            "eastasia/overrides.json",
+        ):
+            self.assertIn(name, LOCAL_INPUTS)
+
+
 if __name__ == "__main__":
     unittest.main()

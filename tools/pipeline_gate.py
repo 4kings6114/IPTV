@@ -34,6 +34,10 @@ LOCAL_INPUTS = (
     "epg_aliases.json",
     "indian/config.json",
     "indian/channels.m3u",
+    "eastasia/config.json",
+    "eastasia/channels.m3u",
+    "eastasia/exclude.txt",
+    "eastasia/overrides.json",
 )
 PROBE_TIMEOUT = 10
 # 4xx answers that only reflect throttling or method limits, not a missing source.
