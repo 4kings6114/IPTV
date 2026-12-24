@@ -90,6 +90,35 @@ def alert_plan(report: dict, previous: dict, failed: bool = False) -> tuple[list
                 "title": f"افت مهم: {removed} کانال از {old_count} کانال حذف شده است.",
             }
         )
+    # A watched channel vanishing from the published playlist, or surviving
+    # even the automatic repair pass, is an immediate incident: no failure
+    # streak threshold applies, and the dedup state keeps it from repeating
+    # every run until it actually clears.
+    for item in report.get("watched_removed", [])[:50]:
+        if not isinstance(item, dict) or not item.get("identity"):
+            continue
+        events.append(
+            {
+                "kind": "watched_removed",
+                "identity": item["identity"],
+                "title": f"⛔ کانال مهم از پلی‌لیست حذف شد: {item.get('name', '')} · {item['identity']}",
+            }
+        )
+    repair = report.get("watched_repair")
+    if isinstance(repair, dict):
+        for item in repair.get("still_missing", [])[:50]:
+            if not isinstance(item, dict) or not item.get("identity"):
+                continue
+            events.append(
+                {
+                    "kind": "watched_repair_failed",
+                    "identity": item["identity"],
+                    "title": (
+                        "🛠 ترمیم خودکار برای کانال مهم ناموفق بود: "
+                        f"{item.get('name') or item['identity']}"
+                    ),
+                }
+            )
     for item in report.get("watched_failures", [])[:200]:
         events.append(
             {
@@ -116,7 +145,8 @@ def alert_plan(report: dict, previous: dict, failed: bool = False) -> tuple[list
     for key, item in old_active.items():
         if (
             isinstance(item, dict)
-            and item.get("kind") == "watched_failure"
+            and item.get("kind")
+            in {"watched_failure", "watched_removed", "watched_repair_failed"}
             and item.get("identity") not in fresh_watched
         ):
             active.setdefault(key, item)

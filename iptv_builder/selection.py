@@ -265,6 +265,9 @@ def select_channels(
             -resolution,
             _protocol_rank(result.protocol),
             scheme != "https",
+            # A bare-IP origin is the least stable host class; at equal health
+            # and quality a domain-named endpoint always wins (raw-IP policy).
+            is_raw_ip_url(channel.request_url),
             not channel.manual,
             channel.source == "__previous__",
             channel.url,

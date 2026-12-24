@@ -252,6 +252,9 @@ class Settings:
     # Try the https twin of published http:// links; adopt only when healthy
     # (see https_upgrade.py).
     upgrade_https: bool = True
+    # Optional hard filter: drop non-manual candidates hosted on bare IP
+    # addresses. Off by default; selection already demotes raw-IP endpoints.
+    drop_raw_ip: bool = False
     budget: BudgetOptions = field(default_factory=BudgetOptions)
     # Test fixtures only. load_settings() rejects this key so public build config
     # can never disable the outbound public-IP policy.
@@ -349,6 +352,7 @@ def load_settings(path: Path) -> Settings:
         "dashboard",
         "repair_watched",
         "upgrade_https",
+        "drop_raw_ip",
     ):
         if type(getattr(settings, key)) is not bool:
             raise ValueError(f"{key} must be a boolean")

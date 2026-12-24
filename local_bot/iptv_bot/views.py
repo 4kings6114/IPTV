@@ -431,6 +431,27 @@ def _compact_report(data):
                 if type(v) is int and v >= 0
             }
         result["epg"] = epg_out
+    raw_removed = data.get("watched_removed")
+    if isinstance(raw_removed, list):
+        result["watched_removed"] = [
+            {key: clean(item.get(key, ""), 120) for key in ("identity", "name")}
+            for item in raw_removed[:50]
+            if isinstance(item, dict)
+        ]
+    raw_repair = data.get("watched_repair")
+    if isinstance(raw_repair, dict):
+        still = raw_repair.get("still_missing")
+        result["watched_repair"] = {
+            "enabled": raw_repair.get("enabled") is True,
+            "repaired_count": raw_repair.get("repaired_count", 0)
+            if type(raw_repair.get("repaired_count")) is int
+            else 0,
+            "still_missing": [
+                {key: clean(item.get(key, ""), 120) for key in ("identity", "name")}
+                for item in (still if isinstance(still, list) else [])[:50]
+                if isinstance(item, dict)
+            ],
+        }
     raw_pb = data.get("playback")
     if isinstance(raw_pb, dict) and raw_pb.get("enabled") is True:
         raw_sum = raw_pb.get("summary") if isinstance(raw_pb.get("summary"), dict) else {}
@@ -1007,12 +1028,25 @@ def now_playing_page(catalog, filter_key="all", page=0, now_epoch=None, per_page
 
 def alerts_view(report):
     items = report.get("watched_failures")
+    removed = report.get("watched_removed") if isinstance(report.get("watched_removed"), list) else []
+    repair = report.get("watched_repair") if isinstance(report.get("watched_repair"), dict) else {}
+    repair_missing = repair.get("still_missing") if isinstance(repair.get("still_missing"), list) else []
     pb = report.get("playback") if isinstance(report.get("playback"), dict) else {}
     pb_issues = pb.get("issues") if pb.get("enabled") and isinstance(pb.get("issues"), list) else []
     has_watched = isinstance(items, list) and bool(items)
-    if not has_watched and not pb_issues:
+    if not has_watched and not pb_issues and not removed and not repair_missing:
         return "🚨 هشدار شبکه‌های مهم: همهٔ شبکه‌های فهرست important_channels.json سالم هستند (یا خطایی ثبت نشده)."
     lines = []
+    if removed:
+        lines.append(f"⛔ {len(removed)} شبکهٔ مهم از پلی‌لیست حذف شده است:")
+        for item in removed[:15]:
+            name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+            lines.append(f"• {name}")
+    if repair_missing:
+        lines.append(f"🛠 ترمیم خودکار برای {len(repair_missing)} شبکهٔ مهم ناموفق بود:")
+        for item in repair_missing[:15]:
+            name = clean(item.get("name") or item.get("identity") or "نامشخص", 80)
+            lines.append(f"• {name}")
     if has_watched:
         lines.append(f"🚨 {len(items)} شبکهٔ مهم در آخرین بررسی ناموفق بوده‌اند:")
         for item in items[:25]:
@@ -1021,7 +1055,7 @@ def alerts_view(report):
             reason = clean(item.get("reason", ""), 100)
             detail = f"{status}: {reason}" if reason else status
             lines.append(f"• {name}" + (f" — {detail}" if detail else ""))
-    else:
+    elif not removed and not repair_missing:
         lines.append("✅ همهٔ شبکه‌های مهم از نظر بررسی لینک سالم هستند.")
     if pb_issues:
         anom_fa = {
