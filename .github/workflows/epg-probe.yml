@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: sepehr, bbc, farda or all
+        description: sepehr, bbc, farda, eastasia or all
         type: choice
-        options: [all, sepehr, bbc, farda]
+        options: [all, sepehr, bbc, farda, eastasia]
         default: all
 permissions:
   contents: write
