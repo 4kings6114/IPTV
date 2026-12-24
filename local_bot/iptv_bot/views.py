@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from .config import ConfigurationError
@@ -86,6 +86,9 @@ DOWNLOAD_ALIASES = {
     "indian-lineup": "indian/lineup.json",
 }
 
+# Iran abolished DST in 2022; Tehran is a fixed UTC+03:30 all year.
+TEHRAN_TZ = timezone(timedelta(hours=3, minutes=30))
+
 NOW_FILTERS = (
     ("all", "همه", ""),
     ("fa", "🇮🇷 فارسی", "فارسی"),
@@ -146,7 +149,7 @@ MENU = {
         ["📰 اخبار", "🎵 موسیقی"],
         ["⚽ ورزشی", "🎬 فیلم"],
         ["👶 کودک", "🇮🇳 هندی"],
-        ["📺 الآن در پخش", "🎲 شبکه تصادفی"],
+        ["📺 الآن در پخش", "📅 برنامهٔ امروز", "🎲 شبکه تصادفی"],
         ["⭐ علاقه‌مندی‌ها", "🚨 هشدارها"],
         ["🔄 آخرین تغییرات", "📈 روند"],
         ["📊 آمار", "✅ وضعیت ساخت"],
@@ -963,6 +966,99 @@ def now_playing_view(catalog, query="", now_epoch=None):
             lines.append(f"  ▶ اکنون: {clean(cur.get('title', ''), 120)}")
         if nxt:
             lines.append(f"  ⏭ بعدی: {clean(nxt.get('title', ''), 120)}")
+    return "\n".join(lines)
+
+
+def schedule_view(catalog, query, now_epoch=None, max_lines=14):
+    """Today's (and tomorrow's) programme list for one channel, Tehran time."""
+    import time as _time
+
+    now = _time.time() if now_epoch is None else float(now_epoch)
+    term = normalized(query or "")
+    if not term:
+        return (
+            "📅 برای دیدن برنامهٔ امروز، نام شبکه را بفرستید:\n"
+            "مثال: /schedule شبکه سه\n"
+            "یا: /schedule BBC Persian"
+        )
+    matches = []
+    for row in catalog or []:
+        if not isinstance(row, dict) or not row.get("programmes"):
+            continue
+        haystack = normalized(
+            f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
+        )
+        if term in haystack:
+            matches.append(row)
+    if not matches:
+        return (
+            "📅 شبکه‌ای با این نام در راهنمای فعلی EPG پیدا نشد.\n"
+            "راهنما بعد از هر انتشار پلی‌لیست به‌روز می‌شود؛ /now را هم امتحان کنید."
+        )
+    matches.sort(
+        key=lambda r: (
+            normalized(r.get("name", "")) != term,
+            len(str(r.get("name", ""))),
+            str(r.get("name", "")),
+        )
+    )
+    row = matches[0]
+    now_dt = datetime.fromtimestamp(now, TEHRAN_TZ)
+    today = now_dt.date()
+    tomorrow = today + timedelta(days=1)
+    entries = []
+    for item in row.get("programmes") or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            start = datetime.fromisoformat(str(item.get("start", "")).replace("Z", "+00:00"))
+            stop = datetime.fromisoformat(str(item.get("stop", "")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        start_local = start.astimezone(TEHRAN_TZ)
+        stop_local = stop.astimezone(TEHRAN_TZ)
+        if stop.timestamp() <= now:
+            continue
+        title = clean(item.get("title", ""), 100)
+        if not title:
+            continue
+        current = start.timestamp() <= now < stop.timestamp()
+        entries.append((start_local, stop_local, title, current))
+    if not entries:
+        return (
+            f"📅 برای «{clean(row.get('name', ''), 80)}» برنامهٔ آینده‌ای در راهنمای فعلی نیست.\n"
+            "ممکن است راهنما قدیمی باشد؛ پس از انتشار بعدی دوباره امتحان کنید."
+        )
+    entries.sort(key=lambda item: (item[0], item[1], item[2]))
+    chno = clean(str(row.get("chno", "")), 10)
+    prefix = f"#{chno} · " if chno else ""
+    lines = [
+        f"📅 برنامهٔ «{prefix}{clean(row.get('name', ''), 80)}» — به وقت تهران:"
+    ]
+    if len(matches) > 1:
+        lines.append(f"(از بین {len(matches)} نتیجه؛ برای دقت بیشتر نام دقیق‌تری بفرستید)")
+    shown = 0
+    truncated = 0
+    current_day = None
+    day_labels = {today: "امروز", tomorrow: "فردا"}
+    for start_local, stop_local, title, current in entries:
+        label = day_labels.get(start_local.date())
+        if label is None and start_local.date() > tomorrow:
+            truncated += 1
+            continue
+        if shown >= max_lines:
+            truncated += 1
+            continue
+        if start_local.date() != current_day:
+            current_day = start_local.date()
+            lines.append(f"\n— {label or current_day.strftime('%Y-%m-%d')} —")
+        marker = "▶ " if current else "• "
+        lines.append(
+            f"{marker}{start_local.strftime('%H:%M')}–{stop_local.strftime('%H:%M')} {title}"
+        )
+        shown += 1
+    if truncated:
+        lines.append(f"\n… و {truncated} برنامهٔ دیگر در راهنما")
     return "\n".join(lines)
 
 
