@@ -171,6 +171,6 @@ jobs:
             echo "Release $TAG exists, uploading assets..."
           else
             NOTES="4Kings TV Windows WPF (C# / .NET 8 / WPF / LibVLCSharp). Windows installer (Setup EXE) + portable ZIP (self-contained folder, libvlc bundled). v0.61.0: Persian/English UI (RTL for Persian), curated vertical categories (All/Persian TV/Persian Music/Persian Movies & Series/Persian News/English News & Others), keeps playback running when switching categories, faster mirror failover (short timeout when alternates exist), stronger anti-lag defaults (larger network cache + VLC reconnect/clock options), hidden custom source URL by default, and prior hang/crash/radio fixes."
-            gh release create "$TAG" --target "${GITHUB_SHA}" --title "4Kings TV WPF v${VERSION} (Windows MVP)" --latest=false --notes "$NOTES"
+            gh release create "$TAG" --target "${GITHUB_SHA}" --title "🪟 Windows · 4Kings TV WPF v${VERSION} (MVP)" --latest=false --notes "$NOTES"
           fi
           gh release upload "$TAG" out-release/* --clobber

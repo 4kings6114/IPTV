@@ -177,8 +177,27 @@ class EpgAndDashboardTests(unittest.TestCase):
         )
         self.assertIn("id=\"android-app-card\"", html)
         self.assertIn("releases/latest/download/SHA256SUMS.txt", html)
+        self.assertIn('id="windows-app-card"', html)
+        self.assertIn("releases?q=Android&amp;expanded=true", html)
+        self.assertIn("releases?q=Windows&amp;expanded=true", html)
         self.assertIn("id=\"trends-panel\"", html)
         self.assertIn("connect-src 'none'", html)
+
+    def test_android_and_windows_releases_stay_on_separate_pages(self):
+        root = Path(__file__).resolve().parents[1]
+        workflows = root / ".github" / "workflows"
+        android = (workflows / "android-apk.yml").read_text(encoding="utf-8")
+        desktop = (workflows / "desktop-windows.yml").read_text(encoding="utf-8")
+        # The pages are text filters, so a release must not mention the other platform by its filter word.
+        notes = (root / "desktop" / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+        self.assertNotIn("android", notes.lower())
+        body = android.split("cat > \"${NOTE_FILE}\" <<'EOF'", 1)[1].split("\n          EOF\n", 1)[0]
+        self.assertNotIn("windows", body.lower())
+        self.assertIn('--title "📱 Android · 4Kings TV ${TAG}"', android)
+        self.assertEqual(desktop.count("🪟 Windows · 4Kings TV Desktop v${RELEASE_VERSION}"), 2)
+        # The Android app looks for updates in the "Latest" release only.
+        self.assertIn("--latest", android)
+        self.assertIn("-F draft=false -f make_latest=false", desktop)
 
 
 class LocalBotImportantAndAuthTests(unittest.TestCase):

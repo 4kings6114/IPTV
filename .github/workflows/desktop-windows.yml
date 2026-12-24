@@ -213,7 +213,7 @@ jobs:
             RELEASE_ID=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
               -F tag_name="$TAG" \
               -F target_commitish="$GITHUB_SHA" \
-              -F name="4Kings TV Desktop v${RELEASE_VERSION} (Windows)" \
+              -F name="🪟 Windows · 4Kings TV Desktop v${RELEASE_VERSION}" \
               -F body="$(cat release-notes.md)" \
               -F draft=true -F prerelease=false --jq '.id')
           fi
@@ -237,7 +237,8 @@ jobs:
           done
 
           stage='publish-draft-release'
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false >/dev/null
+          # "Latest" belongs to the Android app, whose updater looks only there.
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false -f make_latest=false >/dev/null
 
   publish-test-release:
     name: Publish Desktop Test Release
@@ -285,6 +286,6 @@ jobs:
           } > release-notes.md
           gh release create "$TAG" release-assets/* \
             --target "$GITHUB_SHA" \
-            --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows test)" \
+            --title "🪟 Windows · 4Kings TV Desktop v${RELEASE_VERSION} (test)" \
             --notes-file release-notes.md \
             --prerelease

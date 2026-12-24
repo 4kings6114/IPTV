@@ -6,6 +6,13 @@
 
 > **این پروژه سرویس تلویزیونی یا میزبان ویدیو نیست.** سازنده فقط فهرست و نشانی استریم‌های منابع بیرونی را پردازش می‌کند؛ خود استریم‌ها را میزبانی یا تضمین نمی‌کند. دسترسی واقعی، کیفیت، مجوز پخش و کارکرد هر لینک به منبع، کشور، دستگاه و شبکه بستگی دارد. فقط از محتوایی استفاده کنید که مجاز به دسترسی و پخش آن هستید.
 
+## 📥 دانلود برنامه‌ها
+
+| 🪟 ویندوز | 📱 اندروید و Android TV |
+| --- | --- |
+| **[نسخه‌های ویندوز](https://github.com/4kings6114/IPTV/releases?q=Windows&expanded=true)** | **[نسخه‌های اندروید](https://github.com/4kings6114/IPTV/releases?q=Android&expanded=true)** |
+| فایل `Setup.exe` را بگیرید و نصب کنید. | فایل `arm64-v8a.apk` برای بیشتر گوشی‌ها؛ `universal.apk` برای همهٔ دستگاه‌ها |
+
 ## فهرست مطالب
 
 - [نمای کلی و محدودهٔ پروژه](#نمای-کلی-و-محدودهٔ-پروژه)
@@ -45,11 +52,11 @@
 
 ## نسخه‌های منتشرشده (Releases)
 
-فایل‌های قابل‌دریافت و نسخه‌های جاری را از [صفحهٔ Releases](https://github.com/4kings6114/IPTV/releases) ببینید. انتشار Android با روند نسخه‌بندی خود و Desktop با تگ‌های `desktop-vX.Y.Z` انجام می‌شود؛ این دو روند مستقل‌اند.
+نسخه‌های هر برنامه صفحهٔ جدا دارند: [ویندوز](https://github.com/4kings6114/IPTV/releases?q=Windows&expanded=true) و [اندروید](https://github.com/4kings6114/IPTV/releases?q=Android&expanded=true). انتشار Android با تگ‌های `vX.Y.Z` و Desktop با تگ‌های `desktop-vX.Y.Z` انجام می‌شود؛ این دو روند مستقل‌اند. برچسب «Latest» گیت‌هاب همیشه برای Android است، چون به‌روزرسانی درون‌برنامه‌ای اندروید نسخهٔ تازه را از آن پیدا می‌کند.
 
 - **Electron Desktop:** نسخهٔ پایدار فعلی `1.15.4` است؛ نصب‌کنندهٔ Windows، ZIP و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.15.4) قرار دارند.
 - **WPF Desktop:** کد و راهنمای نصب در `desktop-wpf/` است؛ برای فایل‌های انتشار به صفحهٔ Releases و workflow اختصاصی آن مراجعه کنید.
-- **Android:** APKها و checksumها از همان صفحهٔ Releases در دسترس‌اند؛ راهنمای flavorها، نصب و امضا در [راهنمای فارسی Android](android/README.fa.md) آمده است.
+- **Android:** APKها و checksumها در [صفحهٔ نسخه‌های اندروید](https://github.com/4kings6114/IPTV/releases?q=Android&expanded=true) هستند؛ راهنمای flavorها، نصب و امضا در [راهنمای فارسی Android](android/README.fa.md) آمده است.
 
 پیش از نصب، checksum هر فایل را با `SHA256SUMS.txt` همان انتشار مقایسه کنید. قابلیت‌های هر نسخه و فایل‌های قابل‌دریافت را در متن صفحهٔ Release ببینید؛ ساخت CI به‌تنهایی تضمین پخش همهٔ منابع نیست.
 
@@ -74,7 +81,7 @@
 - **`foss`**: بدون Google Play Services/Cast اختصاصی؛ دارای DLNA و پخش‌کنندهٔ خارجی. تفاوت و جزئیات مجوزها در [فهرست مجوزهای شخص ثالث](android/THIRD_PARTY_LICENSES.md) آمده است.
 - حداقل نسخهٔ Android تعریف‌شده در Gradle، Android 7.0 (API 24) است. ساخت CI از JDK 17 و Android SDK استفاده می‌کند.
 - workflow [Build Android APK](.github/workflows/android-apk.yml) تست‌های واحد هر دو flavor را اجرا می‌کند، Android Lint را بررسی می‌کند و APK می‌سازد. `assemble...AndroidTest` فقط بستهٔ تست را می‌سازد؛ یک job جداگانه تست‌های connected هر دو flavor را روی شبیه‌ساز Android 15 (API 35) اجرا می‌کند. این آزمون، جای تست گوشی واقعی، کدک‌های سازنده یا سنجش باتری/دما نیست.
-- خروجی هر اجرای workflow به‌صورت Artifact تا ۳۰ روز نگه‌داری می‌شود. انتشار **APK اندروید** با تگ نسخهٔ `vX.Y.Z` یا اجرای دستی workflow اندروید با گزینهٔ انتشار روی `main` انجام می‌شود؛ این روند از انتشار Desktop با تگ `desktop-vX.Y.Z` جداست. APKها را از [صفحهٔ Releases](https://github.com/4kings6114/IPTV/releases) یا Artifact همان اجرای Actions دریافت کنید.
+- خروجی هر اجرای workflow به‌صورت Artifact تا ۳۰ روز نگه‌داری می‌شود. انتشار **APK اندروید** با تگ نسخهٔ `vX.Y.Z` یا اجرای دستی workflow اندروید با گزینهٔ انتشار روی `main` انجام می‌شود؛ این روند از انتشار Desktop با تگ `desktop-vX.Y.Z` جداست. APKها را از [صفحهٔ نسخه‌های اندروید](https://github.com/4kings6114/IPTV/releases?q=Android&expanded=true) یا Artifact همان اجرای Actions دریافت کنید.
 - اگر کلید امضای دائمی در Secrets مخزن تنظیم نشده باشد، CI از کلید موقت استفاده می‌کند؛ نصب نسخهٔ جدید روی نسخهٔ CI قبلی ممکن است به حذف نسخهٔ قبلی نیاز داشته باشد. راهنمای امضای دائمی و نصب در [مستندات کامل اپ](android/README.fa.md) است. کلید امضا یا رمز آن را در مخزن یا چت قرار ندهید.
 
 برای مرور فهرست قابلیت‌ها، راهنمای نصب و نکات امضا، از [راهنمای کامل فارسی 4Kings TV](android/README.fa.md) شروع کنید. ادعاهای قابلیت در آن فایل، مستندات پروژه‌اند و به‌تنهایی اثبات انتشار یا آزمون همهٔ مسیرهای پخش نیستند.
