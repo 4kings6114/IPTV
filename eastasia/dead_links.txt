@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 534
+# count: 530
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -91,11 +91,6 @@ http://74.91.26.218:82/live/cctv16hd.m3u8
 invalid: HTML response instead of stream
 last_success: unknown
 
-CCTV-4K
-http://198.204.240.250:82/live/cctv4k.m3u8
-invalid: HTML response instead of stream
-last_success: unknown
-
 CCTV-5+
 https://myip.pdtvhd.com/Sports/streams/CCTV5pul.m3u8
 http_error: HTTP 502
@@ -143,7 +138,7 @@ last_success: unknown
 
 CGTN Spanish (576p)
 http://45.186.106.147:8880/play/a06f/index.m3u8
-http_error: HTTP 404
+http_error: Segment check failed: HTTP 404
 last_success: unknown
 
 CGTN Spanish (720p)
@@ -233,7 +228,7 @@ last_success: unknown
 
 CTi Entertainment
 http://70.39.201.210/gatt/?[redacted]
-timeout: Request timed out
+invalid: Invalid stream URL or request headers
 last_success: unknown
 
 CTi Variety (720p)
@@ -551,11 +546,6 @@ http://117.156.28.119/270000001111/1110000146/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-HLAN-DTV (480p)
-https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8
-restricted: HTTP 403
-last_success: unknown
-
 HLAQ-DTV (1080p)
 http://123.254.93.7:1935/tvlive/livestream2/playlist.m3u8
 timeout: Request timed out
@@ -584,16 +574,6 @@ last_success: unknown
 HLDG-DTV (1080p)
 https://stream1.knn.co.kr/hls/9ly4534y7dm2xfa123r2_tv/index.m3u8
 restricted: HTTP 403
-last_success: unknown
-
-HLKJ-DTV
-https://media.jibs.co.kr/stream/1/play.m3u8
-http_error: HTTP 404
-last_success: unknown
-
-HLKJ-DTV (720p)
-http://123.140.197.22/stream/1/play.m3u8
-http_error: HTTP 404
 last_success: unknown
 
 HLKU-DTV (360p)
@@ -2303,7 +2283,7 @@ last_success: unknown
 
 漳州新闻综合 (720p) [Not 24/7]
 https://31182.hlsplay.aodianyun.com/lms_31182/tv_channel_175.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 灵台新闻综合 (1080p)
@@ -2568,7 +2548,7 @@ last_success: unknown
 
 长乐综合 [Geo-blocked]
 http://35908.hlsplay.aodianyun.com/guangdianyun_35908/tv_channel_327.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 长沙地铁移动 [Geo-blocked]

@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 24
+# count: 23
 
 9X Jalwa (1080p)
 https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8
@@ -58,7 +58,7 @@ last_success: unknown
 
 Colors Bangla Cinema (576p)
 http://103.151.60.162:2122/play/a02m/index.m3u8?[redacted]
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 Deewana HD (540p)
@@ -79,11 +79,6 @@ last_success: unknown
 Jalsha Movies (1080p)
 https://box.bbaria.net:8083/Jalsha_Movie/tracks-v1a1/mono.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-Kappa TV (576p)
-https://cdn.pishow.tv/ott/live/1123/master.m3u8
-http_error: Segment check failed: HTTP 404
 last_success: unknown
 
 Movies Now HD (576p)

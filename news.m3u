@@ -254,8 +254,8 @@ https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68
 https://d2sybdl23b9psq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/CNNFAST_GB.m3u8
 #EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="CNNOriginals.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/news.png" tvg-chno="549",CNN Originals (1080p)
 https://amg01918-cnnus-amg01918c2-vizio-us-9192.playouts.now.amagi.tv/playlist/amg01918-cnnus-cnnoriginals-vizious/playlist.m3u8
-#EXTINF:-1 tvg-id="CNN.Portugal.HD.pt" tvg-logo="https://i.imgur.com/NYH39xs.png" tvg-country="pt" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="CNNPortugal.pt@SD" tvg-chno="550",CNN Portugal (720p)
-https://github.com/thomraider12/canaistvpt/raw/main/m3u8s/cnnpt.m3u8
+#EXTINF:-1 tvg-name="CNN Portugal" tvg-logo="https://i.imgur.com/NYH39xs.png" tvg-id="CNN.Portugal.HD.pt" tvg-chno="550" tvg-country="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="pt" x-original-tvg-id="CNNPortugal.pt",CNN Portugal
+https://github.com/LITUATUI/M3UPT/raw/main/M3U/CNN_Portugal.m3u8
 #EXTINF:-1 tvg-id="CNNPrimaNews.cz@SD" tvg-logo="https://i.imgur.com/elZyUjX.png" tvg-country="cz" tvg-language="cs" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="551",CNN Prima News (1080p)
 http://88.212.15.50/live/test_cnn_pirma_news/playlist.m3u8
 #EXTINF:-1 tvg-id="CNN.TÜRK.HD.tr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/CNN_T%C3%BCrk_logo.svg/960px-CNN_T%C3%BCrk_logo.svg.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="CNNTurk.tr@SD" tvg-chno="552",CNN Turk (1080p)
