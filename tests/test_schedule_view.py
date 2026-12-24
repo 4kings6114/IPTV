@@ -103,7 +103,7 @@ class MenuAndDispatchTests(unittest.TestCase):
         self.assertIn("📅 برنامهٔ امروز", buttons)
         self.assertIn("📲 دانلود (اندروید/ویندوز/m3u)", buttons)
         self.assertIn("📄 آخرین m3u", buttons)
-        self.assertEqual(len(buttons), 31)
+        self.assertEqual(len(buttons), 32)
 
     def test_schedule_command_and_button_dispatch(self):
         import tempfile

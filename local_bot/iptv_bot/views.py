@@ -152,7 +152,7 @@ MENU = {
         ["📺 الآن در پخش", "📅 برنامهٔ امروز", "🎲 شبکه تصادفی"],
         ["⭐ علاقه‌مندی‌ها", "🚨 هشدارها"],
         ["🔄 آخرین تغییرات", "📈 روند", "🫀 پایداری"],
-        ["📊 آمار", "✅ وضعیت ساخت"],
+        ["📊 آمار", "✅ وضعیت ساخت", "🗓 گزارش هفتگی"],
         ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
         ["📶 پروفایل‌ها", "🔁 با جایگزین"],
         ["📦 آخرین نسخه", "🗄 آرشیو"],
@@ -1382,6 +1382,90 @@ def digest_view(report, favorites, trend):
             diff = last["channels"] - first["channels"]
             sign = "+" if diff >= 0 else "−"
             lines.append(f"• روند کانال‌ها: {sign}{abs(diff)} از ابتدا")
+    return "\n".join(lines)
+
+
+def weekly_view(report, catalog, trend, now_epoch=None):
+    """Compact weekly report: 7-day trend deltas, worst links, improvements."""
+    import time as _time
+
+    now = _time.time() if now_epoch is None else float(now_epoch)
+    lines = ["🗓 گزارش هفتگی بات"]
+    entries = [item for item in (trend or []) if isinstance(item, dict)]
+    cutoff = datetime.fromtimestamp(now, timezone.utc) - timedelta(days=7)
+    week = []
+    for item in entries:
+        try:
+            stamp = datetime.fromisoformat(str(item.get("ts", "")))
+        except ValueError:
+            continue
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        if stamp >= cutoff:
+            week.append((stamp, item))
+    if len(week) >= 2:
+        first, last = week[0][1], week[-1][1]
+
+        def delta_line(label, key, good_down=False):
+            old, new = first.get(key), last.get(key)
+            if type(old) is not int or type(new) is not int or new == old:
+                return None
+            diff = new - old
+            sign = "+" if diff > 0 else "−"
+            icon = ""
+            if good_down:
+                icon = " ✅" if diff < 0 else " ⚠️"
+            return f"• {label}: {new} ({sign}{abs(diff)} در ۷ روز){icon}"
+
+        lines.append(f"📈 روند ۷ روز اخیر ({len(week)} انتشار):")
+        for args in (
+            ("کانال‌ها", "channels", False),
+            ("لینک‌های بدون پخش", "dead", True),
+        ):
+            line = delta_line(*args)
+            if line:
+                lines.append(line)
+        epg_points = [
+            item.get("epg") for _s, item in week if isinstance(item.get("epg"), (int, float))
+        ]
+        if len(epg_points) >= 2 and epg_points[0] is not None and epg_points[-1] is not None:
+            diff = round(epg_points[-1] - epg_points[0], 1)
+            if diff:
+                sign = "+" if diff > 0 else "−"
+                lines.append(f"• پوشش EPG: {epg_points[-1]}٪ ({sign}{abs(diff)} در ۷ روز)")
+    elif entries:
+        lines.append("📈 برای روند هفتگی هنوز دادهٔ کافی نیست؛ بات چند روز روشن بماند.")
+    else:
+        lines.append("📈 هنوز روندی ثبت نشده است.")
+    tracked = []
+    for row in catalog or []:
+        if not isinstance(row, dict):
+            continue
+        parts = _uptime_parts(row)
+        if parts is not None:
+            tracked.append((row, parts))
+    worst = sorted(tracked, key=lambda item: (item[1][0], str(item[0].get("name", ""))))[:5]
+    if worst and worst[0][1][0] < 70:
+        lines.append("\n🔻 کم‌پایدارترین‌ها (۳۰ روز اخیر):")
+        for row, (percent, days, observations, _score) in worst:
+            name = clean(row.get("name", ""), 60) or clean(row.get("identity", ""), 60)
+            lines.append(f"• {name} — {percent}% ({observations} بررسی)")
+    elif tracked:
+        lines.append("\n✅ هیچ شبکهٔ دارای سابقه‌ای زیر ۷۰٪ پایداری نیست.")
+    bits = []
+    if isinstance(report, dict) and report:
+        if type(report.get("recovered")) is int and report.get("recovered"):
+            bits.append(f"بازیابی‌شده: {report['recovered']}")
+        repair = report.get("watched_repair")
+        if isinstance(repair, dict) and type(repair.get("repaired_count")) is int and repair["repaired_count"]:
+            bits.append(f"ترمیم کانال مهم: {repair['repaired_count']}")
+        upgrade = report.get("https_upgrade")
+        if isinstance(upgrade, dict) and type(upgrade.get("upgraded")) is int and upgrade["upgraded"]:
+            bits.append(f"ارتقای https: {upgrade['upgraded']}")
+    if bits:
+        lines.append("\n🔧 در آخرین انتشار: " + " | ".join(bits))
+    elif isinstance(report, dict) and report:
+        lines.append("\n🔧 در آخرین انتشار بهبودی ثبت نشد.")
     return "\n".join(lines)
 
 

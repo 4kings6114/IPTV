@@ -71,6 +71,7 @@ from .views import (
     uptime_view,
     version_view,
     watch_view,
+    weekly_view,
 )
 
 
@@ -933,6 +934,22 @@ class Bot:
         self.push(digest_view(self.report, self.favorites, self._read_trend()))
         return True
 
+    def check_weekly(self, utc_now=None):
+        """Once per week (Friday, at/after the digest hour) push the weekly report."""
+        hour = self.config.digest_hour
+        if hour < 0 or self.config.owner_chat_id is None:
+            return False
+        now = utc_now or datetime.now(timezone.utc)
+        if now.weekday() != 4 or now.hour < hour:
+            return False
+        week = now.strftime("%G-W%V")
+        if self.state.get("last_weekly_week") == week:
+            return False
+        self.state["last_weekly_week"] = week
+        self.save()
+        self.push(weekly_view(self.report, self._load_epg_catalog(), self._read_trend()))
+        return True
+
     def check_version(self, utc_now=None):
         if self.config.owner_chat_id is None:
             return False
@@ -1596,6 +1613,8 @@ class Bot:
             else:
                 page_text, kb = now_playing_page(catalog, "all", 0)
                 self.telegram.send(self.config.owner_chat_id, page_text, kb)
+        elif command in {"/weekly", "/هفتگی"} or text.startswith("🗓 گزارش هفتگی"):
+            self.send(weekly_view(self.report, self._load_epg_catalog(), self._read_trend()))
         elif command in {"/uptime", "/پایداری"} or text.startswith("🫀 پایداری"):
             if text.startswith("🫀 پایداری"):
                 argument = text.removeprefix("🫀 پایداری").strip(" :")
@@ -1919,6 +1938,7 @@ class Bot:
                     ("now", "الآن در پخش (EPG)"),
                     ("schedule", "برنامهٔ امروز شبکه (به وقت تهران)"),
                     ("uptime", "پایداری ۳۰روزهٔ شبکه‌ها"),
+                    ("weekly", "گزارش هفتگی روند و بدترین‌ها"),
                     ("alerts", "هشدار شبکه‌های مهم"),
                     ("changes", "فهرست کامل تغییرات"),
                     ("stats", "آمار کامل انتشار"),
@@ -1957,6 +1977,7 @@ class Bot:
                 self.check_publications(time.monotonic())
                 self.check_daily_important()
                 self.check_digest()
+                self.check_weekly()
                 self.check_version()
                 self.check_watch_reminders()
             except (ServiceError, ConfigurationError) as error:
