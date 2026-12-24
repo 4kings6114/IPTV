@@ -61,6 +61,7 @@ from .views import (
     random_row,
     raw_url,
     resolve_download,
+    schedule_view,
     search,
     settings_view,
     stats,
@@ -1594,6 +1595,10 @@ class Bot:
             else:
                 page_text, kb = now_playing_page(catalog, "all", 0)
                 self.telegram.send(self.config.owner_chat_id, page_text, kb)
+        elif command in {"/schedule", "/برنامه"} or text.startswith("📅 برنامهٔ امروز"):
+            if text.startswith("📅 برنامهٔ امروز"):
+                argument = text.removeprefix("📅 برنامهٔ امروز").strip(" :")
+            self.send(schedule_view(self._load_epg_catalog(), argument))
         elif command == "/probe":
             arg = argument.strip()
             head, _, rest = arg.partition(" ")
@@ -1907,6 +1912,7 @@ class Bot:
                     ("get", "ارسال فایل M3U/DVR/lineup"),
                     ("search", "جستجوی شبکه"),
                     ("now", "الآن در پخش (EPG)"),
+                    ("schedule", "برنامهٔ امروز شبکه (به وقت تهران)"),
                     ("alerts", "هشدار شبکه‌های مهم"),
                     ("changes", "فهرست کامل تغییرات"),
                     ("stats", "آمار کامل انتشار"),

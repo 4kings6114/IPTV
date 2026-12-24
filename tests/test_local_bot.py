@@ -1288,7 +1288,7 @@ class CompactUpdateDesignTests(unittest.TestCase):
 
     def test_menu_layout_shorter_labels_keep_every_button(self):
         buttons = [button for row in MENU["keyboard"] for button in row]
-        self.assertEqual(len(buttons), 29)
+        self.assertEqual(len(buttons), 30)
         for label in ("🚨 هشدارها", "🔁 با جایگزین", "📺 Smart TV", "❓ راهنما"):
             self.assertIn(label, buttons)
         for label in ("📲 دانلود (اندروید/ویندوز/m3u)", "📄 آخرین m3u", "🇮🇷 فارسی", "🇮🇳 هندی"):
