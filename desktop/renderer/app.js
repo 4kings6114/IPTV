@@ -473,7 +473,7 @@
       exportFavoritesM3u: 'خروجی علاقه‌مندی‌ها M3U',
       favoritesM3uExportEmpty: 'هیچ علاقه‌مندی با نشانی پخش معتبر برای خروجی یافت نشد.',
       favoritesM3uExportDone: 'فایل M3U علاقه‌مندی‌ها دانلود شد',
-      exportFavoritesM3uNote: 'برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهای سفارشی در فایل نیستند.',
+      exportFavoritesM3uNote: 'برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهایی که خودتان وارد کرده‌اید در فایل نیستند.',
       keyboardHelpButton: 'میانبرها',
       keyboardShortcutsTitle: 'میانبرهای صفحه‌کلید',
       keyboardShortcutsDescription: 'برای نمایش این راهنما، کلید ? را بزنید. میانبرها هنگام تایپ در ورودی‌ها غیرفعال‌اند.',
@@ -879,7 +879,7 @@
       exportFavoritesM3u: 'Export favorites as M3U',
       favoritesM3uExportEmpty: 'No favorites with valid playback URLs were found to export.',
       favoritesM3uExportDone: 'Favorites M3U downloaded',
-      exportFavoritesM3uNote: 'Exports the first valid playback URL per channel; custom headers are not included.',
+      exportFavoritesM3uNote: 'Exports the first valid playback URL per channel; headers you entered yourself are not included.',
       keyboardHelpButton: 'Shortcuts',
       keyboardShortcutsTitle: 'Keyboard shortcuts',
       keyboardShortcutsDescription: 'Press ? to open this guide. Shortcuts are disabled while typing in input fields.',
@@ -10053,7 +10053,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const attrs = [`tvg-id="${m3uAttribute(channel.tvgId)}"`, `tvg-name="${m3uAttribute(channel.tvgName)}"`,
         `group-title="${m3uAttribute(channel.group)}"`];
       if (channel.logoUrl) attrs.push(`tvg-logo="${m3uAttribute(channel.logoUrl)}"`);
-      lines.push(`#EXTINF:-1 ${attrs.join(' ')},${m3uAttribute(channel.name)}`, ...window.FavoritesExportPolicy.headerLines(getEffectiveStreamHeaders(source)), String(source.url).trim());
+      lines.push(`#EXTINF:-1 ${attrs.join(' ')},${m3uAttribute(channel.name)}`, ...window.FavoritesExportPolicy.headerLines(source), String(source.url).trim());
     }
     downloadBlob(lines.join('\n') + '\n', '4kings-tv-cleaned-playlist.m3u');
     logEvent('good', `Created cleaned playlist copy: ${merged.size} channel identities; source was not modified`);

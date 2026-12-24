@@ -142,7 +142,7 @@ test('exported playlists keep the headers a channel needs', () => {
   const { buildFavoritesM3u } = require('../renderer/favorites-export-policy.js');
   const { text } = buildFavoritesM3u([{ name: 'A', sources: [{ url: 'http://a.test/1.m3u8', userAgent: 'UA/1\n#x', referer: 'http://r.test/' }] }]);
   assert.match(text, /\n#EXTVLCOPT:http-user-agent=UA\/1#x\n#EXTVLCOPT:http-referrer=http:\/\/r\.test\/\nhttp:\/\/a\.test\/1\.m3u8\n$/);
-  assert.match(app, /FavoritesExportPolicy\.headerLines\(getEffectiveStreamHeaders\(source\)\)/);
+  assert.match(app, /FavoritesExportPolicy\.headerLines\(source\)/, 'headers the user typed in stay on this device');
 });
 
 test('only network links reach libVLC', () => {

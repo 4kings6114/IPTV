@@ -192,28 +192,7 @@ jobs:
             exit 1
           fi
           TAG="desktop-v${RELEASE_VERSION}"
-          cat > release-notes.md <<EOF
-          ## 4Kings TV Desktop $RELEASE_VERSION (Windows)
-
-          - Adds local mirror stability estimates from playback startup/failure, buffer mode, available HLS bandwidth, and explicitly requested latency checks; selecting a mirror starts no network probes. CORS and inconclusive evidence are described.
-          - Adds local helpful/not-helpful suggestion feedback with an opt-out, and per-channel user-approved EPG mapping suggestions.
-          - Detects hidden playlist duplicates by EPG ID or identical source URL without merging channels, and provides local mirror trend reports.
-          - Backup exports omit viewing habits and recent-channel history unless the user separately confirms, including encrypted exports.
-          - Includes manual bounded playlist-link tests, structural audits, cleaned-copy export, optional daily reports, and no automatic source modification.
-          - Includes local semantic EPG topic search, personalized programme recommendations, fuzzy Persian/English search, reminder conflict warnings, and troubleshooting guidance.
-          - Includes password-encrypted portable backup transfer using PBKDF2-SHA-256 and AES-256-GCM; no cloud synchronization.
-          - Includes the onboarding wizard, Electron CPU/RAM dashboard, adaptive HLS quality, windowed channel rendering, independent profiles, local XMLTV/cache support, and verified Windows updates.
-          - Repository playlists are checked against publication-manifest size, channel-count, and SHA-256 metadata; refreshes retain the visible list and playback until a complete replacement is ready, with full primary/alternate/backup offline caching and sync diagnostics.
-          - Adds embedded libVLC 3.0.24 x64 as a bounded smart fallback after eligible HLS.js failures; the official VideoLAN archive is SHA-256 verified and upstream notices are included. The current HLS.js/HTML5 player remains the default.
-          - Adds an explicit playback-engine preference and active-engine status, plus a bounded same-source retry on eligible media failures; there are no background stream probes.
-          - Validates native media URLs as parsed HTTP(S) targets while preserving signed query bytes and ordering.
-          - Adds a versioned, bounded data-only import-adapter API for local M3U/XMLTV data and hardened repository synchronization diagnostics.
-          - Adds editable per-source User-Agent, Referer, and Origin settings; headers are host-scoped, stored locally without encryption, omitted from backups, and never sent to unrelated CDN hosts. libVLC cannot apply Origin.
-          - Updates the Chromium/Electron runtime and build toolchain, trims the brand icon asset, and preserves complete channel logos without cropping while deferring offscreen image decoding.
-          - Existing HLS memory safeguards, Resource Saver, renderer security, and validated backups remain.
-
-          Installer and unpacked ZIP are accompanied by SHA-256 checksums.
-          EOF
+          sed "s/@@VER@@/$RELEASE_VERSION/g" desktop/RELEASE_NOTES.md > release-notes.md
 
           stage='find-existing-release'
           release_line=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | [.id, .draft] | @tsv" | head -n 1 || true)
@@ -299,17 +278,11 @@ jobs:
             echo "::error::Tag $TAG already exists; refusing to overwrite a test release."
             exit 1
           fi
-          cat > release-notes.md <<EOF
-          ## 4Kings TV Desktop $RELEASE_VERSION — Windows test build
-
-          This is a pre-release for testing the selected Aurora settings redesign and the Windows desktop responsiveness changes:
-          - Settings sections appear as grouped, responsive tiles above the active panel, with the existing Aurora palette refined using teal highlights and gradient cards.
-          - Settings paint before saved preferences and data-heavy summaries are synchronized.
-          - The dedicated Indian playlist is removed from the Windows desktop catalog, and its old local cache is cleared on upgrade; the repository data remains available to other clients.
-          - Large playlist parsing yields between chunks, and the volume slider/reset control use separate responsive layout tracks.
-
-          Download the Windows installer below. Please test the redesigned Settings navigation and options, confirm the Indian pack is absent from the Windows app, and try opening large playlists and switching channels.
-          EOF
+          {
+            echo '> **نسخهٔ آزمایشی / Test build**'
+            echo
+            sed "s/desktop-v@@VER@@/$TAG/g; s/@@VER@@/$RELEASE_VERSION/g" desktop/RELEASE_NOTES.md
+          } > release-notes.md
           gh release create "$TAG" release-assets/* \
             --target "$GITHUB_SHA" \
             --title "4Kings TV Desktop v${RELEASE_VERSION} (Windows test)" \
