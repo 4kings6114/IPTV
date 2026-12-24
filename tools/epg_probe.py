@@ -4,6 +4,7 @@ the normal build."""
 
 import datetime
 import gzip
+import io
 import re
 import sys
 import urllib.error
@@ -350,6 +351,102 @@ def evidence_probe():
     for cid, item in sorted(chans.items()):
         if isinstance(item, dict):
             print(f"      id={cid} count={item.get('count', 0)} names={item.get('names', [])[:1]}")
+
+
+def sources_probe():
+    """Third round: verify concrete candidate sources for missing Persian channels.
+
+    1) backend.roya.tv schedule API (Roya Media Group, official) — does it
+       carry the Persian/IR feed that playlist id RoyaTV.ir refers to?
+    2) Country-code IR guides from the big XMLTV aggregators — if one exists
+       it will use exact iptv-org ids like MihanTV.ir@SD.
+    3) Quick look at rta.af and mazandaran.irib.ir official schedule pages.
+    """
+    import json as _json
+    from collections import Counter
+
+    print("\n=== Roya backend schedule API ===")
+    for day in (0, 1, 2):
+        url = f"https://backend.roya.tv/api/v01/channels/schedule-pagination?day_number={day}"
+        status, body = fetch(url, max_bytes=3_000_000, headers={"Accept": "application/json", "Referer": "https://roya.tv/"})
+        print(f"  day={day} -> {status}, {len(body)} bytes")
+        if status != 200:
+            print("    body head:", body[:150])
+            continue
+        try:
+            data = _json.loads(body)
+            days = data.get("data") or []
+            for day_obj in days if isinstance(days, list) else []:
+                date_str = day_obj.get("date")
+                chans = day_obj.get("channel") or []
+                print(f"    date={date_str} channels={len(chans)}")
+                for ch in chans:
+                    if not isinstance(ch, dict):
+                        continue
+                    progs = ch.get("programs") or []
+                    titles = [str(p.get("name", ""))[:36] for p in progs[:3] if isinstance(p, dict)]
+                    print(f"      ch id={ch.get('id')} title={ch.get('title')} progs={len(progs)} {titles}")
+        except Exception as e:  # noqa: BLE001
+            print("    parse error:", type(e).__name__, e)
+
+    print("\n=== IR country guides from aggregators ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import project_epg
+    from iptv_builder.epg import parse_xmltv_stream
+
+    candidates = (
+        "https://epg.pw/xmltv/epg_IR.xml",
+        "https://epgshare01.online/epgshare01/epg_ripper_IR1.xml.gz",
+        "https://epgshare01.online/epgshare01/epg_ripper_IR2.xml.gz",
+        "https://epg.lat/files/ir.xml.gz",
+        "https://www.open-epg.com/files/iran.xml.gz",
+        "https://iptv-epg.org/files/epg-ir.xml.gz",
+    )
+    import tempfile as _tempfile
+
+    for url in candidates:
+        with _tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "g"
+            try:
+                project_epg.download(url, path)
+            except Exception as e:  # noqa: BLE001
+                print(f"  {url} -> {type(e).__name__}: {str(e)[:80]}")
+                continue
+            try:
+                raw = path.read_bytes()
+                import gzip as _g
+
+                if raw[:2] == b"\x1f\x8b":
+                    raw = _g.decompress(raw)
+                data = parse_xmltv_stream(io.BytesIO(raw), 256 * 1024 * 1024)
+            except Exception as e:  # noqa: BLE001
+                print(f"  {url} -> parse {type(e).__name__}")
+                continue
+        chans = data.get("channels", {})
+        counts = Counter()
+        for cid, item in chans.items():
+            if isinstance(item, dict) and item.get("count"):
+                counts[cid] = item["count"]
+        irish = {cid: n for cid, n in counts.items() if cid.endswith(".ir") or "iran" in cid.lower()}
+        print(f"  {url} -> {len(chans)} channels, {len(counts)} with programmes, {len(irish)} ir-ish")
+        for cid, n in sorted(irish.items())[:130]:
+            print(f"    {cid} count={n} names={chans[cid].get('names', [])[:1]}")
+
+    print("\n=== rta.af schedule look ===")
+    for url in ("https://rta.af/", "https://rta.af/schedule", "https://rta.af/programme-schedule"):
+        status, body = fetch(url, max_bytes=800_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            links = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|epg)[^"]*)"', body, re.I)))[:10]
+            print("    links:", links)
+
+    print("\n=== mazandaran.irib.ir schedule look ===")
+    for url in ("http://mazandaran.irib.ir/", "http://mazandaran.irib.ir/program"):
+        status, body = fetch(url, max_bytes=800_000)
+        print(f"  {url} -> {status}, {len(body)} bytes")
+        if status == 200:
+            links = sorted(set(re.findall(r'href="([^"]*(?:schedule|program|epg)[^"]*)"', body, re.I)))[:10]
+            print("    links:", links)
 
 
 def notice(line):
@@ -703,13 +800,18 @@ if __name__ == "__main__":
     globals()["print"] = _print
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     try:
-        if which in ("all", "sepehr"):
+        if which == "all":
             sepehr_probe()
             coverage_probe()
             evidence_probe()
+            sources_probe()
+        if which == "sepehr":
+            sources_probe()
         if which == "coverage":
             coverage_probe()
             evidence_probe()
+        if which == "sources":
+            sources_probe()
         if which in ("all", "bbc"):
             bbc_probe()
         if which in ("all", "farda"):
