@@ -449,6 +449,64 @@ def sources_probe():
             print("    links:", links)
 
 
+def countrysweep_probe():
+    """Fourth round: sweep unused iptv-epg.org country guides for exact id hits.
+
+    Downloads each candidate country guide that is NOT already wired into the
+    build and greps every currently-missing Persian channel id (exact and
+    case-insensitive). Evidence only.
+    """
+    import json as _json
+
+    print("\n=== iptv-epg.org country sweep for missing persian ids ===")
+    sys.path.insert(0, ".")
+    from iptv_builder import project_epg
+    from iptv_builder.epg import parse_xmltv_stream
+
+    status, body = fetch("https://4kings6114.github.io/IPTV/build_report.json", max_bytes=30_000_000)
+    if status != 200:
+        print("  report fetch failed:", status)
+        return
+    report = _json.loads(body)
+    epg = report.get("epg", {}) if isinstance(report.get("epg"), dict) else {}
+    catalog = report.get("channel_catalog", []) if isinstance(report.get("channel_catalog"), list) else []
+    groups = {r.get("identity", ""): str(r.get("group", "")) for r in catalog if isinstance(r, dict)}
+    fa_ids = {i for i, g in groups.items() if g.startswith("فارسی") or g == "اخبار - فارسی"}
+    missing = epg.get("missing_channels", []) if isinstance(epg.get("missing_channels"), list) else []
+    fa_missing = {str(m.get("id", "")) for m in missing if isinstance(m, dict) and str(m.get("identity", "")) in fa_ids}
+    print(f"  missing persian ids: {len(fa_missing)}")
+
+    import tempfile as _tempfile
+
+    for code in ("tr", "gb", "af", "fr", "ae", "de", "se", "nl", "pt", "ch", "be", "ie", "no", "sk", "cz", "au", "nz", "in", "pl", "dk", "ar", "cl", "co", "pe"):
+        url = f"https://iptv-epg.org/files/epg-{code}.xml.gz"
+        with _tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "g"
+            try:
+                project_epg.download(url, path)
+                raw = path.read_bytes()
+                if raw[:2] == b"\x1f\x8b":
+                    import gzip as _g
+
+                    raw = _g.decompress(raw)
+                data = parse_xmltv_stream(io.BytesIO(raw), 256 * 1024 * 1024)
+            except Exception as e:  # noqa: BLE001
+                print(f"  epg-{code}: {type(e).__name__}")
+                continue
+        chans = data.get("channels", {})
+        hits = []
+        for cid, item in chans.items():
+            if not (isinstance(item, dict) and item.get("count")):
+                continue
+            low = cid.lower()
+            for m in fa_missing:
+                if low == m.lower() or low == m.split("@")[0].lower():
+                    hits.append((cid, m, item["count"], item.get("names", [])[:1]))
+        print(f"  epg-{code}: {len(chans)} channels, hits={len(hits)}")
+        for cid, m, n, nms in hits:
+            print(f"    HIT {m} -> {cid} count={n} names={nms}")
+
+
 def notice(line):
     """Emit a GitHub Actions workflow notice so results are readable through
     the check-runs annotations API (job log blobs are not reachable)."""
@@ -807,6 +865,9 @@ if __name__ == "__main__":
             sources_probe()
         if which == "sepehr":
             sources_probe()
+            countrysweep_probe()
+        if which == "sweep":
+            countrysweep_probe()
         if which == "coverage":
             coverage_probe()
             evidence_probe()
