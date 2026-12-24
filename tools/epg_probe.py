@@ -113,6 +113,123 @@ def farda_avang_probe():
         print(f"  {sat}#{lineup} -> {len(body)}B, {len(titles)} channels | hits: {hits}")
 
 
+def coverage_probe():
+    """Persian EPG coverage audit: what is missing and what Sepehr can serve.
+
+    Fetches the project's own published report and playlist from Pages
+    (reachable from runners), lists every Persian channel without EPG, then
+    walks the full Sepehr /channels/tv census and checks which ids return
+    real schedules (placeholder rows are flagged, never counted as real).
+    """
+    import json as _json
+
+    sys.path.insert(0, ".")
+    print("\n=== Persian EPG coverage audit ===")
+    status, body = fetch("https://4kings6114.github.io/IPTV/build_report.json", max_bytes=30_000_000)
+    if status != 200:
+        print("  report fetch failed:", status, body[:200])
+        return
+    report = _json.loads(body)
+    epg = report.get("epg", {}) if isinstance(report.get("epg"), dict) else {}
+    print("  generated_at:", report.get("generated_at"))
+    print("  persian:", epg.get("persian_covered"), "/", epg.get("persian_total"))
+    guides = epg.get("guides", []) if isinstance(epg.get("guides"), list) else []
+    print("  -- guides not fresh/cached-live or with 0 covered (persian-relevant hosts) --")
+    for g in guides:
+        if not isinstance(g, dict):
+            continue
+        url = str(g.get("url", ""))
+        cov = g.get("coverage", {}) if isinstance(g.get("coverage"), dict) else {}
+        flag = g.get("status") not in ("cached", "live") or not cov.get("covered")
+        if flag and any(k in url for k in ("persiana", "IRIB", "iranintl", "sepehr", "telewebion", "voa", "farda", "4kings6114")):
+            print(f"    {g.get('status')} | covered={cov.get('covered', 0)} ch={g.get('channels')} | {url[:110]}")
+    groups, names = {}, {}
+    catalog = report.get("channel_catalog", [])
+    for row in catalog if isinstance(catalog, list) else []:
+        if isinstance(row, dict):
+            groups[row.get("identity", "")] = str(row.get("group", ""))
+            names[row.get("identity", "")] = str(row.get("name", ""))
+
+    def is_fa(identity):
+        grp = groups.get(identity, "")
+        return grp.startswith("فارسی") or grp == "اخبار - فارسی"
+
+    missing = epg.get("missing_channels", []) if isinstance(epg.get("missing_channels"), list) else []
+    fa_missing = [m for m in missing if isinstance(m, dict) and is_fa(str(m.get("identity", "")))]
+    print(f"  -- Persian missing ({len(fa_missing)}) --")
+    for m in sorted(fa_missing, key=lambda m: (groups.get(str(m.get("identity", "")), ""), str(m.get("id", "")))):
+        print(
+            f"    {groups.get(str(m.get('identity', '')), '')} | id={m.get('id', '')} | "
+            f"target={m.get('target', '')} | {m.get('status', '')} | {str(m.get('name', ''))[:40]}"
+        )
+    fa_covered = [
+        row for row in (catalog if isinstance(catalog, list) else [])
+        if isinstance(row, dict) and is_fa(str(row.get("identity", ""))) and row.get("epg") == "covered"
+    ]
+    print(f"  -- Persian covered ({len(fa_covered)}) --")
+    for row in fa_covered:
+        print(f"    COV {row.get('identity', '')} | {str(row.get('name', ''))[:40]}")
+
+    # identity -> current published tvg-id (including x-original rewrites).
+    print("  -- published playlist tvg-ids for persian channels --")
+    status, body = fetch("https://4kings6114.github.io/IPTV/playlist.m3u", max_bytes=10_000_000)
+    if status == 200:
+        from iptv_builder.m3u import parse as parse_m3u
+
+        try:
+            for channel in parse_m3u(body):
+                if is_fa(channel.identity):
+                    tvg = channel.attrs.get("tvg-id", "")
+                    orig = channel.attrs.get("x-original-tvg-id", "")
+                    print(f"    {channel.identity} | tvg-id={tvg} | orig={orig}")
+        except Exception as e:  # noqa: BLE001
+            print("    playlist parse failed:", type(e).__name__, e)
+    else:
+        print("  playlist fetch failed:", status)
+
+    # Full Sepehr census + real-schedule check for every id.
+    from concurrent.futures import ThreadPoolExecutor
+
+    from iptv_builder import sepehr_epg
+
+    print("  -- Sepehr /channels/tv census --")
+    try:
+        url = sepehr_epg.API_BASE + "/channels/tv"
+        request = urllib.request.Request(url, headers={
+            "Authorization": sepehr_epg._oauth_header("GET", url),
+            "User-Agent": "okhttp/4.9.3",
+        })
+        with urllib.request.urlopen(request, timeout=25) as resp:
+            data = _json.loads(resp.read(2_000_000).decode("utf-8", "replace"))
+        rows = data.get("list") or data
+        rows = rows if isinstance(rows, list) else []
+        print("  total channels:", len(rows))
+        for r in rows:
+            if isinstance(r, dict):
+                print(f"    id={r.get('id')} uid={r.get('uid')} name={r.get('name')}")
+    except Exception as e:  # noqa: BLE001
+        print("  census ERROR:", type(e).__name__, e)
+        rows = []
+
+    print("  -- Sepehr tvprogram today, per census id (R=real, P=placeholder, 0=empty) --")
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    ids = [r.get("id") for r in rows if isinstance(r, dict) and isinstance(r.get("id"), int)]
+
+    def check(cid):
+        try:
+            items = sepehr_epg._api_json(cid, today)
+        except Exception as e:  # noqa: BLE001
+            return cid, "ERR", [f"{type(e).__name__}"]
+        titles = [str(i.get("title", ""))[:38] for i in items if isinstance(i, dict)]
+        real = [t for t in titles if not re.fullmatch(r"[0-9: -]+", t)]
+        kind = "R" if real else ("P" if titles else "0")
+        return cid, kind, (real or titles)[:2]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for cid, kind, sample in pool.map(check, ids):
+            print(f"    id={cid} {kind} {sample}")
+
+
 def notice(line):
     """Emit a GitHub Actions workflow notice so results are readable through
     the check-runs annotations API (job log blobs are not reachable)."""
@@ -466,6 +583,9 @@ if __name__ == "__main__":
     try:
         if which in ("all", "sepehr"):
             sepehr_probe()
+            coverage_probe()
+        if which == "coverage":
+            coverage_probe()
         if which in ("all", "bbc"):
             bbc_probe()
         if which in ("all", "farda"):
