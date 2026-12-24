@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 538
+# count: 535
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -73,11 +73,6 @@ last_success: unknown
 
 CCTV-1 (1080p)
 http://198.204.240.250:82/live/cctv1.m3u8
-invalid: HTML response instead of stream
-last_success: unknown
-
-CCTV-1 (1080p)
-http://69.30.245.50/live/cctv1.m3u8
 invalid: HTML response instead of stream
 last_success: unknown
 
@@ -223,7 +218,7 @@ last_success: unknown
 
 CND Film Middle School Channel
 http://live-play.zxstv.com.cn/zhongxuesheng/zhongxuesheng.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 CND Film Middle School Channel
@@ -443,7 +438,7 @@ last_success: unknown
 
 GOOD TV CH30 天堂敬拜 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech30.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH31 福音佈道音樂會 (720p)
@@ -638,12 +633,12 @@ last_success: unknown
 
 Hunan News Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_346.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 Hunan Politics & Law Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 Hunan Womens Channel
@@ -1108,7 +1103,7 @@ last_success: unknown
 
 now Chinese Drama Channel
 http://70.39.201.210/gatt/?[redacted]
-network_error: Connection interrupted
+http_error: HTTP 502
 last_success: unknown
 
 NS Home Shopping (720p)
@@ -1606,11 +1601,6 @@ http://scgctvshow.sctv.com/hdlive/kangba/1.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
 
-Yichang Sanxia Travel & Life Channel
-https://liveplay.ycrmt.cn/sxgd/lysh.m3u8
-timeout: Request timed out
-last_success: unknown
-
 You Man Cartoon Channel (576p)
 http://183.207.249.15/PLTV/4/224/3221225933/index.m3u8
 timeout: Request timed out
@@ -1918,7 +1908,7 @@ last_success: unknown
 
 吴江新闻综合 (720p) [Not 24/7]
 http://30515.hlsplay.aodianyun.com/lms_30515/tv_channel_239.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 嘉佳卡通 (576p)
@@ -2318,7 +2308,7 @@ last_success: unknown
 
 漳州新闻综合 (720p) [Not 24/7]
 https://31182.hlsplay.aodianyun.com/lms_31182/tv_channel_175.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 灵台新闻综合 (1080p)
@@ -2338,7 +2328,7 @@ last_success: unknown
 
 甘肃移动 (540p) [Not 24/7]
 https://hls.gstv.com.cn/49048r/y72q36.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 生活 (576p)
@@ -2399,11 +2389,6 @@ last_success: unknown
 福山生活 (576p) [Not 24/7]
 http://live.jiaodong.net:82/tvfushan/hls/tv_shenghuo.m3u8
 timeout: Request timed out
-last_success: unknown
-
-福州电视台少儿频道 (FZTV-少儿) (1080p)
-http://live.zohi.tv/video/s10001-fztv-4/index.m3u8
-timeout: Segment check failed: Request timed out
 last_success: unknown
 
 积石山电视台 (1080p)
@@ -2598,7 +2583,7 @@ last_success: unknown
 
 长沙经贸 [Geo-blocked]
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_350.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 长沙购物 [Geo-blocked]
@@ -2623,7 +2608,7 @@ last_success: unknown
 
 隨州綜合 (720p) [Not 24/7]
 http://34766.hlsplay.aodianyun.com/guangdianyun_34766/tv_channel_304.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 隨州農村 (720p) [Not 24/7]

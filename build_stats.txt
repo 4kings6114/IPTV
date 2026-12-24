@@ -1,15 +1,14 @@
-OK: 5012 channels
-Added: 75 | Removed: 9 | Unavailable links: 2728
-URL changes: 437 | Quality up/down: 407/209 | Recovered: 0
-Checked now: 9041 | Cached successes: 0
-Retained unverified: 238
-Channels with manual alternative: 1047
-Raw-IP published: 612 (http: 612)
+OK: 4829 channels
+Added: 7 | Removed: 190 | Unavailable links: 2654
+URL changes: 233 | Quality up/down: 8/2 | Recovered: 51
+Checked now: 2727 | Cached successes: 6206
+Retained unverified: 0
+Channels with manual alternative: 985
+Raw-IP published: 507 (http: 507)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 3965 (no candidate: 3317 | no healthy candidate: 409 | candidate taken: 1 | primary unhealthy: 238)
+Without alternative: 3844 (no candidate: 3419 | no healthy candidate: 424 | candidate taken: 1 | primary unhealthy: 0)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 238 published links failing now — 100% NEWS (576p) (http_error), 1001 Noites (480p) (http_error), 24 Horas [CL] (1080p) (http_error)
-EPG: 2411/5012 covered (48.1%) | Missing: 2601 | Rewritten IDs: 706
+EPG: 2315/4829 covered (47.9%) | Missing: 2514 | Rewritten IDs: 663
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
@@ -17,18 +16,18 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
   اخبار - فارسی: 23
-  اخبار انگلیسی و سایر زبان‌ها: 328
-  ورزشی: 279
+  اخبار انگلیسی و سایر زبان‌ها: 318
+  ورزشی: 259
   esport -poker: 19
-  موزیک انگلیسی و سایر: 409
+  موزیک انگلیسی و سایر: 393
   موزیک راک و کلاسیک: 118
-  فیلم وسریال انگلیسی-سایر: 488
-  فیلم اکشن: 18
+  فیلم وسریال انگلیسی-سایر: 467
+  فیلم اکشن: 17
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2587
-  کارتون انگلیسی و سایر: 231
-  مستند وعلمی انگلیسی-سایر زبان ها: 191
-  سبک زندگی، آشپزی و سفر: 141
+  سرگرمی انگلیسی و سایر: 2510
+  کارتون انگلیسی و سایر: 211
+  مستند وعلمی انگلیسی-سایر زبان ها: 180
+  سبک زندگی، آشپزی و سفر: 134
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-24T18:02:09.394180+00:00
+Published: 2026-12-24T18:26:51.421838+00:00

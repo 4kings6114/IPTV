@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 25
+# count: 24
 
 9X Jalwa (1080p)
 https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8
@@ -58,7 +58,7 @@ last_success: unknown
 
 Colors Bangla Cinema (576p)
 http://103.151.60.162:2122/play/a02m/index.m3u8?[redacted]
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Deewana HD (540p)
@@ -119,10 +119,5 @@ last_success: unknown
 Steelbird Music (720p) [Not 24/7]
 https://cdn2.in/SteelbirdMusicTVhls/live.m3u8
 http_error: HTTP 404
-last_success: unknown
-
-Suriyan TV (576p)
-https://hlslive.olidigital.in/suriyantv/suriyantv/index.m3u8
-http_error: HTTP 503
 last_success: unknown
 
