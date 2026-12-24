@@ -96,6 +96,7 @@ _EPG_SECTION = """
 <li>راهنمای شبکه‌های هندی: <code>indian/guide.xml.gz</code></li>
 </ul>
 <p>در بیشتر پخش‌کننده‌ها کافی است این آدرس را در بخش EPG وارد کنید (TiviMate: EPG sources؛ Smarters: فیلد EPG URL؛ Kodi: XMLTV URL). پوشش راهنما کامل نیست و برخی شبکه‌ها برنامهٔ قابل‌دریافت ندارند؛ درصد پوشش روز در <a href="index.html">داشبورد</a> نمایش داده می‌شود.</p>
+<p>دو فهرست مستقل هم کنار فهرست اصلی منتشر می‌شوند: <code>eastasia/playlist.m3u</code> (کرهٔ جنوبی، تایوان، تایلند، هنگ‌کنگ، چین، ژاپن، مغولستان) و <code>indian/playlist.m3u</code> (شبکه‌های هندی)؛ هر کدام را می‌توانید جداگانه به پخش‌کننده اضافه کنید.</p>
 </section>
 """
 
@@ -169,6 +170,8 @@ def render_user_guide(report: dict | None = None) -> str:
 <tr><td><code>playlist-dvr.m3u</code> / <code>lineup.json</code></td><td>Jellyfin، Emby، Plex و HDHomeRun (با شمارهٔ کانال)</td></tr>
 <tr><td><code>playlist.xspf</code></td><td>VLC</td></tr>
 <tr><td><code>epg/guide.xml.gz</code></td><td>راهنمای برنامه (EPG) در همهٔ پخش‌کننده‌های سازگار</td></tr>
+<tr><td><code>eastasia/playlist.m3u</code></td><td>فهرست مستقل شرق آسیا: کرهٔ جنوبی، تایوان، تایلند، هنگ‌کنگ، چین، ژاپن و مغولستان</td></tr>
+<tr><td><code>indian/playlist.m3u</code></td><td>فهرست مستقل شبکه‌های هندی</td></tr>
 </table></section>
 {_TROUBLE_SECTION}
 <footer class="tiny muted">صفحهٔ راهنما · بدون اسکریپت و بدون بارگیری خودکار · <a href="index.html">داشبورد وضعیت کانال‌ها</a> · <a href="https://github.com/4kings6114/IPTV">مخزن پروژه در گیت‌هاب</a></footer>

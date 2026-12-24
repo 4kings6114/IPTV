@@ -28,6 +28,10 @@ on:
         description: Skip the separate Indian playlist build
         type: boolean
         default: false
+      skip_eastasia:
+        description: Skip the separate East Asia playlist build
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
       published_sha: ${{ steps.commit.outputs.sha }}
       playlist_sha: ${{ steps.stage.outputs.playlist_sha }}
       indian_playlist_sha: ${{ steps.stage.outputs.indian_playlist_sha }}
+      eastasia_playlist_sha: ${{ steps.stage.outputs.eastasia_playlist_sha }}
       changed: ${{ steps.commit.outputs.changed }}
 
     steps:
@@ -76,6 +81,7 @@ jobs:
           path: |
             .cache/iptv
             indian/.cache/iptv
+            eastasia/.cache/iptv
           key: iptv-state-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             iptv-state-${{ github.ref_name }}-
@@ -151,6 +157,29 @@ jobs:
           echo "pid=$!" >> "$GITHUB_OUTPUT"
           echo "Indian playlist build started in the background."
 
+      # The East Asia build reads and writes only eastasia/**, so it can also
+      # overlap the main build instead of adding its full duration to every run.
+      - name: Launch separate East Asia playlist build
+        id: eastasia-launch
+        if: inputs.skip_eastasia != true && steps.pipeline.outputs.skip != 'true'
+        env:
+          FORCE_CHECK: ${{ inputs.force_check }}
+          PLAYBACK_CHECKS: ${{ steps.playback.outputs.enabled }}
+          BUILD_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          args=(--mode "${BUILD_MODE:-normal}")
+          if [[ "$FORCE_CHECK" == 'true' ]]; then args+=(--force-check); fi
+          if [[ "$PLAYBACK_CHECKS" == 'true' ]]; then args+=(--playback-checks); fi
+          mkdir -p .eastasia-build
+          (
+            set +e
+            timeout --signal=TERM --kill-after=30s 10m python build_eastasia.py "${args[@]}" >eastasia-build.log 2>&1
+            echo "$?" > .eastasia-build/exit-code
+          ) >/dev/null 2>&1 &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+          echo "East Asia playlist build started in the background."
+
       # Overlap ffmpeg playback sampling with the main build's long health
       # phase: sample the previously published playlist in the background and
       # let the build consume .cache/iptv/playback-prefetch.json instead of
@@ -224,6 +253,39 @@ jobs:
           fi
           python -c 'from pathlib import Path; from iptv_builder.publication import verify_manifest; verify_manifest(Path("indian"))'
 
+      - name: Await and verify separate East Asia playlist
+        id: eastasia
+        if: inputs.skip_eastasia != true && steps.pipeline.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          EASTASIA_PID: ${{ steps.eastasia-launch.outputs.pid }}
+        run: |
+          set -euo pipefail
+          # Bounded wait: the background build itself is capped at 10 minutes.
+          for _ in $(seq 1 100); do
+            kill -0 "$EASTASIA_PID" 2>/dev/null || break
+            sleep 10
+          done
+          if kill -0 "$EASTASIA_PID" 2>/dev/null; then
+            echo "::error::East Asia playlist build is still running after its bounded wait."
+            exit 1
+          fi
+          rc=$(cat .eastasia-build/exit-code 2>/dev/null || true)
+          if [[ -z "$rc" ]]; then
+            echo "::error::East Asia playlist build ended without recording an exit code."
+            exit 1
+          fi
+          if [[ "$rc" -ne 0 ]]; then
+            if [[ "$rc" -eq 124 || "$rc" -eq 137 ]]; then
+              echo "::error::East Asia playlist build exceeded its 10-minute budget (exit code $rc); previous files preserved."
+            else
+              echo "::error::East Asia playlist build failed with exit code $rc; previous files preserved."
+            fi
+            tail -n 100 eastasia-build.log 2>/dev/null || true
+            exit "$rc"
+          fi
+          python -c 'from pathlib import Path; from iptv_builder.publication import verify_manifest; verify_manifest(Path("eastasia"))'
+
       - name: Restore independent guide and logo maintenance
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
@@ -270,6 +332,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INDIAN_BUILD_OUTCOME: ${{ steps.indian.outcome }}
+          EASTASIA_BUILD_OUTCOME: ${{ steps.eastasia.outcome }}
         run: |
           set -euo pipefail
           gh auth setup-git
@@ -287,14 +350,17 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "root_changed=false" >> "$GITHUB_OUTPUT"
             echo "indian_changed=false" >> "$GITHUB_OUTPUT"
+            echo "eastasia_changed=false" >> "$GITHUB_OUTPUT"
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             echo "No content changes to publish"
             exit 0
           fi
           root_changed=false
           indian_changed=false
-          if ! git diff --cached --quiet -- . ':(exclude)indian/**'; then root_changed=true; fi
+          eastasia_changed=false
+          if ! git diff --cached --quiet -- . ':(exclude)indian/**' ':(exclude)eastasia/**'; then root_changed=true; fi
           if ! git diff --cached --quiet -- indian/; then indian_changed=true; fi
+          if ! git diff --cached --quiet -- eastasia/; then eastasia_changed=true; fi
 
           git commit -m "Auto-update playlist $(date -u +%F)" -m "$(python -m tools.auto_commit_message)"
           # A concurrent human push after the check is safely rejected by Git.
@@ -302,6 +368,7 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "root_changed=$root_changed" >> "$GITHUB_OUTPUT"
           echo "indian_changed=$indian_changed" >> "$GITHUB_OUTPUT"
+          echo "eastasia_changed=$eastasia_changed" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Stage Pages with latest telemetry and last meaningful publication
@@ -311,6 +378,11 @@ jobs:
           echo "playlist_sha=$(sha256sum .cache/pages-site/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           test -f .cache/pages-site/indian/playlist.m3u
           echo "indian_playlist_sha=$(sha256sum .cache/pages-site/indian/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          if [ -f .cache/pages-site/eastasia/playlist.m3u ]; then
+            echo "eastasia_playlist_sha=$(sha256sum .cache/pages-site/eastasia/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          else
+            echo "eastasia_playlist_sha=" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Include last valid project guide in Pages
         run: python -m tools.stage_pages_guide
@@ -329,19 +401,26 @@ jobs:
           path: |
             build.log
             indian-build.log
+            eastasia-build.log
             playback-prefetch.log
             .playback-prefetch/exit-code
             .indian-build/exit-code
+            .eastasia-build/exit-code
             .cache/iptv/last_run.json
             indian/.cache/iptv/last_run.json
+            eastasia/.cache/iptv/last_run.json
             build_report.json
             indian/build_report.json
+            eastasia/build_report.json
             build_summary.json
             indian/build_summary.json
+            eastasia/build_summary.json
             publication.json
             indian/publication.json
+            eastasia/publication.json
             build_stats.txt
             indian/build_stats.txt
+            eastasia/build_stats.txt
             index.html
           include-hidden-files: true
           if-no-files-found: ignore
@@ -365,6 +444,7 @@ jobs:
           path: |
             .cache/iptv
             indian/.cache/iptv
+            eastasia/.cache/iptv
           key: iptv-state-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
 
@@ -424,6 +504,7 @@ jobs:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_MAIN_SHA: ${{ needs.update.outputs.playlist_sha }}
           EXPECTED_INDIAN_SHA: ${{ needs.update.outputs.indian_playlist_sha }}
+          EXPECTED_EASTASIA_SHA: ${{ needs.update.outputs.eastasia_playlist_sha }}
         run: |
           set -euo pipefail
           test -n "$PAGES_URL" && test -n "$EXPECTED_MAIN_SHA" && test -n "$EXPECTED_INDIAN_SHA"
@@ -444,6 +525,9 @@ jobs:
           }
           verify_live_playlist "playlist.m3u" "$EXPECTED_MAIN_SHA" /tmp/live-main-playlist.m3u
           verify_live_playlist "indian/playlist.m3u" "$EXPECTED_INDIAN_SHA" /tmp/live-indian-playlist.m3u
+          if [ -n "$EXPECTED_EASTASIA_SHA" ]; then
+            verify_live_playlist "eastasia/playlist.m3u" "$EXPECTED_EASTASIA_SHA" /tmp/live-eastasia-playlist.m3u
+          fi
 
       # Build success alone is not publication success: if the live checksums
       # never matched, revert the auto-update commit so raw links and Pages

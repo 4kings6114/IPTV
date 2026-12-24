@@ -203,6 +203,9 @@ def _load_options(name: str, data: dict):
 class Settings:
     allowed_countries: tuple[str, ...] = tuple(sorted(ALLOWED_COUNTRIES))
     blocked_countries: tuple[str, ...] = tuple(sorted(BLOCKED_COUNTRIES))
+    # When set, channels from these countries get a per-country Persian group
+    # label (see catalog.COUNTRY_GROUP_LABELS) instead of topic classification.
+    country_groups: tuple[str, ...] = ()
     blocked_languages: tuple[str, ...] = ()
     blocked_keywords: tuple[str, ...] = tuple(BLOCK_KEYWORDS)
     stream_template: str = (
@@ -286,6 +289,7 @@ def load_settings(path: Path) -> Settings:
     for key in (
         "allowed_countries",
         "blocked_countries",
+        "country_groups",
         "blocked_languages",
         "blocked_keywords",
         "epg_urls",
@@ -295,7 +299,7 @@ def load_settings(path: Path) -> Settings:
         if not isinstance(data[key], list) or not all(isinstance(item, str) for item in data[key]):
             raise ValueError(f"{key} must be a list of strings")
         data[key] = tuple(data[key])
-    for key in ("allowed_countries", "blocked_countries"):
+    for key in ("allowed_countries", "blocked_countries", "country_groups"):
         if key in data:
             data[key] = tuple(sorted({country_code(code) for code in data[key]}))
             if any(not re.fullmatch(r"[a-z]{2}", code) for code in data[key]):

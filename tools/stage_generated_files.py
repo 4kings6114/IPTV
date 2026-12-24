@@ -41,11 +41,24 @@ INDIAN_NAMES = (
     "dead_links.txt",
     "publication.json",
 )
+EASTASIA_NAMES = (
+    "playlist.m3u",
+    "playlist-alternatives.m3u",
+    "playlist-stable.m3u",
+    "playlist-backup.m3u",
+    "favorites.m3u",
+    "build_summary.json",
+    "build_stats.txt",
+    "dead_links.txt",
+    "publication.json",
+)
 PROFILE_NAME = re.compile(r"profile-[a-z0-9][a-z0-9-]{0,39}\.m3u")
 ARCHIVE_NAME = re.compile(r"playlist-\d{8}-\d{4}\.m3u")
 
 
-def build_names(root: Path, indian_outcome: str | None) -> list[str]:
+def build_names(
+    root: Path, indian_outcome: str | None, eastasia_outcome: str | None = None
+) -> list[str]:
     """Return the exact allowlist of generated files that may be committed."""
     names = list(ROOT_NAMES)
     report = json.loads((root / "build_report.json").read_text(encoding="utf-8"))
@@ -60,13 +73,19 @@ def build_names(root: Path, indian_outcome: str | None) -> list[str]:
                 names.append(f"archive/{path.name}")
     if indian_outcome == "success":
         names.extend(f"indian/{name}" for name in INDIAN_NAMES)
+    if eastasia_outcome == "success":
+        names.extend(f"eastasia/{name}" for name in EASTASIA_NAMES)
     return names
 
 
 def main(argv: list[str] | None = None) -> int:
     root = Path.cwd()
     try:
-        names = build_names(root, os.environ.get("INDIAN_BUILD_OUTCOME"))
+        names = build_names(
+            root,
+            os.environ.get("INDIAN_BUILD_OUTCOME"),
+            os.environ.get("EASTASIA_BUILD_OUTCOME"),
+        )
         existing = [name for name in names if Path(name).is_file()]
         if not existing:
             print("No generated files present to stage.")

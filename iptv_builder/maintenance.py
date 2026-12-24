@@ -26,6 +26,9 @@ def promote(root: Path) -> None:
         indian = source / "project-epg/indian-guide.xml.gz"
         if indian.is_file() and report.get("indian_sha256") == file_digest(indian):
             shutil.copyfile(indian, destination / indian.name)
+        eastasia = source / "project-epg/eastasia-guide.xml.gz"
+        if eastasia.is_file() and report.get("eastasia_sha256") == file_digest(eastasia):
+            shutil.copyfile(eastasia, destination / eastasia.name)
     manifest = source / "logo-mirror/manifest.json"
     existing = target / "logo-mirror/manifest.json"
     if manifest.is_file() and (
