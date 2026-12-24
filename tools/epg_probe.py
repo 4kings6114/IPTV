@@ -8,6 +8,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
 
@@ -228,6 +229,127 @@ def coverage_probe():
     with ThreadPoolExecutor(max_workers=8) as pool:
         for cid, kind, sample in pool.map(check, ids):
             print(f"    id={cid} {kind} {sample}")
+
+
+def evidence_probe():
+    """Second-round evidence hunt: exact display-name matches in covered guides.
+
+    For every Persian channel missing from EPG, look for *exact* (normalized)
+    display-name matches in the project's own published guide and in the
+    persiana/kgkaku feeds, and list per-id programme counts. Evidence only —
+    nothing here writes an alias.
+    """
+    import json as _json
+
+    sys.path.insert(0, ".")
+    from iptv_builder import project_epg
+    from iptv_builder.epg import guide_name_key
+
+    print("\n=== Persian EPG evidence hunt ===")
+    status, body = fetch("https://4kings6114.github.io/IPTV/build_report.json", max_bytes=30_000_000)
+    if status != 200:
+        print("  report fetch failed:", status)
+        return
+    report = _json.loads(body)
+    epg = report.get("epg", {}) if isinstance(report.get("epg"), dict) else {}
+    catalog = report.get("channel_catalog", []) if isinstance(report.get("channel_catalog"), list) else []
+    groups = {r.get("identity", ""): str(r.get("group", "")) for r in catalog if isinstance(r, dict)}
+    fa_ids = {i for i, g in groups.items() if g.startswith("فارسی") or g == "اخبار - فارسی"}
+    missing = epg.get("missing_channels", []) if isinstance(epg.get("missing_channels"), list) else []
+    fa_missing = [m for m in missing if isinstance(m, dict) and str(m.get("identity", "")) in fa_ids]
+    print(f"  missing persian: {len(fa_missing)}")
+
+    print("  -- guides with status not in (cached, live) --")
+    for g in epg.get("guides", []) if isinstance(epg.get("guides"), list) else []:
+        if isinstance(g, dict) and g.get("status") not in ("cached", "live"):
+            print(f"    {g.get('status')} {g.get('error', '')} | {str(g.get('url', ''))[:100]}")
+
+    print("  -- persian entries in report name_suggestions --")
+    sugg = epg.get("name_suggestions", []) if isinstance(epg.get("name_suggestions"), list) else []
+    hit = [s for s in sugg if isinstance(s, dict) and str(s.get("identity", "")) in fa_ids]
+    print(f"  total suggestions: {len(sugg)}, persian: {len(hit)}")
+    for s in hit:
+        print(f"    {s.get('id', '')} | {s.get('name', '')} | candidates={s.get('candidates')}")
+
+    # Published guide channel index: exact normalized display-name hits.
+    print("  -- exact display-name hits in published guide.xml.gz --")
+    import gzip as _gzip
+    import tempfile as _tempfile
+
+    with _tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "guide.xml.gz"
+        try:
+            project_epg.download("https://4kings6114.github.io/IPTV/epg/guide.xml.gz", path)
+        except Exception as e:  # noqa: BLE001
+            print("  guide download failed:", type(e).__name__, e)
+            return
+        try:
+            from iptv_builder.epg import parse_xmltv_stream
+
+            with _gzip.open(path, "rb") as stream:
+                data = parse_xmltv_stream(stream, 512 * 1024 * 1024)
+        except Exception as e:  # noqa: BLE001
+            print("  guide parse failed:", type(e).__name__, e)
+            return
+    channels = data.get("channels", {})
+    covered = {
+        cid for cid, item in channels.items()
+        if isinstance(item, dict) and item.get("count") and item.get("windows")
+    }
+    print(f"  guide channels: {len(channels)}, with programmes: {len(covered)}")
+    name_index = {}
+    for cid in covered:
+        item = channels.get(cid) or {}
+        for nm in item.get("names", []) if isinstance(item.get("names"), list) else []:
+            key = guide_name_key(nm)
+            if key:
+                name_index.setdefault(key, set()).add(cid)
+    for m in sorted(fa_missing, key=lambda m: str(m.get("id", ""))):
+        nm = str(m.get("name", ""))
+        base = nm.split("|")[0].strip()
+        key = guide_name_key(base)
+        cand = sorted(name_index.get(key, ()))
+        if cand:
+            print(f"    HIT {m.get('id', '')} | {base[:40]} -> {cand[:6]}")
+
+    # persiana + kgkaku feeds: per-id programme counts.
+    print("  -- persiana feeds per-id counts --")
+    for url in (
+        "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+        "https://raw.githubusercontent.com/Nimd809/Persiana_epg/main/epg.xml.gz",
+    ):
+        with _tempfile.TemporaryDirectory() as tmp:
+            p2 = Path(tmp) / "f"
+            try:
+                project_epg.download(url, p2)
+                with _gzip.open(p2, "rb") as stream:
+                    d2 = parse_xmltv_stream(stream, 256 * 1024 * 1024)
+            except Exception as e:  # noqa: BLE001
+                print(f"    {url[:70]} ERROR {type(e).__name__}")
+                continue
+        chans = d2.get("channels", {})
+        print(f"    {url[:80]} -> {len(chans)} channels")
+        for cid, item in sorted(chans.items()):
+            if not isinstance(item, dict):
+                continue
+            nms = item.get("names", [])
+            cnt = item.get("count", 0)
+            print(f"      id={cid} count={cnt} names={nms[:2]}")
+    print("  -- kgkaku declared ids --")
+    with _tempfile.TemporaryDirectory() as tmp:
+        p3 = Path(tmp) / "k"
+        try:
+            project_epg.download("https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml", p3)
+            with open(p3, "rb") as raw:
+                d3 = parse_xmltv_stream(raw, 64 * 1024 * 1024)
+        except Exception as e:  # noqa: BLE001
+            print("    kgkaku ERROR", type(e).__name__, e)
+            d3 = {}
+    chans = d3.get("channels", {})
+    print(f"    channels: {len(chans)}")
+    for cid, item in sorted(chans.items()):
+        if isinstance(item, dict):
+            print(f"      id={cid} count={item.get('count', 0)} names={item.get('names', [])[:1]}")
 
 
 def notice(line):
@@ -584,8 +706,10 @@ if __name__ == "__main__":
         if which in ("all", "sepehr"):
             sepehr_probe()
             coverage_probe()
+            evidence_probe()
         if which == "coverage":
             coverage_probe()
+            evidence_probe()
         if which in ("all", "bbc"):
             bbc_probe()
         if which in ("all", "farda"):
