@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
@@ -12,7 +14,11 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,14 +41,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,6 +69,7 @@ import io.github.fourkings6114.iptv.ui.theme.LocalAppLanguage
 import io.github.fourkings6114.iptv.ui.theme.LocalOledPalette
 import java.lang.reflect.Constructor
 import java.lang.reflect.Proxy
+import kotlinx.coroutines.delay
 
 private const val LIBVLC_DIAGNOSTICS_TAG = "FourKingsLibVlc"
 
@@ -263,6 +273,18 @@ private fun LibVlcPlayerScreen(
 ) {
     val palette = LocalOledPalette.current
     val isFa = LocalAppLanguage.current.code == "fa"
+    var controlsVisible by remember { mutableStateOf(true) }
+
+    // Mirror the built-in player: controls fade away while playing and return on tap/status change.
+    LaunchedEffect(status) {
+        if (status != LibVlcPlaybackStatus.PLAYING) controlsVisible = true
+    }
+    LaunchedEffect(controlsVisible, status) {
+        if (controlsVisible && status == LibVlcPlaybackStatus.PLAYING) {
+            delay(4_500L)
+            controlsVisible = false
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -279,40 +301,72 @@ private fun LibVlcPlayerScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
+        // Tap anywhere to show/hide the controls while playing (Media3-like behaviour).
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(status) {
+                    detectTapGestures(
+                        onTap = {
+                            if (status == LibVlcPlaybackStatus.PLAYING) {
+                                controlsVisible = !controlsVisible
+                            }
+                        },
+                    )
+                },
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xC9080B12))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            AnimatedVisibility(
+                visible = controlsVisible,
+                enter = fadeIn(),
+                exit = fadeOut(),
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (isFa) "بازگشت" else "Back", tint = Color.White)
-                }
-                Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xC9080B12))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = if (isFa) "بازگشت" else "Back", tint = Color.White)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = spec.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = when {
+                                automaticFallback && isFa -> "Media3 ناموفق بود؛ انتقال خودکار به LibVLC"
+                                automaticFallback -> "Media3 failed; switched automatically to LibVLC"
+                                isFa -> "موتور جایگزین LibVLC"
+                                else -> "LibVLC fallback engine"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary,
+                        )
+                    }
+                    Spacer(Modifier.size(6.dp))
+                    // Engine indicator: this screen always plays through LibVLC.
                     Text(
-                        text = spec.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = when {
-                            automaticFallback && isFa -> "Media3 ناموفق بود؛ انتقال خودکار به LibVLC"
-                            automaticFallback -> "Media3 failed; switched automatically to LibVLC"
-                            isFa -> "موتور جایگزین LibVLC"
-                            else -> "LibVLC fallback engine"
-                        },
+                        text = "LibVLC",
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary,
+                        color = palette.accent,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(palette.accent.copy(alpha = 0.16f))
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
                     )
                 }
             }
@@ -328,34 +382,40 @@ private fun LibVlcPlayerScreen(
                             strokeWidth = 3.dp,
                         )
                     }
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(Color(0xD9080B12))
-                            .padding(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    AnimatedVisibility(
+                        visible = controlsVisible,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
-                        Button(onClick = onTogglePlayback) {
-                            Icon(
-                                imageVector = if (status == LibVlcPlaybackStatus.PLAYING) AppIcons.Pause else Icons.Filled.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(19.dp),
-                            )
-                            Spacer(Modifier.size(6.dp))
-                            Text(
-                                if (status == LibVlcPlaybackStatus.PLAYING) {
-                                    if (isFa) "مکث" else "Pause"
-                                } else {
-                                    if (isFa) "پخش" else "Play"
-                                },
-                            )
-                        }
-                        OutlinedButton(onClick = onRetry) {
-                            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.size(6.dp))
-                            Text(if (isFa) "تلاش دوباره" else "Retry")
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Color(0xD9080B12))
+                                .padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Button(onClick = onTogglePlayback) {
+                                Icon(
+                                    imageVector = if (status == LibVlcPlaybackStatus.PLAYING) AppIcons.Pause else Icons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                                Spacer(Modifier.size(6.dp))
+                                Text(
+                                    if (status == LibVlcPlaybackStatus.PLAYING) {
+                                        if (isFa) "مکث" else "Pause"
+                                    } else {
+                                        if (isFa) "پخش" else "Play"
+                                    },
+                                )
+                            }
+                            OutlinedButton(onClick = onRetry) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.size(6.dp))
+                                Text(if (isFa) "تلاش دوباره" else "Retry")
+                            }
                         }
                     }
                 }
@@ -444,6 +504,17 @@ private class ReflectiveLibVlcController(
     private var pausedForLifecycle = false
     @Volatile
     private var latestStatus = LibVlcPlaybackStatus.LOADING
+    @Volatile
+    private var hasPlayedOnce = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    private var pollingActive = false
+    private val pollRunnable = object : Runnable {
+        override fun run() {
+            syncPlaybackStateFromNative()
+            if (pollingActive) mainHandler.postDelayed(this, POLL_INTERVAL_MS)
+        }
+    }
 
     var setupStage: String = "load LibVLC classes"
         private set
@@ -487,7 +558,51 @@ private class ReflectiveLibVlcController(
         installEventListener(player, playerClass)
         setupStage = "create and start media"
         loadAndPlay()
+        startStatePolling()
         setupStage = "ready"
+    }
+
+    /**
+     * Ground-truth polling: LibVLC events alone can leave the UI stuck on LOADING (repeated
+     * Buffering/cache updates or a dropped Playing event), so the visible status is reconciled
+     * with MediaPlayer.isPlaying() on the main thread.
+     */
+    private fun startStatePolling() {
+        if (pollingActive) return
+        pollingActive = true
+        mainHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS)
+    }
+
+    private fun stopStatePolling() {
+        pollingActive = false
+        mainHandler.removeCallbacks(pollRunnable)
+    }
+
+    private fun syncPlaybackStateFromNative() {
+        val player = mediaPlayer ?: return
+        if (invokeNoArg(player, "isPlaying") == true) {
+            hasPlayedOnce = true
+            if (latestStatus != LibVlcPlaybackStatus.PLAYING) setStatus(LibVlcPlaybackStatus.PLAYING)
+            return
+        }
+        when (latestStatus) {
+            LibVlcPlaybackStatus.ERROR,
+            LibVlcPlaybackStatus.ENDED,
+            LibVlcPlaybackStatus.LIBRARY_MISSING,
+            -> return
+            LibVlcPlaybackStatus.PLAYING -> {
+                // Dropped out of play: show the rebuffer spinner while the viewer still wants
+                // playback, otherwise reflect the pause.
+                if (userWantsPlayback && !pausedForLifecycle) {
+                    setStatus(LibVlcPlaybackStatus.LOADING)
+                } else {
+                    setStatus(LibVlcPlaybackStatus.PAUSED)
+                }
+            }
+            LibVlcPlaybackStatus.LOADING,
+            LibVlcPlaybackStatus.PAUSED,
+            -> Unit
+        }
     }
 
     fun togglePlayback() {
@@ -526,6 +641,7 @@ private class ReflectiveLibVlcController(
     }
 
     fun onActivityPaused() {
+        stopStatePolling()
         if (userWantsPlayback && mediaPlayer != null) {
             pausedForLifecycle = true
             invokeNoArg(mediaPlayer, "pause")
@@ -533,6 +649,7 @@ private class ReflectiveLibVlcController(
     }
 
     fun onActivityResumed() {
+        if (mediaPlayer != null) startStatePolling()
         if (pausedForLifecycle && userWantsPlayback) {
             pausedForLifecycle = false
             setStatus(LibVlcPlaybackStatus.LOADING)
@@ -542,6 +659,7 @@ private class ReflectiveLibVlcController(
     }
 
     fun release() {
+        stopStatePolling()
         val player = mediaPlayer
         if (player != null) {
             runCatching { setEventListener(player, null) }
@@ -630,30 +748,46 @@ private class ReflectiveLibVlcController(
         val method = playerClass.methods.firstOrNull { candidate ->
             candidate.name == "setEventListener" && candidate.parameterTypes.contentEquals(arrayOf(listenerClass))
         } ?: error("Unsupported LibVLC event listener API")
+        // Resolve the event codes once; a reflective miss falls back to the stable libvlc C values.
+        val openingCode = eventCode(eventClass, "Opening")
+        val bufferingCode = eventCode(eventClass, "Buffering")
+        val playingCode = eventCode(eventClass, "Playing")
+        val pausedCode = eventCode(eventClass, "Paused")
+        val endedCode = eventCode(eventClass, "EndReached")
+        val errorCode = eventCode(eventClass, "EncounteredError")
         val proxy = Proxy.newProxyInstance(
             listenerClass.classLoader,
             arrayOf(listenerClass),
         ) { proxyInstance, called, args ->
             when (called.name) {
-                "onEvent" -> {
-                    val event = args?.firstOrNull()
+                "toString" -> "FourKingsLibVlcEventListener"
+                "hashCode" -> System.identityHashCode(proxyInstance)
+                "equals" -> proxyInstance === args?.firstOrNull()
+                else -> {
+                    // Deliver any single-event callback (onEvent or a renamed variant); events are
+                    // recognized by their declared class so a listener-API rename cannot silently
+                    // drop status updates.
+                    val event = args?.firstOrNull { arg -> arg != null && arg.javaClass.name == EVENT_CLASS }
                     val eventType = event?.let(::readEventType)
-                    val nextStatus = when {
-                        eventType != null && eventType == eventCode(eventClass, "Opening") -> LibVlcPlaybackStatus.LOADING
-                        eventType != null && eventType == eventCode(eventClass, "Buffering") -> LibVlcPlaybackStatus.LOADING
-                        eventType != null && eventType == eventCode(eventClass, "Playing") -> LibVlcPlaybackStatus.PLAYING
-                        eventType != null && eventType == eventCode(eventClass, "Paused") -> LibVlcPlaybackStatus.PAUSED
-                        eventType != null && eventType == eventCode(eventClass, "EndReached") -> LibVlcPlaybackStatus.ENDED
-                        eventType != null && eventType == eventCode(eventClass, "EncounteredError") -> LibVlcPlaybackStatus.ERROR
+                    val nextStatus = when (eventType) {
+                        null -> null
+                        playingCode -> {
+                            hasPlayedOnce = true
+                            LibVlcPlaybackStatus.PLAYING
+                        }
+                        pausedCode -> LibVlcPlaybackStatus.PAUSED
+                        endedCode -> LibVlcPlaybackStatus.ENDED
+                        errorCode -> LibVlcPlaybackStatus.ERROR
+                        // Opening/Buffering before the first frame simply mean "still starting";
+                        // after playback has begun, repeated cache updates must not pin the UI
+                        // back to the loading spinner (the polling loop owns state from then on).
+                        openingCode, bufferingCode ->
+                            if (hasPlayedOnce) null else LibVlcPlaybackStatus.LOADING
                         else -> null
                     }
                     if (nextStatus != null) setStatus(nextStatus)
                     null
                 }
-                "toString" -> "FourKingsLibVlcEventListener"
-                "hashCode" -> System.identityHashCode(proxyInstance)
-                "equals" -> proxyInstance === args?.firstOrNull()
-                else -> null
             }
         }
         method.invoke(player, proxy)
@@ -668,12 +802,30 @@ private class ReflectiveLibVlcController(
         method.invoke(player, listener)
     }
 
-    private fun readEventType(event: Any): Int? =
-        runCatching { event.javaClass.getField("type").getInt(event) }.getOrNull()
-            ?: runCatching { event.javaClass.getMethod("getType").invoke(event) as? Int }.getOrNull()
+    private fun readEventType(event: Any): Int? {
+        runCatching { event.javaClass.getField("type").getInt(event) }.getOrNull()?.let { return it }
+        var current: Class<*>? = event.javaClass
+        while (current != null) {
+            val cls = current
+            val fromDeclared = runCatching {
+                val field = cls.getDeclaredField("type")
+                field.isAccessible = true
+                field.getInt(event)
+            }.getOrNull()
+            if (fromDeclared != null) return fromDeclared
+            current = cls.superclass
+        }
+        return runCatching { event.javaClass.getMethod("getType").invoke(event) as? Int }.getOrNull()
+    }
 
     private fun eventCode(eventClass: Class<*>, name: String): Int? =
         runCatching { eventClass.getField(name).getInt(null) }.getOrNull()
+            ?: runCatching {
+                val field = eventClass.getDeclaredField(name)
+                field.isAccessible = true
+                field.getInt(null)
+            }.getOrNull()
+            ?: FALLBACK_EVENT_CODES[name]
 
     private fun invokeNoArg(target: Any?, methodName: String): Any? {
         if (target == null) return null
@@ -692,6 +844,20 @@ private class ReflectiveLibVlcController(
     }
 
     companion object {
+        /** Poll interval used to reconcile the visible status with native isPlaying(). */
+        private const val POLL_INTERVAL_MS = 700L
+
+        /** Stable libvlc C event values, used only when the Java constants cannot be read. */
+        private val FALLBACK_EVENT_CODES = mapOf(
+            "Opening" to 0x102,
+            "Buffering" to 0x103,
+            "Playing" to 0x104,
+            "Paused" to 0x105,
+            "Stopped" to 0x106,
+            "EndReached" to 0x109,
+            "EncounteredError" to 0x10A,
+        )
+
         private const val LIBVLC_CLASS = "org.videolan.libvlc.LibVLC"
         private const val MEDIA_PLAYER_CLASS = "org.videolan.libvlc.MediaPlayer"
         private const val MEDIA_CLASS = "org.videolan.libvlc.Media"

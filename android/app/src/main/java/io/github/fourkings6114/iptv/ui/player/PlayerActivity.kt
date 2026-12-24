@@ -2487,6 +2487,16 @@ private fun PlayerRoot(
                                     modifier = Modifier.weight(1f, fill = false),
                                 )
                                 QualityBadge(channel.quality)
+                                // Engine indicator: the built-in player is the default Media3 engine.
+                                Text(
+                                    text = "Media3",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.accent,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .background(palette.accent.copy(alpha = 0.14f))
+                                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                                )
                             }
                             if (channel.sources.size > 1) {
                                 Text(
