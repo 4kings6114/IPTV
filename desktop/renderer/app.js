@@ -9601,7 +9601,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (el.btnCheckUpdate) el.btnCheckUpdate.addEventListener('click', checkForUpdate);
     if (el.btnOpenUpdate) el.btnOpenUpdate.addEventListener('click', () => {
       if (state.updateInfo && state.updateInfo.verifiedDownloadAvailable) downloadAndInstallUpdate();
-      else openExternal((state.updateInfo && state.updateInfo.url) || 'https://github.com/4kings6114/IPTV/releases/latest');
+      else openExternal((state.updateInfo && state.updateInfo.url) || 'https://github.com/4kings6114/IPTV/releases?q=Windows&expanded=true');
     });
     if (el.btnApplySettings) el.btnApplySettings.addEventListener('click', () => {
       const wasPlaybackActive = isPlaybackActive();

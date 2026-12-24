@@ -702,6 +702,7 @@ jobs:
           else
             gh release create "${TAG}" "${RUNNER_TEMP}/release-assets/"* \
               --repo "${GITHUB_REPOSITORY}" \
-              --title "4Kings TV ${TAG}" \
+              --title "📱 Android · 4Kings TV ${TAG}" \
+              --latest \
               --notes-file "${NOTE_FILE}"
           fi
