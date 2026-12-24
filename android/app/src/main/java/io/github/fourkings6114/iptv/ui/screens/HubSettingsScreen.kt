@@ -888,6 +888,12 @@ fun HubSettingsScreen(
                     ) {
                         Text("GitHub", color = palette.accent)
                     }
+                    OutlinedButton(
+                        onClick = { onOpenUrl(RepoCatalog.pagesBaseUrl + RepoCatalog.userGuidePagePath) },
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text(tr("راهنمای فارسی", "Persian Guide"), color = palette.accent)
+                    }
                 }
                 state.updateInfo?.let { upd ->
                     Spacer(Modifier.height(10.dp))
