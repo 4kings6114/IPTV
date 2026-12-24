@@ -352,11 +352,28 @@ jobs:
           git config user.email "playlist-bot@users.noreply.github.com"
           python -m tools.stage_generated_files
 
-          # Drift must also block a no-content-change Pages deployment.
+          # A concurrent auto-update commit on main is healed once below; any
+          # other concurrent change still refuses stale output/deployment.
           git fetch origin main
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
-            echo "main changed during the build; refusing stale output/deployment"
-            exit 1
+            if git diff --cached --quiet; then
+              # Nothing new to publish and main already moved on: deploying
+              # now would overwrite the newer publication with stale output.
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              echo "root_changed=false" >> "$GITHUB_OUTPUT"
+              echo "indian_changed=false" >> "$GITHUB_OUTPUT"
+              echo "eastasia_changed=false" >> "$GITHUB_OUTPUT"
+              echo "sha=" >> "$GITHUB_OUTPUT"
+              echo "No content changes to publish; main moved during the build, deployment skipped"
+              exit 0
+            fi
+            if python -m tools.auto_heal_rebase --mode staged --target FETCH_HEAD; then
+              echo "Main moved by auto-update generated commits only; healed and continuing on top of it"
+              python -m tools.stage_generated_files
+            else
+              echo "main changed during the build; refusing stale output/deployment"
+              exit 1
+            fi
           fi
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -375,8 +392,18 @@ jobs:
           if ! git diff --cached --quiet -- eastasia/; then eastasia_changed=true; fi
 
           git commit -m "Auto-update playlist $(date -u +%F)" -m "$(python -m tools.auto_commit_message)"
-          # A concurrent human push after the check is safely rejected by Git.
-          git push origin HEAD:main
+          # A concurrent auto-update push after the check is healed once; any
+          # other concurrent push is safely rejected by Git.
+          if ! git push origin HEAD:main; then
+            git fetch origin main
+            if python -m tools.auto_heal_rebase --mode commit --target FETCH_HEAD; then
+              echo "Pushed after auto-heal rebase onto concurrent auto-update commits"
+              git push origin HEAD:main
+            else
+              echo "main changed during the build; refusing stale output/deployment"
+              exit 1
+            fi
+          fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "root_changed=$root_changed" >> "$GITHUB_OUTPUT"
           echo "indian_changed=$indian_changed" >> "$GITHUB_OUTPUT"
