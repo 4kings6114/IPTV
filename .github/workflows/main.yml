@@ -333,8 +333,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INDIAN_BUILD_OUTCOME: ${{ steps.indian.outcome }}
           EASTASIA_BUILD_OUTCOME: ${{ steps.eastasia.outcome }}
+          PIPELINE_SKIPPED: ${{ steps.pipeline.outputs.skip }}
         run: |
           set -euo pipefail
+          if [ "${PIPELINE_SKIPPED:-}" = "true" ]; then
+            # The pipeline gate skipped every build (no input changed, health
+            # still fresh); there is no fresh report and nothing to publish.
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "root_changed=false" >> "$GITHUB_OUTPUT"
+            echo "indian_changed=false" >> "$GITHUB_OUTPUT"
+            echo "eastasia_changed=false" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "Pipeline gate skipped the build; nothing to publish"
+            exit 0
+          fi
           gh auth setup-git
           git config user.name "playlist-bot"
           git config user.email "playlist-bot@users.noreply.github.com"
@@ -373,6 +385,7 @@ jobs:
 
       - name: Stage Pages with latest telemetry and last meaningful publication
         id: stage
+        if: steps.pipeline.outputs.skip != 'true'
         run: |
           python -m iptv_builder.site --root . --runtime .cache/iptv/last_run.json --output .cache/pages-site
           echo "playlist_sha=$(sha256sum .cache/pages-site/playlist.m3u | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -385,9 +398,11 @@ jobs:
           fi
 
       - name: Include last valid project guide in Pages
+        if: steps.pipeline.outputs.skip != 'true'
         run: python -m tools.stage_pages_guide
 
       - name: Upload Pages artifact
+        if: steps.pipeline.outputs.skip != 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: .cache/pages-site

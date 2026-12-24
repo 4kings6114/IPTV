@@ -80,11 +80,6 @@ def build_names(
 
 def main(argv: list[str] | None = None) -> int:
     root = Path.cwd()
-    if not (root / "build_report.json").is_file():
-        # The pipeline gate may skip every build when nothing changed; then the
-        # checkout has no fresh report and there is simply nothing to stage.
-        print("No build report present; nothing to stage.")
-        return 0
     try:
         names = build_names(
             root,

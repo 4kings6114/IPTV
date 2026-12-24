@@ -302,20 +302,17 @@ class EastAsiaStageGeneratedFilesTests(unittest.TestCase):
 
 
 class PipelineSkipSafetyTests(unittest.TestCase):
-    def test_stage_generated_files_is_a_no_op_without_a_build_report(self):
-        import os
-
-        from tools.stage_generated_files import main as stage_main
-
-        with tempfile.TemporaryDirectory() as tmp:
-            cwd = os.getcwd()
-            try:
-                os.chdir(tmp)
-                os.environ.pop("INDIAN_BUILD_OUTCOME", None)
-                os.environ.pop("EASTASIA_BUILD_OUTCOME", None)
-                self.assertEqual(stage_main([]), 0)
-            finally:
-                os.chdir(cwd)
+    def test_commit_step_and_stage_chain_are_guarded_when_pipeline_skips(self):
+        workflow = (ROOT / ".github/workflows/main.yml").read_text(encoding="utf-8")
+        commit = workflow.split("- name: Commit and push generated files only", 1)[1]
+        self.assertIn("PIPELINE_SKIPPED: ${{ steps.pipeline.outputs.skip }}", commit)
+        self.assertIn("Pipeline gate skipped the build; nothing to publish", commit)
+        stage = workflow.split("- name: Stage Pages with latest telemetry", 1)[1]
+        self.assertIn("if: steps.pipeline.outputs.skip != 'true'", stage.split("run:", 1)[0])
+        guide = workflow.split("- name: Include last valid project guide in Pages", 1)[1]
+        self.assertIn("if: steps.pipeline.outputs.skip != 'true'", guide.split("run:", 1)[0])
+        upload = workflow.split("- name: Upload Pages artifact", 1)[1]
+        self.assertIn("if: steps.pipeline.outputs.skip != 'true'", upload.split("uses:", 1)[0])
 
     def test_eastasia_inputs_participate_in_the_pipeline_skip_fingerprint(self):
         from tools.pipeline_gate import LOCAL_INPUTS
