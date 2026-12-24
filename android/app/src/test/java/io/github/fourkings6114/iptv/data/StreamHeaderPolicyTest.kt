@@ -92,7 +92,9 @@ class StreamHeaderPolicyTest {
             assertFalse(firstHeaders.any { it.startsWith("${StreamHeaderPolicy.REQUEST_COOKIE_HEADER.lowercase(Locale.ROOT)}:") })
             assertFalse(firstHeaders.any { it.startsWith("${StreamHeaderPolicy.REQUEST_AUTHORIZATION_HEADER.lowercase(Locale.ROOT)}:") })
 
-            assertTrue(redirectedHeaders.any { it == "user-agent: PlaylistAgent/1.0" })
+            assertTrue(
+                headerValues(secondRequest.get().orEmpty(), "User-Agent").contains("PlaylistAgent/1.0")
+            )
             assertEquals(setOf("jar=jar-value"), cookiePairs(redirectedHeaders))
             assertFalse(redirectedHeaders.any { it.startsWith("cookie:") && "private-cookie" in it })
             assertFalse(redirectedHeaders.any { it.startsWith("authorization:") })
@@ -106,6 +108,16 @@ class StreamHeaderPolicyTest {
             secondServer.close()
         }
     }
+
+    private fun headerValues(headers: List<String>, name: String): List<String> =
+        headers.mapNotNull { line ->
+            val separator = line.indexOf(':')
+            if (separator > 0 && line.substring(0, separator).equals(name, ignoreCase = true)) {
+                line.substring(separator + 1).trim()
+            } else {
+                null
+            }
+        }
 
     private fun cookiePairs(headers: List<String>): Set<String> =
         headers.asSequence()
