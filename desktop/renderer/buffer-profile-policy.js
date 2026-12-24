@@ -18,20 +18,21 @@
     const weak = options.weakNetwork === true || options.lowData === true || antiLag;
     const saver = options.batterySaver === true;
     const profile = weak ? 'low' : requestedProfile;
+    // Without a retry, one failed segment ends a stream that has a single quality.
     const presets = {
       low: {
         maxBufferLength: 8, maxMaxBufferLength: 16, liveSyncDurationCount: 2, backBufferLength: 15,
-        fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0,
+        fragLoadingMaxRetry: 2, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 2,
         manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000,
       },
       medium: {
         maxBufferLength: 20, maxMaxBufferLength: 40, liveSyncDurationCount: 3, backBufferLength: 30,
-        fragLoadingMaxRetry: 0, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0,
+        fragLoadingMaxRetry: 2, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 2,
         manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000,
       },
       high: {
         maxBufferLength: 30, maxMaxBufferLength: 60, liveSyncDurationCount: 4, backBufferLength: 45,
-        fragLoadingMaxRetry: 1, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1,
+        fragLoadingMaxRetry: 3, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 3,
         manifestLoadingTimeOut: 8000, levelLoadingTimeOut: 8000, fragLoadingTimeOut: 10000,
       },
     };
@@ -44,8 +45,6 @@
       hlsOptions.levelLoadingTimeOut = Math.min(hlsOptions.levelLoadingTimeOut, 5000);
       hlsOptions.fragLoadingTimeOut = Math.min(hlsOptions.fragLoadingTimeOut, 6000);
       hlsOptions.manifestLoadingMaxRetry = 0;
-      hlsOptions.levelLoadingMaxRetry = 0;
-      hlsOptions.fragLoadingMaxRetry = 0;
     }
     if (antiLag) {
       hlsOptions.maxBufferLength = Math.min(hlsOptions.maxBufferLength, 8);

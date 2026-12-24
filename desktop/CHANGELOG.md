@@ -1,5 +1,36 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.4 — Windows release
+
+Playback
+- One failed segment or playlist request no longer ends an HLS channel; it is tried again first.
+- A channel that was playing well and loses its connection is reconnected up to three times before the app gives up. After a refused link, all mirrors get another chance.
+- The audio menu lists the audio tracks of HLS channels, and starts from the channel's own default.
+- Automatic quality stays automatic: it is now limited, not fixed to one level.
+- `rtsp`, `rtmp`, `udp` and `rtp` links play through libVLC. An invalid link moves on to the next mirror.
+- Fullscreen with libVLC covers the whole screen instead of only the window.
+- Apply settings restarts the channel only when a playback setting changed.
+- A finished recording no longer starts again by itself.
+- Double-clicking a channel no longer restarts it.
+
+Channel list
+- The list no longer looks empty after a search or group change made while scrolled down.
+- Refreshing keeps the group, the scroll position and the selected channel.
+- A saved country or quality filter that the list does not have no longer hides every channel.
+- Channel-number entry works for playlists without channel numbers.
+- The channel details follow the channel that is opened, and "now/next" stays current.
+- Favorites and recents receive the new links when their playlist changes.
+
+Playlists, guide and backup
+- `#EXTGRP` groups and single-quoted attributes are read; the address of a single HLS stream can be added as a playlist.
+- Exported playlists keep the User-Agent and Referer a channel needs.
+- The guide follows the active playlist, accepts programmes without an end time and `.gz` links with a query, and a slow guide server can no longer hold it forever.
+- Manual guide matches are part of the backup. Playlist update totals count more than 200 changes.
+
+Parental lock and privacy
+- An active lock also covers mirrors, copying the link, opening it elsewhere, and importing a backup.
+- Copied diagnostics no longer contain full stream links.
+
 ## 1.15.3 — Windows release
 
 - Fixed the whole application freezing after libVLC failed to show a channel and playback moved on: stopping a stream now happens off the window's own thread, so a server that never answers can no longer hold it.

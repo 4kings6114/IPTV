@@ -68,6 +68,7 @@ const channels = {
   Stalled: `${base}/stall/live.ts`,
   SilentHls: `${base}/silent/live.m3u8`,
   HalfHls: `${base}/segstall/h264.m3u8`,
+  UdpTs: 'udp://@127.0.0.1:23456', // Only libVLC can open this kind of link.
   DeadHost: 'http://10.255.255.1/live.m3u8', // Unroutable: the connection itself never completes.
 };
 const playlist = '#EXTM3U\n' + Object.entries(channels).map(([name, url]) => `#EXTINF:-1 tvg-id="${name}" group-title="E2E",${name}\n${url}`).join('\n') + '\n';
@@ -255,8 +256,15 @@ try {
   await run('document.activeElement && document.activeElement.blur()');
   await key();
   check(await colour() > 15 && await run(`document.getElementById('playerVideoWrap').getBoundingClientRect().width > innerWidth * 0.95`), `libVLC fills the window in fullscreen (${await underPlayer()})`);
+  check(await run('innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2'), `the window covers the whole screen (${await run("innerWidth + 'x' + innerHeight + ' of ' + screen.width + 'x' + screen.height")})`);
   await key();
   check(await colour() > 15 && await run(`document.getElementById('playerVideoWrap').getBoundingClientRect().width < innerWidth * 0.95`), `libVLC returns from fullscreen (${await underPlayer()})`);
+  check(await run('innerHeight < screen.height - 20'), 'the window leaves the full screen again');
+  const udp = spawn(ffmpeg, ['-loglevel', 'error', '-re', '-stream_loop', '-1', '-i', path.join(media, 'raw.ts'), '-c', 'copy', '-f', 'mpegts', 'udp://127.0.0.1:23456?pkt_size=1316'], { stdio: 'ignore' });
+  await play('UdpTs');
+  await sleep(14000);
+  check(await colour() > 15, `a UDP stream plays in libVLC (engine "${await engine()}"; ${await underPlayer()})`);
+  udp.kill();
   await play('Stalled');
   await sleep(20000);
   note(`stalled stream: engine "${await engine()}"`);

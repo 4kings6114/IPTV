@@ -94,7 +94,7 @@ function makeAsyncM3uParser(state, onYield) {
 }
 
 test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
-  assert.equal(packageJson.version, '1.15.3');
+  assert.equal(packageJson.version, '1.15.4');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
   assert.equal(packageJson.engines.node, '>=22.22.2');
@@ -301,7 +301,8 @@ test('active engine indicator localizes direct starts, fallback, and stopped sta
   const failover = app.slice(app.indexOf('function failoverToNextMirror('), app.indexOf('function beginPlaybackAttempt('));
   assert.equal((failover.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 2);
   const playCurrentSource = app.slice(app.indexOf('async function playCurrentSource('), app.indexOf('function playbackTroubleshootingHint('));
-  assert.equal((playCurrentSource.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 4);
+  assert.equal((playCurrentSource.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 2);
+  assert.equal((playCurrentSource.match(/failoverToNextMirror\(channel, 'invalid stream URL'\)/g) || []).length, 2, 'a bad link moves on to the next mirror');
   const stopPlayback = app.slice(app.indexOf('function stopPlayback('), app.indexOf('function toggleMute('));
   assert.ok(stopPlayback.indexOf("setActivePlaybackEngine('stopped')") > stopPlayback.indexOf("if (state.playing.activeEngine === 'libvlc')"));
 });
