@@ -62,6 +62,7 @@ from .selection import (
 from .selection import (
     assign_channel_numbers,
     disambiguate_names,
+    is_raw_ip_url,
     select_channels,
 )
 from .source_scoring import score_sources, update_trend_history
@@ -432,6 +433,21 @@ def _build(
         reference=reference,
     )
     channels.extend(channel for channel in previous if channel.identity in current_ids)
+    raw_ip_dropped = 0
+    if settings.drop_raw_ip:
+        kept = []
+        for channel in channels:
+            if not channel.manual and is_raw_ip_url(channel.request_url):
+                raw_ip_dropped += 1
+                continue
+            kept.append(channel)
+        channels = kept
+        if previous and settings.drop_raw_ip:
+            previous = [
+                channel
+                for channel in previous
+                if channel.manual or not is_raw_ip_url(channel.request_url)
+            ]
     if not channels:
         raise BuildError("No eligible channel candidates. Previous output preserved.")
     checkpoint("metadata_classification")
@@ -840,6 +856,16 @@ def _build(
         "alternatives": alternative_report,
         "watched_repair": repair_report,
         "https_upgrade": upgrade_report,
+        "raw_ip": {
+            "published": sum(1 for channel in final if is_raw_ip_url(channel.request_url)),
+            "published_http": sum(
+                1
+                for channel in final
+                if is_raw_ip_url(channel.request_url)
+                and channel.request_url.lower().startswith("http://")
+            ),
+            "dropped_by_setting": raw_ip_dropped,
+        },
         "alternative_suggestions": alternative_suggestions,
         "segment_verification": segment_report,
         "schema_version": 2,

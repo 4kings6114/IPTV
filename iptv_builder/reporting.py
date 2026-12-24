@@ -285,6 +285,17 @@ def _stats_text(report: dict) -> str:
         f"Retained unverified: {report['retained_unverified']}",
         f"Channels with manual alternative: {report.get('alternatives', {}).get('channels_with_alternative', 0)}",
     ]
+    raw_ip = report.get("raw_ip")
+    if isinstance(raw_ip, dict) and (raw_ip.get("published") or raw_ip.get("dropped_by_setting")):
+        lines.append(
+            f"Raw-IP published: {raw_ip.get('published', 0)}"
+            + (f" (http: {raw_ip['published_http']})" if raw_ip.get("published_http") else "")
+            + (
+                f" | dropped by setting: {raw_ip['dropped_by_setting']}"
+                if raw_ip.get("dropped_by_setting")
+                else ""
+            )
+        )
     geo = report.get("geo_probe")
     if isinstance(geo, dict) and geo.get("checked"):
         lines.append(
