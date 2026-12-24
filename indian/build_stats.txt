@@ -1,15 +1,15 @@
 OK: 99 channels
-Added: 0 | Removed: 0 | Unavailable links: 23
-URL changes: 0 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 7 | Cached successes: 155 | Dead backoff: 16
-Retained unverified: 0
+Added: 0 | Removed: 0 | Unavailable links: 25
+URL changes: 0 | Quality up/down: 35/5 | Recovered: 0
+Checked now: 178 | Cached successes: 0
+Retained unverified: 2
 Channels with manual alternative: 64
 Raw-IP published: 4 (http: 4)
-Without alternative: 35 (no candidate: 26 | no healthy candidate: 9 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 66/99 covered (66.7%) | Missing: 33 | Rewritten IDs: 58
+Without alternative: 35 (no candidate: 26 | no healthy candidate: 7 | candidate taken: 0 | primary unhealthy: 2)
+At risk: 2 published links failing now — Dhoom Music (576p) (http_error), Suriyan TV (576p) (http_error)
+EPG: 65/99 covered (65.7%) | Missing: 34 | Rewritten IDs: 57
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
-Uptime: avg 97% over 99 channels with ≥7 observed days
-Stable list: 91 channels (uptime ≥90% over ≥7 days)
+Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فیلم هندی و بالیوود: 51
   موزیک هندی: 48
-Published: 2026-12-24T12:14:27.569067+00:00
+Published: 2026-12-24T18:02:09.364874+00:00
