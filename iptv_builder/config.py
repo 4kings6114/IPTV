@@ -249,6 +249,9 @@ class Settings:
     # Bounded, evidence-based link repair for watched/Persian channels that
     # selection would otherwise drop (see repair.py).
     repair_watched: bool = True
+    # Try the https twin of published http:// links; adopt only when healthy
+    # (see https_upgrade.py).
+    upgrade_https: bool = True
     budget: BudgetOptions = field(default_factory=BudgetOptions)
     # Test fixtures only. load_settings() rejects this key so public build config
     # can never disable the outbound public-IP policy.
@@ -345,6 +348,7 @@ def load_settings(path: Path) -> Settings:
         "save_backup",
         "dashboard",
         "repair_watched",
+        "upgrade_https",
     ):
         if type(getattr(settings, key)) is not bool:
             raise ValueError(f"{key} must be a boolean")

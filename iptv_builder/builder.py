@@ -17,6 +17,7 @@ from .config import Settings, Source
 from .dashboard import dashboard_revision, render_dashboard
 from .epg import validate_epg
 from .health import ProbeResult, check_candidates, verify_segments
+from .https_upgrade import apply_upgrades, plan_upgrades
 from .icons import ensure_logos, is_fallback_logo
 from .m3u import Channel, parse, render_m3u, valid_source, validate_output
 from .metadata import load_metadata
@@ -624,6 +625,42 @@ def _build(
                 "still_missing_count": 0,
             }
     runtime["watched_repair"] = repair_report
+    # Health-gated http -> https upgrade for published channels; failures keep
+    # the original URL and are cached like any other observation.
+    upgrade_report: dict = {"enabled": False, "upgraded": 0}
+    if settings.upgrade_https and settings.check_links:
+        planned_upgrades, http_count = plan_upgrades(
+            final, results, previous_history, watched
+        )
+        if planned_upgrades:
+            upgrade_results = budget.stage_call(
+                "https_upgrade_health",
+                900,
+                check_candidates,
+                planned_upgrades,
+                settings,
+                previous_history,
+            )
+            results.update(upgrade_results)
+            history = update_history(results, previous_history, runtime["generated_at"])
+        final, upgraded_items = apply_upgrades(final, results)
+        order = {group: index for index, group in enumerate(ORDER)}
+        final = sorted(
+            final,
+            key=lambda channel: (
+                order.get(channel.group, len(order)),
+                channel.name.casefold(),
+                channel.url,
+            ),
+        )
+        upgrade_report = {
+            "enabled": True,
+            "http_channels": http_count,
+            "probed": len(planned_upgrades),
+            "upgraded": len(upgraded_items),
+            "upgraded_detail": upgraded_items[:100],
+        }
+    runtime["https_upgrade"] = upgrade_report
     alternative_entries, alternative_report = manual_alternatives(
         alternative_pool, final, results, history, settings, select_channels
     )
@@ -802,6 +839,7 @@ def _build(
     report = {
         "alternatives": alternative_report,
         "watched_repair": repair_report,
+        "https_upgrade": upgrade_report,
         "alternative_suggestions": alternative_suggestions,
         "segment_verification": segment_report,
         "schema_version": 2,
