@@ -6,7 +6,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
@@ -42,13 +41,10 @@ object StreamHealthChecker {
     fun probeSingle(client: OkHttpClient, index: Int, source: StreamSource): MirrorProbeResult {
         val url = StreamUrlHelper.normalizeUrl(source.url)
         val startNs = System.nanoTime()
-        val reqBuilder = Request.Builder()
-            .url(url)
-            .header("User-Agent", source.userAgent.ifBlank { StreamUrlHelper.UA_DESKTOP_CHROME })
+        val reqBuilder = StreamHeaderPolicy.scopedRequestBuilder(url, source)
+            .header("User-Agent", source.headers()["User-Agent"] ?: StreamUrlHelper.UA_DESKTOP_CHROME)
             .header("Accept", "*/*")
             .header("Range", "bytes=0-2047")
-        if (source.referer.isNotBlank()) reqBuilder.header("Referer", source.referer)
-        if (source.origin.isNotBlank()) reqBuilder.header("Origin", source.origin)
 
         return try {
             client.newCall(reqBuilder.build()).execute().use { resp ->

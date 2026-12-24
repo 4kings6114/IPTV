@@ -144,12 +144,8 @@ internal object LocalDatabaseSchema {
     }
 
     fun createV3Tables(db: SQLiteDatabase) {
-        runCatching {
-            db.execSQL("ALTER TABLE favorite_folders ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0")
-        }
-        runCatching {
-            db.execSQL("ALTER TABLE folder_channels ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0")
-        }
+        ensureColumn(db, "favorite_folders", "is_locked", "INTEGER NOT NULL DEFAULT 0")
+        ensureColumn(db, "folder_channels", "sort_order", "INTEGER NOT NULL DEFAULT 0")
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS channel_health (
@@ -208,15 +204,9 @@ internal object LocalDatabaseSchema {
     }
 
     fun createV4Tables(db: SQLiteDatabase) {
-        runCatching {
-            db.execSQL("ALTER TABLE channels ADD COLUMN catchup_mode TEXT NOT NULL DEFAULT ''")
-        }
-        runCatching {
-            db.execSQL("ALTER TABLE channels ADD COLUMN catchup_source TEXT NOT NULL DEFAULT ''")
-        }
-        runCatching {
-            db.execSQL("ALTER TABLE channels ADD COLUMN catchup_days INTEGER NOT NULL DEFAULT 0")
-        }
+        ensureColumn(db, "channels", "catchup_mode", "TEXT NOT NULL DEFAULT ''")
+        ensureColumn(db, "channels", "catchup_source", "TEXT NOT NULL DEFAULT ''")
+        ensureColumn(db, "channels", "catchup_days", "INTEGER NOT NULL DEFAULT 0")
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS keyword_alerts (
@@ -277,4 +267,20 @@ internal object LocalDatabaseSchema {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_catchup_queue_start ON catchup_queue (start_ms ASC)")
     }
 
+    private fun ensureColumn(
+        db: SQLiteDatabase,
+        tableName: String,
+        columnName: String,
+        columnDefinition: String,
+    ) {
+        val nameColumn = db.rawQuery("PRAGMA table_info($tableName)", null).use { cursor ->
+            val columnIndex = cursor.getColumnIndexOrThrow("name")
+            buildSet {
+                while (cursor.moveToNext()) add(cursor.getString(columnIndex))
+            }
+        }
+        if (columnName !in nameColumn) {
+            db.execSQL("ALTER TABLE $tableName ADD COLUMN $columnName $columnDefinition")
+        }
+    }
 }

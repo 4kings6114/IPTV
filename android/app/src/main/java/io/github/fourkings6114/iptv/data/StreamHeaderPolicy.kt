@@ -1,6 +1,7 @@
 package io.github.fourkings6114.iptv.data
 
 import okhttp3.Interceptor
+import okhttp3.Request
 import java.net.URI
 import java.util.Locale
 
@@ -85,6 +86,28 @@ object StreamHeaderPolicy {
             if (name == "User-Agent" || sameOrigin) out[name] = value
         }
         return out.toMap()
+    }
+
+    /** Builds a request carrying playlist headers only to the source origin, including redirects. */
+    fun scopedRequestBuilder(requestUrl: String, source: StreamSource): Request.Builder {
+        val streamOrigin = originOf(source.url)
+        val safeHeaders = headersForRequest(source.headers(), streamOrigin, requestUrl)
+        val safeSensitiveHeaders = sanitizeSensitiveHeaders(source.sensitiveHeaders)
+        val builder = Request.Builder().url(requestUrl)
+        safeHeaders.forEach { (name, value) -> builder.header(name, value) }
+
+        // The application/network interceptors move these internal markers to an OkHttp tag,
+        // then re-check every redirect hop before any credential is put on the wire.
+        val hasScopedHeaders = source.headers().keys.any { it != "User-Agent" } ||
+            safeSensitiveHeaders.isNotEmpty()
+        if (!streamOrigin.isNullOrBlank() && hasScopedHeaders) {
+            builder.header(REQUEST_SCOPE_HEADER, streamOrigin)
+            safeSensitiveHeaders["Cookie"]?.let { builder.header(REQUEST_COOKIE_HEADER, it) }
+            safeSensitiveHeaders["Authorization"]?.let {
+                builder.header(REQUEST_AUTHORIZATION_HEADER, it)
+            }
+        }
+        return builder
     }
 
     /** Moves internal headers to a non-wire OkHttp tag that survives redirect follow-ups. */

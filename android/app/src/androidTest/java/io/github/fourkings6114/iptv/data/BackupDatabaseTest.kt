@@ -34,6 +34,11 @@ class BackupDatabaseTest {
                     assertEquals(setOf("channel-a"), migrated.getFavoriteKeys())
                     assertEquals("preserved", migrated.getMeta("fixture"))
                     assertEquals(5, migrated.readableDatabase.version)
+                    assertTrue(hasColumn(migrated.readableDatabase, "favorite_folders", "is_locked"))
+                    assertTrue(hasColumn(migrated.readableDatabase, "folder_channels", "sort_order"))
+                    assertTrue(hasColumn(migrated.readableDatabase, "channels", "catchup_mode"))
+                    assertTrue(hasColumn(migrated.readableDatabase, "channels", "catchup_source"))
+                    assertTrue(hasColumn(migrated.readableDatabase, "channels", "catchup_days"))
                     assertTrue(
                         migrated.readableDatabase.rawQuery(
                             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='catchup_queue'",
@@ -48,6 +53,69 @@ class BackupDatabaseTest {
             }
         }
     }
+
+    @Test fun versionTwoMigrationAddsOnlyMissingColumns() {
+        val name = "legacy-v2-columns-test.db"
+        context.deleteDatabase(name)
+        val path = context.getDatabasePath(name)
+        path.parentFile?.mkdirs()
+        try {
+            SQLiteDatabase.openOrCreateDatabase(path, null).use { legacy ->
+                LocalDatabaseSchema.createV1Tables(legacy)
+                legacy.execSQL(
+                    """
+                    CREATE TABLE favorite_folders (
+                        id TEXT PRIMARY KEY,
+                        name TEXT NOT NULL,
+                        color_hex INTEGER NOT NULL,
+                        sort_order INTEGER NOT NULL DEFAULT 0,
+                        created_at INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                legacy.execSQL(
+                    """
+                    CREATE TABLE folder_channels (
+                        folder_id TEXT NOT NULL,
+                        channel_key TEXT NOT NULL,
+                        added_at INTEGER NOT NULL,
+                        PRIMARY KEY (folder_id, channel_key)
+                    )
+                    """.trimIndent()
+                )
+                legacy.execSQL(
+                    """
+                    CREATE TABLE pinned_channels (
+                        channel_key TEXT PRIMARY KEY,
+                        sort_order INTEGER NOT NULL DEFAULT 0,
+                        pinned_at INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                legacy.version = 2
+            }
+
+            LocalDatabase(context, name).use { migrated ->
+                val db = migrated.readableDatabase
+                assertEquals(5, db.version)
+                assertTrue(hasColumn(db, "favorite_folders", "is_locked"))
+                assertTrue(hasColumn(db, "folder_channels", "sort_order"))
+                assertTrue(hasColumn(db, "channels", "catchup_mode"))
+                assertTrue(hasColumn(db, "channels", "catchup_source"))
+                assertTrue(hasColumn(db, "channels", "catchup_days"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    private fun hasColumn(db: SQLiteDatabase, table: String, column: String): Boolean =
+        db.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            val nameIndex = cursor.getColumnIndexOrThrow("name")
+            buildSet {
+                while (cursor.moveToNext()) add(cursor.getString(nameIndex))
+            }.contains(column)
+        }
 
     @Test fun legacyBackupsRemainImportableButCredentialedSourcesAreFilteredOnNextExport() {
         val name = "legacy-backup-import-test.db"

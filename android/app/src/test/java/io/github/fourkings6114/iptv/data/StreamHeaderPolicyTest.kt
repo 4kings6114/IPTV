@@ -4,7 +4,6 @@ import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -49,7 +48,6 @@ class StreamHeaderPolicyTest {
 
         try {
             val initialUrl = "http://127.0.0.1:${firstServer.localPort}/live.m3u8"
-            val scope = StreamHeaderPolicy.originOf(initialUrl)!!
             val jarCookie = Cookie.Builder()
                 .name("jar")
                 .value("jar-value")
@@ -64,15 +62,18 @@ class StreamHeaderPolicyTest {
                 .addInterceptor(StreamHeaderPolicy.scopeTagInterceptor())
                 .addNetworkInterceptor(StreamHeaderPolicy.credentialScopeInterceptor())
                 .build()
-            val request = Request.Builder()
-                .url(initialUrl)
-                .header("User-Agent", "PlaylistAgent/1.0")
-                .header("Referer", "https://portal.example/watch")
-                .header("Origin", "https://portal.example")
-                .header(StreamHeaderPolicy.REQUEST_COOKIE_HEADER, "session=private-cookie")
-                .header(StreamHeaderPolicy.REQUEST_AUTHORIZATION_HEADER, "Bearer private-token")
-                .header(StreamHeaderPolicy.REQUEST_SCOPE_HEADER, scope)
-                .build()
+            val source = StreamSource(
+                url = initialUrl,
+                label = "Redirect test",
+                userAgent = "PlaylistAgent/1.0",
+                referer = "https://portal.example/watch",
+                origin = "https://portal.example",
+                sensitiveHeaders = mapOf(
+                    "Cookie" to "session=private-cookie",
+                    "Authorization" to "Bearer private-token",
+                ),
+            )
+            val request = StreamHeaderPolicy.scopedRequestBuilder(initialUrl, source).build()
 
             client.newCall(request).execute().use { response -> assertEquals(200, response.code) }
             serverThread.join(5_000)

@@ -19,12 +19,14 @@ import io.github.fourkings6114.iptv.data.CatchupQueueStatus
 import io.github.fourkings6114.iptv.data.CatchupUrlHelper
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.RecordingSourceSelector
+import io.github.fourkings6114.iptv.data.StreamHeaderPolicy
+import io.github.fourkings6114.iptv.data.StreamSource
+import io.github.fourkings6114.iptv.data.StreamUrlHelper
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
 /** Probes the provider's actual archive URL and notifies only after a replay endpoint responds. */
@@ -72,7 +74,7 @@ class CatchupAvailabilityWorker(
         val source = channel.sources.getOrElse(sourceIndex) { channel.primarySource }
         val url = CatchupUrlHelper.buildCatchupUrl(channel, source.url, programme, nowMs)
             ?: return@withContext Result.retry()
-        val available = probe(url, source.headers())
+        val available = probe(url, source)
         if (!available) return@withContext Result.retry()
 
         // A queue item may have been removed or replaced while the HTTP probe was in flight.
@@ -90,17 +92,18 @@ class CatchupAvailabilityWorker(
         Result.success()
     }
 
-    private fun probe(url: String, headers: Map<String, String>): Boolean = runCatching {
+    private fun probe(url: String, source: StreamSource): Boolean = runCatching {
         val client = OkHttpClient.Builder()
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(8, TimeUnit.SECONDS)
             .callTimeout(10, TimeUnit.SECONDS)
             .followRedirects(true)
+            .addInterceptor(StreamHeaderPolicy.scopeTagInterceptor())
+            .addNetworkInterceptor(StreamHeaderPolicy.credentialScopeInterceptor())
             .build()
-        val request = Request.Builder()
-            .url(url)
+        val request = StreamHeaderPolicy.scopedRequestBuilder(url, source)
+            .header("User-Agent", source.headers()["User-Agent"] ?: StreamUrlHelper.UA_DESKTOP_CHROME)
             .header("Range", "bytes=0-0")
-            .apply { headers.forEach { (name, value) -> if (name.isNotBlank() && value.isNotBlank()) header(name, value) } }
             .get()
             .build()
         client.newCall(request).execute().use { response ->
