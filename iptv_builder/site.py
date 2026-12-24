@@ -278,6 +278,12 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     mirrored_count = copy_logo_mirror(root / ".cache/iptv/logo-mirror", destination / "logos")
     if mirrored_count:
         report["site"]["logo_mirror_count"] = mirrored_count
+    # The opt-in playback preview loads this file same-origin, only after an
+    # explicit user click; it is vendored (Apache-2.0, see hls_js_LICENSE.txt).
+    hls_player = Path(__file__).with_name("hls.min.js")
+    if hls_player.is_file():
+        atomic_write(destination / "hls.min.js", hls_player.read_text(encoding="utf-8"))
+        report["site"]["hls_player"] = True
     public_report = {key: value for key, value in report.items() if key != "editor"}
     atomic_write(destination / "build_report.json", compact_json_text(public_report))
     atomic_write(destination / "last_run.json", json_text(telemetry))

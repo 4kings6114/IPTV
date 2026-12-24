@@ -198,7 +198,13 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("textContent", html)
         self.assertNotIn("innerHTML", html)
         self.assertNotIn("fetch(", html)
-        self.assertIn("connect-src 'none'", html)
+        csp = html.split('http-equiv="Content-Security-Policy" content="', 1)[1].split('"', 1)[0]
+        self.assertIn("connect-src https: http:", csp)
+        self.assertIn("media-src https: http: blob:", csp)
+        script_src = csp.split("script-src ", 1)[1].split(";", 1)[0]
+        self.assertIn("'self'", script_src)
+        self.assertIn("'sha256-", script_src)
+        self.assertNotIn("'unsafe-inline'", script_src)
         self.assertIn('id="health"', html)
         self.assertIn('id="epg"', html)
         self.assertIn(

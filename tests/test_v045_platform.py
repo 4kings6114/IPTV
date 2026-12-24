@@ -181,7 +181,8 @@ class EpgAndDashboardTests(unittest.TestCase):
         self.assertIn("releases?q=Android&amp;expanded=true", html)
         self.assertIn("releases?q=Windows&amp;expanded=true", html)
         self.assertIn("id=\"trends-panel\"", html)
-        self.assertIn("connect-src 'none'", html)
+        self.assertIn("connect-src https: http:", html)
+        self.assertIn("media-src https: http: blob:", html)
 
     def test_android_and_windows_releases_stay_on_separate_pages(self):
         root = Path(__file__).resolve().parents[1]
