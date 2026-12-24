@@ -473,6 +473,12 @@
       exportFavoritesM3u: 'خروجی علاقه‌مندی‌ها M3U',
       favoritesM3uExportEmpty: 'هیچ علاقه‌مندی با نشانی پخش معتبر برای خروجی یافت نشد.',
       favoritesM3uExportDone: 'فایل M3U علاقه‌مندی‌ها دانلود شد',
+      exportFavoritesShared: 'خروجی علاقه‌مندی‌ها JSON (اندروید)',
+      favoritesSharedExportEmpty: 'هنوز علاقه‌مندی‌ای برای خروجی مشترک ثبت نشده است.',
+      favoritesSharedExportDone: 'فایل مشترک علاقه‌مندی‌ها دانلود شد؛ در اندروید از «بازیابی JSON» وارد کنید',
+      favoritesSharedImportConfirm: 'فایل مشترک علاقه‌مندی‌ها (اندروید ↔ ویندوز): {count} کلید. علاقه‌مندی‌های فعلی حفظ و فقط موارد جدید اضافه می‌شوند. ادامه می‌دهید؟',
+      favoritesSharedImportDone: '{added} علاقه‌مندی جدید وارد شد ({known} کانال در فهرست فعلی شناسایی شد)',
+      favoritesSharedImportNone: 'همهٔ علاقه‌مندی‌های این فایل از قبل موجود بودند',
       exportFavoritesM3uNote: 'برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهایی که خودتان وارد کرده‌اید در فایل نیستند.',
       keyboardHelpButton: 'میانبرها',
       keyboardShortcutsTitle: 'میانبرهای صفحه‌کلید',
@@ -879,6 +885,12 @@
       exportFavoritesM3u: 'Export favorites as M3U',
       favoritesM3uExportEmpty: 'No favorites with valid playback URLs were found to export.',
       favoritesM3uExportDone: 'Favorites M3U downloaded',
+      exportFavoritesShared: 'Export favorites JSON (Android)',
+      favoritesSharedExportEmpty: 'No favorites saved yet for the shared export.',
+      favoritesSharedExportDone: 'Shared favorites file downloaded; import it on Android via Restore JSON',
+      favoritesSharedImportConfirm: 'Shared favorites file (Android <-> Windows): {count} keys. Existing favorites are kept and only new ones are added. Continue?',
+      favoritesSharedImportDone: '{added} new favorites imported ({known} channels matched the current list)',
+      favoritesSharedImportNone: 'All favorites in this file already exist',
       exportFavoritesM3uNote: 'Exports the first valid playback URL per channel; headers you entered yourself are not included.',
       keyboardHelpButton: 'Shortcuts',
       keyboardShortcutsTitle: 'Keyboard shortcuts',
@@ -1193,6 +1205,7 @@
     btnClearRecent: $('btnClearRecent'),
     btnClearFavorites: $('btnClearFavorites'),
     btnExportFavoritesM3u: $('btnExportFavoritesM3u'),
+    btnExportFavoritesShared: $('btnExportFavoritesShared'),
     btnReload: $('btnReload'),
     btnLang: $('btnLang'),
     langLabel: $('langLabel'),
@@ -6433,6 +6446,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     setText('btnClearCache', 'پاک کردن کش', 'Clear cache');
     setText('btnExportData', 'خروجی تنظیمات/داده', 'Export settings/data');
     setText('btnExportFavoritesM3u', 'خروجی علاقه‌مندی‌ها M3U', 'Export favorites as M3U');
+    setText('btnExportFavoritesShared', 'خروجی علاقه‌مندی‌ها JSON (اندروید)', 'Export favorites JSON (Android)');
     setText('btnImportData', 'ورود فایل پشتیبان', 'Import backup');
     setText('btnCheckUpdate', 'بررسی آپدیت', 'Check for update');
     setText('btnOpenUpdate', 'باز کردن صفحه دانلود/آپدیت', 'Open download/update page');
@@ -7851,6 +7865,18 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     showToast(`${t('favoritesM3uExportDone')} (${result.count})`, 'good');
   }
 
+  function exportFavoritesShared() {
+    if (!window.FavoritesTransferPolicy) return;
+    const result = window.FavoritesTransferPolicy.buildTransferJson(state.favorites);
+    if (!result.count) {
+      showToast(t('favoritesSharedExportEmpty'), 'warn');
+      return;
+    }
+    const date = new Date().toISOString().slice(0, 10);
+    downloadBlob(result.text, `4kings-favorites-shared-${date}.json`, 'application/json');
+    showToast(t('favoritesSharedExportDone'), 'good');
+  }
+
   function exportData() {
     const oversizedLocal = (state.customSources || []).some(source => source && source._local && typeof source.content === 'string' && source.content.length > 4 * 1024 * 1024);
     if (oversizedLocal) { showToast(state.lang==='fa' ? 'یکی از فایل‌های محلی بزرگ‌تر از ۴ مگابایت است و در پشتیبان قرار نمی‌گیرد' : 'A local playlist exceeds 4 MB and cannot be backed up', 'error'); return; }
@@ -8313,6 +8339,72 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     return 'خواندن فایل پشتیبان ناموفق بود؛ فایل اصلی تغییری نکرد.';
   }
 
+  async function importSharedFavoritesPayload(fileText) {
+    // Small cross-platform favorites file (Android <-> Windows): merge, never replace.
+    const policy = window.FavoritesTransferPolicy;
+    if (!policy) throw new Error('Shared favorites support is unavailable');
+    const parsed = policy.parseTransferJson(fileText);
+    if (!parsed.count) {
+      showToast(t('favoritesSharedImportNone'), 'warn');
+      return;
+    }
+    const known = parsed.keys.filter(key => !!getChannelByKey(key)).length;
+    const question = t('favoritesSharedImportConfirm').replace('{count}', String(parsed.count));
+    if (!window.confirm(question)) return;
+    let added = 0;
+    for (const key of parsed.keys) {
+      if (state.favorites[key]) continue;
+      const ch = getChannelByKey(key);
+      state.favorites[key] = ch ? {
+        key: ch.key,
+        name: ch.name,
+        tvgId: ch.tvgId || '',
+        tvgName: ch.tvgName || '',
+        originalTvgId: ch.originalTvgId || '',
+        country: ch.country || '',
+        language: ch.language || '',
+        number: Number.isFinite(ch.number) ? ch.number : null,
+        logoUrl: ch.logoUrl || '',
+        group: ch.group || '',
+        quality: ch.quality || '',
+        packId: ch.packId || state.activePackId,
+        sources: (ch.sources || []).slice(0, 8),
+        savedAt: Date.now(),
+      } : {
+        key,
+        name: key,
+        tvgId: key.startsWith('id:') ? key.slice(3) : '',
+        tvgName: '',
+        originalTvgId: '',
+        country: '',
+        language: '',
+        number: null,
+        logoUrl: '',
+        group: '',
+        quality: '',
+        packId: state.activePackId,
+        sources: [],
+        savedAt: Date.now(),
+      };
+      added += 1;
+    }
+    persist();
+    renderNav();
+    if (state.nav === 'favorites') {
+      refreshCurrentView();
+    } else if (state.favoritesOnly) {
+      applyFilter(); renderGroups(); renderChannelList();
+    }
+    if (!added) {
+      showToast(t('favoritesSharedImportNone'), 'warn');
+      return;
+    }
+    showToast(
+      t('favoritesSharedImportDone').replace('{added}', String(added)).replace('{known}', String(known)),
+      'good'
+    );
+  }
+
   async function importDataFile(file) {
     // A backup can carry its own PIN and lock list, so importing one would remove the active lock.
     if (isParentalControlLocked()) { showParentalPinRequired(); return; }
@@ -8321,6 +8413,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (file.size > 15 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
       const fileText = await file.text();
       let payload = JSON.parse(fileText);
+      if (payload && payload.format === '4kings-tv-favorites') {
+        await importSharedFavoritesPayload(fileText);
+        return;
+      }
       const encryptedPayload = !!(payload && payload.format === '4kings-tv-encrypted-backup');
       if (!encryptedPayload && file.size > 10 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
       if (encryptedPayload) {
@@ -9566,6 +9662,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     });
     if (el.btnExportData) el.btnExportData.addEventListener('click', exportData);
     if (el.btnExportFavoritesM3u) el.btnExportFavoritesM3u.addEventListener('click', exportFavoritesM3u);
+    if (el.btnExportFavoritesShared) el.btnExportFavoritesShared.addEventListener('click', exportFavoritesShared);
     if (el.btnExportEncryptedData) el.btnExportEncryptedData.addEventListener('click', exportEncryptedData);
     const encryptedContinue = document.getElementById('encryptedBackupContinue');
     const encryptedCancel = document.getElementById('encryptedBackupCancel');

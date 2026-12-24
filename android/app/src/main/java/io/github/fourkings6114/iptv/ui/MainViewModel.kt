@@ -1308,6 +1308,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun exportFavoritesJson(): String = repo.exportFavoritesJson()
 
+    suspend fun exportSharedFavoritesJson(): String = repo.exportSharedFavoritesJson()
+
     fun importFavoritesJson(raw: String) {
         viewModelScope.launch {
             runCatching { repo.importFavoritesJson(raw) }
