@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 535
+# count: 534
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -291,11 +291,6 @@ http://seb.sason.top/sc/dsxw_fhd.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
 
-EBC Variety
-http://70.39.201.210/gatt/?[redacted]
-timeout: Request timed out
-last_success: unknown
-
 ETV (1080p)
 http://150.95.66.20:1935/live/livestream/playlist.m3u8
 timeout: Request timed out
@@ -438,7 +433,7 @@ last_success: unknown
 
 GOOD TV CH30 天堂敬拜 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech30.m3u8
-http_error: HTTP 404
+timeout: Request timed out
 last_success: unknown
 
 GOOD TV CH31 福音佈道音樂會 (720p)
@@ -533,7 +528,7 @@ last_success: unknown
 
 Hebi News Channel (480p)
 http://pili-live-hls.hebitv.com/hebi/hebi.m3u8
-http_error: HTTP 404
+timeout: Request timed out
 last_success: unknown
 
 Heilongjiang TV (1080p)
@@ -633,12 +628,12 @@ last_success: unknown
 
 Hunan News Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_346.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Hunan Politics & Law Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 Hunan Womens Channel
@@ -1108,12 +1103,12 @@ last_success: unknown
 
 NS Home Shopping (720p)
 https://livestream.nsmall.com/IPHONE/nsmallMobile.m3u8
-network_error: Connection interrupted
+timeout: Request timed out
 last_success: unknown
 
 NS Shop+ (720p)
 https://shoppstream.nsmall.com/IPHONE/mobile.m3u8
-network_error: Connection interrupted
+timeout: Request timed out
 last_success: unknown
 
 NTV
@@ -1523,7 +1518,7 @@ last_success: unknown
 
 Videoland Sports
 http://70.39.201.210/gatt/?[redacted]
-timeout: Request timed out
+http_error: HTTP 502
 last_success: unknown
 
 ViuTVsix
@@ -1733,7 +1728,7 @@ last_success: unknown
 
 乐清新闻 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_170.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 乐清生活 [Geo-blocked]
@@ -1908,7 +1903,7 @@ last_success: unknown
 
 吴江新闻综合 (720p) [Not 24/7]
 http://30515.hlsplay.aodianyun.com/lms_30515/tv_channel_239.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 嘉佳卡通 (576p)
@@ -2323,7 +2318,7 @@ last_success: unknown
 
 甘肃公共 (540p) [Not 24/7]
 https://hls.gstv.com.cn/49048r/3t5xyc.m3u8
-http_error: HTTP 404
+timeout: Request timed out
 last_success: unknown
 
 甘肃移动 (540p) [Not 24/7]
@@ -2383,7 +2378,7 @@ last_success: unknown
 
 石景山电视台 (1080p) [Not 24/7]
 https://live.sjsrm.com/bjsjs/sd/live.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 福山生活 (576p) [Not 24/7]
@@ -2573,7 +2568,7 @@ last_success: unknown
 
 长乐综合 [Geo-blocked]
 http://35908.hlsplay.aodianyun.com/guangdianyun_35908/tv_channel_327.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 长沙地铁移动 [Geo-blocked]
@@ -2583,7 +2578,7 @@ last_success: unknown
 
 长沙经贸 [Geo-blocked]
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_350.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 长沙购物 [Geo-blocked]

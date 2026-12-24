@@ -63,9 +63,9 @@ https://cc-r5hupcym5oehh.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73d
 https://d3arbp6l7f096k.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-gv6wgpbb4mgwk/playlist.m3u8?ads.ads_cdn=cf&ads.app_domain=APP_DOMAIN&ads.cdn=cf
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="OscarMoviesBhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143638_ld_h9_ab.png?lock=720x540" tvg-country="in" tvg-language="bho" tvg-chno="132",Oscar Movies Bhojpuri (576p)
 https://mumt05.tangotv.in/87NeALx2OSCARMOVIESBHOJPURI/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="946" tvg-logo="https://dtil.tmsimg.com/assets/s143650_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="Pitaara.in" tvg-chno="133",Pitaara (1080p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Pitaara.in" tvg-logo="https://dtil.tmsimg.com/assets/s143650_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" tvg-chno="133",Pitaara (1080p)
 https://d2lk5u59tns74c.cloudfront.net/out/v1/500a6b45f5ae41dda445d912b59eaa09/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1633" tvg-logo="https://dtil.tmsimg.com/assets/s143686_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="PublicMovies.in" tvg-chno="134",Public Movies (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="PUBLIC.MOVIES.in" tvg-logo="https://dtil.tmsimg.com/assets/s143686_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="PublicMovies.in" tvg-chno="134",Public Movies (576p)
 https://mumt04.tangotv.in/m18aqlK4PUBLICMOVIES/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3471" tvg-logo="https://www.thegtcnetwork.com/punjabi-shorts.jpg" tvg-country="in" tvg-language="pan" x-original-tvg-id="PunjabiShorts.in" tvg-chno="135",Punjabi Shorts (1080p)
 https://gtc.ottlive.co.in/punjabshort/index.m3u8
