@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Override versionName (default: 0.6.0 or tag)"
+        description: "Override versionName (default: 0.6.2 or tag)"
         required: false
         default: ""
       publish_release:
@@ -22,9 +22,9 @@ on:
         type: boolean
         default: false
       release_tag:
-        description: "Release tag when publish_release=true (e.g. v0.6.0)"
+        description: "Release tag when publish_release=true (e.g. v0.6.2)"
         required: false
-        default: "v0.6.0"
+        default: "v0.6.2"
 
 permissions:
   contents: read
@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           should_release="false"
           release_tag=""
-          version_name="0.6.0"
+          version_name="0.6.2"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == v* ]]; then
             release_tag="${GITHUB_REF_NAME}"
             version_name="${GITHUB_REF_NAME#v}"
@@ -228,7 +228,7 @@ jobs:
         run: |
           set -o pipefail
           LOG="${RUNNER_TEMP}/gradle-test.log"
-          if ! gradle :app:testStandardDebugUnitTest :app:testFossDebugUnitTest :app:assembleStandardDebugAndroidTest --console=plain --stacktrace 2>&1 | tee "$LOG"; then
+          if ! gradle :app:testStandardDebugUnitTest :app:testFossDebugUnitTest :app:assembleStandardDebugAndroidTest -PincludeLibVlcFromMaven=true --console=plain --stacktrace 2>&1 | tee "$LOG"; then
             grep -E '^(e: |.* > .* FAILED|FAILURE:|> (Could|Compilation|Execution|A failure|There were|Android|Manifest)|Caused by:|ERROR:)' "$LOG" | head -n 10 | while IFS= read -r line; do
               echo "::error::${line}"
             done
@@ -372,6 +372,7 @@ jobs:
           LOG="${RUNNER_TEMP}/gradle-release.log"
           if ! gradle :app:assembleStandardRelease :app:assembleFossRelease \
             -PenableAbiSplits=true \
+            -PincludeLibVlcFromMaven=true \
             -PappVersionName="${{ steps.meta.outputs.version_name }}" \
             -PappVersionCode="${{ steps.meta.outputs.version_code }}" \
             --console=plain --stacktrace 2>&1 | tee "$LOG"; then
@@ -380,6 +381,48 @@ jobs:
             done
             exit 1
           fi
+
+      - name: Build side-by-side Android Studio test APK
+        if: github.event_name == 'workflow_dispatch' && steps.meta.outputs.should_release != 'true'
+        working-directory: android
+        env:
+          VER: ${{ steps.meta.outputs.version_name }}
+          CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleStandardDebug \
+            -PincludeLibVlcFromMaven=true \
+            -PappVersionName="${VER}" \
+            -PappVersionCode="${CODE}" \
+            --console=plain --stacktrace
+          APK="$(find app/build/outputs/apk/standard/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [[ -z "${APK}" ]]; then
+            echo "ERROR: Standard debug test APK was not generated." >&2
+            exit 1
+          fi
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [[ -z "${APKSIGNER}" ]]; then
+            echo "ERROR: Android apksigner was not found." >&2
+            exit 1
+          fi
+          "$APKSIGNER" verify "$APK"
+          if ! unzip -Z1 "$APK" | grep -qiE '^lib/arm64-v8a/libvlc[^/]*\.so$'; then
+            echo "ERROR: Side-by-side test APK lacks the arm64-v8a LibVLC native library." >&2
+            exit 1
+          fi
+          OUT="${RUNNER_TEMP}/android-studio-test-apk"
+          mkdir -p "${OUT}"
+          cp "$APK" "${OUT}/4kings-tv-${VER}-test-debug.apk"
+          cat > "${OUT}/README.txt" <<EOF
+          4Kings TV ${VER} — Android Studio test APK
+          This is a debug build signed with the Android debug key.
+          Its application ID ends in .debug, so it installs alongside the regular app.
+          It includes the pinned LibVLC 3.7.8 Maven dependency.
+          This is not an official release APK.
+          EOF
+          (cd "${OUT}" && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh "${OUT}"
 
       - name: Collect APKs, verify FOSS purity & compute SHA-256 checksums
         id: pack
@@ -417,14 +460,43 @@ jobs:
               cp "$f" "${OUT}/${dst}"
             done
           done
+          cp "${GITHUB_WORKSPACE}/android/THIRD_PARTY_LICENSES.md" "${OUT}/THIRD_PARTY_LICENSES.md"
+          cp "${GITHUB_WORKSPACE}/android/licenses/LGPL-2.1.txt" "${OUT}/LGPL-2.1.txt"
           cd "${OUT}"
           ls -lh *.apk
           count=$(ls -1 *.apk | wc -l)
-          if [ "$count" -lt 8 ]; then
-            echo "ERROR: Expected 8 APKs (4 standard + 4 foss), found $count" >&2
+          if [ "$count" -ne 8 ]; then
+            echo "ERROR: Expected exactly 8 APKs (4 standard + 4 foss), found $count" >&2
             exit 1
           fi
-          # Confirm the pure GPL-3.0 FOSS APK contains zero Google Play Services / Cast SDK references.
+          # Verify each split has its matching LibVLC native library and each universal APK has all ABIs.
+          python3 - <<'PY'
+          import re
+          import zipfile
+          from pathlib import Path
+
+          abis = ("arm64-v8a", "armeabi-v7a", "x86_64")
+          apks = sorted(Path(".").glob("*.apk"))
+          for apk in apks:
+              if "-universal" in apk.name:
+                  expected_abis = abis
+              else:
+                  expected_abis = tuple(abi for abi in abis if f"-{abi}" in apk.name)
+                  if len(expected_abis) != 1:
+                      raise SystemExit(f"Could not identify one split ABI from {apk.name}")
+              with zipfile.ZipFile(apk) as zf:
+                  names = zf.namelist()
+                  for abi in expected_abis:
+                      matches = [
+                          name for name in names
+                          if name.startswith(f"lib/{abi}/")
+                          and re.search(r"libvlc[^/]*\.so$", name.rsplit("/", 1)[-1], re.IGNORECASE)
+                      ]
+                      if not matches:
+                          raise SystemExit(f"LibVLC native library missing for {abi} in {apk.name}")
+                      print(f"Verified LibVLC {abi}: {apk.name} ({', '.join(matches)})")
+          PY
+          # Confirm FOSS APKs contain no Google Play Services / Cast SDK references.
           python3 - <<'PY'
           import zipfile
           from pathlib import Path
@@ -445,12 +517,14 @@ jobs:
           PY
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER="$(ls -1 "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [ -n "$APKSIGNER" ]; then
-            for f in *.apk; do
-              "$APKSIGNER" verify --print-certs "$f" >/dev/null
-              echo "Verified signature: $f"
-            done
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: Android apksigner was not found; refusing to accept unverified APK signatures." >&2
+            exit 1
           fi
+          for f in *.apk; do
+            "$APKSIGNER" verify --print-certs "$f" >/dev/null
+            echo "Verified signature: $f"
+          done
           for f in *arm64-v8a*.apk *universal*.apk; do
             if ! unzip -l "$f" | grep -qiE "lib/arm64-v8a/lib.*ffmpeg.*\.so"; then
               echo "ERROR: Missing FFmpeg native decoder .so in $f" >&2
@@ -526,11 +600,20 @@ jobs:
         run: rm -f "${RUNNER_TEMP}/release-signing.keystore"
 
       - name: Upload APK artifacts
+        if: steps.meta.outputs.should_release == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: 4kings-tv-${{ steps.meta.outputs.version_name }}-apks-${{ steps.signing.outputs.mode }}
           path: ${{ runner.temp }}/apk-dist/*
           retention-days: 30
+
+      - name: Upload Android Studio test APK
+        if: github.event_name == 'workflow_dispatch' && steps.meta.outputs.should_release != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 4kings-tv-${{ steps.meta.outputs.version_name }}-android-studio-test
+          path: ${{ runner.temp }}/android-studio-test-apk/*
+          retention-days: 14
 
   android-instrumented:
     name: Instrumented tests on Android 15 emulator
@@ -586,7 +669,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: android
-          script: gradle :app:connectedStandardDebugAndroidTest :app:connectedFossDebugAndroidTest --console=plain --stacktrace
+          script: gradle :app:connectedStandardDebugAndroidTest :app:connectedFossDebugAndroidTest -PincludeLibVlcFromMaven=true --console=plain --stacktrace
 
       - name: Upload Android instrumentation test reports
         if: always()
@@ -642,7 +725,7 @@ jobs:
           - [۳۲‌بیتی قدیمی (armeabi-v7a)](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/4kings-tv-@@VER@@-armeabi-v7a.apk)
           - [x86_64 — شبیه‌سازها و دستگاه‌های اینتل](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/4kings-tv-@@VER@@-x86_64.apk)
 
-          **نسخهٔ FOSS** (GPL-3.0، بدون Google Play Services و Chromecast؛ دارای DLNA)
+          **نسخهٔ FOSS** (بر پایهٔ GPL-3.0، بدون Google Play Services اختصاصی و Chromecast؛ دارای DLNA)
 
           - [ARM64](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/4kings-tv-@@VER@@-foss-arm64-v8a.apk)
           - [Universal](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/4kings-tv-@@VER@@-foss-universal.apk)
@@ -651,10 +734,13 @@ jobs:
 
           ### تازه‌ها در @@TAG@@
 
+          - نسخهٔ رسمی از وابستگی ثابت LibVLC `3.7.8` در Maven Central استفاده می‌کند؛ در صورت شکست Media3، fallback داخلی حداکثر یک‌بار تلاش می‌کند. `Cookie`، `Authorization` و هدرهای مبدأ به LibVLC داده نمی‌شوند.
+          - حفاظت از هدرها در درخواست‌های پخش، بررسی سلامت، Catch-up و ضبط: Cookie و Authorization فقط به مبدأ اصلی می‌روند و در redirect به مبدأ دیگر حذف می‌شوند.
+          - مهاجرت دیتابیس‌های قدیمی idempotent شد؛ تست‌های Android برای ستون‌های ناقصِ نسخه‌های قدیمی اضافه شده‌اند.
           - بکاپ JSON به schema 6 ارتقا یافت؛ تنظیمات معمول از فایل اسرار جدا هستند، اطلاعات PIN والدین و WebDAV در Android Keystore محافظت می‌شوند و URLهای شناخته‌شدهٔ دارای credential در خروجی حذف می‌شوند.
           - M3U ورودی‌های RTMP و UDP را برای پلیر خارجی حفظ می‌کند؛ پلیرهای داخلی پیش از درخواست شبکه این schemeها را با پیام روشن رد می‌کنند.
           - بهینه‌سازی ویژهٔ گوشی: سقف بافر ExoPlayer بر اساس heap، وضعیت کم‌رم و Battery Saver محدود می‌شود؛ حالت چندنمایی روی گوشی‌های کم‌حافظه حداکثر دو تصویر دارد و وضوح هر tile نیز محافظه‌کارانه‌تر است.
-          - از Android 10 به بعد، محدودکنندهٔ کیفیت به وضعیت حرارتی سیستم واکنش می‌دهد و پس از خنک‌شدن خودکار به سقف قبلی برمی‌گردد.
+          - از Android 10 به بعد، محدودکنندهٔ کیفیت به وضعیت حرارتی سیستم واکنش نشان می‌دهد و پس از خنک‌شدن خودکار به سقف قبلی برمی‌گردد.
           - گزینهٔ اختیاری «حالت رادیو خودکار» در اینترنت بسیار ضعیف، ویدیو را فقط در سطح اضطراری خاموش می‌کند و پس از بازیابی شبکه برمی‌گرداند؛ انتخاب پیش‌فرض خاموش است.
           - DVR هنگام شروع و حین نوشتن فضای آزاد را کنترل می‌کند، حداقل ۱۲۸ MiB فضای دستگاه را محفوظ نگه می‌دارد و برای آزادکردن فضا هیچ ضبط قدیمی را خودکار حذف نمی‌کند.
           - ضبط HLS صدای جداگانه را تشخیص می‌دهد تا فایل بی‌صدای ناقص به‌عنوان ضبط موفق ذخیره نشود؛ پخش‌کننده همچنان fallback دیکودر Media3 را فعال دارد.
@@ -663,9 +749,10 @@ jobs:
 
           - وضعیت امضا: **`@@MODE@@`** — @@SIGN_NOTE@@
           - CI تست‌های JVM هر دو flavor، Android Lint و تست‌های instrumentation روی شبیه‌ساز Android 15 را با موفقیت گذراند؛ Lint صفر خطای امنیتیِ مسدودکننده گزارش کرد.
-          - CI تأیید کرد هر ۸ APK امضا شده‌اند، کتابخانه‌های بومی ۶۴‌بیتی تراز ۱۶ KiB دارند و APKهای FOSS فاقد کلاس‌های Google Play Services / Cast هستند.
-          - شبیه‌ساز جایگزین آزمون گوشی واقعی نیست: سازگاری کدک/دما، Bluetooth و مصرف باتری باید روی گوشی هدف هم بررسی شوند.
-          - فایل [SHA256SUMS.txt](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/SHA256SUMS.txt) برای بررسی checksum همهٔ APKها همراه انتشار است.
+          - CI بررسی می‌کند هر ۸ APK امضای معتبر و کتابخانهٔ native مربوط به LibVLC را برای ABI خود داشته باشند؛ APKهای universal باید هر سه ABI را شامل شوند و FOSS فاقد کلاس‌های Google Play Services / Cast باشد.
+          - CI هم‌ترازی ۱۶ KiB کتابخانه‌های native ۶۴‌بیتی را گزارش می‌کند؛ شبیه‌ساز جایگزین آزمون گوشی واقعی برای کدک، دما، Bluetooth و مصرف باتری نیست.
+          - فهرست مجوزهای شخص ثالث و متن LGPL-2.1 نیز به‌عنوان فایل‌های جداگانهٔ این Release قرار می‌گیرند؛ این فایل‌ها جایگزین بررسی دقیق AAR و تعهدهای بازنشر آن نیستند.
+          - [فهرست مجوزهای شخص ثالث](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/THIRD_PARTY_LICENSES.md) · [متن LGPL-2.1](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/LGPL-2.1.txt) · [SHA256SUMS.txt](https://github.com/4kings6114/IPTV/releases/download/@@TAG@@/SHA256SUMS.txt) برای بررسی checksum APKها.
           EOF
           sed -i 's/^          //' "${NOTE_FILE}"
           python3 - "${NOTE_FILE}" "${TAG}" "${VER}" "${CODE}" "${MODE}" "${SIGN_NOTE}" <<'PY'

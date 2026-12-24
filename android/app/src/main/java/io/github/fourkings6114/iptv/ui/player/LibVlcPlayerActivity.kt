@@ -72,7 +72,7 @@ private enum class LibVlcPlaybackStatus {
     LIBRARY_MISSING,
 }
 
-/** Optional embedded LibVLC player. The LibVLC AAR is supplied locally by the app builder. */
+/** Optional embedded LibVLC player; release builds resolve its pinned artifact from Maven Central. */
 class LibVlcPlayerActivity : ComponentActivity() {
     private lateinit var app: FourKingsApp
     private var spec: LibVlcPlaybackSpec? = null
@@ -384,9 +384,9 @@ private fun MissingLibVlcCard(isFa: Boolean, onBack: () -> Unit) {
         )
         Text(
             text = if (isFa) {
-                "برای فعال‌شدن این موتور، فایل AAR نسخهٔ مستقل LibVLC را خودتان در مسیر android/app/libs/libvlc-all.aar قرار دهید و پروژه را دوباره بسازید. هیچ فایلی خودکار دانلود نمی‌شود."
+                "برای فعال‌شدن این موتور در build محلی، گزینهٔ -PincludeLibVlcFromMaven=true را هنگام ساخت فعال کنید یا AAR را در مسیر android/app/libs/libvlc-all.aar بگذارید. برنامه هنگام اجرا چیزی دانلود نمی‌کند."
             } else {
-                "To enable this engine, place the standalone LibVLC AAR at android/app/libs/libvlc-all.aar and rebuild. Nothing is downloaded automatically."
+                "To enable this engine in a local build, resolve org.videolan.android:libvlc-all:3.7.8 from Maven Central with -PincludeLibVlcFromMaven=true, or add android/app/libs/libvlc-all.aar. The app never downloads libraries at runtime."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = palette.textSecondary,

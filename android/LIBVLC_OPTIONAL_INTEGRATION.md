@@ -1,57 +1,55 @@
-# Optional LibVLC fallback / موتور جایگزین LibVLC (اختیاری)
+# LibVLC fallback / موتور جایگزین LibVLC
 
-## What this adds
+## Build integration
 
-The player Tools sheet has a **LibVLC fallback** action for streams the built-in Media3/ExoPlayer engine cannot decode. The integration is reflection-only and the default project does **not** download, bundle, or redistribute LibVLC. Without the local AAR, the action explains how to enable it and returns safely to the built-in player.
+The player Tools sheet offers a **LibVLC fallback** for streams the built-in Media3/ExoPlayer engine cannot play. The adapter uses reflection, so normal Android Studio builds do not require or download LibVLC unless you opt in.
 
-The adapter targets the LibVLC **3.x Android API** (`LibVLC`, `MediaPlayer`, `Media`, and `VLCVideoLayout`). Do not use an incompatible 4.x API without updating and testing the adapter.
+Official release and CI builds opt in to the pinned Maven Central dependency `org.videolan.android:libvlc-all:3.7.8`. To reproduce that build locally:
 
-## Obtain and add the standalone library manually
+```bash
+cd android
+./gradlew :app:assembleStandardDebug -PincludeLibVlcFromMaven=true
+```
 
-1. Open VideoLAN's official Android project and its Maven artifact page:
-   - [VideoLAN VLC for Android](https://github.com/videolan/vlc-android)
-   - [Official `org.videolan.android:libvlc-all` Maven artifact](https://search.maven.org/artifact/org.videolan.android/libvlc-all)
-2. Select a **stable 3.x** release of `org.videolan.android:libvlc-all` and download its **AAR** file yourself. Do not select a source/Javadoc archive. Confirm that the chosen release and its bundled native ABIs support your Android devices; inspect the artifact's license and redistribution terms before shipping it.
-3. In the source checkout, create `android/app/libs/` if it does not exist, then copy/rename the downloaded AAR to exactly:
+Alternatively, a local Android Studio build can use a manually supplied AAR at `android/app/libs/libvlc-all.aar`. That file is ignored by Git and is not included in source archives. When `includeLibVlcFromMaven=true`, the pinned Maven artifact takes precedence over a local AAR so release builds remain reproducible. The app never downloads LibVLC at runtime.
 
-   ```text
-   android/app/libs/libvlc-all.aar
-   ```
+## Fallback behavior
 
-4. Sync Gradle and build the desired variant, for example:
-
-   ```bash
-   cd android
-   ./gradlew :app:assembleStandardDebug
-   ```
-
-   The Gradle script adds that local AAR only when the file exists. No repository, version, or download task is configured for LibVLC. The AAR is ignored by Git and is intentionally not included in the source ZIP.
-5. Install the rebuilt app. During playback, open **Player Tools → LibVLC fallback**. Use **Back** to return to the built-in player; if it was playing before the handoff, playback resumes on return.
-
-If you do not want to add the AAR, no action is required: all normal builds continue to use Media3/ExoPlayer, and the separate `VLC / MX` handoff remains available when an external player is installed.
-
-## Automatic fallback behavior
-
-When the local LibVLC AAR is present, the app first runs any enabled alternate-URL, backup-mirror, and weak-network recovery steps. If Media3 still fails, it then tries LibVLC once for that channel/mirror; this engine fallback is independent of the **Automatic Backup Failover** toggle. RTMP/UDP links that Media3 does not support are handed to LibVLC immediately when available. If the AAR is absent, the app stays on its normal error screen and explains that the optional library is needed; it never downloads it. A failed LibVLC attempt does not loop back into another automatic handoff.
+When LibVLC is packaged in the app, the player first runs enabled alternate-URL, backup-mirror, and weak-network recovery steps. If Media3 still fails, it tries LibVLC once for that channel/mirror; this is independent of the **Automatic Backup Failover** toggle. RTMP/UDP links unsupported by Media3 are handed to LibVLC immediately when available. If LibVLC is absent, the normal error screen is shown. A failed LibVLC attempt does not create another automatic handoff loop.
 
 ## Header and privacy behavior
 
-To avoid leaking playlist credentials when LibVLC follows redirects or requests HLS segments from another host, this adapter passes only the validated `User-Agent` header plus its cache options. It deliberately does **not** pass `Referer`, `Origin`, `Cookie`, or `Authorization`. A protected stream that requires one of those headers may therefore need the built-in player instead. URLs containing embedded `user:password@` credentials are rejected by the LibVLC handoff. The stream URL is used only in an explicit, non-exported in-app Activity and is not written to app logs.
+To avoid leaking playlist credentials through redirects or HLS requests to another host, the adapter passes only the validated `User-Agent` header and bounded cache options. It deliberately does not pass `Referer`, `Origin`, `Cookie`, or `Authorization`. A protected stream requiring one of those headers may need the built-in player instead. URLs containing embedded `user:password@` credentials are rejected. The stream URL is used only in a non-exported in-app Activity and is not written to app logs.
+
+## Licensing and redistribution
+
+VideoLAN's publishing metadata for the `libvlc-3.7.8` source tag declares the Android `libvlcjni` artifact as **LGPL-2.1**: [upstream `buildsystem/publish.gradle`](https://github.com/videolan/vlc-android/blob/libvlc-3.7.8/buildsystem/publish.gradle). The matching LGPL-2.1 text is kept at [`licenses/LGPL-2.1.txt`](licenses/LGPL-2.1.txt).
+
+That upstream metadata is not a complete audit of every binary bundled in the Maven AAR. Before public redistribution, verify the resolved AAR/POM's license notices and bundled native components, and meet the applicable source/relinking and notice obligations. CI checks that native libraries are packaged and APKs are signed; those checks do **not** certify legal compliance. Until the exact Maven artifact and its distribution obligations are reviewed, this change should not be treated as legal approval to publish APKs containing LibVLC.
 
 ## فارسی
 
-این تغییر یک گزینهٔ «موتور جایگزین LibVLC» به ابزارهای پخش اضافه می‌کند تا برای لینک‌هایی که Media3/ExoPlayer باز نمی‌کند، موتور دیگری در دسترس باشد. فایل کتابخانه داخل سورس نیست و برنامه آن را خودکار دانلود نمی‌کند.
+### روش ساخت
 
-1. از صفحهٔ رسمی VideoLAN یا صفحهٔ Maven مربوط به `org.videolan.android:libvlc-all` یک نسخهٔ پایدار **3.x** را پیدا کنید و فایل **AAR** همان نسخه را دستی بگیرید؛ فایل سورس یا Javadoc مناسب نیست. سازگاری ABI دستگاه‌ها و مجوز/شرایط توزیع نسخهٔ انتخابی را بررسی کنید.
-2. فایل را در مسیر زیر بگذارید و نامش را دقیقاً همین قرار دهید:
+در ابزارهای پخش، گزینهٔ **موتور جایگزین LibVLC** برای لینک‌هایی است که Media3/ExoPlayer باز نمی‌کند. اتصال به LibVLC با reflection انجام می‌شود؛ بنابراین build عادی Android Studio، مگر اینکه خودتان یکی از روش‌های زیر را فعال کنید، این کتابخانه را نمی‌گیرد.
 
-   ```text
-   android/app/libs/libvlc-all.aar
-   ```
+بیلدهای رسمی و CI از وابستگی ثابت Maven Central با مختصات `org.videolan.android:libvlc-all:3.7.8` استفاده می‌کنند. برای ساخت محلی با همین وابستگی:
 
-3. Gradle را Sync و اپ را دوباره بسازید؛ خط نمونهٔ بالا را اجرا کنید. اسکریپت فقط وقتی این فایل محلی وجود داشته باشد آن را به Build اضافه می‌کند. هیچ دانلودی انجام نمی‌شود و AAR نیز عمداً وارد Git یا ZIP سورس نمی‌شود.
-4. پس از نصب نسخهٔ ساخته‌شده، هنگام پخش به **ابزارهای پخش ← موتور جایگزین LibVLC** بروید. با دکمهٔ برگشت به پخشگر داخلی برمی‌گردید و اگر پیش از انتقال در حال پخش بوده، پخش از سر گرفته می‌شود.
+```bash
+cd android
+./gradlew :app:assembleStandardDebug -PincludeLibVlcFromMaven=true
+```
 
-اگر AAR محلی نصب شده باشد، برنامه تلاش‌های فعالِ لینک جایگزین، mirrorهای پشتیبان و بازیابی اینترنت ضعیف را انجام می‌دهد؛ در صورت شکست نهایی Media3، یک‌بار برای همان کانال/mirror به LibVLC منتقل می‌شود. این fallback موتور مستقل از گزینهٔ «تعویض خودکار لینک پشتیبان» است. لینک‌های RTMP/UDP که Media3 پشتیبانی نمی‌کند، در صورت وجود LibVLC بلافاصله منتقل می‌شوند. بدون AAR، صفحهٔ خطای معمول نمایش داده می‌شود و دانلودی انجام نمی‌شود. شکست LibVLC باعث چرخهٔ انتقال خودکارِ دوباره نخواهد شد.
+روش دیگر برای build محلی، گذاشتن AAR در مسیر `android/app/libs/libvlc-all.aar` است. این فایل در Git نادیده گرفته می‌شود و داخل آرشیو سورس نیست. اگر گزینهٔ `includeLibVlcFromMaven=true` فعال باشد، نسخهٔ ثابت Maven بر AAR محلی اولویت دارد تا build رسمی قابل‌بازتولید بماند. برنامه هنگام اجرا LibVLC را دانلود نمی‌کند.
 
-به‌دلیل محدودیت امنِ انتقال هدرها، فقط `User-Agent` به LibVLC داده می‌شود؛ `Referer`، `Origin`، `Cookie` و `Authorization` منتقل نمی‌شوند. URLهای دارای `user:password@` نیز رد می‌شوند. لینک‌هایی که به هدرهای حذف‌شده یا ورود داخلی URL نیاز دارند ممکن است با LibVLC باز نشوند؛ برای آن‌ها از پخشگر داخلی استفاده کنید.
+### رفتار و حریم خصوصی
+
+اگر LibVLC داخل برنامه باشد، ابتدا تلاش‌های فعال لینک جایگزین، mirrorهای پشتیبان و بازیابی اینترنت ضعیف اجرا می‌شوند؛ اگر Media3 همچنان شکست بخورد، برای همان کانال/mirror فقط یک‌بار به LibVLC منتقل می‌شود. این کار مستقل از گزینهٔ «تعویض خودکار لینک پشتیبان» است. لینک‌های RTMP/UDP پشتیبانی‌نشدهٔ Media3 نیز مستقیم به LibVLC واگذار می‌شوند. اگر LibVLC داخل برنامه نباشد، صفحهٔ خطای معمول نمایش داده می‌شود و برنامه چیزی را در زمان اجرا دانلود نمی‌کند.
+
+برای جلوگیری از نشت اطلاعات پلی‌لیست، فقط `User-Agent` معتبر به LibVLC فرستاده می‌شود؛ `Referer`، `Origin`، `Cookie` و `Authorization` فرستاده نمی‌شوند. URL دارای `user:password@` نیز رد می‌شود. بنابراین لینکی که به آن هدرها نیاز دارد ممکن است با LibVLC کار نکند و لازم باشد از پلیر داخلی استفاده کنید.
+
+### مجوز و بازنشر
+
+متادیتای انتشار VideoLAN برای tag منبع `libvlc-3.7.8`، artifact اندرویدی `libvlcjni` را تحت **LGPL-2.1** معرفی می‌کند؛ لینک متادیتای upstream و متن LGPL-2.1 در بخش انگلیسی بالا آمده‌اند.
+
+این متادیتا به‌تنهایی مجوز تمام فایل‌های native داخل AAR Maven را تأیید نمی‌کند. پیش از انتشار APK، باید POM و فایل‌های مجوز داخل AAR و اجزای native بسته‌بندی‌شده بررسی شوند و تعهدهای لازمِ ارائهٔ منبع/امکان جایگزینی کتابخانه و درج notices رعایت شوند. CI فقط حضور کتابخانه‌های native در APK و امضای APK را بررسی می‌کند و تأیید حقوقی نیست. تا وقتی خود artifact دقیق Maven و تعهدهای بازنشرش بررسی نشده، این تغییر را مجوز قطعی برای انتشار APKهای حاوی LibVLC تلقی نکنید.

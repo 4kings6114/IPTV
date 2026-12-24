@@ -14,9 +14,10 @@ fun computeSemVerCode(version: String): Int {
     return (major * 10_000 + minor * 100 + patch).coerceAtLeast(1)
 }
 
-val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.0"
+val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.2"
 val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: computeSemVerCode(appVersionName)
 val optionalLibVlcAar = file("libs/libvlc-all.aar")
+val includeLibVlcFromMaven = project.findProperty("includeLibVlcFromMaven")?.toString()?.toBoolean() ?: false
 
 val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
@@ -175,8 +176,11 @@ dependencies {
     implementation("androidx.media3:media3-common:$media3Version")
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
 
-    // Optional, manually supplied VideoLAN LibVLC AAR. No artifact is downloaded by this project.
-    if (optionalLibVlcAar.isFile) {
+    // Official CI builds opt into the pinned Maven artifact; this takes precedence over a local AAR
+    // so release builds stay reproducible. Local Android Studio builds can still use an ignored AAR.
+    if (includeLibVlcFromMaven) {
+        implementation("org.videolan.android:libvlc-all:3.7.8")
+    } else if (optionalLibVlcAar.isFile) {
         implementation(files(optionalLibVlcAar))
     }
 
@@ -187,7 +191,7 @@ dependencies {
     implementation("io.coil-kt:coil-gif:2.7.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
 
-    // Google Cast / Chromecast + AndroidX MediaRouter (standard flavor only; excluded from pure GPL-3.0 foss flavor)
+    // Google Cast / Chromecast + AndroidX MediaRouter (standard flavor only; excluded from foss flavor)
     "standardImplementation"("androidx.mediarouter:mediarouter:1.9.0")
     "standardImplementation"("com.google.android.gms:play-services-cast-framework:23.0.0")
 
