@@ -855,6 +855,9 @@ def _build(
     report = {
         "alternatives": alternative_report,
         "watched_repair": repair_report,
+        "watched_removed": [
+            item for item in changes["removed_channels"] if item.get("identity") in watched
+        ],
         "https_upgrade": upgrade_report,
         "raw_ip": {
             "published": sum(1 for channel in final if is_raw_ip_url(channel.request_url)),
