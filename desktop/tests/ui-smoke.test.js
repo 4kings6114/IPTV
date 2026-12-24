@@ -163,8 +163,9 @@ test('libVLC fullscreen and mini-player changes resync the native child-window l
   assert.match(app, /function toggleMiniPlayer\(\)[\s\S]*?notifyLibVlcLayoutChange\(\)/);
   assert.match(app, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) =>/);
   assert.match(app, /exitLibVlcFullscreen\(\)\.then/);
-  assert.match(main, /ipcMain\.handle\('libvlc-toggle-page-fullscreen'[\s\S]*?setPageFullscreen\(fullscreen\)/);
-  assert.match(main, /ipcMain\.handle\('libvlc-exit-fullscreen'[\s\S]*?isFullScreen\(\)[\s\S]*?setFullScreen\(false\)[\s\S]*?setPageFullscreen\(false\)/);
+  assert.match(main, /ipcMain\.handle\('libvlc-toggle-page-fullscreen'[\s\S]*?setLibVlcFullscreen\(fullscreen\)/);
+  assert.match(main, /async function setLibVlcFullscreen\(on\) \{[\s\S]*?setPageFullscreen\(on\)[\s\S]*?mainWindow\.setFullScreen\(on\)/);
+  assert.match(main, /ipcMain\.handle\('libvlc-exit-fullscreen'[\s\S]*?isFullScreen\(\)[\s\S]*?setFullScreen\(false\)[\s\S]*?setLibVlcFullscreen\(false\)/);
   assert.match(main, /ipcMain\.handle\('libvlc-layout-changed'[\s\S]*?notifyLayoutChange\(\)/);
   const preload = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
   assert.match(preload, /toggleLibVlcPageFullscreen: \(\) => ipcRenderer\.invoke\('libvlc-toggle-page-fullscreen'\)/);
@@ -484,7 +485,8 @@ test('playlist refresh keeps the current list until a complete replacement is re
   assert.match(code, /const groups = computeGroups\(channels\);[\s\S]*?state\.channels = channels;/);
   assert.match(code, /kind: 'stale-current'/);
   assert.match(code, /The previous list was kept/);
-  assert.match(code, /selectChannel\(target\.key, false\)/);
+  assert.match(code, /restoreChannelSelection\(pack\)/);
+  assert.match(app, /if \(target\) selectChannel\(target\.key, false\)/);
   assert.doesNotMatch(code, /playChannelByKey\(/, 'refresh must never issue a playback command');
 });
 

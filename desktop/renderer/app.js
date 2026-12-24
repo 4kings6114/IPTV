@@ -473,7 +473,7 @@
       exportFavoritesM3u: 'خروجی علاقه‌مندی‌ها M3U',
       favoritesM3uExportEmpty: 'هیچ علاقه‌مندی با نشانی پخش معتبر برای خروجی یافت نشد.',
       favoritesM3uExportDone: 'فایل M3U علاقه‌مندی‌ها دانلود شد',
-      exportFavoritesM3uNote: 'برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهای سفارشی در فایل نیستند.',
+      exportFavoritesM3uNote: 'برای هر کانال نخستین نشانی پخش معتبر صادر می‌شود؛ هدرهایی که خودتان وارد کرده‌اید در فایل نیستند.',
       keyboardHelpButton: 'میانبرها',
       keyboardShortcutsTitle: 'میانبرهای صفحه‌کلید',
       keyboardShortcutsDescription: 'برای نمایش این راهنما، کلید ? را بزنید. میانبرها هنگام تایپ در ورودی‌ها غیرفعال‌اند.',
@@ -879,7 +879,7 @@
       exportFavoritesM3u: 'Export favorites as M3U',
       favoritesM3uExportEmpty: 'No favorites with valid playback URLs were found to export.',
       favoritesM3uExportDone: 'Favorites M3U downloaded',
-      exportFavoritesM3uNote: 'Exports the first valid playback URL per channel; custom headers are not included.',
+      exportFavoritesM3uNote: 'Exports the first valid playback URL per channel; headers you entered yourself are not included.',
       keyboardHelpButton: 'Shortcuts',
       keyboardShortcutsTitle: 'Keyboard shortcuts',
       keyboardShortcutsDescription: 'Press ? to open this guide. Shortcuts are disabled while typing in input fields.',
@@ -1018,6 +1018,9 @@
       sourceIndex: 0,
       activeEngine: '',
       failedSources: new Set(),
+      reconnectsLeft: 0,     // retries left after a stream that was playing well dropped
+      startedAt: 0,          // when the current source really started, 0 before that
+      profile: '',           // playback settings the current source was started with
     },
     favorites: {},         // key -> { key, name, logoUrl, group, url, packId, sources, savedAt }
     recent: [],            // [{key,name,logoUrl,group,packId,sources,watchedAt}]
@@ -1435,7 +1438,8 @@
     el.toast.textContent = message;
     el.toast.className = 'toast show' + (type ? ' ' + type : '');
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => { el.toast.classList.remove('show'); }, 2400);
+    // Long explanations (e.g. why playback failed) need more time than a one-word confirmation.
+    showToast._timer = setTimeout(() => { el.toast.classList.remove('show'); }, Math.min(9000, 2400 + Math.max(0, el.toast.textContent.length - 30) * 45));
   }
 
   function setStatus(text) {
@@ -1476,7 +1480,7 @@
     if (!el.diagLog) return;
     const items = state.logs.slice(-80).reverse();
     if (!items.length) {
-      el.diagLog.innerHTML = '<div class="muted-note">هنوز رویدادی ثبت نشده.</div>';
+      el.diagLog.innerHTML = `<div class="muted-note">${state.lang === 'fa' ? 'هنوز رویدادی ثبت نشده.' : 'No events yet.'}</div>`;
       return;
     }
     el.diagLog.innerHTML = items.map(e => {
@@ -1847,7 +1851,8 @@
     if (ch) {
       lines.push('channel=' + (ch.name || ''));
       const src = (ch.sources||[])[state.playing.sourceIndex] || null;
-      if (src) lines.push('source=' + (src.url || ''));
+      // The report is meant to be shared, and IPTV links often carry the user's own login or token.
+      try { const link = new URL(src.url); lines.push(`source=${link.protocol}//${link.host}/… (${isHlsUrl(src.url) ? 'HLS' : 'direct'})`); } catch (_) { /* no usable link */ }
     }
     lines.push('lastError=' + (state.lastError || ''));
     lines.push('--- logs ---');
@@ -2556,7 +2561,7 @@
   // ---------------------------------------------------------------------------
   // M3U parsing
   // ---------------------------------------------------------------------------
-  const ALLOWED_SCHEMES = ['http://', 'https://', 'rtsp://', 'rtmp://', 'udp://'];
+  const ALLOWED_SCHEMES = ['http://', 'https://', 'rtsp://', 'rtmp://', 'udp://', 'rtp://'];
 
   function isAllowedStreamUrl(url) {
     const u = String(url || '').trim().toLowerCase();
@@ -2591,6 +2596,13 @@
     } catch (_) {
       return '';
     }
+  }
+
+  // The browser engines cannot open these; only the embedded libVLC engine can.
+  function libVlcOnlyUrl(value) {
+    const raw = String(value || '').trim();
+    if (!/^(?:rtsp|rtmp|udp|rtp):\/\/[^\s\u0000-\u001f\u007f]+$/i.test(raw)) return '';
+    try { return new URL(raw).host ? raw : ''; } catch (_) { return ''; }
   }
 
   function streamHeaderOverrideKey(source) {
@@ -2665,10 +2677,10 @@
 
   function parseAttributes(attrPart) {
     const attrs = {};
-    const re = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
+    const re = /([a-zA-Z0-9_-]+)=(?:"([^"]*)"|'([^']*)')/g;
     let m;
     while ((m = re.exec(attrPart)) !== null) {
-      attrs[m[1].toLowerCase()] = m[2];
+      attrs[m[1].toLowerCase()] = m[2] === undefined ? m[3] : m[2];
     }
     return attrs;
   }
@@ -2739,6 +2751,7 @@
     let ua = '';
     let referer = '';
     let origin = '';
+    let extGroup = '';
 
     for (let i = 0; i < lines.length; i++) {
       if (yieldEveryLines > 0 && i > 0 && i % yieldEveryLines === 0) yield i;
@@ -2756,6 +2769,7 @@
 
       if (line.toUpperCase().startsWith('#EXTINF:')) {
         pendingExtinf = line.slice(8);
+        extGroup = '';
         ua = '';
         referer = '';
         origin = '';
@@ -2772,6 +2786,11 @@
           else if (k === 'http-referrer' || k === 'http-referer') referer = v;
           else if (k === 'http-origin') origin = v;
         }
+        continue;
+      }
+
+      if (line.toUpperCase().startsWith('#EXTGRP:')) {
+        extGroup = line.slice(8).trim();
         continue;
       }
 
@@ -2802,11 +2821,12 @@
           const ext = pendingExtinf;
           // Find title comma (not inside quotes)
           let commaIdx = -1;
-          let inQuotes = false;
+          let quote = '';
           for (let c = 0; c < ext.length; c++) {
             const ch = ext[c];
-            if (ch === '"') inQuotes = !inQuotes;
-            else if (ch === ',' && !inQuotes) { commaIdx = c; break; }
+            if (quote) { if (ch === quote) quote = ''; }
+            else if (ch === '"' || (ch === "'" && ext[c - 1] === '=')) quote = ch;
+            else if (ch === ',') { commaIdx = c; break; }
           }
           const attrPart = commaIdx >= 0 ? ext.slice(0, commaIdx) : ext;
           const rawTitle = commaIdx >= 0 ? ext.slice(commaIdx + 1).trim() : '';
@@ -2815,7 +2835,7 @@
           const tvgId = String(attrs['tvg-id'] || '').trim();
           const tvgName = stripBidi(String(attrs['tvg-name'] || '').trim());
           const originalTvgId = String(attrs['x-original-tvg-id'] || '').trim();
-          const group = stripBidi(attrs['group-title'] || '') || 'Other';
+          const group = stripBidi(attrs['group-title'] || extGroup) || 'Other';
           const logoUrl = sanitizeLogoUrl(String(attrs['tvg-logo'] || '').trim());
           const number = attrs['tvg-chno'] ? parseInt(attrs['tvg-chno'], 10) : null;
           const quality = detectQuality(attrs['tvg-quality'] || '', title);
@@ -2922,15 +2942,15 @@
         changes.push({ type: 'removed', name: oldEntries[i].name || oldEntries[i].tvgName || 'Channel', detail: '' });
       }
       const shared = Math.min(oldEntries.length, newEntries.length);
-      for (let i = 0; i < shared && changes.length < 200; i++) {
+      for (let i = 0; i < shared; i++) {
         const fields = [];
         if (oldEntries[i].url !== newEntries[i].url) fields.push(state.lang === 'fa' ? 'منبع تغییر کرد' : 'source changed');
         if (oldEntries[i].quality !== newEntries[i].quality) fields.push(state.lang === 'fa' ? 'کیفیت تغییر کرد' : 'quality changed');
         if (oldEntries[i].name !== newEntries[i].name) fields.push(state.lang === 'fa' ? 'نام تغییر کرد' : 'name changed');
-        if (fields.length) {
-          updated++;
-          changes.push({ type: 'updated', name: newEntries[i].name || newEntries[i].tvgName || 'Channel', detail: fields.join(', ') });
-        }
+        if (!fields.length) continue;
+        updated++;
+        // The list is capped for display; the totals always cover the whole playlist.
+        if (changes.length < 200) changes.push({ type: 'updated', name: newEntries[i].name || newEntries[i].tvgName || 'Channel', detail: fields.join(', ') });
       }
     }
     return { added, removed, updated, changes };
@@ -3017,7 +3037,10 @@
       const id = stableId(entry.originalTvgId || entry.tvgId);
       const nk = nameKey(entry.name);
       const baseKey = id ? `id:${id}` : (nk ? `name:${(entry.country||'xx')}:${nk}` : `idx:${idx}`);
-      const key = seenKeys.has(baseKey) ? `${baseKey}#${idx}` : baseKey;
+      // Number repeats by occurrence, not by position: favorites, locks and renames are stored by key
+      // and must survive other channels being added or removed above this one.
+      let key = baseKey;
+      for (let copy = 2; seenKeys.has(key); copy++) key = `${baseKey}#${copy}`;
       seenKeys.add(key);
 
       const primarySource = makeSource(entry, state.lang === 'fa' ? 'اصلی · Primary' : 'Primary', false);
@@ -3407,7 +3430,7 @@
     let data = null;
     for (const url of urls) {
       try {
-        const res = await fetch(url, { cache: 'no-store' });
+        const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
         if (!res.ok) continue;
         data = await res.json();
         if (data) break;
@@ -3582,9 +3605,13 @@
       return cached.channels;
     }
 
+    // The parser sets this again if the playlist names its own TV guide.
+    if (state.epg && isCurrentLoad()) state.epg.playlistUrl = '';
+
     // Custom/local source
     if (pack._custom) {
       const channels = await loadCustomPack(pack);
+      const epgUrl = state.epg.playlistUrl;
       const refreshedCache = await loadCachedPackText(pack.id);
       if (previousText && refreshedCache && refreshedCache.text) announcePlaylistChanges(await comparePlaylistText(previousText, refreshedCache.text));
       const sync = { kind: pack._local ? 'local-file' : 'custom-source', packId: pack.id, at: Date.now(), verifiedCount: 0, fileCount: 1 };
@@ -3592,7 +3619,7 @@
         state.playlistSync = sync;
         renderPlaylistSyncStatus();
       }
-      state.packCache.set(pack.id, { channels, ts: now, sync });
+      state.packCache.set(pack.id, { channels, ts: now, sync, epgUrl });
       return channels;
     }
 
@@ -3608,6 +3635,7 @@
     }
 
     const primaryEntries = await parseM3uAsync(primaryRes.text);
+    const epgUrl = state.epg.playlistUrl;
     if (primaryEntries.length === 0) throw new Error('Empty playlist');
     const primaryMetadata = manifest && manifest.files && manifest.files[pack.path];
     if (primaryMetadata && primaryEntries.length !== primaryMetadata.channels) throw new Error('Parsed playlist count does not match publication manifest');
@@ -3623,7 +3651,7 @@
       diagnostics: compactRepositoryDiagnostics(diagnostics),
     };
     if (isCurrentLoad()) state.playlistSync = initialSync;
-    state.packCache.set(pack.id, { channels: baseChannels, ts: now, sync: initialSync });
+    state.packCache.set(pack.id, { channels: baseChannels, ts: now, sync: initialSync, epgUrl });
     await saveCachedPackText(pack.id, primaryRes.text, {
       alternativesText: '', backupText: '', revision: initialSync.revision, sourceHost,
       verified: !!primaryMetadata, verifiedCount: initialSync.verifiedCount, fileCount: requestedFiles.length,
@@ -3661,7 +3689,7 @@
         diagnostics: compactRepositoryDiagnostics(diagnostics),
       };
       if (fetched.some(item => !item.ok)) finalSync.kind = 'online-degraded';
-      state.packCache.set(pack.id, { channels, ts: now, sync: finalSync });
+      state.packCache.set(pack.id, { channels, ts: now, sync: finalSync, epgUrl });
       await saveCachedPackText(pack.id, primaryRes.text, {
         alternativesText: altText, backupText, revision: finalSync.revision, sourceHost,
         verified: !!primaryMetadata, verifiedCount, fileCount: requestedFiles.length,
@@ -3690,7 +3718,9 @@
       return buildChannelsWithMirrors(pack.id, entries, [], []);
     }
     if (pack._url) {
-      const text = await fetchText(pack._url, 25000);
+      let text = await fetchText(pack._url, 25000);
+      // The address of a single HLS stream was added instead of a channel list: offer it as one channel.
+      if (/^#EXT-X-(?:TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE)/m.test(text)) text = `#EXTM3U\n#EXTINF:-1,${String(pack.titleEn || 'Channel').replace(/[\r\n]/g, ' ')}\n${pack._url}\n`;
       const entries = await parseM3uAsync(text);
       if (entries.length === 0) throw new Error('Empty playlist');
       await saveCachedPackText(pack.id, text);
@@ -4081,10 +4111,17 @@
 
     const total = items.length;
     const virtualize = state.settings.viewMode !== 'grid';
+    // A different list (search, group, sort, …) starts at the top; a redraw of the same one stays put.
+    const viewKey = JSON.stringify([state.nav, state.activePackId, state.activeGroup, state.search, state.countryFilter,
+      state.qualityFilter, state.favoritesOnly, state.sortBy, state.settings.viewMode]);
+    const sameView = el.channelList._viewKey === viewKey;
+    el.channelList._viewKey = viewKey;
+    if (!sameView) el.channelList.scrollTop = 0;
     el.channelList.classList.toggle('virtualized-list', virtualize);
     if (!virtualize) {
       const CHUNK = 100;
-      let rendered = Math.min(total, CHUNK);
+      let rendered = Math.min(total, sameView ? Math.max(CHUNK, el.channelList._gridRendered || 0) : CHUNK);
+      el.channelList._gridRendered = rendered;
       el.channelList.innerHTML = buildChannelItemsHtml(items, 0, rendered);
       bindChannelItemEvents(el.channelList);
       if (total > rendered) {
@@ -4093,7 +4130,7 @@
           const next = Math.min(total, rendered + CHUNK);
           const frag = document.createElement('div'); frag.innerHTML = buildChannelItemsHtml(items, rendered, next);
           while (frag.firstChild) el.channelList.appendChild(frag.firstChild);
-          bindChannelItemEvents(el.channelList, rendered); rendered = next;
+          bindChannelItemEvents(el.channelList, rendered); rendered = next; el.channelList._gridRendered = rendered;
         };
         el.channelList._onScrollMore = onScroll;
         el.channelList.addEventListener('scroll', onScroll);
@@ -4108,8 +4145,9 @@
     let lastFirst = -1, lastLast = -1;
     const updateWindow = () => {
       const viewport = Math.max(200, el.channelList.clientHeight || 600);
-      const first = Math.max(0, Math.floor(el.channelList.scrollTop / rowHeight) - overscan);
       const count = Math.ceil(viewport / rowHeight) + overscan * 2;
+      // The list may have become shorter than the old scroll position; never start past its end.
+      const first = Math.max(0, Math.min(Math.floor(el.channelList.scrollTop / rowHeight) - overscan, total - count));
       const last = Math.min(total, first + count);
       if (first === lastFirst && last === lastLast) return;
       lastFirst = first; lastLast = last;
@@ -4334,13 +4372,6 @@
         const key = item.getAttribute('data-ch-key');
         if (key) playChannelByKey(key);
       });
-      item.addEventListener('dblclick', (e) => {
-        const favBtn = e.target.closest('[data-fav-key]');
-        const moreBtn = e.target.closest('[data-more-key]');
-        if (favBtn || moreBtn) return;
-        const key = item.getAttribute('data-ch-key');
-        if (key) playChannelByKey(key, { forceRestart: true });
-      });
       item.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         const key = item.getAttribute('data-ch-key');
@@ -4523,16 +4554,23 @@
     const eventName = String(payload.event || '');
     if (eventName === 'playing') {
       libVlcIsPlaying = true;
-      clearLibVlcStartupWatchdog();
       if (state.playing.activeEngine === 'libvlc') {
         setPlayStatsFreshness('current');
         recordPlaybackResumed();
         el.btnPlayPause.textContent = '⏸';
-        finishPlaybackAttempt('playing');
         notifyPlaybackActive(true);
       }
       return;
     }
+    // The start-up watchdog keeps running until the stream really moves: libVLC also reports
+    // "playing" for a stream that opened and then sent nothing, which left a black player.
+    if (eventName === 'progress') {
+      if (state.playing.activeEngine !== 'libvlc') return;
+      clearLibVlcStartupWatchdog();
+      finishPlaybackAttempt('playing');
+      return;
+    }
+    if (eventName === 'paused') clearLibVlcStartupWatchdog();
     if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
     if (eventName === 'buffering' && state.playing.activeEngine === 'libvlc') {
       recordPlaybackWaiting();
@@ -4549,7 +4587,16 @@
         recordPlaybackPaused(eventName === 'endReached');
         clearLibVlcStartupWatchdog();
         const channel = getChannelByKey(state.playing.channelKey);
-        if (eventName === 'error' && channel && tryNativePlaybackFallback(channel, state.playing.sourceIndex, 'unsupported')) return;
+        if (eventName === 'endReached' && channel && state.playing.startedAt && isFinishedRecording(channel)) {
+          stopEmbeddedLibVlc();
+          setActivePlaybackEngine('stopped');
+          setPlayStatsFreshness('ended');
+          el.btnPlayPause.textContent = '▶';
+          notifyPlaybackActive(false);
+          return;
+        }
+        // After a drop, reconnect with the engine that worked; another engine is only for streams that never played.
+        if (eventName === 'error' && channel && !wasPlayingWell() && tryNativePlaybackFallback(channel, state.playing.sourceIndex, 'unsupported')) return;
         if (channel) failoverToNextMirror(channel, eventName === 'error' ? 'libvlc-error' : 'ended');
         else { stopEmbeddedLibVlc(); setActivePlaybackEngine('libvlc-failed'); }
       }
@@ -4605,7 +4652,7 @@
     libVlcStartupWatchdog = setTimeout(() => {
       libVlcStartupWatchdog = null;
       if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc' ||
-          state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex || libVlcIsPlaying) return;
+          state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return;
       logEvent('warn', `libVLC startup timeout on mirror ${sourceIndex + 1}`);
       if (tryNativePlaybackFallback(channel, sourceIndex, 'startup-timeout')) return;
       stopEmbeddedLibVlc();
@@ -4881,7 +4928,6 @@
     const channel = getChannelByKey(channelKey);
     if (!channel) return;
     state.selectedChannelKey = channel.key;
-    state.lastPlayed = { channelKey: channel.key, packId: state.activePackId, name: channel.name || '' };
     renderChannelList();
     updateChannelInfoPanel(channel);
     const src = (channel.sources || [])[state.playing.sourceIndex] || (channel.sources || [])[0] || null;
@@ -4905,8 +4951,7 @@
     if (!channel) return;
 
     // Parental lock (Android parity)
-    if (isParentalLocked(channel)) {
-      showToast(state.lang==='fa' ? 'این کانال قفل است. ابتدا PIN را وارد کنید.' : 'Channel is locked. Unlock with PIN in Settings.', 'error');
+    if (refuseIfLocked(channel)) {
       selectChannel(key, false);
       return;
     }
@@ -4930,6 +4975,7 @@
     applyVideoFitForCurrentChannel();
     applyChannelPlaybackEngineChoice();
     state.playing.failedSources = new Set();
+    state.playing.reconnectsLeft = 0;
     nativeFallbackSources = new Set();
     libVlcFallbackSources = new Set();
     setActivePlaybackEngine('');
@@ -4951,6 +4997,8 @@
       state.playing.sourceIndex = Math.max(0, Math.min((channel.sources||[]).length - 1, Number(opts.forceSourceIndex)));
     }
 
+    // Remember what was watched, not what the list happened to select.
+    state.lastPlayed = { channelKey: channel.key, packId: channel.packId || state.activePackId, name: channel.name || '' };
     // Keep playback habits on this device and in the active local profile only.
     pushRecent(channel);
     recordLocalWatchHabit(channel);
@@ -4960,6 +5008,7 @@
     // Update URL bar state / header
     const initialSource = (channel.sources||[])[state.playing.sourceIndex] || channel.sources[0];
     updateNowPlayingUI(channel, initialSource, state.playing.sourceIndex || 0);
+    updateChannelInfoPanel(channel);
     logEvent('info', `Play request: ${channel.name || ''}`);
 
     await playCurrentSource(channel, { forceRestart: !!opts.forceRestart, playbackRequestId: requestId });
@@ -5005,12 +5054,17 @@
     el.video.removeAttribute('src');
     el.video.load();
 
+    const vlcOnlyUrl = libVlcOnlyUrl(source.url);
+    if (vlcOnlyUrl) {
+      if (startEmbeddedLibVlc(channel, idx, vlcOnlyUrl, requestId)) return;
+      logEvent('warn', 'This link type needs the embedded libVLC engine, which is not available.');
+      failoverToNextMirror(channel, 'libvlc-unavailable');
+      return;
+    }
     const url = safeHttpUrl(source.url);
     if (!url) {
       logEvent('warn', 'Rejected unsupported or malformed stream URL.');
-      showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
-      setActivePlaybackEngine('failed');
-      finishPlaybackAttempt('failed', 'invalid stream URL');
+      failoverToNextMirror(channel, 'invalid stream URL');
       return;
     }
     const useHls = isHlsUrl(url);
@@ -5062,6 +5116,13 @@
       });
       if (subtitleEvents.SUBTITLE_FRAG_PROCESSED) hls.on(subtitleEvents.SUBTITLE_FRAG_PROCESSED, applySubtitleDelayToTracks);
       if (subtitleEvents.CUES_PARSED) hls.on(subtitleEvents.CUES_PARSED, applySubtitleDelayToTracks);
+
+      // hls.js publishes the audio languages after MANIFEST_PARSED, and again when a level uses another audio group.
+      if (subtitleEvents.AUDIO_TRACKS_UPDATED) hls.on(subtitleEvents.AUDIO_TRACKS_UPDATED, () => {
+        if (hlsInstance !== hls) return;
+        populateAudioTracks(hls);
+        applyPreferredAudioTrack(hls);
+      });
 
       let mediaErrorRecoveryAttempts = 0;
 
@@ -5150,9 +5211,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const mediaUrl = safeMediaSourceUrl(url);
     if (!mediaUrl) {
       logEvent('warn', 'Rejected unsupported or malformed native media URL.');
-      showToast(state.lang === 'fa' ? 'نشانی پخش معتبر نیست' : 'Invalid stream URL', 'error');
-      setActivePlaybackEngine('failed');
-      finishPlaybackAttempt('failed', 'invalid stream URL');
+      failoverToNextMirror(channel, 'invalid stream URL');
       return;
     }
     el.video.src = mediaUrl;
@@ -5212,11 +5271,50 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     return hint;
   }
 
+  // The list can be refreshed, or receive its extra mirrors, while a channel is playing. Continue with
+  // the new links and carry over which of them already failed.
+  function adoptCurrentSources(channel) {
+    const fresh = getChannelByKey(channel.key);
+    if (!fresh || fresh === channel || !Array.isArray(fresh.sources) || !fresh.sources.length) return channel;
+    const newIndex = index => fresh.sources.findIndex(source => source.url === (channel.sources[index] || {}).url);
+    const remap = set => new Set([...set].map(newIndex).filter(index => index >= 0));
+    state.playing.failedSources = remap(state.playing.failedSources);
+    nativeFallbackSources = remap(nativeFallbackSources);
+    libVlcFallbackSources = remap(libVlcFallbackSources);
+    state.playing.sourceIndex = newIndex(state.playing.sourceIndex); // -1: the old link is gone
+    return fresh;
+  }
+
+  function reconnectAfterDrop(channel, reason) {
+    const delay = [15000, 6000, 1500][--state.playing.reconnectsLeft];
+    const requestId = playbackRequestId;
+    logEvent('warn', `Playback dropped (${reason}); reconnecting in ${delay} ms: ${channel.name || channel.key}`);
+    const text = state.lang === 'fa' ? 'اتصال قطع شد؛ در حال وصل شدن دوباره…' : 'Connection lost; reconnecting…';
+    showToast(text, 'warn');
+    setStatus(text);
+    setTimeout(() => {
+      if (requestId === playbackRequestId && state.playing.channelKey === channel.key) playCurrentSource(getChannelByKey(channel.key) || channel, { playbackRequestId: requestId });
+    }, delay);
+  }
+
+  function wasPlayingWell() {
+    return state.playing.startedAt > 0 && Date.now() - state.playing.startedAt > 30000;
+  }
+
+  // A finished recording must not restart, but a live connection that the server closed must.
+  function isFinishedRecording(channel) {
+    const url = String(((channel.sources || [])[state.playing.sourceIndex] || {}).url || '');
+    return isHlsUrl(url) || /\.(?:mp4|mkv|avi|mov|webm|m4v|wmv|flv|mp3|m4a|aac|ogg)(?:[?#]|$)/i.test(url);
+  }
+
   function failoverToNextMirror(channel, reason) {
     if (!channel || state.playing.channelKey !== channel.key || !channel.sources || channel.sources.length === 0) return;
     const reasonText = reason ? String(reason) : 'unknown';
+    channel = adoptCurrentSources(channel);
     const total = channel.sources.length;
     const current = state.playing.sourceIndex;
+    const wasStable = wasPlayingWell();
+    state.playing.startedAt = 0;
     if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
     finishPlaybackAttempt(reasonText === 'manual' ? 'interrupted' : 'failed', reasonText === 'manual' ? (state.lang==='fa'?'تعویض دستی':'manual switch') : reasonText);
 
@@ -5228,9 +5326,29 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       return;
     }
 
-    state.playing.failedSources.add(current);
+    if (reasonText !== 'manual' && wasStable) {
+      // It played fine until now, so this is a dropped connection, not a dead channel: forget the
+      // old failures and reconnect. A link the server now refuses goes straight to the next mirror.
+      state.playing.failedSources = new Set();
+      nativeFallbackSources = new Set();
+      libVlcFallbackSources = new Set();
+      state.playing.reconnectsLeft = 3;
+      if (current >= 0 && !reasonText.startsWith('http-4')) { reconnectAfterDrop(channel, reasonText); return; }
+    }
+
+    if (current >= 0) state.playing.failedSources.add(current);
     const failedCount = state.playing.failedSources.size;
     logEvent('warn', `Failover (${reasonText}) mirror ${current + 1}/${total} for ${channel.name || channel.key}`);
+
+    if (failedCount >= total && state.playing.reconnectsLeft > 0 && reasonText !== 'manual' && !reasonText.startsWith('http-4')) {
+      // The internet connection itself may be down: give it time to return before giving up.
+      state.playing.failedSources = new Set();
+      nativeFallbackSources = new Set();
+      libVlcFallbackSources = new Set();
+      state.playing.sourceIndex = Math.max(0, current);
+      reconnectAfterDrop(channel, reasonText);
+      return;
+    }
 
     if (failedCount >= total) {
       setActivePlaybackEngine('failed');
@@ -5264,8 +5382,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       }
       if (maxIdx >= 0) {
         hls.autoLevelCapping = maxIdx;
-        // if currently above cap, nudge down
-        if (hls.currentLevel > maxIdx) hls.currentLevel = maxIdx;
+      } else if (hls.levels.every(level => Number(level.height) > 0)) {
+        // Every quality is above the limit: the lowest one is the closest to what was asked for.
+        hls.autoLevelCapping = 0;
       }
     } catch (_) {}
   }
@@ -5688,16 +5807,23 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     else populateNativeSubtitleTracks();
   }
 
+  function applyPreferredAudioTrack(hls) {
+    const prefAudio = preferredAudioLanguageForCurrentChannel();
+    const audioTracks = hls && Array.isArray(hls.audioTracks) ? hls.audioTracks : nativeAudioTracks();
+    if (!audioTracks.length) return;
+    const idx = prefAudio === 'off' ? -1 : window.SubtitleTrackPolicy.findPreferredSubtitleIndex(audioTracks, prefAudio);
+    if (!hls) setNativeAudioTrack(idx);
+    else {
+      // hls.js has no "no choice" value: going back to the default means picking the stream's default track.
+      const target = idx >= 0 ? idx : audioTracks.findIndex(track => track.default);
+      if (target >= 0 && hls.audioTrack !== target) hls.audioTrack = target;
+    }
+    if (el.audioTrackSelect) el.audioTrackSelect.value = String(idx);
+  }
+
   function applyPreferredTrackLanguages(hls) {
     try {
-      const prefAudio = preferredAudioLanguageForCurrentChannel();
-      const audioTracks = hls && Array.isArray(hls.audioTracks) ? hls.audioTracks : nativeAudioTracks();
-      if (audioTracks.length) {
-        const idx = prefAudio === 'off' ? -1 : window.SubtitleTrackPolicy.findPreferredSubtitleIndex(audioTracks, prefAudio);
-        if (hls) hls.audioTrack = idx;
-        else setNativeAudioTrack(idx);
-        if (el.audioTrackSelect) el.audioTrackSelect.value = String(idx);
-      }
+      applyPreferredAudioTrack(hls);
       if (hls) {
         populateHlsSubtitleTracks(hls);
       } else {
@@ -5940,6 +6066,37 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     persist();
   }
 
+  function restoreChannelSelection(pack) {
+    const find = key => key && state.filteredChannels.find(ch => ch.key === key);
+    const resumeKey = state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id && state.lastPlayed.channelKey;
+    const target = find(state.selectedChannelKey) || find(state.playing.channelKey) || find(resumeKey) ||
+      // Never label the player with another channel while something from a different list is playing.
+      (isPlaybackActive() ? null : state.filteredChannels[0]);
+    if (target) selectChannel(target.key, false);
+  }
+
+  // Favorites and recent channels keep their own copy of the links, and links expire. Renew the
+  // copies whenever their playlist is loaded, or they keep playing dead links for ever.
+  function refreshSavedChannels(packId, channels, complete) {
+    const saved = [...Object.values(state.favorites || {}), ...(state.recent || [])].filter(item => item && item.key && item.packId === packId);
+    if (!saved.length) return;
+    const byKey = new Map(channels.map(channel => [channel.key, channel]));
+    let changed = false;
+    for (const item of saved) {
+      const channel = byKey.get(item.key);
+      if (!channel || !channel.sources || !channel.sources.length) continue;
+      // The extra mirrors arrive later (or not at all); until then keep the saved ones behind the new main link.
+      const known = new Set(channel.sources.map(source => source.url));
+      const extra = complete ? [] : (item.sources || []).slice(1).filter(source => source && !known.has(source.url));
+      const next = [...channel.sources, ...extra].slice(0, 8);
+      if (JSON.stringify(next) === JSON.stringify(item.sources) && item.logoUrl === (channel.logoUrl || '')) continue;
+      item.sources = next;
+      item.logoUrl = channel.logoUrl || '';
+      changed = true;
+    }
+    if (changed) persist();
+  }
+
   async function loadAndShowActivePack(force = false) {
     const pack = getActivePack();
     const generation = ++state.packLoadGeneration;
@@ -5970,6 +6127,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (generation !== state.packLoadGeneration || state.nav !== 'home' || state.loadedPackId !== pack.id) return;
       state.channels = channels;
       state.groups = computeGroups(channels);
+      refreshSavedChannels(pack.id, channels, state.playlistSync && state.playlistSync.kind === 'online');
       applyFilter();
       renderGroups();
       renderChannelList();
@@ -5990,7 +6148,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       state.channels = channels;
       state.groups = groups;
       state.loadedPackId = pack.id;
-      state.activeGroup = '__all__';
+      // A background refresh must not throw the viewer out of the group they are browsing.
+      if (!keepCurrentList || !groups.includes(state.activeGroup)) state.activeGroup = '__all__';
+      refreshSavedChannels(pack.id, channels, !(state.playlistSync && (state.playlistSync.mirrorsPending || state.playlistSync.kind === 'online-degraded')));
+      state.epg.playlistUrl = (state.packCache.get(pack.id) || {}).epgUrl || '';
+      ensureEpgForPlaylist();
       applyFilter();
       state.loading = false;
       state.refreshing = false;
@@ -6004,16 +6166,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       maybeShowPlaylistHealthReport();
 
       // Update selection metadata without restarting a stream already in progress.
-      if (state.filteredChannels.length > 0) {
-        let target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
-        if (!target && state.playing.channelKey) target = state.filteredChannels.find(ch => ch.key === state.playing.channelKey);
-        if (!target && state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
-          target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
-        }
-        if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
-        if (!target) target = state.filteredChannels[0];
-        selectChannel(target.key, false);
-      }
+      restoreChannelSelection(pack);
       firstRenderComplete = true;
       if (pendingEnrichedChannels) applyEnrichedChannels(pendingEnrichedChannels);
     } catch (err) {
@@ -6046,10 +6199,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
       // If startup loading failed, fall back to the last complete local bundle.
       const fallback = await loadCachedPackText(pack.id);
+      if (generation !== state.packLoadGeneration) return;
       if (fallback) {
         try {
           countM3uEntries(fallback.text);
+          state.epg.playlistUrl = '';
           const entries = await parseM3uAsync(fallback.text);
+          const epgUrl = state.epg.playlistUrl;
           const parseCachedEntries = async text => {
             if (!text) return [];
             try { countM3uEntries(text); return await parseM3uAsync(text); } catch (_) { return []; }
@@ -6057,6 +6213,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           const [alternatives, backups] = await Promise.all([
             parseCachedEntries(fallback.alternativesText), parseCachedEntries(fallback.backupText),
           ]);
+          // Another playlist was opened while this one was being read.
+          if (generation !== state.packLoadGeneration) return;
           if (entries.length > 0) {
             state.channels = buildChannelsWithMirrors(pack.id, entries, alternatives, backups);
             state.groups = computeGroups(state.channels);
@@ -6076,23 +6234,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
               diagnostics: compactRepositoryDiagnostics(err.repositoryDiagnostics || []),
             };
             state.playlistSync = sync;
-            state.packCache.set(pack.id, { channels: state.channels, ts: Date.now(), sync });
+            state.packCache.set(pack.id, { channels: state.channels, ts: Date.now(), sync, epgUrl });
+            state.epg.playlistUrl = epgUrl;
+            ensureEpgForPlaylist();
             renderPlaylistSyncStatus();
             renderGroups();
             renderChannelList();
             setStatus(t('ready') + (state.lang === 'fa' ? ' (کش محلی)' : ' (local cache)'));
             maybeShowPlaylistHealthReport();
             logEvent('warn', 'Loaded last-good playlist bundle from local cache: ' + pack.id);
-            if (state.filteredChannels.length > 0) {
-              let target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
-              if (!target && state.playing.channelKey) target = state.filteredChannels.find(ch => ch.key === state.playing.channelKey);
-              if (!target && state.settings.resume && state.lastPlayed && state.lastPlayed.packId === pack.id) {
-                target = state.filteredChannels.find(ch => ch.key === state.lastPlayed.channelKey);
-              }
-              if (!target) target = state.filteredChannels.find(ch => ch.key === state.selectedChannelKey);
-              if (!target) target = state.filteredChannels[0];
-              selectChannel(target.key, false);
-            }
+            restoreChannelSelection(pack);
             return;
           }
         } catch (_) { /* invalid cache; keep the useful error state */ }
@@ -6533,10 +6684,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       showToast(t('invalidUrl'), 'error');
       return;
     }
+    let host = '';
+    try { host = new URL(url).hostname; } catch (_) { /* reported below */ }
+    if (!host) { showToast(t('invalidUrl'), 'error'); return; }
     const id = 'custom_' + hashKey(url + '|' + Date.now());
     const src = {
       id,
-      name: name || (new URL(url).hostname),
+      name: name || host,
       url,
       _local: false,
     };
@@ -6696,6 +6850,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   async function copyCurrentLink() {
     const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
     if (!ch || !ch.sources || !ch.sources.length) { showToast(t('noLink'), 'error'); return; }
+    if (refuseIfLocked(ch)) return;
     const src = ch.sources[state.playing.sourceIndex] || ch.sources[0];
     const url = src.url;
     try {
@@ -6718,6 +6873,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   async function openCurrentExternal() {
     const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
     if (!ch || !ch.sources || !ch.sources.length) { showToast(t('noLink'), 'error'); return; }
+    if (refuseIfLocked(ch)) return;
     const src = ch.sources[state.playing.sourceIndex] || ch.sources[0];
     if (window.desktopAPI && window.desktopAPI.openExternal) {
       await window.desktopAPI.openExternal(src.url);
@@ -6727,6 +6883,15 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   async function toggleFullscreen() {
+    // The engine can change while the player is full screen, so leave by the way it was entered.
+    if (document.fullscreenElement) {
+      try { await document.exitFullscreen(); } catch (_) { /* noop */ }
+      return;
+    }
+    if (state.playing.activeEngine !== 'libvlc' && document.body.classList.contains('evp-player-fullscreen') && window.desktopAPI && window.desktopAPI.exitLibVlcFullscreen) {
+      await window.desktopAPI.exitLibVlcFullscreen();
+      return;
+    }
     // libVLC renders in a native child window; use its layout-aware fullscreen API.
     if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.toggleLibVlcPageFullscreen) {
       const result = await window.desktopAPI.toggleLibVlcPageFullscreen();
@@ -6735,15 +6900,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
     // Try video fullscreen first (better UX for playback)
     const wrap = document.getElementById('playerVideoWrap');
-    if (!document.fullscreenElement) {
-      try {
-        if (wrap.requestFullscreen) await wrap.requestFullscreen();
-        else if (el.video.requestFullscreen) await el.video.requestFullscreen();
-      } catch (_) {
-        if (window.desktopAPI && window.desktopAPI.toggleFullscreen) window.desktopAPI.toggleFullscreen();
-      }
-    } else {
-      try { await document.exitFullscreen(); } catch (_) { /* noop */ }
+    try {
+      if (wrap.requestFullscreen) await wrap.requestFullscreen();
+      else if (el.video.requestFullscreen) await el.video.requestFullscreen();
+    } catch (_) {
+      if (window.desktopAPI && window.desktopAPI.toggleFullscreen) window.desktopAPI.toggleFullscreen();
     }
   }
 
@@ -7035,8 +7196,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     return (rn && String(rn).trim()) ? String(rn).trim() : (ch.name || '');
   }
   function isGeoBlocked(ch) {
-    const h = state.channelHealth && state.channelHealth[ch && ch.key];
-    return !!(h && h.status === 'geo');
+    if (!ch) return false;
+    // Public lists mark these channels in the title; a manual mirror test can also find HTTP 451 (blocked for legal reasons).
+    if (/\bgeo[\s_-]?block/i.test(`${ch.name || ''} ${ch.group || ''}`)) return true;
+    const h = state.channelHealth && state.channelHealth[ch.key];
+    return !!(h && Array.isArray(h.mirrors) && h.mirrors.length && h.mirrors.every(mirror => mirror.code === 451));
   }
   function isChannelLocked(ch) {
     if (!ch) return false;
@@ -7052,6 +7216,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   // While a PIN lock is active, the controls that would remove it need the PIN too.
   function isParentalControlLocked() {
     return !!(state.settings && state.settings.parentalEnabled && state.parentalPinHash && state.parentalPinSalt && !state.parentalUnlocked);
+  }
+  function refuseIfLocked(channel) {
+    if (!isParentalLocked(channel)) return false;
+    showToast(state.lang === 'fa' ? 'این کانال قفل است. ابتدا PIN را وارد کنید.' : 'Channel is locked. Unlock with PIN in Settings.', 'error');
+    return true;
   }
   function showParentalPinRequired() {
     showToast(state.lang === 'fa' ? 'ابتدا در تنظیمات والدین، PIN فعلی را وارد و قفل را باز کنید.' : 'Unlock with the current PIN in parental settings first.', 'error');
@@ -7072,8 +7241,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const q = normalizeSearchText(state.search);
     const rawQ = normalizeText(state.search);
     const group = state.activeGroup;
-    const country = state.countryFilter || '__all__';
-    const quality = state.qualityFilter || '__all__';
+    // A saved country or quality that this list does not have would leave it empty while the menu says "All".
+    const country = state.channels.some(ch => String(ch.country || '').toLowerCase() === state.countryFilter) ? state.countryFilter : '__all__';
+    const quality = state.channels.some(ch => String(ch.quality || '').toUpperCase() === state.qualityFilter) ? state.qualityFilter : '__all__';
     let list = state.channels;
 
     if (!state.settings.showHidden) {
@@ -7148,7 +7318,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.infoFormat.textContent = isHlsUrl(url) ? 'HLS/M3U8' : (url ? 'Stream' : '—');
     renderMirrorsList(channel);
     renderEpgForChannel(channel);
-    if (!state.epg.loaded && !state.epg.loading) fetchEpg();
+    // Channels are opened often; do not ask an unreachable guide server again on every one.
+    if (!state.epg.loaded && !state.epg.loading && Date.now() - (state.epg.failedAt || 0) > 5 * 60000) fetchEpg();
   }
 
   function getMirrorDiagnostics(channelKey, index) {
@@ -7214,21 +7385,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.mirrorsList.querySelectorAll('[data-mirror-index]').forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-mirror-index'));
-        const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
-        if (!ch || !ch.sources[idx]) return;
-        state.playing.channelKey = ch.key;
-        state.playing.sourceIndex = idx;
-        state.playing.failedSources = new Set();
-        nativeFallbackSources = new Set();
-        libVlcFallbackSources = new Set();
-        const requestId = ++playbackRequestId;
-        finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'تعویض دستی آینه' : 'manual mirror selection');
-        playCurrentSource(ch, { playbackRequestId: requestId });
+        playChannelByKey(channel.key, { forceSourceIndex: idx });
       });
     });
   }
 
   function beginPlaybackAttempt(channel, sourceIndex) {
+    state.playing.startedAt = 0;
+    state.playing.profile = playbackProfile(channel.key);
     const previous = (state.playbackAttempts || []).find(x => x.id === state.activePlaybackAttemptId);
     if (previous && previous.status === 'trying') {
       previous.status = 'interrupted';
@@ -7255,6 +7419,13 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     return attempt;
   }
 
+  // Settings that only take effect when a stream starts.
+  function playbackProfile(channelKey) {
+    const s = state.settings;
+    return [preferredPlaybackEngineForChannel(channelKey), s.buffer, s.maxQuality, s.timeshiftMode,
+      s.batterySaver, s.lowData, s.weakNetworkMode, s.antiLagMode].join('|');
+  }
+
   function finishPlaybackAttempt(status, detail = '') {
     const attempt = (state.playbackAttempts || []).find(x => x.id === state.activePlaybackAttemptId);
     if (!attempt || attempt.status !== 'trying') return;
@@ -7263,6 +7434,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     attempt.endedAt = Date.now();
     attempt.durationMs = Math.max(0, Math.round(performance.now() - attempt.startedPerf));
     if (status === 'playing') {
+      state.playing.startedAt = Date.now();
       const estimate = Number(hlsInstance && hlsInstance.bandwidthEstimate);
       if (Number.isFinite(estimate) && estimate > 0) attempt.bandwidthBps = Math.round(estimate);
     }
@@ -7431,15 +7603,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       logEvent('warn', `Early playback degradation warning: buffer=${bufferedAhead.toFixed(1)}s, droppedDelta=${delta}, resourcePressure=${adaptiveState.resourcePressure}`);
     }
     if (!canTune) return;
+    // Move only the ceiling: setting a level would switch off hls.js's own automatic quality for good.
     if (framePressure && current > 0 && now - adaptiveState.lastChangeAt > 15000) {
-      hls.nextLevel = current - 1;
+      hls.autoLevelCapping = current - 1;
       adaptiveState.lastChangeAt = now;
       adaptiveState.healthySince = 0;
       logEvent('warn', `Adaptive quality lowered after ${delta} dropped frames.`);
     } else if (total > 0 && delta <= 1 && now - adaptiveState.lastChangeAt > 60000) {
       if (!adaptiveState.healthySince) adaptiveState.healthySince = now;
-      if (current >= 0 && current < highestAllowed && now - adaptiveState.healthySince > 60000) {
-        hls.nextLevel = current + 1;
+      const ceiling = hls.autoLevelCapping;
+      if (ceiling >= 0 && ceiling < highestAllowed && now - adaptiveState.healthySince > 60000) {
+        hls.autoLevelCapping = ceiling + 1;
         adaptiveState.lastChangeAt = now;
         adaptiveState.healthySince = now;
         logEvent('info', 'Adaptive quality cautiously raised after stable playback.');
@@ -7602,18 +7776,22 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
   }
 
+  let dataVersionCache = { at: 0, value: null };
   async function fetchDataVersion() {
+    // Settings is redrawn often; one answer is good for ten minutes.
+    if (dataVersionCache.value && Date.now() - dataVersionCache.at < 10 * 60000) return dataVersionCache.value;
     const candidates = [PAGES_BASE + 'playlist-version.json', RAW_BASE + 'playlist-version.json'];
     for (const url of candidates) {
       try {
         const text = await fetchText(url, 12000);
         const j = JSON.parse(text);
         if (j && typeof j === 'object') {
-          return {
+          dataVersionCache = { at: Date.now(), value: {
             archive: j.archive || '',
             commit: j.commit || '',
             generatedAt: j.generated_at || '',
-          };
+          } };
+          return dataVersionCache.value;
         }
       } catch (_) { /* try next */ }
     }
@@ -7640,6 +7818,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       favoritesOnly: !!state.favoritesOnly,
       volume: Number(el.volumeRange.value),
       favorites: state.favorites,
+      epgMappings: state.epgMappings || {},
       ...(includeHistory ? { recent: state.recent, watchHabits: state.watchHabits || {} } : {}),
       customSources: state.customSources,
       lastPlayed: state.lastPlayed,
@@ -7994,6 +8173,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     for (const [field, kind] of [['hiddenChannels','flags'],['pinnedChannels','flags'],['lockedGroups','flags'],['lockedChannels','flags'],['channelRenames','names']]) {
       if (payload[field] !== undefined) clean[field] = cleanBackupChannelMap(payload[field], kind);
     }
+    if (payload.epgMappings !== undefined) clean.epgMappings = cleanBackupChannelMap(payload.epgMappings, 'names');
     if (payload.lastPlayed !== undefined) {
       if (payload.lastPlayed === null) clean.lastPlayed = null;
       else if (isPlainRecord(payload.lastPlayed)) clean.lastPlayed = {
@@ -8077,6 +8257,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     result.pinnedChannels = mergeMap(state.pinnedChannels, incoming.pinnedChannels);
     result.lockedGroups = mergeMap(state.lockedGroups, incoming.lockedGroups);
     result.lockedChannels = mergeMap(state.lockedChannels, incoming.lockedChannels);
+    result.epgMappings = mergeMap(state.epgMappings, incoming.epgMappings);
     result.watchHabits = mergeHabits(state.watchHabits, incoming.watchHabits);
     result.recent = mergeByKey(state.recent, incoming.recent, 'key', 80).sort((a,b)=>(Number(b.watchedAt)||0)-(Number(a.watchedAt)||0)).slice(0,80);
     result.reminders = mergeByKey(state.reminders, incoming.reminders, 'id', 200);
@@ -8133,6 +8314,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   async function importDataFile(file) {
+    // A backup can carry its own PIN and lock list, so importing one would remove the active lock.
+    if (isParentalControlLocked()) { showParentalPinRequired(); return; }
     try {
       if (!file || !/\.(json|4kenc)$/i.test(file.name || '')) throw new Error('Choose a JSON or encrypted backup file');
       if (file.size > 15 * 1024 * 1024) throw new Error('Backup is larger than the supported limit');
@@ -8154,7 +8337,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (data.sortBy) state.sortBy = data.sortBy;
       if (typeof data.favoritesOnly === 'boolean') state.favoritesOnly = data.favoritesOnly;
       if (Number.isFinite(data.volume)) el.volumeRange.value = String(data.volume);
-      for (const field of ['favorites','recent','watchHabits','customSources','hiddenChannels','channelRenames','pinnedChannels','lockedGroups','lockedChannels','lastPlayed','audioOnly','parentalPinHash','parentalPinSalt','reminders','keywordAlerts','profiles','activeProfileId','profileData','countryFilter','qualityFilter']) {
+      for (const field of ['epgMappings','favorites','recent','watchHabits','customSources','hiddenChannels','channelRenames','pinnedChannels','lockedGroups','lockedChannels','lastPlayed','audioOnly','parentalPinHash','parentalPinSalt','reminders','keywordAlerts','profiles','activeProfileId','profileData','countryFilter','qualityFilter']) {
         if (Object.prototype.hasOwnProperty.call(data, field)) state[field] = data[field];
       }
       state.parentalUnlocked = false;
@@ -8226,6 +8409,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   async function openCurrentInVlc() {
     const ch = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
     if (!ch || !ch.sources || !ch.sources.length) { showToast(t('noLink'), 'error'); return; }
+    if (refuseIfLocked(ch)) return;
     const src = ch.sources[state.playing.sourceIndex] || ch.sources[0];
     if (window.desktopAPI && window.desktopAPI.openInVlc) {
       const res = await window.desktopAPI.openInVlc(src.url);
@@ -8248,11 +8432,21 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function isValidXmltvText(xml) { return /<tv[\s>]/i.test(String(xml || '').slice(0, 65536)); }
 
   const EPG_LOCAL_GUIDE_KEY = '4kings_desktop_epg_local';
+  // The loaded guide belongs to one playlist address ('' = the built-in guide). Load the right one when that changes.
+  function ensureEpgForPlaylist() {
+    const wanted = state.epg.playlistUrl || '';
+    if (!state.epg.loaded || state.epg.loading || state.epg.guideFor === wanted) return;
+    try { if (localStorage.getItem(EPG_LOCAL_GUIDE_KEY)) return; } catch (_) { /* no local guide marker */ }
+    state.epg.lastFetch = 0;
+    fetchEpg().catch(() => {});
+  }
+
   async function fetchEpg(preloadedXml = '', preloadedSource = '', skipCache = false) {
     if (state.epg.loading) return false;
     const hasProvidedXml = typeof preloadedXml === 'string' && preloadedXml.length > 0;
     if (!hasProvidedXml && state.epg.loaded && (Date.now() - state.epg.lastFetch) < 6*60*60*1000) return true;
     state.epg.loading = true;
+    const guideFor = state.epg.playlistUrl || '';
     try { const elEpg = document.getElementById('infoEpg'); if (elEpg && !state.epg.loaded) elEpg.textContent = (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...'); } catch(_){}
     logEvent('info', 'EPG fetch started');
     let xmlText = hasProvidedXml ? preloadedXml : '';
@@ -8272,7 +8466,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (playlistEpg) {
         urls.push(playlistEpg);
         if (/\.gz$/i.test(playlistEpg)) urls.push(playlistEpg.replace(/\.gz$/i, ''));
-        else if (/\.xml?$/i.test(playlistEpg)) urls.push(playlistEpg + '.gz');
+        else if (/\.xml$/i.test(playlistEpg)) urls.push(playlistEpg + '.gz');
       }
       urls.push(
         'https://4kings6114.github.io/IPTV/epg/guide.xml.gz',
@@ -8282,11 +8476,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const candidates = [...new Set(urls)].slice(0, 5);
       for (const url of candidates) {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+        let timeout = setTimeout(() => controller.abort(), 12000);
         try {
           const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
           if (!res.ok) continue;
-          if (url.endsWith('.gz')) {
+          // The server answered; a large guide on a slow line needs longer than the answer itself.
+          clearTimeout(timeout);
+          timeout = setTimeout(() => controller.abort(), 90000);
+          if (/\.gz(?:[?#]|$)/i.test(url)) {
             if (typeof DecompressionStream === 'undefined' || !res.body) continue;
             const decompressed = res.body.pipeThrough(new DecompressionStream('gzip'));
             xmlText = await new Response(decompressed).text();
@@ -8300,6 +8497,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
     if (!xmlText) {
       state.epg.loading = false;
+      state.epg.failedAt = Date.now();
       logEvent('warn', 'EPG not available (no fetch/decompress source)');
       const elEpg = document.getElementById('infoEpg');
       if (elEpg && !state.epg.loaded) elEpg.textContent = state.lang==='fa' ? 'EPG در دسترس نیست' : 'EPG not available';
@@ -8312,6 +8510,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       if (window.ImportAdapterAPI) window.ImportAdapterAPI.assertRecordCount('xmltv', programmeCount);
       state.epg.map = map;
       state.epg.loaded = true;
+      state.epg.guideFor = guideFor;
       const fromCache = sourceUrl === 'local compressed cache';
       if (!fromCache) {
         try {
@@ -8344,6 +8543,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       return false;
     } finally {
       state.epg.loading = false;
+      if (state.epg.loaded && !hasProvidedXml && (state.epg.playlistUrl || '') !== guideFor) setTimeout(ensureEpgForPlaylist, 0);
       if (el.epgGuidePanel && el.epgGuidePanel.style.display !== 'none' && state.epg.loaded) renderEpgGuide();
     }
   }
@@ -8807,7 +9007,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (!buf) return;
     const n = parseInt(buf, 10);
     if (!Number.isFinite(n)) return;
-    const ch = state.channels.find(c => Number(c.number) === n) || state.filteredChannels.find(c => Number(c.number) === n);
+    // Channels without their own number are listed by position, so that number must work too.
+    const ch = state.channels.find(c => Number.isFinite(c.number) && c.number === n) ||
+      state.channels.find(c => !Number.isFinite(c.number) && Number.isFinite(c.sortOrder) && c.sortOrder + 1 === n) ||
+      state.filteredChannels.find((c, index) => !Number.isFinite(c.number) && !Number.isFinite(c.sortOrder) && index + 1 === n);
     if (ch) {
       showToast((state.lang==='fa'?'رفتن به کانال ':'Go to CH ') + n, 'good');
       playChannelByKey(ch.key);
@@ -9254,7 +9457,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (el.btnClearFavorites) el.btnClearFavorites.addEventListener('click', () => {
       state.favorites = {};
       persist();
-      renderChannelList();
+      applyFilter(); renderGroups(); renderChannelList();
       renderPacks();
       if (el.btnFavorite) { el.btnFavorite.textContent = '☆'; el.btnFavorite.classList.remove('fav-on'); }
       if (el.favCount) el.favCount.textContent = '0';
@@ -9401,7 +9604,6 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       else openExternal((state.updateInfo && state.updateInfo.url) || 'https://github.com/4kings6114/IPTV/releases/latest');
     });
     if (el.btnApplySettings) el.btnApplySettings.addEventListener('click', () => {
-      const previousPlaybackProfile = [state.settings.batterySaver, state.settings.buffer, state.settings.maxQuality, state.settings.timeshiftMode].join('|');
       const wasPlaybackActive = isPlaybackActive();
       // Read current control values (in case)
       if (el.settingTheme) state.settings.theme = el.settingTheme.value;
@@ -9462,10 +9664,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       try { renderEpgGuide(); } catch(_) {}
       applyNetworkPreferencesToDesktop();
       applyAntiLagRuntime();
-      const nextPlaybackProfile = [state.settings.batterySaver, state.settings.buffer, state.settings.maxQuality, state.settings.timeshiftMode].join('|');
-      if (wasPlaybackActive && previousPlaybackProfile !== nextPlaybackProfile) {
-        const playingChannel = getChannelByKey(state.playing.channelKey);
-        if (playingChannel) playCurrentSource(playingChannel).catch(() => {});
+      // The controls save on change, so compare with what the running stream was started with.
+      const playingKey = state.playing.channelKey;
+      if (wasPlaybackActive && playingKey && state.playing.profile !== playbackProfile(playingKey)) {
+        playChannelByKey(playingKey, { forceRestart: true, forceSourceIndex: state.playing.sourceIndex });
       }
       if (state.nav === 'settings') renderSettings();
       logEvent('info', 'Settings applied');
@@ -9851,7 +10053,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const attrs = [`tvg-id="${m3uAttribute(channel.tvgId)}"`, `tvg-name="${m3uAttribute(channel.tvgName)}"`,
         `group-title="${m3uAttribute(channel.group)}"`];
       if (channel.logoUrl) attrs.push(`tvg-logo="${m3uAttribute(channel.logoUrl)}"`);
-      lines.push(`#EXTINF:-1 ${attrs.join(' ')},${m3uAttribute(channel.name)}`, String(source.url).trim());
+      lines.push(`#EXTINF:-1 ${attrs.join(' ')},${m3uAttribute(channel.name)}`, ...window.FavoritesExportPolicy.headerLines(source), String(source.url).trim());
     }
     downloadBlob(lines.join('\n') + '\n', '4kings-tv-cleaned-playlist.m3u');
     logEvent('good', `Created cleaned playlist copy: ${merged.size} channel identities; source was not modified`);
@@ -10045,13 +10247,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       notifyPlaybackActive(isPlaybackActive());
     });
     el.video.addEventListener('waiting', () => {
-      recordPlaybackWaiting();
+      // 'waiting' also fires while a stream starts and after a seek; warn only about a real, lasting stall.
+      if (!recordPlaybackWaiting()) return;
       if (state.settings && state.settings.antiLagMode) logEvent('warn', 'Buffering... (anti-lag mode active)');
-      const now = Date.now();
-      if (!el.video.paused && now - (adaptiveState.lastAdviceAt || 0) > 90000) {
+      const stalledRequest = playbackRequestId;
+      setTimeout(() => {
+        const now = Date.now();
+        if (stalledRequest !== playbackRequestId || el.video.paused || el.video.readyState >= 3 || now - (adaptiveState.lastAdviceAt || 0) <= 90000) return;
         adaptiveState.lastAdviceAt = now;
         showToast(state.lang === 'fa' ? 'بافر متوقف شد؛ اتصال را بررسی کنید و در صورت تکرار، کیفیت پایین‌تر یا آینهٔ دیگری را امتحان کنید.' : 'Playback stalled; check the connection, then try lower quality or another mirror if it repeats.', 'warn');
-      }
+      }, 3000);
     });
     el.video.addEventListener('volumechange', syncMuteButton);
     el.video.addEventListener('error', () => {
@@ -10277,7 +10482,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     fetchEpg().catch(()=>{});
     setInterval(sampleResourceUsage, 5000);
     setInterval(tuneAdaptiveQuality, 5000);
-    setInterval(() => { if (shouldPauseBackgroundWork()) return; fetchEpg().catch(()=>{}); }, 6 * 60 * 60 * 1000);
+    // fetchEpg itself skips a guide younger than six hours; checking often catches it when it ages or after playback.
+    setInterval(() => { if (shouldPauseBackgroundWork()) return; fetchEpg().catch(()=>{}); }, 15 * 60 * 1000);
+
+    // "Now" and "next" change while a channel stays open.
+    setInterval(() => {
+      const channel = getChannelByKey(state.playing.channelKey || state.selectedChannelKey);
+      if (!document.hidden && channel && state.epg.loaded) renderEpgForChannel(channel);
+    }, 60 * 1000);
 
     // Playback stats updater
     setInterval(() => {

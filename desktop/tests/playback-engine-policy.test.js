@@ -6,7 +6,7 @@ const os = require('node:os');
 const zlib = require('node:zlib');
 const policy = require('../renderer/playback-engine-policy');
 const importAdapterApi = require('../renderer/import-adapter-api');
-const { patchVlcNativeWindowsHeader } = require('../scripts/patch-vlc-native');
+const { patchVlcNative, REPLACEMENTS } = require('../scripts/patch-vlc-native');
 
 const desktopRoot = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(desktopRoot, 'renderer/app.js'), 'utf8');
@@ -94,7 +94,7 @@ function makeAsyncM3uParser(state, onYield) {
 }
 
 test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
-  assert.equal(packageJson.version, '1.15.2');
+  assert.equal(packageJson.version, '1.15.4');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
   assert.equal(packageJson.engines.node, '>=22.22.2');
@@ -301,7 +301,8 @@ test('active engine indicator localizes direct starts, fallback, and stopped sta
   const failover = app.slice(app.indexOf('function failoverToNextMirror('), app.indexOf('function beginPlaybackAttempt('));
   assert.equal((failover.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 2);
   const playCurrentSource = app.slice(app.indexOf('async function playCurrentSource('), app.indexOf('function playbackTroubleshootingHint('));
-  assert.equal((playCurrentSource.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 4);
+  assert.equal((playCurrentSource.match(/setActivePlaybackEngine\('failed'\)/g) || []).length, 2);
+  assert.equal((playCurrentSource.match(/failoverToNextMirror\(channel, 'invalid stream URL'\)/g) || []).length, 2, 'a bad link moves on to the next mirror');
   const stopPlayback = app.slice(app.indexOf('function stopPlayback('), app.indexOf('function toggleMute('));
   assert.ok(stopPlayback.indexOf("setActivePlaybackEngine('stopped')") > stopPlayback.indexOf("if (state.playing.activeEngine === 'libvlc')"));
 });
@@ -467,21 +468,33 @@ test('Windows build stages only the pinned official VLC runtime and verifies its
   assert.match(workflow, /Download and verify VLC runtime payload[\s\S]*?npm run stage:vlc/);
 });
 
-test('Windows native VLC rebuild applies an idempotent min/max header compatibility patch', t => {
+test('Windows native VLC rebuild patches the addon once, completely, or not at all', t => {
   assert.equal(packageJson.scripts['prerebuild:vlc'], 'node scripts/patch-vlc-native.js');
   const addonRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'electron-vlc-player-fixture-'));
   t.after(() => fs.rmSync(addonRoot, { recursive: true, force: true }));
   const nativeRoot = path.join(addonRoot, 'src', 'native');
   fs.mkdirSync(nativeRoot, { recursive: true });
   fs.writeFileSync(path.join(addonRoot, 'package.json'), JSON.stringify({ version: '1.0.2' }));
-  const sourcePath = path.join(nativeRoot, 'embed_win.cc');
-  fs.writeFileSync(sourcePath, '#define WIN32_LEAN_AND_MEAN\r\n#include <windows.h>\r\nconst size_t copy_len = std::min(len, sizeof(uintptr_t));\r\n');
+  const read = file => fs.readFileSync(path.join(nativeRoot, file), 'utf8');
+  const files = [...new Set(REPLACEMENTS.map(([file]) => file))];
+  const write = skip => files.forEach(file => fs.writeFileSync(path.join(nativeRoot, file),
+    REPLACEMENTS.filter(item => item[0] === file && item !== skip).map(item => item[1]).join('\n// ----\n').replace(/\n/g, '\r\n')));
 
-  assert.equal(patchVlcNativeWindowsHeader(addonRoot), true);
-  const patched = fs.readFileSync(sourcePath, 'utf8');
-  assert.match(patched, /#define NOMINMAX\r\n#define WIN32_LEAN_AND_MEAN\r\n#include <windows\.h>/);
-  assert.equal(patchVlcNativeWindowsHeader(addonRoot), false);
+  // A source that changed in one place is refused before any file is touched.
+  write(REPLACEMENTS.at(-1));
+  const untouched = files.map(read);
+  assert.throws(() => patchVlcNative(addonRoot), /refusing to patch an unknown source layout/);
+  assert.deepEqual(files.map(read), untouched);
+
+  write();
+  assert.equal(patchVlcNative(addonRoot), true);
+  assert.match(read('embed_win.cc'), /#define NOMINMAX\n#define WIN32_LEAN_AND_MEAN\n#include <windows\.h>/);
+  // libVLC's blocking stop runs only on the worker thread, and callbacks never query libVLC.
+  assert.doesNotMatch(read('vlc_binding.cc'), /p_libvlc_media_player_stop/);
+  assert.match(read('vlc_state.cc'), /std::thread\(\[mp, media\]\(\) \{\n    if \(mp && p_libvlc_media_player_stop\)/);
+  assert.doesNotMatch(read('libvlc_dynload.cc') + read('vlc_events.cc'), /p_libvlc_\w+_get_/);
+  assert.equal(patchVlcNative(addonRoot), false);
 
   fs.writeFileSync(path.join(addonRoot, 'package.json'), JSON.stringify({ version: '1.0.3' }));
-  assert.throws(() => patchVlcNativeWindowsHeader(addonRoot), /Review the Windows source patch before upgrading/);
+  assert.throws(() => patchVlcNative(addonRoot), /Review the native source patch before upgrading/);
 });

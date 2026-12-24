@@ -36,10 +36,16 @@ const server = http.createServer((request, response) => {
     response.flushHeaders();
     return;
   }
+  if (mode === 'silent') return; // Accepts the request and never answers it.
+  if (mode === 'segstall' && !String(file).endsWith('.m3u8')) { // The playlist works; no segment ever arrives.
+    response.writeHead(200, { 'Content-Type': 'video/mp2t', 'Access-Control-Allow-Origin': '*' });
+    response.write(fs.readFileSync(path.join(media, path.basename(file || ''))).subarray(0, 188 * 20));
+    return;
+  }
   const target = path.join(media, path.basename(file || ''));
   if (!fs.existsSync(target)) { response.writeHead(404).end(); return; }
   const headers = { 'Content-Type': target.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t' };
-  if (mode === 'cors') headers['Access-Control-Allow-Origin'] = '*';
+  if (mode === 'cors' || mode === 'segstall') headers['Access-Control-Allow-Origin'] = '*';
   response.writeHead(200, headers);
   if (path.basename(target) !== 'raw.ts') { fs.createReadStream(target).pipe(response); return; }
   // Live-like pacing for the raw transport stream.
@@ -60,6 +66,10 @@ const channels = {
   Mpeg2Hls: `${base}/cors/mpeg2.m3u8`,
   RawTs: `${base}/plain/raw.ts`,
   Stalled: `${base}/stall/live.ts`,
+  SilentHls: `${base}/silent/live.m3u8`,
+  HalfHls: `${base}/segstall/h264.m3u8`,
+  UdpTs: 'udp://@127.0.0.1:23456', // Only libVLC can open this kind of link.
+  DeadHost: 'http://10.255.255.1/live.m3u8', // Unroutable: the connection itself never completes.
 };
 const playlist = '#EXTM3U\n' + Object.entries(channels).map(([name, url]) => `#EXTINF:-1 tvg-id="${name}" group-title="E2E",${name}\n${url}`).join('\n') + '\n';
 
@@ -149,6 +159,7 @@ async function run(expression, timeout) {
 
 // The main process owns the window, so a blocked one means a frozen application.
 let worstPing = 0;
+let slowest = 0;
 let pinging = true;
 let frozenAt = '';
 let step = 'start';
@@ -171,7 +182,7 @@ try {
   const saved = JSON.stringify({ lang: 'fa', onboardingComplete: true, activePackId: 'local_e2e', customSources: [{ id: 'local_e2e', name: 'E2E', url: '', content: playlist, _local: true }], settings: { playbackEngine: 'auto' } });
   await run(`localStorage.setItem('4kings_desktop_v1', ${JSON.stringify(saved)}); location.reload(); 1`);
   await sleep(6000);
-  check((await run(`document.querySelectorAll('.channel-item').length`)) === 5, 'local test playlist is listed');
+  check((await run(`document.querySelectorAll('.channel-item').length`)) === Object.keys(channels).length, 'local test playlist is listed');
   note(`libVLC status: ${await run('window.desktopAPI.getLibVlcStatus().then(JSON.stringify)')}`);
 
   const handle = await ps(`(Get-Process | Where-Object { $_.MainWindowTitle -like '4Kings TV*' } | Select-Object -First 1).MainWindowHandle.ToInt64()`);
@@ -235,6 +246,9 @@ try {
     const share = await colour();
     check(share > 15, `${name} shows a picture (coloured ${share}%, engine "${await engine()}"; ${await underPlayer()})`);
   }
+  step = 'libVLC past its start-up timeout';
+  await sleep(10000);
+  check(await colour() > 15, `libVLC keeps playing after its start-up timeout (engine "${await engine()}"; ${await underPlayer()})`);
   await settingsRespond('during playback');
   check(await colour() > 15, `libVLC picture returns after Settings (${await underPlayer()})`);
   step = 'libVLC fullscreen';
@@ -242,12 +256,46 @@ try {
   await run('document.activeElement && document.activeElement.blur()');
   await key();
   check(await colour() > 15 && await run(`document.getElementById('playerVideoWrap').getBoundingClientRect().width > innerWidth * 0.95`), `libVLC fills the window in fullscreen (${await underPlayer()})`);
+  check(await run('innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2'), `the window covers the whole screen (${await run("innerWidth + 'x' + innerHeight + ' of ' + screen.width + 'x' + screen.height")})`);
   await key();
   check(await colour() > 15 && await run(`document.getElementById('playerVideoWrap').getBoundingClientRect().width < innerWidth * 0.95`), `libVLC returns from fullscreen (${await underPlayer()})`);
+  check(await run('innerHeight < screen.height - 20'), 'the window leaves the full screen again');
+  const udp = spawn(ffmpeg, ['-loglevel', 'error', '-re', '-stream_loop', '-1', '-i', path.join(media, 'raw.ts'), '-c', 'copy', '-f', 'mpegts', 'udp://127.0.0.1:23456?pkt_size=1316'], { stdio: 'ignore' });
+  await play('UdpTs');
+  await sleep(14000);
+  check(await colour() > 15, `a UDP stream plays in libVLC (engine "${await engine()}"; ${await underPlayer()})`);
+  udp.kill();
   await play('Stalled');
   await sleep(20000);
   note(`stalled stream: engine "${await engine()}"`);
   await settingsRespond('with a stalled stream');
+  // Channels that no engine can play: HLS.js, then libVLC, then the browser engine. Follow the whole
+  // chain and watch the main process, which owns the window, at every switch.
+  for (const name of ['SilentHls', 'HalfHls', 'DeadHost']) {
+    await play(name);
+    step = `engine chain ${name}`;
+    const seen = [];
+    const started = Date.now();
+    worstPing = 0;
+    while (Date.now() - started < 50000) {
+      const now = await engine();
+      if (seen.at(-1)?.now !== now) seen.push({ now, at: Math.round((Date.now() - started) / 1000) });
+      await sleep(400);
+    }
+    note(`${name}: ${seen.map(item => `${item.at}s ${item.now}`).join(' -> ')}`);
+    check(worstPing < 1500, `${name}: the window keeps responding while engines switch (slowest answer ${worstPing} ms)`);
+    slowest = Math.max(slowest, worstPing);
+    check(/ناموفق/.test(seen.at(-1).now), `${name}: gives up with an error instead of staying black (last engine "${seen.at(-1).now}")`);
+  }
+  // The reported freeze: leave a channel while libVLC is stuck waiting for its first segment.
+  await play('HalfHls');
+  await sleep(14000);
+  note(`leaving HalfHls while the engine is "${await engine()}"`);
+  worstPing = 0;
+  await play('HlsCors');
+  await sleep(7000);
+  check(await colour() > 15 && worstPing < 1500, `the next channel plays after leaving a stuck libVLC stream (slowest answer ${worstPing} ms; ${await underPlayer()})`);
+  slowest = Math.max(slowest, worstPing);
   step = 'fast zapping';
   for (let round = 0; round < 8; round++) for (const name of ['Mpeg2Hls', 'RawTs', 'Stalled', 'HlsCors']) { await play(name); await sleep(round % 2 ? 1500 : 150); }
   step = 'after zapping';
@@ -262,7 +310,8 @@ try {
 pinging = false;
 await Promise.race([pinger, sleep(13000)]);
 check(!frozenAt, `the app never froze${frozenAt ? `, but it did at ${frozenAt}` : ''}`);
-check(worstPing < 2500, `slowest main-process answer ${worstPing} ms`);
+slowest = Math.max(slowest, worstPing);
+check(slowest < 2500, `slowest main-process answer ${slowest} ms`);
 check(exited === null, `the app did not crash${exited === null ? '' : ` (exit ${exited})`}`);
 
 const annotation = text => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');

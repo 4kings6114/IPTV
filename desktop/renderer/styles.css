@@ -904,6 +904,9 @@ html[dir="rtl"] .modal-actions { justify-content: flex-start; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.error { border-color: rgba(251,113,133,0.35); background: rgba(60, 24, 38, 0.94); }
+/* 'bad' and 'warn' are also used by the app and had no style of their own. */
+.toast.bad { border-color: rgba(251,113,133,0.35); background: rgba(60, 24, 38, 0.94); }
+.toast.warn { border-color: rgba(251,191,36,0.40); background: rgba(56, 42, 16, 0.94); }
 .toast.good { border-color: rgba(167,139,250,0.30); background: rgba(20, 52, 54, 0.94); }
 .toast.notice-update, .toast.notice-epg {
   max-width: min(620px, calc(100vw - 32px));

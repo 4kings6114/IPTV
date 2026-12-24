@@ -76,14 +76,21 @@
         const start = parseDate(attribute(match[2], 'start'));
         const stop = parseDate(attribute(match[2], 'stop'));
         const title = firstText(body, 'title');
-        if (!channel || !title || Number.isNaN(start) || Number.isNaN(stop)) continue;
+        if (!channel || !title || Number.isNaN(start)) continue;
         if (!programmes.has(channel)) programmes.set(channel, []);
         programmes.get(channel).push({ s: start, e: stop, t: title, d: firstText(body, 'desc') });
       }
       const channels = [];
       for (const [id, items] of programmes) {
+        items.sort((a, b) => a.s - b.s);
+        // XMLTV allows a programme without a stop time: it lasts until the next one starts.
+        items.forEach((item, index) => {
+          if (!Number.isNaN(item.e)) return;
+          const next = items.slice(index + 1).find(other => other.s > item.s);
+          item.e = Math.min(next ? next.s : item.s + 3600000, item.s + 6 * 3600000);
+        });
         const keys = [...new Set([id, simplifyId(id), ...(names.get(id) || [])].map(normalizeKey).filter(Boolean))];
-        if (keys.length) channels.push({ keys, items: items.sort((a, b) => a.s - b.s) });
+        if (keys.length) channels.push({ keys, items });
       }
       return { channels, count };
     }

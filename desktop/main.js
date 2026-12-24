@@ -25,6 +25,7 @@ let libVlcStatus = { available: false, reason: 'not-initialized' };
 let libVlcIsPlaying = false;
 let libVlcPlayerPromise = null;
 let libVlcSurfaceVisible = false;
+let libVlcProgressReported = false;
 let libVlcRequestId = 0;
 
 const MEDIA_EXT_RE = /\.(m3u8?|ts|m4s|mp4|mkv|aac|mp3|vtt|key)(\?|#|$)/i;
@@ -197,6 +198,15 @@ async function createLibVlcPlayer() {
         }
       });
     }
+    // libVLC reports "playing" as soon as a stream opens, even if no picture or sound ever follows.
+    // Only a moving clock proves playback; tell the page once per stream.
+    player.on('timeChanged', () => {
+      if (libVlcProgressReported) return;
+      libVlcProgressReported = true;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('libvlc-playback-event', { event: 'progress' });
+      }
+    });
     return player;
   } catch (error) {
     try { if (player) player.destroy(); } catch (_) { /* best effort */ }
@@ -459,13 +469,16 @@ ipcMain.handle('get-libvlc-status', (event) => {
   return { ...libVlcStatus, playing: libVlcIsPlaying };
 });
 
+// Network streams only: libVLC must never be handed a local file or capture device by a playlist.
+const LIBVLC_PROTOCOLS = ['http:', 'https:', 'rtsp:', 'rtmp:', 'udp:', 'rtp:'];
+
 ipcMain.handle('libvlc-play', async (event, payload = {}) => {
   if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
   if (!libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
   const source = String(payload.url || '');
   let parsed;
   try { parsed = new URL(source); } catch (_) { return { ok: false, error: 'Invalid stream URL.' }; }
-  if (!['http:', 'https:'].includes(parsed.protocol)) return { ok: false, error: 'Unsupported stream URL.' };
+  if (!LIBVLC_PROTOCOLS.includes(parsed.protocol)) return { ok: false, error: 'Unsupported stream URL.' };
 
   const mediaOptions = [':network-caching=2500'];
   const userAgent = cleanVlcHeader(payload.userAgent);
@@ -478,6 +491,7 @@ ipcMain.handle('libvlc-play', async (event, payload = {}) => {
   if (requestId !== libVlcRequestId) return { ok: false, error: 'Playback request was replaced.' };
   try {
     libVlcIsPlaying = false;
+    libVlcProgressReported = false;
     player.setSource(source, { mediaOptions });
     return { ok: true };
   } catch (_) {
@@ -507,13 +521,22 @@ ipcMain.handle('libvlc-control', (event, payload = {}) => {
   }
 });
 
+// The addon's page fullscreen only fills the window. Take the window itself to the full screen too, like
+// the other engines do, and give it back in the state it had.
+let windowWasFullscreen = false;
+async function setLibVlcFullscreen(on) {
+  if (on) windowWasFullscreen = mainWindow.isFullScreen();
+  await libVlcPlayer.setPageFullscreen(on);
+  if (!windowWasFullscreen) mainWindow.setFullScreen(on);
+  libVlcPlayer.notifyLayoutChange();
+}
+
 ipcMain.handle('libvlc-toggle-page-fullscreen', async (event) => {
   if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
   if (!libVlcPlayer || !libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
   try {
     const fullscreen = !libVlcPlayer.isPageFullscreen();
-    await libVlcPlayer.setPageFullscreen(fullscreen);
-    libVlcPlayer.notifyLayoutChange();
+    await setLibVlcFullscreen(fullscreen);
     return { ok: true, fullscreen };
   } catch (_) {
     return { ok: false, error: 'Could not update embedded video fullscreen layout.' };
@@ -529,7 +552,7 @@ ipcMain.handle('libvlc-exit-fullscreen', async (event) => {
       await libVlcPlayer.setFullScreen(false);
       handled = true;
     } else if (libVlcPlayer.isPageFullscreen()) {
-      await libVlcPlayer.setPageFullscreen(false);
+      await setLibVlcFullscreen(false);
       handled = true;
     }
     if (handled) libVlcPlayer.notifyLayoutChange();
@@ -667,7 +690,9 @@ ipcMain.handle('download-verified-update', async (event, payload = {}) => {
     return { ok: false, error: 'Update assets are not from the official release.' };
   }
   const sender = event.sender;
-  const checksumText = await downloadSmallUpdateAsset(checksumUrl, 64 * 1024);
+  let checksumText;
+  try { checksumText = await downloadSmallUpdateAsset(checksumUrl, 64 * 1024); }
+  catch (error) { return { ok: false, error: String(error && error.message || error) }; }
   const escapedName = installerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const checksumMatch = checksumText.match(new RegExp(`^([a-f0-9]{64})\\s+${escapedName}\\s*$`, 'im'));
   if (!checksumMatch) return { ok: false, error: 'Installer checksum is missing from SHA256SUMS.txt.' };
@@ -759,15 +784,15 @@ ipcMain.handle('open-external', async (event, url) => {
   return { ok: false };
 });
 
-ipcMain.handle('toggle-fullscreen', () => {
-  if (!mainWindow) return false;
+ipcMain.handle('toggle-fullscreen', (event) => {
+  if (!mainWindow || !isTrustedRenderer(event)) return false;
   const next = !mainWindow.isFullScreen();
   mainWindow.setFullScreen(next);
   return next;
 });
 
-ipcMain.handle('toggle-always-on-top', () => {
-  if (!mainWindow) return false;
+ipcMain.handle('toggle-always-on-top', (event) => {
+  if (!mainWindow || !isTrustedRenderer(event)) return false;
   const next = !mainWindow.isAlwaysOnTop();
   mainWindow.setAlwaysOnTop(next, 'floating');
   return next;
@@ -778,26 +803,27 @@ ipcMain.handle('get-always-on-top', () => {
   return mainWindow.isAlwaysOnTop();
 });
 
-ipcMain.handle('minimize-window', () => {
-  if (!mainWindow) return false;
+ipcMain.handle('minimize-window', (event) => {
+  if (!mainWindow || !isTrustedRenderer(event)) return false;
   mainWindow.minimize();
   return true;
 });
 
-ipcMain.handle('hide-window', () => {
-  if (!mainWindow) return false;
+ipcMain.handle('hide-window', (event) => {
+  if (!mainWindow || !isTrustedRenderer(event)) return false;
   mainWindow.hide();
   return true;
 });
 
-ipcMain.handle('show-window', () => {
-  if (!mainWindow) return false;
+ipcMain.handle('show-window', (event) => {
+  if (!mainWindow || !isTrustedRenderer(event)) return false;
   mainWindow.show();
   mainWindow.focus();
   return true;
 });
 
-ipcMain.handle('quit-app', () => {
+ipcMain.handle('quit-app', (event) => {
+  if (!isTrustedRenderer(event)) return false;
   isQuitting = true;
   app.quit();
   return true;
@@ -848,7 +874,7 @@ ipcMain.handle('set-playback-active', (event, active) => {
 });
 ipcMain.handle('open-in-vlc', async (event, url) => {
   if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
-  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
+  if (typeof url !== 'string' || !/^(?:https?|rtsp|rtmp|udp|rtp):\/\//i.test(url)) return { ok: false, error: 'Invalid URL' };
   // Best-effort: try common VLC paths, else fall back to shell.openExternal
   const candidates = process.platform === 'win32'
     ? [
@@ -874,6 +900,7 @@ ipcMain.handle('open-in-vlc', async (event, url) => {
     } catch (_) { /* try next */ }
   }
   // Fallback
+  if (!/^https?:/i.test(url)) return { ok: false, error: 'VLC was not found.' };
   try {
     await shell.openExternal(url);
     return { ok: true, fallback: true };

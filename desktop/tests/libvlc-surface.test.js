@@ -60,3 +60,32 @@ test('libVLC is loaded only when a stream needs it', () => {
   assert.equal(main.match(/ensureLibVlcPlayer\(\)/g).length, 2);
   assert.match(main, /'libvlc-play'[\s\S]*?await ensureLibVlcPlayer\(\)[\s\S]*?requestId !== libVlcRequestId/);
 });
+
+test('a libVLC stream that opens but never moves still reaches the start-up timeout', () => {
+  const from = app.indexOf('  function handleLibVlcPlaybackEvent(');
+  const to = app.indexOf('  function updateEmbeddedEngineStatus(', from);
+  assert.ok(from !== -1 && to !== -1);
+  const calls = [];
+  const context = {
+    state: { playing: { activeEngine: 'libvlc' } }, el: { btnPlayPause: {} }, libVlcIsPlaying: false,
+    clearLibVlcStartupWatchdog: () => calls.push('watchdog cleared'),
+    finishPlaybackAttempt: status => calls.push(status),
+    setPlayStatsFreshness() {}, recordPlaybackResumed() {}, recordPlaybackPaused() {}, notifyPlaybackActive() {},
+  };
+  const handle = vm.runInNewContext(`${app.slice(from, to)}; handleLibVlcPlaybackEvent`, context);
+  handle({ event: 'playing' });
+  assert.deepEqual(calls, []);
+  handle({ event: 'progress' });
+  assert.deepEqual(calls, ['watchdog cleared', 'playing']);
+  assert.match(main, /libVlcProgressReported = false;\n    player\.setSource\(/);
+});
+
+test('the bundled hls.js accepts every option and event the player uses', () => {
+  const Hls = require('../renderer/hls.min.js');
+  const policy = require('../renderer/buffer-profile-policy.js');
+  assert.equal(Hls.version, '1.7.5');
+  for (const options of [{}, { weakNetwork: true }, { antiLag: true }, { timeshiftMode: 'ram' }]) {
+    for (const key of Object.keys(policy.getHlsBufferConfig(options).hlsOptions)) assert.ok(key in Hls.DefaultConfig, key);
+  }
+  for (const [, name] of app.matchAll(/window\.Hls\.Events\.([A-Z_]+)/g)) assert.ok(Hls.Events[name], name);
+});

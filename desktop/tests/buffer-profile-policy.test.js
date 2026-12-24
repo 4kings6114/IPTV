@@ -17,7 +17,10 @@ test('weak-network, anti-lag, battery-saver, and RAM timeshift constraints remai
   const weak = policy.getHlsBufferConfig({ profile: 'high', weakNetwork: true });
   assert.equal(weak.effectiveProfile, 'low');
   assert.ok(weak.hlsOptions.maxBufferLength <= 12);
-  assert.equal(weak.hlsOptions.fragLoadingMaxRetry, 0);
+  for (const profile of ['low', 'medium', 'high']) {
+    const { hlsOptions } = policy.getHlsBufferConfig({ profile, weakNetwork: profile === 'medium' });
+    assert.ok(hlsOptions.fragLoadingMaxRetry >= 2 && hlsOptions.levelLoadingMaxRetry >= 2, 'one failed segment must not end playback');
+  }
   const antiLag = policy.getHlsBufferConfig({ profile: 'high', antiLag: true });
   assert.equal(antiLag.hlsOptions.backBufferLength, 10);
   assert.equal(antiLag.hlsOptions.fragLoadingTimeOut, 5000);
