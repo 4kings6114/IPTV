@@ -140,6 +140,7 @@ function tick() { return new Promise(resolve => setTimeout(resolve, 0)); }
   assert.ok(payload.includes(`script-src 'sha256-${hash}'`));
   // Verify new UX upgrades: theme toggle, offline SVG QR dialog, TV Guide panel, sorting, group editor, localStorage opt-in.
   assert.ok($('app-setup-guide'));
+  assert.ok(document.querySelector('a[href="guide.html"]'), 'full Persian user guide linked from dashboard');
   assert.match($('guide-grid').textContent, /Current programme/);
   assert.match($('guide-grid').textContent, /India programme/);
   $('theme-toggle').click();

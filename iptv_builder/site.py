@@ -284,10 +284,15 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
     if hls_player.is_file():
         atomic_write(destination / "hls.min.js", hls_player.read_text(encoding="utf-8"))
         report["site"]["hls_player"] = True
+    # Script-free Persian end-user guide (TiviMate/VLC/Smarters/Kodi/...).
+    from .user_guide import render_user_guide
+
+    report["site"]["user_guide"] = "guide.html"
     public_report = {key: value for key, value in report.items() if key != "editor"}
     atomic_write(destination / "build_report.json", compact_json_text(public_report))
     atomic_write(destination / "last_run.json", json_text(telemetry))
     atomic_write(destination / "index.html", render_dashboard(report))
+    atomic_write(destination / "guide.html", render_user_guide(public_report))
     atomic_write(destination / ".nojekyll", "")
     atomic_write(
         destination / "robots.txt",
