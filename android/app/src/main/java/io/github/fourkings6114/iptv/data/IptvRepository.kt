@@ -479,6 +479,11 @@ class IptvRepository(
         count
     }
 
+    /** Small favorites-only JSON shared with 4Kings TV Desktop (Windows). */
+    suspend fun exportSharedFavoritesJson(): String = withContext(Dispatchers.IO) {
+        BackupJsonCodec.exportSharedFavorites(db, BuildConfig.VERSION_NAME)
+    }
+
     // ---- v0.4.5: User-defined custom M3U / XMLTV sources ----
 
     fun getCustomSourcesSync(): List<CustomSource> =

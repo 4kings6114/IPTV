@@ -315,6 +315,28 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val exportSharedFavoritesLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument("application/json")
+            ) { uri ->
+                if (uri != null) {
+                    scope.launch {
+                        val lang = vm.state.value.settings.language
+                        runCatching {
+                            val json = vm.exportSharedFavoritesJson()
+                            val output = contentResolver.openOutputStream(uri)
+                                ?: throw java.io.IOException("Could not open favorites destination")
+                            output.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        }.onFailure {
+                            Toast.makeText(
+                                this@MainActivity,
+                                trLang(lang, "ذخیرهٔ فایل علاقه‌مندی‌ها ناموفق بود؛ مقصد را بررسی کنید.", "Could not save the favorites file; check the destination."),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
+                }
+            }
+
             val importLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.OpenDocument()
             ) { uri ->
@@ -981,6 +1003,7 @@ class MainActivity : ComponentActivity() {
                                             importLauncher.launch(arrayOf("application/json", "text/plain"))
                                         }
                                     },
+                                    onExportSharedFavorites = { exportSharedFavoritesLauncher.launch("4kings-favorites-shared.json") },
                                     onSetParentalPin = {
                                         if (state.settings.hasParentalPin && !state.parentalUnlocked) {
                                             pinErrorMsg = null

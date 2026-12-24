@@ -104,6 +104,7 @@ fun HubSettingsScreen(
     onOpenUrl: (String) -> Unit,
     onExportFavorites: () -> Unit,
     onImportFavorites: () -> Unit,
+    onExportSharedFavorites: () -> Unit,
     onSetParentalPin: () -> Unit,
     onClearParentalPin: () -> Unit,
     onLockParentalNow: () -> Unit,
@@ -831,6 +832,27 @@ fun HubSettingsScreen(
                         Text(tr("بازیابی JSON", "Import JSON"), color = palette.textPrimary)
                     }
                 }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onExportSharedFavorites,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Icon(AppIcons.Upload, null, tint = palette.accent, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        tr("خروجی مشترک علاقه‌مندی‌ها (برای ویندوز)", "Export shared favorites (for Windows)"),
+                        color = palette.textPrimary,
+                    )
+                }
+                Text(
+                    text = tr(
+                        "فایل سبک فقط‌علاقه‌مندی برای انتقال بین اندروید و 4Kings TV Desktop؛ واردکردن آن (اینجا یا در ویندوز) علاقه‌مندی‌های فعلی را نگه می‌دارد و فقط موارد جدید را اضافه می‌کند.",
+                        "A small favorites-only file to move favorites between Android and 4Kings TV Desktop. Importing it (here or on Windows) keeps existing favorites and only adds new ones.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textMuted,
+                )
             }
         }
 

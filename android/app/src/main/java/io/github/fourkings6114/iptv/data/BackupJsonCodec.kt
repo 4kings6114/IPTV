@@ -13,6 +13,11 @@ object BackupJsonCodec {
     const val CURRENT_SCHEMA = 6
     const val MAX_BACKUP_BYTES = 2 * 1024 * 1024
 
+    /** Small cross-platform favorites-only file shared with 4Kings TV Desktop (Windows). */
+    const val SHARED_FAVORITES_FORMAT = "4kings-tv-favorites"
+    const val SHARED_FAVORITES_SCHEMA = 1
+    const val MAX_SHARED_FAVORITES = 5000
+
     fun validateSize(raw: String) {
         require(raw.length <= MAX_BACKUP_BYTES && raw.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_BYTES) {
             "Backup exceeds 2 MiB safety limit"
@@ -114,8 +119,80 @@ object BackupJsonCodec {
         return obj.toString(2).also(::validateSize)
     }
 
+    /**
+     * Pure builder for the small cross-platform favorites file (Android <-> Windows).
+     * Only channel keys travel; names/URLs stay device-local on purpose.
+     */
+    fun buildSharedFavorites(
+        keys: Collection<String>,
+        appVersion: String,
+        platform: String,
+        exportedAtMs: Long,
+    ): String {
+        val arr = JSONArray()
+        val seen = LinkedHashSet<String>()
+        for (raw in keys) {
+            val key = raw.trim()
+            if (key.isEmpty() || key.length > 256) continue
+            if (!seen.add(key)) continue
+            arr.put(key)
+            if (seen.size >= MAX_SHARED_FAVORITES) break
+        }
+        val obj = JSONObject().apply {
+            put("format", SHARED_FAVORITES_FORMAT)
+            put("schema", SHARED_FAVORITES_SCHEMA)
+            put("app", "4Kings TV")
+            put("platform", platform)
+            put("version", appVersion)
+            put("exported_at_ms", exportedAtMs)
+            put("favorites", arr)
+        }
+        return obj.toString(2).also(::validateSize)
+    }
+
+    fun exportSharedFavorites(db: LocalDatabase, appVersion: String): String =
+        buildSharedFavorites(db.getFavoriteKeys(), appVersion, "android", System.currentTimeMillis())
+
+    /**
+     * Pure parser for the shared favorites format. Returns the cleaned key list when [raw]
+     * is a shared-favorites file, null when it is some other JSON (e.g. a full backup).
+     */
+    fun parseSharedFavorites(raw: String): List<String>? {
+        val obj = try {
+            JSONObject(raw)
+        } catch (_: Exception) {
+            return null
+        }
+        if (obj.optString("format") != SHARED_FAVORITES_FORMAT) return null
+        val schema = obj.optInt("schema", 1)
+        require(schema in 1..SHARED_FAVORITES_SCHEMA) { "Unsupported shared favorites schema" }
+        val arr = obj.optJSONArray("favorites")
+            ?: throw IllegalArgumentException("Invalid shared favorites JSON")
+        val keys = ArrayList<String>(arr.length())
+        val seen = HashSet<String>(arr.length())
+        for (i in 0 until arr.length()) {
+            val key = arr.optString(i, "").trim()
+            if (key.isEmpty() || key.length > 256) continue
+            if (seen.add(key)) keys.add(key)
+            if (keys.size >= MAX_SHARED_FAVORITES) break
+        }
+        return keys
+    }
+
     fun import(db: LocalDatabase, raw: String): Int {
         validateSize(raw)
+        // Cross-platform favorites file (Android <-> Windows): merge, never replace,
+        // so importing from the other device cannot wipe local favorites.
+        parseSharedFavorites(raw)?.let { shared ->
+            val merged = LinkedHashSet(db.getFavoriteKeys())
+            val before = merged.size
+            for (key in shared) {
+                merged.add(key)
+                if (merged.size >= MAX_SHARED_FAVORITES * 4) break
+            }
+            db.replaceFavorites(merged)
+            return merged.size - before
+        }
         val obj = JSONObject(raw)
         require(obj.optInt("schema", 1) in 1..CURRENT_SCHEMA) { "Unsupported backup schema" }
         val arr = obj.optJSONArray("favorites") ?: obj.optJSONArray("channels")
