@@ -11,7 +11,8 @@ object RepoCatalog {
     const val userGuidePagePath: String = "guide.html"
 
     const val MAIN_EPG_PATH = "epg/guide.xml.gz"
-    const val INDIAN_EPG_PATH = "epg/indian-guide.xml.gz"
+    const val INDIAN_EPG_PATH = "indian/guide.xml.gz"
+    const val EASTASIA_EPG_PATH = "eastasia/guide.xml.gz"
     const val COVERAGE_JSON_PATH = "epg/coverage.json"
     const val BUILD_SUMMARY_PATH = "build_summary.json"
     const val LOGO_MANIFEST_PATH = "logos/manifest.json"
@@ -340,6 +341,23 @@ object RepoCatalog {
             badge = "IN",
             startColor = 0xFFF59E0B,
             endColor = 0xFF16A34A,
+        ),
+
+        // Dedicated East Asia pack (Korea, Taiwan, Thailand, Hong Kong, China, Japan, Mongolia)
+        PlaylistPack(
+            id = "eastasia",
+            path = "eastasia/playlist.m3u",
+            alternativesPath = "eastasia/playlist-alternatives.m3u",
+            backupPath = "eastasia/playlist-backup.m3u",
+            epgPath = EASTASIA_EPG_PATH,
+            category = PackCategory.REGIONAL,
+            titleFa = "پکیج شبکه‌های شرق آسیا",
+            titleEn = "East Asia Pack",
+            subtitleFa = "کرهٔ جنوبی، تایوان، تایلند، هنگ‌کنگ، چین، ژاپن و مغولستان با EPG اختصاصی",
+            subtitleEn = "Korea, Taiwan, Thailand, Hong Kong, China, Japan & Mongolia with EPG",
+            badge = "EA",
+            startColor = 0xFFEF4444,
+            endColor = 0xFFF97316,
         ),
     )
 

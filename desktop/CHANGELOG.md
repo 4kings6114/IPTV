@@ -1,5 +1,10 @@
 # 4Kings TV Desktop changelog
 
+## 1.15.5 — Windows release
+
+Playlists
+- New "East Asia" regional pack: channels of South Korea, Taiwan, Thailand, Hong Kong, China, Japan and Mongolia, grouped by country with Persian labels and a dedicated EPG guide. The main playlist is unchanged.
+
 ## 1.15.4 — Windows release
 
 Playback
