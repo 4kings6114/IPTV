@@ -43,6 +43,14 @@ def stage(root: Path) -> bool:
     ):
         (site / "indian").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(indian_guide, site / "indian/guide.xml.gz")
+    eastasia_guide = source / "eastasia-guide.xml.gz"
+    if (
+        eastasia_guide.is_file()
+        and report.get("eastasia_sha256")
+        and report.get("eastasia_sha256") == file_digest(eastasia_guide)
+    ):
+        (site / "eastasia").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(eastasia_guide, site / "eastasia/guide.xml.gz")
     return True
 
 

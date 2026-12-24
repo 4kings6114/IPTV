@@ -809,6 +809,43 @@ def round5_probe():
                 print(f"  [{kw}]:", body[max(0, i - 150):i + 250].replace("\n", " ").replace("\r", " ")[:400])
 
 
+EASTASIA_COUNTRIES = ("kr", "tw", "th", "hk", "cn", "jp", "mn")
+
+
+def eastasia_probe():
+    """Verify candidate East Asia playlist sources and regional EPG guides."""
+    print("== iptv-org country playlists ==")
+    for cc in EASTASIA_COUNTRIES:
+        url = f"https://iptv-org.github.io/iptv/countries/{cc}.m3u"
+        status, body = fetch(url, max_bytes=4_000_000)
+        if status == 200 and "#EXTINF" in body:
+            count = body.count("#EXTINF")
+            sample = re.findall(r"#EXTINF[^,]*,(.+)", body)[:4]
+            print(f"{cc}: {status} channels={count} sample={sample}")
+        else:
+            print(f"{cc}: {status} body[:80]={body[:80]!r}")
+    print("== epgshare01 ripper candidates ==")
+    for suffix in ("KR1", "KR2", "JP1", "JP2", "TW1", "TW2", "HK1", "TH1", "CN1", "MN1"):
+        url = f"https://epgshare01.online/epgshare01/epg_ripper_{suffix}.xml.gz"
+        status, body = fetch(url, max_bytes=1_500_000)
+        if status == 200:
+            channels = body.count("<channel ")
+            progs = body.count("<programme ")
+            print(f"{suffix}: {status} channels~{channels} programmes~{progs}")
+        else:
+            print(f"{suffix}: {status} {body[:60]!r}")
+    print("== iptv-epg.org country guides ==")
+    for cc in EASTASIA_COUNTRIES:
+        url = f"https://iptv-epg.org/files/epg-{cc}.xml.gz"
+        status, body = fetch(url, max_bytes=3_000_000)
+        if status == 200:
+            channels = body.count("<channel ")
+            ids = re.findall(r'<channel id="([^"]+)"', body)[:6]
+            print(f"{cc}: {status} channels~{channels} ids={ids}")
+        else:
+            print(f"{cc}: {status} {body[:60]!r}")
+
+
 def round6_probe():
     today = datetime.datetime.now(datetime.timezone.utc).date()
     print("\n=== VOA full schedule item markup ===")
@@ -887,6 +924,8 @@ if __name__ == "__main__":
             round5_probe()
         if which in ("all", "round6"):
             round6_probe()
+        if which == "eastasia":
+            eastasia_probe()
     except Exception:  # noqa: BLE001
         lines.append("PROBE CRASH: " + traceback.format_exc())
     finally:

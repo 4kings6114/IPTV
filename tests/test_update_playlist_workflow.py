@@ -155,6 +155,7 @@ class UpdatePlaylistWorkflowContractTests(unittest.TestCase):
         self.assertIn("health_rechecked", summary)
         guide = (ROOT / "tools/stage_pages_guide.py").read_text(encoding="utf-8")
         self.assertIn("indian-guide.xml.gz", guide)
+        self.assertIn("eastasia-guide.xml.gz", guide)
         self.assertIn("guide.xml.gz", guide)
         self.assertIn("coverage.json", guide)
         timing = self.workflow.split("- name: Timing and freshness summary", 1)[1]

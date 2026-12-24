@@ -61,6 +61,57 @@ def stage_indian(root: Path, destination: Path) -> list[dict]:
     return items
 
 
+
+def stage_eastasia(root: Path, destination: Path) -> list[dict]:
+    """Copy the independent East Asia list separately; never merge into main data."""
+    directory = root / "eastasia"
+    if directory.is_symlink() or not directory.is_dir():
+        return []
+    items = []
+    for name in (
+        "playlist.m3u",
+        "playlist-alternatives.m3u",
+        "playlist-backup.m3u",
+        "playlist-stable.m3u",
+        "favorites.m3u",
+    ):
+        path = directory / name
+        if path.is_symlink() or not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+            parsed = parse(text)
+            if not parsed:
+                continue
+            validate_output(text, len(parsed))
+            channels = [channel for channel in parsed if exportable_channel(channel)]
+            header = next(iter(text.splitlines()), "")
+            guides = tuple(
+                url
+                for url in attributes(header).get("url-tvg", "").split(",")
+                if url and not sensitive_url(url)
+            )
+            output = render_m3u(channels, guides)
+            validate_output(output, len(channels))
+            atomic_write(destination / "eastasia" / name, output)
+            if name == "playlist.m3u":
+                items = [
+                    {
+                        "name": c.name,
+                        "identity": c.identity,
+                        "group": c.group,
+                        "country": c.attrs.get("tvg-country", ""),
+                        "language": c.attrs.get("tvg-language", ""),
+                        "tvg_id": c.attrs.get("tvg-id", ""),
+                    }
+                    for c in channels
+                ]
+        except (OSError, UnicodeError, ValueError):
+            # An invalid independent list must not block the main Pages release.
+            continue
+    return items
+
+
 def guide_programmes(directory: Path, ids: set[str], now=None) -> dict:
     """Read the digest-verified local project guide, retaining at most 8 shows per ID.
 

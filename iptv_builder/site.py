@@ -15,7 +15,7 @@ from .privacy import exportable_channel, public_data, sensitive_url
 from .project_epg import file_digest
 from .publication import write_manifest
 from .simple_export import export as export_simple
-from .site_extras import guide_programmes, stage_indian
+from .site_extras import guide_programmes, stage_eastasia, stage_indian
 from .storage import atomic_write, compact_json_text, json_text, read_json
 
 BASE_PLAYLISTS = (
@@ -126,6 +126,7 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
         atomic_write(destination / name, rendered)
     # Dashboard enrichment is read-only and separate from the primary playlist.
     indian = stage_indian(root, destination)
+    eastasia = stage_eastasia(root, destination)
     report["site"]["indian_category_playlists"] = [
         f"indian/{name}"
         for name in ("movies.m3u", "music.m3u", "favorites.m3u")
@@ -233,9 +234,24 @@ def stage_site(root: Path, runtime_path: Path, destination: Path, preview: bool 
                 and cov.get("indian_sha256") == file_digest(indian_guide)
             ):
                 report["site"]["indian_guide_file"] = "indian/guide.xml.gz"
+            eastasia_guide = epg_dir / "eastasia-guide.xml.gz"
+            if (
+                not eastasia_guide.is_symlink()
+                and eastasia_guide.is_file()
+                and cov.get("eastasia_sha256")
+                and cov.get("eastasia_sha256") == file_digest(eastasia_guide)
+                and (destination / "eastasia/playlist.m3u").is_file()
+            ):
+                report["site"]["eastasia_guide_file"] = "eastasia/guide.xml.gz"
         except (OSError, UnicodeError, ValueError, TypeError):
             pass
     report["indian_catalog"] = indian
+    report["eastasia_catalog"] = eastasia
+    report["site"]["eastasia_playlists"] = [
+        f"eastasia/{name}"
+        for name in ("playlist.m3u", "playlist-alternatives.m3u", "playlist-stable.m3u")
+        if (destination / "eastasia" / name).is_file()
+    ]
     report["site"]["indian_alternatives"] = (
         destination / "indian/playlist-alternatives.m3u"
     ).is_file()

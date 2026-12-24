@@ -57,6 +57,19 @@ SOURCES = (
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/it.xml.gz",
     "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/SamsungTVPlus/es.xml.gz",
     # Lower-priority gap-fillers: existing verified channels keep their source.
+    # East Asia regional guides feed the compact eastasia/guide.xml.gz; the main
+    # and Indian playlists contain none of these ids, so they stay unaffected.
+    "https://iptv-epg.org/files/epg-kr.xml.gz",
+    "https://iptv-epg.org/files/epg-tw.xml.gz",
+    "https://iptv-epg.org/files/epg-th.xml.gz",
+    "https://iptv-epg.org/files/epg-hk.xml.gz",
+    "https://iptv-epg.org/files/epg-cn.xml.gz",
+    "https://iptv-epg.org/files/epg-jp.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_KR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_JP1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_JP2.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_HK1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_MN1.xml.gz",
     "https://raw.githubusercontent.com/wizakorhd/iptv/main/guide.xml.gz",
     "https://raw.githubusercontent.com/kozmali/sk-cz-epg/main/epg.xml.gz",
     "https://raw.githubusercontent.com/acidjesuz/epg-pl-pjm4h/main/pl_guide.xml.gz",
@@ -528,34 +541,39 @@ def create(paths, destination, sources=SOURCES, now=None, fetch=download):
             guide.write(b"</tv>\n")
         # The digest lets staging detect a crash between the two atomic replacements.
         report["sha256"] = file_digest(output)
-        # Also build a compact Indian-only XMLTV guide when Indian channels matched.
-        indian_ids = groups.get("indian", set()) & selected
-        if indian_ids:
-            indian_out = temp / "indian-guide.xml.gz"
+        # Also build compact region-only XMLTV guides when their channels matched.
+        for region, generator in (
+            ("indian", "IPTV Project Indian EPG"),
+            ("eastasia", "IPTV Project East Asia EPG"),
+        ):
+            region_ids = groups.get(region, set()) & selected
+            if not region_ids:
+                continue
+            region_out = temp / f"{region}-guide.xml.gz"
             with (
-                indian_out.open("wb") as raw_in,
-                gzip.GzipFile(filename="", mode="wb", fileobj=raw_in, mtime=0) as in_guide,
+                region_out.open("wb") as raw_in,
+                gzip.GzipFile(filename="", mode="wb", fileobj=raw_in, mtime=0) as region_guide,
                 gzip.open(output, "rb") as src_guide,
             ):
-                in_guide.write(
+                region_guide.write(
                     b'<?xml version="1.0" encoding="UTF-8"?>\n'
-                    b'<tv generator-info-name="IPTV Project Indian EPG">\n'
+                    + f'<tv generator-info-name="{generator}">\n'.encode()
                 )
-                for identifier in sorted(indian_ids):
+                for identifier in sorted(region_ids):
                     channel = ET.Element("channel", {"id": identifier})
                     ET.SubElement(channel, "display-name").text = requested[identifier]["name"]
-                    in_guide.write(ET.tostring(channel, encoding="utf-8") + b"\n")
+                    region_guide.write(ET.tostring(channel, encoding="utf-8") + b"\n")
                 for _, elem in ET.iterparse(src_guide, events=("end",)):
                     if elem.tag == "programme":
-                        if elem.attrib.get("channel") in indian_ids:
-                            in_guide.write(ET.tostring(elem, encoding="utf-8") + b"\n")
+                        if elem.attrib.get("channel") in region_ids:
+                            region_guide.write(ET.tostring(elem, encoding="utf-8") + b"\n")
                         elem.clear()
                     elif elem.tag == "channel":
                         elem.clear()
-                in_guide.write(b"</tv>\n")
-            report["indian_sha256"] = file_digest(indian_out)
-            report["indian_covered"] = len(indian_ids)
-            os.replace(indian_out, destination / "indian-guide.xml.gz")
+                region_guide.write(b"</tv>\n")
+            report[f"{region}_sha256"] = file_digest(region_out)
+            report[f"{region}_covered"] = len(region_ids)
+            os.replace(region_out, destination / f"{region}-guide.xml.gz")
         # Gzip is fully finalized before replacement; last known good survives failures.
         os.replace(output, destination / "guide.xml.gz")
         atomic_write(destination / "coverage.json", json_text(report))
@@ -566,11 +584,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--main", type=Path, default=Path("playlist.m3u"))
     parser.add_argument("--indian", type=Path, default=Path("indian/playlist.m3u"))
+    parser.add_argument("--eastasia", type=Path, default=Path("eastasia/playlist.m3u"))
     parser.add_argument("--output", type=Path, default=Path(".cache/iptv/project-epg"))
     args = parser.parse_args(argv)
     try:
         report = create(
-            {"main": args.main, "indian": args.indian},
+            {"main": args.main, "indian": args.indian, "eastasia": args.eastasia},
             args.output,
             sources=SOURCES + (TELEWEBION_EPG_SOURCE,),
         )

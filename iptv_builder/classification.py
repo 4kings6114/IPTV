@@ -539,6 +539,10 @@ def prepare_channels(
                 or metadata.get("category")
                 or attrs.get("group-title", ""),
             )
+        # Region-scoped builds (e.g. East Asia) group channels by country with a
+        # Persian label instead of the topic classification. Inactive by default.
+        if code and code in settings.country_groups:
+            group = g.COUNTRY_GROUP_LABELS.get(code, group)
         # Resolve conflicting classifications across duplicate source entries:
         # explicit group override > manual group > upstream/override language
         # > source language hint > name-only inference.
