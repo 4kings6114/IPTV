@@ -151,7 +151,7 @@ MENU = {
         ["👶 کودک", "🇮🇳 هندی"],
         ["📺 الآن در پخش", "📅 برنامهٔ امروز", "🎲 شبکه تصادفی"],
         ["⭐ علاقه‌مندی‌ها", "🚨 هشدارها"],
-        ["🔄 آخرین تغییرات", "📈 روند"],
+        ["🔄 آخرین تغییرات", "📈 روند", "🫀 پایداری"],
         ["📊 آمار", "✅ وضعیت ساخت"],
         ["📺 گزارش EPG", "🩺 سلامت لینک‌ها"],
         ["📶 پروفایل‌ها", "🔁 با جایگزین"],
@@ -1059,6 +1059,92 @@ def schedule_view(catalog, query, now_epoch=None, max_lines=14):
         shown += 1
     if truncated:
         lines.append(f"\n… و {truncated} برنامهٔ دیگر در راهنما")
+    return "\n".join(lines)
+
+
+def _uptime_parts(row):
+    """Validated (percent, observed_days, observations, score) for a catalog row."""
+    up = row.get("uptime") if isinstance(row, dict) else None
+    rel = row.get("reliability") if isinstance(row, dict) else None
+    percent = up.get("percent") if isinstance(up, dict) else None
+    days = up.get("observed_days", 0) if isinstance(up, dict) else 0
+    observations = up.get("observations", 0) if isinstance(up, dict) else 0
+    score = rel.get("score") if isinstance(rel, dict) else None
+    if type(percent) is not int or type(days) is not int or days <= 0:
+        return None
+    return percent, days, observations if type(observations) is int else 0, score
+
+
+def uptime_view(catalog, query="", now_epoch=None):
+    """30-day observed uptime for one channel, or a compact fleet summary."""
+    rows = [row for row in (catalog or []) if isinstance(row, dict)]
+    term = normalized(query or "")
+    if term:
+        matches = []
+        for row in rows:
+            parts = _uptime_parts(row)
+            if parts is None:
+                continue
+            haystack = normalized(
+                f"{row.get('name', '')} {row.get('group', '')} {row.get('identity', '')}"
+            )
+            if term in haystack:
+                matches.append((row, parts))
+        if not matches:
+            return (
+                "🫀 برای این شبکه هنوز سابقهٔ پایداری ثبت نشده است.\n"
+                "سابقه با هر build کامل‌تر می‌شود؛ نام دقیق‌تری را امتحان کنید."
+            )
+        matches.sort(
+            key=lambda item: (
+                normalized(item[0].get("name", "")) != term,
+                len(str(item[0].get("name", ""))),
+                str(item[0].get("name", "")),
+            )
+        )
+        row, (percent, days, observations, score) = matches[0]
+        chno = clean(str(row.get("chno", "")), 10)
+        prefix = f"#{chno} · " if chno else ""
+        icon = "✅" if percent >= 90 else ("⚠️" if percent >= 70 else "❌")
+        lines = [
+            f"🫀 پایداری «{prefix}{clean(row.get('name', ''), 80)}» (۳۰ روز اخیر):",
+            f"{icon} آپ‌تایم: {percent}% ({days} روز مشاهده، {observations} بررسی)",
+        ]
+        if type(score) is int:
+            lines.append(f"امتیاز پایداری: {score} از ۱۰۰")
+        status = clean(row.get("status", ""), 24)
+        if status:
+            lines.append(f"وضعیت آخرین بررسی: {status}")
+        checked = clean(str(row.get("checked_at", "") or ""), 32)
+        if checked:
+            lines.append(f"زمان بررسی: {checked}")
+        if len(matches) > 1:
+            lines.append(f"(از بین {len(matches)} نتیجه؛ برای دقت بیشتر نام دقیق‌تری بفرستید)")
+        return "\n".join(lines)
+    tracked = []
+    for row in rows:
+        parts = _uptime_parts(row)
+        if parts is not None:
+            tracked.append((row, parts))
+    if not tracked:
+        return (
+            "🫀 هنوز سابقهٔ پایداری در دسترس نیست.\n"
+            "داده پس از چند build پیوسته جمع می‌شود؛ بعداً دوباره امتحان کنید."
+        )
+    good = sum(1 for _, (p, *_rest) in tracked if p >= 90)
+    mid = sum(1 for _, (p, *_rest) in tracked if 70 <= p < 90)
+    bad = sum(1 for _, (p, *_rest) in tracked if p < 70)
+    lines = [
+        f"🫀 پایداری لینک‌ها (۳۰ روز اخیر، {len(tracked)} شبکه دارای سابقه):",
+        f"✅ ۹۰٪ به بالا: {good} | ⚠️ ۷۰ تا ۸۹٪: {mid} | ❌ زیر ۷۰٪: {bad}",
+    ]
+    worst = sorted(tracked, key=lambda item: (item[1][0], str(item[0].get("name", ""))))[:5]
+    if worst and worst[0][1][0] < 70:
+        lines.append("\nکم‌پایدارترین‌ها:")
+        for row, (percent, days, observations, _score) in worst:
+            name = clean(row.get("name", ""), 60) or clean(row.get("identity", ""), 60)
+            lines.append(f"• {name} — {percent}% ({observations} بررسی در {days} روز)")
+    lines.append("\nبرای یک شبکهٔ مشخص: /uptime <نام شبکه>")
     return "\n".join(lines)
 
 

@@ -68,6 +68,7 @@ from .views import (
     total_listed_changes,
     trend_view,
     update_summary,
+    uptime_view,
     version_view,
     watch_view,
 )
@@ -1595,6 +1596,10 @@ class Bot:
             else:
                 page_text, kb = now_playing_page(catalog, "all", 0)
                 self.telegram.send(self.config.owner_chat_id, page_text, kb)
+        elif command in {"/uptime", "/پایداری"} or text.startswith("🫀 پایداری"):
+            if text.startswith("🫀 پایداری"):
+                argument = text.removeprefix("🫀 پایداری").strip(" :")
+            self.send(uptime_view(self._load_epg_catalog(), argument))
         elif command in {"/schedule", "/برنامه"} or text.startswith("📅 برنامهٔ امروز"):
             if text.startswith("📅 برنامهٔ امروز"):
                 argument = text.removeprefix("📅 برنامهٔ امروز").strip(" :")
@@ -1913,6 +1918,7 @@ class Bot:
                     ("search", "جستجوی شبکه"),
                     ("now", "الآن در پخش (EPG)"),
                     ("schedule", "برنامهٔ امروز شبکه (به وقت تهران)"),
+                    ("uptime", "پایداری ۳۰روزهٔ شبکه‌ها"),
                     ("alerts", "هشدار شبکه‌های مهم"),
                     ("changes", "فهرست کامل تغییرات"),
                     ("stats", "آمار کامل انتشار"),
