@@ -17,6 +17,11 @@ fun computeSemVerCode(version: String): Int {
 val appVersionName = (project.findProperty("appVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.6.2"
 val appVersionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: computeSemVerCode(appVersionName)
 val optionalLibVlcAar = file("libs/libvlc-all.aar")
+// Official VideoLAN Maven artifact used when no local AAR is supplied, so the automatic
+// Media3 -> LibVLC engine fallback works out of the box. Pin/override with -PlibVlcVersion=x.y.z
+// or disable the bundled engine entirely with -PlibVlcEnabled=false.
+val libVlcMavenVersion = (project.findProperty("libVlcVersion") as String?)?.takeIf { it.isNotBlank() } ?: "3.7.8"
+val libVlcMavenEnabled = project.findProperty("libVlcEnabled")?.toString()?.toBoolean() ?: true
 
 val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
@@ -175,9 +180,13 @@ dependencies {
     implementation("androidx.media3:media3-common:$media3Version")
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
 
-    // Optional, manually supplied VideoLAN LibVLC AAR. No artifact is downloaded by this project.
+    // VideoLAN LibVLC playback engine (3.x API, reflection-driven adapter in LibVlcPlayerActivity).
+    // A manually supplied local AAR at android/app/libs/libvlc-all.aar takes precedence; otherwise
+    // the official Maven Central artifact is used so automatic engine fallback works by default.
     if (optionalLibVlcAar.isFile) {
         implementation(files(optionalLibVlcAar))
+    } else if (libVlcMavenEnabled) {
+        implementation("org.videolan.android:libvlc-all:$libVlcMavenVersion")
     }
 
     // Networking, image loading (PNG/JPEG/WebP + SVG + GIF channel logos), background periodic sync

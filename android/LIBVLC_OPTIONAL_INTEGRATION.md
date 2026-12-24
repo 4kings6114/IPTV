@@ -1,57 +1,90 @@
-# Optional LibVLC fallback / موتور جایگزین LibVLC (اختیاری)
+# LibVLC fallback engine / موتور جایگزین LibVLC
 
 ## What this adds
 
-The player Tools sheet has a **LibVLC fallback** action for streams the built-in Media3/ExoPlayer engine cannot decode. The integration is reflection-only and the default project does **not** download, bundle, or redistribute LibVLC. Without the local AAR, the action explains how to enable it and returns safely to the built-in player.
+The player Tools sheet has a **LibVLC fallback** action, and the app can **switch to LibVLC
+automatically** when the built-in Media3/ExoPlayer engine cannot show a channel. The adapter is
+reflection-only, so the same code compiles and runs whether or not the library is present.
 
-The adapter targets the LibVLC **3.x Android API** (`LibVLC`, `MediaPlayer`, `Media`, and `VLCVideoLayout`). Do not use an incompatible 4.x API without updating and testing the adapter.
+Since this change the engine is **bundled by default** through the official VideoLAN Maven
+artifact `org.videolan.android:libvlc-all` (pinned to a stable **3.x** release), so automatic
+fallback works out of the box. The adapter targets the LibVLC **3.x Android API** (`LibVLC`,
+`MediaPlayer`, `Media`, and `VLCVideoLayout`). Do not use an incompatible 4.x API without
+updating and testing the adapter.
 
-## Obtain and add the standalone library manually
+## Dependency selection (build.gradle.kts)
 
-1. Open VideoLAN's official Android project and its Maven artifact page:
-   - [VideoLAN VLC for Android](https://github.com/videolan/vlc-android)
-   - [Official `org.videolan.android:libvlc-all` Maven artifact](https://search.maven.org/artifact/org.videolan.android/libvlc-all)
-2. Select a **stable 3.x** release of `org.videolan.android:libvlc-all` and download its **AAR** file yourself. Do not select a source/Javadoc archive. Confirm that the chosen release and its bundled native ABIs support your Android devices; inspect the artifact's license and redistribution terms before shipping it.
-3. In the source checkout, create `android/app/libs/` if it does not exist, then copy/rename the downloaded AAR to exactly:
+In priority order:
 
-   ```text
-   android/app/libs/libvlc-all.aar
-   ```
+1. **Local AAR** — if `android/app/libs/libvlc-all.aar` exists, only that file is used
+   (no Maven artifact is added), so you can pin an exact build yourself.
+2. **Official Maven artifact** — otherwise `org.videolan.android:libvlc-all:<version>`
+   (default `3.7.8`, override with `-PlibVlcVersion=x.y.z`) is resolved from Maven Central.
+3. **Opt out entirely** — build with `-PlibVlcEnabled=false` to produce a build without any
+   LibVLC binaries (the fallback action then explains how to enable it).
 
-4. Sync Gradle and build the desired variant, for example:
+```bash
+cd android
+./gradlew :app:assembleStandardDebug                 # LibVLC bundled (Maven)
+./gradlew :app:assembleStandardDebug -PlibVlcEnabled=false   # without LibVLC
+```
 
-   ```bash
-   cd android
-   ./gradlew :app:assembleStandardDebug
-   ```
-
-   The Gradle script adds that local AAR only when the file exists. No repository, version, or download task is configured for LibVLC. The AAR is ignored by Git and is intentionally not included in the source ZIP.
-5. Install the rebuilt app. During playback, open **Player Tools → LibVLC fallback**. Use **Back** to return to the built-in player; if it was playing before the handoff, playback resumes on return.
-
-If you do not want to add the AAR, no action is required: all normal builds continue to use Media3/ExoPlayer, and the separate `VLC / MX` handoff remains available when an external player is installed.
+R8 keep rules for `org.videolan.libvlc.**` already live in `app/proguard-rules.pro`, so release
+minification cannot strip the reflection-only API. The AAR is ignored by Git.
 
 ## Automatic fallback behavior
 
-When the local LibVLC AAR is present, the app first runs any enabled alternate-URL, backup-mirror, and weak-network recovery steps. If Media3 still fails, it then tries LibVLC once for that channel/mirror; this engine fallback is independent of the **Automatic Backup Failover** toggle. RTMP/UDP links that Media3 does not support are handed to LibVLC immediately when available. If the AAR is absent, the app stays on its normal error screen and explains that the optional library is needed; it never downloads it. A failed LibVLC attempt does not loop back into another automatic handoff.
+The engine handoff is attempted **once per channel+mirror** and never loops back into another
+automatic handoff for the same attempt. It runs after the built-in recovery ladder:
+
+1. Per-mirror playback attempts (Pluto session refresh, alternate User-Agent on 401/403).
+2. Backup mirrors (when **Automatic Backup Failover** is enabled; this engine fallback itself is
+   independent of that toggle).
+3. Smart weak-network reconnect for transient errors (timeouts / socket drops / 5xx).
+4. **Silent-stall handoff:** if the stream stays in buffering for 22 seconds without any error
+   (the classic endless spinner), the stall watchdog now switches to LibVLC automatically after
+   mirrors are exhausted — in every mode, not only smart weak-network mode.
+5. RTMP/UDP links that Media3 does not support are handed to LibVLC immediately when available.
+
+If the engine is missing, the URL is unsafe for handoff (see below), or LibVLC already failed for
+this attempt, the app keeps its normal built-in recovery: one gentle live-edge refresh and then a
+visible retry card — the spinner can never spin forever. When you return from the automatic
+handoff, Media3 resumes automatically, but the fallback key still blocks a surprise re-handoff
+loop.
 
 ## Header and privacy behavior
 
-To avoid leaking playlist credentials when LibVLC follows redirects or requests HLS segments from another host, this adapter passes only the validated `User-Agent` header plus its cache options. It deliberately does **not** pass `Referer`, `Origin`, `Cookie`, or `Authorization`. A protected stream that requires one of those headers may therefore need the built-in player instead. URLs containing embedded `user:password@` credentials are rejected by the LibVLC handoff. The stream URL is used only in an explicit, non-exported in-app Activity and is not written to app logs.
+To avoid leaking playlist credentials when LibVLC follows redirects or requests HLS segments from
+another host, this adapter passes only the validated `User-Agent` header plus its cache options.
+It deliberately does **not** pass `Referer`, `Origin`, `Cookie`, or `Authorization`. A protected
+stream that requires one of those headers may therefore need the built-in player instead. URLs
+containing embedded `user:password@` credentials are rejected by the LibVLC handoff. The stream
+URL is used only in an explicit, non-exported in-app Activity and is not written to app logs.
 
 ## فارسی
 
-این تغییر یک گزینهٔ «موتور جایگزین LibVLC» به ابزارهای پخش اضافه می‌کند تا برای لینک‌هایی که Media3/ExoPlayer باز نمی‌کند، موتور دیگری در دسترس باشد. فایل کتابخانه داخل سورس نیست و برنامه آن را خودکار دانلود نمی‌کند.
+این گزینه یک «موتور جایگزین LibVLC» به پخش‌کننده اضافه می‌کند تا وقتی Media3 نمی‌تواند شبکه‌ای
+را نشان دهد، برنامه **به‌صورت خودکار** به LibVLC منتقل شود.
 
-1. از صفحهٔ رسمی VideoLAN یا صفحهٔ Maven مربوط به `org.videolan.android:libvlc-all` یک نسخهٔ پایدار **3.x** را پیدا کنید و فایل **AAR** همان نسخه را دستی بگیرید؛ فایل سورس یا Javadoc مناسب نیست. سازگاری ABI دستگاه‌ها و مجوز/شرایط توزیع نسخهٔ انتخابی را بررسی کنید.
-2. فایل را در مسیر زیر بگذارید و نامش را دقیقاً همین قرار دهید:
+**نکتهٔ مهم این نسخه:** کتابخانه LibVLC حالا **به‌صورت پیش‌فرض** از طریق artifact رسمی
+`org.videolan.android:libvlc-all` (نسخهٔ `3.7.8`) به برنامه اضافه می‌شود و سوییچ خودکار بدون هیچ
+کار دستی کار می‌کند. اگر فایل `android/app/libs/libvlc-all.aar` را خودتان بگذارید، همان نسخهٔ
+محلی مقدم است. برای حذف کامل موتور از build، از `-PlibVlcEnabled=false` استفاده کنید و برای
+تغییر نسخه از `-PlibVlcVersion=x.y.z`. هیچ فایلی به‌صورت runtime دانلود نمی‌شود.
 
-   ```text
-   android/app/libs/libvlc-all.aar
-   ```
+رفتار خودکار (حداکثر یک‌بار برای هر شبکه+لینک):
 
-3. Gradle را Sync و اپ را دوباره بسازید؛ خط نمونهٔ بالا را اجرا کنید. اسکریپت فقط وقتی این فایل محلی وجود داشته باشد آن را به Build اضافه می‌کند. هیچ دانلودی انجام نمی‌شود و AAR نیز عمداً وارد Git یا ZIP سورس نمی‌شود.
-4. پس از نصب نسخهٔ ساخته‌شده، هنگام پخش به **ابزارهای پخش ← موتور جایگزین LibVLC** بروید. با دکمهٔ برگشت به پخشگر داخلی برمی‌گردید و اگر پیش از انتقال در حال پخش بوده، پخش از سر گرفته می‌شود.
+1. اول تمام تلاش‌های داخلی: تلاش‌های جایگزین لینک، mirrorهای پشتیبان و بازیابی شبکهٔ ضعیف.
+2. اگر بعد از **۲۲ ثانیه بافر بی‌صدا** (اسپینر بی‌نهایت) پخش شروع نشد و لینک دیگری نماند،
+   انتقال خودکار به LibVLC انجام می‌شود — در همهٔ حالت‌ها، نه فقط حالت هوشمند.
+3. لینک‌های RTMP/UDP که Media3 پشتیبانی نمی‌کند بلافاصله منتقل می‌شوند.
+4. اگر موتور موجود نباشد یا لینک برای انتقال امن نباشد، یک تازه‌سازی ملایم انجام می‌شود و بعد
+   **کارت خطای قابل تلاش‌جدد** نمایش داده می‌شود؛ دیگر اسپینر بی‌نهایت وجود ندارد.
+5. با دکمهٔ برگشت به پخشگر داخلی برمی‌گردید و پخش از سر گرفته می‌شود؛ حلقهٔ انتقال خودکارِ
+   تکراری وجود ندارد.
 
-اگر AAR محلی نصب شده باشد، برنامه تلاش‌های فعالِ لینک جایگزین، mirrorهای پشتیبان و بازیابی اینترنت ضعیف را انجام می‌دهد؛ در صورت شکست نهایی Media3، یک‌بار برای همان کانال/mirror به LibVLC منتقل می‌شود. این fallback موتور مستقل از گزینهٔ «تعویض خودکار لینک پشتیبان» است. لینک‌های RTMP/UDP که Media3 پشتیبانی نمی‌کند، در صورت وجود LibVLC بلافاصله منتقل می‌شوند. بدون AAR، صفحهٔ خطای معمول نمایش داده می‌شود و دانلودی انجام نمی‌شود. شکست LibVLC باعث چرخهٔ انتقال خودکارِ دوباره نخواهد شد.
-
-به‌دلیل محدودیت امنِ انتقال هدرها، فقط `User-Agent` به LibVLC داده می‌شود؛ `Referer`، `Origin`، `Cookie` و `Authorization` منتقل نمی‌شوند. URLهای دارای `user:password@` نیز رد می‌شوند. لینک‌هایی که به هدرهای حذف‌شده یا ورود داخلی URL نیاز دارند ممکن است با LibVLC باز نشوند؛ برای آن‌ها از پخشگر داخلی استفاده کنید.
+به‌دلیل محدودیت امن انتقال هدرها، فقط `User-Agent` به LibVLC داده می‌شود؛ `Referer`، `Origin`،
+`Cookie` و `Authorization` منتقل نمی‌شوند. URLهای دارای `user:password@` نیز رد می‌شوند. لینک‌هایی
+که به هدرهای حذف‌شده یا ورود داخلی URL نیاز دارند ممکن است با LibVLC باز نشوند؛ برای آن‌ها از
+پخشگر داخلی استفاده کنید. مجوز کتابخانه LGPL-2.1 است و جزئیات در
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) آمده است.

@@ -723,6 +723,11 @@ class PlayerActivity : ComponentActivity() {
         libVlcResumeOnReturn = false
         handingOffToLibVlc = false
         enteringFloatingOverlay = false
+        // Returning from a LibVLC handoff (or any lifecycle pause) can leave Media3 buffering
+        // without a fresh STATE_BUFFERING event; re-arm the watchdog so the spinner stays bounded.
+        if (!isFinishing && !isDestroyed && exoPlayer?.playbackState == Player.STATE_BUFFERING) {
+            armStallWatchdog()
+        }
         refreshParentalCache()
         if (app.prefs.current.smartWeakNetworkMode) {
             seedWeakNetworkAdvisor()
@@ -1013,46 +1018,79 @@ class PlayerActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Detects streams that stay in BUFFERING without ever raising a Media3 error (silent network
+     * stalls) and guarantees the spinner can never become endless: after 22s the watchdog switches
+     * to a backup mirror, then hands the same link to the LibVLC engine once, then gently refreshes
+     * the live edge, and finally replaces the freeze with a visible retry card. Smart weak-network
+     * mode additionally downshifts ABR after 12s before any of those steps.
+     */
     private fun armStallWatchdog() {
         stallWatchdogJob?.cancel()
-        if (!app.prefs.current.smartWeakNetworkMode) return
         stallWatchdogJob = lifecycleScope.launch {
-            delay(12_000L)
-            val p = exoPlayer ?: return@launch
-            if (!canAutoRecover() || p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
-            // Step 1: downshift ABR cap live without stopping playback
-            onMidPlaybackStall()
-            delay(10_000L)
-            val p2 = exoPlayer ?: return@launch
-            if (!canAutoRecover() || p2.playbackState != Player.STATE_BUFFERING || !p2.playWhenReady) return@launch
-            // Step 2: if still stuck buffering for 22s total, try backup mirror or gently refresh live edge
-            val ch = currentChannelState.value ?: return@launch
-            val lang = app.prefs.current.language
-            if (app.prefs.current.autoFailover && ch.sources.size > 1) {
-                val ordered = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty()) {
-                    io.github.fourkings6114.iptv.data.MirrorQosRanker.rankMirrorIndices(ch.sources, hostQosByHost)
-                } else {
-                    ch.sources.indices.toList()
+            if (app.prefs.current.smartWeakNetworkMode) {
+                delay(12_000L)
+                val p = exoPlayer ?: return@launch
+                if (!canAutoRecover() || p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
+                // Step 1: downshift ABR cap live without stopping playback
+                onMidPlaybackStall()
+                delay(10_000L)
+            } else {
+                delay(22_000L)
+            }
+            var refreshedOnce = false
+            while (true) {
+                val p = exoPlayer ?: return@launch
+                if (!canAutoRecover() || p.playbackState != Player.STATE_BUFFERING || !p.playWhenReady) return@launch
+                val ch = currentChannelState.value ?: return@launch
+                val lang = app.prefs.current.language
+                // Step 2: still stuck after 22s total -> try the next backup mirror first
+                if (app.prefs.current.autoFailover && ch.sources.size > 1) {
+                    val ordered = if (app.prefs.current.smartMirrorQos && hostQosByHost.isNotEmpty()) {
+                        io.github.fourkings6114.iptv.data.MirrorQosRanker.rankMirrorIndices(ch.sources, hostQosByHost)
+                    } else {
+                        ch.sources.indices.toList()
+                    }
+                    val alt = ordered.firstOrNull { it != currentMirrorIdxState.value && it !in triedMirrors }
+                    if (alt != null) {
+                        statusToastState.value = trLang(
+                            lang,
+                            "بافر طولانی شد · انتقال خودکار به لینک ${alt + 1}...",
+                            "Long stall · switching to mirror ${alt + 1}...",
+                        )
+                        playChannel(ch, alt, resetTried = false)
+                        return@launch
+                    }
                 }
-                val alt = ordered.firstOrNull { it != currentMirrorIdxState.value && it !in triedMirrors }
-                if (alt != null) {
-                    statusToastState.value = trLang(
-                        lang,
-                        "بافر طولانی شد · انتقال خودکار به لینک ${alt + 1}...",
-                        "Long stall · switching to mirror ${alt + 1}...",
-                    )
-                    playChannel(ch, alt, resetTried = false)
+                // Step 3: no mirror left -> hand the same link to the LibVLC engine automatically
+                // (attempted once per channel+mirror; a missing engine or unsafe URL just continues).
+                if (tryAutoLibVlcFallback(ch, libVlcSourceFor(ch, mirrorAttempts.getOrNull(mirrorAttemptIdx)))) {
                     return@launch
                 }
+                if (!refreshedOnce) {
+                    // Step 4: one gentle live-edge refresh, then keep watching for recovery
+                    refreshedOnce = true
+                    statusToastState.value = trLang(
+                        lang,
+                        "تازه‌سازی هوشمند اتصال زنده...",
+                        "Refreshing live buffer automatically...",
+                    )
+                    p.seekToDefaultPosition()
+                    p.prepare()
+                    p.playWhenReady = true
+                    delay(25_000L)
+                    continue
+                }
+                // Step 5: automatic recovery is exhausted -> never leave an endless spinner behind.
+                // STATE_READY clears this card automatically if the stream recovers on its own.
+                errorDiagnosisState.value = HttpErrorDiagnosis(
+                    statusCode = null,
+                    codeName = "PLAYBACK_STALLED",
+                    messageFa = "پخش این شبکه آغاز نشد یا قطع شد و بازیابی خودکار پاسخ نداد. دوباره تلاش کنید یا لینک جایگزین دیگری را انتخاب کنید.",
+                    messageEn = "Playback never started or stopped, and automatic recovery did not respond. Retry or choose another link.",
+                )
+                return@launch
             }
-            statusToastState.value = trLang(
-                lang,
-                "تازه‌سازی هوشمند اتصال زنده...",
-                "Refreshing live buffer automatically...",
-            )
-            p2.seekToDefaultPosition()
-            p2.prepare()
-            p2.playWhenReady = true
         }
     }
 
@@ -1078,8 +1116,21 @@ class PlayerActivity : ComponentActivity() {
         if (!next) {
             weakNetAdvisor.reset()
             syncWeakNetworkLevel(io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL)
-            stallWatchdogJob?.cancel()
             reconnectJob?.cancel()
+            waitingForReconnect = false
+            val p = exoPlayer
+            val stuckError = p?.playerError
+            when {
+                // The bounded-stall guarantee is independent of smart mode: keep watching.
+                p != null && p.playbackState == Player.STATE_BUFFERING && p.playWhenReady -> armStallWatchdog()
+                // Disabling mid-reconnect must not strand an endless spinner on an IDLE player.
+                p != null && stuckError != null &&
+                    p.playbackState == Player.STATE_IDLE && isBufferingState.value -> {
+                    isBufferingState.value = false
+                    errorDiagnosisState.value = ExoPlayerFactory.diagnoseError(stuckError, activeAttemptUrl)
+                }
+                else -> stallWatchdogJob?.cancel()
+            }
             statusToastState.value = trLang(lang, "حالت هوشمند اینترنت ضعیف خاموش شد", "Smart weak-internet mode disabled")
         } else {
             seedWeakNetworkAdvisor()
@@ -1140,6 +1191,17 @@ class PlayerActivity : ComponentActivity() {
     }
 
     private fun playChannel(channel: Channel, mirrorIndex: Int, resetTried: Boolean = true) {
+        // Defensive guard: a source-less channel must never reach channel.sources[index]
+        // (or Channel.primarySource, which throws) and crash the player.
+        if (channel.sources.isEmpty()) {
+            statusToastState.value = trLang(
+                app.prefs.current.language,
+                "منبع قابل پخشی برای این شبکه ثبت نشده است",
+                "This channel has no playable source",
+            )
+            if (currentChannelState.value == null) finish()
+            return
+        }
         if (isChannelParentalBlocked(channel)) {
             statusToastState.value = trLang(
                 app.prefs.current.language,
@@ -1713,8 +1775,8 @@ class PlayerActivity : ComponentActivity() {
             if (!available) {
                 statusToastState.value = trLang(
                     app.prefs.current.language,
-                    "انتقال خودکار ممکن نیست؛ برای فعال‌سازی، AAR محلی LibVLC را طبق راهنما اضافه کنید.",
-                    "Automatic fallback is unavailable; add the local LibVLC AAR using the integration guide.",
+                    "انتقال خودکار ممکن نیست؛ موتور LibVLC در این build فعال نیست (راهنمای LIBVLC_OPTIONAL_INTEGRATION).",
+                    "Automatic fallback is unavailable; the LibVLC engine is not enabled in this build (see LIBVLC_OPTIONAL_INTEGRATION).",
                 )
             } else if (spec == null) {
                 statusToastState.value = trLang(
@@ -1733,7 +1795,9 @@ class PlayerActivity : ComponentActivity() {
         )
         return launchLibVlc(
             spec = spec!!,
-            resumeMedia3OnReturn = false,
+            // Resume Media3 when the user returns so a recovered stall keeps playing; the
+            // fallback key still blocks any surprise re-handoff loop for this channel+mirror.
+            resumeMedia3OnReturn = true,
             automaticFallback = true,
             manualHandoff = false,
         )

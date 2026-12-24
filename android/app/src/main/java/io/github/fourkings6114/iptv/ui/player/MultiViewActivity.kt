@@ -429,7 +429,6 @@ class MultiViewActivity : ComponentActivity() {
                         attemptIdx[idx]++
                         playAttempt(idx)
                     } else {
-                        val code = ExoPlayerFactory.extractHttpStatusCode(error)
                         updateSlot(idx) {
                             it.copy(
                                 buffering = false,
