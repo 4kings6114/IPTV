@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-25T10:07:16.475648+00:00",
-  "report_generated_at": "2026-12-25T09:51:21.553512+00:00",
-  "epg_covered": 2255,
-  "epg_missing": 2667,
+  "generated_at": "2026-12-25T13:39:19.969587+00:00",
+  "report_generated_at": "2026-12-25T13:08:26.640710+00:00",
+  "epg_covered": 2233,
+  "epg_missing": 2708,
   "suggestions": [
     {
       "identity": "id:amc.af",
@@ -1547,8 +1547,7 @@
       "id": "Channel8.gr@HD",
       "country": "gr",
       "candidates": [
-        "Channel.8.ae",
-        "Channel8.ru@SD"
+        "Channel.8.ae"
       ],
       "scored": [
         {
@@ -1556,12 +1555,6 @@
           "id": "Channel.8.ae",
           "name": "",
           "score": 100
-        },
-        {
-          "country_match": false,
-          "id": "Channel8.ru@SD",
-          "name": "",
-          "score": 94
         }
       ]
     },
@@ -4206,13 +4199,6 @@
       "tvg_id": "KanalJadid.uk@SD"
     },
     {
-      "identity": "id:khavarantv.ir",
-      "name": "Khavaran TV",
-      "group": "فارسی - تلویزیون",
-      "epg": "no_programmes",
-      "tvg_id": "KhavaranTV.ir"
-    },
-    {
       "identity": "id:mohabattv.us",
       "name": "Mohabat TV",
       "group": "فارسی - تلویزیون",
@@ -4346,13 +4332,6 @@
       "tvg_id": "SohailTV.ca@SD"
     },
     {
-      "identity": "id:tabarestantv.ir",
-      "name": "Tabarestan TV",
-      "group": "فارسی - تلویزیون",
-      "epg": "no_programmes",
-      "tvg_id": "TabarestanTV.ir"
-    },
-    {
       "identity": "id:tamadontv.af",
       "name": "Tamadon TV (720p)",
       "group": "فارسی - تلویزیون",
@@ -4393,6 +4372,20 @@
       "group": "فارسی - تلویزیون",
       "epg": "missing_id",
       "tvg_id": "ZedTV.ir@SD"
+    },
+    {
+      "identity": "id:khavarantv.ir",
+      "name": "Khavaran TV",
+      "group": "فارسی - استانی و محلی",
+      "epg": "no_programmes",
+      "tvg_id": "KhavaranTV.ir"
+    },
+    {
+      "identity": "id:tabarestantv.ir",
+      "name": "Tabarestan TV",
+      "group": "فارسی - استانی و محلی",
+      "epg": "no_programmes",
+      "tvg_id": "TabarestanTV.ir"
     },
     {
       "identity": "id:247boxtv.ir",
@@ -5295,7 +5288,7 @@
     {
       "identity": "id:khavarantv.ir",
       "name": "Khavaran TV",
-      "group": "فارسی - تلویزیون",
+      "group": "فارسی - استانی و محلی",
       "epg": "no_programmes",
       "tvg_id": "KhavaranTV.ir",
       "exact_base_in_guide": false,
@@ -5854,7 +5847,7 @@
     {
       "identity": "id:tabarestantv.ir",
       "name": "Tabarestan TV",
-      "group": "فارسی - تلویزیون",
+      "group": "فارسی - استانی و محلی",
       "epg": "no_programmes",
       "tvg_id": "TabarestanTV.ir",
       "exact_base_in_guide": false,
@@ -6655,7 +6648,7 @@
     },
     {
       "identity": "id:525008",
-      "name": "Supertv",
+      "name": "Supertv [IT]",
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "unchecked",
       "tvg_id": "525008",
@@ -7276,6 +7269,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:69a164f76c0414a7ec68de54",
+      "name": "Retake E-sport Live",
+      "group": "esport -poker",
+      "epg": "stale",
+      "tvg_id": "69a164f76c0414a7ec68de54",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "69a164f76c0414a7ec68de54"
+      ],
+      "exact_name_coverage": {
+        "69a164f76c0414a7ec68de54": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "69a164f76c0414a7ec68de54",
+          "name": "Retake E-sport Live",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:6tvgorlovka.ru",
@@ -7925,6 +7943,19 @@
       "scored": []
     },
     {
+      "identity": "id:abtelevision.pe",
+      "name": "ABTelevision (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "ABTelevision.pe@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:acecountryradio.us@kpvmld",
       "name": "ACE Country Radio KPVM-LD",
       "group": "موزیک انگلیسی و سایر",
@@ -7938,6 +7969,31 @@
       "scored": []
     },
     {
+      "identity": "id:actv.be",
+      "name": "ACTV (504p) [BE]",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "ACTV.be@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "ACTV.be@SD"
+      ],
+      "exact_name_coverage": {
+        "ACTV.be@SD": "stale"
+      },
+      "self_id_coverage": "stale",
+      "scored": [
+        {
+          "id": "ACTV.be@SD",
+          "name": "ACTV (504p) [BE]",
+          "score": 100,
+          "country_match": false,
+          "coverage": "stale"
+        }
+      ]
+    },
+    {
       "identity": "id:actv.us",
       "name": "ACTV [US] (720p)",
       "group": "سرگرمی انگلیسی و سایر",
@@ -7949,7 +8005,7 @@
         "ACTV.be@SD"
       ],
       "exact_name_coverage": {
-        "ACTV.be@SD": "covered"
+        "ACTV.be@SD": "stale"
       },
       "self_id_coverage": "absent",
       "scored": [
@@ -7958,7 +8014,7 @@
           "name": "ACTV (504p) [BE]",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -8052,6 +8108,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:akctv.us",
+      "name": "AKC TV (1080p)",
+      "group": "سبک زندگی، آشپزی و سفر",
+      "epg": "stale",
+      "tvg_id": "AKCTV.us@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "AKCTV.us@SD"
+      ],
+      "exact_name_coverage": {
+        "AKCTV.us@SD": "stale"
+      },
+      "self_id_coverage": "stale",
+      "scored": [
+        {
+          "id": "AKCTV.us@SD",
+          "name": "AKC TV (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "stale"
+        }
+      ]
     },
     {
       "identity": "id:akctvmeetthebreeds.us",
@@ -12645,6 +12726,19 @@
       "scored": []
     },
     {
+      "identity": "id:canal25ayacucho.pe",
+      "name": "Canal 25 Ayacucho (720p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "Canal25Ayacucho.pe@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:canal25jundiai.br",
       "name": "Canal 25 Jundiai (404p)",
       "group": "سرگرمی انگلیسی و سایر",
@@ -12826,6 +12920,19 @@
       "scored": []
     },
     {
+      "identity": "id:canal3formosa.ar",
+      "name": "Canal 3 Formosa",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "Canal3Formosa.ar@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:canal3lapampa.ar",
       "name": "Canal 3 La Pampa (1080p)",
       "group": "سرگرمی انگلیسی و سایر",
@@ -12987,6 +13094,32 @@
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "Canal4SanJuan.ar@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:canal4teleaire.ar",
+      "name": "Canal 4 Teleaire",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "Canal4Teleaire.ar@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:canal4villadolores.ar",
+      "name": "Canal 4 Villa Dolores",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "Canal4VillaDolores.ar@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -13416,6 +13549,19 @@
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "CanalMalagaRTV.es@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:canalmastv.pe",
+      "name": "Canal Mas TV (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "CanalMasTV.pe@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -13879,6 +14025,31 @@
         "Carousel.ru@SD": "covered"
       },
       "self_id_coverage": "absent",
+      "scored": [
+        {
+          "id": "Carousel.ru@SD",
+          "name": "Carousel [RU] (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
+      "identity": "id:carousel.ru",
+      "name": "Carousel [RU] (1080p)",
+      "group": "کارتون انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "Carousel.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Carousel.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "Carousel.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
       "scored": [
         {
           "id": "Carousel.ru@SD",
@@ -14549,6 +14720,40 @@
       ]
     },
     {
+      "identity": "id:channel8.ru",
+      "name": "Channel 8 [RU] (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "Channel8.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Channel8.ru@SD",
+        "Channel8.th@SD"
+      ],
+      "exact_name_coverage": {
+        "Channel8.ru@SD": "covered",
+        "Channel8.th@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Channel8.ru@SD",
+          "name": "Channel 8 [RU] (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        },
+        {
+          "id": "Channel8.th@SD",
+          "name": "Channel 8 (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:channel8.ua",
       "name": "Channel 8 [UA]",
       "group": "سرگرمی انگلیسی و سایر",
@@ -14916,6 +15121,31 @@
       "scored": []
     },
     {
+      "identity": "id:cinema.ru",
+      "name": "Cinema (1080p)",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "stale",
+      "tvg_id": "Cinema.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Cinema.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "Cinema.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Cinema.ru@SD",
+          "name": "Cinema (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:ciratv.de",
       "name": "Cira TV (1080p)",
       "group": "سرگرمی انگلیسی و سایر",
@@ -15083,16 +15313,16 @@
         "Clarity4K.us@SD"
       ],
       "exact_name_coverage": {
-        "Clarity4K.us@SD": "covered"
+        "Clarity4K.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "Clarity4K.us@SD",
           "name": "Clarity 4K",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -15793,16 +16023,16 @@
         "DUST.us@SD"
       ],
       "exact_name_coverage": {
-        "DUST.us@SD": "covered"
+        "DUST.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "DUST.us@SD",
           "name": "DUST",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -15936,6 +16166,19 @@
       "group": "فیلم وسریال انگلیسی-سایر",
       "epg": "missing_id",
       "tvg_id": "DePeliculaUS.us@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:decimatv.cl",
+      "name": "Decima TV (720p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "DecimaTV.cl@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -16951,7 +17194,7 @@
     },
     {
       "identity": "id:ewtn.us@latinamerica",
-      "name": "EWTN (480p)",
+      "name": "EWTN (576p)",
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "EWTN.us@LatinAmerica",
@@ -17465,6 +17708,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:espresotv.ua",
+      "name": "Espreso TV (1080p)",
+      "group": "اخبار انگلیسی و سایر زبان‌ها",
+      "epg": "stale",
+      "tvg_id": "EspresoTV.ua@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "EspresoTV.ua@SD"
+      ],
+      "exact_name_coverage": {
+        "EspresoTV.ua@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "EspresoTV.ua@SD",
+          "name": "Espreso TV (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:estacionlimachetv.cl",
@@ -18369,6 +18637,19 @@
       "scored": []
     },
     {
+      "identity": "id:farostv2.gr",
+      "name": "Faros TV2 (480p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "FarosTV2.gr@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:fashiontvparisloriginal.fr",
       "name": "FashionTV Paris L'Original (1080p)",
       "group": "سبک زندگی، آشپزی و سفر",
@@ -18451,6 +18732,19 @@
       "group": "اخبار انگلیسی و سایر زبان‌ها",
       "epg": "missing_id",
       "tvg_id": "FinansTurkTV.tr@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:folcloreandotv.ar",
+      "name": "Folcloreando TV",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "FolcloreandoTV.ar@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -19069,6 +19363,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:globalnews.ca",
+      "name": "Global News",
+      "group": "اخبار انگلیسی و سایر زبان‌ها",
+      "epg": "missing_id",
+      "tvg_id": "GlobalNews.ca",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "62cbef9ebb857100072fc187"
+      ],
+      "exact_name_coverage": {
+        "62cbef9ebb857100072fc187": "covered"
+      },
+      "self_id_coverage": "absent",
+      "scored": [
+        {
+          "id": "62cbef9ebb857100072fc187",
+          "name": "Global News",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:globalworldtv.us",
@@ -19700,16 +20019,16 @@
         "HollyWire.us@SD"
       ],
       "exact_name_coverage": {
-        "HollyWire.us@SD": "covered"
+        "HollyWire.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "HollyWire.us@SD",
           "name": "HollyWire (720p)",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -19930,16 +20249,16 @@
         "Hungry.us@SD"
       ],
       "exact_name_coverage": {
-        "Hungry.us@SD": "covered"
+        "Hungry.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "Hungry.us@SD",
           "name": "Hungry",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -21625,6 +21944,31 @@
       ]
     },
     {
+      "identity": "id:kyiv.ua",
+      "name": "Kyiv (1080p)",
+      "group": "اخبار انگلیسی و سایر زبان‌ها",
+      "epg": "stale",
+      "tvg_id": "Kyiv.ua@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Kyiv.ua@SD"
+      ],
+      "exact_name_coverage": {
+        "Kyiv.ua@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Kyiv.ua@SD",
+          "name": "Kyiv (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:l1.pe",
       "name": "L1 (1080p)",
       "group": "ورزشی",
@@ -22451,16 +22795,16 @@
         "LuckyDog.us@SD"
       ],
       "exact_name_coverage": {
-        "LuckyDog.us@SD": "covered"
+        "LuckyDog.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "LuckyDog.us@SD",
           "name": "Lucky Dog",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -23330,6 +23674,19 @@
       "scored": []
     },
     {
+      "identity": "id:mediatv.pe",
+      "name": "Media TV (720p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "MediaTV.pe@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:medium.se@se",
       "name": "Medium",
       "group": "فیلم وسریال انگلیسی-سایر",
@@ -23625,6 +23982,19 @@
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "MetroTV.ar@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:metropolitanadelcuzco.pe",
+      "name": "Metropolitana del Cuzco",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "MetropolitanadelCuzco.pe@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -24417,6 +24787,31 @@
       "scored": []
     },
     {
+      "identity": "id:muzykapervogo.ru",
+      "name": "Muzyka Pervogo (1080p)",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "MuzykaPervogo.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "MuzykaPervogo.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "MuzykaPervogo.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "MuzykaPervogo.ru@SD",
+          "name": "Muzyka Pervogo (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:mytimemovienetwork.mx",
       "name": "MyTime Movie Network [MX]",
       "group": "فیلم وسریال انگلیسی-سایر",
@@ -24518,16 +24913,16 @@
         "NBCLX.us@SD"
       ],
       "exact_name_coverage": {
-        "NBCLX.us@SD": "covered"
+        "NBCLX.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "NBCLX.us@SD",
           "name": "NBCLX (1080p)",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -25732,6 +26127,31 @@
       "scored": []
     },
     {
+      "identity": "id:notele.be",
+      "name": "Notele (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "Notele.be@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Notele.be@SD"
+      ],
+      "exact_name_coverage": {
+        "Notele.be@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Notele.be@SD",
+          "name": "Notele (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:noticiero90minutos.co",
       "name": "Noticiero 90 Minutos (1080p)",
       "group": "اخبار انگلیسی و سایر زبان‌ها",
@@ -26275,6 +26695,31 @@
       ]
     },
     {
+      "identity": "id:ockoblack.cz",
+      "name": "Ocko Black",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "OckoBlack.cz@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "OckoBlack.cz@SD"
+      ],
+      "exact_name_coverage": {
+        "OckoBlack.cz@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "OckoBlack.cz@SD",
+          "name": "Ocko Black",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:ockogold.cz",
       "name": "Óčko Gold (540p)",
       "group": "موزیک انگلیسی و سایر",
@@ -26664,6 +27109,31 @@
       "scored": []
     },
     {
+      "identity": "id:onnitv.fi",
+      "name": "Onni TV (720p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "OnniTV.fi@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "OnniTV.fi@SD"
+      ],
+      "exact_name_coverage": {
+        "OnniTV.fi@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "OnniTV.fi@SD",
+          "name": "Onni TV (720p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:ontarioparliamentarynetwork.ca",
       "name": "Ontario Parliamentary Network (720p)",
       "group": "سرگرمی انگلیسی و سایر",
@@ -26821,7 +27291,7 @@
     },
     {
       "identity": "id:ozonotv.pe",
-      "name": "Ozono TV",
+      "name": "Ozono TV (1080p)",
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "OzonoTV.pe@SD",
@@ -27905,6 +28375,31 @@
       "scored": []
     },
     {
+      "identity": "id:pobeda.ru",
+      "name": "Pobeda",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "Pobeda.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Pobeda.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "Pobeda.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Pobeda.ru@SD",
+          "name": "Pobeda",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:poconotelevisionnetwork.us",
       "name": "Pocono Television Network (1080p)",
       "group": "سبک زندگی، آشپزی و سفر",
@@ -28899,10 +29394,23 @@
     },
     {
       "identity": "id:rtp.it",
-      "name": "RTP (720p)",
+      "name": "RTP [IT] (720p)",
       "group": "سرگرمی انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "RTP.it@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:rtp.pe",
+      "name": "RTP [PE] (720p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "RTP.pe@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -29078,6 +29586,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:rutv.ru",
+      "name": "RU.TV (1080p)",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "RUTV.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "RUTV.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "RUTV.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "RUTV.ru@SD",
+          "name": "RU.TV (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:rvtvcivic.us",
@@ -29404,6 +29937,19 @@
       "scored": []
     },
     {
+      "identity": "id:radiochiloe.cl",
+      "name": "Radio Chiloe (720p)",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "RadioChiloe.cl@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:radioconexionwebtv.ar",
       "name": "Radio Conexion Web TV (720p)",
       "group": "موزیک انگلیسی و سایر",
@@ -29578,6 +30124,19 @@
       "group": "موزیک انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "RadioNLTV.nl@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:radionuble.cl",
+      "name": "Radio Nuble (720p)",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "RadioNuble.cl@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -31023,6 +31582,31 @@
       "scored": []
     },
     {
+      "identity": "id:rivne1.ua",
+      "name": "TV Rivne 1 (720p)",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "stale",
+      "tvg_id": "Rivne1.ua@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Rivne1.ua@SD"
+      ],
+      "exact_name_coverage": {
+        "Rivne1.ua@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Rivne1.ua@SD",
+          "name": "TV Rivne 1 (720p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:roar.us@wtvf",
       "name": "Roar [WTVF]",
       "group": "سرگرمی انگلیسی و سایر",
@@ -31332,6 +31916,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:russkiyroman.ru",
+      "name": "Russkiy roman (576p)",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "stale",
+      "tvg_id": "Russkiyroman.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Russkiyroman.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "Russkiyroman.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Russkiyroman.ru@SD",
+          "name": "Russkiy roman (576p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:rybalka.ua",
@@ -31735,16 +32344,16 @@
         "SamsungWildlife.us@SD"
       ],
       "exact_name_coverage": {
-        "SamsungWildlife.us@SD": "covered"
+        "SamsungWildlife.us@SD": "stale"
       },
-      "self_id_coverage": "covered",
+      "self_id_coverage": "stale",
       "scored": [
         {
           "id": "SamsungWildlife.us@SD",
           "name": "Samsung Wildlife",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -33188,6 +33797,19 @@
       "scored": []
     },
     {
+      "identity": "id:streamforce360.co@main",
+      "name": "StreamForce 360 (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "StreamForce360.co@Main",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:streekstadcentral.nl",
       "name": "Streekstad Central (1080p)",
       "group": "سرگرمی انگلیسی و سایر",
@@ -33356,10 +33978,23 @@
     },
     {
       "identity": "id:supertv.it",
-      "name": "Super TV (720p)",
+      "name": "Super TV [IT] (720p)",
       "group": "فیلم وسریال انگلیسی-سایر",
       "epg": "missing_id",
       "tvg_id": "SuperTV.it@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:supertv.ro",
+      "name": "Super TV [RO] (576p)",
+      "group": "موزیک انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "SuperTV.ro@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -33471,6 +34106,19 @@
       "scored": []
     },
     {
+      "identity": "id:suspilnedonbas.ua",
+      "name": "Suspilne. Donbas",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "SuspilneDonbas.ua@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
       "identity": "id:suspilnekhmelnytskyi.ua",
       "name": "Suspilne. Khmelnytskyi",
       "group": "سرگرمی انگلیسی و سایر",
@@ -33560,6 +34208,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:svarozhychy.ua",
+      "name": "Svarozhychy",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "Svarozhychy.ua@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Svarozhychy.ua@SD"
+      ],
+      "exact_name_coverage": {
+        "Svarozhychy.ua@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Svarozhychy.ua@SD",
+          "name": "Svarozhychy",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:swamijitvamerican.at",
@@ -34514,6 +35187,19 @@
       "group": "موزیک انگلیسی و سایر",
       "epg": "missing_id",
       "tvg_id": "TVBozsikeHamburgHD.de@HD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [],
+      "exact_name_coverage": {},
+      "self_id_coverage": "absent",
+      "scored": []
+    },
+    {
+      "identity": "id:tvbrasiloeste.br",
+      "name": "TV Brasil Oeste (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "missing_id",
+      "tvg_id": "TVBrasilOeste.br@SD",
       "exact_base_in_guide": false,
       "exact_base_coverage": "",
       "exact_name_ids": [],
@@ -38296,6 +38982,31 @@
       "scored": []
     },
     {
+      "identity": "id:u.ru",
+      "name": "U (720p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "U.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "U.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "U.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "U.ru@SD",
+          "name": "U (720p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:uaatv.mx",
       "name": "UAA TV (576p)",
       "group": "مستند وعلمی انگلیسی-سایر زبان ها",
@@ -38971,6 +39682,31 @@
       "scored": []
     },
     {
+      "identity": "id:vsportgolf.se",
+      "name": "V Sport Golf (540p)",
+      "group": "ورزشی",
+      "epg": "stale",
+      "tvg_id": "VSportGolf.se@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "VSportGolf.se@SD"
+      ],
+      "exact_name_coverage": {
+        "VSportGolf.se@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "VSportGolf.se@SD",
+          "name": "V Sport Golf (540p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
+    },
+    {
       "identity": "id:vsportmotor.se",
       "name": "V Sport Motor (1080p)",
       "group": "ورزشی",
@@ -39492,6 +40228,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:vmesterf.ru",
+      "name": "Vmeste-RF",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "VmesteRF.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "VmesteRF.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "VmesteRF.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "VmesteRF.ru@SD",
+          "name": "Vmeste-RF",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:voatv.us",
@@ -40526,6 +41287,31 @@
       "exact_name_coverage": {},
       "self_id_coverage": "absent",
       "scored": []
+    },
+    {
+      "identity": "id:zvezda.ru",
+      "name": "Zvezda (1080p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "stale",
+      "tvg_id": "Zvezda.ru@SD",
+      "exact_base_in_guide": false,
+      "exact_base_coverage": "",
+      "exact_name_ids": [
+        "Zvezda.ru@SD"
+      ],
+      "exact_name_coverage": {
+        "Zvezda.ru@SD": "covered"
+      },
+      "self_id_coverage": "covered",
+      "scored": [
+        {
+          "id": "Zvezda.ru@SD",
+          "name": "Zvezda (1080p)",
+          "score": 100,
+          "country_match": false,
+          "coverage": "covered"
+        }
+      ]
     },
     {
       "identity": "id:beinsports1turk.tr",
