@@ -1,0 +1,1167 @@
+{
+  "report_generated_at": "2026-12-25T09:51:21.553512+00:00",
+  "alias_targets": [
+    {
+      "name": "Al-Mahdi TV (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "Payam-e-Afghan TV (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "Payame Aramesh TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "BBC Persian (720p)",
+      "group": "اخبار - فارسی",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "90s Throwback (Pluto TV)",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T08:45:00+00:00",
+          "stop": "2026-12-25T12:00:00+00:00",
+          "title": "A Time to Kill"
+        },
+        {
+          "start": "2026-12-25T12:00:00+00:00",
+          "stop": "2026-12-25T14:30:00+00:00",
+          "title": "The Client"
+        },
+        {
+          "start": "2026-12-25T14:30:00+00:00",
+          "stop": "2026-12-25T17:30:00+00:00",
+          "title": "The Pelican Brief"
+        },
+        {
+          "start": "2026-12-25T17:30:00+00:00",
+          "stop": "2026-12-25T20:45:00+00:00",
+          "title": "A Time to Kill"
+        },
+        {
+          "start": "2026-12-25T20:45:00+00:00",
+          "stop": "2026-12-25T23:30:00+00:00",
+          "title": "Philadelphia"
+        },
+        {
+          "start": "2026-12-25T23:30:00+00:00",
+          "stop": "2026-12-26T02:15:00+00:00",
+          "title": "The Prince of Tides"
+        }
+      ]
+    },
+    {
+      "name": "Now 70s [Poland]",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:00:00+00:00",
+          "stop": "2026-12-25T12:15:00+00:00",
+          "title": "Bruno Brookes UK Top 40 of Xmas"
+        },
+        {
+          "start": "2026-12-25T12:15:00+00:00",
+          "stop": "2026-12-25T13:00:00+00:00",
+          "title": "Simply Having a Wonderful Xmas!"
+        },
+        {
+          "start": "2026-12-25T13:00:00+00:00",
+          "stop": "2026-12-25T14:45:00+00:00",
+          "title": "Jenny's Jingle Jukebox!"
+        },
+        {
+          "start": "2026-12-25T14:45:00+00:00",
+          "stop": "2026-12-25T15:00:00+00:00",
+          "title": "Simply Having a Wonderful Xmas!"
+        },
+        {
+          "start": "2026-12-25T15:00:00+00:00",
+          "stop": "2026-12-25T17:00:00+00:00",
+          "title": "Festive Faves! 70s v 60s v 50s"
+        },
+        {
+          "start": "2026-12-25T17:00:00+00:00",
+          "stop": "2026-12-25T18:25:00+00:00",
+          "title": "Tony's Sensational 70s Xmas!"
+        },
+        {
+          "start": "2026-12-25T18:25:00+00:00",
+          "stop": "2026-12-25T19:00:00+00:00",
+          "title": "Simply Having a Wonderful Xmas!"
+        },
+        {
+          "start": "2026-12-25T19:00:00+00:00",
+          "stop": "2026-12-25T20:50:00+00:00",
+          "title": "Derek Griffiths' Cartoon Xmas!"
+        }
+      ]
+    },
+    {
+      "name": "Now 70s [UK] (720p)",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:00:00+00:00",
+          "stop": "2026-12-25T12:15:00+00:00",
+          "title": "Bruno Brookes UK Top 40 of Xmas"
+        },
+        {
+          "start": "2026-12-25T12:15:00+00:00",
+          "stop": "2026-12-25T13:00:00+00:00",
+          "title": "Simply Having a Wonderful Xmas!"
+        },
+        {
+          "start": "2026-12-25T13:00:00+00:00",
+          "stop": "2026-12-25T14:45:00+00:00",
+          "title": "Jenny's Jingle Jukebox!"
+        },
+        {
+          "start": "2026-12-25T14:45:00+00:00",
+          "stop": "2026-12-25T15:00:00+00:00",
+          "title": "Simply Having a Wonderful Xmas!"
+        },
+        {
+          "start": "2026-12-25T15:00:00+00:00",
+          "stop": "2026-12-25T17:00:00+00:00",
+          "title": "Festive Faves! 70s v 60s v 50s"
+        },
+        {
+          "start": "2026-12-25T17:00:00+00:00",
+          "stop": "2026-12-25T18:25:00+00:00",
+          "title": "Tony's Sensational 70s Xmas!"
+        },
+        {
+          "start": "2026-12-25T18:25:00+00:00",
+          "stop": "2026-12-25T19:00:00+00:00",
+          "title": "Simply Having a Wonderful Xmas!"
+        },
+        {
+          "start": "2026-12-25T19:00:00+00:00",
+          "stop": "2026-12-25T20:50:00+00:00",
+          "title": "Derek Griffiths' Cartoon Xmas!"
+        }
+      ]
+    },
+    {
+      "name": "Now 80s [Poland]",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:00:00+00:00",
+          "stop": "2026-12-25T10:30:00+00:00",
+          "title": "70s v 80s Xmas Party!"
+        },
+        {
+          "start": "2026-12-25T10:30:00+00:00",
+          "stop": "2026-12-25T11:00:00+00:00",
+          "title": "Merry Christmas from NOW 80s!"
+        },
+        {
+          "start": "2026-12-25T11:00:00+00:00",
+          "stop": "2026-12-25T13:10:00+00:00",
+          "title": "The UK's Most Streamed Xmas Songs!"
+        },
+        {
+          "start": "2026-12-25T13:10:00+00:00",
+          "stop": "2026-12-25T14:00:00+00:00",
+          "title": "Merry Christmas from NOW 80s!"
+        },
+        {
+          "start": "2026-12-25T14:00:00+00:00",
+          "stop": "2026-12-25T15:40:00+00:00",
+          "title": "Nathan's 20 Xmas Boys & Boybands"
+        },
+        {
+          "start": "2026-12-25T15:40:00+00:00",
+          "stop": "2026-12-25T16:00:00+00:00",
+          "title": "Merry Christmas from NOW 80s!"
+        },
+        {
+          "start": "2026-12-25T16:00:00+00:00",
+          "stop": "2026-12-25T18:00:00+00:00",
+          "title": "80s v 90s Xmas Party!"
+        },
+        {
+          "start": "2026-12-25T18:00:00+00:00",
+          "stop": "2026-12-25T21:15:00+00:00",
+          "title": "George Michael- The Music Lives On"
+        }
+      ]
+    },
+    {
+      "name": "Now 80s (Rakuten 1080p)",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:00:00+00:00",
+          "stop": "2026-12-25T10:30:00+00:00",
+          "title": "70s v 80s Xmas Party!"
+        },
+        {
+          "start": "2026-12-25T10:30:00+00:00",
+          "stop": "2026-12-25T11:00:00+00:00",
+          "title": "Merry Christmas from NOW 80s!"
+        },
+        {
+          "start": "2026-12-25T11:00:00+00:00",
+          "stop": "2026-12-25T13:10:00+00:00",
+          "title": "The UK's Most Streamed Xmas Songs!"
+        },
+        {
+          "start": "2026-12-25T13:10:00+00:00",
+          "stop": "2026-12-25T14:00:00+00:00",
+          "title": "Merry Christmas from NOW 80s!"
+        },
+        {
+          "start": "2026-12-25T14:00:00+00:00",
+          "stop": "2026-12-25T15:40:00+00:00",
+          "title": "Nathan's 20 Xmas Boys & Boybands"
+        },
+        {
+          "start": "2026-12-25T15:40:00+00:00",
+          "stop": "2026-12-25T16:00:00+00:00",
+          "title": "Merry Christmas from NOW 80s!"
+        },
+        {
+          "start": "2026-12-25T16:00:00+00:00",
+          "stop": "2026-12-25T18:00:00+00:00",
+          "title": "80s v 90s Xmas Party!"
+        },
+        {
+          "start": "2026-12-25T18:00:00+00:00",
+          "stop": "2026-12-25T21:15:00+00:00",
+          "title": "George Michael- The Music Lives On"
+        }
+      ]
+    },
+    {
+      "name": "NOW Rock [Poland]",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:30:00+00:00",
+          "stop": "2026-12-25T10:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T10:00:00+00:00",
+          "stop": "2026-12-25T10:30:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T10:30:00+00:00",
+          "stop": "2026-12-25T11:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T11:00:00+00:00",
+          "stop": "2026-12-25T11:30:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T11:30:00+00:00",
+          "stop": "2026-12-25T12:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T12:00:00+00:00",
+          "stop": "2026-12-25T12:30:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T12:30:00+00:00",
+          "stop": "2026-12-25T13:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T13:00:00+00:00",
+          "stop": "2026-12-25T13:30:00+00:00",
+          "title": "That's Rock"
+        }
+      ]
+    },
+    {
+      "name": "NOW Rock",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "no_id",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "NOW Rock (Rakuten 1080p)",
+      "group": "موزیک راک و کلاسیک",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:30:00+00:00",
+          "stop": "2026-12-25T10:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T10:00:00+00:00",
+          "stop": "2026-12-25T10:30:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T10:30:00+00:00",
+          "stop": "2026-12-25T11:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T11:00:00+00:00",
+          "stop": "2026-12-25T11:30:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T11:30:00+00:00",
+          "stop": "2026-12-25T12:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T12:00:00+00:00",
+          "stop": "2026-12-25T12:30:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T12:30:00+00:00",
+          "stop": "2026-12-25T13:00:00+00:00",
+          "title": "That's Rock"
+        },
+        {
+          "start": "2026-12-25T13:00:00+00:00",
+          "stop": "2026-12-25T13:30:00+00:00",
+          "title": "That's Rock"
+        }
+      ]
+    },
+    {
+      "name": "90s Throwback",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T08:45:00+00:00",
+          "stop": "2026-12-25T12:00:00+00:00",
+          "title": "A Time to Kill"
+        },
+        {
+          "start": "2026-12-25T12:00:00+00:00",
+          "stop": "2026-12-25T14:30:00+00:00",
+          "title": "The Client"
+        },
+        {
+          "start": "2026-12-25T14:30:00+00:00",
+          "stop": "2026-12-25T17:30:00+00:00",
+          "title": "The Pelican Brief"
+        },
+        {
+          "start": "2026-12-25T17:30:00+00:00",
+          "stop": "2026-12-25T20:45:00+00:00",
+          "title": "A Time to Kill"
+        },
+        {
+          "start": "2026-12-25T20:45:00+00:00",
+          "stop": "2026-12-25T23:30:00+00:00",
+          "title": "Philadelphia"
+        },
+        {
+          "start": "2026-12-25T23:30:00+00:00",
+          "stop": "2026-12-26T02:15:00+00:00",
+          "title": "The Prince of Tides"
+        }
+      ]
+    },
+    {
+      "name": "FailArmy [UK]",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:47:00+00:00",
+          "stop": "2026-12-25T10:18:00+00:00",
+          "title": "FailArmy Top 100 of 2022"
+        },
+        {
+          "start": "2026-12-25T10:18:00+00:00",
+          "stop": "2026-12-25T10:49:00+00:00",
+          "title": "FailArmy: Top 100 of 2023"
+        },
+        {
+          "start": "2026-12-25T10:49:00+00:00",
+          "stop": "2026-12-25T11:20:00+00:00",
+          "title": "Fail Army"
+        },
+        {
+          "start": "2026-12-25T11:20:00+00:00",
+          "stop": "2026-12-25T11:51:00+00:00",
+          "title": "Best Fails of the Month"
+        },
+        {
+          "start": "2026-12-25T11:51:00+00:00",
+          "stop": "2026-12-25T12:22:00+00:00",
+          "title": "FA Best of the Year 2024"
+        },
+        {
+          "start": "2026-12-25T12:22:00+00:00",
+          "stop": "2026-12-25T12:53:00+00:00",
+          "title": "FailArmy Best of the Year So Far 2025"
+        },
+        {
+          "start": "2026-12-25T12:53:00+00:00",
+          "stop": "2026-12-25T13:24:00+00:00",
+          "title": "FailArmy Best of the Year 2025"
+        },
+        {
+          "start": "2026-12-25T13:24:00+00:00",
+          "stop": "2026-12-25T13:55:00+00:00",
+          "title": "FailArmy Best of the Year So Far 2026"
+        }
+      ]
+    },
+    {
+      "name": "FailArmy",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "no_id",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "FailArmy [US] (720p)",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:47:00+00:00",
+          "stop": "2026-12-25T10:18:00+00:00",
+          "title": "FailArmy Top 100 of 2022"
+        },
+        {
+          "start": "2026-12-25T10:18:00+00:00",
+          "stop": "2026-12-25T10:49:00+00:00",
+          "title": "FailArmy: Top 100 of 2023"
+        },
+        {
+          "start": "2026-12-25T10:49:00+00:00",
+          "stop": "2026-12-25T11:20:00+00:00",
+          "title": "Fail Army"
+        },
+        {
+          "start": "2026-12-25T11:20:00+00:00",
+          "stop": "2026-12-25T11:51:00+00:00",
+          "title": "Best Fails of the Month"
+        },
+        {
+          "start": "2026-12-25T11:51:00+00:00",
+          "stop": "2026-12-25T12:22:00+00:00",
+          "title": "FA Best of the Year 2024"
+        },
+        {
+          "start": "2026-12-25T12:22:00+00:00",
+          "stop": "2026-12-25T12:53:00+00:00",
+          "title": "FailArmy Best of the Year So Far 2025"
+        },
+        {
+          "start": "2026-12-25T12:53:00+00:00",
+          "stop": "2026-12-25T13:24:00+00:00",
+          "title": "FailArmy Best of the Year 2025"
+        },
+        {
+          "start": "2026-12-25T13:24:00+00:00",
+          "stop": "2026-12-25T13:55:00+00:00",
+          "title": "FailArmy Best of the Year So Far 2026"
+        }
+      ]
+    },
+    {
+      "name": "The Asylum [US]",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T08:01:50+00:00",
+          "stop": "2026-12-25T09:58:04+00:00",
+          "title": "Dracula's Curse"
+        },
+        {
+          "start": "2026-12-25T09:58:04+00:00",
+          "stop": "2026-12-25T11:41:37+00:00",
+          "title": "2-Headed Shark Attack"
+        },
+        {
+          "start": "2026-12-25T11:41:37+00:00",
+          "stop": "2026-12-25T13:23:30+00:00",
+          "title": "Age of Dinosaurs"
+        },
+        {
+          "start": "2026-12-25T11:41:37+00:00",
+          "stop": "2026-12-25T13:23:30+00:00",
+          "title": "Age of Dinosaurs"
+        },
+        {
+          "start": "2026-12-25T13:23:30+00:00",
+          "stop": "2026-12-25T14:18:46+00:00",
+          "title": "Z Nation"
+        },
+        {
+          "start": "2026-12-25T14:18:46+00:00",
+          "stop": "2026-12-25T16:02:47+00:00",
+          "title": "Shark Thrash"
+        },
+        {
+          "start": "2026-12-25T16:02:47+00:00",
+          "stop": "2026-12-25T17:46:48+00:00",
+          "title": "Sinbad And The War Of The Furies"
+        },
+        {
+          "start": "2026-12-25T17:46:48+00:00",
+          "stop": "2026-12-25T19:31:12+00:00",
+          "title": "Monster Island"
+        }
+      ]
+    },
+    {
+      "name": "The Asylum",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T08:01:50+00:00",
+          "stop": "2026-12-25T09:58:04+00:00",
+          "title": "Dracula's Curse"
+        },
+        {
+          "start": "2026-12-25T09:58:04+00:00",
+          "stop": "2026-12-25T11:41:37+00:00",
+          "title": "2-Headed Shark Attack"
+        },
+        {
+          "start": "2026-12-25T11:41:37+00:00",
+          "stop": "2026-12-25T13:23:30+00:00",
+          "title": "Age of Dinosaurs"
+        },
+        {
+          "start": "2026-12-25T11:41:37+00:00",
+          "stop": "2026-12-25T13:23:30+00:00",
+          "title": "Age of Dinosaurs"
+        },
+        {
+          "start": "2026-12-25T13:23:30+00:00",
+          "stop": "2026-12-25T14:18:46+00:00",
+          "title": "Z Nation"
+        },
+        {
+          "start": "2026-12-25T14:18:46+00:00",
+          "stop": "2026-12-25T16:02:47+00:00",
+          "title": "Shark Thrash"
+        },
+        {
+          "start": "2026-12-25T16:02:47+00:00",
+          "stop": "2026-12-25T17:46:48+00:00",
+          "title": "Sinbad And The War Of The Furies"
+        },
+        {
+          "start": "2026-12-25T17:46:48+00:00",
+          "stop": "2026-12-25T19:31:12+00:00",
+          "title": "Monster Island"
+        }
+      ]
+    },
+    {
+      "name": "The Asylum – Pluto TV",
+      "group": "فیلم وسریال انگلیسی-سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T08:33:28+00:00",
+          "stop": "2026-12-25T10:08:28+00:00",
+          "title": "Mega Shark vs Giant Octopus"
+        },
+        {
+          "start": "2026-12-25T10:08:28+00:00",
+          "stop": "2026-12-25T11:42:28+00:00",
+          "title": "End of the World"
+        },
+        {
+          "start": "2026-12-25T11:42:28+00:00",
+          "stop": "2026-12-25T13:16:03+00:00",
+          "title": "Alien Conquest"
+        },
+        {
+          "start": "2026-12-25T13:16:03+00:00",
+          "stop": "2026-12-25T14:49:03+00:00",
+          "title": "Avengers Grimm: Time Wars"
+        },
+        {
+          "start": "2026-12-25T14:49:03+00:00",
+          "stop": "2026-12-25T16:20:03+00:00",
+          "title": "Hornet"
+        },
+        {
+          "start": "2026-12-25T16:20:03+00:00",
+          "stop": "2026-12-25T17:54:04+00:00",
+          "title": "Ape vs Monster"
+        },
+        {
+          "start": "2026-12-25T17:54:04+00:00",
+          "stop": "2026-12-25T19:26:58+00:00",
+          "title": "Planet Dune"
+        },
+        {
+          "start": "2026-12-25T19:26:58+00:00",
+          "stop": "2026-12-25T21:06:58+00:00",
+          "title": "Snakes on a Train"
+        }
+      ]
+    },
+    {
+      "name": "RTL Zwei [DE]",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:50:00+00:00",
+          "stop": "2026-12-25T11:40:00+00:00",
+          "title": "Der Kindergarten Daddy"
+        },
+        {
+          "start": "2026-12-25T11:40:00+00:00",
+          "stop": "2026-12-25T13:40:00+00:00",
+          "title": "Der junge Häuptling Winnetou"
+        },
+        {
+          "start": "2026-12-25T13:40:00+00:00",
+          "stop": "2026-12-25T15:25:00+00:00",
+          "title": "Lassie - Ein neues Abenteuer"
+        },
+        {
+          "start": "2026-12-25T15:25:00+00:00",
+          "stop": "2026-12-25T17:10:00+00:00",
+          "title": "Die Schule der magischen Tiere"
+        },
+        {
+          "start": "2026-12-25T17:10:00+00:00",
+          "stop": "2026-12-25T19:15:00+00:00",
+          "title": "Die Schule der magischen Tiere 2"
+        },
+        {
+          "start": "2026-12-25T19:15:00+00:00",
+          "stop": "2026-12-25T21:50:00+00:00",
+          "title": "Stirb langsam: Jetzt erst recht"
+        },
+        {
+          "start": "2026-12-25T21:50:00+00:00",
+          "stop": "2026-12-26T00:30:00+00:00",
+          "title": "Illuminati"
+        },
+        {
+          "start": "2026-12-26T00:30:00+00:00",
+          "stop": "2026-12-26T02:10:00+00:00",
+          "title": "Krampus"
+        }
+      ]
+    },
+    {
+      "name": "RTL Zwei [Schweiz] (540p)",
+      "group": "سرگرمی انگلیسی و سایر",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:50:00+00:00",
+          "stop": "2026-12-25T11:40:00+00:00",
+          "title": "Der Kindergarten Daddy"
+        },
+        {
+          "start": "2026-12-25T11:40:00+00:00",
+          "stop": "2026-12-25T13:40:00+00:00",
+          "title": "Der junge Häuptling Winnetou"
+        },
+        {
+          "start": "2026-12-25T13:40:00+00:00",
+          "stop": "2026-12-25T15:25:00+00:00",
+          "title": "Lassie - Ein neues Abenteuer"
+        },
+        {
+          "start": "2026-12-25T15:25:00+00:00",
+          "stop": "2026-12-25T17:10:00+00:00",
+          "title": "Die Schule der magischen Tiere"
+        },
+        {
+          "start": "2026-12-25T17:10:00+00:00",
+          "stop": "2026-12-25T19:15:00+00:00",
+          "title": "Die Schule der magischen Tiere 2"
+        },
+        {
+          "start": "2026-12-25T19:15:00+00:00",
+          "stop": "2026-12-25T21:50:00+00:00",
+          "title": "Stirb langsam: Jetzt erst recht"
+        },
+        {
+          "start": "2026-12-25T21:50:00+00:00",
+          "stop": "2026-12-26T00:30:00+00:00",
+          "title": "Illuminati"
+        },
+        {
+          "start": "2026-12-26T00:30:00+00:00",
+          "stop": "2026-12-26T02:10:00+00:00",
+          "title": "Krampus"
+        }
+      ]
+    },
+    {
+      "name": "Love Nature [Czechia]",
+      "group": "مستند وعلمی انگلیسی-سایر زبان ها",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:05:00+00:00",
+          "stop": "2026-12-25T10:00:00+00:00",
+          "title": "Korálové město (2)"
+        },
+        {
+          "start": "2026-12-25T10:00:00+00:00",
+          "stop": "2026-12-25T10:50:00+00:00",
+          "title": "Divoké příběhy z farmy (2)"
+        },
+        {
+          "start": "2026-12-25T10:50:00+00:00",
+          "stop": "2026-12-25T11:40:00+00:00",
+          "title": "Nezkrocená Zambie (1)"
+        },
+        {
+          "start": "2026-12-25T11:40:00+00:00",
+          "stop": "2026-12-25T12:35:00+00:00",
+          "title": "Záchrana pacifické divočiny (1)"
+        },
+        {
+          "start": "2026-12-25T12:35:00+00:00",
+          "stop": "2026-12-25T13:30:00+00:00",
+          "title": "Záchrana pacifické divočiny (2)"
+        },
+        {
+          "start": "2026-12-25T13:30:00+00:00",
+          "stop": "2026-12-25T14:25:00+00:00",
+          "title": "Krajina stínů (3)"
+        },
+        {
+          "start": "2026-12-25T14:25:00+00:00",
+          "stop": "2026-12-25T15:20:00+00:00",
+          "title": "Korálové město (1)"
+        },
+        {
+          "start": "2026-12-25T15:20:00+00:00",
+          "stop": "2026-12-25T16:15:00+00:00",
+          "title": "Korálové město (2)"
+        }
+      ]
+    },
+    {
+      "name": "Love Nature [4K Czechia] (2160p)",
+      "group": "مستند وعلمی انگلیسی-سایر زبان ها",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:05:00+00:00",
+          "stop": "2026-12-25T10:00:00+00:00",
+          "title": "Korálové město (2)"
+        },
+        {
+          "start": "2026-12-25T10:00:00+00:00",
+          "stop": "2026-12-25T10:50:00+00:00",
+          "title": "Divoké příběhy z farmy (2)"
+        },
+        {
+          "start": "2026-12-25T10:50:00+00:00",
+          "stop": "2026-12-25T11:40:00+00:00",
+          "title": "Nezkrocená Zambie (1)"
+        },
+        {
+          "start": "2026-12-25T11:40:00+00:00",
+          "stop": "2026-12-25T12:35:00+00:00",
+          "title": "Záchrana pacifické divočiny (1)"
+        },
+        {
+          "start": "2026-12-25T12:35:00+00:00",
+          "stop": "2026-12-25T13:30:00+00:00",
+          "title": "Záchrana pacifické divočiny (2)"
+        },
+        {
+          "start": "2026-12-25T13:30:00+00:00",
+          "stop": "2026-12-25T14:25:00+00:00",
+          "title": "Krajina stínů (3)"
+        },
+        {
+          "start": "2026-12-25T14:25:00+00:00",
+          "stop": "2026-12-25T15:20:00+00:00",
+          "title": "Korálové město (1)"
+        },
+        {
+          "start": "2026-12-25T15:20:00+00:00",
+          "stop": "2026-12-25T16:15:00+00:00",
+          "title": "Korálové město (2)"
+        }
+      ]
+    },
+    {
+      "name": "Payam Javan TV (720p)",
+      "group": "مستند وعلمی انگلیسی-سایر زبان ها",
+      "epg": "missing_id",
+      "tvg_id": null,
+      "id": null,
+      "programmes": null
+    },
+    {
+      "name": "Love Nature en Espanol (1080p)",
+      "group": "حیوانات و طبیعت",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:34:00+00:00",
+          "stop": "2026-12-25T10:30:00+00:00",
+          "title": "Horizontes Salvajes de África"
+        },
+        {
+          "start": "2026-12-25T10:30:00+00:00",
+          "stop": "2026-12-25T11:00:00+00:00",
+          "title": "Misterios de la Evolución"
+        },
+        {
+          "start": "2026-12-25T11:00:00+00:00",
+          "stop": "2026-12-25T11:59:00+00:00",
+          "title": "Nuevos Niños en la Naturaleza"
+        },
+        {
+          "start": "2026-12-25T11:59:00+00:00",
+          "stop": "2026-12-25T12:57:00+00:00",
+          "title": "Secretos de Australia Salvaje"
+        },
+        {
+          "start": "2026-12-25T12:57:00+00:00",
+          "stop": "2026-12-25T13:57:00+00:00",
+          "title": "Convirtiéndose en orangután"
+        },
+        {
+          "start": "2026-12-25T13:57:00+00:00",
+          "stop": "2026-12-25T14:57:00+00:00",
+          "title": "Escuela selvática de orangutanes"
+        },
+        {
+          "start": "2026-12-25T14:57:00+00:00",
+          "stop": "2026-12-25T15:55:00+00:00",
+          "title": "Los Cazadores de África"
+        },
+        {
+          "start": "2026-12-25T15:55:00+00:00",
+          "stop": "2026-12-25T16:53:00+00:00",
+          "title": "Los Cazadores de África"
+        }
+      ]
+    },
+    {
+      "name": "Love Nature HD [CA] (1080p)",
+      "group": "حیوانات و طبیعت",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:15:00+00:00",
+          "stop": "2026-12-25T10:10:00+00:00",
+          "title": "Wild Tales From Farm S1, Ep 2"
+        },
+        {
+          "start": "2026-12-25T10:10:00+00:00",
+          "stop": "2026-12-25T11:05:00+00:00",
+          "title": "Zambia Untamed S1, Ep 1"
+        },
+        {
+          "start": "2026-12-25T11:05:00+00:00",
+          "stop": "2026-12-25T12:00:00+00:00",
+          "title": "Wild Pacific Rescue S1, Ep 1"
+        },
+        {
+          "start": "2026-12-25T12:00:00+00:00",
+          "stop": "2026-12-25T12:55:00+00:00",
+          "title": "Wild Pacific Rescue S1, Ep 2"
+        },
+        {
+          "start": "2026-12-25T12:55:00+00:00",
+          "stop": "2026-12-25T13:50:00+00:00",
+          "title": "Macro Worlds S1, Ep 3"
+        },
+        {
+          "start": "2026-12-25T13:50:00+00:00",
+          "stop": "2026-12-25T14:45:00+00:00",
+          "title": "Coral City S1, Ep 1"
+        },
+        {
+          "start": "2026-12-25T14:45:00+00:00",
+          "stop": "2026-12-25T15:40:00+00:00",
+          "title": "Coral City S1, Ep 2"
+        },
+        {
+          "start": "2026-12-25T15:40:00+00:00",
+          "stop": "2026-12-25T16:35:00+00:00",
+          "title": "Wild Tales From Farm S1, Ep 2"
+        }
+      ]
+    },
+    {
+      "name": "The Pet Collective [Italy]",
+      "group": "حیوانات و طبیعت",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T07:35:00+00:00",
+          "stop": "2026-12-25T10:43:00+00:00",
+          "title": "We Heart Animals"
+        },
+        {
+          "start": "2026-12-25T10:43:00+00:00",
+          "stop": "2026-12-25T11:15:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T11:15:00+00:00",
+          "stop": "2026-12-25T11:47:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T11:47:00+00:00",
+          "stop": "2026-12-25T12:19:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T12:19:00+00:00",
+          "stop": "2026-12-25T12:51:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T12:51:00+00:00",
+          "stop": "2026-12-25T13:23:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T13:23:00+00:00",
+          "stop": "2026-12-25T15:28:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T15:28:00+00:00",
+          "stop": "2026-12-25T15:59:00+00:00",
+          "title": "Paws vs. Claws"
+        }
+      ]
+    },
+    {
+      "name": "The Pet Collective [Mexico]",
+      "group": "حیوانات و طبیعت",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T09:41:17+00:00",
+          "stop": "2026-12-25T10:12:17+00:00",
+          "title": "Episode 1"
+        },
+        {
+          "start": "2026-12-25T10:12:17+00:00",
+          "stop": "2026-12-25T10:43:17+00:00",
+          "title": "Episode 1"
+        },
+        {
+          "start": "2026-12-25T10:43:17+00:00",
+          "stop": "2026-12-25T11:15:17+00:00",
+          "title": "Puppy Love | Ep. 1.1"
+        },
+        {
+          "start": "2026-12-25T11:15:17+00:00",
+          "stop": "2026-12-25T11:47:17+00:00",
+          "title": "Puppy Love | Ep. 1.2"
+        },
+        {
+          "start": "2026-12-25T11:47:17+00:00",
+          "stop": "2026-12-25T12:19:17+00:00",
+          "title": "Puppy Love | Ep. 1.3"
+        },
+        {
+          "start": "2026-12-25T12:19:17+00:00",
+          "stop": "2026-12-25T12:51:17+00:00",
+          "title": "Puppy Love | Ep. 1.4"
+        },
+        {
+          "start": "2026-12-25T12:51:17+00:00",
+          "stop": "2026-12-25T13:23:17+00:00",
+          "title": "Puppy Love | Ep. 1.5"
+        },
+        {
+          "start": "2026-12-25T13:23:17+00:00",
+          "stop": "2026-12-25T13:55:17+00:00",
+          "title": "Puppy Love | Ep. 1.6"
+        }
+      ]
+    },
+    {
+      "name": "The Pet Collective [US] (720p)",
+      "group": "حیوانات و طبیعت",
+      "epg": "covered",
+      "tvg_id": null,
+      "id": null,
+      "programmes": [
+        {
+          "start": "2026-12-25T07:35:00+00:00",
+          "stop": "2026-12-25T10:43:00+00:00",
+          "title": "We Heart Animals"
+        },
+        {
+          "start": "2026-12-25T10:43:00+00:00",
+          "stop": "2026-12-25T11:15:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T11:15:00+00:00",
+          "stop": "2026-12-25T11:47:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T11:47:00+00:00",
+          "stop": "2026-12-25T12:19:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T12:19:00+00:00",
+          "stop": "2026-12-25T12:51:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T12:51:00+00:00",
+          "stop": "2026-12-25T13:23:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T13:23:00+00:00",
+          "stop": "2026-12-25T15:28:00+00:00",
+          "title": "Puppy Love"
+        },
+        {
+          "start": "2026-12-25T15:28:00+00:00",
+          "stop": "2026-12-25T15:59:00+00:00",
+          "title": "Paws vs. Claws"
+        }
+      ]
+    }
+  ],
+  "catalogue_epg_histogram": {
+    "missing_id": 2286,
+    "covered": 2255,
+    "no_programmes": 17,
+    "stale": 162,
+    "no_id": 195,
+    "unchecked": 7
+  },
+  "covered_per_group": {
+    "فارسی - تلویزیون": 59,
+    "فارسی - فیلم و سریال": 11,
+    "فارسی - موزیک": 1,
+    "اخبار - فارسی": 5,
+    "اخبار انگلیسی و سایر زبان‌ها": 161,
+    "ورزشی": 175,
+    "esport -poker": 12,
+    "موزیک انگلیسی و سایر": 116,
+    "موزیک راک و کلاسیک": 79,
+    "فیلم وسریال انگلیسی-سایر": 286,
+    "فیلم اکشن": 10,
+    "فیلم ترسناک": 3,
+    "سرگرمی انگلیسی و سایر": 988,
+    "کارتون انگلیسی و سایر": 140,
+    "مستند وعلمی انگلیسی-سایر زبان ها": 120,
+    "سبک زندگی، آشپزی و سفر": 79,
+    "حیوانات و طبیعت": 9,
+    "سایر": 1
+  },
+  "catalogue_size": 4922,
+  "report_epg": {
+    "covered": 2255,
+    "important_coverage": {
+      "absent": 0,
+      "configured": 24,
+      "covered": 23,
+      "missing": 1,
+      "present": 24
+    },
+    "important_persian_coverage": {
+      "absent": 0,
+      "configured": 23,
+      "covered": 22,
+      "missing": 1,
+      "present": 23
+    },
+    "missing": 2667,
+    "name_matched": 243
+  }
+}
