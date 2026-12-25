@@ -1,13 +1,1698 @@
 {
-  "probed_at": "2026-12-25T13:43:23.446677+00:00",
+  "probed_at": "2026-12-25T13:48:56.432969+00:00",
   "today": "2026-12-25",
   "live_guides": {
-    "error": "ModuleNotFoundError: No module named 'iptv_builder'"
+    "telewebion": {
+      "bytes": 369120,
+      "first_400": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv><channel id=\"AbadanTV.ir\"><display-name>AbadanTV.ir</display-name></channel><channel id=\"AflakTV.ir\"><display-name>AflakTV.ir</display-name></channel><channel id=\"AftabTV.ir\"><display-name>AftabTV.ir</display-name></channel><channel id=\"AlborzTV.ir\"><display-name>AlborzTV.ir</display-name></channel><channel id=\"AmouzeshTV.ir\"><display-name>AmouzeshTV.ir</",
+      "channels": 53,
+      "invalid_programmes": 0,
+      "orphan_programmes": 0,
+      "coverage_histogram": {
+        "stale": 53
+      },
+      "covered_ids": [],
+      "not_covered_sample": [
+        [
+          "AbadanTV.ir",
+          "stale"
+        ],
+        [
+          "AflakTV.ir",
+          "stale"
+        ],
+        [
+          "AftabTV.ir",
+          "stale"
+        ],
+        [
+          "AlborzTV.ir",
+          "stale"
+        ],
+        [
+          "AmouzeshTV.ir",
+          "stale"
+        ],
+        [
+          "AtrakTV.ir",
+          "stale"
+        ],
+        [
+          "BaranTV.ir",
+          "stale"
+        ],
+        [
+          "BoushehrTV.ir",
+          "stale"
+        ],
+        [
+          "DenaTV.ir",
+          "stale"
+        ],
+        [
+          "EshraghNetwork.ir",
+          "stale"
+        ],
+        [
+          "FarsTV.ir",
+          "stale"
+        ],
+        [
+          "HamedanTV.ir",
+          "stale"
+        ],
+        [
+          "HamoonTV.ir",
+          "stale"
+        ],
+        [
+          "IRIB1.ir",
+          "stale"
+        ],
+        [
+          "IRIB2.ir",
+          "stale"
+        ],
+        [
+          "IRIB3.ir",
+          "stale"
+        ],
+        [
+          "IRIB4.ir",
+          "stale"
+        ],
+        [
+          "IRIBMostanad.ir",
+          "stale"
+        ],
+        [
+          "IRIBOmid.ir",
+          "stale"
+        ],
+        [
+          "IRIBUHD.ir",
+          "stale"
+        ],
+        [
+          "IRINN.ir",
+          "stale"
+        ],
+        [
+          "IRINN2.ir",
+          "stale"
+        ],
+        [
+          "IlamTV.ir",
+          "stale"
+        ],
+        [
+          "IsfahanTV.ir",
+          "stale"
+        ],
+        [
+          "JahanbinTV.ir",
+          "stale"
+        ],
+        [
+          "KermanTV.ir",
+          "stale"
+        ],
+        [
+          "KhalijeFarsTV.ir",
+          "stale"
+        ],
+        [
+          "KhavaranTV.ir",
+          "stale"
+        ],
+        [
+          "KhorasanRazaviTV.ir",
+          "stale"
+        ],
+        [
+          "KhozestanTV.ir",
+          "stale"
+        ],
+        [
+          "KishTV.ir",
+          "stale"
+        ],
+        [
+          "KordestanTV.ir",
+          "stale"
+        ],
+        [
+          "MahabadTV.ir",
+          "stale"
+        ],
+        [
+          "NamayeshTV.ir",
+          "stale"
+        ],
+        [
+          "Nasim.ir",
+          "stale"
+        ],
+        [
+          "NoorTV.ir",
+          "stale"
+        ],
+        [
+          "OfoghTV.ir",
+          "stale"
+        ],
+        [
+          "PooyaTV.ir",
+          "stale"
+        ],
+        [
+          "QazvinTV.ir",
+          "stale"
+        ],
+        [
+          "QuranTV.ir",
+          "stale"
+        ]
+      ],
+      "wanted_missing_from_guide": [
+        "AlAlam.ir",
+        "AlKawtharTV.ir",
+        "AlalamNewsChannel.ir",
+        "AraTV.ir",
+        "GolkhaneTv.ir",
+        "HabibTV.ir",
+        "HispanTV.ir",
+        "IRIB1Plus.ir",
+        "KaroonTV.ir",
+        "LabbaykTV.ir",
+        "MakranTV.ir",
+        "PressTV.ir@SD",
+        "RazaviTV.ir",
+        "RoyaTV.ir",
+        "TelewebionSport1.ir",
+        "TelewebionSport2.ir",
+        "TelewebionSport3.ir",
+        "VelayatTV.ir",
+        "iFilm2.ir@SD",
+        "iFilmArabic.ir@SD",
+        "iFilmEnglish.ir@SD"
+      ],
+      "sample_records": {
+        "AbadanTV.ir": {
+          "names": [
+            "AbadanTV.ir"
+          ],
+          "count": 26,
+          "windows": [
+            [
+              "2026-12-22T23:48:49+00:00",
+              "2026-12-22T23:58:49+00:00"
+            ],
+            [
+              "2026-12-22T23:59:48+00:00",
+              "2026-12-23T00:28:47+00:00"
+            ],
+            [
+              "2026-12-23T00:30:02+00:00",
+              "2026-12-23T01:24:29+00:00"
+            ],
+            [
+              "2026-12-23T01:25:19+00:00",
+              "2026-12-23T02:02:15+00:00"
+            ],
+            [
+              "2026-12-23T06:30:02+00:00",
+              "2026-12-23T07:45:01+00:00"
+            ],
+            [
+              "2026-12-23T07:45:44+00:00",
+              "2026-12-23T08:31:15+00:00"
+            ],
+            [
+              "2026-12-23T09:15:50+00:00",
+              "2026-12-23T09:26:35+00:00"
+            ],
+            [
+              "2026-12-23T13:29:59+00:00",
+              "2026-12-23T13:50:39+00:00"
+            ],
+            [
+              "2026-12-23T15:30:12+00:00",
+              "2026-12-23T16:25:29+00:00"
+            ],
+            [
+              "2026-12-23T16:41:55+00:00",
+              "2026-12-23T17:09:19+00:00"
+            ],
+            [
+              "2026-12-23T17:28:28+00:00",
+              "2026-12-23T18:10:51+00:00"
+            ],
+            [
+              "2026-12-23T18:30:37+00:00",
+              "2026-12-23T19:26:00+00:00"
+            ],
+            [
+              "2026-12-23T19:30:30+00:00",
+              "2026-12-23T19:39:21+00:00"
+            ],
+            [
+              "2026-12-23T23:09:48+00:00",
+              "2026-12-23T23:34:18+00:00"
+            ],
+            [
+              "2026-12-24T00:17:10+00:00",
+              "2026-12-24T00:42:43+00:00"
+            ],
+            [
+              "2026-12-24T02:37:20+00:00",
+              "2026-12-24T03:12:54+00:00"
+            ],
+            [
+              "2026-12-24T03:40:13+00:00",
+              "2026-12-24T04:30:19+00:00"
+            ],
+            [
+              "2026-12-24T06:31:38+00:00",
+              "2026-12-24T07:36:37+00:00"
+            ],
+            [
+              "2026-12-24T07:37:23+00:00",
+              "2026-12-24T08:07:52+00:00"
+            ],
+            [
+              "2026-12-24T09:15:56+00:00",
+              "2026-12-24T09:29:37+00:00"
+            ],
+            [
+              "2026-12-24T13:30:00+00:00",
+              "2026-12-24T13:48:15+00:00"
+            ],
+            [
+              "2026-12-24T15:30:11+00:00",
+              "2026-12-24T16:24:56+00:00"
+            ],
+            [
+              "2026-12-24T16:30:00+00:00",
+              "2026-12-24T16:36:28+00:00"
+            ],
+            [
+              "2026-12-24T17:34:23+00:00",
+              "2026-12-24T18:07:51+00:00"
+            ],
+            [
+              "2026-12-24T18:29:55+00:00",
+              "2026-12-24T19:27:09+00:00"
+            ],
+            [
+              "2026-12-24T19:30:06+00:00",
+              "2026-12-24T19:47:35+00:00"
+            ]
+          ]
+        },
+        "AflakTV.ir": {
+          "names": [
+            "AflakTV.ir"
+          ],
+          "count": 24,
+          "windows": [
+            [
+              "2026-12-23T01:17:01+00:00",
+              "2026-12-23T01:52:44+00:00"
+            ],
+            [
+              "2026-12-23T02:35:06+00:00",
+              "2026-12-23T02:39:44+00:00"
+            ],
+            [
+              "2026-12-23T02:44:17+00:00",
+              "2026-12-23T02:59:50+00:00"
+            ],
+            [
+              "2026-12-23T03:00:54+00:00",
+              "2026-12-23T03:45:55+00:00"
+            ],
+            [
+              "2026-12-23T05:30:00+00:00",
+              "2026-12-23T06:32:08+00:00"
+            ],
+            [
+              "2026-12-23T07:25:44+00:00",
+              "2026-12-23T07:54:45+00:00"
+            ],
+            [
+              "2026-12-23T15:00:54+00:00",
+              "2026-12-23T15:21:36+00:00"
+            ],
+            [
+              "2026-12-23T16:30:07+00:00",
+              "2026-12-23T16:57:12+00:00"
+            ],
+            [
+              "2026-12-23T17:02:33+00:00",
+              "2026-12-23T17:22:13+00:00"
+            ],
+            [
+              "2026-12-23T17:27:17+00:00",
+              "2026-12-23T17:30:42+00:00"
+            ],
+            [
+              "2026-12-23T17:30:43+00:00",
+              "2026-12-23T18:45:22+00:00"
+            ],
+            [
+              "2026-12-23T19:29:47+00:00",
+              "2026-12-23T19:56:37+00:00"
+            ],
+            [
+              "2026-12-24T01:21:58+00:00",
+              "2026-12-24T01:23:32+00:00"
+            ],
+            [
+              "2026-12-24T01:23:38+00:00",
+              "2026-12-24T01:55:14+00:00"
+            ],
+            [
+              "2026-12-24T02:36:26+00:00",
+              "2026-12-24T02:41:18+00:00"
+            ],
+            [
+              "2026-12-24T02:42:23+00:00",
+              "2026-12-24T03:31:43+00:00"
+            ],
+            [
+              "2026-12-24T04:30:48+00:00",
+              "2026-12-24T05:04:29+00:00"
+            ],
+            [
+              "2026-12-24T05:05:06+00:00",
+              "2026-12-24T05:28:59+00:00"
+            ],
+            [
+              "2026-12-24T13:41:56+00:00",
+              "2026-12-24T13:55:30+00:00"
+            ],
+            [
+              "2026-12-24T13:57:17+00:00",
+              "2026-12-24T14:02:45+00:00"
+            ],
+            [
+              "2026-12-24T14:14:12+00:00",
+              "2026-12-24T14:16:05+00:00"
+            ],
+            [
+              "2026-12-24T16:30:12+00:00",
+              "2026-12-24T17:03:39+00:00"
+            ],
+            [
+              "2026-12-24T17:31:43+00:00",
+              "2026-12-24T18:45:20+00:00"
+            ],
+            [
+              "2026-12-24T19:29:54+00:00",
+              "2026-12-24T20:04:21+00:00"
+            ]
+          ]
+        },
+        "AftabTV.ir": {
+          "names": [
+            "AftabTV.ir"
+          ],
+          "count": 40,
+          "windows": [
+            [
+              "2026-12-22T22:20:53+00:00",
+              "2026-12-22T23:18:18+00:00"
+            ],
+            [
+              "2026-12-22T23:19:01+00:00",
+              "2026-12-22T23:47:05+00:00"
+            ],
+            [
+              "2026-12-23T00:32:18+00:00",
+              "2026-12-23T01:05:43+00:00"
+            ],
+            [
+              "2026-12-23T01:15:45+00:00",
+              "2026-12-23T02:00:30+00:00"
+            ],
+            [
+              "2026-12-23T02:33:03+00:00",
+              "2026-12-23T02:42:58+00:00"
+            ],
+            [
+              "2026-12-23T02:46:35+00:00",
+              "2026-12-23T02:55:59+00:00"
+            ],
+            [
+              "2026-12-23T04:31:58+00:00",
+              "2026-12-23T06:05:14+00:00"
+            ],
+            [
+              "2026-12-23T06:09:18+00:00",
+              "2026-12-23T06:21:52+00:00"
+            ],
+            [
+              "2026-12-23T08:18:45+00:00",
+              "2026-12-23T08:34:35+00:00"
+            ],
+            [
+              "2026-12-23T15:43:13+00:00",
+              "2026-12-23T16:18:05+00:00"
+            ],
+            [
+              "2026-12-23T16:30:00+00:00",
+              "2026-12-23T17:05:11+00:00"
+            ],
+            [
+              "2026-12-23T17:25:46+00:00",
+              "2026-12-23T18:24:25+00:00"
+            ],
+            [
+              "2026-12-23T18:30:15+00:00",
+              "2026-12-23T19:27:50+00:00"
+            ],
+            [
+              "2026-12-23T19:30:28+00:00",
+              "2026-12-23T19:55:05+00:00"
+            ],
+            [
+              "2026-12-23T21:30:00+00:00",
+              "2026-12-23T22:34:30+00:00"
+            ],
+            [
+              "2026-12-23T22:40:07+00:00",
+              "2026-12-23T23:02:48+00:00"
+            ],
+            [
+              "2026-12-24T00:16:01+00:00",
+              "2026-12-24T00:53:00+00:00"
+            ],
+            [
+              "2026-12-24T01:04:44+00:00",
+              "2026-12-24T01:57:20+00:00"
+            ],
+            [
+              "2026-12-24T02:32:06+00:00",
+              "2026-12-24T02:41:57+00:00"
+            ],
+            [
+              "2026-12-24T02:49:45+00:00",
+              "2026-12-24T03:03:22+00:00"
+            ],
+            [
+              "2026-12-24T06:06:28+00:00",
+              "2026-12-24T06:21:55+00:00"
+            ],
+            [
+              "2026-12-24T06:32:46+00:00",
+              "2026-12-24T07:12:17+00:00"
+            ],
+            [
+              "2026-12-24T08:20:42+00:00",
+              "2026-12-24T08:35:33+00:00"
+            ],
+            [
+              "2026-12-24T12:30:05+00:00",
+              "2026-12-24T13:21:10+00:00"
+            ],
+            [
+              "2026-12-24T13:24:57+00:00",
+              "2026-12-24T13:38:21+00:00"
+            ],
+            [
+              "2026-12-24T14:56:46+00:00",
+              "2026-12-24T15:23:09+00:00"
+            ],
+            [
+              "2026-12-24T16:30:10+00:00",
+              "2026-12-24T17:07:02+00:00"
+            ],
+            [
+              "2026-12-24T17:27:37+00:00",
+              "2026-12-24T18:37:10+00:00"
+            ],
+            [
+              "2026-12-24T19:30:26+00:00",
+              "2026-12-24T19:56:10+00:00"
+            ],
+            [
+              "2026-12-24T22:05:48+00:00",
+              "2026-12-24T22:47:08+00:00"
+            ],
+            [
+              "2026-12-24T22:47:46+00:00",
+              "2026-12-24T23:35:18+00:00"
+            ],
+            [
+              "2026-12-24T23:42:20+00:00",
+              "2026-12-25T00:31:05+00:00"
+            ],
+            [
+              "2026-12-25T00:32:07+00:00",
+              "2026-12-25T00:42:27+00:00"
+            ],
+            [
+              "2026-12-25T00:44:54+00:00",
+              "2026-12-25T01:37:04+00:00"
+            ],
+            [
+              "2026-12-25T02:40:06+00:00",
+              "2026-12-25T02:50:01+00:00"
+            ],
+            [
+              "2026-12-25T02:50:03+00:00",
+              "2026-12-25T03:25:34+00:00"
+            ],
+            [
+              "2026-12-25T06:16:11+00:00",
+              "2026-12-25T06:18:41+00:00"
+            ],
+            [
+              "2026-12-25T06:20:09+00:00",
+              "2026-12-25T07:10:30+00:00"
+            ],
+            [
+              "2026-12-25T08:19:35+00:00",
+              "2026-12-25T08:35:24+00:00"
+            ],
+            [
+              "2026-12-25T08:45:53+00:00",
+              "2026-12-25T09:38:33+00:00"
+            ]
+          ]
+        }
+      }
+    },
+    "sepehr": {
+      "bytes": 988938,
+      "first_400": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv><channel id=\"AbadanTV.ir\"><display-name>AbadanTV.ir</display-name></channel><channel id=\"AflakTV.ir\"><display-name>AflakTV.ir</display-name></channel><channel id=\"AftabTV.ir\"><display-name>AftabTV.ir</display-name></channel><channel id=\"AlAlam.ir\"><display-name>AlAlam.ir</display-name></channel><channel id=\"AlKawtharTV.ir\"><display-name>AlKawtharTV.ir</di",
+      "channels": 69,
+      "invalid_programmes": 0,
+      "orphan_programmes": 0,
+      "coverage_histogram": {
+        "covered": 69
+      },
+      "covered_ids": [
+        "AbadanTV.ir",
+        "AflakTV.ir",
+        "AftabTV.ir",
+        "AlAlam.ir",
+        "AlKawtharTV.ir",
+        "AlalamNewsChannel.ir",
+        "AlborzTV.ir",
+        "AmouzeshTV.ir",
+        "AraTV.ir",
+        "AtrakTV.ir",
+        "BaranTV.ir",
+        "BoushehrTV.ir",
+        "DenaTV.ir",
+        "EshraghNetwork.ir",
+        "FarsTV.ir",
+        "GolkhaneTv.ir",
+        "HabibTV.ir",
+        "HamedanTV.ir",
+        "HamoonTV.ir",
+        "HispanTV.ir",
+        "IRIB1.ir",
+        "IRIB1Plus.ir",
+        "IRIB2.ir",
+        "IRIB3.ir",
+        "IRIB4.ir",
+        "IRIBMostanad.ir",
+        "IRIBOmid.ir",
+        "IRIBUHD.ir",
+        "IRINN.ir",
+        "IRINN2.ir",
+        "IlamTV.ir",
+        "IsfahanTV.ir",
+        "JahanbinTV.ir",
+        "KaroonTV.ir",
+        "KermanTV.ir",
+        "KhalijeFarsTV.ir",
+        "KhorasanRazaviTV.ir",
+        "KhozestanTV.ir",
+        "KishTV.ir",
+        "KordestanTV.ir",
+        "LabbaykTV.ir",
+        "MahabadTV.ir",
+        "MakranTV.ir",
+        "NamayeshTV.ir",
+        "Nasim.ir",
+        "NoorTV.ir",
+        "OfoghTV.ir",
+        "PooyaTV.ir",
+        "PressTV.ir@SD",
+        "QazvinTV.ir",
+        "QuranTV.ir",
+        "RazaviTV.ir",
+        "RoyaTV.ir",
+        "SabalanTV.ir",
+        "SabzTV.ir",
+        "SahandTV.ir",
+        "SalamatTV.ir",
+        "SemnanTV.ir",
+        "Tamasha.ir",
+        "TehranTV.ir",
+        "VarzeshTV.ir",
+        "VelayatTV.ir",
+        "WestAzerbaijanTV.ir",
+        "YazdTV.ir",
+        "ZagrosTV.ir",
+        "iFilm2.ir@SD",
+        "iFilmArabic.ir@SD",
+        "iFilmEnglish.ir@SD",
+        "iFilmPersian.ir"
+      ],
+      "not_covered_sample": [],
+      "wanted_missing_from_guide": [
+        "KhavaranTV.ir",
+        "TabarestanTV.ir",
+        "TelewebionSport1.ir",
+        "TelewebionSport2.ir",
+        "TelewebionSport3.ir"
+      ],
+      "sample_records": {
+        "AbadanTV.ir": {
+          "names": [
+            "AbadanTV.ir"
+          ],
+          "count": 24,
+          "windows": [
+            [
+              "2026-12-24T20:30:00+00:00",
+              "2026-12-25T20:29:00+00:00"
+            ],
+            [
+              "2026-12-25T20:30:00+00:00",
+              "2026-12-26T20:29:00+00:00"
+            ]
+          ]
+        },
+        "AflakTV.ir": {
+          "names": [
+            "AflakTV.ir"
+          ],
+          "count": 24,
+          "windows": [
+            [
+              "2026-12-24T20:30:00+00:00",
+              "2026-12-25T20:29:00+00:00"
+            ],
+            [
+              "2026-12-25T20:30:00+00:00",
+              "2026-12-26T20:29:00+00:00"
+            ]
+          ]
+        },
+        "AftabTV.ir": {
+          "names": [
+            "AftabTV.ir"
+          ],
+          "count": 12,
+          "windows": [
+            [
+              "2026-12-24T20:30:00+00:00",
+              "2026-12-25T20:29:00+00:00"
+            ]
+          ]
+        }
+      }
+    }
   },
   "schedule_pages": {
-    "error": "TypeError: probe_schedule_pages() takes 0 positional arguments but 1 was given"
+    "iranintl_tvschedule": {
+      "url": "https://www.iranintl.com/tvschedule",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 182466,
+      "first_1500": "<!DOCTYPE html><html data-dpl-id=\"dpl_BTdX4iYm5GyHSCT2aqgcB8AqjZPU\" class=\"fkGXSa_variable\" data-scroll-behavior=\"smooth\" dir=\"rtl\" lang=\"fa\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/0vfh8zvfdaja3.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/16zb288f3f0z7.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/44cvmzbso6ng_.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/1py1o_yg2-ubf.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/147k-_9l9bsm6.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/0bbqvx1tn5l39.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/immutable/chunks/2sdxxyokwb4sj.js\"/><script src=\"/_next/static/immutable/chunks/0crkt8cl9pglx.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0ykrfcs-0y7gi.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/01ik4ko0cp95i.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/2op6nbgnjz_ep.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/turbopack-1byz1flvc-bu1.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0fko4lwdkpj2v.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/",
+      "json_scripts": [],
+      "next_data": false,
+      "has_day_word": 391,
+      "time_like": [
+        "20:37",
+        "00:00",
+        "00:30",
+        "00:45",
+        "00:00",
+        "01:15",
+        "00:15",
+        "00:00",
+        "01:30",
+        "00:15",
+        "00:00",
+        "03:15"
+      ],
+      "persian_titles": []
+    },
+    "iranintl_live": {
+      "url": "https://www.iranintl.com/live",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 96510,
+      "first_1500": "<!DOCTYPE html><html data-dpl-id=\"dpl_BTdX4iYm5GyHSCT2aqgcB8AqjZPU\" class=\"fkGXSa_variable\" data-scroll-behavior=\"smooth\" dir=\"rtl\" lang=\"fa\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/0vfh8zvfdaja3.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/16zb288f3f0z7.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/44cvmzbso6ng_.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/1py1o_yg2-ubf.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/147k-_9l9bsm6.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/immutable/chunks/2tsqbr2rnyorj.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/immutable/chunks/2sdxxyokwb4sj.js\"/><script src=\"/_next/static/immutable/chunks/0crkt8cl9pglx.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0ykrfcs-0y7gi.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/01ik4ko0cp95i.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/2op6nbgnjz_ep.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/turbopack-1byz1flvc-bu1.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0fko4lwdkpj2v.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/",
+      "json_scripts": [],
+      "next_data": false,
+      "has_day_word": 131,
+      "time_like": [
+        "۱۷:۰۰",
+        "۱۷:۴۵",
+        "۱۸:۰۰",
+        "۱۸:۴۵",
+        "۱۹:۰۰",
+        "۱۹:۳۰",
+        "۲۰:۰۰",
+        "۲۰:۳۰",
+        "۲۱:۰۰",
+        "۲۱:۳۰",
+        "۲۲:۰۰",
+        "۲۲:۴۵"
+      ],
+      "persian_titles": []
+    },
+    "manoto_dayschedule": {
+      "url": "https://www.manototv.com/dayschedule?day=2026-12-25",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "manoto_schedule": {
+      "url": "https://www.manototv.com/schedule",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "persiana_home": {
+      "url": "https://www.persianagroup.tv/",
+      "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.persianagroup.tv'. (_ssl.c:1011)>"
+    },
+    "persiana_schedule_guess": {
+      "url": "https://www.persianagroup.tv/schedule",
+      "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.persianagroup.tv'. (_ssl.c:1011)>"
+    }
   },
   "uncovered": {
-    "error": "JSONDecodeError: Unterminated string starting at: line 1 column 4112746 (char 4112745)"
+    "report_generated_at": "2026-12-25T13:08:26.640710+00:00",
+    "catalog_row_keys": [
+      "best_hours",
+      "bitrate",
+      "bitrate_source",
+      "cached",
+      "checked_at",
+      "chno",
+      "country",
+      "drm",
+      "epg",
+      "geo_blocked",
+      "group",
+      "identity",
+      "language",
+      "logo",
+      "name",
+      "not_24x7",
+      "protocol",
+      "reason",
+      "reliability",
+      "resolution",
+      "source",
+      "status",
+      "uptime",
+      "url",
+      "vod"
+    ],
+    "total": 4941,
+    "uncovered_total": 2708,
+    "uncovered_histogram": {
+      "missing_id": 2305,
+      "no_id": 196,
+      "no_programmes": 17,
+      "stale": 183,
+      "unchecked": 7
+    },
+    "uncovered_persian": [
+      {
+        "name": "4U TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Al Wilayah (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Arax TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Arko TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Asil TV (576p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Dej TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Derakhte Zendegi TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Dunya Naw TV (576p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Erfan Halgheh TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Eslah TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "FX 2",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Ganj e Hozour TV (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "ICnet 1",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "ICnet 2",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "icnet 3",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran Independent | ایران ایندیپندنت",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran Jewish TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran National Revolution TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Kalemeh TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Kanal Jadid",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Mohabat TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "MTC",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Net TV | نت",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Novin TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Omid e Iran TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Omid Javedan",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Pars TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Payame Aramesh TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Payvand TV [IR]",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Persiana Turkiye",
+        "group": "فارسی - تلویزیون",
+        "epg": "stale"
+      },
+      {
+        "name": "Porchooneh TV | پرچونه",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Rahe Nejat TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "RasoulallahTv (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Ravi TV | راوی",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "RTA (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Setareh TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Shabakeh 7",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Simaye Azadi",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Sohail TV (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Tamadon TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Tapesh Iran | تپش ایران",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "TBN Nejat TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "TV ITN",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Velayat TV Network (480p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Zed TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Khavaran TV",
+        "group": "فارسی - استانی و محلی",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Tabarestan TV",
+        "group": "فارسی - استانی و محلی",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "247 Box TV",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "4U Family | فور یو خانواده",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Afra Film",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "AVA Family",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "AVA Series",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Cafe Film",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Classic TV",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Gold Star",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Grand Cinema",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Meta Film TV",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "OXIR TV",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "PBC Tapesh TV (1080p)",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Persiana Iranian",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana Nostalgia",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "SL 1",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "SL 2",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Tin TV (720p) [Not 24/7]",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "TM TV (720p)",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "YourTime TV",
+        "group": "فارسی - فیلم و سریال",
+        "epg": "missing_id"
+      },
+      {
+        "name": "4 Music",
+        "group": "فارسی - موزیک",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "AFN TV",
+        "group": "فارسی - موزیک",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Avang TV (1080p)",
+        "group": "فارسی - موزیک",
+        "epg": "missing_id"
+      },
+      {
+        "name": "High Vision (576p) [Not 24/7]",
+        "group": "فارسی - موزیک",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Navahang TV (720p)",
+        "group": "فارسی - موزیک",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Persiana Folk",
+        "group": "فارسی - موزیک",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana Rap",
+        "group": "فارسی - موزیک",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana SetMix | پرشیانا ست‌میکس",
+        "group": "فارسی - موزیک",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Radio Javan TV (1080p)",
+        "group": "فارسی - موزیک",
+        "epg": "missing_id"
+      },
+      {
+        "name": "T2 TV",
+        "group": "فارسی - موزیک",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Afghanistan International (720p)",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Amu TV",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Azadi TV | آزادی",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Cheshmeh Oghab | چشم عقاب",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Didgah TV (576p)",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "GordAfarid TV | گردآفرید",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran Press",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "IraneFarda TV",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "IranWire | ایران‌وایر",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "IRNA TV | ایرنا",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Kayhan TV (720p)",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "MelliG TV | ملی‌گرا",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Mihan TV (1080p)",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Nahade Azadi | نهاد آزادی",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "National Iranian Congress TV",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Project Leon | پروژه لئون",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Pulse Media | پالس مدیا",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Shorai TV | تلویزیون دمکراسی شورایی",
+        "group": "اخبار - فارسی",
+        "epg": "missing_id"
+      }
+    ],
+    "uncovered_provincial_count": 2,
+    "uncovered_sample": [
+      {
+        "name": "4U TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Al Wilayah (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Arax TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Arko TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Asil TV (576p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Dej TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Derakhte Zendegi TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Dunya Naw TV (576p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Erfan Halgheh TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Eslah TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "FX 2",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Ganj e Hozour TV (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "ICnet 1",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "ICnet 2",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "icnet 3",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran Independent | ایران ایندیپندنت",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran Jewish TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Iran National Revolution TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Kalemeh TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Kanal Jadid",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Mohabat TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "MTC",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Net TV | نت",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Novin TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Omid e Iran TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Omid Javedan",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Pars TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Payame Aramesh TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Payvand TV [IR]",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Persiana Turkiye",
+        "group": "فارسی - تلویزیون",
+        "epg": "stale"
+      },
+      {
+        "name": "Porchooneh TV | پرچونه",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Rahe Nejat TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "RasoulallahTv (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Ravi TV | راوی",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "RTA (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Setareh TV",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Shabakeh 7",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Simaye Azadi",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Sohail TV (1080p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Tamadon TV (720p)",
+        "group": "فارسی - تلویزیون",
+        "epg": "missing_id"
+      }
+    ],
+    "persiana_status": [
+      {
+        "name": "Persiana Turkiye",
+        "epg": "stale"
+      },
+      {
+        "name": "Persiana Cinema",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Comedy",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Family",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Iranian",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana Korea",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Nostalgia",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana Plus",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Series",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Folk",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana Rap",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana SetMix | پرشیانا ست‌میکس",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana Fight",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Persiana China",
+        "epg": "missing_id"
+      },
+      {
+        "name": "Persiana Junior",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Docs (720p)",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Medical",
+        "epg": "covered"
+      },
+      {
+        "name": "Persiana Travel (720p)",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Culture & Lifestyle | ماهواره‌ای · مستند، فرهنگ و سبک زندگی\" tvg-language=\"fas\" tvg-quality=\"HD\",Persiana Podcast | پرشیانا پادکست",
+        "epg": "no_programmes"
+      },
+      {
+        "name": "Culture & Lifestyle | ماهواره‌ای · مستند، فرهنگ و سبک زندگی\" tvg-language=\"fas\" tvg-quality=\"HD\",Persiana Voyage | پرشیانا سیاحت",
+        "epg": "no_programmes"
+      }
+    ],
+    "irib_status_sample": [
+      {
+        "name": "IRIB 2 (1082p)",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Amoozesh",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Mostanad",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Nasim",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Ofogh",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Omid (1082p)",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Pooya & Nahal",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Salamat (576p)",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB TV1",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB TV1 + | شبکه یک پلاس",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB TV3",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB TV4 (576p)",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB UHD-HDR",
+        "epg": "covered"
+      },
+      {
+        "name": "Fars TV",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB TV5 (Tehran)",
+        "epg": "covered"
+      },
+      {
+        "name": "Isfahan TV",
+        "epg": "covered"
+      },
+      {
+        "name": "Kerman TV",
+        "epg": "covered"
+      },
+      {
+        "name": "Sahand TV",
+        "epg": "covered"
+      },
+      {
+        "name": "Tehran TV",
+        "epg": "covered"
+      },
+      {
+        "name": "Yazd TV",
+        "epg": "covered"
+      },
+      {
+        "name": "Zagros TV",
+        "epg": "covered"
+      },
+      {
+        "name": "IRIB Namayesh",
+        "epg": "covered"
+      }
+    ],
+    "important_coverage": {
+      "absent": 0,
+      "configured": 24,
+      "covered": 23,
+      "missing": 1,
+      "present": 24
+    },
+    "epg_section_keys": [
+      "aliases",
+      "covered",
+      "enabled",
+      "guides",
+      "header_policy",
+      "important_coverage",
+      "important_persian_coverage",
+      "missing",
+      "missing_channels",
+      "name_matched",
+      "name_suggestions",
+      "rewritten_ids"
+    ]
   }
 }
