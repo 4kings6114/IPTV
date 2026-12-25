@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-25T08:52:11.651119+00:00",
+  "generated_at": "2026-12-25T08:57:32.830164+00:00",
   "source_status": {
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz": "2411 channels",
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml": "1 channels",
     "https://raw.githubusercontent.com/kgkaku/IRIB-Live-Channels-Playlist/main/epg.xml": "91 channels",
-    "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz": "89 channels",
+    "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz": "90 channels",
     "https://raw.githubusercontent.com/Nimd809/Persiana_epg/main/epg.xml.gz": "21 channels",
     "https://epg.pw/xmltv/epg_US.xml": "5548 channels",
     "https://epg.pw/xmltv/epg_GB.xml": "744 channels",
@@ -739,22 +739,22 @@
           "coverage": "covered"
         },
         {
-          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
-          "id": "plus",
-          "names": [
-            "Persiana+",
-            "Persiana+"
-          ],
-          "count": 47,
-          "coverage": "covered"
-        },
-        {
           "source": "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
           "id": "medical",
           "names": [
             "Persiana Medical"
           ],
           "count": 35,
+          "coverage": "covered"
+        },
+        {
+          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+          "id": "plus",
+          "names": [
+            "Persiana+",
+            "Persiana+"
+          ],
+          "count": 33,
           "coverage": "covered"
         },
         {
@@ -2092,22 +2092,22 @@
           "coverage": "covered"
         },
         {
-          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
-          "id": "plus",
-          "names": [
-            "Persiana+",
-            "Persiana+"
-          ],
-          "count": 47,
-          "coverage": "covered"
-        },
-        {
           "source": "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
           "id": "medical",
           "names": [
             "Persiana Medical"
           ],
           "count": 35,
+          "coverage": "covered"
+        },
+        {
+          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+          "id": "plus",
+          "names": [
+            "Persiana+",
+            "Persiana+"
+          ],
+          "count": 33,
           "coverage": "covered"
         },
         {
@@ -2209,22 +2209,22 @@
           "coverage": "covered"
         },
         {
-          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
-          "id": "plus",
-          "names": [
-            "Persiana+",
-            "Persiana+"
-          ],
-          "count": 47,
-          "coverage": "covered"
-        },
-        {
           "source": "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
           "id": "medical",
           "names": [
             "Persiana Medical"
           ],
           "count": 35,
+          "coverage": "covered"
+        },
+        {
+          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+          "id": "plus",
+          "names": [
+            "Persiana+",
+            "Persiana+"
+          ],
+          "count": 33,
           "coverage": "covered"
         },
         {
@@ -2734,22 +2734,22 @@
           "coverage": "covered"
         },
         {
-          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
-          "id": "plus",
-          "names": [
-            "Persiana+",
-            "Persiana+"
-          ],
-          "count": 47,
-          "coverage": "covered"
-        },
-        {
           "source": "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
           "id": "medical",
           "names": [
             "Persiana Medical"
           ],
           "count": 35,
+          "coverage": "covered"
+        },
+        {
+          "source": "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/persiana.xml.gz",
+          "id": "plus",
+          "names": [
+            "Persiana+",
+            "Persiana+"
+          ],
+          "count": 33,
           "coverage": "covered"
         },
         {
