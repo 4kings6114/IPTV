@@ -54,6 +54,7 @@ object BackupJsonCodec {
                     if (ov.audioLang.isNotBlank()) put("audio_lang", ov.audioLang)
                     if (ov.subtitleLang.isNotBlank()) put("subtitle_lang", ov.subtitleLang)
                     if (ov.audioBoostPct != 100) put("audio_boost_pct", ov.audioBoostPct)
+                    if (ov.preferLibVlc) put("prefer_lib_vlc", true)
                 }
             )
         }
@@ -253,6 +254,7 @@ object BackupJsonCodec {
                         audioLang = o.optString("audio_lang", "").trim().take(16),
                         subtitleLang = o.optString("subtitle_lang", "").trim().take(16),
                         audioBoostPct = o.optInt("audio_boost_pct", 100).coerceIn(100, 200),
+                        preferLibVlc = o.optBoolean("prefer_lib_vlc", false),
                     )
                 )
             }

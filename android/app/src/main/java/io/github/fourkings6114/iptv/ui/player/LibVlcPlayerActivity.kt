@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
@@ -500,19 +500,27 @@ private class ReflectiveLibVlcController(
     private var mediaPlayer: Any? = null
     private var eventListener: Any? = null
     private var videoView: View? = null
+    @Volatile
     private var userWantsPlayback = true
+    @Volatile
     private var pausedForLifecycle = false
     @Volatile
     private var latestStatus = LibVlcPlaybackStatus.LOADING
     @Volatile
     private var hasPlayedOnce = false
-    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    private var released = false
+    // Every native call (play/pause/stop/isPlaying/release) runs on this single serial thread:
+    // libvlc stop()/play() can block for seconds on a stalled stream and must never freeze the UI.
+    private val nativeThread = HandlerThread("FourKingsLibVlcNative").apply { start() }
+    private val nativeHandler = Handler(nativeThread.looper)
     @Volatile
     private var pollingActive = false
     private val pollRunnable = object : Runnable {
         override fun run() {
+            if (released) return
             syncPlaybackStateFromNative()
-            if (pollingActive) mainHandler.postDelayed(this, POLL_INTERVAL_MS)
+            if (pollingActive && !released) nativeHandler.postDelayed(this, POLL_INTERVAL_MS)
         }
     }
 
@@ -557,32 +565,58 @@ private class ReflectiveLibVlcController(
         setupStage = "install playback listener"
         installEventListener(player, playerClass)
         setupStage = "create and start media"
-        loadAndPlay()
-        startStatePolling()
+        // play() blocks while the stream starts; run it (and the status polling) on the
+        // native thread so the UI can never be frozen by libvlc.
+        postNative {
+            try {
+                loadAndPlay()
+                startStatePolling()
+            } catch (error: Throwable) {
+                Log.e(
+                    LIBVLC_DIAGNOSTICS_TAG,
+                    "LibVLC start failed (${error.javaClass.simpleName}); stream details omitted",
+                )
+                setStatus(LibVlcPlaybackStatus.ERROR)
+            }
+        }
         setupStage = "ready"
+    }
+
+    /** Runs [block] on the single native-access thread; never on the UI thread. */
+    private fun postNative(block: () -> Unit) {
+        nativeHandler.post {
+            if (!released) block()
+        }
     }
 
     /**
      * Ground-truth polling: LibVLC events alone can leave the UI stuck on LOADING (repeated
      * Buffering/cache updates or a dropped Playing event), so the visible status is reconciled
-     * with MediaPlayer.isPlaying() on the main thread.
+     * with MediaPlayer.isPlaying() on the native thread.
      */
     private fun startStatePolling() {
-        if (pollingActive) return
+        if (pollingActive || released) return
         pollingActive = true
-        mainHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS)
+        nativeHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS)
     }
 
     private fun stopStatePolling() {
         pollingActive = false
-        mainHandler.removeCallbacks(pollRunnable)
+        nativeHandler.removeCallbacks(pollRunnable)
     }
 
     private fun syncPlaybackStateFromNative() {
+        if (released) return
         val player = mediaPlayer ?: return
-        if (invokeNoArg(player, "isPlaying") == true) {
-            hasPlayedOnce = true
-            if (latestStatus != LibVlcPlaybackStatus.PLAYING) setStatus(LibVlcPlaybackStatus.PLAYING)
+        val playing = invokeNoArg(player, "isPlaying") == true
+        if (playing) {
+            if (userWantsPlayback && !pausedForLifecycle) {
+                hasPlayedOnce = true
+                if (latestStatus != LibVlcPlaybackStatus.PLAYING) setStatus(LibVlcPlaybackStatus.PLAYING)
+            } else if (latestStatus != LibVlcPlaybackStatus.PAUSED) {
+                // A pause was requested; the native side just has not caught up yet.
+                setStatus(LibVlcPlaybackStatus.PAUSED)
+            }
             return
         }
         when (latestStatus) {
@@ -616,7 +650,7 @@ private class ReflectiveLibVlcController(
     fun pauseByUser() {
         userWantsPlayback = false
         pausedForLifecycle = false
-        invokeNoArg(mediaPlayer, "pause")
+        postNative { invokeNoArg(mediaPlayer, "pause") }
         setStatus(LibVlcPlaybackStatus.PAUSED)
     }
 
@@ -628,23 +662,27 @@ private class ReflectiveLibVlcController(
         userWantsPlayback = true
         pausedForLifecycle = false
         setStatus(LibVlcPlaybackStatus.LOADING)
-        val result = invokeNoArg(mediaPlayer, "play")
-        if (result == false) setStatus(LibVlcPlaybackStatus.ERROR)
+        postNative {
+            val result = invokeNoArg(mediaPlayer, "play")
+            if (result == false) setStatus(LibVlcPlaybackStatus.ERROR)
+        }
     }
 
     fun retry() {
         userWantsPlayback = true
         pausedForLifecycle = false
         setStatus(LibVlcPlaybackStatus.LOADING)
-        invokeNoArg(mediaPlayer, "stop")
-        loadAndPlay()
+        postNative {
+            invokeNoArg(mediaPlayer, "stop")
+            loadAndPlay()
+        }
     }
 
     fun onActivityPaused() {
         stopStatePolling()
         if (userWantsPlayback && mediaPlayer != null) {
             pausedForLifecycle = true
-            invokeNoArg(mediaPlayer, "pause")
+            postNative { invokeNoArg(mediaPlayer, "pause") }
         }
     }
 
@@ -653,24 +691,35 @@ private class ReflectiveLibVlcController(
         if (pausedForLifecycle && userWantsPlayback) {
             pausedForLifecycle = false
             setStatus(LibVlcPlaybackStatus.LOADING)
-            val result = invokeNoArg(mediaPlayer, "play")
-            if (result == false) setStatus(LibVlcPlaybackStatus.ERROR)
+            postNative {
+                val result = invokeNoArg(mediaPlayer, "play")
+                if (result == false) setStatus(LibVlcPlaybackStatus.ERROR)
+            }
         }
     }
 
     fun release() {
+        if (released) return
+        released = true
         stopStatePolling()
+        nativeHandler.removeCallbacksAndMessages(null)
         val player = mediaPlayer
-        if (player != null) {
-            runCatching { setEventListener(player, null) }
-            runCatching { invokeNoArg(player, "stop") }
-            runCatching { invokeNoArg(player, "detachViews") }
-            runCatching { invokeNoArg(player, "release") }
-        }
+        val libVlcInstance = libVlc
         mediaPlayer = null
         eventListener = null
-        libVlc?.let { runCatching { invokeNoArg(it, "release") } }
         libVlc = null
+        // stop()/detachViews() can block for seconds waiting for the input/vout threads;
+        // teardown runs on the native thread so onDestroy never triggers an ANR.
+        nativeHandler.post {
+            if (player != null) {
+                runCatching { setEventListener(player, null) }
+                runCatching { invokeNoArg(player, "stop") }
+                runCatching { invokeNoArg(player, "detachViews") }
+                runCatching { invokeNoArg(player, "release") }
+            }
+            libVlcInstance?.let { runCatching { invokeNoArg(it, "release") } }
+            nativeThread.quitSafely()
+        }
         videoView?.let { view ->
             (view.parent as? ViewGroup)?.removeView(view)
         }

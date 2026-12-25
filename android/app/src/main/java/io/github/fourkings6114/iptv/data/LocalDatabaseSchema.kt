@@ -167,7 +167,8 @@ internal object LocalDatabaseSchema {
                 aspect_id TEXT NOT NULL DEFAULT '',
                 audio_lang TEXT NOT NULL DEFAULT '',
                 subtitle_lang TEXT NOT NULL DEFAULT '',
-                audio_boost_pct INTEGER NOT NULL DEFAULT 100
+                audio_boost_pct INTEGER NOT NULL DEFAULT 100,
+                prefer_lib_vlc INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
@@ -265,6 +266,10 @@ internal object LocalDatabaseSchema {
             """.trimIndent()
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_catchup_queue_start ON catchup_queue (start_ms ASC)")
+    }
+
+    fun createV6Tables(db: SQLiteDatabase) {
+        ensureColumn(db, "channel_overrides", "prefer_lib_vlc", "INTEGER NOT NULL DEFAULT 0")
     }
 
     private fun ensureColumn(
