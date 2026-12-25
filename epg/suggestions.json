@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T08:55:14.056661+00:00",
+  "generated_at": "2026-12-25T09:02:25.315012+00:00",
   "report_generated_at": "2026-12-25T07:34:09.408433+00:00",
   "epg_covered": 2361,
   "epg_missing": 2625,
@@ -14379,7 +14379,7 @@
         "ChannelOne.ru@HD"
       ],
       "exact_name_coverage": {
-        "ChannelOne.ru@HD": "covered"
+        "ChannelOne.ru@HD": "stale"
       },
       "self_id_coverage": "absent",
       "scored": [
@@ -14388,7 +14388,7 @@
           "name": "Channel One [RU] (720p)",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
@@ -14404,7 +14404,7 @@
         "ChannelOne.ru@HD"
       ],
       "exact_name_coverage": {
-        "ChannelOne.ru@HD": "covered"
+        "ChannelOne.ru@HD": "stale"
       },
       "self_id_coverage": "absent",
       "scored": [
@@ -14413,7 +14413,7 @@
           "name": "Channel One [RU] (720p)",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         }
       ]
     },
