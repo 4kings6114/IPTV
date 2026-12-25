@@ -121,6 +121,19 @@ def message_text(
         lines.append(
             f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
         )
+    guard = report.get("watch_guard")
+    if isinstance(guard, dict) and guard.get("dead"):
+        dead = guard.get("dead") or []
+        for item in dead[:3]:
+            name = _clean_name(item.get("name", "")) if isinstance(item, dict) else ""
+            if not name:
+                continue
+            alt = item.get("alternative_host", "")
+            line = f"⚠️ {name} — {item.get('days', 0)} روز است قطع است"
+            line += f"؛ آینهٔ سالم: {alt}" if alt else "؛ آینه‌ای ندارد"
+            lines.append(line)
+        if len(dead) > 3:
+            lines.append(f"و {len(dead) - 3} محبوب دیگر در گزارش داشبورد")
     prune = report.get("source_prune")
     if isinstance(prune, dict) and prune.get("pruned"):
         lines.append(f"حذف خودکار منابع ضعیف: {len(prune.get('pruned', []))}")

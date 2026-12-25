@@ -358,12 +358,13 @@
     "live_diaspora_epg": true
   },
   "playback": {
-    "enabled": false,
+    "enabled": true,
     "max_channels": 36,
     "seconds": 3,
     "timeout": 35,
     "workers": 4,
-    "detect_anomalies": true
+    "detect_anomalies": true,
+    "watch_max_channels": 10
   },
   "health_cache": {
     "hours": 6,
