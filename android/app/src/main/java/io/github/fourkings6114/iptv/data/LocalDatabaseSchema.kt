@@ -11,6 +11,7 @@ internal object LocalDatabaseSchema {
         createV4Tables(db)
         createV5Tables(db)
         createV6Tables(db)
+        createV7Tables(db)
     }
 
     internal fun createV1Tables(db: SQLiteDatabase) {
@@ -271,6 +272,10 @@ internal object LocalDatabaseSchema {
 
     fun createV6Tables(db: SQLiteDatabase) {
         ensureColumn(db, "channel_overrides", "prefer_lib_vlc", "INTEGER NOT NULL DEFAULT 0")
+    }
+
+    fun createV7Tables(db: SQLiteDatabase) {
+        ensureColumn(db, "channel_overrides", "buffer_preset", "TEXT NOT NULL DEFAULT ''")
     }
 
     private fun ensureColumn(

@@ -149,6 +149,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
             source = StreamSource(url = url, label = title, userAgent = userAgent),
             title = title,
             networkCachingMs = cacheMs,
+            deinterlace = intent.getBooleanExtra(EXTRA_DEINTERLACE, false),
         )
     }
 
@@ -243,6 +244,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
         private const val EXTRA_USER_AGENT = "libvlc_user_agent"
         private const val EXTRA_NETWORK_CACHING_MS = "libvlc_network_caching_ms"
         private const val EXTRA_AUTOMATIC_FALLBACK = "libvlc_automatic_fallback"
+        private const val EXTRA_DEINTERLACE = "libvlc_deinterlace"
 
         fun isLibVlcAvailable(context: Context): Boolean =
             ReflectiveLibVlcController.isAvailable(context)
@@ -257,6 +259,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
             putExtra(EXTRA_USER_AGENT, spec.userAgent)
             putExtra(EXTRA_NETWORK_CACHING_MS, spec.networkCachingMs)
             putExtra(EXTRA_AUTOMATIC_FALLBACK, automaticFallback)
+            putExtra(EXTRA_DEINTERLACE, spec.deinterlace)
         }
     }
 }
@@ -274,9 +277,13 @@ private fun LibVlcPlayerScreen(
     val palette = LocalOledPalette.current
     val isFa = LocalAppLanguage.current.code == "fa"
     var controlsVisible by remember { mutableStateOf(true) }
+    // v0.6.6: once any frame has played, later buffering shows a small corner pill instead
+    // of a big center spinner (matches the built-in player's behaviour).
+    var everPlayed by remember { mutableStateOf(false) }
 
     // Mirror the built-in player: controls fade away while playing and return on tap/status change.
     LaunchedEffect(status) {
+        if (status == LibVlcPlaybackStatus.PLAYING) everPlayed = true
         if (status != LibVlcPlaybackStatus.PLAYING) controlsVisible = true
     }
     LaunchedEffect(controlsVisible, status) {
@@ -375,12 +382,34 @@ private fun LibVlcPlayerScreen(
                 LibVlcPlaybackStatus.LIBRARY_MISSING -> MissingLibVlcCard(isFa = isFa, onBack = onBack)
                 LibVlcPlaybackStatus.ERROR -> ErrorLibVlcCard(isFa = isFa, onRetry = onRetry)
                 else -> {
-                    if (status == LibVlcPlaybackStatus.LOADING) {
+                    if (status == LibVlcPlaybackStatus.LOADING && !everPlayed) {
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.CenterHorizontally).size(44.dp),
                             color = palette.accent,
                             strokeWidth = 3.dp,
                         )
+                    }
+                    if (status == LibVlcPlaybackStatus.LOADING && everPlayed) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(Color(0xB3000000))
+                                .padding(horizontal = 9.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                color = palette.accent,
+                                strokeWidth = 2.dp,
+                            )
+                            Text(
+                                text = if (isFa) "بافرینگ…" else "Buffering…",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                            )
+                        }
                     }
                     AnimatedVisibility(
                         visible = controlsVisible,
@@ -405,7 +434,7 @@ private fun LibVlcPlayerScreen(
                                 Spacer(Modifier.size(6.dp))
                                 Text(
                                     if (status == LibVlcPlaybackStatus.PLAYING) {
-                                        if (isFa) "مکث" else "Pause"
+                                        if (isFa) "مکث" else "Pau                        if (isFa) "مکث" else "Pause"
                                     } else {
                                         if (isFa) "پخش" else "Play"
                                     },
@@ -541,7 +570,7 @@ private class ReflectiveLibVlcController(
                 params[1].isAssignableFrom(ArrayList::class.java)
         } ?: error("Unsupported LibVLC constructor")
         setupStage = "create LibVLC instance"
-        val instance = vlcConstructor.newInstance(context, ArrayList<String>())
+        val instance = vlcConstructor.newInstance(context, ArrayList(spec.libVlcOptions()))
         libVlc = instance
 
         setupStage = "find MediaPlayer constructor"

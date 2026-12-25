@@ -1079,6 +1079,7 @@ class MainActivity : ComponentActivity() {
                                     onSetSubtitleSize = vm::setSubtitleSize,
                                     onSetSubtitleStyle = vm::setSubtitleStyle,
                                     onSetAutoFrameRate = vm::setAutoFrameRate,
+                                    onSetLibVlcDeinterlace = vm::setLibVlcDeinterlace,
                                     onSetPreferredAudioLang = vm::setPreferredAudioLang,
                                     onSetPreferredSubtitleLang = vm::setPreferredSubtitleLang,
                                     onSetSubtitleDelayMs = vm::setSubtitleDelayMs,

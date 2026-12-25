@@ -48,6 +48,9 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
         if (oldVersion < 6) {
             LocalDatabaseSchema.createV6Tables(db)
         }
+        if (oldVersion < 7) {
+            LocalDatabaseSchema.createV7Tables(db)
+        }
     }
 
     /** All restore mutations commit together, including nested bulk insert transactions. */
@@ -669,7 +672,7 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
         val out = HashMap<String, ChannelOverride>()
         readableDatabase.rawQuery(
             """
-            SELECT channel_key, custom_name, hidden, locked, aspect_id, audio_lang, subtitle_lang, audio_boost_pct, prefer_lib_vlc
+            SELECT channel_key, custom_name, hidden, locked, aspect_id, audio_lang, subtitle_lang, audio_boost_pct, prefer_lib_vlc, buffer_preset
             FROM channel_overrides
             """.trimIndent(),
             null,
@@ -686,6 +689,7 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
                     subtitleLang = c.getString(6) ?: "",
                     audioBoostPct = c.getInt(7).coerceIn(100, 200),
                     preferLibVlc = c.getInt(8) != 0,
+                    bufferPresetId = c.getString(9) ?: "",
                 )
             }
         }
@@ -695,7 +699,7 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
     fun getChannelOverride(channelKey: String): ChannelOverride? {
         readableDatabase.rawQuery(
             """
-            SELECT channel_key, custom_name, hidden, locked, aspect_id, audio_lang, subtitle_lang, audio_boost_pct, prefer_lib_vlc
+            SELECT channel_key, custom_name, hidden, locked, aspect_id, audio_lang, subtitle_lang, audio_boost_pct, prefer_lib_vlc, buffer_preset
             FROM channel_overrides WHERE channel_key = ?
             """.trimIndent(),
             arrayOf(channelKey),
@@ -711,6 +715,7 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
                 subtitleLang = c.getString(6) ?: "",
                 audioBoostPct = c.getInt(7).coerceIn(100, 200),
                 preferLibVlc = c.getInt(8) != 0,
+                bufferPresetId = c.getString(9) ?: "",
             )
         }
     }
@@ -723,7 +728,8 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
             ov.audioLang.isBlank() &&
             ov.subtitleLang.isBlank() &&
             ov.audioBoostPct == 100 &&
-            !ov.preferLibVlc
+            !ov.preferLibVlc &&
+            ov.bufferPresetId.isBlank()
         if (isEmpty) {
             writableDatabase.delete("channel_overrides", "channel_key = ?", arrayOf(ov.channelKey))
             return
@@ -738,6 +744,7 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
             put("subtitle_lang", ov.subtitleLang.take(16))
             put("audio_boost_pct", ov.audioBoostPct.coerceIn(100, 200))
             put("prefer_lib_vlc", if (ov.preferLibVlc) 1 else 0)
+            put("buffer_preset", ov.bufferPresetId.take(16))
         }
         writableDatabase.insertWithOnConflict("channel_overrides", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
@@ -758,6 +765,7 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
                     put("subtitle_lang", ov.subtitleLang.take(16))
                     put("audio_boost_pct", ov.audioBoostPct.coerceIn(100, 200))
                     put("prefer_lib_vlc", if (ov.preferLibVlc) 1 else 0)
+                    put("buffer_preset", ov.bufferPresetId.take(16))
                 }
                 db.insertWithOnConflict("channel_overrides", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
             }
@@ -1227,6 +1235,6 @@ class LocalDatabase(context: Context, databaseName: String = DB_NAME) : SQLiteOp
 
     companion object {
         private const val DB_NAME = "fourkings_tv.db"
-        private const val DB_VERSION = 6
+        private const val DB_VERSION = 7
     }
 }

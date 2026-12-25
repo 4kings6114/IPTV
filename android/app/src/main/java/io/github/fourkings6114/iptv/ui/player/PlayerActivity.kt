@@ -59,6 +59,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -74,6 +75,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -141,7 +143,9 @@ import io.github.fourkings6114.iptv.data.Channel
 import io.github.fourkings6114.iptv.data.EpgProgramme
 import io.github.fourkings6114.iptv.data.HttpErrorDiagnosis
 import io.github.fourkings6114.iptv.data.LibVlcAutoFallbackPolicy
+import io.github.fourkings6114.iptv.data.BufferPreset
 import io.github.fourkings6114.iptv.data.LibVlcPlaybackSpec
+import io.github.fourkings6114.iptv.data.StreamPreWarmer
 import io.github.fourkings6114.iptv.data.LogoUrlHelper
 import io.github.fourkings6114.iptv.data.MaxStreamQuality
 import io.github.fourkings6114.iptv.data.MirrorProbeResult
@@ -174,6 +178,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
 import okhttp3.OkHttpClient
 import kotlin.math.roundToInt
 
@@ -185,6 +190,8 @@ private data class CodecTelemetry(
     val audioCodec: String = "",
     val audioChannels: Int = 0,
     val bitrateBps: Int = 0,
+    /** v0.6.6: mid-playback buffering stalls since open (HUD buffer-health line). */
+    val rebufferCount: Int = 0,
 ) {
     fun summary(): String {
         val parts = ArrayList<String>(5)
@@ -239,6 +246,11 @@ class PlayerActivity : ComponentActivity() {
     private var statusToastState = MutableStateFlow<String?>(null)
     private var tracksState = MutableStateFlow<Tracks>(Tracks.EMPTY)
     private var telemetryState = MutableStateFlow(CodecTelemetry())
+    // v0.6.6: monotonic "a frame has rendered at least once" for the corner buffering pill;
+    // unlike hasPlayedFirstFrame it is NOT reset per attempt (keep-frame zaps stay calm).
+    private var firstFrameEverState = MutableStateFlow(false)
+    private var channelBufferPresetIdState = MutableStateFlow("")
+    private var appliedDisplayModeId: Int? = null
     private var favoritesState = MutableStateFlow<Set<String>>(emptySet())
     private var audioOnlyState = MutableStateFlow(false)
     private var audioBoostPctState = MutableStateFlow(100)
@@ -417,12 +429,18 @@ class PlayerActivity : ComponentActivity() {
                         if (hasPlayedFirstFrame && app.prefs.current.smartWeakNetworkMode) {
                             onMidPlaybackStall()
                         }
+                        if (hasPlayedFirstFrame) {
+                            telemetryState.value = telemetryState.value.copy(
+                                rebufferCount = telemetryState.value.rebufferCount + 1,
+                            )
+                        }
                         armStallWatchdog()
                     } else {
                         stallWatchdogJob?.cancel()
                     }
                     if (state == Player.STATE_READY) {
                         hasPlayedFirstFrame = true
+                        firstFrameEverState.value = true
                         reconnectAttemptCount = 0
                         waitingForReconnect = false
                         reconnectJob?.cancel()
@@ -547,6 +565,8 @@ class PlayerActivity : ComponentActivity() {
             val digitBuffer by digitBufferState.collectAsState()
             val remoteNonce by remoteOsdToggleNonce.collectAsState()
             val weakNetLevel by weakNetLevelState.collectAsState()
+            val firstFrameEver by firstFrameEverState.collectAsState()
+            val channelBufferPresetId by channelBufferPresetIdState.collectAsState()
             val recordingState by StreamRecorderService.state.collectAsState()
 
             LaunchedEffect(recordingState.recordingId, recordingState.errorEn, settings.language) {
@@ -592,6 +612,8 @@ class PlayerActivity : ComponentActivity() {
                     remoteOsdNonce = remoteNonce,
                     smartWeakNetEnabled = settings.smartWeakNetworkMode,
                     weakNetLevel = weakNetLevel,
+                    firstFrameEver = firstFrameEver,
+                    channelBufferPresetId = channelBufferPresetId,
                     recordingState = recordingState,
                     streamClient = app.streamHttpClient,
                     castController = app.castController,
@@ -609,6 +631,7 @@ class PlayerActivity : ComponentActivity() {
                     onJumpToLive = { jumpToLive() },
                     onToggleAudioOnly = { toggleAudioOnly() },
                     onCycleAudioBoost = { cycleAudioBoost(active.key) },
+                    onCycleChannelBuffer = { cycleChannelBufferPreset(active.key) },
                     onToggleRecording = { toggleRecording(active, mirrorIdx) },
                     onSaveChannelAspect = { mode -> saveChannelAspect(active.key, mode) },
                     onSaveChannelAudioLang = { code -> saveChannelTrackLang(active.key, isAudio = true, code = code) },
@@ -690,6 +713,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         activityStarted = false
+        resetDisplayMode()
         unregisterThermalMonitor()
         val decision = PlaybackLifecyclePolicy.onStop(
             finishing = isFinishing,
@@ -839,6 +863,7 @@ class PlayerActivity : ComponentActivity() {
         stallWatchdogJob?.cancel()
         reconnectJob?.cancel()
         smoothRecoveryJob?.cancel()
+        StreamPreWarmer.cancelAll()
         weakNetAudioPolicy.reset()
         unregisterThermalMonitor()
         unregisterNetworkRecoveryCallback()
@@ -1248,6 +1273,19 @@ class PlayerActivity : ComponentActivity() {
         telemetryState.value = CodecTelemetry()
 
         val source = channel.sources[safeIdx]
+        // v0.6.6: warm DNS/TCP/TLS for the primary source (and the next mirror on weak
+        // networks) so the player's own request starts on a hot connection. Fire-and-forget.
+        runCatching {
+            val effective = PlayerEnhancementsPolicy.effectiveBufferPreset(
+                channelBufferPresetIdState.value,
+                app.prefs.current.bufferPreset,
+            )
+            StreamPreWarmer.warm(app.streamHttpClient, "primary", source.url, source.headers())
+            if (effective == BufferPreset.WEAK_NETWORK && channel.sources.size > 1) {
+                val nextSource = channel.sources[(safeIdx + 1) % channel.sources.size]
+                StreamPreWarmer.warm(app.streamHttpClient, "mirror", nextSource.url, nextSource.headers())
+            }
+        }
         mirrorAttempts = StreamUrlHelper.buildAttempts(source)
         mirrorAttemptIdx = 0
         startCurrentAttempt()
@@ -1258,6 +1296,7 @@ class PlayerActivity : ComponentActivity() {
             savedAspectState.value = ov?.aspectId?.takeIf { it.isNotBlank() }?.let { AspectMode.fromId(it) }
             val boost = ov?.audioBoostPct ?: 100
             audioBoostPctState.value = boost
+            channelBufferPresetIdState.value = ov?.bufferPresetId ?: ""
             exoPlayer?.let { p ->
                 applyLoudnessBoost(p.audioSessionId, boost)
                 val b = p.trackSelectionParameters.buildUpon()
@@ -1341,6 +1380,23 @@ class PlayerActivity : ComponentActivity() {
         }
         val lang = app.prefs.current.language
         statusToastState.value = trLang(lang, "تقویت صدا: $next٪", "Audio Boost: $next%")
+    }
+
+    /** v0.6.6: cycle this channel's buffer preset override (global → fast → stable → weak). */
+    private fun cycleChannelBufferPreset(channelKey: String) {
+        val next = PlayerEnhancementsPolicy.nextChannelBufferPreset(channelBufferPresetIdState.value)
+        channelBufferPresetIdState.value = next
+        lifecycleScope.launch {
+            app.repository.updateChannelOverride(channelKey) { it.copy(bufferPresetId = next) }
+        }
+        val lang = app.prefs.current.language
+        val (fa, en) = when (BufferPreset.entries.firstOrNull { it.id == next }) {
+            BufferPreset.LOW_LATENCY -> "بافر: تأخیر کم" to "Buffer: Low latency"
+            BufferPreset.HIGH_STABILITY -> "بافر: پایداری بالا" to "Buffer: High stability"
+            BufferPreset.WEAK_NETWORK -> "بافر: شبکه ضعیف" to "Buffer: Weak network"
+            else -> "بافر: پیش‌فرض همگانی" to "Buffer: Global default"
+        }
+        statusToastState.value = trLang(lang, "$fa • از پخش بعدی", "$en • applies next play")
     }
 
     private fun saveChannelAspect(channelKey: String, mode: AspectMode) {
@@ -1509,8 +1565,10 @@ class PlayerActivity : ComponentActivity() {
             null
         }
 
-        player.stop()
-        player.clearMediaItems()
+        // v0.6.6 keep-frame zap: do NOT stop()/clearMediaItems() here — replacing the
+        // media source directly keeps the previous frame on screen until the new
+        // channel's first frame renders (no black flash). The unsupported-scheme path
+        // above still stops explicitly.
         player.setMediaSource(
             ExoPlayerFactory.createMediaSource(
                 app = app,
@@ -1519,6 +1577,10 @@ class PlayerActivity : ComponentActivity() {
                 subtitle = liveTitle ?: ch?.group?.let { io.github.fourkings6114.iptv.data.GroupNames.display(it, app.prefs.current.language) },
                 artworkUrl = artwork,
                 timeshiftTee = activeTee,
+                bufferPresetOverride = PlayerEnhancementsPolicy.effectiveBufferPreset(
+                    channelBufferPresetIdState.value,
+                    app.prefs.current.bufferPreset,
+                ),
             )
         )
         player.prepare()
@@ -1700,7 +1762,43 @@ class PlayerActivity : ComponentActivity() {
             audioCodec = aCodec,
             audioChannels = af?.channelCount?.takeIf { it > 0 } ?: 0,
             bitrateBps = bitrate,
+            rebufferCount = telemetryState.value.rebufferCount,
         )
+        val fps = vf?.frameRate?.takeIf { it > 0f } ?: 0f
+        if (fps > 1f) applyContentFrameRate(fps)
+    }
+
+    /**
+     * v0.6.6 AFR: switch the panel to an exact/integer-multiple refresh mode for the
+     * content rate (25/50/60fps broadcasts) when the autoFrameRate preference is on.
+     * Every failure is swallowed — a wrong guess must never break playback.
+     */
+    private fun applyContentFrameRate(contentFps: Float) {
+        if (!app.prefs.current.autoFrameRate) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return
+        runCatching {
+            val currentDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                @Suppress("DEPRECATION") windowManager.defaultDisplay
+            }
+            val mode = currentDisplay?.mode ?: return
+            val candidates = currentDisplay.supportedModes
+                .filter { it.physicalWidth == mode.physicalWidth && it.physicalHeight == mode.physicalHeight }
+                .map { PlayerEnhancementsPolicy.RefreshMode(modeId = it.modeId, refreshHz = it.refreshRate) }
+            val chosen = PlayerEnhancementsPolicy.chooseRefreshMode(candidates, contentFps, mode.refreshRate) ?: return
+            window.attributes = window.attributes.apply { preferredDisplayModeId = chosen.modeId }
+            appliedDisplayModeId = chosen.modeId
+        }
+    }
+
+    private fun resetDisplayMode() {
+        if (appliedDisplayModeId == null) return
+        appliedDisplayModeId = null
+        runCatching {
+            window.attributes = window.attributes.apply { preferredDisplayModeId = 0 }
+        }
     }
 
     private fun adjustBrightness(deltaFraction: Float): Float {
@@ -1869,7 +1967,13 @@ class PlayerActivity : ComponentActivity() {
         LibVlcPlaybackSpec.from(
             source = source,
             title = channel.cleanName,
-            networkCachingMs = LibVlcPlaybackSpec.cachingFor(app.prefs.current.bufferPreset),
+            networkCachingMs = LibVlcPlaybackSpec.cachingFor(
+                PlayerEnhancementsPolicy.effectiveBufferPreset(
+                    channelBufferPresetIdState.value,
+                    app.prefs.current.bufferPreset,
+                ),
+            ),
+            deinterlace = app.prefs.current.libVlcDeinterlace,
         )
 
     private fun libVlcSourceFor(channel: Channel, attempt: PlaybackAttempt?): StreamSource {
@@ -2038,6 +2142,9 @@ private fun PlayerRoot(
     remoteOsdNonce: Int,
     smartWeakNetEnabled: Boolean = true,
     weakNetLevel: io.github.fourkings6114.iptv.data.WeakNetLevel = io.github.fourkings6114.iptv.data.WeakNetLevel.NORMAL,
+    firstFrameEver: Boolean = false,
+    channelBufferPresetId: String = "",
+    onCycleChannelBuffer: () -> Unit = {},
     recordingState: RecordingUiState,
     streamClient: OkHttpClient,
     castController: CastController,
@@ -2079,18 +2186,24 @@ private fun PlayerRoot(
     var unlockHintNonce by remember { mutableIntStateOf(0) }
     var showUnlockHint by remember { mutableStateOf(false) }
     var showMiniEpgZap by remember { mutableStateOf(false) }
+    var zapPillVisible by remember { mutableStateOf(false) }
     var miniEpgSeenFirst by remember { mutableStateOf(false) }
     var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
     var interactionNonce by remember { mutableIntStateOf(0) }
     var aspectMode by remember(channel.key, defaultAspect) { mutableStateOf(defaultAspect) }
 
     LaunchedEffect(channel.key) {
+        zapPillVisible = true
         if (miniEpgSeenFirst) {
             showMiniEpgZap = true
-            delay(4_000L)
+            delay(1_600L)
+            zapPillVisible = false
+            delay(2_400L)
             showMiniEpgZap = false
         } else {
             miniEpgSeenFirst = true
+            delay(1_600L)
+            zapPillVisible = false
         }
     }
 
@@ -2141,6 +2254,9 @@ private fun PlayerRoot(
     var sleepRemainingSec by remember { mutableLongStateOf(0L) }
     var scheduleList by remember { mutableStateOf<List<EpgProgramme>>(emptyList()) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val headerClockText = remember(nowMs) {
+        java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(nowMs))
+    }
 
     var probeResults by remember(channel.key) { mutableStateOf<Map<Int, MirrorProbeResult>>(emptyMap()) }
     var probingMirrors by remember(channel.key) { mutableStateOf(false) }
@@ -2183,6 +2299,36 @@ private fun PlayerRoot(
         while (true) {
             delay(60_000L)
             nowMs = System.currentTimeMillis()
+        }
+    }
+
+    var hudBufferText by remember { mutableStateOf("") }
+
+    // v0.6.6 HUD buffer-health line, refreshed every second while the HUD is visible.
+    LaunchedEffect(player, showCodecHud, telemetry.rebufferCount) {
+        val p = player
+        if (!showCodecHud || p == null) {
+            hudBufferText = ""
+            return@LaunchedEffect
+        }
+        while (true) {
+            hudBufferText = runCatching {
+                val pos = p.currentPosition
+                val buf = p.bufferedPosition
+                val bufferedSec = if (buf == C.TIME_UNSET || buf < 0L) 0L else (buf - pos).coerceAtLeast(0L) / 1000L
+                val dur = p.duration
+                val behindSec = if (p.isCurrentWindowDynamic && dur != C.TIME_UNSET && dur > 0L) {
+                    (dur - pos).coerceAtLeast(0L) / 1000L
+                } else {
+                    -1L
+                }
+                val parts = ArrayList<String>(3)
+                parts.add("${tr("بافر", "Buffer")} ${bufferedSec}s")
+                if (behindSec >= 0L) parts.add("${tr("عقب از زنده", "Behind live")} ${behindSec}s")
+                parts.add("${tr("توقف‌ها", "Stalls")} ${telemetry.rebufferCount}")
+                parts.joinToString(" · ")
+            }.getOrDefault("")
+            delay(1_000L)
         }
     }
 
@@ -2295,12 +2441,39 @@ private fun PlayerRoot(
             )
         }
 
-        if (isBuffering && diagnosis == null && !inPip) {
+        if (isBuffering && diagnosis == null && !inPip && !firstFrameEver) {
             CircularProgressIndicator(
                 color = palette.accent,
                 strokeWidth = 3.dp,
                 modifier = Modifier.align(Alignment.Center).size(46.dp),
             )
+        }
+
+        // v0.6.6: after the first frame has rendered, buffering is a small corner pill
+        // over the (kept) last frame instead of a big center spinner.
+        if (isBuffering && diagnosis == null && !inPip && firstFrameEver) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .safeDrawingPadding()
+                    .padding(start = 14.dp, top = 62.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(Color(0xB3000000))
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    color = palette.accent,
+                    strokeWidth = 2.dp,
+                )
+                Text(
+                    text = tr("بافرینگ…", "Buffering…"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                )
+            }
         }
 
         // Calm playback recovery card with automatic mirror checks and a simple retry path
@@ -2453,7 +2626,16 @@ private fun PlayerRoot(
                     .border(0.6.dp, palette.accent.copy(alpha = 0.4f), RoundedCornerShape(9.dp))
                     .padding(horizontal = 9.dp, vertical = 4.dp),
             ) {
-                Text(telemetry.summary(), style = MaterialTheme.typography.labelSmall, color = palette.accent)
+                Column {
+                    Text(telemetry.summary(), style = MaterialTheme.typography.labelSmall, color = palette.accent)
+                    if (hudBufferText.isNotBlank()) {
+                        Text(
+                            hudBufferText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.78f),
+                        )
+                    }
+                }
             }
         }
 
@@ -2560,20 +2742,98 @@ private fun PlayerRoot(
                                         .background(palette.accent.copy(alpha = 0.14f))
                                         .padding(horizontal = 6.dp, vertical = 1.dp),
                                 )
+                                // v0.6.6 live quality chip: resolution + fps + bitrate from telemetry.
+                                val qualityChip = buildString {
+                                    if (telemetry.height > 0) append("${telemetry.height}p")
+                                    if (telemetry.fps > 1f) {
+                                        if (isNotEmpty()) append(" · ")
+                                        append("${telemetry.fps.roundToInt()}fps")
+                                    }
+                                    val br = Formatters.formatBitrate(telemetry.bitrateBps)
+                                    if (br.isNotEmpty()) {
+                                        if (isNotEmpty()) append(" · ")
+                                        append(br)
+                                    }
+                                }
+                                if (qualityChip.isNotBlank()) {
+                                    Text(
+                                        text = qualityChip,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.emerald,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(7.dp))
+                                            .background(palette.emerald.copy(alpha = 0.14f))
+                                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                                    )
+                                }
                             }
                             if (channel.sources.size > 1) {
                                 Text(
                                     text = "${tr("لینک", "Mirror")} ${mirrorIdx + 1}/${channel.sources.size}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White.copy(alpha = 0.72f),
+                                    maxLines = 1,
                                 )
                             }
+                            // v0.6.6 header EPG progress: slim bar + programme end time.
+                            nowNext?.now?.let { live ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    EpgProgressBar(
+                                        live.progress(nowMs),
+                                        modifier = Modifier.weight(1f),
+                                        height = 2.5.dp,
+                                    )
+                                    Text(
+                                        text = Formatters.formatClock(live.stopMs),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White.copy(alpha = 0.72f),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
                         }
+                        // v0.6.6 header wall-clock (updates with the shared minute ticker).
+                        Text(
+                            text = headerClockText,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.85f),
+                            maxLines = 1,
+                            modifier = Modifier.padding(end = 2.dp),
+                        )
                         IconButton(onClick = { onToggleFavorite(); interactionNonce++ }, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                 contentDescription = tr("علاقه‌مندی", "Favorite"),
                                 tint = if (isFavorite) palette.rose else Color.White,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                        // v0.6.6 share: send the current mirror link via the system chooser.
+                        val shareContext = LocalContext.current
+                        IconButton(
+                            onClick = {
+                                interactionNonce++
+                                runCatching {
+                                    if (channel.sources.isNotEmpty()) {
+                                        val shareUrl = channel.sources.getOrElse(mirrorIdx) { channel.sources.first() }.url
+                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, shareUrl)
+                                            putExtra(Intent.EXTRA_TITLE, channel.cleanName)
+                                        }
+                                        shareContext.startActivity(Intent.createChooser(sendIntent, channel.cleanName))
+                                    }
+                                }
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Share,
+                                contentDescription = tr("اشتراک‌گذاری لینک", "Share link"),
+                                tint = Color.White,
                                 modifier = Modifier.size(19.dp),
                             )
                         }
@@ -2832,6 +3092,62 @@ private fun PlayerRoot(
                 .navigationBarsPadding()
                 .padding(horizontal = 18.dp, vertical = 18.dp),
         )
+
+        // v0.6.6 zap OSD: brief channel pill on every switch, also with controls visible.
+        AnimatedVisibility(
+            visible = zapPillVisible && !inPip && !locked && diagnosis == null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .safeDrawingPadding()
+                .padding(top = 62.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 340.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(Color(0xCC0A0E18))
+                    .border(0.7.dp, palette.stroke, RoundedCornerShape(99.dp))
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                channel.number?.let {
+                    Text(
+                        "#$it",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.accent,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                Text(
+                    channel.cleanName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (channel.sources.size > 1) {
+                    Text(
+                        "${tr("لینک", "Mirror")} ${mirrorIdx + 1}/${channel.sources.size}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.72f),
+                        maxLines = 1,
+                    )
+                }
+                zapNowNext?.now?.let { prog ->
+                    Text(
+                        prog.title,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
 
         // Slide-over In-Player Channel Drawer
         AnimatedVisibility(
@@ -3315,6 +3631,21 @@ private fun PlayerRoot(
                     ) {
                         activeSheet = PlayerSheet.NONE
                         onOpenExternal()
+                    },
+                    // v0.6.6 per-channel buffer preset cycle (saved override; global default when blank).
+                    PlayerToolTile(
+                        AppIcons.Activity,
+                        when (channelBufferPresetId) {
+                            BufferPreset.LOW_LATENCY.id -> tr("بافر: تأخیر کم", "Buffer: Low latency")
+                            BufferPreset.HIGH_STABILITY.id -> tr("بافر: پایداری بالا", "Buffer: High stability")
+                            BufferPreset.WEAK_NETWORK.id -> tr("بافر: شبکه ضعیف", "Buffer: Weak network")
+                            else -> tr("بافر: پیش‌فرض همگانی", "Buffer: Global default")
+                        },
+                        active = channelBufferPresetId.isNotBlank(),
+                        tint = if (channelBufferPresetId.isNotBlank()) palette.accent else palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.NONE
+                        onCycleChannelBuffer()
                     },
                 )
                 PlayerToolsContainer {

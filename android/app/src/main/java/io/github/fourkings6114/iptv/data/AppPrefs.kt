@@ -112,6 +112,7 @@ class AppPrefs(context: Context) {
         subtitleSize = SubtitleSizePreset.fromId(prefs.getString(KEY_SUBTITLE_SIZE, SubtitleSizePreset.NORMAL.id)),
         subtitleStyle = SubtitleStylePreset.fromId(prefs.getString(KEY_SUBTITLE_STYLE, SubtitleStylePreset.DARK_BOX.id)),
         autoFrameRate = prefs.getBoolean(KEY_AUTO_FRAME_RATE, true),
+        libVlcDeinterlace = prefs.getBoolean(KEY_LIBVLC_DEINTERLACE, false),
         preferredAudioLang = (prefs.getString(KEY_PREF_AUDIO_LANG, "") ?: "").trim().lowercase().take(12),
         preferredSubtitleLang = (prefs.getString(KEY_PREF_SUB_LANG, "off") ?: "off").trim().lowercase().take(12),
         subtitleDelayMs = prefs.getInt(KEY_SUB_DELAY_MS, 0).coerceIn(0, 5_000),
@@ -234,6 +235,7 @@ class AppPrefs(context: Context) {
             putString(KEY_SUBTITLE_SIZE, next.subtitleSize.id)
             putString(KEY_SUBTITLE_STYLE, next.subtitleStyle.id)
             putBoolean(KEY_AUTO_FRAME_RATE, next.autoFrameRate)
+            putBoolean(KEY_LIBVLC_DEINTERLACE, next.libVlcDeinterlace)
             putString(KEY_PREF_AUDIO_LANG, next.preferredAudioLang.trim().lowercase().take(12))
             putString(KEY_PREF_SUB_LANG, next.preferredSubtitleLang.trim().lowercase().take(12))
             putInt(KEY_SUB_DELAY_MS, next.subtitleDelayMs.coerceIn(0, 5_000))
@@ -303,6 +305,7 @@ class AppPrefs(context: Context) {
         private const val KEY_SUBTITLE_SIZE = "subtitle_size"
         private const val KEY_SUBTITLE_STYLE = "subtitle_style"
         private const val KEY_AUTO_FRAME_RATE = "auto_frame_rate"
+        private const val KEY_LIBVLC_DEINTERLACE = "libvlc_deinterlace"
         private const val KEY_PREF_AUDIO_LANG = "preferred_audio_lang"
         private const val KEY_PREF_SUB_LANG = "preferred_subtitle_lang"
         private const val KEY_SUB_DELAY_MS = "subtitle_delay_ms"

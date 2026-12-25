@@ -494,6 +494,16 @@ fun HubSettingsScreen(
                     checked = s.autoFrameRate,
                     onCheckedChange = onSetAutoFrameRate,
                 )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("دی‌اینترسلِس در LibVLC (YADIF)", "Deinterlace in LibVLC (YADIF)"),
+                    subtitle = tr(
+                        "فعال‌سازی حذف خطوط بین‌خطی برای پخش‌های interlaced در موتور LibVLC؛ تصویر روان‌تر اما کمی نرم‌تر می‌شود",
+                        "Enable deinterlacing for interlaced broadcasts in the LibVLC engine; smoother motion with slightly softer picture",
+                    ),
+                    checked = s.libVlcDeinterlace,
+                    onCheckedChange = onSetLibVlcDeinterlace,
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(
                     tr("اندازه فونت زیرنویس", "Subtitle Font Size"),

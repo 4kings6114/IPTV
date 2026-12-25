@@ -33,13 +33,14 @@ class BackupDatabaseTest {
                 LocalDatabase(context, name).use { migrated ->
                     assertEquals(setOf("channel-a"), migrated.getFavoriteKeys())
                     assertEquals("preserved", migrated.getMeta("fixture"))
-                    assertEquals(6, migrated.readableDatabase.version)
+                    assertEquals(7, migrated.readableDatabase.version)
                     assertTrue(hasColumn(migrated.readableDatabase, "favorite_folders", "is_locked"))
                     assertTrue(hasColumn(migrated.readableDatabase, "folder_channels", "sort_order"))
                     assertTrue(hasColumn(migrated.readableDatabase, "channels", "catchup_mode"))
                     assertTrue(hasColumn(migrated.readableDatabase, "channels", "catchup_source"))
                     assertTrue(hasColumn(migrated.readableDatabase, "channels", "catchup_days"))
                     assertTrue(hasColumn(migrated.readableDatabase, "channel_overrides", "prefer_lib_vlc"))
+                    assertTrue(hasColumn(migrated.readableDatabase, "channel_overrides", "buffer_preset"))
                     assertTrue(
                         migrated.readableDatabase.rawQuery(
                             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='catchup_queue'",
@@ -98,13 +99,14 @@ class BackupDatabaseTest {
 
             LocalDatabase(context, name).use { migrated ->
                 val db = migrated.readableDatabase
-                assertEquals(6, db.version)
+                assertEquals(7, db.version)
                 assertTrue(hasColumn(db, "favorite_folders", "is_locked"))
                 assertTrue(hasColumn(db, "folder_channels", "sort_order"))
                 assertTrue(hasColumn(db, "channels", "catchup_mode"))
                 assertTrue(hasColumn(db, "channels", "catchup_source"))
                 assertTrue(hasColumn(db, "channels", "catchup_days"))
                 assertTrue(hasColumn(db, "channel_overrides", "prefer_lib_vlc"))
+                assertTrue(hasColumn(db, "channel_overrides", "buffer_preset"))
             }
         } finally {
             context.deleteDatabase(name)
