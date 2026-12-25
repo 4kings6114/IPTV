@@ -266,6 +266,47 @@ def guide_name_key(name) -> str:
     return " ".join(value.replace("_", " ").split())
 
 
+def _score_name_candidates(ids: set, records: dict, channel_name: str, country: str) -> list[dict]:
+    """Rank ambiguous guide ids by display-name similarity and country agreement.
+
+    Returns at most 5 dicts {id, name, score, country_match} sorted by score
+    descending; `candidates` (plain sorted ids) stays for compatibility.
+    """
+    from difflib import SequenceMatcher
+
+    wanted = guide_name_key(channel_name)
+    scored = []
+    for candidate in ids:
+        item = records.get(candidate)
+        display_names = item.get("names", []) if isinstance(item, dict) else []
+        if not isinstance(display_names, list):
+            display_names = []
+        best = 0.0
+        for display in display_names:
+            key = guide_name_key(str(display))
+            if key:
+                best = max(best, SequenceMatcher(None, wanted, key).ratio())
+        stem = candidate.split("@", 1)[0]
+        stem_key = guide_name_key(stem.rpartition(".")[0] or stem)
+        if stem_key:
+            best = max(best, SequenceMatcher(None, wanted, stem_key).ratio())
+        score = round(best * 100)
+        cand_country = _id_country(candidate)
+        country_match = bool(country and cand_country and cand_country == country)
+        if country_match:
+            score = min(100, score + 10)
+        scored.append(
+            {
+                "id": candidate,
+                "name": str(display_names[0])[:80] if display_names else "",
+                "score": score,
+                "country_match": country_match,
+            }
+        )
+    scored.sort(key=lambda row: (-row["score"], row["id"]))
+    return scored[:5]
+
+
 def _id_country(identifier: str) -> str:
     """Country suffix of a dotted XMLTV id when it exposes one (else '')."""
     for key, _quality_stripped in canonical_xmltv_ids(identifier):
@@ -564,6 +605,9 @@ def validate_epg(
                         "id": original_id,
                         "country": country,
                         "candidates": sorted(seen_ids)[:5],
+                        "scored": _score_name_candidates(
+                            seen_ids, records, channel.name, country
+                        ),
                     }
                 )
         status = mapping.get(matched, "missing_id" if original_id else "no_id")
