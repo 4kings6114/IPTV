@@ -202,6 +202,7 @@ FA_TV = "فارسی - تلویزیون"
 FA_MOV = "فارسی - فیلم و سریال"
 FA_MUS = "فارسی - موزیک"
 FA_NEWS = "اخبار - فارسی"
+FA_PROV = "فارسی - استانی و محلی"
 
 EN_NEWS = "اخبار انگلیسی و سایر زبان‌ها"
 SPORT = "ورزشی"
@@ -244,6 +245,7 @@ OTHER = "سایر"
 
 ORDER = [
     FA_TV,
+    FA_PROV,
     FA_MOV,
     FA_MUS,
     FA_NEWS,
@@ -264,7 +266,7 @@ ORDER = [
 ]
 
 SPLIT = {
-    "persian.m3u": {FA_TV, FA_MOV, FA_MUS, FA_NEWS},
+    "persian.m3u": {FA_TV, FA_PROV, FA_MOV, FA_MUS, FA_NEWS},
     "news.m3u": {FA_NEWS, EN_NEWS},
     "music.m3u": {
         FA_MUS,
@@ -286,6 +288,7 @@ SPLIT["news.m3u"].add(WORLD_NEWS)
 # English (LTR) group titles for Smart TVs and players that reverse RTL strings.
 ENGLISH_GROUPS: dict[str, str] = {
     FA_TV: "Persian - TV",
+    FA_PROV: "Persian - Provincial & Local",
     FA_MOV: "Persian - Movies & Series",
     FA_MUS: "Persian - Music",
     FA_NEWS: "News - Persian",

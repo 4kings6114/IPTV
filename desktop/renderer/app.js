@@ -3897,6 +3897,7 @@
       'مستند وعلمی انگلیسی-سایر زبان‌ها': 'English & Other Documentary/Science',
       'موزیک راک و کلاسیک': 'Rock & Classic Music',
       'فارسی - تلویزیون': 'Persian - TV',
+      'فارسی - استانی و محلی': 'Persian - Provincial & Local',
       'سبک زندگی، آشپزی و سفر': 'Lifestyle, Food & Travel',
       'کلاسیک (فیلم و سریال قدیمی)': 'Classic (Old Movies & Series)',
       'فارسی - فیلم و سریال': 'Persian - Movies & Series',
@@ -3916,6 +3917,7 @@
     let out = raw;
     const replacements = [
       ['فارسی - فیلم و سریال', 'Persian - Movies & Series'],
+      ['فارسی - استانی و محلی', 'Persian - Provincial & Local'],
       ['فارسی - تلویزیون', 'Persian - TV'],
       ['فارسی - موزیک', 'Persian - Music'],
       ['اخبار - فارسی', 'Persian - News'],
