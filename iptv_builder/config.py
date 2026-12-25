@@ -237,6 +237,10 @@ class Settings:
     max_drop_ratio: float = 0.3
     new_channel_quarantine_days: int = 0
     new_channel_badge_days: int = 7
+    auto_prune_sources: bool = False
+    source_prune_days: int = 5
+    source_prune_max_per_run: int = 2
+    source_reprobe_days: int = 7
     save_backup: bool = True
     backup_keep: int = 7
     cache_dir: str = ".cache/iptv"
@@ -412,6 +416,16 @@ def load_settings(path: Path) -> Settings:
         value = getattr(settings, key)
         if type(value) is not int or not 0 <= value <= 30:
             raise ValueError(f"{key} must be an integer between 0 and 30")
+    if type(settings.auto_prune_sources) is not bool:
+        raise ValueError("auto_prune_sources must be a boolean")
+    for key, low, high in (
+        ("source_prune_days", 1, 60),
+        ("source_prune_max_per_run", 1, 10),
+        ("source_reprobe_days", 1, 90),
+    ):
+        value = getattr(settings, key)
+        if type(value) is not int or not low <= value <= high:
+            raise ValueError(f"{key} must be an integer between {low} and {high}")
     for key in ("min_available_source_ratio", "max_drop_ratio"):
         value = getattr(settings, key)
         if type(value) not in (int, float) or not 0 <= value <= 1:
