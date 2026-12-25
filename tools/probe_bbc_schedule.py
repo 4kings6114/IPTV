@@ -1,65 +1,81 @@
-"""Extract the GraphQL schedule queries from the BBC Partners SPA bundle.
+"""Introspect the BBC Partners GraphQL schema and fetch the Persian TV day schedule.
 
-Runs on a runner (full network). Finds the GraphQL query documents (names like
-SchedulesDay / schedulesDay) inside the bundle, prints them, and tries the
-/graphql endpoint with the discovered query for bbc_persian_tv on 2026-12-25.
+Runs on a runner (full network). 1) introspects /graphql for the schedule query
+fields, 2) calls SchedulesDetailDay (or the discovered equivalent) for
+bbc_persian_tv on 2026-12-25, 3) saves everything to epg/bbc_schedule_probe.json.
 """
 
 import json
-import re
 from pathlib import Path
 
-BUNDLE = "https://static.files.bbci.co.uk/wspartners/react/v1.1.46-dev.26/assets/index-KjoeVi3d.js"
 GQL = "https://wspartners.bbc.com/graphql"
 OUT = Path("epg/bbc_schedule_probe.json")
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
 
-def fetch(url: str, data: bytes | None = None, headers: dict | None = None) -> str:
+def gql(payload: dict):
     import urllib.request
 
     req = urllib.request.Request(
-        url,
-        data=data,
-        headers=headers
-        or {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"},
+        GQL,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": UA},
     )
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read().decode("utf-8", "replace")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
 
 
 def main() -> int:
-    js = fetch(BUNDLE)
     out: dict = {}
-    # GraphQL query/mutation documents embedded as template strings
-    docs = re.findall(r"(?:query|mutation)\s+\w+\s*[({][^\"`]{0,3000}", js)
-    sched_docs = [d for d in docs if re.search(r"schedul", d, re.I)]
-    out["graphql_doc_count"] = len(docs)
-    out["schedule_docs"] = [d[:2500] for d in sched_docs][:6]
-    # also try to find operation names near schedules-day
-    ops = sorted(set(re.findall(r"[A-Za-z]*[Ss]chedules?[A-Za-z]*", js)))
-    out["operation_names"] = ops[:60]
-    # try the GraphQL endpoint with a simple introspection-ish probe
+    # 1) introspection: query fields + their args
+    intro = gql(
+        {
+            "query": "{__schema{queryType{fields{name args{name type{name kind ofType{name}}}}}}}"
+        }
+    )
+    fields = (
+        intro.get("data", {})
+        .get("__schema", {})
+        .get("queryType", {})
+        .get("fields", [])
+    )
+    out["query_fields"] = [
+        {
+            "name": f["name"],
+            "args": [
+                {"name": a["name"], "type": a["type"]} for a in (f.get("args") or [])
+            ],
+        }
+        for f in fields
+    ]
+    schedule_fields = [f for f in out["query_fields"] if "sched" in f["name"].lower()]
+    out["schedule_fields"] = schedule_fields
+
+    # 2) probe plausible calls for the Persian TV day schedule
     probes = {}
-    for body in [
-        {"query": "{__typename}"},
-        {"operationName": "SchedulesDay", "variables": {}, "query": "query SchedulesDay{__typename}"},
-    ]:
+    candidates = [
+        ("schedulesDay", {"channel": "bbc_persian_tv", "date": "2026-12-25"}),
+        ("schedulesDetailDay", {"channel": "bbc_persian_tv", "date": "2026-12-25"}),
+        ("scheduleDetailDay", {"channel": "bbc_persian_tv", "date": "2026-12-25"}),
+    ]
+    for name, variables in candidates:
+        # build a query with the discovered arg names if present, else the guess
+        args = schedule_fields[0]["args"] if schedule_fields else []
+        argdecl = ",".join(f"${a['name']}:String" for a in args) if args else ""
+        arguse = ",".join(f"{a['name']}:${a['name']}" for a in args) if args else ""
+        q = (
+            f"query({argdecl}){{{name}({arguse}){{__typename}}}}"
+            if args
+            else f"query{{{name}{{__typename}}}}"
+        )
         try:
-            resp = fetch(
-                GQL,
-                data=json.dumps(body).encode(),
-                headers={
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
-                },
-            )
-            probes[json.dumps(body)[:80]] = resp[:500]
+            probes[name] = gql({"operationName": name, "variables": variables, "query": q})
         except Exception as exc:  # noqa: BLE001 - probing
-            probes[json.dumps(body)[:80]] = f"error: {str(exc)[:150]}"
-    out["graphql_probes"] = probes
+            probes[name] = f"error: {str(exc)[:200]}"
+    out["call_probes"] = probes
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("wrote", OUT, "| docs", len(docs), "| sched_docs", len(sched_docs))
+    print("wrote", OUT, "| fields", len(fields), "| schedule_fields", len(schedule_fields))
     return 0
 
 
