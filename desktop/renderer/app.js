@@ -2885,6 +2885,7 @@
             geoBlocked: attrs['x-geo'] === '1',
             not24x7: attrs['x-not24x7'] === '1',
             drmFlag: attrs['x-drm'] === '1',
+            isNew: attrs['x-new'] === '1',
           });
         }
         pendingExtinf = null;
@@ -4226,6 +4227,7 @@
       geo ? `<span class="badge-geo" title="${escapeHtml(state.lang==='fa'?'محدودیت جغرافیایی':'Geo-blocked')}">${escapeHtml(state.lang==='fa'?'جغرافیایی':'GEO')}</span>` : '',
       isNot24x7(ch) ? `<span class="badge-geo" title="${escapeHtml(state.lang==='fa'?'پخش ۲۴ ساعته ندارد':'Not 24/7')}">${escapeHtml(state.lang==='fa'?'۲۴/۷ نیست':'NOT 24/7')}</span>` : '',
       isDrmFlagged(ch) ? `<span class="badge-geo" title="${escapeHtml(state.lang==='fa'?'نیازمند DRM/اشتراک':'DRM protected')}">DRM</span>` : '',
+      ch.isNew === true ? `<span class="badge-new" title="${escapeHtml(state.lang==='fa'?'تازه‌وارد و آزمون سلامت را گذرانده':'Recently admitted after a health probation')}">${escapeHtml(state.lang==='fa'?'جدید':'NEW')}</span>` : '',
     ].filter(Boolean).join(' ');
 
     return `

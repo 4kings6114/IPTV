@@ -235,6 +235,8 @@ class Settings:
     min_available_source_ratio: float = 0.8
     min_channels: int = 1
     max_drop_ratio: float = 0.3
+    new_channel_quarantine_days: int = 0
+    new_channel_badge_days: int = 7
     save_backup: bool = True
     backup_keep: int = 7
     cache_dir: str = ".cache/iptv"
@@ -406,6 +408,10 @@ def load_settings(path: Path) -> Settings:
         value = getattr(settings, key)
         if type(value) not in (int, float) or not 0 < value < float("inf"):
             raise ValueError(f"{key} must be a finite positive number")
+    for key in ("new_channel_quarantine_days", "new_channel_badge_days"):
+        value = getattr(settings, key)
+        if type(value) is not int or not 0 <= value <= 30:
+            raise ValueError(f"{key} must be an integer between 0 and 30")
     for key in ("min_available_source_ratio", "max_drop_ratio"):
         value = getattr(settings, key)
         if type(value) not in (int, float) or not 0 <= value <= 1:

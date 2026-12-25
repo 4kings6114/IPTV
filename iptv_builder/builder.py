@@ -4,7 +4,7 @@ import re
 import time
 from collections import Counter
 from dataclasses import asdict, replace
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import budget
@@ -143,6 +143,107 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             reverse=True,
         )[:25000]
     )
+
+
+def apply_new_channel_quarantine(
+    channels: list,
+    settings,
+    cache_dir: Path,
+    old_ids: set,
+    today: date,
+    dry_run: bool = False,
+) -> tuple[list, dict, set]:
+    """Hold brand-new channels in quarantine until they stayed healthy N days.
+
+    The state file records the first day each identity was seen healthy. A
+    channel that is absent for a day loses its young streak (consecutive
+    healthy days); established channels keep their history. Fail-open: with no
+    usable state file every present channel counts as established, so a lost
+    cache can never empty or shrink the playlist. Manual entries are never
+    quarantined.
+    """
+    days = settings.new_channel_quarantine_days
+    badge_days = settings.new_channel_badge_days
+    if days <= 0:
+        # Fully disabled: do not touch any state file (dry-run and
+        # quarantine-off builds must stay byte-stable).
+        return channels, {
+            "enabled": False,
+            "days": 0,
+            "badge_days": badge_days,
+            "pending": [],
+            "admitted": [],
+            "new": [],
+        }, set()
+    state_path = cache_dir / "channel-first-seen.json"
+    raw = read_json(state_path)
+    first_seen = (
+        {k: v for k, v in raw.items() if isinstance(k, str) and isinstance(v, str)}
+        if isinstance(raw, dict)
+        else {}
+    )
+    have_state = bool(first_seen)
+    old_iso = (today - timedelta(days=days + badge_days + 2)).isoformat()
+    kept, pending, admitted, new_rows = [], [], [], []
+    new_ids = set()
+    for channel in channels:
+        identity = channel.identity
+        if getattr(channel, "manual", False):
+            kept.append(channel)
+            continue
+        seen = first_seen.get(identity)
+        if seen is None:
+            if identity in old_ids or not have_state:
+                # Established channel, or no usable state: fail open.
+                seen = old_iso
+            else:
+                seen = today.isoformat()
+            first_seen[identity] = seen
+        try:
+            age = (today - date.fromisoformat(seen)).days
+        except ValueError:
+            first_seen[identity] = old_iso
+            age = days + badge_days + 2
+        if days > 0 and age < days and identity not in old_ids and have_state:
+            pending.append(
+                {
+                    "identity": identity,
+                    "name": channel.name,
+                    "first_seen": seen,
+                    "days_left": days - age,
+                }
+            )
+            continue
+        kept.append(channel)
+        if identity not in old_ids and have_state:
+            if age >= days:
+                admitted.append({"identity": identity, "name": channel.name, "first_seen": seen})
+            if age < days + badge_days:
+                new_ids.add(identity)
+                new_rows.append({"identity": identity, "name": channel.name, "first_seen": seen})
+    # A young channel that vanished today loses its streak (consecutive days).
+    present = {channel.identity for channel in channels}
+    for identity in list(first_seen):
+        if identity in present or identity in old_ids:
+            continue
+        try:
+            seen_date = date.fromisoformat(first_seen[identity])
+        except ValueError:
+            del first_seen[identity]
+            continue
+        if (today - seen_date).days < days + badge_days + 2:
+            del first_seen[identity]
+    if not dry_run:
+        atomic_write(state_path, json_text(first_seen))
+    report = {
+        "enabled": days > 0,
+        "days": days,
+        "badge_days": badge_days,
+        "pending": pending,
+        "admitted": admitted,
+        "new": new_rows,
+    }
+    return kept, report, new_ids
 
 
 def annotate_flags(channels: list, results: dict) -> list:
@@ -383,6 +484,11 @@ def _build(
     old_text = _read_text(output_dir / "playlist.m3u")
     old_channels = parse(old_text)
     old_report = read_json(output_dir / "build_report.json")
+    old_catalog_ids = {
+        row.get("identity")
+        for row in (old_report.get("channel_catalog") or [])
+        if isinstance(row, dict)
+    } - {None, ""}
     old_summary = read_json(output_dir / "build_summary.json")
     report_state = read_json(cache_dir / "report-state.json")
     state = read_json(cache_dir / "link-health.json")
@@ -760,6 +866,19 @@ def _build(
     final = [
         safe for channel in ensure_logos(final) if (safe := public_channel(channel)) is not None
     ]
+    final, quarantine_report, new_channel_ids = apply_new_channel_quarantine(
+        final,
+        settings,
+        cache_dir,
+        old_catalog_ids,
+        date.fromisoformat(str(runtime["generated_at"])[:10]),
+        dry_run=dry_run,
+    )
+    if new_channel_ids:
+        final = [
+            ch.with_attribute("x-new", "1") if ch.identity in new_channel_ids else ch
+            for ch in final
+        ]
     final = annotate_flags(final, results)
     final = disambiguate_names(final)
     final = assign_channel_numbers(final, set(favorites))
@@ -854,6 +973,9 @@ def _build(
         )
     source_scores = score_sources(channels, results, final, runtime["sources"])
     catalog_rows = _catalog(final, results, epg_status, runtime["generated_at"], history)
+    for row in catalog_rows:
+        if row.get("identity") in new_channel_ids:
+            row["new"] = True
     persian_total = persian_covered = 0
     for row in catalog_rows:
         grp = str(row.get("group", ""))
@@ -942,6 +1064,7 @@ def _build(
         "metadata": metadata_report,
         "epg": epg_report,
         "channel_catalog": catalog_rows,
+        "quarantine": quarantine_report,
     }
     if settings.alternative_sources:
         report["alternative_sources"] = runtime.get("alternative_sources", [])
