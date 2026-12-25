@@ -1,0 +1,4737 @@
+{
+  "generated_at": "2026-12-25T08:01:14.247792+00:00",
+  "report_generated_at": "2026-12-25T07:34:09.408433+00:00",
+  "epg_covered": 2361,
+  "epg_missing": 2625,
+  "suggestions": [
+    {
+      "identity": "id:amc.af",
+      "name": "AMC (1080p)",
+      "id": "AMC.af@SD",
+      "country": "af",
+      "candidates": [
+        "45662",
+        "465032",
+        "465158",
+        "523312",
+        "548850"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "AMC+.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AMC.HD.co",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AMC.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AMC.HD.pt",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AMC.HD.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ecotv.ar",
+      "name": "Eco TV (1080p)",
+      "id": "EcoTV.ar@SD",
+      "country": "ar",
+      "candidates": [
+        "Eco.TV.[UA-RU].ua",
+        "Eco.TV.[UA-UA].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Eco.TV.[UA-RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Eco.TV.[UA-UA].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:foxsports.ar",
+      "name": "Fox Sports (720p)",
+      "id": "FoxSports.ar@HD",
+      "country": "ar",
+      "candidates": [
+        "415585",
+        "431624",
+        "5a74b8e1e22a61737979c6bf",
+        "6a1610bebdf296985fd95603-659f04ef27ae392d2e204695",
+        "FOX.SPORTS.HD.(FoxSportsHD).pe"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "FOX.SPORTS.HD.(FoxSportsHD).pe",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.SPORTS.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "US2700001QY",
+          "name": "",
+          "score": 10
+        },
+        {
+          "country_match": false,
+          "id": "6a1610bebdf296985fd95603-659f04ef27ae392d2e204695",
+          "name": "",
+          "score": 7
+        },
+        {
+          "country_match": false,
+          "id": "5a74b8e1e22a61737979c6bf",
+          "name": "",
+          "score": 6
+        }
+      ]
+    },
+    {
+      "identity": "id:telecinco.ar",
+      "name": "Telecinco (240p)",
+      "id": "Telecinco.ar@SD",
+      "country": "ar",
+      "candidates": [
+        "Telecinco.es@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Telecinco.es@SD",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:unifetv.ar",
+      "name": "Unife TV (720p)",
+      "id": "UnifeTV.ar@SD",
+      "country": "ar",
+      "candidates": [
+        "Unifé.TV.pt"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Unifé.TV.pt",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:unifetv.ar",
+      "name": "Unife TV (720p)",
+      "id": "UnifeTV.ar@SD",
+      "country": "ar",
+      "candidates": [
+        "Unifé.TV.pt"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Unifé.TV.pt",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:vtv.ar",
+      "name": "VTV (720p)",
+      "id": "VTV.ar@SD",
+      "country": "ar",
+      "candidates": [
+        "VTV.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "VTV.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:atv.at",
+      "name": "ATV (1080p)",
+      "id": "ATV.at@HD",
+      "country": "at",
+      "candidates": [
+        "592500",
+        "76810",
+        "ATV.HD.(ATV.HD).pe",
+        "ATV.HD.tr",
+        "ATV.de"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ATV.HD.(ATV.HD).pe",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.de",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.hu",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.pe@SD",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:redbulltv.at",
+      "name": "Red Bull TV (1080p)",
+      "id": "RedBullTV.at@SD",
+      "country": "at",
+      "candidates": [
+        "585756",
+        "67813f893886aa863497733d",
+        "DEBC2300001EU",
+        "ES3800001V1",
+        "FR1700004PK"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "DEBC2300001EU",
+          "name": "",
+          "score": 25
+        },
+        {
+          "country_match": false,
+          "id": "ES3800001V1",
+          "name": "",
+          "score": 18
+        },
+        {
+          "country_match": false,
+          "id": "FR1700004PK",
+          "name": "",
+          "score": 9
+        },
+        {
+          "country_match": false,
+          "id": "IT38000070T",
+          "name": "",
+          "score": 9
+        },
+        {
+          "country_match": false,
+          "id": "GBBD2300003IK",
+          "name": "",
+          "score": 8
+        }
+      ]
+    },
+    {
+      "identity": "id:redbulltv.at",
+      "name": "Red Bull TV (1080p)",
+      "id": "RedBullTV.at@SD",
+      "country": "at",
+      "candidates": [
+        "585756",
+        "67813f893886aa863497733d",
+        "DEBC2300001EU",
+        "ES3800001V1",
+        "FR1700004PK"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "DEBC2300001EU",
+          "name": "",
+          "score": 25
+        },
+        {
+          "country_match": false,
+          "id": "ES3800001V1",
+          "name": "",
+          "score": 18
+        },
+        {
+          "country_match": false,
+          "id": "FR1700004PK",
+          "name": "",
+          "score": 9
+        },
+        {
+          "country_match": false,
+          "id": "IT38000070T",
+          "name": "",
+          "score": 9
+        },
+        {
+          "country_match": false,
+          "id": "GBBD2300003IK",
+          "name": "",
+          "score": 8
+        }
+      ]
+    },
+    {
+      "identity": "id:redbulltv.at",
+      "name": "Red Bull TV (720p)",
+      "id": "RedBullTV.at@SD",
+      "country": "at",
+      "candidates": [
+        "585756",
+        "67813f893886aa863497733d",
+        "DEBC2300001EU",
+        "ES3800001V1",
+        "FR1700004PK"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "DEBC2300001EU",
+          "name": "",
+          "score": 25
+        },
+        {
+          "country_match": false,
+          "id": "ES3800001V1",
+          "name": "",
+          "score": 18
+        },
+        {
+          "country_match": false,
+          "id": "FR1700004PK",
+          "name": "",
+          "score": 9
+        },
+        {
+          "country_match": false,
+          "id": "IT38000070T",
+          "name": "",
+          "score": 9
+        },
+        {
+          "country_match": false,
+          "id": "GBBD2300003IK",
+          "name": "",
+          "score": 8
+        }
+      ]
+    },
+    {
+      "identity": "id:nickelodeon.au",
+      "name": "Nickelodeon",
+      "id": "Nickelodeon.au@SD",
+      "country": "au",
+      "candidates": [
+        "12084",
+        "246364",
+        "465251",
+        "465345",
+        "55732"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NICKELODEON+.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NICKELODEON.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NICKELODEON.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Nickelodeon.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Nickelodeon.HD.[EU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:atv.be",
+      "name": "ATV (1080p)",
+      "id": "ATV.be@SD",
+      "country": "be",
+      "candidates": [
+        "592500",
+        "76810",
+        "ATV.HD.(ATV.HD).pe",
+        "ATV.HD.tr",
+        "ATV.de"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ATV.HD.(ATV.HD).pe",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.de",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.hu",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATV.pe@SD",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:canalzoom.be",
+      "name": "Canal Zoom",
+      "id": "CanalZoom.be@SD",
+      "country": "be",
+      "candidates": [
+        "Canal.Zoom.co"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Canal.Zoom.co",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ebs.be",
+      "name": "EbS (1080p)",
+      "id": "EbS.be@SD",
+      "country": "be",
+      "candidates": [
+        "EBS.us@HD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "EBS.us@HD",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ebsplus.be",
+      "name": "EbS+ (1080p)",
+      "id": "EbSPlus.be@SD",
+      "country": "be",
+      "candidates": [
+        "EBS.us@HD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "EBS.us@HD",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:radio2.be",
+      "name": "Radio 2 (720p)",
+      "id": "Radio2.be@SD",
+      "country": "be",
+      "candidates": [
+        "Radio.2.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Radio.2.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:radio2.be",
+      "name": "Radio 2 (720p)",
+      "id": "Radio2.be@SD",
+      "country": "be",
+      "candidates": [
+        "Radio.2.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Radio.2.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:sterktv.be",
+      "name": "Sterk TV (1080p)",
+      "id": "SterkTV.be@SD",
+      "country": "be",
+      "candidates": [
+        "Stêrk.TV.HD.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Stêrk.TV.HD.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:sterktv.be",
+      "name": "Sterk TV (1080p)",
+      "id": "SterkTV.be@SD",
+      "country": "be",
+      "candidates": [
+        "Stêrk.TV.HD.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Stêrk.TV.HD.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:radio2.be",
+      "name": "Radio 2 (720p)",
+      "id": "Radio2.be@SD",
+      "country": "be",
+      "candidates": [
+        "Radio.2.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Radio.2.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:radio2.be",
+      "name": "Radio 2 (720p)",
+      "id": "Radio2.be@SD",
+      "country": "be",
+      "candidates": [
+        "Radio.2.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Radio.2.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ntv.br",
+      "name": "NTV (720p)",
+      "id": "NTV.br@SD",
+      "country": "br",
+      "candidates": [
+        "12244",
+        "438444",
+        "470310",
+        "470605",
+        "9374"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NTV.HD.ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NTV.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NTV.ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NTV.ru@HD",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NTV.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:fightnetwork.ca",
+      "name": "Fight Network (1080p)",
+      "id": "FightNetwork.ca@SD",
+      "country": "ca",
+      "candidates": [
+        "408626",
+        "465154",
+        "Fight.Network.HD.pt",
+        "Fight.Network.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Fight.Network.HD.pt",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Fight.Network.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "408626",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "465154",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:crtv.cl",
+      "name": "CRTV (720p)",
+      "id": "CRTV.cl@SD",
+      "country": "cl",
+      "candidates": [
+        "568372",
+        "CRTV.fr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "CRTV.fr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "568372",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:rewindtv.cl",
+      "name": "Rewind TV (1080p)",
+      "id": "RewindTV.cl@SD",
+      "country": "cl",
+      "candidates": [
+        "496605",
+        "579717",
+        "Rewind.TV.uk",
+        "Rewind.TV.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Rewind.TV.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Rewind.TV.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "496605",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "579717",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:utv.cl",
+      "name": "UTV (720p)",
+      "id": "UTV.cl@SD",
+      "country": "cl",
+      "candidates": [
+        "486703",
+        "UTV.HD.ro",
+        "UTV.cz@SD",
+        "UTV.ro",
+        "UTV.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "UTV.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "UTV.cz@SD",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "UTV.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "UTV.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "486703",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:hogartv.co",
+      "name": "Hogar TV (1080p)",
+      "id": "HogarTV.co@SD",
+      "country": "co",
+      "candidates": [
+        "465403",
+        "Hogar.TV.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Hogar.TV.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "465403",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:nuestrateleinternacional.co",
+      "name": "Nuestra Tele Internacional (1080p)",
+      "id": "NuestraTeleInternacional.co@SD",
+      "country": "co",
+      "candidates": [
+        "464977",
+        "Nuestra.Tele.Internacional.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Nuestra.Tele.Internacional.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "464977",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:nuestrateleinternacional.co",
+      "name": "Nuestra Tele Internacional (720p)",
+      "id": "NuestraTeleInternacional.co@SD",
+      "country": "co",
+      "candidates": [
+        "464977",
+        "Nuestra.Tele.Internacional.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Nuestra.Tele.Internacional.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "464977",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:nuestrateleinternacional.co",
+      "name": "Nuestra Tele Internacional (576p)",
+      "id": "NuestraTeleInternacional.co@SD",
+      "country": "co",
+      "candidates": [
+        "464977",
+        "Nuestra.Tele.Internacional.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Nuestra.Tele.Internacional.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "464977",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:redplus.co",
+      "name": "Red+ (1080p)",
+      "id": "RedPlus.co@SD",
+      "country": "co",
+      "candidates": [
+        ".red.HD.[EU].ua",
+        ".red.[EU].ua",
+        "7557",
+        "red.ru@HD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": ".red.HD.[EU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": ".red.[EU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "red.ru@HD",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "7557",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:investigationdiscovery.cz",
+      "name": "Investigation Discovery",
+      "id": "InvestigationDiscovery.cz@SD",
+      "country": "cz",
+      "candidates": [
+        "465171",
+        "465294",
+        "470420",
+        "Investigation.Discovery.HD.(Pacific).us2",
+        "Investigation.Discovery.HD.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.HD.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.HD.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "InvestigationDiscovery.au",
+          "name": "",
+          "score": 98
+        }
+      ]
+    },
+    {
+      "identity": "id:adriamusictelevision.de",
+      "name": "Adria Music Television",
+      "id": "AdriaMusicTelevision.de@SD",
+      "country": "de",
+      "candidates": [
+        "ADRIA.MUSIC.TELEVISION.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ADRIA.MUSIC.TELEVISION.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:anixehdserie.de",
+      "name": "Anixe HD Serie",
+      "id": "AnixeHDSerie.de@SD",
+      "country": "de",
+      "candidates": [
+        "Anixe.Serie.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Anixe.Serie.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:aristotv.de",
+      "name": "Aristo TV (360p)",
+      "id": "AristoTV.de@SD",
+      "country": "de",
+      "candidates": [
+        "Aristo.TV.be"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Aristo.TV.be",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ciratv.de",
+      "name": "Cira TV (1080p)",
+      "id": "CiraTV.de@SD",
+      "country": "de",
+      "candidates": [
+        "Çira.TV.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Çira.TV.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ciratv.de",
+      "name": "Cira TV",
+      "id": "CiraTV.de@SD",
+      "country": "de",
+      "candidates": [
+        "Çira.TV.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Çira.TV.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:qvczwei.de",
+      "name": "QVC Zwei (540p)",
+      "id": "QVCZwei.de@SD",
+      "country": "de",
+      "candidates": [
+        "QVC.Zwei.UHD.be"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "QVC.Zwei.UHD.be",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:qvcstyle.de",
+      "name": "QVC Style (540p)",
+      "id": "QVCStyle.de@SD",
+      "country": "de",
+      "candidates": [
+        "12556",
+        "407514",
+        "9527",
+        "QVC.Style.HD.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "QVC.Style.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "12556",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "407514",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "9527",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:hgtv.de",
+      "name": "HGTV",
+      "id": "HGTV.de@SD",
+      "country": "de",
+      "candidates": [
+        "378554",
+        "510893",
+        "HGTV.HD.pl",
+        "HGTV.HD.ro",
+        "HGTV.au"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "HGTV.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "HGTV.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "HGTV.au",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "HGTV.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "HGTV.co",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:dr1.dk",
+      "name": "DR1 (1080p)",
+      "id": "DR1.dk@SD",
+      "country": "dk",
+      "candidates": [
+        "438463",
+        "DR1.de",
+        "[DR1DK].DR1.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "DR1.de",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "[DR1DK].DR1.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "438463",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:dr2.dk",
+      "name": "DR2 (1080p)",
+      "id": "DR2.dk@SD",
+      "country": "dk",
+      "candidates": [
+        "438451",
+        "DR2.de",
+        "[DR2HD].DR2.HD.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "DR2.de",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "[DR2HD].DR2.HD.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "438451",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:logostv.es",
+      "name": "Logos TV (1080p)",
+      "id": "LogosTV.es@SD",
+      "country": "es",
+      "candidates": [
+        "Logos.TV.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Logos.TV.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:teledeporte.es",
+      "name": "Teledeporte (720p)",
+      "id": "Teledeporte.es@SD",
+      "country": "es",
+      "candidates": [
+        "406581",
+        "ESBC410000577"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ESBC410000577",
+          "name": "",
+          "score": 8
+        },
+        {
+          "country_match": false,
+          "id": "406581",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:tv3.es",
+      "name": "TV3 (1080p)",
+      "id": "TV3.es@SD",
+      "country": "es",
+      "candidates": [
+        "TV3.fi",
+        "[TV3HD].TV3.HD.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "TV3.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "[TV3HD].TV3.HD.se",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:tv3.es",
+      "name": "TV3 (1080p)",
+      "id": "TV3.es@SD",
+      "country": "es",
+      "candidates": [
+        "TV3.fi",
+        "[TV3HD].TV3.HD.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "TV3.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "[TV3HD].TV3.HD.se",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:tva.es",
+      "name": "TVA (576p)",
+      "id": "TVA.es@SD",
+      "country": "es",
+      "candidates": [
+        "470362",
+        "TVA.(Pacific).ca2",
+        "TVA.de@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "TVA.(Pacific).ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "TVA.de@SD",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "470362",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:disneyjr.fr",
+      "name": "Disney Jr. (1080p)",
+      "id": "DisneyJr.fr@SD",
+      "country": "fr",
+      "candidates": [
+        "479490",
+        "562343",
+        "Disney.Jr.HD.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Disney.Jr.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "479490",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "562343",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:disneyjr.fr",
+      "name": "Disney Jr. (576p)",
+      "id": "DisneyJr.fr@SD",
+      "country": "fr",
+      "candidates": [
+        "479490",
+        "562343",
+        "Disney.Jr.HD.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Disney.Jr.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "479490",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "562343",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:euronewsgreek.fr",
+      "name": "Euronews Greek (720p)",
+      "id": "EuronewsGreek.fr@SD",
+      "country": "fr",
+      "candidates": [
+        "Euronews.Greek.gr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Euronews.Greek.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:investigationdiscovery.fr",
+      "name": "Investigation Discovery",
+      "id": "InvestigationDiscovery.fr@SD",
+      "country": "fr",
+      "candidates": [
+        "465171",
+        "465294",
+        "470420",
+        "Investigation.Discovery.HD.(Pacific).us2",
+        "Investigation.Discovery.HD.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.HD.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.HD.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Investigation.Discovery.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "InvestigationDiscovery.au",
+          "name": "",
+          "score": 98
+        }
+      ]
+    },
+    {
+      "identity": "id:mcmpop.fr",
+      "name": "MCM Pop",
+      "id": "MCMPop.fr@SD",
+      "country": "fr",
+      "candidates": [
+        "5742",
+        "MCM.Pop.pt"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "MCM.Pop.pt",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "5742",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:tv5mondechefs.fr",
+      "name": "TV5MONDE Chefs (1080p)",
+      "id": "TV5MONDEChefs.fr@SD",
+      "country": "fr",
+      "candidates": [
+        "608049aefa2b8ae93c2c3a63-68b74890b5b437bf872b6b72",
+        "643054b1fc3be59477853717-68b74890b5b437bf872b6b72"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "643054b1fc3be59477853717-68b74890b5b437bf872b6b72",
+          "name": "",
+          "score": 13
+        },
+        {
+          "country_match": false,
+          "id": "608049aefa2b8ae93c2c3a63-68b74890b5b437bf872b6b72",
+          "name": "",
+          "score": 6
+        }
+      ]
+    },
+    {
+      "identity": "id:alphatv.gr",
+      "name": "Alpha TV (1080p)",
+      "id": "AlphaTV.gr@SD",
+      "country": "gr",
+      "candidates": [
+        "470470",
+        "Alpha.TV.ca2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Alpha.TV.ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "470470",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:channel8.gr",
+      "name": "Channel 8 (1080p)",
+      "id": "Channel8.gr@HD",
+      "country": "gr",
+      "candidates": [
+        "Channel.8.ae",
+        "Channel8.ru@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Channel.8.ae",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel8.ru@SD",
+          "name": "",
+          "score": 94
+        }
+      ]
+    },
+    {
+      "identity": "id:playtv.gr",
+      "name": "Play TV (480p)",
+      "id": "PlayTV.gr@SD",
+      "country": "gr",
+      "candidates": [
+        "PlayTV.br@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "PlayTV.br@SD",
+          "name": "",
+          "score": 92
+        }
+      ]
+    },
+    {
+      "identity": "id:xplore.gr",
+      "name": "Xplore (714p)",
+      "id": "Xplore.gr@SD",
+      "country": "gr",
+      "candidates": [
+        "578061",
+        "DEAJ0500422A",
+        "INBA4900023QJ",
+        "USBC2100008DP",
+        "XPLORE.be"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "XPLORE.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Xplore.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Xplore.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "DEAJ0500422A",
+          "name": "",
+          "score": 11
+        },
+        {
+          "country_match": false,
+          "id": "USBC2100008DP",
+          "name": "",
+          "score": 11
+        }
+      ]
+    },
+    {
+      "identity": "id:axnspin.hu",
+      "name": "AXN Spin",
+      "id": "AXNSpin.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "5749",
+        "AXN.Spin.HD.pl",
+        "AXN.Spin.pl",
+        "AXN.Spin.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "AXN.Spin.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AXN.Spin.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AXN.Spin.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "5749",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:axnspin.hu",
+      "name": "AXN Spin",
+      "id": "AXNSpin.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "5749",
+        "AXN.Spin.HD.pl",
+        "AXN.Spin.pl",
+        "AXN.Spin.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "AXN.Spin.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AXN.Spin.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "AXN.Spin.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "5749",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:duna.hu",
+      "name": "Duna",
+      "id": "Duna.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "Duna.HD.ro",
+        "Duna.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Duna.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Duna.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:rtlharom.hu",
+      "name": "RTL Harom",
+      "id": "RTLHarom.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "RTL.HÁROM.HD.ro",
+        "RTL.HÁROM.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RTL.HÁROM.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "RTL.HÁROM.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:viasathistory.hu",
+      "name": "Viasat History",
+      "id": "ViasatHistory.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "Viasat.History.HD.gr",
+        "Viasat.History.HD.ro",
+        "Viasat.History.fi",
+        "Viasat.History.gr",
+        "Viasat.History.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Viasat.History.HD.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.History.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.History.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.History.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.History.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:viasatnature.hu",
+      "name": "Viasat Nature",
+      "id": "ViasatNature.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "Viasat.Nature.HD.gr",
+        "Viasat.Nature.HD.ro",
+        "Viasat.Nature.fi",
+        "Viasat.Nature.gr",
+        "Viasat.Nature.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Viasat.Nature.HD.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.Nature.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.Nature.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.Nature.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Viasat.Nature.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:cooltv.hu",
+      "name": "Cool TV (1080p)",
+      "id": "CoolTV.hu@SD",
+      "country": "hu",
+      "candidates": [
+        "Cool.TV.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Cool.TV.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:asiltv.ir",
+      "name": "Asil TV (576p)",
+      "id": "AsilTV.ir@SD",
+      "country": "ir",
+      "candidates": [
+        "Asil.TV.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Asil.TV.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:classtvmoda.it",
+      "name": "Class TV Moda (1080p)",
+      "id": "ClassTVModa.it@SD",
+      "country": "it",
+      "candidates": [
+        "Class.TV.Moda.ch",
+        "IT500010AQ"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Class.TV.Moda.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "IT500010AQ",
+          "name": "",
+          "score": 9
+        }
+      ]
+    },
+    {
+      "identity": "id:eurotv.it",
+      "name": "Euro TV (720p)",
+      "id": "EuroTV.it@SD",
+      "country": "it",
+      "candidates": [
+        "EURO.TV.gr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "EURO.TV.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:goldtv.it",
+      "name": "Gold TV (576p)",
+      "id": "GoldTV.it@SD",
+      "country": "it",
+      "candidates": [
+        "GOLD.TV.pl"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "GOLD.TV.pl",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:goldtv.it",
+      "name": "Gold TV (288p)",
+      "id": "GoldTV.it@SD",
+      "country": "it",
+      "candidates": [
+        "GOLD.TV.pl"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "GOLD.TV.pl",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ntn.it",
+      "name": "NTN (720p)",
+      "id": "NTN.it@SD",
+      "country": "it",
+      "candidates": [
+        "NTN.ua@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NTN.ua@SD",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:primatv.it",
+      "name": "Prima TV (720p)",
+      "id": "PrimaTV.it@SD",
+      "country": "it",
+      "candidates": [
+        "584396",
+        "Prima.TV.HD.ro",
+        "Prima.TV.ro",
+        "PrimaTV.ir"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Prima.TV.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Prima.TV.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "PrimaTV.ir",
+          "name": "",
+          "score": 93
+        },
+        {
+          "country_match": false,
+          "id": "584396",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:trentinotv.it",
+      "name": "Trentino TV (720p)",
+      "id": "TrentinoTV.it@SD",
+      "country": "it",
+      "candidates": [
+        "Trentino.TV.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Trentino.TV.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:twentyseven.it",
+      "name": "Twentyseven (1080p)",
+      "id": "Twentyseven.it@HD",
+      "country": "it",
+      "candidates": [
+        "Twentyseven.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Twentyseven.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:videorola.it",
+      "name": "Video Rola (1080p)",
+      "id": "VideoRola.it@SD",
+      "country": "it",
+      "candidates": [
+        "464970",
+        "Video.Rola.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Video.Rola.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "464970",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:radioticinochannel.it",
+      "name": "Radio Ticino Channel (1080p)",
+      "id": "RadioTicinoChannel.it@SD",
+      "country": "it",
+      "candidates": [
+        "Radio.Ticino.Channel.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Radio.Ticino.Channel.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:aztecadeportesnetwork.mx",
+      "name": "Azteca Deportes Network (720p)",
+      "id": "AztecaDeportesNetwork.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "608049aefa2b8ae93c2c3a63-6a4af78195c72f33f18ad29f",
+        "6a1610bebdf296985fd95603-6a4af875410e0eea561f76af"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "608049aefa2b8ae93c2c3a63-6a4af78195c72f33f18ad29f",
+          "name": "",
+          "score": 17
+        },
+        {
+          "country_match": false,
+          "id": "6a1610bebdf296985fd95603-6a4af875410e0eea561f76af",
+          "name": "",
+          "score": 17
+        }
+      ]
+    },
+    {
+      "identity": "id:aztecadeportesnetwork.mx",
+      "name": "Azteca Deportes Network (720p)",
+      "id": "AztecaDeportesNetwork.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "608049aefa2b8ae93c2c3a63-6a4af78195c72f33f18ad29f",
+        "6a1610bebdf296985fd95603-6a4af875410e0eea561f76af"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "608049aefa2b8ae93c2c3a63-6a4af78195c72f33f18ad29f",
+          "name": "",
+          "score": 17
+        },
+        {
+          "country_match": false,
+          "id": "6a1610bebdf296985fd95603-6a4af875410e0eea561f76af",
+          "name": "",
+          "score": 17
+        }
+      ]
+    },
+    {
+      "identity": "id:canal26.mx",
+      "name": "Canal 26 (1080p)",
+      "id": "Canal26.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "Canal26.ar@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Canal26.ar@SD",
+          "name": "",
+          "score": 93
+        }
+      ]
+    },
+    {
+      "identity": "id:canal26.mx",
+      "name": "Canal 26 (1080p)",
+      "id": "Canal26.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "Canal26.ar@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Canal26.ar@SD",
+          "name": "",
+          "score": 93
+        }
+      ]
+    },
+    {
+      "identity": "id:fox.mx",
+      "name": "FOX",
+      "id": "FOX.mx@HD",
+      "country": "mx",
+      "candidates": [
+        "6170",
+        "FOX.HD.pl",
+        "FOX.HD.tr",
+        "FOX.pl",
+        "FOX.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "FOX.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Fox.us@KBSI",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:lasestrellas.mx",
+      "name": "Las Estrellas (1080p)",
+      "id": "LasEstrellas.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "Las.Estrellas.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Las.Estrellas.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:tudn.mx",
+      "name": "TUDN (1080p)",
+      "id": "TUDN.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "465174",
+        "TUDN.us2"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "TUDN.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "465174",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:fox.mx",
+      "name": "FOX (1080p)",
+      "id": "FOX.mx@HD",
+      "country": "mx",
+      "candidates": [
+        "6170",
+        "FOX.HD.pl",
+        "FOX.HD.tr",
+        "FOX.pl",
+        "FOX.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "FOX.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FOX.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Fox.us@KBSI",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:aztecadeportesnetwork.mx",
+      "name": "Azteca Deportes Network (576p)",
+      "id": "AztecaDeportesNetwork.mx@SD",
+      "country": "mx",
+      "candidates": [
+        "608049aefa2b8ae93c2c3a63-6a4af78195c72f33f18ad29f",
+        "6a1610bebdf296985fd95603-6a4af875410e0eea561f76af"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "608049aefa2b8ae93c2c3a63-6a4af78195c72f33f18ad29f",
+          "name": "",
+          "score": 17
+        },
+        {
+          "country_match": false,
+          "id": "6a1610bebdf296985fd95603-6a4af875410e0eea561f76af",
+          "name": "",
+          "score": 17
+        }
+      ]
+    },
+    {
+      "identity": "id:jintv.nl",
+      "name": "Jin TV",
+      "id": "JinTV.nl@SD",
+      "country": "nl",
+      "candidates": [
+        "Jin.TV.HD.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Jin.TV.HD.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:nationalgeographic.nl",
+      "name": "National Geographic (1080p)",
+      "id": "NationalGeographic.nl@HD",
+      "country": "nl",
+      "candidates": [
+        "464974",
+        "465089",
+        "470338",
+        "6303",
+        "NATIONAL.GEOGRAPHIC.HD.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NATIONAL.GEOGRAPHIC.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.(Canada).ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.HD.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.HD.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:nickelodeon.nl",
+      "name": "Nickelodeon",
+      "id": "Nickelodeon.nl@SD",
+      "country": "nl",
+      "candidates": [
+        "12084",
+        "246364",
+        "465251",
+        "465345",
+        "55732"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NICKELODEON+.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NICKELODEON.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NICKELODEON.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Nickelodeon.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Nickelodeon.HD.[EU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:nickelodeon.nl",
+      "name": "Nickelodeon (720p)",
+      "id": "Nickelodeon.nl@HD",
+      "country": "nl",
+      "candidates": [
+        "12084",
+        "246364",
+        "465251",
+        "465345",
+        "55732"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NICKELODEON+.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NICKELODEON.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NICKELODEON.gr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Nickelodeon.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Nickelodeon.HD.[EU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:npo1.nl",
+      "name": "NPO 1 (720p)",
+      "id": "NPO1.nl@HD",
+      "country": "nl",
+      "candidates": [
+        "NPO.1.HD.be",
+        "NPO.1.pl"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NPO.1.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NPO.1.pl",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:npo2.nl",
+      "name": "NPO 2 (720p)",
+      "id": "NPO2.nl@HD",
+      "country": "nl",
+      "candidates": [
+        "NPO.2.HD.be",
+        "NPO.2.pl"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NPO.2.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NPO.2.pl",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:npo3.nl",
+      "name": "NPO 3 (720p)",
+      "id": "NPO3.nl@HD",
+      "country": "nl",
+      "candidates": [
+        "NPO.3.HD.be",
+        "NPO.3.pl"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NPO.3.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "NPO.3.pl",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:paramountnetwork.nl",
+      "name": "Paramount Network",
+      "id": "ParamountNetwork.nl@SD",
+      "country": "nl",
+      "candidates": [
+        "464882",
+        "7637",
+        "Paramount.Network.HD.us2",
+        "Paramount.Network.pl",
+        "ParamountNetwork.es"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Paramount.Network.HD.us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Paramount.Network.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ParamountNetwork.es",
+          "name": "",
+          "score": 97
+        },
+        {
+          "country_match": false,
+          "id": "ParamountNetwork.us@East",
+          "name": "",
+          "score": 97
+        },
+        {
+          "country_match": false,
+          "id": "464882",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:agrotv.pe",
+      "name": "Agro TV (720p)",
+      "id": "AgroTV.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "Agro.TV.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Agro.TV.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:agrotv.pe",
+      "name": "Agro TV (720p)",
+      "id": "AgroTV.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "Agro.TV.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Agro.TV.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:antena1.pe",
+      "name": "Antena 1 (1080p)",
+      "id": "Antena1.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "Antena.1.HD.ro",
+        "Antena.1.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Antena.1.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Antena.1.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:antena1.pe",
+      "name": "Antena 1 (720p)",
+      "id": "Antena1.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "Antena.1.HD.ro",
+        "Antena.1.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Antena.1.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Antena.1.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:justiciatv.pe",
+      "name": "Justicia TV (1080p)",
+      "id": "JusticiaTV.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "JusticiaTV.mx@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "JusticiaTV.mx@SD",
+          "name": "",
+          "score": 95
+        }
+      ]
+    },
+    {
+      "identity": "id:justiciatv.pe",
+      "name": "Justicia TV (1080p)",
+      "id": "JusticiaTV.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "JusticiaTV.mx@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "JusticiaTV.mx@SD",
+          "name": "",
+          "score": 95
+        }
+      ]
+    },
+    {
+      "identity": "id:west.pe",
+      "name": "WEST (1080p)",
+      "id": "WEST.pe@SD",
+      "country": "pe",
+      "candidates": [
+        "WEST.gr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "WEST.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:astv.ro",
+      "name": "AS TV (576p)",
+      "id": "ASTV.ro@SD",
+      "country": "ro",
+      "candidates": [
+        "ASTV.tr@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ASTV.tr@SD",
+          "name": "",
+          "score": 89
+        }
+      ]
+    },
+    {
+      "identity": "id:skyshowtime1.ro",
+      "name": "SkyShowtime 1",
+      "id": "SkyShowtime1.ro@HD",
+      "country": "ro",
+      "candidates": [
+        "549034",
+        "[SKYS1SV].SkyShowtime.1.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "[SKYS1SV].SkyShowtime.1.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "549034",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:skyshowtime2.ro",
+      "name": "SkyShowtime 2",
+      "id": "SkyShowtime2.ro@HD",
+      "country": "ro",
+      "candidates": [
+        "549043",
+        "[SKYS2SV].SkyShowtime.2.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "[SKYS2SV].SkyShowtime.2.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "549043",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:tv1.ro",
+      "name": "TV1",
+      "id": "TV1.ro@SD",
+      "country": "ro",
+      "candidates": [
+        "579494",
+        "585752"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "579494",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "585752",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:360.ru",
+      "name": "360° (1080p)",
+      "id": "360.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "360.HD.tr",
+        "360.ch",
+        "360°.HD.[RU].ua",
+        "360°.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "360.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360°.HD.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360°.[RU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:360.ru",
+      "name": "360°",
+      "id": "360.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "360.HD.tr",
+        "360.ch",
+        "360°.HD.[RU].ua",
+        "360°.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "360.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360°.HD.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360°.[RU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:360.ru",
+      "name": "360° (576p)",
+      "id": "360.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "360.HD.tr",
+        "360.ch",
+        "360°.HD.[RU].ua",
+        "360°.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "360.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360°.HD.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "360°.[RU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:ani.ru",
+      "name": "Ani (576p)",
+      "id": "Ani.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "6493",
+        "Ani.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Ani.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "6493",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:channel4.ru",
+      "name": "Channel 4 (1080p)",
+      "id": "Channel4.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "12113",
+        "486692",
+        "Channel.4.HD.be",
+        "Channel.4.HD.ie",
+        "Channel.4.HD.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Channel.4.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.4.HD.ie",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.4.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.4.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "486692",
+          "name": "",
+          "score": 13
+        }
+      ]
+    },
+    {
+      "identity": "id:channel4.ru",
+      "name": "Channel 4 (576p)",
+      "id": "Channel4.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "12113",
+        "486692",
+        "Channel.4.HD.be",
+        "Channel.4.HD.ie",
+        "Channel.4.HD.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Channel.4.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.4.HD.ie",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.4.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.4.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "486692",
+          "name": "",
+          "score": 13
+        }
+      ]
+    },
+    {
+      "identity": "id:extremesportschannel.ru",
+      "name": "Extreme Sports Channel (576p)",
+      "id": "ExtremeSportsChannel.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "Extreme.Sports.Channel.fi",
+        "[EXTRSP].Extreme.Sports.Channel.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Extreme.Sports.Channel.fi",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "[EXTRSP].Extreme.Sports.Channel.se",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:khl.ru",
+      "name": "KHL (576p)",
+      "id": "KHL.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "KHL.HD.[RU].ua",
+        "KHL.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "KHL.HD.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "KHL.[RU].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:mcmtop.ru",
+      "name": "MCM Top (576p)",
+      "id": "MCMTop.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "5906",
+        "MCM.Top.[EU].ua",
+        "MCM.Top.ch",
+        "MCM.Top.pl",
+        "MCM.Top.pt"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "MCM.Top.[EU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "MCM.Top.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "MCM.Top.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "MCM.Top.pt",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "MCMTop.fr@SD",
+          "name": "",
+          "score": 92
+        }
+      ]
+    },
+    {
+      "identity": "id:nationalgeographic.ru",
+      "name": "National Geographic (1080p)",
+      "id": "NationalGeographic.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "464974",
+        "465089",
+        "470338",
+        "6303",
+        "NATIONAL.GEOGRAPHIC.HD.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "NATIONAL.GEOGRAPHIC.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.(Canada).ca2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.HD.(Pacific).us2",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.HD.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:nationalgeographicwild.ru",
+      "name": "National Geographic Wild (720p)",
+      "id": "NationalGeographicWild.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "464884",
+        "National.Geographic.WILD.HD.pt",
+        "National.Geographic.Wild.HD.be",
+        "National.Geographic.Wild.HD.pl",
+        "National.Geographic.Wild.HD.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "National.Geographic.WILD.HD.pt",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.Wild.HD.be",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.Wild.HD.pl",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.Wild.HD.ro",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "National.Geographic.Wild.HD.us2",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:radio1.ru",
+      "name": "Radio 1 (720p)",
+      "id": "Radio1.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "Radio.1.ae",
+        "Radio1.be@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Radio.1.ae",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Radio1.be@SD",
+          "name": "",
+          "score": 92
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (1080p)",
+      "id": "Russia24.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (720p)",
+      "id": "Russia24.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (576p)",
+      "id": "Russia24.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (576p)",
+      "id": "Russia24.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24",
+      "id": "Russia24.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (1080p)",
+      "id": "Russia24.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (1080p)",
+      "id": "Russia24.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (1080p)",
+      "id": "Russia24.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (1080p)",
+      "id": "Russia24.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:smiletv.ru",
+      "name": "Smile TV (720p)",
+      "id": "SmileTV.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "Smile.TV.gr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Smile.TV.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:startair.ru",
+      "name": "START Air (1080p)",
+      "id": "STARTAir.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "7349",
+        "Start.Air.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Start.Air.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "7349",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:svoboda.ru",
+      "name": "Svoboda",
+      "id": "Svoboda.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "412853",
+        "Svoboda+.[UA-RU].ua",
+        "Svoboda.[UA-RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Svoboda+.[UA-RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Svoboda.[UA-RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "412853",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:travelplusadventure.ru",
+      "name": "Travel+Adventure (1080p)",
+      "id": "TravelPlusAdventure.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "282262",
+        "7459",
+        "Travel+Adventure.HD.[RU].ua",
+        "Travel+Adventure.[RU].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Travel+Adventure.HD.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Travel+Adventure.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "282262",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "7459",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:russia24.ru",
+      "name": "Russia-24 (576p)",
+      "id": "Russia24.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "RUSSIA.24.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "RUSSIA.24.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:s1.ru",
+      "name": "S1 (1080p)",
+      "id": "S1.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "S1.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "S1.ch",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:smiletv.ru",
+      "name": "Smile TV",
+      "id": "SmileTV.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "Smile.TV.gr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Smile.TV.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:a2.ru",
+      "name": "A2 (576p)",
+      "id": "A2.ru@SD",
+      "country": "ru",
+      "candidates": [
+        "A2.HD.[RU].ua",
+        "A2.HD.tr",
+        "A2.[RU].ua",
+        "A2.tr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "A2.HD.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "A2.HD.tr",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "A2.[RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "A2.tr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:antennacomedy.ru",
+      "name": "ANTENNA Comedy",
+      "id": "ANTENNAComedy.ru@HD",
+      "country": "ru",
+      "candidates": [
+        "Antenna.Comedy.gr"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Antenna.Comedy.gr",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:tv4hockey.se",
+      "name": "TV4 Hockey (720p)",
+      "id": "TV4Hockey.se@SD",
+      "country": "se",
+      "candidates": [
+        "585501",
+        "[TV4HOSV].TV4.Hockey.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "[TV4HOSV].TV4.Hockey.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "585501",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:tv4motor.se",
+      "name": "TV4 Motor (720p)",
+      "id": "TV4Motor.se@SD",
+      "country": "se",
+      "candidates": [
+        "585476",
+        "[TV4MOSV].TV4.Motor.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "[TV4MOSV].TV4.Motor.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "585476",
+          "name": "",
+          "score": 13
+        }
+      ]
+    },
+    {
+      "identity": "id:tv4sportkanalen.se",
+      "name": "TV4 Sportkanalen",
+      "id": "TV4Sportkanalen.se@SD",
+      "country": "se",
+      "candidates": [
+        "585492",
+        "[SPORTK].TV4.Sportkanalen.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "[SPORTK].TV4.Sportkanalen.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "585492",
+          "name": "",
+          "score": 9
+        }
+      ]
+    },
+    {
+      "identity": "id:tv4tennis.se",
+      "name": "TV4 Tennis (1080p)",
+      "id": "TV4Tennis.se@SD",
+      "country": "se",
+      "candidates": [
+        "585184",
+        "[TV4TESV].TV4.Tennis.se"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "[TV4TESV].TV4.Tennis.se",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "585184",
+          "name": "",
+          "score": 12
+        }
+      ]
+    },
+    {
+      "identity": "id:disneyjr.tr",
+      "name": "Disney Jr. (1080p)",
+      "id": "DisneyJr.tr@SD",
+      "country": "tr",
+      "candidates": [
+        "479490",
+        "562343",
+        "Disney.Jr.HD.uk"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Disney.Jr.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "479490",
+          "name": "",
+          "score": 0
+        },
+        {
+          "country_match": false,
+          "id": "562343",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:estv.tr",
+      "name": "ES TV (720p)",
+      "id": "ESTV.tr@SD",
+      "country": "tr",
+      "candidates": [
+        "ESTV.us@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ESTV.us@SD",
+          "name": "",
+          "score": 89
+        }
+      ]
+    },
+    {
+      "identity": "id:lifetv.tr",
+      "name": "Life TV (720p)",
+      "id": "LifeTV.tr@SD",
+      "country": "tr",
+      "candidates": [
+        "LifeTV.hu@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "LifeTV.hu@SD",
+          "name": "",
+          "score": 92
+        }
+      ]
+    },
+    {
+      "identity": "id:medmuzik.tr",
+      "name": "Med Muzik (1080p)",
+      "id": "MedMuzik.tr@SD",
+      "country": "tr",
+      "candidates": [
+        "Med.Muzîk.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Med.Muzîk.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:zaroktv.tr",
+      "name": "Zarok TV (720p)",
+      "id": "ZarokTV.tr@SD",
+      "country": "tr",
+      "candidates": [
+        "Zarok.TV.ae"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Zarok.TV.ae",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:agrotv.tr",
+      "name": "Agro TV (1080p)",
+      "id": "AgroTV.tr@SD",
+      "country": "tr",
+      "candidates": [
+        "Agro.TV.ro"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Agro.TV.ro",
+          "name": "",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "identity": "id:366tv.ua",
+      "name": "36.6 TV",
+      "id": "366TV.ua@SD",
+      "country": "ua",
+      "candidates": [
+        "36,6.TV.HD.[UA-UA].ua",
+        "36,6.TV.[UA-RU].ua",
+        "36,6.TV.[UA-UA].ua",
+        "7435"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "36,6.TV.HD.[UA-UA].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "36,6.TV.[UA-RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "36,6.TV.[UA-UA].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "7435",
+          "name": "",
+          "score": 18
+        }
+      ]
+    },
+    {
+      "identity": "id:atr.ua",
+      "name": "ATR (720p)",
+      "id": "ATR.ua@SD",
+      "country": "ua",
+      "candidates": [
+        "6081",
+        "ATR.HD.[UA-UA].ua",
+        "ATR.[UA-RU].ua",
+        "ATR.[UA-UA].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "ATR.HD.[UA-UA].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATR.[UA-RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "ATR.[UA-UA].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "6081",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:channel5.ua",
+      "name": "Channel 5 (1080p)",
+      "id": "Channel5.ua@SD",
+      "country": "ua",
+      "candidates": [
+        "12370",
+        "486845",
+        "Channel.5.HD.uk",
+        "Channel.5.ch"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Channel.5.HD.uk",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel.5.ch",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "486845",
+          "name": "",
+          "score": 13
+        },
+        {
+          "country_match": false,
+          "id": "12370",
+          "name": "",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "identity": "id:channel8.ua",
+      "name": "Channel 8",
+      "id": "Channel8.ua@SD",
+      "country": "ua",
+      "candidates": [
+        "Channel.8.ae",
+        "Channel8.ru@SD"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "Channel.8.ae",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "Channel8.ru@SD",
+          "name": "",
+          "score": 94
+        }
+      ]
+    },
+    {
+      "identity": "id:filmualive.ua",
+      "name": "FilmUA Live",
+      "id": "FilmUALive.ua@SD",
+      "country": "ua",
+      "candidates": [
+        "FILMUA.Live.[UA-RU].ua",
+        "FILMUA.Live.[UA-UA].ua"
+      ],
+      "scored": [
+        {
+          "country_match": false,
+          "id": "FILMUA.Live.[UA-RU].ua",
+          "name": "",
+          "score": 100
+        },
+        {
+          "country_match": false,
+          "id": "FILMUA.Live.[UA-UA].ua",
+          "name": "",
+          "score": 100
+        }
+      ]
+    }
+  ],
+  "persian_missing": [
+    {
+      "identity": "id:4utv.tr",
+      "name": "4U TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "4UTV.tr@SD"
+    },
+    {
+      "identity": "id:alwilayah.ir",
+      "name": "Al Wilayah (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "AlWilayah.ir@SD"
+    },
+    {
+      "identity": "id:almahditv.us",
+      "name": "Al-Mahdi TV (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "AlMahdiTV.us@SD"
+    },
+    {
+      "identity": "id:araxtv.ir",
+      "name": "Arax TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "AraxTV.ir@SD"
+    },
+    {
+      "identity": "id:arkotv.ir",
+      "name": "Arko TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "ArkoTV.ir@SD"
+    },
+    {
+      "identity": "id:asiltv.ir",
+      "name": "Asil TV (576p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "AsilTV.ir@SD"
+    },
+    {
+      "identity": "id:dejtv.ir",
+      "name": "Dej TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "DejTV.ir@SD"
+    },
+    {
+      "identity": "id:derakhtezendegitv.us",
+      "name": "Derakhte Zendegi TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "DerakhteZendegiTV.us"
+    },
+    {
+      "identity": "id:dunyanawtv.af",
+      "name": "Dunya Naw TV (576p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "DunyaNawTV.af@SD"
+    },
+    {
+      "identity": "id:erfanhalghehtv.ca",
+      "name": "Erfan Halgheh TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "ErfanHalghehTV.ca@SD"
+    },
+    {
+      "identity": "id:eslahtv.af",
+      "name": "Eslah TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "EslahTV.af@SD"
+    },
+    {
+      "identity": "id:fx2.ir",
+      "name": "FX 2",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "FX2.ir@SD"
+    },
+    {
+      "identity": "id:ganjehozourtv.us",
+      "name": "Ganj e Hozour TV (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "GanjeHozourTV.us@SD"
+    },
+    {
+      "identity": "id:icnet1.ca",
+      "name": "ICnet 1",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "ICnet1.ca@SD"
+    },
+    {
+      "identity": "id:icnet2.ca",
+      "name": "ICnet 2",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "ICnet2.ca@SD"
+    },
+    {
+      "identity": "id:icnet3.ca",
+      "name": "icnet 3",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "icnet3.ca@SD"
+    },
+    {
+      "identity": "id:iranindependent.us",
+      "name": "Iran Independent | ایران ایندیپندنت",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "IranIndependent.us"
+    },
+    {
+      "identity": "id:iranjewishtv.ir",
+      "name": "Iran Jewish TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "IranJewishTV.ir@SD"
+    },
+    {
+      "identity": "id:irannationalrevolutiontv.us",
+      "name": "Iran National Revolution TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "IranNationalRevolutionTV.us@HD"
+    },
+    {
+      "identity": "id:kalemehtv.uk",
+      "name": "Kalemeh TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "KalemehTV.uk"
+    },
+    {
+      "identity": "id:kanaljadid.uk",
+      "name": "Kanal Jadid",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "KanalJadid.uk@SD"
+    },
+    {
+      "identity": "id:khavarantv.ir",
+      "name": "Khavaran TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "no_programmes",
+      "tvg_id": "KhavaranTV.ir"
+    },
+    {
+      "identity": "id:mohabattv.us",
+      "name": "Mohabat TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "MohabatTV.us"
+    },
+    {
+      "identity": "id:mtc.us",
+      "name": "MTC",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "MTC.us@SD"
+    },
+    {
+      "identity": "id:nettv.us",
+      "name": "Net TV | نت",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "NetTV.us"
+    },
+    {
+      "identity": "id:novintv.ir",
+      "name": "Novin TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "NovinTV.ir"
+    },
+    {
+      "identity": "id:omideirantv.us",
+      "name": "Omid e Iran TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "OmideIranTV.us@SD"
+    },
+    {
+      "identity": "id:omidjavedan.us",
+      "name": "Omid Javedan",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "OmidJavedan.us"
+    },
+    {
+      "identity": "id:parstv.us",
+      "name": "Pars TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "ParsTV.us"
+    },
+    {
+      "identity": "id:payameafghantv.us",
+      "name": "Payam-e-Afghan TV (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "PayameAfghanTV.us@SD"
+    },
+    {
+      "identity": "id:payamearameshtv.us",
+      "name": "Payame Aramesh TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "PayameArameshTV.us@SD"
+    },
+    {
+      "identity": "id:payvandtv.ir",
+      "name": "Payvand TV [IR]",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "PayvandTV.ir"
+    },
+    {
+      "identity": "id:persianaturkiye.fr",
+      "name": "Persiana Turkiye",
+      "group": "فارسی - تلویزیون",
+      "epg": "stale",
+      "tvg_id": "PersianaTurkiye.fr@SD"
+    },
+    {
+      "identity": "id:porchoonehtv.us",
+      "name": "Porchooneh TV | پرچونه",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "PorchoonehTV.us"
+    },
+    {
+      "identity": "id:rahenejattv.us",
+      "name": "Rahe Nejat TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "RaheNejatTV.us@SD"
+    },
+    {
+      "identity": "id:rasoulallahtv.ir",
+      "name": "RasoulallahTv (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "RasoulallahTv.ir@HD"
+    },
+    {
+      "identity": "id:ravitv.us",
+      "name": "Ravi TV | راوی",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "RaviTV.us"
+    },
+    {
+      "identity": "id:rta.af",
+      "name": "RTA (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "RTA.af@SD"
+    },
+    {
+      "identity": "id:setarehtv.uk",
+      "name": "Setareh TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "SetarehTV.uk@SD"
+    },
+    {
+      "identity": "id:shabakeh7.us",
+      "name": "Shabakeh 7",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "Shabakeh7.us@SD"
+    },
+    {
+      "identity": "id:simayeazadi.uk",
+      "name": "Simaye Azadi",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "SimayeAzadi.uk"
+    },
+    {
+      "identity": "id:sohailtv.ca",
+      "name": "Sohail TV (1080p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "SohailTV.ca@SD"
+    },
+    {
+      "identity": "id:tabarestantv.ir",
+      "name": "Tabarestan TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "no_programmes",
+      "tvg_id": "TabarestanTV.ir"
+    },
+    {
+      "identity": "id:tamadontv.af",
+      "name": "Tamadon TV (720p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "TamadonTV.af@SD"
+    },
+    {
+      "identity": "id:tapeshiran.us",
+      "name": "Tapesh Iran | تپش ایران",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "TapeshIran.us"
+    },
+    {
+      "identity": "id:tbnnejattv.ir",
+      "name": "TBN Nejat TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "TBNNejatTV.ir@SD"
+    },
+    {
+      "identity": "id:tvitn.ir",
+      "name": "TV ITN",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "TVITN.ir@SD"
+    },
+    {
+      "identity": "id:velayattvnetwork.us",
+      "name": "Velayat TV Network (480p)",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "VelayatTVNetwork.us@SD"
+    },
+    {
+      "identity": "id:zedtv.ir",
+      "name": "Zed TV",
+      "group": "فارسی - تلویزیون",
+      "epg": "missing_id",
+      "tvg_id": "ZedTV.ir@SD"
+    },
+    {
+      "identity": "id:247boxtv.ir",
+      "name": "247 Box TV",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "247BoxTV.ir@SD"
+    },
+    {
+      "identity": "id:4ufamily.tr",
+      "name": "4U Family | فور یو خانواده",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "4UFamily.tr"
+    },
+    {
+      "identity": "id:afrafilm.ir",
+      "name": "Afra Film",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "AfraFilm.ir@SD"
+    },
+    {
+      "identity": "id:avafamily.ir",
+      "name": "AVA Family",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "AVAFamily.ir@SD"
+    },
+    {
+      "identity": "id:avaseries.ir",
+      "name": "AVA Series",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "AVASeries.ir@SD"
+    },
+    {
+      "identity": "id:cafefilm.ir",
+      "name": "Cafe Film",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "CafeFilm.ir@SD"
+    },
+    {
+      "identity": "id:classictv.ir",
+      "name": "Classic TV",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "ClassicTV.ir@SD"
+    },
+    {
+      "identity": "id:goldstar.ir",
+      "name": "Gold Star",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "GoldStar.ir@SD"
+    },
+    {
+      "identity": "id:grandcinema.tr",
+      "name": "Grand Cinema",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "GrandCinema.tr@SD"
+    },
+    {
+      "identity": "id:metafilmtv.ir",
+      "name": "Meta Film TV",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "MetaFilmTV.ir@SD"
+    },
+    {
+      "identity": "id:oxirtv.ir",
+      "name": "OXIR TV",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "OXIRTV.ir@SD"
+    },
+    {
+      "identity": "id:pbctapeshtv.us",
+      "name": "PBC Tapesh TV (1080p)",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "PBCTapeshTV.us@SD"
+    },
+    {
+      "identity": "id:persianairanian.fr",
+      "name": "Persiana Iranian",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "no_programmes",
+      "tvg_id": "PersianaIranian.fr@SD"
+    },
+    {
+      "identity": "id:persiananostalgia.fr",
+      "name": "Persiana Nostalgia",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "no_programmes",
+      "tvg_id": "PersianaNostalgia.fr@SD"
+    },
+    {
+      "identity": "id:sl1.ir",
+      "name": "SL 1",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "SL1.ir@SD"
+    },
+    {
+      "identity": "id:sl2.ir",
+      "name": "SL 2",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "SL2.ir@SD"
+    },
+    {
+      "identity": "id:tintv.us",
+      "name": "Tin TV (720p) [Not 24/7]",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "TinTV.us@SD"
+    },
+    {
+      "identity": "id:tmtv.us",
+      "name": "TM TV (720p)",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "TMTV.us@SD"
+    },
+    {
+      "identity": "id:yourtimetv.ir",
+      "name": "YourTime TV",
+      "group": "فارسی - فیلم و سریال",
+      "epg": "missing_id",
+      "tvg_id": "YourTimeTV.ir@SD"
+    },
+    {
+      "identity": "id:4music.fr",
+      "name": "4 Music",
+      "group": "فارسی - موزیک",
+      "epg": "no_programmes",
+      "tvg_id": "4Music.fr@SD"
+    },
+    {
+      "identity": "id:afntv.ir",
+      "name": "AFN TV",
+      "group": "فارسی - موزیک",
+      "epg": "missing_id",
+      "tvg_id": "AFNTV.ir@SD"
+    },
+    {
+      "identity": "id:avangtv.us",
+      "name": "Avang TV (1080p)",
+      "group": "فارسی - موزیک",
+      "epg": "missing_id",
+      "tvg_id": "AvangTV.us@SD"
+    },
+    {
+      "identity": "id:highvisiontv.us",
+      "name": "High Vision (576p) [Not 24/7]",
+      "group": "فارسی - موزیک",
+      "epg": "missing_id",
+      "tvg_id": "HighVisionTV.us@SD"
+    },
+    {
+      "identity": "id:navahangtv.fi",
+      "name": "Navahang TV (720p)",
+      "group": "فارسی - موزیک",
+      "epg": "missing_id",
+      "tvg_id": "NavahangTV.fi@SD"
+    },
+    {
+      "identity": "id:persianafolk.fr",
+      "name": "Persiana Folk",
+      "group": "فارسی - موزیک",
+      "epg": "no_programmes",
+      "tvg_id": "PersianaFolk.fr@HD"
+    },
+    {
+      "identity": "id:persianarap.fr",
+      "name": "Persiana Rap",
+      "group": "فارسی - موزیک",
+      "epg": "no_programmes",
+      "tvg_id": "PersianaRap.fr"
+    },
+    {
+      "identity": "id:persianasetmix.fr",
+      "name": "Persiana SetMix | پرشیانا ست‌میکس",
+      "group": "فارسی - موزیک",
+      "epg": "no_programmes",
+      "tvg_id": "PersianaSetMix.fr"
+    },
+    {
+      "identity": "id:rjtv.us",
+      "name": "Radio Javan TV (1080p)",
+      "group": "فارسی - موزیک",
+      "epg": "missing_id",
+      "tvg_id": "RJTV.us@SD"
+    },
+    {
+      "identity": "id:t2tv.ir",
+      "name": "T2 TV",
+      "group": "فارسی - موزیک",
+      "epg": "missing_id",
+      "tvg_id": "T2TV.ir@SD"
+    },
+    {
+      "identity": "id:afghanistaninternational.uk",
+      "name": "Afghanistan International (720p)",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "AfghanistanInternational.uk@SD"
+    },
+    {
+      "identity": "id:amutv.us",
+      "name": "Amu TV",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "AmuTV.us@SD"
+    },
+    {
+      "identity": "id:azaditv.ir",
+      "name": "Azadi TV | آزادی",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "AzadiTV.ir"
+    },
+    {
+      "identity": "id:bbcpersian.uk",
+      "name": "BBC Persian (720p)",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "BBCPersian.uk@SD"
+    },
+    {
+      "identity": "id:cheshmehoghab.ir",
+      "name": "Cheshmeh Oghab | چشم عقاب",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "CheshmehOghab.ir"
+    },
+    {
+      "identity": "id:didgahtv.us",
+      "name": "Didgah TV (576p)",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "DidgahTV.us@SD"
+    },
+    {
+      "identity": "id:gordafaridtv.us",
+      "name": "GordAfarid TV | گردآفرید",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "GordAfaridTV.us"
+    },
+    {
+      "identity": "id:iranpress.ir",
+      "name": "Iran Press",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "IranPress.ir"
+    },
+    {
+      "identity": "id:iranefardatv.uk",
+      "name": "IraneFarda TV",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "IraneFardaTV.uk@SD"
+    },
+    {
+      "identity": "id:iranwire.us",
+      "name": "IranWire | ایران‌وایر",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "IranWire.us"
+    },
+    {
+      "identity": "id:irnatv.ir",
+      "name": "IRNA TV | ایرنا",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "IRNATV.ir"
+    },
+    {
+      "identity": "id:kayhantv.af",
+      "name": "Kayhan TV (720p)",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "KayhanTV.af@SD"
+    },
+    {
+      "identity": "id:melligtv.us",
+      "name": "MelliG TV | ملی‌گرا",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "MelliGTV.us"
+    },
+    {
+      "identity": "id:mihantv.ir",
+      "name": "Mihan TV (1080p)",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "MihanTV.ir@SD"
+    },
+    {
+      "identity": "id:nahadeazadi.us",
+      "name": "Nahade Azadi | نهاد آزادی",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "NahadeAzadi.us"
+    },
+    {
+      "identity": "id:nationaliraniancongresstv.us",
+      "name": "National Iranian Congress TV",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "NationalIranianCongressTV.us@SD"
+    },
+    {
+      "identity": "id:projectleon.us",
+      "name": "Project Leon | پروژه لئون",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "ProjectLeon.us"
+    },
+    {
+      "identity": "id:pulsemedia.us",
+      "name": "Pulse Media | پالس مدیا",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "PulseMedia.us"
+    },
+    {
+      "identity": "id:shoraitv.us",
+      "name": "Shorai TV | تلویزیون دمکراسی شورایی",
+      "group": "اخبار - فارسی",
+      "epg": "missing_id",
+      "tvg_id": "ShoraiTV.us"
+    }
+  ],
+  "persian_guide_ids": [
+    {
+      "id": "SunMusic.us",
+      "names": [
+        "Sun Music | سان موزیک"
+      ]
+    }
+  ],
+  "existing_aliases": {
+    "4music.fr": "music",
+    "aflaktv.ir": "aflak",
+    "alkawthartv.ir": "kawthar",
+    "boushehrtv.ir": "bushehr",
+    "daserste.de": "76674",
+    "golkhanetv.ir": "golkhane",
+    "habibtv.ir": "habib",
+    "iraninternational.uk": "iranintl.iitv",
+    "irib1plus.ir": "tv1plus",
+    "irib5.ir": "TehranTV.ir",
+    "karoontv.ir": "karoon",
+    "kermantv.ir": "kerman",
+    "khavarantv.ir": "khavaran",
+    "khozestantv.ir": "khoozestan",
+    "kishtv.ir": "kish",
+    "labbayktv.ir": "labbayk",
+    "makrantv.ir": "makran",
+    "mbcpersia.ae": "shahid-418308",
+    "noortv.ir": "noor",
+    "persianachina.fr": "China",
+    "persianacinema.fr": "cinema",
+    "persianacomedy.fr": "comedy",
+    "persianadocs.fr": "docs",
+    "persianafamily.fr": "family",
+    "persianafight.fr": "fight",
+    "persianafolk.fr": "folk",
+    "persianairanian.fr": "iranian",
+    "persianajunior.fr": "junior",
+    "persianakorea.fr": "korea",
+    "persianamedical.fr": "medical",
+    "persianamusic.fr": "music",
+    "persiananostalgia.fr": "nostalgia",
+    "persianaplus.fr": "plus",
+    "persianapodcast.fr": "Podcast",
+    "persianarap.fr": "Rap",
+    "persianaseries.fr": "series",
+    "persianasetmix.fr": "setmix",
+    "persianatravel.fr": "travel",
+    "persianaturkiye.fr": "turkey",
+    "persianavoyage.fr": "Voyage",
+    "pokergo.us": "5fc54366b04b2300072e31af",
+    "presstv.ir": "presstv",
+    "qurantv.ir": "quran",
+    "razavitv.ir": "razavi",
+    "sabztv.ir": "sabz",
+    "tabarestantv.ir": "tabarestan",
+    "tamasha.ir": "hdtest",
+    "telewebionsport1.ir": "sport1",
+    "telewebionsport2.ir": "sport2",
+    "telewebionsport3.ir": "sport3",
+    "westazerbaijantv.ir": "azarbayjangharbi",
+    "worldpokertour.us": "USBD1700009P5",
+    "worldpokertour.us@germany": "DEBD29000013S",
+    "worldpokertour.us@uk": "GBBD2900001VD",
+    "worldpokertour.us@us": "USBD1700009P5",
+    "zdf.de": "76627"
+  }
+}
