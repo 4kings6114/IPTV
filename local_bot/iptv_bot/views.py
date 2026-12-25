@@ -249,7 +249,7 @@ def _release_asset(config, tag, asset):
 
 # Fallback assets used only when the live Releases lookup is unavailable.
 _FALLBACK_ANDROID = ("v0.6.1", "4kings-tv-0.6.1-universal.apk")
-_FALLBACK_WINDOWS = ("desktop-v1.15.4", "4KingsTV-Desktop-1.15.4-Setup.exe")
+_FALLBACK_WINDOWS = ("desktop-v1.16.0", "4KingsTV-Desktop-1.16.0-Setup.exe")
 
 
 def _version_label(tag):
