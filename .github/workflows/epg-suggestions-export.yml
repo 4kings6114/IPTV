@@ -9,7 +9,7 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -17,10 +17,12 @@ jobs:
           python-version: "3.12"
       - name: Export suggestions from the live build report
         run: python tools/export_epg_suggestions.py
+      - name: Probe every configured guide for missing channel ids
+        run: python tools/epg_gap_probe.py
       - name: Commit results to the dispatched branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f epg/suggestions.json
+          git add -f epg/suggestions.json epg/gap_probe.json
           git commit -m "EPG suggestions export" || echo "no changes"
           git push origin "HEAD:${{ github.ref_name }}"
