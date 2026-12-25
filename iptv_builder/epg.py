@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import budget, rferl_epg, sepehr_epg, telewebion_epg
+from . import bbc_persian_epg, budget, rferl_epg, sepehr_epg, telewebion_epg
 from .classification import override_id
 from .config import Settings, country_code, http_url
 from .m3u import Channel, canonical_xmltv_ids, stable_id
@@ -371,7 +371,18 @@ _LIVE_GUIDE_SOURCES = (
 _LIVE_DIASPORA_SOURCES = (
     ("voa://live/ir.voanews.com/schedule/tv/86", rferl_epg, "voa_xmltv"),
     ("farda://live/radiofarda.com/schedule/tv/97", rferl_epg, "farda_xmltv"),
+    (bbc_persian_epg.SOURCE_LABEL, bbc_persian_epg, "xmltv"),
 )
+
+
+def _diaspora_source_ids(label, module):
+    """Playlist ids one diaspora live source serves (empty when unknown)."""
+    ids_fn = getattr(module, "source_ids", None)
+    if callable(ids_fn):
+        return set(ids_fn(label))
+    by_label = {src.label: src for src in getattr(module, "SOURCES", ())}
+    entry = by_label.get(label)
+    return set(entry.ids) if entry is not None else set()
 
 
 def _live_source_resource(label, builder, wanted, now, options, aliases):
@@ -394,8 +405,8 @@ def _live_guide_resources(options, channels, now):
     too late for same-day programme windows. When ``live_irib_epg`` is on,
     the builder asks Telewebion's anonymous gateway and the official Sepehr
     EPG API directly, at build time, for exactly the IRIB ids the playlist
-    uses. ``live_diaspora_epg`` does the same for VOA Persian TV and Radio
-    Farda TV from their own schedule pages. All sources are best-effort and
+    uses. ``live_diaspora_epg`` does the same for VOA Persian TV, Radio
+    Farda TV and BBC Persian TV from their own schedule pages/APIs. All sources are best-effort and
     bounded: a failing source just adds a failed guide entry, and no id is
     ever invented (the ids are the same verified ids used across the project).
     """
@@ -418,11 +429,10 @@ def _live_guide_resources(options, channels, now):
                 )
             )
     if getattr(options, "live_diaspora_epg", False):
-        by_label = {src.label: src for src in rferl_epg.SOURCES}
         for label, module, builder_name in _LIVE_DIASPORA_SOURCES:
             # Gate per source so a build without e.g. VOA ids never records a
             # bogus failed entry for it.
-            if not wanted & set(by_label[label].ids):
+            if not wanted & _diaspora_source_ids(label, module):
                 continue
             resources.append(
                 _live_source_resource(
