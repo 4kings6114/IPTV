@@ -91,6 +91,33 @@ class ProvincialGroupTests(unittest.TestCase):
         with_override = prepare_channels(text, source, base, overrides, (set(), set()))
         self.assertEqual([c.group for c in with_override], ["گروه دلخواه"])
 
+    def test_manual_group_title_does_not_scatter_provincial_networks(self):
+        from iptv_builder.classification import prepare_channels
+        from iptv_builder.config import Source
+        from tests.helpers import settings
+
+        source = Source("https://fixtures.test/manual", allow_unknown_country=True)
+        text = (
+            '#EXTINF:-1 tvg-id="IRIB5.ir" tvg-country="IR" tvg-language="fa" '
+            'group-title="فارسی - تلویزیون",IRIB TV5 (Tehran)\nhttps://a.test/1.m3u8'
+        )
+        prepared = prepare_channels(text, source, settings(), {"channels": {}, "names": {}}, (set(), set()), manual=True)
+        self.assertEqual([c.group for c in prepared], [g.FA_PROV])
+
+        # Same channel without any explicit language still resolves to Persian
+        # from its name, so the manual group-title cannot scatter it either.
+        text_no_lang = (
+            '#EXTINF:-1 tvg-id="IRIB5.ir" tvg-country="IR" '
+            'group-title="فارسی - تلویزیون",IRIB TV5 (Tehran)\nhttps://a.test/1.m3u8'
+        )
+        inferred = prepare_channels(text_no_lang, source, settings(), {"channels": {}, "names": {}}, (set(), set()), manual=True)
+        self.assertEqual([c.group for c in inferred], [g.FA_PROV])
+
+        # An explicit override still wins over the automatic provincial group.
+        overrides = {"channels": {"irib5.ir": {"group": "فارسی - تلویزیون"}}, "names": {}}
+        pinned = prepare_channels(text, source, settings(), overrides, (set(), set()), manual=True)
+        self.assertEqual([c.group for c in pinned], [g.FA_TV])
+
 
 if __name__ == "__main__":
     unittest.main()
