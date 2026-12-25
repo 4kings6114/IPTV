@@ -22,3 +22,8 @@ test('list rows show geo, not-24/7 and DRM badges in both languages', () => {
   assert.match(app, /'محدودیت جغرافیایی':'Geo-blocked'/);
   assert.match(app, /'پخش ۲۴ ساعته ندارد':'Not 24\/7'/);
 });
+
+test('new-channel badge comes from the x-new attribute', () => {
+  assert.match(app, /isNew: attrs\['x-new'\] === '1'/);
+  assert.match(app, /ch\.isNew === true \? `<span class="badge-new"/);
+});

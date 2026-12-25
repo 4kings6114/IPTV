@@ -121,6 +121,11 @@ def message_text(
         lines.append(
             f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
         )
+    quarantine = report.get("quarantine")
+    if isinstance(quarantine, dict) and quarantine.get("pending"):
+        lines.append(
+            f"⏳ در انتظار تأیید کانال‌های تازه: {len(quarantine.get('pending', []))}"
+        )
     if report.get("mode") == "quick":
         lines.append("حالت سریع: سلامت، EPG و پخش دوباره بررسی نشد؛ نتایج قبلی حفظ شد.")
     else:
