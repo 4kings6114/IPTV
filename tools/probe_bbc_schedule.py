@@ -7,7 +7,6 @@ bbc_persian_epg scraper can be written against the real markup.
 
 import json
 import re
-import sys
 from pathlib import Path
 
 URL = "https://wspartners.bbc.com/schedules/bbc_persian_tv/day/2026-12-25"
