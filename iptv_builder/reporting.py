@@ -10,7 +10,7 @@ from .catalog import ORDER
 from .m3u import name_flags, res_of
 from .personalization import channel_language
 from .playback import summarize_playback
-from .reliability import reliability, uptime
+from .reliability import best_hours, reliability, uptime
 from .source_scoring import summarize_source_scores
 from .storage import compact_json_text
 
@@ -425,6 +425,7 @@ def _catalog(channels, results, epg_status, now, history=None):
             "not_24x7": "not24x7" in name_flags(channel.name),
             "reliability": reliability((history or {}).get(channel.probe_key, {}), now),
             "uptime": uptime((history or {}).get(channel.probe_key, {}), now),
+            "best_hours": best_hours((history or {}).get(channel.probe_key, {})),
             "status": results[channel.probe_key].status,
             "reason": results[channel.probe_key].reason,
             "cached": results[channel.probe_key].cached,
@@ -481,7 +482,7 @@ def _stable_report(report: dict) -> dict:
                 else value
             )
             for key, value in item.items()
-            if key not in {"checked_at", "cached"}
+            if key not in {"checked_at", "cached", "best_hours"}
         }
         for item in report.get("channel_catalog", [])
     ]

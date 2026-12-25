@@ -30,7 +30,7 @@ from .personalization import (
 from .playback import consume_prefetch, read_watch_guard_report, sample_channels
 from .privacy import exportable_channel, public_channel, public_data, public_url
 from .publication import archive_release, category_changes, verify_files
-from .reliability import daily_observation, uptime
+from .reliability import daily_observation, hourly_observation, uptime
 from .repair import apply_repairs, collect_repair_candidates, repair_targets
 from .reporting import (
     _catalog as _catalog,
@@ -138,6 +138,11 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             entry["dead_since"] = (
                 old_dead_since if isinstance(old_dead_since, str) else checked_at
             )
+        hourly_buckets, hourly_stamp = hourly_observation(old, checked_at, result.healthy)
+        if hourly_buckets:
+            entry["hourly"] = hourly_buckets
+            if hourly_stamp:
+                entry["hourly_at"] = hourly_stamp
         if result.referer:
             # Persisted so a cache hit can re-attach the required Referer.
             entry["referer"] = result.referer
