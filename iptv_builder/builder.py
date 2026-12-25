@@ -19,7 +19,7 @@ from .epg import validate_epg
 from .health import ProbeResult, check_candidates, verify_segments
 from .https_upgrade import apply_upgrades, plan_upgrades
 from .icons import ensure_logos, is_fallback_logo
-from .m3u import Channel, parse, render_m3u, valid_source, validate_output
+from .m3u import Channel, name_flags, parse, render_m3u, valid_source, validate_output
 from .metadata import load_metadata
 from .personalization import (
     channel_language,
@@ -143,6 +143,28 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             reverse=True,
         )[:25000]
     )
+
+
+def annotate_flags(channels: list, results: dict) -> list:
+    """Publish honest structured hints on each entry: x-drm, x-vod, x-geo, x-not24x7.
+
+    Players ignore unknown attributes; the dashboard and the Windows and
+    Android apps read them instead of scraping names or guessing from failures.
+    """
+    annotated = []
+    for channel in channels:
+        flags = name_flags(channel.name)
+        result = results.get(channel.probe_key)
+        if result is not None:
+            if getattr(result, "drm", False):
+                flags.add("drm")
+            if getattr(result, "vod", False):
+                flags.add("vod")
+        for flag in sorted(flags):
+            key = "x-" + ("not24x7" if flag == "not24x7" else flag)
+            channel = channel.with_attribute(key, "1")
+        annotated.append(channel)
+    return annotated
 
 
 def _attach_probe_referers(channels: list, results: dict) -> list:
@@ -738,6 +760,7 @@ def _build(
     final = [
         safe for channel in ensure_logos(final) if (safe := public_channel(channel)) is not None
     ]
+    final = annotate_flags(final, results)
     final = disambiguate_names(final)
     final = assign_channel_numbers(final, set(favorites))
     chno_by_identity = {
