@@ -1,5 +1,5 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
-#EXTINF:-1 tvg-id="AfghanistanInternational.uk@SD" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-logo="https://i.imgur.com/r8MmFRX.png" tvg-chno="380" tvg-quality="HD",Afghanistan International (720p)
+#EXTINF:-1 tvg-id="AfghanistanInternational.uk@SD" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-logo="https://i.imgur.com/r8MmFRX.png" tvg-chno="380",Afghanistan International (720p)
 https://hls.afintl.com/hls/stream.m3u8
 #EXTINF:-1 tvg-id="AmuTV.us@SD" tvg-logo="https://i.imgur.com/KXdvPum.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="381" tvg-quality="HD",Amu TV
 https://jmc-live.ercdn.net/amutv/amutv.m3u8

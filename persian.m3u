@@ -1,5 +1,5 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
-#EXTINF:-1 tvg-id="4UTV.tr@SD" tvg-logo="https://i.imgur.com/PexhKwp.png" tvg-country="tr" tvg-language="fa" group-title="فارسی - تلویزیون" tvg-chno="100" tvg-quality="HD",4U TV (720p)
+#EXTINF:-1 tvg-id="4UTV.tr@SD" tvg-logo="https://i.imgur.com/PexhKwp.png" tvg-country="tr" tvg-language="fa" group-title="فارسی - تلویزیون" tvg-chno="100",4U TV (720p)
 https://hls.4utv.live/hls/stream.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="AlWilayah.ir@SD" tvg-logo="https://i.imgur.com/OI1HQv5.png" tvg-country="ir" tvg-language="ar" tvg-chno="101" tvg-quality="HD",Al Wilayah (720p)
 https://nl.livekadeh.com/hls2/alwilayah_tv.m3u8
@@ -211,11 +211,11 @@ https://live-aburayhan1107.telewebion.ir/ek/azarbayjangharbi/live/576p/index.m3u
 https://live-aburayhan1104.telewebion.net/ek/taban/live/576p/index.m3u8
 #EXTINF:-1 tvg-id="ZagrosTV.ir" tvg-name="Zagros" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ZagrosTV.ir.png" group-title="فارسی - استانی و محلی" tvg-language="fa" tvg-quality="SD" tvg-country="ir" tvg-chno="75",Zagros TV
 https://live-aburayhan1109.telewebion.ir/ek/zagros/live/576p/index.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="247BoxTV.ir@SD" tvg-country="ir" tvg-language="fa" tvg-logo="https://4kings6114.github.io/IPTV/icons/persian-movies.png" tvg-chno="250" tvg-quality="HD",247 Box TV
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="247BoxTV.ir@SD" tvg-country="ir" tvg-language="fa" tvg-logo="https://4kings6114.github.io/IPTV/icons/persian-movies.png" tvg-chno="250",247 Box TV
 https://hls.247box.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="4UFamily.tr" tvg-name="4U Family" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/4UFamily.tr.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="HD" tvg-country="tr" tvg-chno="251",4U Family | فور یو خانواده
 https://familyhls.4utv.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="AfraFilm.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/AfraFilm.ir.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="252" tvg-quality="HD",Afra Film
+#EXTINF:-1 tvg-id="AfraFilm.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/AfraFilm.ir.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="252",Afra Film
 https://afrafhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="AVAFamily.ir@SD" tvg-country="ir" tvg-language="fa" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/AVAFamily.ir.png" tvg-chno="253" tvg-quality="FHD",AVA Family
 https://familyhls.avatv.live/hls/stream.m3u8
@@ -271,9 +271,9 @@ https://bozztv.com/1gbw5/tintv/tintv/playlist.m3u8
 https://hls.tmtv.live/hls/stream.m3u8
 #EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="YourTimeTV.ir@SD" tvg-logo="https://i.imgur.com/X38vWJ1.png" tvg-country="ir" tvg-language="fa" tvg-chno="274",YourTime TV
 https://live.yourtime.tv/hls/stream.m3u8
-#EXTINF:-1 tvg-id="music" tvg-logo="https://i.imgur.com/SHxxi5I.png" group-title="فارسی - موزیک" tvg-country="fr" tvg-language="fa" x-original-tvg-id="4Music.fr@SD" tvg-chno="320" tvg-quality="HD",4 Music
+#EXTINF:-1 tvg-id="music" tvg-logo="https://i.imgur.com/SHxxi5I.png" group-title="فارسی - موزیک" tvg-country="fr" tvg-language="fa" x-original-tvg-id="4Music.fr@SD" tvg-chno="320",4 Music
 https://musichls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 group-title="فارسی - موزیک" tvg-id="AFNTV.ir@SD" tvg-logo="https://i.imgur.com/LctanF8.png" tvg-country="ir" tvg-language="fa" tvg-chno="321" tvg-quality="HD",AFN TV
+#EXTINF:-1 group-title="فارسی - موزیک" tvg-id="AFNTV.ir@SD" tvg-logo="https://i.imgur.com/LctanF8.png" tvg-country="ir" tvg-language="fa" tvg-chno="321",AFN TV
 https://bozztv.com/1gbw5/tintv2/tintv2/playlist.m3u8
 #EXTINF:-1 group-title="فارسی - موزیک" tvg-id="AvangTV.us@SD" tvg-logo="https://i.imgur.com/3I1n7fO.png" tvg-country="us" tvg-language="fa" tvg-chno="18",Avang TV (1080p)
 https://hls.avang.live/hls/stream.m3u8
@@ -293,7 +293,7 @@ https://rjtvhls.wns.live/hls/stream.m3u8
 https://hls.sunmusic.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="T2TV.ir@SD" tvg-logo="https://i.imgur.com/Wu8MBb7.png" group-title="فارسی - موزیک" tvg-country="ir" tvg-language="fa" tvg-chno="329",T2 TV
 https://t2hls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="AfghanistanInternational.uk@SD" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-logo="https://i.imgur.com/r8MmFRX.png" tvg-chno="380" tvg-quality="HD",Afghanistan International (720p)
+#EXTINF:-1 tvg-id="AfghanistanInternational.uk@SD" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-logo="https://i.imgur.com/r8MmFRX.png" tvg-chno="380",Afghanistan International (720p)
 https://hls.afintl.com/hls/stream.m3u8
 #EXTINF:-1 tvg-id="AmuTV.us@SD" tvg-logo="https://i.imgur.com/KXdvPum.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="381" tvg-quality="HD",Amu TV
 https://jmc-live.ercdn.net/amutv/amutv.m3u8

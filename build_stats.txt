@@ -1,15 +1,14 @@
-OK: 4939 channels
-Added: 0 | Removed: 3 | Unavailable links: 2542
-URL changes: 242 | Quality up/down: 64/53 | Recovered: 1
-Checked now: 6919 | Cached successes: 280 | Dead backoff: 1754
-Retained unverified: 45
-Channels with manual alternative: 1010
-Raw-IP published: 593 (http: 593)
+OK: 4914 channels
+Added: 0 | Removed: 26 | Unavailable links: 2515
+URL changes: 228 | Quality up/down: 1/1 | Recovered: 21
+Checked now: 785 | Cached successes: 6413 | Dead backoff: 1757
+Retained unverified: 0
+Channels with manual alternative: 1013
+Raw-IP published: 583 (http: 583)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 3975 (no candidate: 3492 | no healthy candidate: 437 | candidate taken: 1 | primary unhealthy: 45)
+Without alternative: 3948 (no candidate: 3511 | no healthy candidate: 436 | candidate taken: 1 | primary unhealthy: 0)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 45 published links failing now — ADN TV [CL] (1080p) (http_error), ANTENNA 2000s Movies (http_error), ANTENNA Cartoons (http_error)
-EPG: 2413/4939 covered (48.9%) | Missing: 2526 | Rewritten IDs: 701
+EPG: 2399/4914 covered (48.8%) | Missing: 2515 | Rewritten IDs: 698
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0 | Quality attrs fixed: 2
@@ -20,17 +19,17 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - موزیک: 11
   اخبار - فارسی: 23
   اخبار انگلیسی و سایر زبان‌ها: 320
-  ورزشی: 277
+  ورزشی: 276
   esport -poker: 19
   موزیک انگلیسی و سایر: 404
-  موزیک راک و کلاسیک: 118
-  فیلم وسریال انگلیسی-سایر: 479
+  موزیک راک و کلاسیک: 117
+  فیلم وسریال انگلیسی-سایر: 476
   فیلم اکشن: 18
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2548
-  کارتون انگلیسی و سایر: 227
-  مستند وعلمی انگلیسی-سایر زبان ها: 186
+  سرگرمی انگلیسی و سایر: 2534
+  کارتون انگلیسی و سایر: 223
+  مستند وعلمی انگلیسی-سایر زبان ها: 184
   سبک زندگی، آشپزی و سفر: 139
   حیوانات و طبیعت: 13
   سایر: 16
-Published: 2026-12-25T14:15:55.082895+00:00
+Published: 2026-12-25T15:13:06.527777+00:00

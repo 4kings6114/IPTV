@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 536
+# count: 533
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -561,11 +561,6 @@ https://wowza.jejumbc.com/live/tv_jejumbc/playlist.m3u8
 http_error: HTTP 404
 last_success: 2026-12-25T07:35:22.819373+00:00
 
-HLAN-DTV (480p)
-https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8
-restricted: HTTP 403
-last_success: 2026-12-25T07:35:22.411666+00:00
-
 HLAQ-DTV (1080p)
 http://123.254.93.7:1935/tvlive/livestream2/playlist.m3u8
 timeout: Request timed out
@@ -636,11 +631,6 @@ http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8
 restricted: HTTP 403
 last_success: unknown
 
-Hunan Politics & Law Channel
-https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8?[redacted]
-restricted: HTTP 403
-last_success: 2026-12-25T07:35:01.108486+00:00
-
 Hunan Womens Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_349.m3u8
 restricted: HTTP 403
@@ -678,7 +668,7 @@ last_success: unknown
 
 Jiangsu Movie Channel (576p)
 http://183.207.248.71/gitv/live1/G_JSYS/G_JSYS
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 Jiangsu Movie Channel (576p)
@@ -1253,7 +1243,7 @@ last_success: unknown
 
 Shandong TV (1080p)
 http://183.207.248.71/cntv/live1/HD-2500k-1080P-shandongstv/HD-2500k-1080P-shandongstv
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 Shandong TV (1080p)
@@ -1775,11 +1765,6 @@ last_success: unknown
 http://220.180.110.101:8083/videos/live/33/59/NC7XQdEveyncq/NC7XQdEveyncq.m3u8
 timeout: Request timed out
 last_success: unknown
-
-余姚姚江文化 (576p)
-https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-25T07:36:16.820406+00:00
 
 内蒙古卫视 (576p)
 http://117.169.120.140:8080/live/neimenggustv/.m3u8
