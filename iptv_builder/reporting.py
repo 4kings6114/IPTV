@@ -7,7 +7,7 @@ import hashlib
 from copy import deepcopy
 
 from .catalog import ORDER
-from .m3u import res_of
+from .m3u import name_flags, res_of
 from .personalization import channel_language
 from .playback import summarize_playback
 from .reliability import reliability, uptime
@@ -421,6 +421,8 @@ def _catalog(channels, results, epg_status, now, history=None):
             "protocol": results[channel.probe_key].protocol,
             "drm": results[channel.probe_key].drm,
             "vod": results[channel.probe_key].vod,
+            "geo_blocked": "geo" in name_flags(channel.name),
+            "not_24x7": "not24x7" in name_flags(channel.name),
             "reliability": reliability((history or {}).get(channel.probe_key, {}), now),
             "uptime": uptime((history or {}).get(channel.probe_key, {}), now),
             "status": results[channel.probe_key].status,

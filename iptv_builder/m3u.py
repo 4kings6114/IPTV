@@ -412,6 +412,20 @@ def _url_with_pipe_headers(channel: Channel) -> str:
     return f"{channel.request_url}|{urlencode(pipe)}"
 
 
+GEO_BLOCKED_RE = re.compile(r"\[\s*geo[- ]?blocked\s*\]", re.IGNORECASE)
+NOT_24X7_RE = re.compile(r"\[\s*not\s*24\s*/?\s*7\s*\]", re.IGNORECASE)
+
+
+def name_flags(name: str) -> set[str]:
+    """Structured flags hidden in plain channel names (geo-blocked, not 24/7)."""
+    flags = set()
+    if GEO_BLOCKED_RE.search(name or ""):
+        flags.add("geo")
+    if NOT_24X7_RE.search(name or ""):
+        flags.add("not24x7")
+    return flags
+
+
 def render_m3u(
     channels: list[Channel],
     epg_urls: tuple[str, ...] = (),

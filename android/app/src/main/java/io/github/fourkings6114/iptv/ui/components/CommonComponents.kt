@@ -261,6 +261,29 @@ fun MirrorBadge(count: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private val geoNameFlag = Regex("\\[\\s*geo[- ]?blocked\\s*\\]", RegexOption.IGNORE_CASE)
+private val not24x7NameFlag = Regex("\\[\\s*not\\s*24\\s*/?\\s*7\\s*\\]", RegexOption.IGNORE_CASE)
+
+@Composable
+fun HonestFlagBadge(label: String) {
+    val palette = LocalOledPalette.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(palette.gold.copy(alpha = 0.14f))
+            .border(0.6.dp, palette.gold.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.gold,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
+}
+
 fun CatchupBadge() {
     val palette = LocalOledPalette.current
     Box(
@@ -491,6 +514,12 @@ fun ChannelListRow(
                 QualityBadge(channel.quality)
                 MirrorBadge(channel.mirrorCount)
                 if (channel.hasCatchup) CatchupBadge()
+                if (geoNameFlag.containsMatchIn(channel.name)) {
+                    HonestFlagBadge(tr("جغرافیایی", "Geo"))
+                }
+                if (not24x7NameFlag.containsMatchIn(channel.name)) {
+                    HonestFlagBadge(tr("۲۴/۷ نیست", "Not 24/7"))
+                }
             }
             Spacer(Modifier.height(3.dp))
             if (liveProg != null) {

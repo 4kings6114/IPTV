@@ -2882,6 +2882,9 @@
             userAgent: ua || split.ua || '',
             referer: referer || split.referer || '',
             origin: origin || split.origin || '',
+            geoBlocked: attrs['x-geo'] === '1',
+            not24x7: attrs['x-not24x7'] === '1',
+            drmFlag: attrs['x-drm'] === '1',
           });
         }
         pendingExtinf = null;
@@ -4220,7 +4223,9 @@
       hasBackup ? `<span class="badge-pin" title="Backup">${escapeHtml(state.lang==='fa'?'بکاپ':'Backup')}</span>` : '',
       isPinned ? `<span class="badge-pin" title="Pinned">📌</span>` : '',
       locked ? `<span class="badge-lock" title="Locked">🔒</span>` : '',
-      geo ? `<span class="badge-geo" title="Geo/Blocked">GEO</span>` : '',
+      geo ? `<span class="badge-geo" title="${escapeHtml(state.lang==='fa'?'محدودیت جغرافیایی':'Geo-blocked')}">${escapeHtml(state.lang==='fa'?'جغرافیایی':'GEO')}</span>` : '',
+      isNot24x7(ch) ? `<span class="badge-geo" title="${escapeHtml(state.lang==='fa'?'پخش ۲۴ ساعته ندارد':'Not 24/7')}">${escapeHtml(state.lang==='fa'?'۲۴/۷ نیست':'NOT 24/7')}</span>` : '',
+      isDrmFlagged(ch) ? `<span class="badge-geo" title="${escapeHtml(state.lang==='fa'?'نیازمند DRM/اشتراک':'DRM protected')}">DRM</span>` : '',
     ].filter(Boolean).join(' ');
 
     return `
@@ -7223,10 +7228,20 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
   function isGeoBlocked(ch) {
     if (!ch) return false;
-    // Public lists mark these channels in the title; a manual mirror test can also find HTTP 451 (blocked for legal reasons).
+    // The builder publishes structured x-geo hints; fall back to the name marker
+    // used by public lists; a manual mirror test can also find HTTP 451.
+    if (ch.geoBlocked === true) return true;
     if (/\bgeo[\s_-]?block/i.test(`${ch.name || ''} ${ch.group || ''}`)) return true;
     const h = state.channelHealth && state.channelHealth[ch.key];
     return !!(h && Array.isArray(h.mirrors) && h.mirrors.length && h.mirrors.every(mirror => mirror.code === 451));
+  }
+  function isNot24x7(ch) {
+    if (!ch) return false;
+    if (ch.not24x7 === true) return true;
+    return /\[\s*not\s*24\s*\/?\s*7\s*\]/i.test(`${ch.name || ''}`);
+  }
+  function isDrmFlagged(ch) {
+    return !!(ch && (ch.drmFlag === true || ch.drm === true));
   }
   function isChannelLocked(ch) {
     if (!ch) return false;
