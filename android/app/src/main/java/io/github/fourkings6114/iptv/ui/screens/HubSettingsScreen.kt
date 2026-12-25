@@ -130,6 +130,7 @@ fun HubSettingsScreen(
     onSetSubtitleSize: (io.github.fourkings6114.iptv.data.SubtitleSizePreset) -> Unit = {},
     onSetSubtitleStyle: (io.github.fourkings6114.iptv.data.SubtitleStylePreset) -> Unit = {},
     onSetAutoFrameRate: (Boolean) -> Unit = {},
+    onSetLibVlcDeinterlace: (Boolean) -> Unit = {},
     onSetPreferredAudioLang: (String) -> Unit = {},
     onSetPreferredSubtitleLang: (String) -> Unit = {},
     onSetSubtitleDelayMs: (Int) -> Unit = {},

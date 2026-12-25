@@ -170,7 +170,8 @@ internal object LocalDatabaseSchema {
                 audio_lang TEXT NOT NULL DEFAULT '',
                 subtitle_lang TEXT NOT NULL DEFAULT '',
                 audio_boost_pct INTEGER NOT NULL DEFAULT 100,
-                prefer_lib_vlc INTEGER NOT NULL DEFAULT 0
+                prefer_lib_vlc INTEGER NOT NULL DEFAULT 0,
+                buffer_preset TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent()
         )

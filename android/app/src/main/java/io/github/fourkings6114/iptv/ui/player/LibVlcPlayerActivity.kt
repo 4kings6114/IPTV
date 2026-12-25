@@ -434,7 +434,7 @@ private fun LibVlcPlayerScreen(
                                 Spacer(Modifier.size(6.dp))
                                 Text(
                                     if (status == LibVlcPlaybackStatus.PLAYING) {
-                                        if (isFa) "مکث" else "Pau                        if (isFa) "مکث" else "Pause"
+                                        if (isFa) "مکث" else "Pause"
                                     } else {
                                         if (isFa) "پخش" else "Play"
                                     },
