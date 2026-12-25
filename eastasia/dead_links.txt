@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 533
+# count: 530
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -155,11 +155,6 @@ CGTN Spanish (720p)
 http://45.165.82.19/test/index.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Changsha News Channel
-https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_346.m3u8?[redacted]
-restricted: HTTP 403
-last_success: 2026-12-24T18:04:25.942716+00:00
 
 Channel 5 (1080p)
 https://639bc5877c5fe.streamlock.net/tv5hdlive/tv5hdlive/playlist.m3u8
@@ -373,7 +368,7 @@ last_success: unknown
 
 Good TV (720p)
 https://live.streamingfast.net/osmflivech1.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 GOOD TV CH12 維他命施 (720p)
@@ -1091,16 +1086,6 @@ http://39.134.115.163:8080/PLTV/88888910/224/3221225726/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-now Baogu Movies
-http://70.39.201.210/gatt/?[redacted]
-http_error: HTTP 404
-last_success: 2026-12-24T18:05:21.794769+00:00
-
-now Baogu Superstars
-http://70.39.201.210/gatt/?[redacted]
-http_error: HTTP 404
-last_success: 2026-12-24T18:05:19.855108+00:00
-
 NS Home Shopping (720p)
 https://livestream.nsmall.com/IPHONE/nsmallMobile.m3u8
 network_error: Connection interrupted
@@ -1513,7 +1498,7 @@ last_success: unknown
 
 Videoland Drama
 http://70.39.201.210/gatt/?[redacted]
-http_error: Segment check failed: HTTP 502
+http_error: HTTP 502
 last_success: unknown
 
 Workpoint TV
@@ -1558,7 +1543,7 @@ last_success: unknown
 
 Xinjiang TV 3
 https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: 2026-12-24T18:03:13.405347+00:00
 
 Xizang TV Tibetan (720p)
