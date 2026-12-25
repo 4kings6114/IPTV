@@ -392,5 +392,6 @@
   },
   "new_channel_quarantine_days": 3,
   "auto_prune_sources": true,
-  "fix_claimed_quality": true
+  "fix_claimed_quality": true,
+  "sync_iptv_org": true
 }

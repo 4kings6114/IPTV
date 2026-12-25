@@ -19,6 +19,7 @@ from .epg import validate_epg
 from .health import ProbeResult, check_candidates, verify_segments
 from .https_upgrade import apply_upgrades, plan_upgrades
 from .icons import ensure_logos, is_fallback_logo
+from .iptv_org import sync_iptv_org
 from .m3u import Channel, name_flags, parse, render_m3u, valid_source, validate_output
 from .metadata import load_metadata
 from .personalization import (
@@ -800,6 +801,40 @@ def _build(
             ]
     if not channels:
         raise BuildError("No eligible channel candidates. Previous output preserved.")
+    # iptv-org sync: remove channels confirmed closed upstream (never manual,
+    # and fail-open if the data would empty the pool) and enrich missing logos.
+    iptv_org_report, closed_ids, official_logos = sync_iptv_org(settings, cache_dir)
+    if closed_ids and channels:
+        kept, removed_closed = [], []
+        for channel in channels:
+            cid = (channel.channel_id or "").split("@", 1)[0].strip().casefold()
+            if cid and cid in closed_ids and not channel.manual:
+                removed_closed.append(
+                    {
+                        "identity": channel.identity,
+                        "name": channel.name[:120],
+                        "tvg_id": channel.channel_id,
+                    }
+                )
+                continue
+            kept.append(channel)
+        if kept and removed_closed:
+            channels = kept
+            iptv_org_report["closed_removed"] = len(removed_closed)
+            iptv_org_report["closed_removed_channels"] = removed_closed[:40]
+    if official_logos and channels:
+        enriched, logos_added = [], 0
+        for channel in channels:
+            existing = channel.attrs.get("tvg-logo", "")
+            cid = (channel.channel_id or "").split("@", 1)[0].strip().casefold()
+            logo = official_logos.get(cid) if cid else None
+            if logo and (not existing or is_fallback_logo(existing)):
+                enriched.append(channel.with_attribute("tvg-logo", logo))
+                logos_added += 1
+            else:
+                enriched.append(channel)
+        channels = enriched
+        iptv_org_report["logos_added"] = logos_added
     checkpoint("metadata_classification")
     channels, epg_urls, epg_report, epg_status = budget.stage_call(
         "epg", 900, validate_epg, settings, channels, cache_dir, input_dir
@@ -1302,6 +1337,7 @@ def _build(
         "watch_guard": read_watch_guard_report(cache_dir),
         "dead_backoff": dead_backoff_summary(history, settings, datetime.now(timezone.utc)),
         "claimed_quality_fixed": len(claimed_quality_fixes),
+        "iptv_org": iptv_org_report,
         "claimed_quality_fixes": claimed_quality_fixes[:60],
     }
     if settings.alternative_sources:
