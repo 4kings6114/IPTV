@@ -243,11 +243,18 @@ Probe رانر (`tools/probe_epg_sources.py`، خروجی `epg/source_probe.json
   `broadcastTime` به وقت UTC، `duration` با قالب `HH:MM:SS:ff` (مثلاً
   `00:45:00:00` = بولتن ۴۵ دقیقه‌ای) و `programme.title` فارسی + `englishTitle`.
   ماژول جدید `iptv_builder/intl_epg.py` هر دو را در زمان ساخت می‌خواند؛
-  افغانستان اینترنشنال تا پیش از این هیچ منبعی نداشت.
+  افغانستان اینترنشنال تا پیش از این هیچ منبعی نداشت. راستی‌آزمایی در ساخت
+  واقعی `b1a70feb` (۲۰۲۶-۱۲-۲۵ ۱۴:۱۵ UTC): هر دو منبع `live` و covered ثبت
+  شدند (iranintl ‏۲/۲، afintl ‏۱/۱) و پوشش فارسی ۷۶ → ۷۸ از ۱۷۰ رسید.
 - **پرشیانا:** سایت رسمی روی `persianagroup.tv` (دامنهٔ `www` گواهی TLS نامعتبر
   دارد) و API رسمی `persianagroup.com/api/v1/home` کل جدول را با
   `startsAt`/`endsAt` (epoch) و شناسهٔ کانال برمی‌گرداند؛ فهرست کانال‌ها در
-  `/api/v1/channels`. ساختار دقیق payload برای ساخت builder در دست probe است.
+  `/api/v1/channels`. نتیجهٔ probe دور سوم (همان اجرا): `home.epg` دقیقاً برای
+  ۹ کانال برنامه دارد — همان ۹ کانالی که الان هم covered هستند (cinema, comedy,
+  family, korea, plus, series, junior, docs, medical) — و ردیف‌های
+  iranian/reality/turkey در صفحهٔ رسمی `schedule.html` خالی‌اند؛ کانال China در
+  census رسمی اصلاً نیست. پس سقف پرشیانا بالادستی است و builder اول‌شخصی پوشش
+  تازه‌ای اضافه نمی‌کرد (فقط افزونگی برای همان ۹ کانال بود).
 - **منوتو:** همهٔ مسیرهای تاریخی جدول (`/schedule`, `/dayschedule`) روی هر دو
   دامنه و HTTP خطای 404 می‌دهند و خود کانال فعلاً در هیچ‌یک از منابع پلی‌لیست
   نیست؛ پیگیری EPG آن تا بازگشت صفحهٔ رسمی متوقف است.
