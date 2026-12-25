@@ -1,21 +1,21 @@
-OK: 244 channels
-Added: 0 | Removed: 1 | Unavailable links: 550
-URL changes: 13 | Quality up/down: 0/1 | Recovered: 3
-Checked now: 366 | Cached successes: 287 | Dead backoff: 197
-Retained unverified: 8
+OK: 240 channels
+Added: 1 | Removed: 5 | Unavailable links: 541
+URL changes: 11 | Quality up/down: 1/1 | Recovered: 3
+Checked now: 422 | Cached successes: 293 | Dead backoff: 130
+Retained unverified: 1
 Channels with manual alternative: 40
-Raw-IP published: 41 (http: 41)
-Without alternative: 204 (no candidate: 183 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 8)
-At risk: 8 published links failing now — Dopa Channel (timeout), EBC Movie (timeout), EBC Variety (timeout)
-EPG: 53/244 covered (21.7%) | Missing: 191 | Rewritten IDs: 25
+Raw-IP published: 38 (http: 38)
+Without alternative: 200 (no candidate: 188 | no healthy candidate: 11 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — HLAN-DTV (480p) (restricted)
+EPG: 51/240 covered (21.2%) | Missing: 189 | Rewritten IDs: 23
 EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
 Source scores: 7 evaluated | watch=0 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  تایلند: 60
-  تایوان: 10
+  تایلند: 59
+  تایوان: 9
   مغولستان: 5
-  هنگ‌کنگ: 10
+  هنگ‌کنگ: 8
   چین: 94
   ژاپن: 12
   کرهٔ جنوبی: 53
-Published: 2026-12-25T20:28:58.921065+00:00
+Published: 2026-12-25T21:48:18.214599+00:00
