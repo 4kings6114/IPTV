@@ -147,9 +147,12 @@ def _fetch_source_list(
         return list(pool.map(lambda source: fetch_source(source, settings, cache_dir), sources))
 
 
-def fetch_sources(settings: Settings, cache_dir: Path) -> list[SourceResult]:
+def fetch_sources(
+    settings: Settings, cache_dir: Path, skip_urls: frozenset = frozenset()
+) -> list[SourceResult]:
     """Fetch canonical inputs that are eligible to expand the main channel pool."""
-    return _fetch_source_list(settings.sources(), settings, cache_dir)
+    sources = tuple(s for s in settings.sources() if s.url not in skip_urls)
+    return _fetch_source_list(sources, settings, cache_dir)
 
 
 def fetch_alternative_sources(settings: Settings, cache_dir: Path) -> list[SourceResult]:

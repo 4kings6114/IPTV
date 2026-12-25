@@ -389,5 +389,6 @@
     "max_seconds": 6000,
     "max_http_bytes": 1073741824
   },
-  "new_channel_quarantine_days": 3
+  "new_channel_quarantine_days": 3,
+  "auto_prune_sources": true
 }

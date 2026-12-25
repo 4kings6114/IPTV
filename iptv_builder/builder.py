@@ -145,6 +145,138 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
     )
 
 
+def load_source_prune_state(cache_dir: Path) -> dict:
+    raw = read_json(cache_dir / "source-prune.json")
+    state = raw if isinstance(raw, dict) else {}
+    streaks = state.get("streaks")
+    pruned = state.get("pruned")
+    return {
+        "streaks": streaks if isinstance(streaks, dict) else {},
+        "pruned": pruned if isinstance(pruned, dict) else {},
+    }
+
+
+def prune_skip_urls(state: dict, settings, today: date) -> tuple[frozenset, list]:
+    """URLs skipped this run (auto-pruned, not yet due) + restored-for-reprobe rows.
+
+    Re-probe is fail-open: an unreadable date re-enables the source at once.
+    """
+    if not settings.auto_prune_sources:
+        return frozenset(), []
+    pruned = state["pruned"]
+    skipped: set[str] = set()
+    restored: list[dict] = []
+    for url in list(pruned):
+        row = pruned.get(url)
+        if not isinstance(row, dict):
+            del pruned[url]
+            continue
+        try:
+            reprobe = date.fromisoformat(str(row.get("reprobe_after", "")))
+        except ValueError:
+            reprobe = today
+        if today >= reprobe:
+            restored.append({"url": url, "label": str(row.get("label", url))})
+            del pruned[url]
+        else:
+            skipped.add(url)
+    return frozenset(skipped), restored
+
+
+def apply_source_prune(
+    scored: list[dict],
+    state: dict,
+    settings,
+    skipped_urls: frozenset,
+    restored: list,
+    today: date,
+) -> dict:
+    """Auto-prune persistently weak sources with a daily streak guard.
+
+    A source is pruned only when it scored `prune-candidate` with
+    unique_healthy == 0 for `source_prune_days` consecutive days — the same
+    guarantee that pruning never drops the sole healthy stream of a channel.
+    At most `source_prune_max_per_run` sources are pruned per run, and every
+    pruned source is re-enabled for probing after `source_reprobe_days`.
+    """
+    if not settings.auto_prune_sources:
+        return {"enabled": False, "pruned": [], "candidates": [], "skipped": [], "restored": []}
+    streaks = state["streaks"]
+    pruned = state["pruned"]
+    days_needed = settings.source_prune_days
+    today_iso = today.isoformat()
+    yesterday_iso = (today - timedelta(days=1)).isoformat()
+    candidates: list[dict] = []
+    for row in scored:
+        url = str(row.get("url", ""))
+        if not url or url in pruned or url in skipped_urls:
+            continue
+        is_candidate = (
+            row.get("recommendation") == "prune-candidate" and row.get("unique_healthy", 0) == 0
+        )
+        if not is_candidate:
+            streaks.pop(url, None)
+            continue
+        streak = streaks.get(url) if isinstance(streaks.get(url), dict) else {}
+        last_day = str(streak.get("last_day", ""))
+        if last_day == today_iso:
+            days = int(streak.get("days", 1))
+        elif last_day == yesterday_iso:
+            days = int(streak.get("days", 0)) + 1
+        else:
+            days = 1
+        first_day = (
+            str(streak.get("first_day", today_iso))
+            if last_day in (today_iso, yesterday_iso)
+            else today_iso
+        )
+        streaks[url] = {"first_day": first_day, "last_day": today_iso, "days": days}
+        candidates.append(
+            {
+                "url": url,
+                "label": str(row.get("label", url)),
+                "days": days,
+                "days_needed": days_needed,
+            }
+        )
+    pruned_now: list[dict] = []
+    budget_left = settings.source_prune_max_per_run
+    for cand in candidates:
+        if budget_left <= 0:
+            break
+        if cand["days"] < days_needed:
+            continue
+        url = cand["url"]
+        fresh = next((r for r in scored if str(r.get("url", "")) == url), None)
+        if not fresh or fresh.get("unique_healthy", 0) != 0:
+            continue
+        pruned[url] = {
+            "label": cand["label"],
+            "pruned_at": today_iso,
+            "reprobe_after": (today + timedelta(days=settings.source_reprobe_days)).isoformat(),
+            "days": cand["days"],
+        }
+        streaks.pop(url, None)
+        pruned_now.append(dict(cand))
+        budget_left -= 1
+    pruned_urls_now = {row["url"] for row in pruned_now}
+    scored_urls = {str(r.get("url", "")) for r in scored if isinstance(r, dict)}
+    for url in list(streaks):
+        # Sources no longer configured (and not skipped/pruned) lose their streak.
+        if url not in scored_urls and url not in pruned and url not in skipped_urls:
+            del streaks[url]
+    return {
+        "enabled": True,
+        "pruned": pruned_now,
+        "candidates": [c for c in candidates if c["url"] not in pruned_urls_now],
+        "skipped": [
+            {"url": url, "label": str(pruned.get(url, {}).get("label", url))}
+            for url in sorted(skipped_urls)
+        ],
+        "restored": list(restored),
+    }
+
+
 def apply_new_channel_quarantine(
     channels: list,
     settings,
@@ -511,7 +643,12 @@ def _build(
             "status": old_status,
             "probe_key": channel.probe_key,
         }
-    sources = budget.stage_call("sources", 600, fetch_sources, settings, cache_dir)
+    prune_state = load_source_prune_state(cache_dir)
+    today = date.fromisoformat(str(runtime["generated_at"])[:10])
+    skipped_source_urls, restored_sources = prune_skip_urls(prune_state, settings, today)
+    sources = budget.stage_call(
+        "sources", 600, fetch_sources, settings, cache_dir, skipped_source_urls
+    )
     runtime["sources"] = [
         dict(url=item.source.url, status=item.status, error=item.error) for item in sources
     ]
@@ -871,7 +1008,7 @@ def _build(
         settings,
         cache_dir,
         old_catalog_ids,
-        date.fromisoformat(str(runtime["generated_at"])[:10]),
+        today,
         dry_run=dry_run,
     )
     if new_channel_ids:
@@ -972,6 +1109,11 @@ def _build(
             bool(channel.attrs.get("x-original-tvg-id")) for channel in final
         )
     source_scores = score_sources(channels, results, final, runtime["sources"])
+    source_prune_report = apply_source_prune(
+        source_scores, prune_state, settings, skipped_source_urls, restored_sources, today
+    )
+    if settings.auto_prune_sources and not dry_run:
+        atomic_write(cache_dir / "source-prune.json", json_text(prune_state))
     catalog_rows = _catalog(final, results, epg_status, runtime["generated_at"], history)
     for row in catalog_rows:
         if row.get("identity") in new_channel_ids:
@@ -1051,6 +1193,7 @@ def _build(
         "retained_unverified": selection.retained_unverified,
         "sources": runtime["sources"],
         "source_scores": source_scores,
+        "source_prune": source_prune_report,
         "trend_history": trend_history,
         "unavailable_links": failures,
         "changes": changes,

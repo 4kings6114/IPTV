@@ -121,6 +121,9 @@ def message_text(
         lines.append(
             f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
         )
+    prune = report.get("source_prune")
+    if isinstance(prune, dict) and prune.get("pruned"):
+        lines.append(f"حذف خودکار منابع ضعیف: {len(prune.get('pruned', []))}")
     quarantine = report.get("quarantine")
     if isinstance(quarantine, dict) and quarantine.get("pending"):
         lines.append(
