@@ -95,6 +95,12 @@ class HealthCacheOptions:
     dead_max_hours: float = 168
     dead_after_failures: int = 5
     restricted_hours: float = 0
+    # Graduated backoff by dead-since age: long-dead links are probed weekly,
+    # then monthly, instead of staying on the weekly cap forever.
+    dead_weekly_days: float = 7
+    dead_weekly_hours: float = 168
+    dead_monthly_days: float = 30
+    dead_monthly_hours: float = 720
 
 
 @dataclass(frozen=True)
@@ -177,6 +183,10 @@ def _load_options(name: str, data: dict):
             raise ValueError("health_cache.dead_hours must not exceed dead_max_hours")
         if options.restricted_hours > options.dead_max_hours:
             raise ValueError("health_cache.restricted_hours must not exceed dead_max_hours")
+        if not 0 < options.dead_weekly_days <= options.dead_monthly_days:
+            raise ValueError("health_cache.dead_weekly_days must be positive and <= dead_monthly_days")
+        if not 0 < options.dead_weekly_hours <= options.dead_monthly_hours:
+            raise ValueError("health_cache.dead_weekly_hours must be positive and <= dead_monthly_hours")
         if options.dead_max_hours > 720:
             raise ValueError("health_cache.dead_max_hours must not exceed 720")
         if not 2 <= options.dead_after_failures <= 50:

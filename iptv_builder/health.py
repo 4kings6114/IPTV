@@ -874,6 +874,20 @@ def _cached_dead_result(old: dict, settings: Settings, now: datetime) -> ProbeRe
             hours = min(cap, options.restricted_hours * (2**steps))
         else:
             hours = min(options.dead_max_hours, options.dead_hours * (2**steps))
+            # Graduated ladder on top of the failure backoff: the longer a link
+            # has been dead, the rarer it is probed (weekly, then monthly).
+            dead_since = old.get("dead_since")
+            if isinstance(dead_since, str):
+                try:
+                    dead_age_days = (
+                        now - datetime.fromisoformat(dead_since)
+                    ).total_seconds() / 86400
+                except (TypeError, ValueError):
+                    dead_age_days = 0.0
+                if dead_age_days >= options.dead_monthly_days:
+                    hours = max(hours, options.dead_monthly_hours)
+                elif dead_age_days >= options.dead_weekly_days:
+                    hours = max(hours, options.dead_weekly_hours)
         age = (now - datetime.fromisoformat(old["checked_at"])).total_seconds()
         if 0 <= age < hours * 3600:
             return ProbeResult(status, reason, cached=True, checked_at=old["checked_at"])
@@ -905,9 +919,13 @@ def _is_repeat_failure(prior: dict, settings: Settings) -> bool:
 
 
 def check_candidates(
-    channels: list[Channel], settings: Settings, previous: dict | None = None
+    channels: list[Channel],
+    settings: Settings,
+    previous: dict | None = None,
+    priority_ids: set | None = None,
 ) -> dict[str, ProbeResult]:
     unique = {channel.probe_key: channel for channel in channels}
+    priority = priority_ids or set()
     if not settings.check_links:
         return {key: ProbeResult("unchecked", "Link checking disabled") for key in unique}
     now = datetime.now(timezone.utc)
@@ -922,7 +940,11 @@ def check_candidates(
             results[key] = cached
             cached_ok += 1
         else:
-            dead_cached = _cached_dead_result(prior, settings, now)
+            # Watched channels bypass the dead-link backoff: they are few and
+            # precious, so they get a real probe on every build.
+            dead_cached = (
+                None if channel.identity in priority else _cached_dead_result(prior, settings, now)
+            )
             if dead_cached:
                 results[key] = dead_cached
                 cached_dead += 1
@@ -949,6 +971,11 @@ def check_candidates(
             ordered.append(sorted_hosts[host].pop())
             if not sorted_hosts[host]:
                 del sorted_hosts[host]
+    if priority:
+        # Smart queue: watched (favorites + important) channels probe first.
+        ordered = [item for item in ordered if item[1].identity in priority] + [
+            item for item in ordered if item[1].identity not in priority
+        ]
     fast_settings = replace(settings, link_attempts=1) if fast_keys else settings
     with ThreadPoolExecutor(max_workers=settings.max_workers) as pool:
         pending = {
