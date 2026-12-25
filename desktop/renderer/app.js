@@ -4639,6 +4639,7 @@
   // ---------------------------------------------------------------------------
   let hlsInstance = null;
   let playbackRequestId = 0;
+  let playbackAttemptCounter = 0; // session-only diagnostic id; not a security value
   let keyboardShortcutRecordingAction = '';
   let subtitleUserSelection = false;
   const subtitleCueDelayController = window.SubtitleTrackPolicy.createCueDelayController();
@@ -8561,7 +8562,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     }
     const source = (channel.sources || [])[sourceIndex] || {};
     const attempt = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
+      id: `a${Date.now().toString(36)}-${++playbackAttemptCounter}`,
       channelKey: channel.key,
       sourceIndex,
       sourceLabel: cleanBackupText(source.label, 120) || `Mirror ${sourceIndex+1}`,
@@ -10224,7 +10225,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const hash = await crypto.subtle.digest('SHA-256', buf);
     return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function makeSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+  function makeSalt() {
+    // The PIN salt protects a hash, so it must come from a cryptographic source.
+    const bytes = new Uint8Array(16);
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      window.crypto.getRandomValues(bytes);
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // No Web Crypto (should not happen in Electron): fall back to the clock.
+    return Date.now().toString(36);
+  }
 
   function refreshFilterOptions() {
     const countries = Array.from(new Set((state.channels||[]).map(c=>String(c.country||'').toLowerCase()).filter(Boolean))).sort();

@@ -106,7 +106,7 @@ test('the guide fetch tries the main-process fetcher before the renderer fetch',
 test('the EPG fetch patch is optional and the old fallback stays intact', () => {
   const epgBlock = extractBlock('async function fetchEpg(', 'function epgOffsetMs(');
   assert.match(epgBlock, /if \(typeof DecompressionStream === 'undefined' \|\| !res\.body\) continue;/);
-  assert.match(epgBlock, /4kings6114\.github\.io\/IPTV\/epg\/guide\.xml\.gz/);
+  assert.match(epgBlock, /https:\/\/4kings6114\.github\.io\/IPTV\/epg\/guide\.xml\.gz/);
 });
 
 test('main process exposes the bounded remote fetcher behind a trusted-renderer IPC', () => {
