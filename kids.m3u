@@ -37,7 +37,7 @@ http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_baby/index.m3u8
 https://stream.paroledivita.org/bejoy.m3u8
 #EXTINF:-1 tvg-id="BlippiFriends.uk@SD" tvg-logo="https://i.imgur.com/ovzTfEm.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3118",Blippi & Friends (720p)
 http://edge02.cdn.omxx.net/live/ar/ae/osn/blippi_and_friends/index.m3u8
-#EXTINF:-1 tvg-id="Boing.es@SD" tvg-logo="https://i.imgur.com/nUYuCAP.png" tvg-country="es" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3119",Boing (1080p)
+#EXTINF:-1 tvg-id="Boing.es@SD" tvg-logo="https://i.imgur.com/nUYuCAP.png" tvg-country="es" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3119",Boing (720p)
 http://edge02.cdn.omxx.net/live/es/es/unit/boing/index.m3u8
 #EXTINF:-1 tvg-id="Boomerang.HD.uk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Boomerang_2014_logo.svg/960px-Boomerang_2014_logo.svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Boomerang.uk@SD" tvg-chno="3120",Boomerang [UK] (1080p)
 http://85.237.89.70:9590/uk-s/Boomerang/index.m3u8
@@ -61,7 +61,7 @@ http://185.37.150.46/Karusel/index.m3u8
 https://cartooncartoons.thatsoretro.com/hls/stream.m3u8
 #EXTINF:-1 tvg-id="CartoonClassics.ru@SD" tvg-logo="https://sales.planbkino.tv//b/c/471.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3130",Cartoon Classics
 http://88.218.242.237:8001/Cartoon_Classics
-#EXTINF:-1 tvg-id="CartoonNetwork.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3131",Cartoon Network [West] (720p)
+#EXTINF:-1 tvg-id="CartoonNetwork.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3131",Cartoon Network [West] (1080p)
 http://212.5.144.156:8080/cartoon/index.m3u8
 #EXTINF:-1 tvg-id="CartoonNetwork.uk@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3132",Cartoon Network [UK] (1080p)
 http://85.237.89.70:9590/uk-s/Cartoon-Network/index.m3u8
@@ -95,7 +95,7 @@ http://85.237.89.70:9590/uk-s/Cartoonito-HD/index.m3u8
 http://213.91.179.28:8000/play/a0c7
 #EXTINF:-1 tvg-id="CartoonitoCEE.uk@Czechia" tvg-logo="https://i.imgur.com/9MrzLb1.png" tvg-country="uk" tvg-language="cs" group-title="کارتون انگلیسی و سایر" tvg-chno="3147",Cartoonito CEE [Czechia]
 http://88.212.7.14/live/test_boomerang_tizen/playlist.m3u8
-#EXTINF:-1 tvg-id="CartoonitoCEE.uk@Germany" tvg-logo="https://i.imgur.com/9MrzLb1.png" tvg-country="uk" tvg-language="de" group-title="کارتون انگلیسی و سایر" tvg-chno="3148",Cartoonito CEE [Germany] (720p)
+#EXTINF:-1 tvg-id="CartoonitoCEE.uk@Germany" tvg-logo="https://i.imgur.com/9MrzLb1.png" tvg-country="uk" tvg-language="de" group-title="کارتون انگلیسی و سایر" tvg-chno="3148",Cartoonito CEE [Germany] (576p)
 http://edge02.cdn.omxx.net/live/de/de/unit/cartoonito/index.m3u8
 #EXTINF:-1 tvg-id="CartoonitoLatinAmerica.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cartoonito_-_Logo_2021.svg/960px-Cartoonito_-_Logo_2021.svg.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3149",Cartoonito Latin America [US] (1080p)
 http://200.50.155.180:8010/play/cartoonito/index.m3u8
@@ -229,7 +229,7 @@ https://w2.manasat.com/kkids/smil:kkids.smil/playlist.m3u8
 https://ext.cdn.nashnet.tv/228.0.0.50/index.m3u8|User-Agent=curl%2F8.16.0
 #EXTINF:-1 tvg-id="LegoChannel.us@SD" tvg-name="Lego Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/xePwW13.png" group-title="کارتون انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="3210",Lego Channel
 https://dltiqboxjw21d.cloudfront.net/index.m3u8
-#EXTINF:-1 tvg-id="MaxcineKids.us@HD" tvg-logo="https://gia.tv/streams/pptv/209909.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3211",Maxcine Kids (576p)
+#EXTINF:-1 tvg-id="MaxcineKids.us@HD" tvg-logo="https://gia.tv/streams/pptv/209909.png" tvg-country="us" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3211",Maxcine Kids (720p)
 https://183.giatvcdn.com/giatvplayout7/giatv-209909/playlist.m3u8
 #EXTINF:-1 tvg-id="MBC3USA.us@SD" tvg-logo="https://i.imgur.com/PVt8OPN.png" tvg-country="us" tvg-language="ar" group-title="کارتون انگلیسی و سایر" tvg-chno="3212",MBC 3 USA (1080p)
 https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8
@@ -267,9 +267,9 @@ http://88.212.15.50/live/test_nick_jr/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28
 http://88.212.7.14/live/nick_junior_hun/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36
 #EXTINF:-1 tvg-id="Nick.Jr.ro" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="ro" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.ro@SD" tvg-chno="3227",Nick Jr. [RO]
 http://91.235.165.117:8001/play/a038/index.m3u8
-#EXTINF:-1 tvg-id="Nick.Jr..HD.uk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.uk@SD" tvg-chno="3228",Nick Jr. [UK] (720p)
+#EXTINF:-1 tvg-id="Nick.Jr..HD.uk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nick_Jr._logo_2023_(outline).svg/960px-Nick_Jr._logo_2023_(outline).svg.png" tvg-country="uk" tvg-language="en" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.uk@SD" tvg-chno="3228",Nick Jr. [UK] (576p)
 http://edge02.cdn.omxx.net/live/en/uk/unit/nick_jr/index.m3u8
-#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3229",Nick Jr. [East] (1080p)
+#EXTINF:-1 tvg-id="NickJr.us@East" tvg-logo="https://i.imgur.com/KT4tdQs.png" tvg-country="us" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3229",Nick Jr. [East] (720p)
 http://edge02.cdn.omxx.net/live/en/us/unit/nick_jr/index.m3u8
 #EXTINF:-1 tvg-id="Nick.Jr.it" tvg-logo="https://i.imgur.com/6p3eFgf.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="NickJr.it@SD" tvg-chno="3230",Nick Jr. [IT] (720p)
 http://102.129.186.182:81/nick/index.m3u8
@@ -300,11 +300,11 @@ http://edge02.cdn.omxx.net/live/pl/pl/nickelodeon/nickelodeon/index.m3u8
 https://stmv2.srvif.com/nicktoons/nicktoons/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F149.0.0.0+Safari%2F537.36
 #EXTINF:-1 tvg-id="Nickelodeon.se@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="se" tvg-language="sv" group-title="کارتون انگلیسی و سایر" tvg-chno="3242",Nickelodeon [SE] (1080p)
 http://edge02.cdn.omxx.net/live/se/se/nickelodeon/nickelodeon/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.es@HD" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="es" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3243",Nickelodeon [ES] (1080p)
+#EXTINF:-1 tvg-id="Nickelodeon.es@HD" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="es" tvg-language="es" group-title="کارتون انگلیسی و سایر" tvg-chno="3243",Nickelodeon [ES] (720p)
 http://edge02.cdn.omxx.net/live/es/es/unit/nickelodeon/index.m3u8
 #EXTINF:-1 tvg-id="Nickelodeon.it" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.it@SD" tvg-chno="3244",Nickelodeon [IT] (720p)
 http://edge02.cdn.omxx.net/live/it/it/unit/nickelodeon/index.m3u8
-#EXTINF:-1 tvg-id="Nickelodeon.no@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="no" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3245",Nickelodeon [NO] (1080p)
+#EXTINF:-1 tvg-id="Nickelodeon.no@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Nickelodeon_2009_logo.svg/960px-Nickelodeon_2009_logo.svg.png" tvg-country="no" tvg-language="en" group-title="کارتون انگلیسی و سایر" tvg-chno="3245",Nickelodeon [NO] (720p)
 http://edge02.cdn.omxx.net/live/no/no/nickelodeon/nickelodeon_hd/index.m3u8
 #EXTINF:-1 tvg-id="Nickelodeon.fr" tvg-logo="https://i.imgur.com/E84jnP8.png" tvg-country="fr" tvg-language="fr" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="Nickelodeon.fr@SD" tvg-chno="3246",Nickelodeon [FR] (720p)
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon/live.livx/playlist.m3u8
@@ -361,7 +361,7 @@ https://dl74gpgmnb7i8.cloudfront.net/pocketwatch_GameOn.m3u8
 http://185.227.34.179:8080/jimjam/index.m3u8
 #EXTINF:-1 tvg-id="RadostMoya.ru@SD" tvg-logo="https://i.imgur.com/B5FA62o.png" tvg-country="ru" tvg-language="ru" group-title="کارتون انگلیسی و سایر" tvg-chno="3271",Radost Moya (576p)
 https://radm.mediacdn.ru/cdn/radost/playlist_sdhigh.m3u8
-#EXTINF:-1 tvg-id="RaiYoyo.it" tvg-logo="https://i.imgur.com/9gCxiDy.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="RaiYoyo.it@SD" tvg-chno="3272",Rai Yoyo (576p)
+#EXTINF:-1 tvg-id="RaiYoyo.it" tvg-logo="https://i.imgur.com/9gCxiDy.png" tvg-country="it" tvg-language="it" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="RaiYoyo.it@SD" tvg-chno="3272",Rai Yoyo (1080p)
 http://edge02.cdn.omxx.net/live/it/it/unit/rai-yoyo/index.m3u8
 #EXTINF:-1 tvg-id="RiC.de" tvg-logo="https://i.imgur.com/4wMZ8Em.png" tvg-country="de" tvg-language="de" group-title="کارتون انگلیسی و سایر" x-original-tvg-id="RiC.de@SD" tvg-chno="3273",RiC (1080p)
 https://rictv.iptv-playoutcenter.de/rictv/rictv-web/playlist.m3u8

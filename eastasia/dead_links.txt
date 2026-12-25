@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 529
+# count: 536
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -556,6 +556,16 @@ http://117.156.28.119/270000001111/1110000146/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
+HLAJ-DTV (352p)
+https://wowza.jejumbc.com/live/tv_jejumbc/playlist.m3u8
+http_error: HTTP 404
+last_success: 2026-12-25T07:35:22.819373+00:00
+
+HLAN-DTV (480p)
+https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8
+restricted: HTTP 403
+last_success: 2026-12-25T07:35:22.411666+00:00
+
 HLAQ-DTV (1080p)
 http://123.254.93.7:1935/tvlive/livestream2/playlist.m3u8
 timeout: Request timed out
@@ -625,6 +635,11 @@ Hunan Politics & Law Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8
 restricted: HTTP 403
 last_success: unknown
+
+Hunan Politics & Law Channel
+https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-25T07:35:01.108486+00:00
 
 Hunan Womens Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_349.m3u8
@@ -733,7 +748,7 @@ last_success: unknown
 
 Jiangsu Sports & Leisure Channel (576p)
 http://183.207.248.71/gitv/live1/G_JSTY/G_JSTY
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 Jiangsu Sports & Leisure Channel (576p)
@@ -843,7 +858,7 @@ last_success: unknown
 
 Jilin Movie Channel
 https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8
-timeout: Request timed out
+http_error: HTTP 567
 last_success: unknown
 
 Jilin Rural Channel
@@ -1501,6 +1516,11 @@ http://70.39.201.210/gatt/?[redacted]
 http_error: HTTP 502
 last_success: unknown
 
+Videoland Sports
+http://70.39.201.210/gatt/?[redacted]
+timeout: Request timed out
+last_success: 2026-12-25T07:35:57.420257+00:00
+
 Workpoint TV
 https://lb1-live-mv.v2h-cdn.com/hls/ffcb/gbinrvp/gbinrvp.m3u8
 restricted: HTTP 403
@@ -1570,6 +1590,16 @@ Yanbian Satellite TV (720p)
 http://scgctvshow.sctv.com/hdlive/kangba/1.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
+
+Yichang Sanxia General Channel
+https://liveplay.ycrmt.cn/sxgd/zhpd.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T07:35:41.982966+00:00
+
+Yichang Sanxia Travel & Life Channel
+https://liveplay.ycrmt.cn/sxgd/lysh.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T07:34:58.129298+00:00
 
 You Man Cartoon Channel (576p)
 http://183.207.249.15/PLTV/4/224/3221225933/index.m3u8
@@ -1745,6 +1775,11 @@ last_success: unknown
 http://220.180.110.101:8083/videos/live/33/59/NC7XQdEveyncq/NC7XQdEveyncq.m3u8
 timeout: Request timed out
 last_success: unknown
+
+余姚姚江文化 (576p)
+https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-25T07:36:16.820406+00:00
 
 内蒙古卫视 (576p)
 http://117.169.120.140:8080/live/neimenggustv/.m3u8

@@ -1,14 +1,15 @@
-OK: 4941 channels
-Added: 0 | Removed: 1 | Unavailable links: 2472
-URL changes: 232 | Quality up/down: 2/0 | Recovered: 5
-Checked now: 781 | Cached successes: 6468 | Dead backoff: 1705
-Retained unverified: 0
-Channels with manual alternative: 1019
-Raw-IP published: 598 (http: 598)
+OK: 4939 channels
+Added: 0 | Removed: 3 | Unavailable links: 2542
+URL changes: 242 | Quality up/down: 64/53 | Recovered: 1
+Checked now: 6919 | Cached successes: 280 | Dead backoff: 1754
+Retained unverified: 45
+Channels with manual alternative: 1010
+Raw-IP published: 593 (http: 593)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 3967 (no candidate: 3530 | no healthy candidate: 436 | candidate taken: 1 | primary unhealthy: 0)
+Without alternative: 3975 (no candidate: 3492 | no healthy candidate: 437 | candidate taken: 1 | primary unhealthy: 45)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-EPG: 2233/4941 covered (45.2%) | Missing: 2708 | Rewritten IDs: 701
+At risk: 45 published links failing now — ADN TV [CL] (1080p) (http_error), ANTENNA 2000s Movies (http_error), ANTENNA Cartoons (http_error)
+EPG: 2413/4939 covered (48.9%) | Missing: 2526 | Rewritten IDs: 701
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=3 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0 | Quality attrs fixed: 2
@@ -23,13 +24,13 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   esport -poker: 19
   موزیک انگلیسی و سایر: 404
   موزیک راک و کلاسیک: 118
-  فیلم وسریال انگلیسی-سایر: 480
+  فیلم وسریال انگلیسی-سایر: 479
   فیلم اکشن: 18
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2549
+  سرگرمی انگلیسی و سایر: 2548
   کارتون انگلیسی و سایر: 227
   مستند وعلمی انگلیسی-سایر زبان ها: 186
   سبک زندگی، آشپزی و سفر: 139
   حیوانات و طبیعت: 13
   سایر: 16
-Published: 2026-12-25T13:08:26.640710+00:00
+Published: 2026-12-25T14:15:55.082895+00:00
