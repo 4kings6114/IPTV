@@ -62,3 +62,4 @@ desktop/vendor/vlc/**
 /epg/suggestions.json
 /epg/gap_probe.json
 /epg/bbc_schedule_probe.json
+/epg/alias_verify.json
