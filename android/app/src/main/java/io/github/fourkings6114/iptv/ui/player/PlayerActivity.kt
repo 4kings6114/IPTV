@@ -2303,6 +2303,11 @@ private fun PlayerRoot(
     }
 
     var hudBufferText by remember { mutableStateOf("") }
+    // Localized HUD labels resolved in composition (tr() is @Composable; the ticker
+    // effect below runs outside composition and must only use plain strings).
+    val hudBufferLabel = tr("بافر", "Buffer")
+    val hudBehindLabel = tr("عقب از زنده", "Behind live")
+    val hudStallsLabel = tr("توقف‌ها", "Stalls")
 
     // v0.6.6 HUD buffer-health line, refreshed every second while the HUD is visible.
     LaunchedEffect(player, showCodecHud, telemetry.rebufferCount) {
@@ -2323,9 +2328,9 @@ private fun PlayerRoot(
                     -1L
                 }
                 val parts = ArrayList<String>(3)
-                parts.add("${tr("بافر", "Buffer")} ${bufferedSec}s")
-                if (behindSec >= 0L) parts.add("${tr("عقب از زنده", "Behind live")} ${behindSec}s")
-                parts.add("${tr("توقف‌ها", "Stalls")} ${telemetry.rebufferCount}")
+                parts.add("$hudBufferLabel ${bufferedSec}s")
+                if (behindSec >= 0L) parts.add("$hudBehindLabel ${behindSec}s")
+                parts.add("$hudStallsLabel ${telemetry.rebufferCount}")
                 parts.joinToString(" · ")
             }.getOrDefault("")
             delay(1_000L)
