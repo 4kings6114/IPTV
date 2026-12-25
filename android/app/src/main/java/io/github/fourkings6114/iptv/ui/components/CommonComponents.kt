@@ -260,7 +260,6 @@ fun MirrorBadge(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
 private val geoNameFlag = Regex("\\[\\s*geo[- ]?blocked\\s*\\]", RegexOption.IGNORE_CASE)
 private val not24x7NameFlag = Regex("\\[\\s*not\\s*24\\s*/?\\s*7\\s*\\]", RegexOption.IGNORE_CASE)
 
@@ -284,6 +283,7 @@ fun HonestFlagBadge(label: String) {
     }
 }
 
+@Composable
 fun CatchupBadge() {
     val palette = LocalOledPalette.current
     Box(
