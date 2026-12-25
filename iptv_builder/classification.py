@@ -647,7 +647,7 @@ def prepare_channels(
         elif (
             manual
             and not override.get("group")
-            and language_code(language) == "fa"
+            and (language_code(language) if language else infer_language(channel.name, "")) == "fa"
             and is_provincial(channel.name, channel.channel_id)
         ):
             # A manual group-title must not scatter provincial networks away
