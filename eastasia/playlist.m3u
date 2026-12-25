@@ -405,95 +405,97 @@ http://3bb.engatetv.com:25461/hstn/line/147
 https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8
 #EXTINF:-1 tvg-id="XiamenStarTVChina.cn@SD" tvg-logo="https://i.imgur.com/vDwOXvz.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8198",Xiamen Star TV China
 http://ip1.xiaomidadi.cn:8004/pull/7PXtTuHrH6KsOblC/hls.m3u8
-#EXTINF:-1 tvg-id="XizangTVChinese.cn@SD" tvg-logo="https://i.imgur.com/V0v3ST5.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8199",Xizang TV Chinese
+#EXTINF:-1 tvg-id="XinjiangTV3.cn@SD" tvg-logo="https://i.imgur.com/l8S5qQB.png" tvg-country="cn" tvg-language="kaz" group-title="چین" tvg-chno="8199",Xinjiang TV 3
+https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
+#EXTINF:-1 tvg-id="XizangTVChinese.cn@SD" tvg-logo="https://i.imgur.com/V0v3ST5.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8200",Xizang TV Chinese
 https://pili-live-hls-zdzz-tv.zzxwcm.cn/zdzz-tv/nqzh.m3u8
-#EXTINF:-1 tvg-id="XizangTVTibetan.cn@SD" tvg-logo="https://i.imgur.com/NtvfnVV.png" tvg-country="cn" tvg-language="bod" group-title="چین" tvg-chno="8200",Xizang TV Tibetan
+#EXTINF:-1 tvg-id="XizangTVTibetan.cn@SD" tvg-logo="https://i.imgur.com/NtvfnVV.png" tvg-country="cn" tvg-language="bod" group-title="چین" tvg-chno="8201",Xizang TV Tibetan
 https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8
-#EXTINF:-1 tvg-id="YanbianCineseComprehensiveChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/ybtv2.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8201",Yanbian Cinese Comprehensive Channel
+#EXTINF:-1 tvg-id="YanbianCineseComprehensiveChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/ybtv2.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8202",Yanbian Cinese Comprehensive Channel
 https://srs.iybtv.cn/video/YBTV11/index.m3u8
-#EXTINF:-1 tvg-id="YichangSanxiaGeneralChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/ycsxggpd.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8202",Yichang Sanxia General Channel
+#EXTINF:-1 tvg-id="YichangSanxiaGeneralChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/ycsxggpd.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8203",Yichang Sanxia General Channel
 https://liveplay.ycrmt.cn/sxgd/zhpd.m3u8
-#EXTINF:-1 tvg-id="YichangSanxiaTravelLifeChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/ycsxlysh.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8203",Yichang Sanxia Travel & Life Channel
+#EXTINF:-1 tvg-id="YichangSanxiaTravelLifeChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/ycsxlysh.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8204",Yichang Sanxia Travel & Life Channel
 https://liveplay.ycrmt.cn/sxgd/lysh.m3u8
-#EXTINF:-1 tvg-id="ZabbChannel.th@SD" tvg-logo="https://i.imgur.com/4TMtUjW.png" tvg-country="th" tvg-language="th" group-title="تایلند" tvg-chno="8204",Zabb Channel (720p)
+#EXTINF:-1 tvg-id="ZabbChannel.th@SD" tvg-logo="https://i.imgur.com/4TMtUjW.png" tvg-country="th" tvg-language="th" group-title="تایلند" tvg-chno="8205",Zabb Channel (720p)
 https://vdo.plathong.net/flash7057/flash7057/playlist.m3u8
-#EXTINF:-1 tvg-id="ZhejiangInternationalChannel.cn@SD" tvg-logo="https://i.imgur.com/XOL1Hph.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8205",Zhejiang International Channel
+#EXTINF:-1 tvg-id="ZhejiangInternationalChannel.cn@SD" tvg-logo="https://i.imgur.com/XOL1Hph.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8206",Zhejiang International Channel
 https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8206",上虞1新闻综合 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8207",上虞1新闻综合 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8207",上虞3新商都 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8208",上虞3新商都 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8208",上虞經濟文化 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8209",上虞經濟文化 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8209",之江纪录
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8210",之江纪录
 https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8210",余姚姚江文化 (576p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8211",余姚姚江文化 (576p)
 https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8211",余姚新闻综合 (576p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8212",余姚新闻综合 (576p)
 https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8212",兴隆综合
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8213",兴隆综合
 https://jwcdnqx.hebyun.com.cn/live/xlzh/1500k/tzwj_video.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8213",农安新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8214",农安新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/naxw/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8214",前郭综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8215",前郭综合 [Geo-blocked]
 https://stream2.jlntv.cn/qg/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8215",吉林市新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8216",吉林市新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/jilin1/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8216",四平新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8217",四平新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/sptv/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8217",嵊州综合 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8218",嵊州综合 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8218",延边新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8219",延边新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/jlyb/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8219",新昌休闲影视 (1080p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8220",新昌休闲影视 (1080p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8220",新昌新聞綜合 (1080p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8221",新昌新聞綜合 (1080p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8221",松原新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8222",松原新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/sytv/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8222",武进新闻 (576p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8223",武进新闻 (576p) [Not 24/7]
 https://live.wjyanghu.com/live/CH1.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8223",武进生活 (576p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8224",武进生活 (576p) [Not 24/7]
 https://live.wjyanghu.com/live/CH2.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8224",江津新闻综合 (480p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8225",江津新闻综合 (480p)
 http://222.179.155.21:1935/ch1.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8225",江津经济生活 (480p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8226",江津经济生活 (480p)
 http://222.179.155.21:1935/ch0.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8226",浙江国际
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8227",浙江国际
 https://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8227",浙江教科
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8228",浙江教科
 https://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8228",浙江新闻
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8229",浙江新闻
 https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8229",浙江民生
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8230",浙江民生
 https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8230",浙江经济
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8231",浙江经济
 https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8231",浙江钱江
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8232",浙江钱江
 https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8232",白山新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8233",白山新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/baishan1/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8233",福州广播电视台新闻综合频道 (FZTV-1) (1080p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8234",福州广播电视台新闻综合频道 (FZTV-1) (1080p)
 https://live.zohi.tv/video/s10001-fztv-1/index.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8234",福州广播电视台都市生活频道 (FZTV-3) (1080p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8235",福州广播电视台都市生活频道 (FZTV-3) (1080p)
 https://live.zohi.tv/video/s10001-fztv-3/index.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8235",福州电视台少儿频道 (FZTV-少儿) (1080p)
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" tvg-chno="8236",福州电视台少儿频道 (FZTV-少儿) (1080p)
 https://live.zohi.tv/video/s10001-fztv-4/index.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8236",荣昌综合 (404p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8237",荣昌综合 (404p) [Not 24/7]
 http://183.64.181.25:40023/rongchang01.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8237",萧山新闻综合 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8238",萧山新闻综合 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8238",蕭山生活頻道 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8239",蕭山生活頻道 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8239",辽源新闻综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8240",辽源新闻综合 [Geo-blocked]
 https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8240",通化新闻 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8241",通化新闻 [Geo-blocked]
 https://stream2.jlntv.cn/tonghua1/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8241",长春综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8242",长春综合 [Geo-blocked]
 https://stream2.jlntv.cn/jlcc/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8242",集安综合 [Geo-blocked]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-geo="1" tvg-chno="8243",集安综合 [Geo-blocked]
 https://stream2.jlntv.cn/ja/sd/live.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8243",靖江新闻綜合 (480p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8244",靖江新闻綜合 (480p) [Not 24/7]
 http://visit.jjbctv.com:1935/live/xwzhmb/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8244",餘姚姚江文化 (576p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8245",餘姚姚江文化 (576p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXyuyao2/720p.m3u8

@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 530
+# count: 529
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -233,7 +233,7 @@ last_success: unknown
 
 CNNj (1080p)
 http://103.255.250.188:5002/cs16.m3u8?[redacted]
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 CTi Entertainment
@@ -243,7 +243,7 @@ last_success: unknown
 
 CTi Variety (720p)
 http://23.237.10.66:16372
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 CTS News
@@ -268,7 +268,7 @@ last_success: unknown
 
 Disney Channel
 http://103.255.250.188:5002/bs24.m3u8?[redacted]
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 Documentary Humanities Channel (1080p)
@@ -588,7 +588,7 @@ last_success: unknown
 
 HLKU-DTV (360p)
 https://stream.bsmbc.com/livetv/BusanMBC_TV_onairstream/playlist.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 HLQS-DTV (540p)
@@ -843,7 +843,7 @@ last_success: unknown
 
 Jilin Movie Channel
 https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8
-http_error: HTTP 567
+timeout: Request timed out
 last_success: unknown
 
 Jilin Rural Channel
@@ -1003,7 +1003,7 @@ last_success: unknown
 
 MTV
 http://103.255.250.188:5002/cs18.m3u8?[redacted]
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 Nanchang News & Generalist Channel
@@ -1540,11 +1540,6 @@ Xinjiang TV 3
 http://110.153.180.106:55555/out_2/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-Xinjiang TV 3
-https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-24T18:03:13.405347+00:00
 
 Xizang TV Tibetan (720p)
 http://php.jdshipin.com:8880/xztv.php?[redacted]

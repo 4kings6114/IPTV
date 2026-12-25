@@ -1,12 +1,12 @@
-OK: 245 channels
-Added: 0 | Removed: 0 | Unavailable links: 530
-URL changes: 8 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 341 | Cached successes: 309 | Dead backoff: 190
+OK: 246 channels
+Added: 0 | Removed: 0 | Unavailable links: 529
+URL changes: 8 | Quality up/down: 0/0 | Recovered: 1
+Checked now: 338 | Cached successes: 310 | Dead backoff: 192
 Retained unverified: 0
-Channels with manual alternative: 37
+Channels with manual alternative: 38
 Raw-IP published: 42 (http: 42)
 Without alternative: 208 (no candidate: 195 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 53/245 covered (21.6%) | Missing: 192 | Rewritten IDs: 24
+EPG: 53/246 covered (21.5%) | Missing: 193 | Rewritten IDs: 24
 EPG suggestions: 4 pending manual aliases (e.g. KBS World (576p) → KBS.WORLD.HD.jp|KBS.World.hk)
 Source scores: 7 evaluated | watch=0 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
@@ -14,7 +14,7 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایوان: 11
   مغولستان: 5
   هنگ‌کنگ: 10
-  چین: 94
+  چین: 95
   ژاپن: 12
   کرهٔ جنوبی: 53
-Published: 2026-12-25T12:39:47.751383+00:00
+Published: 2026-12-25T13:08:26.665506+00:00
