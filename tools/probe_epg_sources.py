@@ -107,6 +107,8 @@ def probe_schedule_pages(now):
         "iranintl_live": "https://www.iranintl.com/live",
         "manoto_dayschedule": f"https://www.manototv.com/dayschedule?day={TODAY}",
         "manoto_schedule": "https://www.manototv.com/schedule",
+        "manoto_apex": "https://manototv.com/schedule",
+        "manoto_http": "http://www.manototv.com/schedule",
         "persiana_home": "https://www.persianagroup.tv/",
         "persiana_schedule_guess": "https://www.persianagroup.tv/schedule",
     }
@@ -196,12 +198,117 @@ def probe_uncovered(now):
         return {"error": f"{type(exc).__name__}: {exc}", "report_type": type(report).__name__}
 
 
+
+def _segments(body, needle, before=1000, after=1600, count=2):
+    """HTML windows around the first occurrences of ``needle``."""
+    out = []
+    start = 0
+    while len(out) < count:
+        idx = body.find(needle, start)
+        if idx < 0:
+            break
+        out.append(body[max(0, idx - before): idx + after])
+        start = idx + len(needle)
+    return out
+
+
+def _page_probe(url):
+    entry = {"url": url}
+    try:
+        status, headers, body = _get(url)
+        entry["status"] = status
+        entry["content_type"] = headers.get("Content-Type", "")
+        entry["bytes"] = len(body)
+        return entry, body
+    except Exception as exc:  # noqa: BLE001
+        entry["error"] = f"{type(exc).__name__}: {exc}"
+        return entry, ""
+
+
+def probe_intl_pages(now):
+    """HTML structure of the Iran International / Afghanistan Intl schedules.
+
+    Both broadcasters publish the same styled day grid (Tehran/Kabul and
+    London clock times, programme title, duration). We need the raw markup
+    windows to write a parser against the real thing, plus any JSON-ish
+    title payloads the RSC streaming format embeds.
+    """
+    out = {}
+    pages = {
+        "iranintl_tvschedule": "https://www.iranintl.com/tvschedule",
+        "afintl_tvschedule": "https://www.afintl.com/tvschedule",
+        "afintl_live": "https://www.afintl.com/live",
+    }
+    for name, url in pages.items():
+        entry, body = _page_probe(url)
+        if body:
+            entry["rsc_pushes"] = body.count("self.__next_f.push")
+            entry["duration_hits"] = len(re.findall(r"\d{2}:\d{2}h", body))
+            entry["heading_segments"] = _segments(body, "جدول پخش", count=1)
+            entry["title_segments"] = _segments(body, "پوشش ویژه خبری", count=1) or _segments(
+                body, "مدار", count=1
+            )
+            m = re.search(r"\d{2}:\d{2}h", body)
+            if m:
+                entry["duration_segment"] = body[max(0, m.start() - 1000): m.start() + 1600]
+            entry["json_titles"] = re.findall(r'"(?:title|name)"\s*:\s*"([^"]{2,60})"', body)[:20]
+            entry["hrefs_sample"] = re.findall(r'href="([^"]{1,120})"', body)[:25]
+        out[name] = entry
+    return out
+
+
+def probe_persiana(now):
+    """Official Persiana site + API shapes for the channels with no EPG."""
+    out = {}
+    # Homepage(s): collect schedule/channel links the site itself advertises.
+    for name, url in (
+        ("apex_home", "https://persianagroup.tv/"),
+        ("apex_home_fa", "https://persianagroup.tv/?lang=fa"),
+    ):
+        entry, body = _page_probe(url)
+        if body:
+            hrefs = re.findall(r'href="([^"]{1,160})"', body)
+            entry["interesting_hrefs"] = [
+                h for h in hrefs
+                if any(k in h.lower() for k in ("sched", "channel", "guide", "epg", "program"))
+            ][:40]
+            entry["all_hrefs_sample"] = hrefs[:25]
+            entry["api_refs"] = sorted(
+                set(re.findall(r"https?://[A-Za-z0-9.-]*api[A-Za-z0-9./_-]*", body))
+            )[:15]
+            entry["first_800"] = body[:800]
+        out[name] = entry
+    # API guesses: the community feeds read persianagroup.com/api/v1/home;
+    # check what it returns today and whether the new .tv host mirrors it.
+    for name, url in (
+        ("api_com_home", "https://persianagroup.com/api/v1/home"),
+        ("api_tv_home", "https://persianagroup.tv/api/v1/home"),
+        ("api_tv_channels", "https://persianagroup.tv/api/v1/channels"),
+    ):
+        entry, body = _page_probe(url)
+        if body:
+            entry["first_2500"] = body[:2500]
+            try:
+                payload = json.loads(body)
+                if isinstance(payload, dict):
+                    entry["top_keys"] = sorted(str(k) for k in payload)[:30]
+                elif isinstance(payload, list):
+                    entry["list_len"] = len(payload)
+                    entry["list_sample"] = payload[:3]
+            except Exception as exc:  # noqa: BLE001
+                entry["json_error"] = f"{type(exc).__name__}: {exc}"
+        out[name] = entry
+    return out
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     out = {"probed_at": now.isoformat(), "today": TODAY}
     for name, fn in (
         ("live_guides", probe_live_guides),
         ("schedule_pages", probe_schedule_pages),
+        ("intl_pages", probe_intl_pages),
+        ("persiana", probe_persiana),
         ("uncovered", probe_uncovered),
     ):
         try:
