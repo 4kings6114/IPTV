@@ -10,6 +10,7 @@ internal object LocalDatabaseSchema {
         createV3Tables(db)
         createV4Tables(db)
         createV5Tables(db)
+        createV6Tables(db)
     }
 
     internal fun createV1Tables(db: SQLiteDatabase) {
