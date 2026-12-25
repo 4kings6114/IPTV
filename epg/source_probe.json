@@ -1,9 +1,9 @@
 {
-  "probed_at": "2026-12-25T13:48:56.432969+00:00",
+  "probed_at": "2026-12-25T13:57:36.569392+00:00",
   "today": "2026-12-25",
   "live_guides": {
     "telewebion": {
-      "bytes": 369120,
+      "bytes": 382162,
       "first_400": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv><channel id=\"AbadanTV.ir\"><display-name>AbadanTV.ir</display-name></channel><channel id=\"AflakTV.ir\"><display-name>AflakTV.ir</display-name></channel><channel id=\"AftabTV.ir\"><display-name>AftabTV.ir</display-name></channel><channel id=\"AlborzTV.ir\"><display-name>AlborzTV.ir</display-name></channel><channel id=\"AmouzeshTV.ir\"><display-name>AmouzeshTV.ir</",
       "channels": 53,
       "invalid_programmes": 0,
@@ -779,6 +779,14 @@
       "url": "https://www.manototv.com/schedule",
       "error": "HTTPError: HTTP Error 404: Not Found"
     },
+    "manoto_apex": {
+      "url": "https://manototv.com/schedule",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    "manoto_http": {
+      "url": "http://www.manototv.com/schedule",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
     "persiana_home": {
       "url": "https://www.persianagroup.tv/",
       "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.persianagroup.tv'. (_ssl.c:1011)>"
@@ -786,6 +794,266 @@
     "persiana_schedule_guess": {
       "url": "https://www.persianagroup.tv/schedule",
       "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.persianagroup.tv'. (_ssl.c:1011)>"
+    }
+  },
+  "intl_pages": {
+    "iranintl_tvschedule": {
+      "url": "https://www.iranintl.com/tvschedule",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 182466,
+      "rsc_pushes": 2,
+      "duration_hits": 0,
+      "heading_segments": [
+        "t src=\"/_next/static/immutable/chunks/3ds0i7cbmsx33.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/1tb5c2zignaz6.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/39q9yopf3liei.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0f-hgutve8wwp.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/1qdz26g61ak-h.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0t5zvfnl-s871.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0nu744buxsjm9.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0a4p57pklgi0g.js\" async=\"\"></script><link rel=\"preload\" href=\"/_next/static/immutable/chunks/2nlpcat0msiqf.css\" as=\"style\"/><link rel=\"preload\" href=\"/_next/static/immutable/chunks/1rb6pyzc6hcxy.css\" as=\"style\"/><link rel=\"preload\" href=\"https://www.googletagmanager.com/gtag/js?id=G-MEHC4MK35X\" as=\"script\"/><meta name=\"theme-color\" content=\"#000d4d\"/><meta name=\"next-size-adjust\" content=\"\"/><title>جدول پخش | Iran International</title><link rel=\"manifest\" href=\"/manifest.webmanifest\"/><meta name=\"keywords\" content=\"خبر, تحلیل, ایران, خلیج فارس, حقوق بشر, زنان, ارتباط مستقیم, چشم انداز, خبرهای جهان, خبرهای منطقه, خاورمیانه, سوریه, عراق, بریتانیا, تلویزیون, شبکه‌های اجتماعی, گالری تصاویر, مرور نشریات, خبرهای ورزشی, خامنه ای, روحانی, انتخابات, ایالات متحده, بیروت, سینما, مستند, یمن, اقلیتها, سیاسی, زندانیان, تلگرام، توئیتر، فیس بوک، مهاجران، خبرنگار, فن آوری، جشنواره, گزارش, رپورتاژ,ادبیات, شعر, پوشش زنده, نظرسنجی, کم آبی, بحران, خبر فوری, محیط زیست، اخبار اقتصادی، قیمت ارز، قیمت دلار، قیمت سکه، شاخص بورس، شاخص سهام، رئیسی\"/><link rel=\"canonical\" href=\"https://www.iranintl.com/tvschedule\"/><meta name=\"google-adsense-account\" content=\"ca-pub-7753790121110564\"/><link rel=\"icon\" href=\"/favicon.ico?favicon.2-xfk85lemjcd.ico\" sizes=\"48x48\" type=\"image/x-icon\"/><script src=\"/_next/static/immutable/chunks/0c0hxoamwjsbw.js\" noModule=\"\"></script></head><body><div hidden=\"\"><!--$--><!--/$--></div><!--&--><script>(self.__next_s=self.__next_s||[]).push([0,{\"children\":\"window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag(\\\"consent\\\",\\\"default\\\",{analytics_storage:\\\"denied\\\",ad_storage:\\\"denied\\\",ad_user_data:\\\"denied\\\",ad_personalization:\\\"denied\\\",personalization_storage:\\\"denied\\\",functionality_storage:\\\"granted\\\",security_storage:\\\"granted\\\",wait_for_update:500});gtag(\\\"set\\\",\\\"url_passthrough\\\",false);gtag(\\\"set\\\",\\\"ads_data_redaction\\\",true);\",\"id\":\"consent-default\"}])</script><div class=\"rIun6a_top rIun6a_topWithDateTime\"><div class=\"rIun6a_topCo"
+      ],
+      "title_segments": [
+        "-icon\\\"}],[\\\"$\\\",\\\"$L4f\\\",\\\"6\\\",{}]]\\n23:null\\n1e:C\\n1b:C\\n1d:C\\n13:C\\n9:C\\n20:37873\\n1f:37849\\n\"])</script><script>self.__next_f.push([1,\"50:\\\"/_next/static/immutable/chunks/0a4p57pklgi0g.js\\\"\\n51:\\\"BroadcastSchedule\\\"\\n52:I[263398,[\\\"$24\\\",\\\"$25\\\",\\\"$26\\\",\\\"$27\\\",\\\"$28\\\",\\\"$29\\\",\\\"$2a\\\",\\\"$2b\\\",\\\"$2c\\\",\\\"$2d\\\",\\\"$50\\\"],\\\"$51\\\"]\\n21:[\\\"$\\\",\\\"div\\\",null,{\\\"className\\\":\\\"page\\\",\\\"children\\\":[\\\"$\\\",\\\"$L52\\\",null,{\\\"scheduleData\\\":[{\\\"date\\\":\\\"2026-12-25T00:00:00.000Z\\\",\\\"items\\\":[{\\\"broadcastTime\\\":\\\"2026-12-25T00:30:00Z\\\",\\\"duration\\\":\\\"00:45:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.402372\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"IITV News (42’)\\\",\\\"id\\\":\\\"programme.iitv.2972\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"خبر\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T01:15:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.403008\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - IITV (2026)\\\",\\\"id\\\":\\\"programme.iitv.2936\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"پوشش ویژه خبری\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T01:30:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.402373\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"IITV News (12’)\\\",\\\"id\\\":\\\"programme.iitv.2970\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"خبر\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T03:15:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.403011\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - IITV (2026)\\\",\\\"id\\\":\\\"programme.iitv.2936\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"پوشش ویژه خبری\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T03:30:00Z\\\",\\\"duration\\\":\\\"00:45:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.402332\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"IITV News (42’)\\\",\\\"id\\\":\\\"programme.iitv.2972\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"خبر\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T04:15:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.403012\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - IITV (2026)\\\",\\\"id\\\":\\\"programme.iitv.2936\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"پوشش ویژه خبری\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T04:30:00Z\\\",\\\"duration\\\":\\\"00:30:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.402333\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"IITV News (26’)\\\",\\\"id\\\":\\\"programme.iitv.2971\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"خبر\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T05:00:00Z\\\",\\\"duration\\\":\\\"00:30:00:00\\\",\\\"id\\\":\\\"btsschedule.iitv.402789\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"Fereydoun\\\",\\\"id\\\":\\\"progra"
+      ],
+      "json_titles": [],
+      "hrefs_sample": [
+        "/_next/static/immutable/chunks/0vfh8zvfdaja3.css",
+        "/_next/static/immutable/chunks/16zb288f3f0z7.css",
+        "/_next/static/immutable/chunks/44cvmzbso6ng_.css",
+        "/_next/static/immutable/chunks/1py1o_yg2-ubf.css",
+        "/_next/static/immutable/chunks/147k-_9l9bsm6.css",
+        "/_next/static/immutable/chunks/0bbqvx1tn5l39.css",
+        "/_next/static/immutable/chunks/2sdxxyokwb4sj.js",
+        "/_next/static/immutable/chunks/2nlpcat0msiqf.css",
+        "/_next/static/immutable/chunks/1rb6pyzc6hcxy.css",
+        "https://www.googletagmanager.com/gtag/js?id=G-MEHC4MK35X",
+        "/manifest.webmanifest",
+        "https://www.iranintl.com/tvschedule",
+        "/favicon.ico?favicon.2-xfk85lemjcd.ico",
+        "/ar",
+        "/en",
+        "/",
+        "/vod",
+        "/live",
+        "/radio",
+        "/iran",
+        "/world",
+        "/human-rights",
+        "/javidnaman",
+        "/special-report",
+        "/sport"
+      ]
+    },
+    "afintl_tvschedule": {
+      "url": "https://www.afintl.com/tvschedule",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 202049,
+      "rsc_pushes": 2,
+      "duration_hits": 0,
+      "heading_segments": [
+        "t src=\"/_next/static/immutable/chunks/27i0276thcibs.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/1h0wqrz_uxba-.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/39q9yopf3liei.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/1c_wvy3j4w3hp.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/1qdz26g61ak-h.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0t5zvfnl-s871.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/0nu744buxsjm9.js\" async=\"\"></script><script src=\"/_next/static/immutable/chunks/19m5b9wc75_po.js\" async=\"\"></script><link rel=\"preload\" href=\"/_next/static/immutable/chunks/2nlpcat0msiqf.css\" as=\"style\"/><link rel=\"preload\" href=\"/_next/static/immutable/chunks/1rb6pyzc6hcxy.css\" as=\"style\"/><link rel=\"preload\" href=\"https://www.googletagmanager.com/gtag/js?id=G-L5CMF5MBGH\" as=\"script\"/><meta name=\"theme-color\" content=\"#000d4d\"/><meta name=\"next-size-adjust\" content=\"\"/><title>جدول پخش | Afghanistan International</title><link rel=\"manifest\" href=\"/manifest.webmanifest\"/><meta name=\"keywords\" content=\"خبر, تحلیل, افغانستان, خلیج فارس, حقوق بشر, زنان, ارتباط مستقیم, چشم انداز, خبرهای جهان, خبرهای منطقه, خاورمیانه, سوریه, عراق, بریتانیا, تلویزیون, شبکه‌های اجتماعی, گالری تصاویر, مرور نشریات, خبرهای ورزشی, خامنه ای, روحانی, انتخابات, ایالات متحده, بیروت, سینما, مستند, یمن, اقلیتها, سیاسی, زندانیان, تلگرام، توئیتر، فیس بوک، مهاجران، خبرنگار, فن آوری، جشنواره, گزارش, رپورتاژ,ادبیات, شعر, پوشش زنده, نظرسنجی, کم آبی, بحران, خبر فوری, محیط زیست\"/><link rel=\"canonical\" href=\"https://www.afintl.com/tvschedule\"/><meta name=\"google-adsense-account\" content=\"ca-pub-7753790121110564\"/><link rel=\"icon\" href=\"/favicon.ico?favicon.2-xfk85lemjcd.ico\" sizes=\"48x48\" type=\"image/x-icon\"/><script src=\"/_next/static/immutable/chunks/0c0hxoamwjsbw.js\" noModule=\"\"></script></head><body><div hidden=\"\"><!--$--><!--/$--></div><!--&--><script>(self.__next_s=self.__next_s||[]).push([0,{\"children\":\"window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag(\\\"consent\\\",\\\"default\\\",{analytics_storage:\\\"denied\\\",ad_storage:\\\"denied\\\",ad_user_data:\\\"denied\\\",ad_personalization:\\\"denied\\\",personalization_storage:\\\"denied\\\",functionality_storage:\\\"granted\\\",security_storage:\\\"granted\\\",wait_for_update:500});gtag(\\\"set\\\",\\\"url_passthrough\\\",false);gtag(\\\"set\\\",\\\"ads_data_redaction\\\",true);\",\"id\":\"consent-default\"}])</script><div class=\"rIun6a_top rIun6a_topWithDateTime\"><div class=\"rIun6a_topContainer\"><time class=\"rIun6a_dateTime\"> </time><nav class=\"rIun6a_"
+      ],
+      "title_segments": [
+        "e\\\",\\\"6\\\",{}]]\\n23:null\\n1e:C\\n1b:C\\n1d:C\\n13:C\\n9:C\\n20:36384\\n1f:36360\\n\"])</script><script>self.__next_f.push([1,\"4f:\\\"/_next/static/immutable/chunks/19m5b9wc75_po.js\\\"\\n50:\\\"BroadcastSchedule\\\"\\n51:I[263398,[\\\"$24\\\",\\\"$25\\\",\\\"$26\\\",\\\"$27\\\",\\\"$28\\\",\\\"$29\\\",\\\"$2a\\\",\\\"$2b\\\",\\\"$2c\\\",\\\"$2d\\\",\\\"$4f\\\"],\\\"$50\\\"]\\n21:[\\\"$\\\",\\\"div\\\",null,{\\\"className\\\":\\\"page\\\",\\\"children\\\":[\\\"$\\\",\\\"$L51\\\",null,{\\\"scheduleData\\\":[{\\\"date\\\":\\\"2026-12-25T00:00:00.000Z\\\",\\\"items\\\":[{\\\"broadcastTime\\\":\\\"2026-12-25T00:15:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.403840\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - AITV (2026)\\\",\\\"id\\\":\\\"programme.aitv.2944\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"جهان‌نما\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T00:30:00Z\\\",\\\"duration\\\":\\\"00:30:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.403432\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"Madar Show - Live\\\",\\\"id\\\":\\\"programme.aitv.2868\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":\\\"madar-show-live\\\",\\\"title\\\":\\\"مدار\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T01:00:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.403520\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - AITV (2026)\\\",\\\"id\\\":\\\"programme.aitv.2944\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"جهان‌نما\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T01:15:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.403521\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - AITV (2026)\\\",\\\"id\\\":\\\"programme.aitv.2944\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"جهان‌نما\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T01:30:00Z\\\",\\\"duration\\\":\\\"00:30:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.401781\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"AITV News (26)\\\",\\\"id\\\":\\\"programme.aitv.2994\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"خبر\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T02:00:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.403378\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - AITV (2026)\\\",\\\"id\\\":\\\"programme.aitv.2944\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"جهان‌نما\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T02:15:00Z\\\",\\\"duration\\\":\\\"00:15:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.403379\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"G4 News - AITV (2026)\\\",\\\"id\\\":\\\"programme.aitv.2944\\\",\\\"language\\\":\\\"farsi\\\",\\\"slug\\\":null,\\\"title\\\":\\\"جهان‌نما\\\",\\\"type\\\":\\\"programme\\\"}},{\\\"broadcastTime\\\":\\\"2026-12-25T02:30:00Z\\\",\\\"duration\\\":\\\"00:30:00:00\\\",\\\"id\\\":\\\"btsschedule.aitv.401802\\\",\\\"programme\\\":{\\\"englishTitle\\\":\\\"AITV News (26)\\\",\\\"id\\\":\\\"pr"
+      ],
+      "json_titles": [],
+      "hrefs_sample": [
+        "/_next/static/immutable/chunks/0vfh8zvfdaja3.css",
+        "/_next/static/immutable/chunks/16zb288f3f0z7.css",
+        "/_next/static/immutable/chunks/44cvmzbso6ng_.css",
+        "/_next/static/immutable/chunks/1py1o_yg2-ubf.css",
+        "/_next/static/immutable/chunks/147k-_9l9bsm6.css",
+        "/_next/static/immutable/chunks/0bbqvx1tn5l39.css",
+        "/_next/static/immutable/chunks/2sdxxyokwb4sj.js",
+        "/_next/static/immutable/chunks/2nlpcat0msiqf.css",
+        "/_next/static/immutable/chunks/1rb6pyzc6hcxy.css",
+        "https://www.googletagmanager.com/gtag/js?id=G-L5CMF5MBGH",
+        "/manifest.webmanifest",
+        "https://www.afintl.com/tvschedule",
+        "/favicon.ico?favicon.2-xfk85lemjcd.ico",
+        "/ar",
+        "/pa",
+        "/en",
+        "/",
+        "/vod",
+        "/live",
+        "/radio",
+        "/afghanistan",
+        "/world",
+        "/zavieh",
+        "/yourstories",
+        "/sport"
+      ]
+    },
+    "afintl_live": {
+      "url": "https://www.afintl.com/live",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 99482,
+      "rsc_pushes": 3,
+      "duration_hits": 0,
+      "heading_segments": [
+        "ount\" content=\"ca-pub-7753790121110564\"/><link rel=\"icon\" href=\"/favicon.ico?favicon.2-xfk85lemjcd.ico\" sizes=\"48x48\" type=\"image/x-icon\"/><script>document.querySelectorAll('body link[rel=\"icon\"], body link[rel=\"apple-touch-icon\"]').forEach(el => document.head.appendChild(el))</script><div hidden id=\"S:0\"></div><script>$RC(\"B:0\",\"S:0\")</script><div hidden id=\"S:3\"></div><script>$RC(\"B:3\",\"S:3\")</script><div hidden id=\"S:2\"><div class=\"page\"><div class=\"container\"><section><!--$--><div class=\"widget\" style=\"margin-block:0 1.5rem\"><div class=\"UpDr8q_LiveTVEmbed\"><iframe src=\"https://ott.afintl.com/tv?lang=fa\" title=\"Live TV\" width=\"100%\" frameBorder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" style=\"aspect-ratio:16 / 9;display:flex\" allowFullScreen=\"\"></iframe></div></div><!--/$--></section><section><section class=\"w9XaJG_schedule\"><header><a target=\"_blank\" href=\"https://www.afintl.com/tvschedule\"><h2 class=\"w9XaJG_scheduleTitle\">جدول پخش</h2></a></header><div class=\"w9XaJG_timeline\"><div id=\"btsschedule.aitv.401814\" class=\"w9XaJG_timelineItem w9XaJG_current\"><div class=\"w9XaJG_progress\" style=\"width:63.86%\"></div><div><div class=\"w9XaJG_time\">در حال پخش</div><div class=\"w9XaJG_time\">۱۸:۰۰</div></div><span class=\"w9XaJG_title\">خبرها</span></div><div id=\"btsschedule.aitv.401815\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۸:۴۵</time><span class=\"w9XaJG_title\">خبر ورزشی</span></div><div id=\"btsschedule.aitv.401816\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۰۰</time><span class=\"w9XaJG_title\">خبر</span></div><div id=\"btsschedule.aitv.401817\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۳۰</time><span class=\"w9XaJG_title\">خبر ورزشی</span></div><div id=\"btsschedule.aitv.403632\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401818\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/vadi-reghabat\"><span>وادی رقابت</span></a></div><div id=\"btsschedule.aitv.403441\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/special-interview\"><span>گفت‌وگوی ویژه</span></a></div><div id=\"btsschedule.aitv.401819\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۰۰</time><span class=\"w9XaJG_title\"></span></div><div id=\"btsschedule.aitv.403633\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۴۵</time><span class=\"w9XaJG_title\">جه"
+      ],
+      "title_segments": [
+        ".403441\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/special-interview\"><span>گفت‌وگوی ویژه</span></a></div><div id=\"btsschedule.aitv.401819\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۰۰</time><span class=\"w9XaJG_title\"></span></div><div id=\"btsschedule.aitv.403633\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401839\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۲:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/pa/esperne\"><span>سپړنه</span></a></div><div id=\"btsschedule.aitv.403634\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۲:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401821\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۳:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/madar-show-live\"><span>مدار</span></a></div><div id=\"btsschedule.aitv.403470\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۳:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/yare-dyar-series-1\"><span>یار دیار </span></a></div><div id=\"btsschedule.aitv.403484\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۳:۴۵</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/in-depth-view\"><span>نگاه ژرف</span></a></div><div id=\"btsschedule.aitv.403641\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۰:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/vadi-reghabat\"><span>وادی رقابت</span></a></div><div id=\"btsschedule.aitv.403400\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/madar-show-live\"><span>مدار</span></a></div><div id=\"btsschedule.aitv.403407\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/talk-of-the-day\"><span>بحث روز</span></a></div><div id=\"btsschedule.aitv.403635\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.403495\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲:۰۰</time><span class=\"w9XaJG_title\">کنسرت داوود خان در لندن</span></div><div id=\"btsschedule.aitv.403491\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲:۱۵</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/resistance-literature\"><span>ادبیات ایستادگی</span></a></div><div id=\"btsschedule.aitv.403636\" clas"
+      ],
+      "json_titles": [],
+      "hrefs_sample": [
+        "/_next/static/immutable/chunks/0vfh8zvfdaja3.css",
+        "/_next/static/immutable/chunks/16zb288f3f0z7.css",
+        "/_next/static/immutable/chunks/44cvmzbso6ng_.css",
+        "/_next/static/immutable/chunks/1py1o_yg2-ubf.css",
+        "/_next/static/immutable/chunks/147k-_9l9bsm6.css",
+        "/_next/static/immutable/chunks/2tsqbr2rnyorj.css",
+        "/_next/static/immutable/chunks/2sdxxyokwb4sj.js",
+        "/_next/static/immutable/chunks/2nlpcat0msiqf.css",
+        "/_next/static/immutable/chunks/1rb6pyzc6hcxy.css",
+        "https://www.googletagmanager.com/gtag/js?id=G-L5CMF5MBGH",
+        "/ar",
+        "/pa",
+        "/en",
+        "/",
+        "/vod",
+        "/live",
+        "/radio",
+        "/afghanistan",
+        "/world",
+        "/zavieh",
+        "/yourstories",
+        "/sport",
+        "/finance",
+        "/map",
+        "/search"
+      ]
+    }
+  },
+  "persiana": {
+    "apex_home": {
+      "url": "https://persianagroup.tv/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 63068,
+      "interesting_hrefs": [
+        "schedule.html",
+        "channels.html"
+      ],
+      "all_hrefs_sample": [
+        "assets/logos/persiana-favicon.ico",
+        "assets/logos/persiana-favicon.svg",
+        "assets/logos/persiana-favicon.png",
+        "https://persianagroup.tv/",
+        "https://persianagroup.tv/",
+        "https://persianagroup.tv/?lang=en",
+        "https://persianagroup.tv/",
+        "https://image.tmdb.org",
+        "assets/fonts/modam/ModamWeb-Regular.woff2",
+        "assets/fonts/modam/ModamWeb-Bold.woff2",
+        "assets/fonts/montserrat/Montserrat-VF-latin.woff2",
+        "assets/fonts/modam.css?v=brand90",
+        "assets/styles.css?v=brand90",
+        "assets/universe.css?v=brand90",
+        "manifest.webmanifest",
+        "assets/logos/apple-touch-180.png",
+        "assets/logos/apple-touch-167.png",
+        "assets/logos/apple-touch-152.png",
+        "assets/logos/apple-touch-120.png",
+        "/api/v1/img?u=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Fw1280%2F5C6njaciKvyZlKWUrQX7mjdl4D1.jpg",
+        "/assets/header-art/v1/small/korea.webp",
+        "live.html",
+        "live.html?view=wall",
+        "live.html?view=wall",
+        "schedule.html"
+      ],
+      "api_refs": [],
+      "first_800": "<!DOCTYPE html>\n<html lang=\"fa\" dir=\"rtl\" data-default-lang=\"fa\">\n<head>\n  <meta charset=\"UTF-8\">\n    <link rel=\"icon\" href=\"assets/logos/persiana-favicon.ico\" sizes=\"any\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/logos/persiana-favicon.svg\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"assets/logos/persiana-favicon.png\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>پرشیانا — گروه تلویزیونی · Persiana Media Group</title>\n  <link rel=\"canonical\" href=\"https://persianagroup.tv/\">\n  <link rel=\"alternate\" hreflang=\"fa\" href=\"https://persianagroup.tv/\">\n  <link rel=\"alternate\" hreflang=\"en\" href=\"https://persianagroup.tv/?lang=en\">\n  <link rel=\"alternate\" hreflang=\"x-default\" href=\"https://persianagroup.tv/\">\n  <meta property=\"og:sit"
+    },
+    "apex_home_fa": {
+      "url": "https://persianagroup.tv/?lang=fa",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 63068,
+      "interesting_hrefs": [
+        "schedule.html",
+        "channels.html"
+      ],
+      "all_hrefs_sample": [
+        "assets/logos/persiana-favicon.ico",
+        "assets/logos/persiana-favicon.svg",
+        "assets/logos/persiana-favicon.png",
+        "https://persianagroup.tv/",
+        "https://persianagroup.tv/",
+        "https://persianagroup.tv/?lang=en",
+        "https://persianagroup.tv/",
+        "https://image.tmdb.org",
+        "assets/fonts/modam/ModamWeb-Regular.woff2",
+        "assets/fonts/modam/ModamWeb-Bold.woff2",
+        "assets/fonts/montserrat/Montserrat-VF-latin.woff2",
+        "assets/fonts/modam.css?v=brand90",
+        "assets/styles.css?v=brand90",
+        "assets/universe.css?v=brand90",
+        "manifest.webmanifest",
+        "assets/logos/apple-touch-180.png",
+        "assets/logos/apple-touch-167.png",
+        "assets/logos/apple-touch-152.png",
+        "assets/logos/apple-touch-120.png",
+        "/api/v1/img?u=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Fw1280%2F5C6njaciKvyZlKWUrQX7mjdl4D1.jpg",
+        "/assets/header-art/v1/small/korea.webp",
+        "live.html",
+        "live.html?view=wall",
+        "live.html?view=wall",
+        "schedule.html"
+      ],
+      "api_refs": [],
+      "first_800": "<!DOCTYPE html>\n<html lang=\"fa\" dir=\"rtl\" data-default-lang=\"fa\">\n<head>\n  <meta charset=\"UTF-8\">\n    <link rel=\"icon\" href=\"assets/logos/persiana-favicon.ico\" sizes=\"any\">\n  <link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/logos/persiana-favicon.svg\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"assets/logos/persiana-favicon.png\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>پرشیانا — گروه تلویزیونی · Persiana Media Group</title>\n  <link rel=\"canonical\" href=\"https://persianagroup.tv/\">\n  <link rel=\"alternate\" hreflang=\"fa\" href=\"https://persianagroup.tv/\">\n  <link rel=\"alternate\" hreflang=\"en\" href=\"https://persianagroup.tv/?lang=en\">\n  <link rel=\"alternate\" hreflang=\"x-default\" href=\"https://persianagroup.tv/\">\n  <meta property=\"og:sit"
+    },
+    "api_com_home": {
+      "url": "https://persianagroup.com/api/v1/home",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 250791,
+      "first_2500": "{\"builtAt\":\"2026-12-25T13:56:44.925Z\",\"date\":\"2026-12-25\",\"stale\":false,\"heroSlides\":[{\"programId\":11095594,\"title\":{\"fa\":\"وقتی که عنکبوت می‌آید\",\"en\":\"Along Came a Spider\"},\"channel\":\"cinema\",\"time\":\"09:30\",\"startsAt\":1798191000,\"endsAt\":1798197240,\"year\":2001,\"descFa\":\"پس از مرگ دردناک همکارش، الکس کراس از کار کناره گرفته و در عذاب وجدان زندگی می‌کند. اما با ربوده شدن دختر یک سناتور، دوباره به میدان برمی‌گردد؛ چون آدم‌ربا می‌خواهد شخصاً با او روبه‌رو شود. الکس و مأمور سرویس مخفی، رد سرنخ‌ها را می‌گیرند و به حقیقتی تکان‌دهنده می‌رسند: هدف فقط پول نیست.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/5C6njaciKvyZlKWUrQX7mjdl4D1.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/1YtsND7vSNymylnOSzgg3DdVFMB.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/7oeXIkc2rzQWWJHlTNLTSTSm7Wl.png\",\"imdb\":6.4,\"director\":\"Lee Tamahori\",\"cast\":\"Morgan Freeman, Monica Potter, Michael Wincott, Dylan Baker, Mika Boorem\",\"country\":\"کانادا، آمریکا\",\"pgRating\":\"+17\",\"spotlight\":\"برترین فیلمهای مورگان فریمن\",\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"اکشن\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095750,\"title\":{\"fa\":\"اسد\",\"en\":\"Asad\"},\"channel\":\"plus\",\"time\":\"19:30\",\"startsAt\":1798227000,\"endsAt\":1798235100,\"year\":2026,\"descFa\":\"برده‌ای در مصر قرن نوزدهم علیه اربابانش می‌شورد تا برای بردگان حق زندگی آزاد و برابر را به دست آورد.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/bQ4LuUFN3mozUKGewYj4IkLhwL4.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/jsm08DuftiIxPrnIXDm0SMD3m5M.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/yLZ4M8cToOXU8g4VtdFXRka8Zag.png\",\"imdb\":7.7,\"director\":\"Mohamed Diab\",\"cast\":\"Mohamed Ramadan, Razane Jammal, Aly Kassem, Kamel El Basha, Mustafa Shehata\",\"country\":\"مصر، عربستان سعودی\",\"pgRating\":\"+15\",\"spotlight\":null,\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"درام\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095627,\"title\":{\"fa\":\"درمانِ درست\",\"en\":\"Therapy Done Right\"},\"channel\":\"comedy\",\"time\":\"19:45\",\"startsAt\":1798227900,\"endsAt\":1798233720,\"year\":2026,\"descFa\":\"یک روان‌کاو که به درمان سنتی بی‌اعتماد شده، برای کمک به رمان‌نویسی که در بن‌بست خلاقه گیر کرده، از هر مرزی عبور می‌کند؛ کمدی سیاه آرژانتینی‌ای تند و تلخ.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/3eZQoaWm2cDE2QV02GUHUrWsxAC.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/2gJiHJYhPXQy4ovDD5ZvSjwYfMZ.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/kNKAyyjx3Z6OTucEtNIkjyDemHg.png\",\"imdb\":7.4,\"director\":\"Hernán Goldfrid\",\"cast\":\"Ricardo Darín, Diego Peretti, Inés Efrón, Carlos Santamarí",
+      "top_keys": [
+        "builtAt",
+        "channels",
+        "coming",
+        "date",
+        "epg",
+        "heroSlides",
+        "livePrograms",
+        "movies",
+        "news",
+        "programs",
+        "stale",
+        "tonight"
+      ]
+    },
+    "api_tv_home": {
+      "url": "https://persianagroup.tv/api/v1/home",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 250791,
+      "first_2500": "{\"builtAt\":\"2026-12-25T13:56:44.925Z\",\"date\":\"2026-12-25\",\"stale\":false,\"heroSlides\":[{\"programId\":11095594,\"title\":{\"fa\":\"وقتی که عنکبوت می‌آید\",\"en\":\"Along Came a Spider\"},\"channel\":\"cinema\",\"time\":\"09:30\",\"startsAt\":1798191000,\"endsAt\":1798197240,\"year\":2001,\"descFa\":\"پس از مرگ دردناک همکارش، الکس کراس از کار کناره گرفته و در عذاب وجدان زندگی می‌کند. اما با ربوده شدن دختر یک سناتور، دوباره به میدان برمی‌گردد؛ چون آدم‌ربا می‌خواهد شخصاً با او روبه‌رو شود. الکس و مأمور سرویس مخفی، رد سرنخ‌ها را می‌گیرند و به حقیقتی تکان‌دهنده می‌رسند: هدف فقط پول نیست.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/5C6njaciKvyZlKWUrQX7mjdl4D1.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/1YtsND7vSNymylnOSzgg3DdVFMB.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/7oeXIkc2rzQWWJHlTNLTSTSm7Wl.png\",\"imdb\":6.4,\"director\":\"Lee Tamahori\",\"cast\":\"Morgan Freeman, Monica Potter, Michael Wincott, Dylan Baker, Mika Boorem\",\"country\":\"کانادا، آمریکا\",\"pgRating\":\"+17\",\"spotlight\":\"برترین فیلمهای مورگان فریمن\",\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"اکشن\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095750,\"title\":{\"fa\":\"اسد\",\"en\":\"Asad\"},\"channel\":\"plus\",\"time\":\"19:30\",\"startsAt\":1798227000,\"endsAt\":1798235100,\"year\":2026,\"descFa\":\"برده‌ای در مصر قرن نوزدهم علیه اربابانش می‌شورد تا برای بردگان حق زندگی آزاد و برابر را به دست آورد.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/bQ4LuUFN3mozUKGewYj4IkLhwL4.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/jsm08DuftiIxPrnIXDm0SMD3m5M.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/yLZ4M8cToOXU8g4VtdFXRka8Zag.png\",\"imdb\":7.7,\"director\":\"Mohamed Diab\",\"cast\":\"Mohamed Ramadan, Razane Jammal, Aly Kassem, Kamel El Basha, Mustafa Shehata\",\"country\":\"مصر، عربستان سعودی\",\"pgRating\":\"+15\",\"spotlight\":null,\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"درام\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095627,\"title\":{\"fa\":\"درمانِ درست\",\"en\":\"Therapy Done Right\"},\"channel\":\"comedy\",\"time\":\"19:45\",\"startsAt\":1798227900,\"endsAt\":1798233720,\"year\":2026,\"descFa\":\"یک روان‌کاو که به درمان سنتی بی‌اعتماد شده، برای کمک به رمان‌نویسی که در بن‌بست خلاقه گیر کرده، از هر مرزی عبور می‌کند؛ کمدی سیاه آرژانتینی‌ای تند و تلخ.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/3eZQoaWm2cDE2QV02GUHUrWsxAC.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/2gJiHJYhPXQy4ovDD5ZvSjwYfMZ.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/kNKAyyjx3Z6OTucEtNIkjyDemHg.png\",\"imdb\":7.4,\"director\":\"Hernán Goldfrid\",\"cast\":\"Ricardo Darín, Diego Peretti, Inés Efrón, Carlos Santamarí",
+      "top_keys": [
+        "builtAt",
+        "channels",
+        "coming",
+        "date",
+        "epg",
+        "heroSlides",
+        "livePrograms",
+        "movies",
+        "news",
+        "programs",
+        "stale",
+        "tonight"
+      ]
+    },
+    "api_tv_channels": {
+      "url": "https://persianagroup.tv/api/v1/channels",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 9955,
+      "first_2500": "{\"channels\":[{\"id\":\"family\",\"name\":\"Family\",\"name_fa\":\"Family\",\"genre_fa\":\"خانواده\",\"genre_en\":\"Family\",\"desc_fa\":\"محتوای مناسب برای تماشای خانوادگی.\",\"desc_en\":\"Wholesome content the whole family enjoys.\",\"accent\":\"#409F39\",\"gradient\":\"linear-gradient(135deg, #1B656E, #2D3142)\",\"logo_url\":\"assets/logos/family.png\",\"hls_url\":\"https://familyhls.persiana.live/hls/stream.m3u8\",\"dvr_seconds\":86400,\"is_live\":1,\"sort_order\":0,\"created_at\":\"2026-05-05 16:46:37\",\"requires_plus\":0,\"xcast_slug\":\"family\"},{\"id\":\"series\",\"name\":\"Series\",\"name_fa\":\"Series\",\"genre_fa\":\"سریال\",\"genre_en\":\"Series\",\"desc_fa\":\"محبوب‌ترین سریال‌های روز جهان.\",\"desc_en\":\"The world's most-watched series, curated daily.\",\"accent\":\"#5E366E\",\"gradient\":\"linear-gradient(135deg, #1B656E, #2D3142)\",\"logo_url\":\"assets/logos/series.png\",\"hls_url\":\"https://onehls.persiana.live/hls/stream.m3u8\",\"dvr_seconds\":86400,\"is_live\":1,\"sort_order\":1,\"created_at\":\"2026-05-05 16:46:37\",\"requires_plus\":0,\"xcast_slug\":\"series\"},{\"id\":\"cinema\",\"name\":\"Cinema\",\"name_fa\":\"Cinema\",\"genre_fa\":\"سینما\",\"genre_en\":\"Cinema\",\"desc_fa\":\"بهترین فیلم‌های جهان با کیفیت سینمایی.\",\"desc_en\":\"World cinema, premium films, uncut and remastered.\",\"accent\":\"#BA0C2F\",\"gradient\":\"linear-gradient(135deg, #1B656E, #09131A)\",\"logo_url\":\"assets/logos/cinema.png\",\"hls_url\":\"https://cinehls.persiana.live/hls/stream.m3u8\",\"dvr_seconds\":86400,\"is_live\":1,\"sort_order\":2,\"created_at\":\"2026-05-05 16:46:37\",\"requires_plus\":0,\"xcast_slug\":\"cinema\"},{\"id\":\"korea\",\"name\":\"Korea\",\"name_fa\":\"Korea\",\"genre_fa\":\"کره\",\"genre_en\":\"Korea\",\"desc_fa\":\"سریال‌ها و فیلم‌های روز کره.\",\"desc_en\":\"The latest Korean dramas and films.\",\"accent\":\"#E31C79\",\"gradient\":\"linear-gradient(135deg, #1B656E, #2D3142)\",\"logo_url\":\"assets/logos/korea.png\",\"hls_url\":\"https://korhls.persiana.live/hls/stream.m3u8\",\"dvr_seconds\":86400,\"is_live\":1,\"sort_order\":3,\"created_at\":\"2026-05-05 16:46:37\",\"requires_plus\":0,\"xcast_slug\":\"korea\"},{\"id\":\"plus\",\"name\":\"Persiana+\",\"name_fa\":\"Persiana+\",\"genre_fa\":\"ویژه\",\"genre_en\":\"Premium\",\"desc_fa\":\"محتوای ویژه و انحصاری پرشیانا+.\",\"desc_en\":\"Exclusive premium content from Persiana+.\",\"accent\":\"#FF8200\",\"gradient\":\"linear-gradient(135deg, #1B656E, #2D3142)\",\"logo_url\":\"assets/logos/plus.png\",\"hls_url\":\"https://euhls.persiana.live/hls/stream.m3u8\",\"dvr_seconds\":86400,\"is_live\":1,\"sort_order\":4,\"created_at\":\"2026-05-05 16:46:37\",\"requires_plus\":1,\"xcast_slug\":\"persiana-plus\"},{\"id\":\"iranian\",\"name\":\"Iranian\",\"name_fa\":\"Iranian\",\"genre_fa\":\"ایرانی\",\"g",
+      "top_keys": [
+        "channels"
+      ]
     }
   },
   "uncovered": {
