@@ -38,7 +38,7 @@ def fetch(url: str, timeout: int) -> bytes:
 
 def main() -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from iptv_builder.epg import _score_name_candidates, guide_name_key, parse_xmltv
+    from iptv_builder.epg import _coverage, _score_name_candidates, guide_name_key, parse_xmltv
     from iptv_builder.m3u import parse
 
     report = json.loads(fetch(REPORT_URL, 180))
@@ -106,6 +106,14 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - guide is required only for scored output
         print(f"guide fetch/parse failed ({exc}); missing_scored will be empty")
 
+    now = datetime.now(timezone.utc)
+
+    def coverage_of(cid: str) -> str:
+        try:
+            return _coverage(guide_records.get(cid), now, 24.0)
+        except Exception:  # noqa: BLE001 - defensive
+            return "invalid"
+
     persian_guide_ids = [
         {"id": cid, "names": (item.get("names") or [])[:3]}
         for cid, item in guide_records.items()
@@ -130,11 +138,16 @@ def main() -> int:
         name_hits = sorted(guide_name_index.get(wanted, ()))
         scored_pool: set[str] = set(name_hits) if wanted else set()
         scored = _score_name_candidates(scored_pool, guide_records, entry["name"], "") if scored_pool else []
+        for candidate in scored:
+            candidate["coverage"] = coverage_of(candidate["id"])
         missing_scored.append(
             {
                 **entry,
                 "exact_base_in_guide": exact_base,
+                "exact_base_coverage": coverage_of(base) if exact_base else "",
                 "exact_name_ids": name_hits[:5],
+                "exact_name_coverage": {cid: coverage_of(cid) for cid in name_hits[:5]},
+                "self_id_coverage": coverage_of(tvg_id) if tvg_id in guide_ids else "absent",
                 "scored": scored,
             }
         )
