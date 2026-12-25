@@ -27,7 +27,7 @@ from .personalization import (
     load_personalization,
     personalized_outputs,
 )
-from .playback import consume_prefetch, sample_channels
+from .playback import consume_prefetch, read_watch_guard_report, sample_channels
 from .privacy import exportable_channel, public_channel, public_data, public_url
 from .publication import archive_release, category_changes, verify_files
 from .reliability import daily_observation, uptime
@@ -1208,6 +1208,7 @@ def _build(
         "epg": epg_report,
         "channel_catalog": catalog_rows,
         "quarantine": quarantine_report,
+        "watch_guard": read_watch_guard_report(cache_dir),
     }
     if settings.alternative_sources:
         report["alternative_sources"] = runtime.get("alternative_sources", [])

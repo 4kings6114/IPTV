@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import budget
 from .config import Settings
@@ -455,7 +455,15 @@ def sample_channels(
             item.identity,
         )
 
-    selected = sorted(known.values(), key=order)[: settings.playback.max_channels]
+    ordered = sorted(known.values(), key=order)
+    watch_budget = max(0, int(getattr(settings.playback, "watch_max_channels", 0)))
+    if watch_budget > 0 and watched:
+        watched_sorted = [ch for ch in ordered if ch.identity in watched][:watch_budget]
+        others = [ch for ch in ordered if ch.identity not in watched]
+        remaining = max(0, settings.playback.max_channels - len(watched_sorted))
+        selected = watched_sorted + others[:remaining]
+    else:
+        selected = ordered[: settings.playback.max_channels]
     state = {
         key: value for key, value in previous.items() if key in known and isinstance(value, dict)
     }
@@ -625,6 +633,16 @@ def prefetch_samples(
         priority_ids=watched,
         alternatives=backup_by_id,
     )
+    watch_guard = {"enabled": False, "dead": []}
+    if watched:
+        watch_guard = update_watch_guard(
+            watched,
+            channels,
+            state,
+            backup_by_id,
+            cache_dir,
+            datetime.now(timezone.utc).date(),
+        )
     state_updates = {
         key: value
         for key, value in state.items()
@@ -637,9 +655,124 @@ def prefetch_samples(
         "sampled": report.get("sampled", 0),
         "records": report.get("samples", []),
         "state_updates": state_updates,
+        "watch_guard": watch_guard,
     }
     atomic_write(cache_dir / PREFETCH_FILE, json_text(result))
     return result
+
+
+WATCH_GUARD_FILE = "watch-guard.json"
+WATCH_GUARD_DAYS = 3
+
+
+def update_watch_guard(
+    watched: set,
+    channels: list[Channel],
+    state: dict,
+    backup_by_id: dict,
+    cache_dir,
+    today,
+) -> dict:
+    """Track consecutive dead days for watched (favorites + important) channels.
+
+    A channel is dead when it is absent from the published playlist or its
+    latest decode sample is not "decoded". After WATCH_GUARD_DAYS consecutive
+    days the channel is reported together with its healthy alternative (from
+    playlist-alternatives) so the Telegram warning can suggest it.
+    """
+    from urllib.parse import urlsplit
+
+    from .storage import atomic_write, json_text, read_json
+
+    raw = read_json(cache_dir / WATCH_GUARD_FILE)
+    guard = raw if isinstance(raw, dict) else {}
+    rows = guard.get("channels") if isinstance(guard.get("channels"), dict) else {}
+    by_identity: dict[str, Channel] = {}
+    for channel in channels:
+        if channel.identity not in by_identity:
+            by_identity[channel.identity] = channel
+    today_iso = today.isoformat()
+    yesterday_iso = (today - timedelta(days=1)).isoformat()
+    for identity in sorted(watched):
+        channel = by_identity.get(identity)
+        entry = rows.get(identity) if isinstance(rows.get(identity), dict) else {}
+        name = channel.name if channel is not None else str(entry.get("name", identity))
+        if channel is None:
+            healthy = False
+        else:
+            sample_row = state.get(channel.probe_key)
+            healthy = isinstance(sample_row, dict) and sample_row.get("status") == "decoded"
+        if healthy:
+            rows.pop(identity, None)
+            continue
+        last_day = str(entry.get("last_day", ""))
+        if last_day == today_iso:
+            days = int(entry.get("days", 1))
+        elif last_day == yesterday_iso:
+            days = int(entry.get("days", 0)) + 1
+        else:
+            days = 1
+        alternative_host = ""
+        backup = backup_by_id.get(identity)
+        if backup is not None:
+            alternative_host = urlsplit(backup.url).netloc or ""
+        rows[identity] = {
+            "name": name,
+            "days": days,
+            "first_day": str(entry.get("first_day", today_iso)) if last_day in (today_iso, yesterday_iso) else today_iso,
+            "last_day": today_iso,
+            "alternative_host": alternative_host,
+        }
+    # Watched ids removed from favorites/important lose their guard rows.
+    for identity in list(rows):
+        if identity not in watched:
+            del rows[identity]
+    payload = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "channels": rows,
+    }
+    atomic_write(cache_dir / WATCH_GUARD_FILE, json_text(payload))
+    dead = sorted(
+        (
+            {
+                "identity": identity,
+                "name": str(row.get("name", identity)),
+                "days": int(row.get("days", 0)),
+                "alternative_host": str(row.get("alternative_host", "")),
+            }
+            for identity, row in rows.items()
+            if isinstance(row, dict) and int(row.get("days", 0)) >= WATCH_GUARD_DAYS
+        ),
+        key=lambda item: (-item["days"], item["name"]),
+    )
+    return {"enabled": True, "generated_at": payload["generated_at"], "dead": dead}
+
+
+def read_watch_guard_report(cache_dir) -> dict:
+    """Read the persisted guard state for the build report (never raises)."""
+    from .storage import read_json
+
+    raw = read_json(cache_dir / WATCH_GUARD_FILE)
+    if not isinstance(raw, dict) or not isinstance(raw.get("channels"), dict):
+        return {"enabled": False, "dead": []}
+    dead = sorted(
+        (
+            {
+                "identity": identity,
+                "name": str(row.get("name", identity)),
+                "days": int(row.get("days", 0)),
+                "alternative_host": str(row.get("alternative_host", "")),
+            }
+            for identity, row in raw["channels"].items()
+            if isinstance(row, dict) and int(row.get("days", 0)) >= WATCH_GUARD_DAYS
+        ),
+        key=lambda item: (-item["days"], item["name"]),
+    )
+    return {
+        "enabled": True,
+        "generated_at": str(raw.get("generated_at", "")),
+        "dead": dead,
+    }
 
 
 def _fresh_prefetch(cache_dir):

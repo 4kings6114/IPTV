@@ -81,6 +81,9 @@ class PlaybackOptions:
     # and the per-run cap that keeps a bad night from emptying it.
     quarantine_after: int = 3
     quarantine_max: int = 40
+    # Dedicated nightly decode budget for watched (favorites + important) channels,
+    # on top of max_channels — so favourites are decoded every night regardless.
+    watch_max_channels: int = 10
 
 
 @dataclass(frozen=True)
@@ -191,6 +194,7 @@ def _load_options(name: str, data: dict):
         or options.workers > 8
         or options.quarantine_after > 10
         or options.quarantine_max > 200
+        or options.watch_max_channels > 50
     ):
         raise ValueError(
             "Playback limits: seconds <= 30, timeout <= 120, max_channels <= 100, "
