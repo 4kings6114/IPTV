@@ -1,20 +1,21 @@
-OK: 242 channels
-Added: 0 | Removed: 4 | Unavailable links: 533
-URL changes: 8 | Quality up/down: 1/0 | Recovered: 2
-Checked now: 338 | Cached successes: 304 | Dead backoff: 198
-Retained unverified: 0
-Channels with manual alternative: 38
+OK: 244 channels
+Added: 0 | Removed: 1 | Unavailable links: 550
+URL changes: 13 | Quality up/down: 0/1 | Recovered: 3
+Checked now: 366 | Cached successes: 287 | Dead backoff: 197
+Retained unverified: 8
+Channels with manual alternative: 40
 Raw-IP published: 41 (http: 41)
-Without alternative: 204 (no candidate: 191 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 52/242 covered (21.5%) | Missing: 190 | Rewritten IDs: 24
-EPG suggestions: 4 pending manual aliases (e.g. KBS World (576p) → KBS.WORLD.HD.jp|KBS.World.hk)
+Without alternative: 204 (no candidate: 183 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 8)
+At risk: 8 published links failing now — Dopa Channel (timeout), EBC Movie (timeout), EBC Variety (timeout)
+EPG: 53/244 covered (21.7%) | Missing: 191 | Rewritten IDs: 25
+EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
 Source scores: 7 evaluated | watch=0 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایلند: 60
   تایوان: 10
   مغولستان: 5
   هنگ‌کنگ: 10
-  چین: 93
+  چین: 94
   ژاپن: 12
-  کرهٔ جنوبی: 52
-Published: 2026-12-25T15:13:06.507154+00:00
+  کرهٔ جنوبی: 53
+Published: 2026-12-25T20:28:58.921065+00:00
