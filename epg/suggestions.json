@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T09:02:25.315012+00:00",
+  "generated_at": "2026-12-25T09:16:21.341448+00:00",
   "report_generated_at": "2026-12-25T07:34:09.408433+00:00",
   "epg_covered": 2361,
   "epg_missing": 2625,
@@ -23729,7 +23729,7 @@
         "NTVPlus.ca@SD"
       ],
       "exact_name_coverage": {
-        "NTV.ru@HD": "covered",
+        "NTV.ru@HD": "stale",
         "NTV.tr": "covered",
         "NTVPlus.ca@SD": "covered"
       },
@@ -23740,7 +23740,7 @@
           "name": "NTV [RU] (1080p)",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         },
         {
           "id": "NTV.tr",
@@ -23772,7 +23772,7 @@
         "NTVPlus.ca@SD"
       ],
       "exact_name_coverage": {
-        "NTV.ru@HD": "covered",
+        "NTV.ru@HD": "stale",
         "NTV.tr": "covered",
         "NTVPlus.ca@SD": "covered"
       },
@@ -23783,7 +23783,7 @@
           "name": "NTV [RU] (1080p)",
           "score": 100,
           "country_match": false,
-          "coverage": "covered"
+          "coverage": "stale"
         },
         {
           "id": "NTV.tr",

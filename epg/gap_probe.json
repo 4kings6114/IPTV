@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T09:06:21.902965+00:00",
+  "generated_at": "2026-12-25T09:20:14.474533+00:00",
   "source_status": {
     "https://4kings6114.github.io/IPTV/epg/guide.xml.gz": "2411 channels",
     "https://raw.githubusercontent.com/SandObserver/live-tv-guide/main/output/iranintl.xml": "1 channels",
@@ -12507,15 +12507,6 @@
       "epg": "missing_id",
       "hits": [
         {
-          "source": "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
-          "id": "DIM.ua@SD",
-          "names": [
-            "DIM"
-          ],
-          "count": 25,
-          "coverage": "covered"
-        },
-        {
           "source": "https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/no.xml.gz",
           "id": "619e259fd8b672000729b1d7",
           "names": [
@@ -12532,6 +12523,15 @@
           ],
           "count": 18,
           "coverage": "covered"
+        },
+        {
+          "source": "https://4kings6114.github.io/IPTV/epg/guide.xml.gz",
+          "id": "DIM.ua@SD",
+          "names": [
+            "DIM"
+          ],
+          "count": 25,
+          "coverage": "stale"
         }
       ]
     },
