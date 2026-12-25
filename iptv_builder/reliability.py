@@ -127,3 +127,120 @@ def stability_rank(record: dict) -> int:
     # Neutral prior for unknown links; only three distinct observed UTC dates
     # may influence alternative selection. Five-point bands limit churn.
     return score["score"] // 5 if score["observed_days"] >= 3 else 10
+
+
+def hourly_observation(
+    old: dict, checked_at: str, healthy: bool, days: int = 30
+) -> tuple[dict, str]:
+    """Rolling per-UTC-hour [ok, failed] buckets for «best mirror at this hour».
+
+    Returns (buckets, hourstamp). The buckets are re-based (dropped) when the
+    hourstamp is older than `days`, keeping the field tiny and recent. Replayed
+    observations never add counts nor refresh the hourstamp.
+    """
+    try:
+        now = datetime.fromisoformat(checked_at)
+        if now.tzinfo is None:
+            raw = old.get("hourly")
+            kept = raw if isinstance(raw, dict) else {}
+            at = old.get("hourly_at")
+            return kept, at if isinstance(at, str) else ""
+        today = now.astimezone(timezone.utc).date()
+    except (TypeError, ValueError):
+        return {}, ""
+    buckets: dict[str, list[int]] = {}
+    raw = old.get("hourly")
+    hourstamp = old.get("hourly_at") if isinstance(old.get("hourly_at"), str) else ""
+    if isinstance(raw, dict) and hourstamp:
+        try:
+            stamp_day = datetime.strptime(hourstamp[:10], "%Y-%m-%d").date()
+        except ValueError:
+            stamp_day = None
+        if stamp_day is not None and 0 <= (today - stamp_day).days < days:
+            for key, value in raw.items():
+                if (
+                    isinstance(key, str)
+                    and key.isdigit()
+                    and 0 <= int(key) <= 23
+                    and isinstance(value, list)
+                    and len(value) == 2
+                    and all(type(v) is int and 0 <= v <= 500 for v in value)
+                ):
+                    buckets[key] = list(value)
+        else:
+            hourstamp = ""
+    # Replayed/cached observations cannot increase counts or refresh the stamp.
+    try:
+        previous_time = datetime.fromisoformat(old.get("checked_at", ""))
+        if previous_time.tzinfo is not None and previous_time >= now:
+            return buckets, hourstamp
+    except (TypeError, ValueError):
+        pass
+    key = str(now.astimezone(timezone.utc).hour)
+    slot = buckets.setdefault(key, [0, 0])
+    if slot[0] + slot[1] < 500:
+        slot[0 if healthy else 1] += 1
+    return buckets, today.isoformat()
+
+
+def _hour_slot(record: dict, hour: int) -> tuple[int, int] | None:
+    raw = record.get("hourly") if isinstance(record, dict) else None
+    if not isinstance(raw, dict):
+        return None
+    value = raw.get(str(hour))
+    if (
+        isinstance(value, list)
+        and len(value) == 2
+        and all(type(v) is int and v >= 0 for v in value)
+    ):
+        return value[0], value[1]
+    return None
+
+
+def hourly_rank(record: dict, hour: int) -> int | None:
+    """Success percent for the given UTC hour; None until observed enough."""
+    slot = _hour_slot(record, hour)
+    if slot is None or slot[0] + slot[1] < 2:
+        return None
+    return round(100 * slot[0] / (slot[0] + slot[1]))
+
+
+def hourly_sort_key(record: dict, hour: int) -> tuple[int, int]:
+    """Sort key favouring links proven healthy at this hour; unknown sorts last."""
+    pct = hourly_rank(record, hour)
+    return (0, -pct) if pct is not None else (1, 0)
+
+
+def best_hours(record: dict) -> dict:
+    """Best/worst observed UTC hour for one link (needs >= 2 observations)."""
+    raw = record.get("hourly") if isinstance(record, dict) else None
+    best = worst = None
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if not (isinstance(key, str) and key.isdigit() and 0 <= int(key) <= 23):
+                continue
+            if not (
+                isinstance(value, list)
+                and len(value) == 2
+                and all(type(v) is int and v >= 0 for v in value)
+            ):
+                continue
+            total = value[0] + value[1]
+            if total < 2:
+                continue
+            row = {
+                "hour": int(key),
+                "percent": round(100 * value[0] / total),
+                "observations": total,
+            }
+            if best is None or (row["percent"], row["observations"]) > (
+                best["percent"],
+                best["observations"],
+            ):
+                best = row
+            if worst is None or (row["percent"], -row["observations"]) < (
+                worst["percent"],
+                -worst["observations"],
+            ):
+                worst = row
+    return {"best": best, "worst": worst}

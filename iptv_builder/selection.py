@@ -4,6 +4,7 @@ import ipaddress
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from . import catalog as g
@@ -12,7 +13,7 @@ from .health import ProbeResult
 from .icons import is_fallback_logo
 from .m3u import Channel, base_name, res_of
 from .personalization import source_rank
-from .reliability import stability_rank
+from .reliability import hourly_sort_key, stability_rank
 
 
 @dataclass(frozen=True)
@@ -241,7 +242,10 @@ def select_channels(
     history: dict,
     previous: list[Channel],
     settings: Settings,
+    now_hour: int | None = None,
 ) -> Selection:
+    if now_hour is None:
+        now_hour = datetime.now(timezone.utc).hour
     groups = defaultdict(list)
     for channel in channels:
         groups[channel.identity].append(channel)
@@ -270,6 +274,11 @@ def select_channels(
             is_raw_ip_url(channel.request_url),
             not channel.manual,
             channel.source == "__previous__",
+            # «بهترین آینه بر اساس ساعت روز»: among equally-ranked CURRENT
+            # mirrors, the one proven healthy at the current UTC hour wins;
+            # unknown sorts last. Deliberately below the __previous__ rule so
+            # freshly published URLs always replace stale retained ones.
+            hourly_sort_key(history.get(channel.probe_key, {}), now_hour),
             channel.url,
         )
 
