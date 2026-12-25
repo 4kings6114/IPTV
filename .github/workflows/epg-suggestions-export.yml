@@ -23,10 +23,12 @@ jobs:
         run: python tools/probe_bbc_schedule.py
       - name: Verify alias coverage from the published report
         run: python tools/verify_epg_aliases.py
+      - name: Probe live guides and official schedule pages
+        run: python tools/probe_epg_sources.py
       - name: Commit results to the dispatched branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f epg/suggestions.json epg/gap_probe.json epg/bbc_schedule_probe.json epg/alias_verify.json 2>/dev/null || true
+          git add -f epg/suggestions.json epg/gap_probe.json epg/bbc_schedule_probe.json epg/alias_verify.json epg/source_probe.json 2>/dev/null || true
           git commit -m "EPG suggestions export" || echo "no changes"
           git push origin "HEAD:${{ github.ref_name }}"

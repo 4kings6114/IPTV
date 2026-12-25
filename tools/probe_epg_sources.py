@@ -1,0 +1,173 @@
+"""Probe real EPG sources for uncovered channels, from a runner (full network).
+
+Answers four questions that decide the next EPG work, and writes everything to
+epg/source_probe.json so the parsers can be written against real payloads:
+
+1. Why does the live Telewebion guide report 65 channels but 0 covered?
+   (Builds the real XMLTV and classifies every requested id exactly the way
+   ``validate_epg`` does, so the failing step is visible.)
+2. Same for the live Sepehr guide.
+3. Do the official schedule pages of Iran International and Manoto expose
+   machine-readable programme data (HTML/JSON we can parse)?
+4. Which playlist channels are still uncovered, and which of them are the
+   important/watched ones?
+
+Everything is best-effort per item; one failure never hides the rest.
+"""
+
+import json
+import re
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+OUT = Path("epg/source_probe.json")
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+REPORT_URL = "https://4kings6114.github.io/IPTV/build_report.json"
+TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _get(url, headers=None, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, dict(r.headers), r.read(4 * 1024 * 1024).decode("utf-8", errors="replace")
+
+
+def _post(url, payload, headers=None, timeout=60):
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"User-Agent": UA, "Content-Type": "application/json", **(headers or {})},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.status, r.read(4 * 1024 * 1024).decode("utf-8", errors="replace")
+
+
+def probe_live_guides(now):
+    """Run the real live builders and classify every id like validate_epg does."""
+    from iptv_builder import epg as epg_mod
+    from iptv_builder import sepehr_epg, telewebion_epg
+
+    result = {}
+    wanted = set(telewebion_epg.TELEWEBION_IRIB_ALIASES.values())
+    aliases = telewebion_epg.TELEWEBION_IRIB_ALIASES
+    for label, module, builder_name in (
+        ("telewebion", telewebion_epg, "xmltv"),
+        ("sepehr", sepehr_epg, "xmltv"),
+    ):
+        entry = {}
+        try:
+            data = getattr(module, builder_name)(wanted, now, aliases)
+            xml = data.decode("utf-8", errors="replace")
+            entry["bytes"] = len(data)
+            entry["first_400"] = xml[:400]
+            parsed = epg_mod.parse_xmltv(data)
+            records = parsed.get("channels", {})
+            entry["channels"] = len(records)
+            entry["invalid_programmes"] = parsed.get("invalid_programmes", 0)
+            entry["orphan_programmes"] = parsed.get("orphan_programmes", 0)
+            coverage = {
+                key: epg_mod._coverage(item, now, 24)
+                for key, item in records.items()
+                if isinstance(item, dict)
+            }
+            hist = {}
+            for status in coverage.values():
+                hist[status] = hist.get(status, 0) + 1
+            entry["coverage_histogram"] = hist
+            entry["covered_ids"] = sorted(k for k, v in coverage.items() if v == "covered")[:80]
+            entry["not_covered_sample"] = sorted(
+                (k, v) for k, v in coverage.items() if v != "covered"
+            )[:40]
+            # Ids we asked for that the guide never emitted at all.
+            emitted = set(records)
+            entry["wanted_missing_from_guide"] = sorted(
+                i for i in wanted if i not in emitted and i.casefold() not in {e.casefold() for e in emitted}
+            )[:80]
+            # A couple of raw windows for diagnosis.
+            sample = {}
+            for key in list(records)[:3]:
+                sample[key] = records[key]
+            entry["sample_records"] = sample
+        except Exception as exc:  # noqa: BLE001 - probe must keep going
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+        result[label] = entry
+    return result
+
+
+def probe_schedule_pages():
+    out = {}
+    pages = {
+        "iranintl_tvschedule": "https://www.iranintl.com/tvschedule",
+        "iranintl_live": "https://www.iranintl.com/live",
+        "manoto_dayschedule": f"https://www.manototv.com/dayschedule?day={TODAY}",
+        "manoto_schedule": "https://www.manototv.com/schedule",
+        "persiana_home": "https://www.persianagroup.tv/",
+        "persiana_schedule_guess": "https://www.persianagroup.tv/schedule",
+    }
+    for name, url in pages.items():
+        entry = {"url": url}
+        try:
+            status, headers, body = _get(url)
+            entry["status"] = status
+            entry["content_type"] = headers.get("Content-Type", "")
+            entry["bytes"] = len(body)
+            entry["first_1500"] = body[:1500]
+            # Machine-readable hooks worth looking for.
+            entry["json_scripts"] = re.findall(
+                r'<script[^>]*type="application/(?:ld\+)?json"[^>]*>(.{0,400})', body
+            )[:5]
+            entry["next_data"] = "__NEXT_DATA__" in body
+            entry["has_day_word"] = body.count("day") + body.count("schedule")
+            entry["time_like"] = re.findall(r"\d{2}:\d{2}", body)[:12]
+            entry["persian_titles"] = re.findall(r"###\s*([^\n]{2,60})", body)[:12]
+        except Exception as exc:  # noqa: BLE001
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+        out[name] = entry
+    return out
+
+
+def probe_uncovered(now):
+    try:
+        status, _h, body = _get(REPORT_URL, timeout=180)
+        report = json.loads(body)
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"}
+    rows = [r for r in report.get("channel_catalog", []) if isinstance(r, dict)]
+    uncovered = [r for r in rows if r.get("epg") != "covered"]
+    fa_uncovered = [r for r in uncovered if "فارسی" in str(r.get("group", "")) or str(r.get("group")) == "اخبار - فارسی"]
+    prov_uncovered = [r for r in fa_uncovered if str(r.get("group")) == "فارسی - استانی و محلی"]
+    persiana = [r for r in rows if "Persiana" in str(r.get("name", ""))]
+    irib = [r for r in rows if str(r.get("name", "")).startswith(("IRIB", "Tehran", "Yazd", "Sahand", "Fars", "Isfahan", "Kerman", "Zagros"))]
+    important = (report.get("epg") or {}).get("important_coverage")
+    return {
+        "report_generated_at": report.get("generated_at"),
+        "total": len(rows),
+        "uncovered_total": len(uncovered),
+        "uncovered_histogram": {
+            st: sum(1 for r in uncovered if r.get("epg") == st)
+            for st in sorted({str(r.get("epg")) for r in uncovered})
+        },
+        "uncovered_persian": [{"name": r.get("name"), "group": r.get("group"), "epg": r.get("epg")} for r in fa_uncovered],
+        "uncovered_provincial_count": len(prov_uncovered),
+        "uncovered_sample": [{"name": r.get("name"), "group": r.get("group"), "epg": r.get("epg")} for r in uncovered[:40]],
+        "persiana_status": [{"name": r.get("name"), "epg": r.get("epg")} for r in persiana],
+        "irib_status_sample": [{"name": r.get("name"), "epg": r.get("epg")} for r in irib[:40]],
+        "important_coverage": important,
+    }
+
+
+def main() -> int:
+    now = datetime.now(timezone.utc)
+    out = {"probed_at": now.isoformat(), "today": TODAY}
+    out["live_guides"] = probe_live_guides(now)
+    out["schedule_pages"] = probe_schedule_pages()
+    out["uncovered"] = probe_uncovered(now)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("wrote", OUT)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
