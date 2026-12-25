@@ -644,6 +644,15 @@ def prepare_channels(
                 or attrs.get("group-title", ""),
                 channel_id=channel.channel_id,
             )
+        elif (
+            manual
+            and not override.get("group")
+            and language_code(language) == "fa"
+            and is_provincial(channel.name, channel.channel_id)
+        ):
+            # A manual group-title must not scatter provincial networks away
+            # from their dedicated group; an explicit override still wins.
+            group = g.FA_PROV
         # Region-scoped builds (e.g. East Asia) group channels by country with a
         # Persian label instead of the topic classification. Inactive by default.
         if code and code in settings.country_groups:
