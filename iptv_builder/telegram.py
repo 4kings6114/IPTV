@@ -121,6 +121,9 @@ def message_text(
         lines.append(
             f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
         )
+    iptv_org = report.get("iptv_org")
+    if isinstance(iptv_org, dict) and iptv_org.get("closed_removed"):
+        lines.append(f"حذف کانال‌های تعطیل‌شده در iptv-org: {iptv_org.get('closed_removed')}")
     if report.get("claimed_quality_fixed"):
         lines.append(f"اصلاح کیفیت ادعایی از روی manifest: {report.get('claimed_quality_fixed')} کانال")
     guard = report.get("watch_guard")
