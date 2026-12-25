@@ -133,38 +133,78 @@ def probe_uncovered(now):
         report = json.loads(body)
     except Exception as exc:  # noqa: BLE001
         return {"error": f"{type(exc).__name__}: {exc}"}
-    rows = [r for r in report.get("channel_catalog", []) if isinstance(r, dict)]
-    uncovered = [r for r in rows if r.get("epg") != "covered"]
-    fa_uncovered = [r for r in uncovered if "فارسی" in str(r.get("group", "")) or str(r.get("group")) == "اخبار - فارسی"]
-    prov_uncovered = [r for r in fa_uncovered if str(r.get("group")) == "فارسی - استانی و محلی"]
-    persiana = [r for r in rows if "Persiana" in str(r.get("name", ""))]
-    irib = [r for r in rows if str(r.get("name", "")).startswith(("IRIB", "Tehran", "Yazd", "Sahand", "Fars", "Isfahan", "Kerman", "Zagros"))]
-    important = (report.get("epg") or {}).get("important_coverage")
-    return {
-        "report_generated_at": report.get("generated_at"),
-        "total": len(rows),
-        "uncovered_total": len(uncovered),
-        "uncovered_histogram": {
-            st: sum(1 for r in uncovered if r.get("epg") == st)
-            for st in sorted({str(r.get("epg")) for r in uncovered})
-        },
-        "uncovered_persian": [{"name": r.get("name"), "group": r.get("group"), "epg": r.get("epg")} for r in fa_uncovered],
-        "uncovered_provincial_count": len(prov_uncovered),
-        "uncovered_sample": [{"name": r.get("name"), "group": r.get("group"), "epg": r.get("epg")} for r in uncovered[:40]],
-        "persiana_status": [{"name": r.get("name"), "epg": r.get("epg")} for r in persiana],
-        "irib_status_sample": [{"name": r.get("name"), "epg": r.get("epg")} for r in irib[:40]],
-        "important_coverage": important,
-    }
+    try:
+        if not isinstance(report, dict):
+            return {"error": "report is not an object", "type": type(report).__name__}
+        raw_catalog = report.get("channel_catalog")
+        rows = [r for r in raw_catalog if isinstance(r, dict)] if isinstance(raw_catalog, list) else []
+        if not rows:
+            # Unknown shape: keep the top-level keys so the next run can adapt.
+            return {
+                "error": "no channel_catalog list",
+                "top_level_keys": sorted(str(k) for k in report)[:60],
+                "epg_section": report.get("epg"),
+            }
+        def row_epg(r):
+            for key in ("epg", "epg_status", "guide"):
+                if key in r:
+                    return str(r.get(key))
+            return ""
+        uncovered = [r for r in rows if row_epg(r) != "covered"]
+        fa_uncovered = [
+            r for r in uncovered
+            if "فارسی" in str(r.get("group", "")) or str(r.get("group")) == "اخبار - فارسی"
+        ]
+        prov_uncovered = [r for r in fa_uncovered if str(r.get("group")) == "فارسی - استانی و محلی"]
+        persiana = [r for r in rows if "Persiana" in str(r.get("name", ""))]
+        irib = [
+            r for r in rows
+            if str(r.get("name", "")).startswith(
+                ("IRIB", "Tehran", "Yazd", "Sahand", "Fars", "Isfahan", "Kerman", "Zagros")
+            )
+        ]
+        epg_section = report.get("epg") if isinstance(report.get("epg"), dict) else {}
+        return {
+            "report_generated_at": report.get("generated_at"),
+            "catalog_row_keys": sorted(rows[0].keys())[:30] if rows else [],
+            "total": len(rows),
+            "uncovered_total": len(uncovered),
+            "uncovered_histogram": {
+                st: sum(1 for r in uncovered if row_epg(r) == st)
+                for st in sorted({row_epg(r) for r in uncovered})
+            },
+            "uncovered_persian": [
+                {"name": r.get("name"), "group": r.get("group"), "epg": row_epg(r)}
+                for r in fa_uncovered
+            ],
+            "uncovered_provincial_count": len(prov_uncovered),
+            "uncovered_sample": [
+                {"name": r.get("name"), "group": r.get("group"), "epg": row_epg(r)}
+                for r in uncovered[:40]
+            ],
+            "persiana_status": [{"name": r.get("name"), "epg": row_epg(r)} for r in persiana],
+            "irib_status_sample": [{"name": r.get("name"), "epg": row_epg(r)} for r in irib[:40]],
+            "important_coverage": epg_section.get("important_coverage"),
+            "epg_section_keys": sorted(str(k) for k in epg_section)[:40],
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}", "report_type": type(report).__name__}
 
 
 def main() -> int:
     now = datetime.now(timezone.utc)
     out = {"probed_at": now.isoformat(), "today": TODAY}
-    out["live_guides"] = probe_live_guides(now)
-    out["schedule_pages"] = probe_schedule_pages()
-    out["uncovered"] = probe_uncovered(now)
+    for name, fn in (
+        ("live_guides", probe_live_guides),
+        ("schedule_pages", probe_schedule_pages),
+        ("uncovered", probe_uncovered),
+    ):
+        try:
+            out[name] = fn(now)
+        except Exception as exc:  # noqa: BLE001 - one probe must not kill the rest
+            out[name] = {"error": f"{type(exc).__name__}: {exc}"}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     print("wrote", OUT)
     return 0
 
