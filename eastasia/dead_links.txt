@@ -1,5 +1,10 @@
 # Unavailable links (not necessarily dead)
-# count: 530
+# count: 544
+
+13 Siam Thai (1080p)
+https://live.x2.co.th/live/13livetv-th.m3u8
+http_error: HTTP 404
+last_success: 2026-12-24T18:04:30.857759+00:00
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -76,6 +81,11 @@ http://198.204.240.250:82/live/cctv1.m3u8
 invalid: HTML response instead of stream
 last_success: unknown
 
+CCTV-1 (1080p)
+http://69.30.245.50/live/cctv1.m3u8
+invalid: HTML response instead of stream
+last_success: 2026-12-24T18:27:20.240660+00:00
+
 CCTV-10
 https://cdn4.skygo.mn/live/disk1/CCTV-10/HLSv3-FTA/CCTV-10.m3u8
 restricted: HTTP 403
@@ -90,6 +100,11 @@ CCTV-16 (1080p)
 http://74.91.26.218:82/live/cctv16hd.m3u8
 invalid: HTML response instead of stream
 last_success: unknown
+
+CCTV-4K
+http://198.204.240.250:82/live/cctv4k.m3u8
+invalid: HTML response instead of stream
+last_success: 2026-12-24T20:31:09.276540+00:00
 
 CCTV-5+
 https://myip.pdtvhd.com/Sports/streams/CCTV5pul.m3u8
@@ -145,6 +160,11 @@ CGTN Spanish (720p)
 http://45.165.82.19/test/index.m3u8
 restricted: HTTP 403
 last_success: unknown
+
+Changsha News Channel
+https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_346.m3u8?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-24T18:04:25.942716+00:00
 
 Channel 5 (1080p)
 https://639bc5877c5fe.streamlock.net/tv5hdlive/tv5hdlive/playlist.m3u8
@@ -266,6 +286,11 @@ http://39.135.138.59:18890/PLTV/88888910/224/3221225655/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
+Dopa Channel
+http://dopachannel.truegse.com/live/dopatv03.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-24T18:03:51.913946+00:00
+
 Dunhuang TV (1080p)
 http://117.156.28.119/270000001111/1110000028/index.m3u8
 timeout: Request timed out
@@ -281,10 +306,20 @@ http://111.59.139.85:11888/tsfile/live/1217_1.m3u8?[redacted]
 timeout: Request timed out
 last_success: unknown
 
+EBC Movie
+http://70.39.201.210/gatt/?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-24T18:05:37.464150+00:00
+
 EBC News (1080p)
 http://seb.sason.top/sc/dsxw_fhd.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
+
+EBC Variety
+http://70.39.201.210/gatt/?[redacted]
+restricted: HTTP 403
+last_success: 2026-12-24T19:16:02.839569+00:00
 
 ETV (1080p)
 http://150.95.66.20:1935/live/livestream/playlist.m3u8
@@ -388,37 +423,37 @@ last_success: unknown
 
 GOOD TV CH18 國際講員 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech18.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH20 恩典時分 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech20.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH21 華語講員 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech21.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH24 劉三講古 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech24.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH27 空中聖經學院 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech27.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH28 現代詩歌 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech28.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH29 經典音樂河 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech29.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH3 真情部落格 短版 (720p)
@@ -428,7 +463,7 @@ last_success: unknown
 
 GOOD TV CH30 天堂敬拜 (720p) [Not 24/7]
 https://live.streamingfast.net/osmflivech30.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH31 福音佈道音樂會 (720p)
@@ -595,6 +630,16 @@ Hong Kong International Business Channel (1080p)
 https://hoytv-live-stream.hoy.tv/ch76/index-fhd.m3u8
 restricted: HTTP 403
 last_success: unknown
+
+HOY 76
+http://70.39.201.210/gatt/?[redacted]
+timeout: Request timed out
+last_success: 2026-12-24T18:05:32.215778+00:00
+
+HOY 77
+http://70.39.201.210/gatt/?[redacted]
+timeout: Request timed out
+last_success: 2026-12-24T18:05:29.875795+00:00
 
 HOY Infotainment (1080p)
 https://hoytv-live-stream.hoy.tv/ch78/index.m3u8
@@ -953,7 +998,7 @@ last_success: unknown
 
 MBC Gyeongnam TV (1080p)
 https://624a79c87201d.streamlock.net/MBCTV/TV1.stream/playlist.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 MBC Net (480p)
@@ -1076,6 +1121,16 @@ http://39.134.115.163:8080/PLTV/88888910/224/3221225726/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
+now Baogu Movies
+http://70.39.201.210/gatt/?[redacted]
+http_error: HTTP 502
+last_success: 2026-12-24T18:05:21.794769+00:00
+
+now Baogu Superstars
+http://70.39.201.210/gatt/?[redacted]
+http_error: HTTP 404
+last_success: 2026-12-24T18:05:19.855108+00:00
+
 now Chinese Drama Channel
 http://70.39.201.210/gatt/?[redacted]
 http_error: HTTP 502
@@ -1083,12 +1138,12 @@ last_success: unknown
 
 NS Home Shopping (720p)
 https://livestream.nsmall.com/IPHONE/nsmallMobile.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 NS Shop+ (720p)
 https://shoppstream.nsmall.com/IPHONE/mobile.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 NTV
@@ -1180,6 +1235,16 @@ QTV-6
 http://119.166.53.110:85/tsfile/live/0002_1.m3u8?[redacted]
 timeout: Request timed out
 last_success: unknown
+
+RTHK TV 31 (1080p)
+https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8
+restricted: HTTP 403
+last_success: 2026-12-24T18:03:36.265303+00:00
+
+RTHK TV 31 (360p)
+https://rthklive1-lh.akamaihd.net/i/rthk31_1@167495/master.m3u8
+restricted: HTTP 403
+last_success: 2026-12-24T18:03:36.265261+00:00
 
 RTHK TV 32 (1080p)
 https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8
@@ -1496,15 +1561,10 @@ http://70.39.201.210/gatt/?[redacted]
 http_error: HTTP 502
 last_success: unknown
 
-Videoland Sports
+Videoland Max TV
 http://70.39.201.210/gatt/?[redacted]
-http_error: HTTP 502
-last_success: unknown
-
-ViuTVsix
-http://70.39.201.210/gatt/?[redacted]
-timeout: Request timed out
-last_success: unknown
+restricted: HTTP 403
+last_success: 2026-12-24T18:04:03.851594+00:00
 
 Workpoint TV
 https://lb1-live-mv.v2h-cdn.com/hls/ffcb/gbinrvp/gbinrvp.m3u8
@@ -1545,6 +1605,16 @@ Xinjiang TV 3
 http://110.153.180.106:55555/out_2/index.m3u8
 timeout: Request timed out
 last_success: unknown
+
+Xinjiang TV 3
+https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-24T18:03:13.405347+00:00
+
+Xizang TV Tibetan
+https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-24T18:03:13.705390+00:00
 
 Xizang TV Tibetan (720p)
 http://php.jdshipin.com:8880/xztv.php?[redacted]
@@ -1708,12 +1778,12 @@ last_success: unknown
 
 乐清新闻 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_170.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 乐清生活 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_171.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 云南 Ⅰ 文山公共台 (1080p)
