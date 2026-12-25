@@ -99,9 +99,10 @@ def main() -> int:
         except Exception:  # noqa: BLE001 - plain xml fallback
             pass
         parsed = parse_xmltv(guide_raw)
-        for cid, item in parsed.items():
-            guide_ids.add(cid)
-            guide_records[cid] = item
+        for cid, item in (parsed.get("channels") or {}).items():
+            if isinstance(item, dict):
+                guide_ids.add(cid)
+                guide_records[cid] = item
     except Exception as exc:  # noqa: BLE001 - guide is required only for scored output
         print(f"guide fetch/parse failed ({exc}); missing_scored will be empty")
 
