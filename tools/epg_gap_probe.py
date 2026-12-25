@@ -11,7 +11,6 @@ guide at all — and under which id — so real aliases can be written.
 import gzip
 import io
 import json
-import re
 import sys
 import xml.etree.ElementTree as etree
 from datetime import datetime, timezone
@@ -38,6 +37,8 @@ def fetch(url: str, timeout: int) -> bytes:
 
 
 def parse_channels(blob: bytes) -> dict[str, dict]:
+    from iptv_builder.epg import xmltv_time
+
     try:
         blob = gzip.decompress(blob)
     except Exception:  # noqa: BLE001 - plain xml fallback
@@ -60,11 +61,11 @@ def parse_channels(blob: bytes) -> dict[str, dict]:
                 cid = element.get("channel", "")
                 item = channels.get(cid)
                 if item is not None:
-                    item["count"] += 1
-                    start = element.get("start", "")
-                    stop = element.get("stop", "")
-                    if start and stop:
-                        item["windows"].append([start, stop])
+                    start = xmltv_time(element.get("start", ""))
+                    stop = xmltv_time(element.get("stop", ""))
+                    if start and stop and stop > start:
+                        item["count"] += 1
+                        item["windows"].append([start.isoformat(), stop.isoformat()])
                 element.clear()
     except etree.ParseError:
         pass
