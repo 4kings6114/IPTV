@@ -1,27 +1,1286 @@
 {
-  "broadcast_ops": [
-    "query(B))}return Promise.all(u?q:[]).then(function(){return n.setQuery(M,function(){return{document:null}}),d===\"ignore\"&&y&&yd(y)&&delete y.errors,y})};pm(n.link,w).subscribe({next:function(q){if(yd(q)&&d===\"none\"){A=new ul({graphQLErrors:q.errors});return}n.mutationStore.markMutationResult(M),h!==\"no-cache\"&&n.dataStore.markMutationResult({mutationId:M,result:q,document:r,variables:i||{},updateQueries:g(),update:f}),y=q},error:function(q){n.mutationStore.markMutationError(M,q),n.dataStore.markMutationComplete({mutationId:M,optimisticResponse:a}),n.broadcastQueries(),n.setQuery(M,function(){return{document:null}}),O(new ul({networkError:q}))},complete:function(){return x().then(S,O)}})})},e.prototype.fetchQuery=function(t,n,r,i){var a=this,s=n.variables,o=s===void 0?{}:s,c=n.metadata,l=c===void 0?null:c,u=n.fetchPolicy,f=u===void 0?\"cache-first\":u,p=this.dataStore.getCache(),d=p.transformDocument(n.query),h,b=f===\"network-only\"||f===\"no-cache\";if(r!==x2.refetch&&f!==\"network-only\"&&f!==\"no-cache\"){var v=this.dataStore.getCache().diff({query:d,variables:o,returnPartialData:!0,optimistic:!1}),M=v.complete,m=v.result;b=!M||f===\"cache-and-network\",h=m}var g=b&&f!==\"cache-only\"&&f!==\"standby\";hfe([\"live\"],d)&&(g=!0);var S=this.generateRequestId(),O=this.updateQueryWatch(t,d,n);this.setQuery(t,function(){return{document:d,lastRequestId:S,invalidated:!0,cancel:O}}),this.invalidate(!0,i),this.queryStore.initQuery({queryId:t,document:d,storePreviousVariables:g,variables:o,isPoll:r===x2.poll,isRefetch:r===x2.refetch,metadata:l,fetchMoreForQueryId:i}),this.broadcastQueries();var y=!g||f===\"cache-and-network\";if(y&&(this.queryStore.markQueryResultClient(t,!g),this.invalidate(!0,t,i),this.broadcastQueries()),g){var A=this.fetchRequest({requestId:S,queryId:t,document:d,options:n,fetchMoreForQueryId:i}).catch(function(w){if(A2e(w))throw w;var x=a.getQuery(t).lastRequestId;throw S>=(x||1)&&(a.queryStore.markQueryError(t,w,i),a.invalidate(!0,t,i),a.broadcastQueries()),new ul({networkError:w})});if(f!==\"cache-and-network\")return A;A.catch(function(){})}return Promise.resolve({data:h})},e.prototype.queryListenerForObserver=function(t,n,r){var i=this,a=!1;return function(s,o){if(i.invalidate(!1,t),!!s){var c=i.getQuery(t).observableQuery,l=c?c.options.fetchPolicy:n.fetchPolicy;if(l!==\"standby\"){var u=c?c.options.errorPolicy:n.errorPolicy,f=c?c.getLastResult():null,p=c?c.getLastError():null,d=!o&&s.previousVariables!=null||l===\"cache-only\"||l===\"cache-and-network\",h=!!(f&&s.networkStatus!==f.networkStatus),b=u&&(p&&p.graphQLErrors)!==s.graphQLErrors&&u!==\"none\";if(!qA(s.networkStatus)||h&&n.notifyOnNetworkStatusChange||d){if((!u||u===\"none\")&&s.graphQLErrors&&s.graphQLErrors.length>0||s.networkError){var v=new ul({graphQLErrors:s.graphQLErrors,networkError:s.networkError});if(a=!0,r.error)try{r.error(v)}catch(y){setTimeout(function(){throw y},0)}else setTimeout(function(){throw v},0),s9()||console.info(\"An unhandled error was thrown because no error handler is registered for the query \"+JSON.stringify(s.document));return}try{var M=void 0,m=void 0;if(o)l!==\"no-cache\"&&i.setQuery(t,function(){return{newData:null}}),M=o.result,m=!o.complete||!1;else if(f&&f.data&&!b)M=f.data,m=!1;else{var g=i.getQuery(t).document,S=i.dataStore.getCache().diff({query:g,variables:s.previousVariables||s.variables,optimistic:!0});M=S.result,m=!S.complete}var O=void 0;if(m&&l!==\"cache-only\"?O={data:f&&f.data,loading:qA(s.networkStatus),networkStatus:s.networkStatus,stale:!0}:O={da",
-    "query(t)},e.prototype.mutate=function(t){return this.defaultOptions.mutate&&(t=Et({},this.defaultOptions.mutate,t)),this.initQueryManager().mutate(t)},e.prototype.subscribe=function(t){return this.initQueryManager().startGraphQLSubscription(t)},e.prototype.readQuery=function(t,n){return n===void 0&&(n=!1),this.initProxy().readQuery(t,n)},e.prototype.readFragment=function(t,n){return n===void 0&&(n=!1),this.initProxy().readFragment(t,n)},e.prototype.writeQuery=function(t){var n=this.initProxy().writeQuery(t);return this.initQueryManager().broadcastQueries(),n},e.prototype.writeFragment=function(t){var n=this.initProxy().writeFragment(t);return this.initQueryManager().broadcastQueries(),n},e.prototype.writeData=function(t){var n=this.initProxy().writeData(t);return this.initQueryManager().broadcastQueries(),n},e.prototype.__actionHookForDevTools=function(t){this.devToolsHookCb=t},e.prototype.__requestRaw=function(t){return pm(this.link,t)},e.prototype.initQueryManager=function(){var t=this;return this.queryManager||(this.queryManager=new R2e({link:this.link,store:this.store,queryDeduplication:this.queryDeduplication,ssrMode:this.ssrMode,clientAwareness:this.clientAwareness,onBroadcast:function(){t.devToolsHookCb&&t.devToolsHookCb({action:{},state:{queries:t.queryManager?t.queryManager.queryStore.getStore():{},mutations:t.queryManager?t.queryManager.mutationStore.getStore():{}},dataWithOptimisticResults:t.cache.extract(!0)})}})),this.queryManager},e.prototype.resetStore=function(){var t=this;return Promise.resolve().then(function(){return t.queryManager?t.queryManager.clearStore():Promise.resolve(null)}).then(function(){return Promise.all(t.resetStoreCallbacks.map(function(n){return n()}))}).then(function(){return t.queryManager&&t.queryManager.reFetchObservableQueries?t.queryManager.reFetchObservableQueries():Promise.resolve(null)})},e.prototype.clearStore=function(){var t=this,n=this.queryManager;return Promise.resolve().then(function(){return Promise.all(t.clearStoreCallbacks.map(function(r){return r()}))}).then(function(){return n?n.clearStore():Promise.resolve(null)})},e.prototype.onResetStore=function(t){var n=this;return this.resetStoreCallbacks.push(t),function(){n.resetStoreCallbacks=n.resetStoreCallbacks.filter(function(r){return r!==t})}},e.prototype.onClearStore=function(t){var n=this;return this.clearStoreCallbacks.push(t),function(){n.clearStoreCallbacks=n.clearStoreCallbacks.filter(function(r){return r!==t})}},e.prototype.reFetchObservableQueries=function(t){return this.queryManager?this.queryManager.reFetchObservableQueries(t):Promise.resolve(null)},e.prototype.extract=function(t){return this.initProxy().extract(t)},e.prototype.restore=function(t){return this.initProxy().restore(t)},e.prototype.initProxy=function(){return this.proxy||(this.initQueryManager(),this.proxy=this.cache),this.proxy},e})(),Gv={exports:{}};Gv.exports;var dP;function C2e(){return dP||(dP=1,(function(e,t){var n=200,r=\"__lodash_hash_undefined__\",i=1,a=2,s=9007199254740991,o=\"[object Arguments]\",c=\"[object Array]\",l=\"[object AsyncFunction]\",u=\"[object Boolean]\",f=\"[object Date]\",p=\"[object Error]\",d=\"[object Function]\",h=\"[object GeneratorFunction]\",b=\"[object Map]\",v=\"[object Number]\",M=\"[object Null]\",m=\"[object Object]\",g=\"[object Promise]\",S=\"[object Proxy]\",O=\"[object RegExp]\",y=\"[object Set]\",A=\"[object String]\",w=\"[object Symbol]\",x=\"[object Undefined]\",q=\"[object WeakMap]\",N=\"[object ArrayBuffer]\",T=\"[object DataView]\",L=\"[object Float32Array]\",",
-    "query($channel: String!) {\n\n    page(id: \"schedules-day\") {\n        documentMeta {\n            pageTitle\n            pageSubtitle\n            synopsis\n            shortSummary\n            description\n            image {\n                ...imageField\n            }\n            headerImage {\n                ...headerImageField\n            }\n        }\n    }\n\n    channelData(channel: $channel) {\n        min\n        max\n        title\n        season\n    }\n}`,name:\"GraphQL request\",locationOffset:{line:1,column:1}};var KB={};function _$(e){return e.filter(function(t){if(t.kind!==\"FragmentDefinition\")return!0;var n=t.name.value;return KB[n]?!1:(KB[n]=!0,!0)})}Xd.definitions=Xd.definitions.concat(_$(Yn.definitions));Xd.definitions=Xd.definitions.concat(_$(zr.definitions));function JA(e,t){if(e.kind===\"FragmentSpread\")t.add(e.name.value);else if(e.kind===\"VariableDefinition\"){var n=e.type;n.kind===\"NamedType\"&&t.add(n.name.value)}e.selectionSet&&e.selectionSet.selections.forEach(function(r){JA(r,t)}),e.variableDefinitions&&e.variableDefinitions.forEach(function(r){JA(r,t)}),e.definitions&&e.definitions.forEach(function(r){JA(r,t)})}var Xze={};(function(){Xd.definitions.forEach(function(t){if(t.name){var n=new Set;JA(t,n),Xze[t.name.value]=n}})})();var Qm={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"query\",variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"channel\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"String\"}}},directives:[]},{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"date\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"String\"}}},directives:[]}],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"dayBroadcasts\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"channel\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"channel\"}}},{kind:\"Argument\",name:{kind:\"Name\",value:\"date\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"date\"}}}],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"lastModified\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"broadcasts\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"url\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"brand\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"start\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"end\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"duration\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"offAir\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"isUpdated\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"title\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"text\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"image\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"FragmentSpread\",name:{kind:\"Name\",value:\"imageField\"},directives:[]}]}}]}}]}}]}}],loc:{start:0,end:438}};Qm.loc.source={body:`#import \"../../../graphql/Fragments/imageField.gql\"\n\nquery($channel: String!, $date: String!) {\n\n    dayBroadcasts(channel: $channel, date: $date) {\n        lastModified\n        broadcasts {\n            url\n            bra",
-    "query($channel: String!, $date: String!) {\n\n    dayBroadcasts(channel: $channel, date: $date) {\n        lastModified\n        broadcasts {\n            url\n            brand\n            start\n            end\n            duration\n            offAir\n            isUpdated\n            title\n            text\n            image {\n                ...imageField\n            }\n        }\n    }\n}\n`,name:\"GraphQL request\",locationOffset:{line:1,column:1}};var QB={};function Hze(e){return e.filter(function(t){if(t.kind!==\"FragmentDefinition\")return!0;var n=t.name.value;return QB[n]?!1:(QB[n]=!0,!0)})}Qm.definitions=Qm.definitions.concat(Hze(Yn.definitions));function $A(e,t){if(e.kind===\"FragmentSpread\")t.add(e.name.value);else if(e.kind===\"VariableDefinition\"){var n=e.type;n.kind===\"NamedType\"&&t.add(n.name.value)}e.selectionSet&&e.selectionSet.selections.forEach(function(r){$A(r,t)}),e.variableDefinitions&&e.variableDefinitions.forEach(function(r){$A(r,t)}),e.definitions&&e.definitions.forEach(function(r){$A(r,t)})}var Vze={};(function(){Qm.definitions.forEach(function(t){if(t.name){var n=new Set;$A(t,n),Vze[t.name.value]=n}})})();function ZB(e,t){var n=Object.keys(e);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(e);t&&(r=r.filter(function(i){return Object.getOwnPropertyDescriptor(e,i).enumerable})),n.push.apply(n,r)}return n}function b1(e){for(var t=1;t<arguments.length;t++){var n=arguments[t]!=null?arguments[t]:{};t%2?ZB(Object(n),!0).forEach(function(r){Lu(e,r,n[r])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(n)):ZB(Object(n)).forEach(function(r){Object.defineProperty(e,r,Object.getOwnPropertyDescriptor(n,r))})}return e}function Gze(e){if(Array.isArray(e))return e}function jze(e,t){var n=e==null?null:typeof Symbol<\"u\"&&e[Symbol.iterator]||e[\"@@iterator\"];if(n!=null){var r,i,a,s,o=[],c=!0,l=!1;try{if(a=(n=n.call(e)).next,t===0){if(Object(n)!==n)return;c=!1}else for(;!(c=(r=a.call(n)).done)&&(o.push(r.value),o.length!==t);c=!0);}catch(u){l=!0,i=u}finally{try{if(!c&&n.return!=null&&(s=n.return(),Object(s)!==s))return}finally{if(l)throw i}}return o}}function K9(e,t){(t==null||t>e.length)&&(t=e.length);for(var n=0,r=Array(t);n<t;n++)r[n]=e[n];return r}function U$(e,t){if(e){if(typeof e==\"string\")return K9(e,t);var n={}.toString.call(e).slice(8,-1);return n===\"Object\"&&e.constructor&&(n=e.constructor.name),n===\"Map\"||n===\"Set\"?Array.from(e):n===\"Arguments\"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)?K9(e,t):void 0}}function Yze(){throw new TypeError(`Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function Xu(e,t){return Gze(e)||jze(e,t)||U$(e,t)||Yze()}function Af(e,t){if(e==null)return{};var n,r,i=Bz(e,t);if(Object.getOwnPropertySymbols){var a=Object.getOwnPropertySymbols(e);for(r=0;r<a.length;r++)n=a[r],t.indexOf(n)===-1&&{}.propertyIsEnumerable.call(e,n)&&(i[n]=e[n])}return i}var Kze=[\"defaultInputValue\",\"defaultMenuIsOpen\",\"defaultValue\",\"inputValue\",\"menuIsOpen\",\"onChange\",\"onInputChange\",\"onMenuClose\",\"onMenuOpen\",\"value\"];function Qze(e){var t=e.defaultInputValue,n=t===void 0?\"\":t,r=e.defaultMenuIsOpen,i=r===void 0?!1:r,a=e.defaultValue,s=a===void 0?null:a,o=e.inputValue,c=e.menuIsOpen,l=e.onChange,u=e.onInputChange,f=e.onMenuClose,p=e.onMenuOpen,d=e.value,h=Af(e,Kze),b=e1(o!==void 0?o:n),v=Xu(b,2),M=v[0],m=v[1],g=e1(c!==void 0?c:i),S=Xu(g,2),O=S[0],y=S[1],A=e1(d!==void 0?d:s),w=",
-    "query($channel: String!, $from: String!, $to: String!) {\n\n    broadcasts(channel: $channel, from: $from, to: $to) {\n        lastModified\n            broadcasts {\n            url\n            brand\n            start\n            end\n            offAir\n            title\n        }\n    }\n\n    channelData(channel: $channel) {\n        min\n        max\n        title\n        season\n    }\n}\n`,name:\"GraphQL request\",locationOffset:{line:1,column:1}};function i5(e,t){if(e.kind===\"FragmentSpread\")t.add(e.name.value);else if(e.kind===\"VariableDefinition\"){var n=e.type;n.kind===\"NamedType\"&&t.add(n.name.value)}e.selectionSet&&e.selectionSet.selections.forEach(function(r){i5(r,t)}),e.variableDefinitions&&e.variableDefinitions.forEach(function(r){i5(r,t)}),e.definitions&&e.definitions.forEach(function(r){i5(r,t)})}var zAe={};(function(){hC.definitions.forEach(function(t){if(t.name){var n=new Set;i5(t,n),zAe[t.name.value]=n}})})();const See=[\"Sat\",\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\"];function gAe(e){return e.endsWith(\":00\")&&e!==\"00:00\"}const bC={hour12:!1,hour:\"2-digit\",minute:\"2-digit\",second:\"2-digit\",weekday:\"short\"},OAe=new Intl.DateTimeFormat(\"en-gb\",{...bC,timeZone:\"GMT\"});function A_(e){const t=`${e.find(r=>r.type===\"hour\").value}:${e.find(r=>r.type===\"minute\").value}`,n=e.find(r=>r.type===\"weekday\").value;return{time:t,day:n}}function AAe(e,t){const n=new Intl.DateTimeFormat(\"en-gb\",{...bC,timeZone:t});return e.map(r=>{const i=new Date(r.start);return{...r,local:A_(n.formatToParts(i)),gmt:A_(OAe.formatToParts(i))}})}function qee(e,t,n){const r=new Intl.DateTimeFormat(\"en-gb\",{...bC,timeZone:t}),i=new Date(e);for(;!r.format(i).startsWith(n);)i.setDate(i.getDate()-1);return i}function yAe(e){const t=[...new Set(e.map(n=>n.local.time))];return t.sort(),t.map(n=>({local:n,gmt:e.find(r=>r.local.time===n).gmt.time}))}function wee({link:e}){return R(nn,{to:e,className:\"react-calendar__navigation__arrow react-calendar__navigation__prev-button\",children:R(\"i\",{})})}wee.propTypes={link:k1.string.isRequired};function xee({link:e}){return R(nn,{to:e,className:\"react-calendar__navigation__arrow react-calendar__navigation__next-button\",children:R(\"i\",{})})}xee.propTypes={link:k1.string.isRequired};function MC({startDate:e,endDate:t,left:n,right:r}){return R(\"div\",{className:\"availability-wrapper b-schedule-page__week-changer\",children:R(Yz,{isHorizontal:!0,children:[R(wee,{link:n}),\" \",R(Mn,{icon:\"calendar\",className:\"b-week-view-nav-text\",children:[Gm(new Date(e)),\" \",\"-\",\" \",Gm(new Date(t))]}),\" \",R(xee,{link:r})]})})}MC.propTypes={left:k1.string.isRequired,right:k1.string.isRequired,startDate:k1.string.isRequired,endDate:k1.string.isRequired};function Wee({left:e,right:t}){return R(\"ul\",{className:\"day-list gr-12 no-gutter\",children:[R(\"li\",{children:R(\"span\",{className:\"day-label\",children:e})}),See.map(n=>R(\"li\",{children:R(\"span\",{className:\"day-label\",children:n})},n)),R(\"li\",{children:R(\"span\",{className:\"day-label\",children:t})})]})}Wee.propTypes={left:k1.string.isRequired,right:k1.string.isRequired};function tk({title:e,subtitle:t}){return t?R(m1,{children:[R(\"span\",{className:\"broadcast-title\",children:e}),R(\"span\",{className:\"broadcast-subtitle\",children:t})]}):R(\"span\",{className:\"broadcast-title\",children:e})}tk.propTypes={title:k1.string.isRequired,subtitle:k1.string};function Ree({title:e,subtitle:t,links:n=[]}){if(n.length>0){const r=R(nn,{to:n[0].link,className:\"broadcast-link\",children:R(tk,{title:e,subtitle:t})});return n.length===1?r:R(m1,{",
-    "query($channel: String!, $season: String!, $date: String) {\n\n    page(id: \"schedules-season\") {\n        documentMeta {\n            pageTitle\n            pageSubtitle\n            synopsis\n            shortSummary\n            description\n            image {\n                ...imageField\n            }\n            headerImage {\n                ...headerImageField\n            }\n        }\n    }\n\n    channelData(channel: $channel) {\n        min\n        max\n        title\n        season\n    }\n\n    seasonSchedule(channel: $channel, season: $season, date: $date) {\n        season\n        startDate\n        endDate\n        prev { season startDate endDate }\n        next { season startDate endDate }\n        broadcasts {\n            slot\n            day\n            start\n            type\n            first_placing\n            brands { pid occurences }\n        }\n        brands { pid title }\n    }\n}\n`,name:\"GraphQL request\",locationOffset:{line:1,column:1}};var S_={};function kee(e){return e.filter(function(t){if(t.kind!==\"FragmentDefinition\")return!0;var n=t.name.value;return S_[n]?!1:(S_[n]=!0,!0)})}Hd.definitions=Hd.definitions.concat(kee(Yn.definitions));Hd.definitions=Hd.definitions.concat(kee(zr.definitions));function a5(e,t){if(e.kind===\"FragmentSpread\")t.add(e.name.value);else if(e.kind===\"VariableDefinition\"){var n=e.type;n.kind===\"NamedType\"&&t.add(n.name.value)}e.selectionSet&&e.selectionSet.selections.forEach(function(r){a5(r,t)}),e.variableDefinitions&&e.variableDefinitions.forEach(function(r){a5(r,t)}),e.definitions&&e.definitions.forEach(function(r){a5(r,t)})}var wAe={};(function(){Hd.definitions.forEach(function(t){if(t.name){var n=new Set;a5(t,n),wAe[t.name.value]=n}})})();const Nee=[\"Sat\",\"Sun\",\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\"];function Lee(e){return!!([\"Front\",\"News\"].includes(e)||e?.startsWith(\"Back\"))}function xAe({slot:e,type:t}){return Lee(t)?e:t??e}function q_(e,t){if(!t)return null;const n=`/schedules/${e}/season/${t.season}`;return t.startDate?`${n}/${t.startDate}`:n}function WAe(e,t=[]){return Lee(e.type)&&e.brands?e.brands?.map(n=>({link:`/brand/${n.pid}`,title:t.find(r=>r.pid===n.pid)?.title})):[]}function RAe(e,t){const n=new Date(t);return n.setDate(n.getDate()+Nee.indexOf(e.day.substr(0,3))),n.toISOString().replace(/\\d\\d:\\d\\d:\\d\\d\\.\\d+/,e.start)}function TAe(e,t,n){return e.map(r=>({start:RAe(r,t),first_placing:r.first_placing,title:xAe(r),links:WAe(r,n)}))}class kAe extends K0{constructor(t){super(t),Rt.applyLogging(this,\"SchedulesDetailSeason\",!1),this.logDebug(\"init:\",t),this.state={timezone:null}}render(){const{channelData:t,seasonSchedule:n}=this.props.data??{};if(!t)return R(la,{children:\"This channel does not exist.\"});const{startDate:r,endDate:i,season:a,prev:s,next:o,broadcasts:c,brands:l}=n,u=qee(r,\"GMT\",Nee[0]),{channel:f}=this.props.route.match.params;return R(\"div\",{className:\"b-schedule-page\",children:R(\"div\",{className:\"container container--indent\",children:[R(\"div\",{className:\"gr-12 week-availability-wrapper\",children:[R(jL,{channelData:t,route:this.props.route}),R(MC,{startDate:r,endDate:a===o?.season?o.startDate:i,left:q_(f,s),right:q_(f,o)})]}),R(\"div\",{className:\"gr-12 no-gutter b-top-margin\",children:R(\"div\",{className:\"gr-12 prefix-3@l gr-6@l\",children:R(dC,{className:\"m-large\",value:this.state.timezone,onChange:p=>{this.setState({timezone:p})}})})}),R(vC,{timezone:this.state.timezone?.zone,startOfWeek:u.toISOString(),broadcasts:TAe(c,u,l)}),\";\"]})})}}const w_=gr(kAe,Hd);var NAe=function(t){return LAe(t)&&"
-  ],
-  "broadcasts_contexts": [
-    "Object.fromEntries(t.formatToParts(e).map(({type:r,value:i})=>[r,i]));return`${n.weekday} ${n.day} ${n.month} ${n.year}`}function jm(e){return!e||!e.versions?[]:e.versions.filter(t=>t.isDownloadable)}function Ov(e){return e.isBetween(E3e,C3e)?`${e.format(\"DD MMM, HH:mm\")} GMT`:e.format(\"DD MMM YYYY\")}function Vx(e){return ot(e).format(\"DD MMM YYYY\")}function D3e(e){if(!e)return;const t=e.map(n=>n.broadcasts).flat().map(n=>n.start);return Math.min(...t)}function F3e({until:e,from:t,actual:n,duration:r,ignoreActual:i}){const a=ot.utc(t),s=e&&ot.utc(e);if(a.isAfter(TA))return s?`Available ${Ov(a)} - ${Ov(s)}`:`Available from ${Ov(a)}`;if(s&&s.isBefore(TA))return`Expired ${Ov(s)}`;if(n||i)return s?`Available until ${Ov(s)}`:\"Available until further notice\";const o=ot.duration(r),c=ot.duration();c.add(60,\"s\"),c.add(o.asSeconds()*2.5,\"s\");const l=a.add(c);return TA.isAfter(l)?\"Processing failure - contact us\":\"Preparing - available soon\"}function PL(e){return e?e.evergreen&&ot.utc(e.from).is",
-    "s\":\"Preparing - available soon\"}function PL(e){return e?e.evergreen&&ot.utc(e.from).isSameOrBefore(TA)&&e.actual?\"Continuous content\":e.from?F3e(e):\"Live only\":null}function BL({start:e,end:t,actualStart:n,duration:r},i,a=!1){return PL({evergreen:i,from:e,until:t,actual:n,duration:r,ignoreActual:a})}function I3e(e,t){const n=[{name:\"Early\",start:ot.utc(`${t}T00:00:00`),end:ot.utc(`${t}T06:00:00`),broadcasts:[]},{name:\"Morning\",start:ot.utc(`${t}T06:00:00`),end:ot.utc(`${t}T12:00:00`),broadcasts:[]},{name:\"Afternoon\",start:ot.utc(`${t}T12:00:00`),end:ot.utc(`${t}T18:00:00`),broadcasts:[]},{name:\"Evening\",start:ot.utc(`${t}T18:00:00`),end:ot.utc(`${t}T00:00:00`).add(1,\"days\"),broadcasts:[]}],r={broadcasts:[]};return e.forEach(i=>{const a=ot.utc(i.start);let s=r;a.isBefore(n[1].start)?ot.utc(i.end).isAfter(n[0].start)&&(s=n[0]):a.isBefore(n[2].start)?s=n[1]:a.isBefore(n[3].start)?s=n[2]:a.isBefore(n[3].end)&&(s=n[3]),s.broadcasts.push(i)}),n}function $J(e,t){const n=ot.utc(e);if(t){const ",
-    "eOrBefore(TA)&&e.actual?\"Continuous content\":e.from?F3e(e):\"Live only\":null}function BL({start:e,end:t,actualStart:n,duration:r},i,a=!1){return PL({evergreen:i,from:e,until:t,actual:n,duration:r,ignoreActual:a})}function I3e(e,t){const n=[{name:\"Early\",start:ot.utc(`${t}T00:00:00`),end:ot.utc(`${t}T06:00:00`),broadcasts:[]},{name:\"Morning\",start:ot.utc(`${t}T06:00:00`),end:ot.utc(`${t}T12:00:00`),broadcasts:[]},{name:\"Afternoon\",start:ot.utc(`${t}T12:00:00`),end:ot.utc(`${t}T18:00:00`),broadcasts:[]},{name:\"Evening\",start:ot.utc(`${t}T18:00:00`),end:ot.utc(`${t}T00:00:00`).add(1,\"days\"),broadcasts:[]}],r={broadcasts:[]};return e.forEach(i=>{const a=ot.utc(i.start);let s=r;a.isBefore(n[1].start)?ot.utc(i.end).isAfter(n[0].start)&&(s=n[0]):a.isBefore(n[2].start)?s=n[1]:a.isBefore(n[3].start)?s=n[2]:a.isBefore(n[3].end)&&(s=n[3]),s.broadcasts.push(i)}),n}function $J(e,t){const n=ot.utc(e);if(t){const r=n.tz(t);return`${r.format(\"DD/MM/YYYY HH:mm\")} | ${r.format(\"Z\")} GMT`}return`${n.forma",
-    "art:e,end:t,actualStart:n,duration:r},i,a=!1){return PL({evergreen:i,from:e,until:t,actual:n,duration:r,ignoreActual:a})}function I3e(e,t){const n=[{name:\"Early\",start:ot.utc(`${t}T00:00:00`),end:ot.utc(`${t}T06:00:00`),broadcasts:[]},{name:\"Morning\",start:ot.utc(`${t}T06:00:00`),end:ot.utc(`${t}T12:00:00`),broadcasts:[]},{name:\"Afternoon\",start:ot.utc(`${t}T12:00:00`),end:ot.utc(`${t}T18:00:00`),broadcasts:[]},{name:\"Evening\",start:ot.utc(`${t}T18:00:00`),end:ot.utc(`${t}T00:00:00`).add(1,\"days\"),broadcasts:[]}],r={broadcasts:[]};return e.forEach(i=>{const a=ot.utc(i.start);let s=r;a.isBefore(n[1].start)?ot.utc(i.end).isAfter(n[0].start)&&(s=n[0]):a.isBefore(n[2].start)?s=n[1]:a.isBefore(n[3].start)?s=n[2]:a.isBefore(n[3].end)&&(s=n[3]),s.broadcasts.push(i)}),n}function $J(e,t){const n=ot.utc(e);if(t){const r=n.tz(t);return`${r.format(\"DD/MM/YYYY HH:mm\")} | ${r.format(\"Z\")} GMT`}return`${n.format(\"DD/MM/YYYY HH:mm\")} GMT`}function w8(e){return parseInt(e.substring(0,2),10)===0?e.subst",
-    ",ignoreActual:a})}function I3e(e,t){const n=[{name:\"Early\",start:ot.utc(`${t}T00:00:00`),end:ot.utc(`${t}T06:00:00`),broadcasts:[]},{name:\"Morning\",start:ot.utc(`${t}T06:00:00`),end:ot.utc(`${t}T12:00:00`),broadcasts:[]},{name:\"Afternoon\",start:ot.utc(`${t}T12:00:00`),end:ot.utc(`${t}T18:00:00`),broadcasts:[]},{name:\"Evening\",start:ot.utc(`${t}T18:00:00`),end:ot.utc(`${t}T00:00:00`).add(1,\"days\"),broadcasts:[]}],r={broadcasts:[]};return e.forEach(i=>{const a=ot.utc(i.start);let s=r;a.isBefore(n[1].start)?ot.utc(i.end).isAfter(n[0].start)&&(s=n[0]):a.isBefore(n[2].start)?s=n[1]:a.isBefore(n[3].start)?s=n[2]:a.isBefore(n[3].end)&&(s=n[3]),s.broadcasts.push(i)}),n}function $J(e,t){const n=ot.utc(e);if(t){const r=n.tz(t);return`${r.format(\"DD/MM/YYYY HH:mm\")} | ${r.format(\"Z\")} GMT`}return`${n.format(\"DD/MM/YYYY HH:mm\")} GMT`}function w8(e){return parseInt(e.substring(0,2),10)===0?e.substring(3,e.length):e}function P3e(e,t){return Intl.DateTimeFormat(\"en-gb\",{timeZone:t,weekday:\"short\",hou",
-    "unction I3e(e,t){const n=[{name:\"Early\",start:ot.utc(`${t}T00:00:00`),end:ot.utc(`${t}T06:00:00`),broadcasts:[]},{name:\"Morning\",start:ot.utc(`${t}T06:00:00`),end:ot.utc(`${t}T12:00:00`),broadcasts:[]},{name:\"Afternoon\",start:ot.utc(`${t}T12:00:00`),end:ot.utc(`${t}T18:00:00`),broadcasts:[]},{name:\"Evening\",start:ot.utc(`${t}T18:00:00`),end:ot.utc(`${t}T00:00:00`).add(1,\"days\"),broadcasts:[]}],r={broadcasts:[]};return e.forEach(i=>{const a=ot.utc(i.start);let s=r;a.isBefore(n[1].start)?ot.utc(i.end).isAfter(n[0].start)&&(s=n[0]):a.isBefore(n[2].start)?s=n[1]:a.isBefore(n[3].start)?s=n[2]:a.isBefore(n[3].end)&&(s=n[3]),s.broadcasts.push(i)}),n}function $J(e,t){const n=ot.utc(e);if(t){const r=n.tz(t);return`${r.format(\"DD/MM/YYYY HH:mm\")} | ${r.format(\"Z\")} GMT`}return`${n.format(\"DD/MM/YYYY HH:mm\")} GMT`}function w8(e){return parseInt(e.substring(0,2),10)===0?e.substring(3,e.length):e}function P3e(e,t){return Intl.DateTimeFormat(\"en-gb\",{timeZone:t,weekday:\"short\",hour:\"2-digit\",minute:",
-    ".utc(`${t}T12:00:00`),end:ot.utc(`${t}T18:00:00`),broadcasts:[]},{name:\"Evening\",start:ot.utc(`${t}T18:00:00`),end:ot.utc(`${t}T00:00:00`).add(1,\"days\"),broadcasts:[]}],r={broadcasts:[]};return e.forEach(i=>{const a=ot.utc(i.start);let s=r;a.isBefore(n[1].start)?ot.utc(i.end).isAfter(n[0].start)&&(s=n[0]):a.isBefore(n[2].start)?s=n[1]:a.isBefore(n[3].start)?s=n[2]:a.isBefore(n[3].end)&&(s=n[3]),s.broadcasts.push(i)}),n}function $J(e,t){const n=ot.utc(e);if(t){const r=n.tz(t);return`${r.format(\"DD/MM/YYYY HH:mm\")} | ${r.format(\"Z\")} GMT`}return`${n.format(\"DD/MM/YYYY HH:mm\")} GMT`}function w8(e){return parseInt(e.substring(0,2),10)===0?e.substring(3,e.length):e}function P3e(e,t){return Intl.DateTimeFormat(\"en-gb\",{timeZone:t,weekday:\"short\",hour:\"2-digit\",minute:\"2-digit\",second:\"2-digit\",hour12:!1,timeZoneName:\"long\"}).formatToParts(e).map(({type:r,value:i})=>r===\"timeZoneName\"?{type:r,value:i.split(\" \").map(a=>a[0]).join(\"\")}:{type:r,value:i})}function B3e(e,t){return t.startsWith(e.t",
-    "ield\",name:{kind:\"Name\",value:\"languageCode\"},arguments:[],directives:[]}]}},{kind:\"Field\",name:{kind:\"Name\",value:\"broadcastGroups\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"title\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"serviceId\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"broadcasts\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"start\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"end\"},arguments:[],directives:[]}]}}]}},{kind:\"Field\",name:{kind:\"Name\",value:\"marketingText\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"trailerPids\"},arguments:[],directives:[]}]}}],loc:{start:0,end:624}};mr.loc.source={body:`#import \"./imageField.gql\"\n#import \"./teaserModel.gql\"\n#import \"./brandModel.gql\"\n\nfragment teaserField on Teaser {\n    pid\n    titleTruncated\n    s",
-    "   titleTruncated\n    synopsisTruncated\n    pidBrand\n    path\n    image {\n    ...imageField\n    }\n    genre {\n        name\n        id\n    }\n    clip {\n        ...teaserModel\n    }\n    episode {\n        ...teaserModel\n    }\n    brand {\n        ...brandModel\n    }\n    language {\n        name\n        rightToLeft\n        languageCode\n    }\n    broadcastGroups {\n        title\n        serviceId\n        broadcasts {\n            start\n            end\n        }\n    }\n    marketingText\n    trailerPids\n}\n`,name:\"GraphQL request\",locationOffset:{line:1,column:1}};var vB={};function UL(e){return e.filter(function(t){if(t.kind!==\"FragmentDefinition\")return!0;var n=t.name.value;return vB[n]?!1:(vB[n]=!0,!0)})}mr.definitions=mr.definitions.concat(UL(Yn.definitions));mr.definitions=mr.definitions.concat(UL(wM.definitions));mr.definitions=mr.definitions.concat(UL(dh.definitions));function PA(e,t){if(e.kind===\"FragmentSpread\")t.add(e.name.value);else if(e.kind===\"VariableDefinition\"){var n=e.type;n.kind=",
-    "{kind:\"Argument\",name:{kind:\"Name\",value:\"channel\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"channel\"}}},{kind:\"Argument\",name:{kind:\"Name\",value:\"date\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"date\"}}}],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"lastModified\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"broadcasts\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"url\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"brand\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"start\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"end\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"duration\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"offAir\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"isUpdated\"},arguments:[],",
-    ",value:\"image\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"FragmentSpread\",name:{kind:\"Name\",value:\"imageField\"},directives:[]}]}}]}}]}}]}}],loc:{start:0,end:438}};Qm.loc.source={body:`#import \"../../../graphql/Fragments/imageField.gql\"\n\nquery($channel: String!, $date: String!) {\n\n    dayBroadcasts(channel: $channel, date: $date) {\n        lastModified\n        broadcasts {\n            url\n            brand\n            start\n            end\n            duration\n            offAir\n            isUpdated\n            title\n            text\n            image {\n                ...imageField\n            }\n        }\n    }\n}\n`,name:\"GraphQL request\",locationOffset:{line:1,column:1}};var QB={};function Hze(e){return e.filter(function(t){if(t.kind!==\"FragmentDefinition\")return!0;var n=t.name.value;return QB[n]?!1:(QB[n]=!0,!0)})}Qm.definitions=Qm.definitions.concat(Hze(Yn.definitions));function $A(e,t){if(e.kind===\"FragmentSpread\")t.add(e.name.value);else if(e.",
-    ",{children:t.zone.replace(\"_\",\" \")})]}),...this.props})}}class vAe extends K0{state={timezone:null};constructor(t){super(t),Rt.applyLogging(this,\"SchedulesDetailDay\",!1)}getTzAdjustedTimeString(t,n){const r=ot.utc(t),i=r.tz(n),a=ot.utc(i.format(\"YYYY-MM-DDTHH:mm:ss\"));let s=\"\";return a.isSame(r,\"day\")||(s+=` ${a.isAfter(r,\"day\")?\"+\":\"-\"}1d`),`${i.format(\"HH:mm\")}${s}`}renderBody=(t,n)=>{if(!t||!t.broadcasts)return R(la,{children:\"No data available.\"});const r=I3e(t.broadcasts,n),{timezone:i}=this.state;return R(\"div\",{className:\"b-schedule-detail-body\",children:[R(\"ul\",{className:\"calendar-anchor-list\",id:\"calendar-anchor-list\",children:r.map((a,s)=>R(\"li\",{children:R(\"a\",{href:`#${a.name}`,children:a.name})},s))}),R(\"div\",{className:\"gr-12 no-gutter\",children:R(\"div\",{className:\"gr-12 prefix-3@l gr-6@l\",children:[R(dC,{className:\"m-large\",value:i,onChange:a=>{this.setState({timezone:a})}}),t.lastModified&&R(\"div\",{className:\"availability-wrapper\",children:R(Yz,{isHorizontal:!0,childre",
-    "ends K0{state={timezone:null};constructor(t){super(t),Rt.applyLogging(this,\"SchedulesDetailDay\",!1)}getTzAdjustedTimeString(t,n){const r=ot.utc(t),i=r.tz(n),a=ot.utc(i.format(\"YYYY-MM-DDTHH:mm:ss\"));let s=\"\";return a.isSame(r,\"day\")||(s+=` ${a.isAfter(r,\"day\")?\"+\":\"-\"}1d`),`${i.format(\"HH:mm\")}${s}`}renderBody=(t,n)=>{if(!t||!t.broadcasts)return R(la,{children:\"No data available.\"});const r=I3e(t.broadcasts,n),{timezone:i}=this.state;return R(\"div\",{className:\"b-schedule-detail-body\",children:[R(\"ul\",{className:\"calendar-anchor-list\",id:\"calendar-anchor-list\",children:r.map((a,s)=>R(\"li\",{children:R(\"a\",{href:`#${a.name}`,children:a.name})},s))}),R(\"div\",{className:\"gr-12 no-gutter\",children:R(\"div\",{className:\"gr-12 prefix-3@l gr-6@l\",children:[R(dC,{className:\"m-large\",value:i,onChange:a=>{this.setState({timezone:a})}}),t.lastModified&&R(\"div\",{className:\"availability-wrapper\",children:R(Yz,{isHorizontal:!0,children:R(Mn,{icon:\"calendar\",children:[\"Last updated in\",\" \",$J(t.lastModif",
-    "per\",children:R(Yz,{isHorizontal:!0,children:R(Mn,{icon:\"calendar\",children:[\"Last updated in\",\" \",$J(t.lastModified,i?i.zone:null)]})})})]})}),r.map((a,s)=>R(\"section\",{className:\"b-teaser-list row\",id:a.name,children:[R(\"div\",{className:\"b-teaser-list__head gr-12\",children:R(\"h2\",{className:\"h2-style\",children:a.name})}),R(\"ul\",{className:\"gr-12 no-gutter b-teaser-list__list-wrapper\",children:a.broadcasts.map((o,c)=>R(\"li\",{className:\"gr-12 gr-6@m gr-4@l\",children:R(nn,{to:o.url,className:\"b-teaser\",children:[R(\"div\",{className:\"b-teaser-image\",children:[o.offAir&&R(\"div\",{className:\"b-teaser-image__label\",children:\"Off Air\"}),o.isUpdated&&R(\"div\",{className:\"b-teaser-image__label b-teaser-image__label--red\",children:\"Schedule change\"}),o.image&&R(\"picture\",{children:R(\"img\",{srcSet:`${o.image.sizes.small}, ${o.image.sizes.medium} 2x`,src:o.image.sizes.medium,alt:o.image.title})})]}),R(\"div\",{className:\"b-teaser-info\",children:[R(\"span\",{className:\"b-teaser-info__available-hint\",chil",
-    "e\",value:\"from\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"String\"}}},directives:[]},{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"to\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"String\"}}},directives:[]}],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"broadcasts\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"channel\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"channel\"}}},{kind:\"Argument\",name:{kind:\"Name\",value:\"from\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"from\"}}},{kind:\"Argument\",name:{kind:\"Name\",value:\"to\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"to\"}}}],directives:[],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"lastModified\"},arguments:[],directives:[]},{kind:\"Field\",name:{kind:\"Name\",value:\"broadcasts\"},arguments:[],directives:[],selectionSet:{kind:\"SelectionSet\","
-  ]
+  "2026-12-25": {
+    "data": {
+      "dayBroadcasts": {
+        "lastModified": "2026-12-23T10:02:44Z",
+        "broadcasts": [
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-25T00:00:00Z",
+            "end": "2026-12-25T00:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-25T00:30:00Z",
+            "end": "2026-12-25T01:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T01:00:00Z",
+            "end": "2026-12-25T01:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t28r3h",
+            "brand": "Pargar",
+            "start": "2026-12-25T01:30:00Z",
+            "end": "2026-12-25T02:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "19/12/2026 17:30 GMT",
+            "text": "Daryoush Karimi hosts our in-depth discussion programme which tackles the big issues."
+          },
+          {
+            "url": "/episode/n12t27pcr",
+            "brand": "صفحه ۲ آخر هفته",
+            "start": "2026-12-25T02:30:00Z",
+            "end": "2026-12-25T03:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 17:00 GMT",
+            "text": "تحلیل مهمترین رویدادهای سیاسی هفته در گفت‌وگو با خبرسازان در داخل و خارج از ایران."
+          },
+          {
+            "url": "/episode/n12t2b76x",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T03:30:00Z",
+            "end": "2026-12-25T04:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 2",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T04:30:00Z",
+            "end": "2026-12-25T05:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t1zl5b",
+            "brand": "Women Who Rock",
+            "start": "2026-12-25T05:00:00Z",
+            "end": "2026-12-25T06:00:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 3",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T06:00:00Z",
+            "end": "2026-12-25T06:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27pcr",
+            "brand": "صفحه ۲ آخر هفته",
+            "start": "2026-12-25T06:30:00Z",
+            "end": "2026-12-25T07:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 17:00 GMT",
+            "text": "تحلیل مهمترین رویدادهای سیاسی هفته در گفت‌وگو با خبرسازان در داخل و خارج از ایران."
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T07:30:00Z",
+            "end": "2026-12-25T08:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2dbb6",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T08:00:00Z",
+            "end": "2026-12-25T08:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 3",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t20dby",
+            "brand": "Projector",
+            "start": "2026-12-25T08:30:00Z",
+            "end": "2026-12-25T10:30:00Z",
+            "duration": "02:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "10/01/2025 17:35 GMT",
+            "text": "Aparat focuses on short films and documentaries about Iran, Afghanistan and Tajikistan."
+          },
+          {
+            "url": "/episode/n12t27g5c",
+            "brand": "BBC News",
+            "start": "2026-12-25T10:30:00Z",
+            "end": "2026-12-25T10:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 10:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2cvy1",
+            "brand": "Proms",
+            "start": "2026-12-25T10:35:00Z",
+            "end": "2026-12-25T11:30:00Z",
+            "duration": "00:55:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 12:35 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27g75",
+            "brand": "BBC News",
+            "start": "2026-12-25T11:30:00Z",
+            "end": "2026-12-25T11:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 11:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rzm",
+            "brand": "HARDtalk ",
+            "start": "2026-12-25T11:35:00Z",
+            "end": "2026-12-25T12:05:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "22/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t1tqfr",
+            "brand": "Our World",
+            "start": "2026-12-25T12:05:00Z",
+            "end": "2026-12-25T12:30:00Z",
+            "duration": "00:25:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Windsurf Escape: Cuba's Migration Crisis",
+            "text": "The story of three Cubans who took extraordinary risks to reach the US."
+          },
+          {
+            "url": "/episode/n12t27g8z",
+            "brand": "BBC News",
+            "start": "2026-12-25T12:30:00Z",
+            "end": "2026-12-25T12:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 12:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t22ckg",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T12:35:00Z",
+            "end": "2026-12-25T13:30:00Z",
+            "duration": "00:55:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "A Venetian View",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j00",
+            "brand": "BBC News",
+            "start": "2026-12-25T13:30:00Z",
+            "end": "2026-12-25T14:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 13:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-25T14:00:00Z",
+            "end": "2026-12-25T14:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j1t",
+            "brand": "BBC News",
+            "start": "2026-12-25T14:30:00Z",
+            "end": "2026-12-25T15:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 14:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-25T15:00:00Z",
+            "end": "2026-12-25T15:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j3m",
+            "brand": "BBC News",
+            "start": "2026-12-25T15:30:00Z",
+            "end": "2026-12-25T16:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 15:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2dbb7",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T16:00:00Z",
+            "end": "2026-12-25T16:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 4",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t2dc7z",
+            "brand": "BBC News Persian Radio",
+            "start": "2026-12-25T16:30:00Z",
+            "end": "2026-12-25T17:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 16:30 GMT",
+            "text": "BBC News Persian presents a live radio programme."
+          },
+          {
+            "url": "/episode/n12t27rry",
+            "brand": "کلیک",
+            "start": "2026-12-25T17:00:00Z",
+            "end": "2026-12-25T17:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 17:00 GMT",
+            "text": "جدبدترین اختراعات و نوآوری‌ها درزمینه کامپیوتر و فناوری اطلاعات و گفت‌وگو با متخصصان و پژوهشگران این علوم."
+          },
+          {
+            "url": "/episode/n12t20dc4",
+            "brand": "Projector",
+            "start": "2026-12-25T17:30:00Z",
+            "end": "2026-12-25T19:00:00Z",
+            "duration": "01:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "21/02/2025 17:35 GMT",
+            "text": "Aparat focuses on short films and documentaries about Iran, Afghanistan and Tajikistan."
+          },
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-25T19:00:00Z",
+            "end": "2026-12-25T19:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-25T19:30:00Z",
+            "end": "2026-12-25T20:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2b76x",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T20:00:00Z",
+            "end": "2026-12-25T21:00:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 2",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-25T21:00:00Z",
+            "end": "2026-12-25T21:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t2cvy1",
+            "brand": "Proms",
+            "start": "2026-12-25T21:30:00Z",
+            "end": "2026-12-25T22:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 12:35 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-25T22:30:00Z",
+            "end": "2026-12-25T23:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2dbb7",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T23:00:00Z",
+            "end": "2026-12-25T23:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 4",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27rk9",
+            "brand": "خبرنگاران",
+            "start": "2026-12-25T23:30:00Z",
+            "end": "2026-12-26T00:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 23:30 GMT",
+            "text": "دستچین بهترین گزارش‌های تهیه شده توسط خبرنگاران بی‌بی‌سی فارسی."
+          }
+        ]
+      }
+    }
+  },
+  "2026-12-26": {
+    "data": {
+      "dayBroadcasts": {
+        "lastModified": "2026-12-24T00:02:52Z",
+        "broadcasts": [
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-26T00:00:00Z",
+            "end": "2026-12-26T00:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t2dbb7",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-26T00:30:00Z",
+            "end": "2026-12-26T01:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Episode 4",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-26T01:00:00Z",
+            "end": "2026-12-26T01:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2cn8p",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-26T01:30:00Z",
+            "end": "2026-12-26T02:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Episode 1",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t22ckg",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-26T02:30:00Z",
+            "end": "2026-12-26T03:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "A Venetian View",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t2f4z7",
+            "brand": "Yalda",
+            "start": "2026-12-26T03:30:00Z",
+            "end": "2026-12-26T04:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "21/12/2026 17:30 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-26T04:30:00Z",
+            "end": "2026-12-26T05:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "",
+            "brand": "The channel is off-air at this time",
+            "start": "2026-12-26T05:00:00Z",
+            "end": "2026-12-26T05:30:00Z",
+            "duration": null,
+            "offAir": true,
+            "isUpdated": null,
+            "title": null,
+            "text": null
+          },
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-26T05:30:00Z",
+            "end": "2026-12-26T06:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-26T06:00:00Z",
+            "end": "2026-12-26T06:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2b76x",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-26T06:30:00Z",
+            "end": "2026-12-26T07:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Episode 2",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-26T07:30:00Z",
+            "end": "2026-12-26T08:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t20dc4",
+            "brand": "Projector",
+            "start": "2026-12-26T08:00:00Z",
+            "end": "2026-12-26T09:30:00Z",
+            "duration": "01:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "21/02/2025 17:35 GMT",
+            "text": "Aparat focuses on short films and documentaries about Iran, Afghanistan and Tajikistan."
+          },
+          {
+            "url": "/episode/n12t28r3h",
+            "brand": "Pargar",
+            "start": "2026-12-26T09:30:00Z",
+            "end": "2026-12-26T10:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "19/12/2026 17:30 GMT",
+            "text": "Daryoush Karimi hosts our in-depth discussion programme which tackles the big issues."
+          },
+          {
+            "url": "/episode/n12t27g5d",
+            "brand": "BBC News",
+            "start": "2026-12-26T10:30:00Z",
+            "end": "2026-12-26T10:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 10:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2cn8p",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-26T10:35:00Z",
+            "end": "2026-12-26T11:30:00Z",
+            "duration": "00:55:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Episode 1",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27g76",
+            "brand": "BBC News",
+            "start": "2026-12-26T11:30:00Z",
+            "end": "2026-12-26T11:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 11:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2bwjs",
+            "brand": "Berouz",
+            "start": "2026-12-26T11:35:00Z",
+            "end": "2026-12-26T12:00:00Z",
+            "duration": "00:25:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "30/08/2026 17:00 GMT",
+            "text": "BBC News Persian presents a weekly culture show focusing on topics in the region."
+          },
+          {
+            "url": "/episode/n12t27rzm",
+            "brand": "HARDtalk ",
+            "start": "2026-12-26T12:00:00Z",
+            "end": "2026-12-26T12:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "22/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27g90",
+            "brand": "BBC News",
+            "start": "2026-12-26T12:30:00Z",
+            "end": "2026-12-26T12:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 12:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t22nbp",
+            "brand": "Grand Designs",
+            "start": "2026-12-26T12:35:00Z",
+            "end": "2026-12-26T13:30:00Z",
+            "duration": "00:55:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Series 19, Episode 5",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j01",
+            "brand": "BBC News",
+            "start": "2026-12-26T13:30:00Z",
+            "end": "2026-12-26T14:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 13:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rry",
+            "brand": "کلیک",
+            "start": "2026-12-26T14:00:00Z",
+            "end": "2026-12-26T14:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 17:00 GMT",
+            "text": "جدبدترین اختراعات و نوآوری‌ها درزمینه کامپیوتر و فناوری اطلاعات و گفت‌وگو با متخصصان و پژوهشگران این علوم."
+          },
+          {
+            "url": "/episode/n12t27j1v",
+            "brand": "BBC News",
+            "start": "2026-12-26T14:30:00Z",
+            "end": "2026-12-26T15:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 14:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-26T15:00:00Z",
+            "end": "2026-12-26T15:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j3n",
+            "brand": "BBC News",
+            "start": "2026-12-26T15:30:00Z",
+            "end": "2026-12-26T16:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 15:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rk9",
+            "brand": "خبرنگاران",
+            "start": "2026-12-26T16:00:00Z",
+            "end": "2026-12-26T16:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 23:30 GMT",
+            "text": "دستچین بهترین گزارش‌های تهیه شده توسط خبرنگاران بی‌بی‌سی فارسی."
+          },
+          {
+            "url": "/episode/n12t2dc80",
+            "brand": "BBC News Persian Radio",
+            "start": "2026-12-26T16:30:00Z",
+            "end": "2026-12-26T17:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 16:30 GMT",
+            "text": "BBC News Persian presents a live radio programme."
+          },
+          {
+            "url": "/episode/n12t2cxng",
+            "brand": "Global Eye",
+            "start": "2026-12-26T17:00:00Z",
+            "end": "2026-12-26T17:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Nigeria",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t28r3j",
+            "brand": "Pargar",
+            "start": "2026-12-26T17:30:00Z",
+            "end": "2026-12-26T18:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 17:30 GMT",
+            "text": "Daryoush Karimi hosts our in-depth discussion programme which tackles the big issues."
+          },
+          {
+            "url": "/episode/n12t27kdg",
+            "brand": "۶٠ دقیقه",
+            "start": "2026-12-26T18:30:00Z",
+            "end": "2026-12-26T19:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 18:30 GMT",
+            "text": "برنامه خبری-تحلیلی یک ساعته که تصویری روشن و ساده از رویدادهای پیچیده جهان ارائه می‌کند."
+          },
+          {
+            "url": "",
+            "brand": "The channel is off-air at this time",
+            "start": "2026-12-26T19:30:00Z",
+            "end": "2026-12-26T21:00:00Z",
+            "duration": null,
+            "offAir": true,
+            "isUpdated": null,
+            "title": null,
+            "text": null
+          },
+          {
+            "url": "/episode/n12t27rry",
+            "brand": "کلیک",
+            "start": "2026-12-26T21:00:00Z",
+            "end": "2026-12-26T21:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "25/12/2026 17:00 GMT",
+            "text": "جدبدترین اختراعات و نوآوری‌ها درزمینه کامپیوتر و فناوری اطلاعات و گفت‌وگو با متخصصان و پژوهشگران این علوم."
+          },
+          {
+            "url": "/episode/n12t27kdg",
+            "brand": "۶٠ دقیقه",
+            "start": "2026-12-26T21:30:00Z",
+            "end": "2026-12-26T22:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 18:30 GMT",
+            "text": "برنامه خبری-تحلیلی یک ساعته که تصویری روشن و ساده از رویدادهای پیچیده جهان ارائه می‌کند."
+          },
+          {
+            "url": "/episode/n12t27sf4",
+            "brand": "News Review",
+            "start": "2026-12-26T22:30:00Z",
+            "end": "2026-12-26T23:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "26/12/2026 22:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t1zd52",
+            "brand": "Whales with Steve Backshall",
+            "start": "2026-12-26T23:00:00Z",
+            "end": "2026-12-27T00:00:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "Episode 3",
+            "text": "Programming from the Persian Service"
+          }
+        ]
+      }
+    }
+  },
+  "ch_bbc_persian_tv": {
+    "data": {
+      "dayBroadcasts": {
+        "lastModified": "2026-12-23T10:02:44Z",
+        "broadcasts": [
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-25T00:00:00Z",
+            "end": "2026-12-25T00:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-25T00:30:00Z",
+            "end": "2026-12-25T01:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T01:00:00Z",
+            "end": "2026-12-25T01:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t28r3h",
+            "brand": "Pargar",
+            "start": "2026-12-25T01:30:00Z",
+            "end": "2026-12-25T02:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "19/12/2026 17:30 GMT",
+            "text": "Daryoush Karimi hosts our in-depth discussion programme which tackles the big issues."
+          },
+          {
+            "url": "/episode/n12t27pcr",
+            "brand": "صفحه ۲ آخر هفته",
+            "start": "2026-12-25T02:30:00Z",
+            "end": "2026-12-25T03:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 17:00 GMT",
+            "text": "تحلیل مهمترین رویدادهای سیاسی هفته در گفت‌وگو با خبرسازان در داخل و خارج از ایران."
+          },
+          {
+            "url": "/episode/n12t2b76x",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T03:30:00Z",
+            "end": "2026-12-25T04:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 2",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T04:30:00Z",
+            "end": "2026-12-25T05:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t1zl5b",
+            "brand": "Women Who Rock",
+            "start": "2026-12-25T05:00:00Z",
+            "end": "2026-12-25T06:00:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 3",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T06:00:00Z",
+            "end": "2026-12-25T06:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27pcr",
+            "brand": "صفحه ۲ آخر هفته",
+            "start": "2026-12-25T06:30:00Z",
+            "end": "2026-12-25T07:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 17:00 GMT",
+            "text": "تحلیل مهمترین رویدادهای سیاسی هفته در گفت‌وگو با خبرسازان در داخل و خارج از ایران."
+          },
+          {
+            "url": "/episode/n12t27sg9",
+            "brand": "News Review",
+            "start": "2026-12-25T07:30:00Z",
+            "end": "2026-12-25T08:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2dbb6",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T08:00:00Z",
+            "end": "2026-12-25T08:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 3",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t20dby",
+            "brand": "Projector",
+            "start": "2026-12-25T08:30:00Z",
+            "end": "2026-12-25T10:30:00Z",
+            "duration": "02:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "10/01/2025 17:35 GMT",
+            "text": "Aparat focuses on short films and documentaries about Iran, Afghanistan and Tajikistan."
+          },
+          {
+            "url": "/episode/n12t27g5c",
+            "brand": "BBC News",
+            "start": "2026-12-25T10:30:00Z",
+            "end": "2026-12-25T10:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 10:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2cvy1",
+            "brand": "Proms",
+            "start": "2026-12-25T10:35:00Z",
+            "end": "2026-12-25T11:30:00Z",
+            "duration": "00:55:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 12:35 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27g75",
+            "brand": "BBC News",
+            "start": "2026-12-25T11:30:00Z",
+            "end": "2026-12-25T11:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 11:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rzm",
+            "brand": "HARDtalk ",
+            "start": "2026-12-25T11:35:00Z",
+            "end": "2026-12-25T12:05:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "22/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t1tqfr",
+            "brand": "Our World",
+            "start": "2026-12-25T12:05:00Z",
+            "end": "2026-12-25T12:30:00Z",
+            "duration": "00:25:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Windsurf Escape: Cuba's Migration Crisis",
+            "text": "The story of three Cubans who took extraordinary risks to reach the US."
+          },
+          {
+            "url": "/episode/n12t27g8z",
+            "brand": "BBC News",
+            "start": "2026-12-25T12:30:00Z",
+            "end": "2026-12-25T12:35:00Z",
+            "duration": "00:05:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 12:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t22ckg",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T12:35:00Z",
+            "end": "2026-12-25T13:30:00Z",
+            "duration": "00:55:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "A Venetian View",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j00",
+            "brand": "BBC News",
+            "start": "2026-12-25T13:30:00Z",
+            "end": "2026-12-25T14:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 13:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-25T14:00:00Z",
+            "end": "2026-12-25T14:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j1t",
+            "brand": "BBC News",
+            "start": "2026-12-25T14:30:00Z",
+            "end": "2026-12-25T15:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 14:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-25T15:00:00Z",
+            "end": "2026-12-25T15:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27j3m",
+            "brand": "BBC News",
+            "start": "2026-12-25T15:30:00Z",
+            "end": "2026-12-25T16:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 15:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2dbb7",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T16:00:00Z",
+            "end": "2026-12-25T16:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 4",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t2dc7z",
+            "brand": "BBC News Persian Radio",
+            "start": "2026-12-25T16:30:00Z",
+            "end": "2026-12-25T17:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 16:30 GMT",
+            "text": "BBC News Persian presents a live radio programme."
+          },
+          {
+            "url": "/episode/n12t27rry",
+            "brand": "کلیک",
+            "start": "2026-12-25T17:00:00Z",
+            "end": "2026-12-25T17:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 17:00 GMT",
+            "text": "جدبدترین اختراعات و نوآوری‌ها درزمینه کامپیوتر و فناوری اطلاعات و گفت‌وگو با متخصصان و پژوهشگران این علوم."
+          },
+          {
+            "url": "/episode/n12t20dc4",
+            "brand": "Projector",
+            "start": "2026-12-25T17:30:00Z",
+            "end": "2026-12-25T19:00:00Z",
+            "duration": "01:30:00",
+            "offAir": null,
+            "isUpdated": true,
+            "title": "21/02/2025 17:35 GMT",
+            "text": "Aparat focuses on short films and documentaries about Iran, Afghanistan and Tajikistan."
+          },
+          {
+            "url": "/episode/n12t265m9",
+            "brand": "Health Check",
+            "start": "2026-12-25T19:00:00Z",
+            "end": "2026-12-25T19:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/06/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-25T19:30:00Z",
+            "end": "2026-12-25T20:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2b76x",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T20:00:00Z",
+            "end": "2026-12-25T21:00:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 2",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27rw6",
+            "brand": "MusiColour",
+            "start": "2026-12-25T21:00:00Z",
+            "end": "2026-12-25T21:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 16:00 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t2cvy1",
+            "brand": "Proms",
+            "start": "2026-12-25T21:30:00Z",
+            "end": "2026-12-25T22:30:00Z",
+            "duration": "01:00:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "24/12/2026 12:35 GMT",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27sgk",
+            "brand": "News Review",
+            "start": "2026-12-25T22:30:00Z",
+            "end": "2026-12-25T23:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 19:30 GMT",
+            "text": "The latest international news from the BBC in Farsi."
+          },
+          {
+            "url": "/episode/n12t2dbb7",
+            "brand": "Programming from the Persian Service",
+            "start": "2026-12-25T23:00:00Z",
+            "end": "2026-12-25T23:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "Episode 4",
+            "text": "Programming from the Persian Service"
+          },
+          {
+            "url": "/episode/n12t27rk9",
+            "brand": "خبرنگاران",
+            "start": "2026-12-25T23:30:00Z",
+            "end": "2026-12-26T00:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 23:30 GMT",
+            "text": "دستچین بهترین گزارش‌های تهیه شده توسط خبرنگاران بی‌بی‌سی فارسی."
+          }
+        ]
+      }
+    }
+  },
+  "ch_bbc_persian": {
+    "data": {
+      "dayBroadcasts": null
+    }
+  },
+  "ch_bbc_persian_radio": {
+    "data": {
+      "dayBroadcasts": {
+        "lastModified": "2026-11-20T18:59:51Z",
+        "broadcasts": [
+          {
+            "url": "",
+            "brand": "The channel is off-air at this time",
+            "start": "2026-12-25T00:00:00.000Z",
+            "end": "2026-12-25T16:30:00Z",
+            "duration": null,
+            "offAir": true,
+            "isUpdated": null,
+            "title": null,
+            "text": null
+          },
+          {
+            "url": "/episode/w3ct9tb5",
+            "brand": "Persian Lifeline",
+            "start": "2026-12-25T16:30:00Z",
+            "end": "2026-12-25T17:00:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 GMT",
+            "text": "Persian Lifeline programme"
+          },
+          {
+            "url": "/episode/w3ct9tb5",
+            "brand": "Persian Lifeline",
+            "start": "2026-12-25T17:00:00Z",
+            "end": "2026-12-25T17:30:00Z",
+            "duration": "00:30:00",
+            "offAir": null,
+            "isUpdated": false,
+            "title": "25/12/2026 GMT",
+            "text": "Persian Lifeline programme"
+          }
+        ]
+      }
+    }
+  }
 }
