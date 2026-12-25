@@ -71,6 +71,8 @@ test('a libVLC stream that opens but never moves still reaches the start-up time
     clearLibVlcStartupWatchdog: () => calls.push('watchdog cleared'),
     finishPlaybackAttempt: status => calls.push(status),
     setPlayStatsFreshness() {}, recordPlaybackResumed() {}, recordPlaybackPaused() {}, notifyPlaybackActive() {},
+    // VOD hooks of the Xtream integration; not under test here.
+    applyVodResumeIfPending() {}, recordVodProgress: () => Promise.resolve(),
   };
   const handle = vm.runInNewContext(`${app.slice(from, to)}; handleLibVlcPlaybackEvent`, context);
   handle({ event: 'playing' });

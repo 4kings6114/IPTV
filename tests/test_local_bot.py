@@ -331,7 +331,7 @@ class LocalBotTests(unittest.TestCase):
         self.bot.handle_update(update("/downloads"))
         text = self.telegram.send.call_args.args[1]
         self.assertIn("releases/download/v0.6.1/4kings-tv-0.6.1-universal.apk", text)
-        self.assertIn("releases/download/desktop-v1.15.4/4KingsTV-Desktop-1.15.4-Setup.exe", text)
+        self.assertIn("releases/download/desktop-v1.16.0/4KingsTV-Desktop-1.16.0-Setup.exe", text)
 
     def test_failed_send_does_not_discard_telegram_update(self):
         self.telegram.updates.return_value = [update("/links", update_id=5)]
@@ -1148,7 +1148,7 @@ class DownloadsViewTests(unittest.TestCase):
             text,
         )
         self.assertIn(
-            "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.15.4/4KingsTV-Desktop-1.15.4-Setup.exe",
+            "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.16.0/4KingsTV-Desktop-1.16.0-Setup.exe",
             text,
         )
         self.assertIn("https://raw.githubusercontent.com/4kings6114/IPTV/main/playlist.m3u", text)
@@ -1195,7 +1195,7 @@ class DownloadsViewTests(unittest.TestCase):
                     text,
                 )
                 self.assertIn(
-                    "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.15.4/4KingsTV-Desktop-1.15.4-Setup.exe",
+                    "https://github.com/4kings6114/IPTV/releases/download/desktop-v1.16.0/4KingsTV-Desktop-1.16.0-Setup.exe",
                     text,
                 )
 

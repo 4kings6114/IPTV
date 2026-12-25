@@ -66,6 +66,10 @@
           <span class="nav-icon">＋</span>
           <span data-i18n="addUrl">افزودن لینک M3U</span>
         </button>
+        <button class="ghost-btn" id="btnAddXtream" title="Add Xtream account">
+          <span class="nav-icon">🔑</span>
+          <span data-i18n="addXtream">افزودن حساب Xtream</span>
+        </button>
         <div class="sidebar-meta">
           <span id="appVersion">—</span>
           <span class="dot">·</span>
@@ -137,6 +141,7 @@
             <label class="mini-toggle"><input type="checkbox" id="filterHideGeo"><span data-i18n="hideGeo">Hide Geo</span></label>
             <label class="mini-toggle"><input type="checkbox" id="filterFavoritesOnly"><span data-i18n="favoritesOnly">Favorites</span></label>
             <button class="btn-secondary btn-small" id="btnEpgGuide" data-i18n="epgGuide">EPG Guide</button>
+            <button class="btn-secondary btn-small" id="btnXtreamVod" data-i18n="vodOpen" style="display:none;">فیلم و سریال</button>
             <button class="btn-secondary btn-small" id="btnNumberJump" data-i18n="numberJump">CH#</button>
             <button class="btn-secondary btn-small" id="btnToggleSmartHome" data-i18n="showSmartHome" aria-expanded="false" aria-controls="smartHomePanel">نمایش پیشنهادها</button>
           </div>
@@ -690,6 +695,14 @@
 
               <div class="settings-subcard">
                 <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="xtreamAccounts">حساب‌های Xtream</div>
+                  <div class="settings-subcard-meta"><span id="xtreamAccountsCount">0</span></div>
+                </div>
+                <div class="custom-sources-list" id="xtreamAccountsList"></div>
+              </div>
+
+              <div class="settings-subcard">
+                <div class="settings-subcard-head">
                   <div class="settings-subcard-title" data-i18n="importAdapters">آداپترهای واردسازی</div>
                   <div class="settings-subcard-meta"><span id="importAdapterCount">0</span></div>
                 </div>
@@ -987,6 +1000,60 @@
     </div>
   </div>
 
+  <!-- Add Xtream account modal -->
+  <div class="modal" id="xtreamModal" aria-hidden="true">
+    <div class="modal-backdrop" id="xtreamModalBackdrop"></div>
+    <div class="modal-card glass">
+      <div class="modal-title" id="xtreamModalTitle">افزودن حساب Xtream</div>
+      <div class="modal-sub" id="xtreamModalSub">سرور، نام کاربری و رمز عبوری که فروشندهٔ اشتراک IPTV داده را وارد کنید.</div>
+      <label class="field">
+        <span class="field-label" id="xtreamModalServerLabel">آدرس سرور</span>
+        <input type="text" id="xtreamModalServer" class="field-input" placeholder="http://server.com:8080" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span class="field-label" id="xtreamModalUserLabel">نام کاربری</span>
+        <input type="text" id="xtreamModalUser" class="field-input" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span class="field-label" id="xtreamModalPassLabel">رمز عبور</span>
+        <input type="password" id="xtreamModalPass" class="field-input" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span class="field-label" id="xtreamModalNameLabel">نام نمایشی (اختیاری)</span>
+        <input type="text" id="xtreamModalName" class="field-input" placeholder="Xtream" />
+      </label>
+      <div class="xtream-modal-status" id="xtreamModalStatus"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="xtreamModalCancel">انصراف</button>
+        <button class="btn-primary" id="xtreamModalOk">افزودن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Xtream movies & series panel -->
+  <div class="modal vod-modal" id="vodModal" aria-hidden="true">
+    <div class="modal-backdrop" id="vodModalBackdrop"></div>
+    <section class="modal-card glass vod-card" role="dialog" aria-modal="true" aria-labelledby="vodModalTitle">
+      <div class="vod-head">
+        <div class="modal-title" id="vodModalTitle">🎬 فیلم و سریال</div>
+        <select id="vodAccountSelect" class="mini-select" aria-label="Xtream account"></select>
+        <button class="btn-secondary btn-small" id="vodCloseModal">بستن</button>
+      </div>
+      <div class="vod-tabs">
+        <button class="vod-tab active" id="vodTabMovies">فیلم‌ها</button>
+        <button class="vod-tab" id="vodTabSeries">سریال‌ها</button>
+      </div>
+      <div class="vod-tools">
+        <input id="vodSearch" class="field-input" type="search" autocomplete="off" placeholder="جستجو…" />
+        <div class="vod-chips" id="vodCategoryChips"></div>
+      </div>
+      <div class="vod-continue" id="vodContinueRow" style="display:none;"></div>
+      <div class="vod-grid" id="vodGrid"></div>
+      <div class="vod-series-detail" id="vodSeriesDetail" style="display:none;"></div>
+      <div class="muted-note vod-status" id="vodStatus"></div>
+    </section>
+  </div>
+
   <div class="modal" id="appDialog" aria-hidden="true">
     <div class="modal-backdrop" id="appDialogBackdrop"></div>
     <section class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle">
@@ -1072,6 +1139,7 @@
   <script src="./reminder-calendar-policy.js"></script>
   <script src="./import-adapter-api.js"></script>
   <script src="./epg-parser.js"></script>
+  <script src="./xtream.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

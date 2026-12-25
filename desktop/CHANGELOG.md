@@ -1,5 +1,23 @@
 # 4Kings TV Desktop changelog
 
+## 1.16.0 — Windows release
+
+Xtream (Xtream Codes API)
+- New «Add Xtream account»: server address, username and password from the IPTV provider replace (or join) an M3U link. The live list arrives with the panel's own category names and the account appears as its own pack.
+- The account's XMLTV guide (`xmltv.php`) is loaded automatically, so now/next, the programme search, reminders and the guide panel all work for those channels.
+- Catalogs are synced through a bounded main-process fetcher (timeout, byte cap, redirect cap) because panel servers send no CORS headers; the same fetcher now also serves custom playlist EPG URLs that were silently blocked before.
+- The synced catalog is cached on disk and re-synced when older than 6 hours; when the server is unreachable, the saved channels open from the cache and the sync status says so.
+- Live channels get an HLS link first and an MPEG-TS mirror second, so the existing engine and mirror failover applies unchanged.
+
+Movies & series (VOD)
+- A «Movies & Series» panel opens for accounts that publish VOD: poster grid, category chips, search, ratings, paged loading.
+- Series open a detail view with plot, metadata, season chips and an episode list; every episode plays like a channel.
+- «Continue watching»: the position of a movie or episode is saved while playing and restored on the next start, on both the browser engines and libVLC (new get-time/get-length libVLC controls). Finished items are removed from the list and can be forgotten from the row.
+
+Storage and safety
+- Accounts and watch positions are stored in the app settings (positions capped at 400 entries); deleting an account removes its catalog cache, watch positions and panel data.
+- The panel fetcher validates the address (http/https only, no credentials inside the URL authority) and never logs credentials.
+
 ## 1.15.5 — Windows release
 
 Playlists

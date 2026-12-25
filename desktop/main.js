@@ -10,6 +10,8 @@ const { Transform } = require('stream');
 const { pipeline } = require('stream/promises');
 const { createRepositoryFetcher } = require('./repository-fetch');
 const fetchRepositoryFile = createRepositoryFetcher({ fetchImpl: (url, options) => net.fetch(url, options) });
+const { createRemoteTextFetcher } = require('./remote-fetch');
+const fetchRemoteText = createRemoteTextFetcher({ fetchImpl: (url, options) => net.fetch(url, options) }).fetchRemoteText;
 
 let mainWindow = null;
 let tray = null;
@@ -438,6 +440,13 @@ ipcMain.handle('fetch-repository-file', async (event, payload = {}) => {
   return fetchRepositoryFile(payload);
 });
 
+// Plain text from user-supplied servers (Xtream panel APIs, their XMLTV guide):
+// the renderer's own fetch would be blocked by the missing CORS headers there.
+ipcMain.handle('fetch-remote-text', async (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer', elapsedMs: 0 };
+  return fetchRemoteText(payload);
+});
+
 function cleanStreamHeaderValue(value, maxLength = 2048) {
   return String(value || '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, maxLength).trim();
 }
@@ -513,6 +522,8 @@ ipcMain.handle('libvlc-control', (event, payload = {}) => {
       case 'set-mute': libVlcPlayer.setMute(!!payload.value); break;
       case 'set-time-ms': libVlcPlayer.setTime(Math.max(0, Math.round(Number(payload.value) || 0))); break;
       case 'seek-by-ms': libVlcPlayer.setTime(Math.max(0, libVlcPlayer.getTime() + Math.round(Number(payload.value) || 0))); break;
+      case 'get-time-ms': return { ok: true, value: Math.max(0, Math.round(Number(libVlcPlayer.getTime()) || 0)) };
+      case 'get-length-ms': return { ok: true, value: Math.max(0, Math.round(Number(libVlcPlayer.getLength()) || 0)) };
       default: return { ok: false, error: 'Unsupported libVLC control.' };
     }
     return { ok: true };

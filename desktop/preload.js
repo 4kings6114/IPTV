@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('desktopAPI', {
   setStreamHeaders: (payload) => ipcRenderer.invoke('set-stream-headers', payload),
   fetchRepositoryFile: (payload) => ipcRenderer.invoke('fetch-repository-file', payload),
+  fetchRemoteText: (payload) => ipcRenderer.invoke('fetch-remote-text', payload),
   openM3uFile: (extensions) => ipcRenderer.invoke('open-m3u-file', extensions),
   saveTextFile: (opts) => ipcRenderer.invoke('save-text-file', opts),
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),

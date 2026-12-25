@@ -602,6 +602,33 @@
       showHidden: 'نمایش کانال‌های پنهان',
       customSources: 'منابع سفارشی',
       resumed: 'ادامهٔ آخرین پخش',
+      addXtream: 'افزودن حساب Xtream',
+      xtreamTitle: 'افزودن حساب Xtream',
+      xtreamSub: 'سرور، نام کاربری و رمز عبوری که فروشندهٔ اشتراک IPTV داده را وارد کنید.',
+      xtreamServer: 'آدرس سرور',
+      xtreamUsername: 'نام کاربری',
+      xtreamPassword: 'رمز عبور',
+      xtreamNameOptional: 'نام نمایشی (اختیاری)',
+      xtreamTesting: 'در حال بررسی اتصال…',
+      xtreamAdded: 'حساب Xtream اضافه شد.',
+      xtreamUpdated: 'اطلاعات حساب Xtream به‌روز شد.',
+      xtreamAccounts: 'حساب‌های Xtream',
+      xtreamNoAccounts: 'هنوز حسابی اضافه نشده است.',
+      xtreamRefreshing: 'در حال دریافت فهرست تازه از سرور…',
+      vodOpen: 'فیلم و سریال',
+      vodTitle: 'فیلم و سریال (Xtream)',
+      vodMovies: 'فیلم‌ها',
+      vodSeries: 'سریال‌ها',
+      vodEmpty: 'موردی پیدا نشد.',
+      vodLoading: 'در حال دریافت کتابخانه…',
+      vodAllCategories: 'همهٔ دسته‌ها',
+      vodShowMore: 'نمایش بیشتر',
+      vodResume: 'ادامهٔ تماشا',
+      vodSeason: 'فصل',
+      vodBack: 'بازگشت',
+      vodClose: 'بستن',
+      vodLoadFailed: 'دریافت کتابخانه ناموفق بود.',
+      vodNotAvailable: 'ابتدا از دکمهٔ «افزودن حساب Xtream» حساب خود را اضافه کنید.',
     },
     en: {
       library: 'Library',
@@ -1015,6 +1042,33 @@
       showHidden: 'Show hidden channels',
       customSources: 'Custom sources',
       resumed: 'Resumed last playback',
+      addXtream: 'Add Xtream account',
+      xtreamTitle: 'Add Xtream account',
+      xtreamSub: 'Enter the server, username and password your IPTV provider gave you.',
+      xtreamServer: 'Server address',
+      xtreamUsername: 'Username',
+      xtreamPassword: 'Password',
+      xtreamNameOptional: 'Display name (optional)',
+      xtreamTesting: 'Checking the connection…',
+      xtreamAdded: 'Xtream account added.',
+      xtreamUpdated: 'Xtream account updated.',
+      xtreamAccounts: 'Xtream accounts',
+      xtreamNoAccounts: 'No account added yet.',
+      xtreamRefreshing: 'Fetching a fresh list from the server…',
+      vodOpen: 'Movies & Series',
+      vodTitle: 'Movies & Series (Xtream)',
+      vodMovies: 'Movies',
+      vodSeries: 'Series',
+      vodEmpty: 'Nothing found.',
+      vodLoading: 'Loading the library…',
+      vodAllCategories: 'All categories',
+      vodShowMore: 'Show more',
+      vodResume: 'Continue watching',
+      vodSeason: 'Season',
+      vodBack: 'Back',
+      vodClose: 'Close',
+      vodLoadFailed: 'Could not load the library.',
+      vodNotAvailable: 'Add your account first, using the "Add Xtream account" button.',
     },
   };
 
@@ -1147,6 +1201,12 @@
     epgOffsetMinutes: 0,
     numberJumpBuffer: '',
     numberJumpTimer: null,
+    // Xtream (Xtream Codes API) accounts and on-demand playback state
+    xtreamAccounts: [],          // [{id,name,server,username,password,addedAt,lastSyncAt,counts}]
+    xtreamProgress: {},          // xtvod key -> {pos,dur,at,name,url,group,logoUrl} for «ادامهٔ تماشا»
+    xtreamCatalogByAccount: new Map(), // accId -> {ts,live,movies,series,cats}
+    xtreamSeriesInfoCache: new Map(),  // accId+seriesId -> {ts, info}
+    vodResumePending: null,      // {key,pos,tries} while a VOD item is heading to its saved position
   };
 
   // ---------------------------------------------------------------------------
@@ -1327,6 +1387,38 @@
     urlModalUrl: $('urlModalUrl'),
     urlModalCancel: $('urlModalCancel'),
     urlModalOk: $('urlModalOk'),
+    vodModalTitle: $('vodModalTitle'),
+    btnAddXtream: $('btnAddXtream'),
+    xtreamModal: $('xtreamModal'),
+    xtreamModalBackdrop: $('xtreamModalBackdrop'),
+    xtreamModalTitle: $('xtreamModalTitle'),
+    xtreamModalSub: $('xtreamModalSub'),
+    xtreamModalServerLabel: $('xtreamModalServerLabel'),
+    xtreamModalServer: $('xtreamModalServer'),
+    xtreamModalUserLabel: $('xtreamModalUserLabel'),
+    xtreamModalUser: $('xtreamModalUser'),
+    xtreamModalPassLabel: $('xtreamModalPassLabel'),
+    xtreamModalPass: $('xtreamModalPass'),
+    xtreamModalNameLabel: $('xtreamModalNameLabel'),
+    xtreamModalName: $('xtreamModalName'),
+    xtreamModalStatus: $('xtreamModalStatus'),
+    xtreamModalCancel: $('xtreamModalCancel'),
+    xtreamModalOk: $('xtreamModalOk'),
+    btnXtreamVod: $('btnXtreamVod'),
+    vodModal: $('vodModal'),
+    vodModalBackdrop: $('vodModalBackdrop'),
+    vodAccountSelect: $('vodAccountSelect'),
+    vodTabMovies: $('vodTabMovies'),
+    vodTabSeries: $('vodTabSeries'),
+    vodSearch: $('vodSearch'),
+    vodCategoryChips: $('vodCategoryChips'),
+    vodContinueRow: $('vodContinueRow'),
+    vodGrid: $('vodGrid'),
+    vodSeriesDetail: $('vodSeriesDetail'),
+    vodStatus: $('vodStatus'),
+    vodCloseModal: $('vodCloseModal'),
+    xtreamAccountsList: $('xtreamAccountsList'),
+    xtreamAccountsCount: $('xtreamAccountsCount'),
     streamHeadersModal: $('streamHeadersModal'),
     streamHeadersBackdrop: $('streamHeadersBackdrop'),
     streamHeadersSource: $('streamHeadersSource'),
@@ -2088,6 +2180,20 @@
         hiddenChannels: state.hiddenChannels,
         channelRenames: state.channelRenames || {},
         pinnedChannels: state.pinnedChannels || {},
+        xtreamAccounts: (state.xtreamAccounts || []).slice(0, 10).map(acc => ({
+          id: String(acc.id || ''), name: String(acc.name || '').slice(0, 80),
+          server: String(acc.server || '').slice(0, 200), username: String(acc.username || '').slice(0, 120),
+          password: String(acc.password || '').slice(0, 120), addedAt: Number(acc.addedAt) || 0,
+          lastSyncAt: Number(acc.lastSyncAt) || 0,
+          counts: acc.counts && typeof acc.counts === 'object' ? { live: Number(acc.counts.live) || 0, movies: Number(acc.counts.movies) || 0, series: Number(acc.counts.series) || 0 } : null,
+        })),
+        xtreamProgress: (() => {
+          const entries = Object.entries(state.xtreamProgress || {})
+            .filter(([, rec]) => rec && typeof rec === 'object' && Number(rec.pos) > 0)
+            .sort((a, b) => (Number(b[1].at) || 0) - (Number(a[1].at) || 0))
+            .slice(0, 400);
+          return Object.fromEntries(entries);
+        })(),
         lockedGroups: state.lockedGroups || {},
         lockedChannels: state.lockedChannels || {},
         parentalPinHash: state.parentalPinHash || '',
@@ -2156,6 +2262,23 @@
         if (typeof p.audioOnly === 'boolean') state.audioOnly = p.audioOnly;
         if (p.hiddenChannels && typeof p.hiddenChannels === 'object') state.hiddenChannels = p.hiddenChannels;
         if (p.channelRenames && typeof p.channelRenames === 'object') state.channelRenames = p.channelRenames;
+        if (Array.isArray(p.xtreamAccounts)) {
+          state.xtreamAccounts = p.xtreamAccounts.filter(acc => acc && typeof acc === 'object' && acc.id && acc.server && acc.username && acc.password).slice(0, 10);
+        }
+        if (p.xtreamProgress && typeof p.xtreamProgress === 'object' && !Array.isArray(p.xtreamProgress)) {
+          const restored = {};
+          for (const [key, rec] of Object.entries(p.xtreamProgress)) {
+            if (!rec || typeof rec !== 'object' || !key.startsWith('xtvod:')) continue;
+            const pos = Number(rec.pos);
+            if (!Number.isFinite(pos) || pos <= 0) continue;
+            restored[key] = {
+              pos: Math.min(pos, 100 * 3600 * 12), dur: Math.max(0, Number(rec.dur) || 0), at: Number(rec.at) || 0,
+              name: String(rec.name || '').slice(0, 200), url: String(rec.url || '').slice(0, 1000),
+              group: String(rec.group || '').slice(0, 80), logoUrl: String(rec.logoUrl || '').slice(0, 600),
+            };
+          }
+          state.xtreamProgress = restored;
+        }
         if (p.pinnedChannels && typeof p.pinnedChannels === 'object') state.pinnedChannels = p.pinnedChannels;
         if (p.lockedGroups && typeof p.lockedGroups === 'object') state.lockedGroups = p.lockedGroups;
         if (p.lockedChannels && typeof p.lockedChannels === 'object') state.lockedChannels = p.lockedChannels;
@@ -3588,6 +3711,9 @@
       error: fa ? 'دریافت پلی‌لیست ناموفق' : 'Playlist download failed',
       'custom-source': fa ? 'منبع دلخواه بارگذاری شد' : 'Custom source loaded',
       'local-file': fa ? 'فایل محلی بارگذاری شد' : 'Local file loaded',
+      xtream: fa ? 'حساب Xtream همگام شد' : 'Xtream account synced',
+      'xtream-cache': fa ? 'حساب Xtream از کش اخیر بارگذاری شد' : 'Xtream account loaded from the recent cache',
+      'xtream-offline': fa ? 'سرور Xtream در دسترس نبود — فهرست ذخیره‌شده نمایش داده شد' : 'Xtream server unreachable — showing the saved list',
     };
     lines.push(labels[sync.kind] || (fa ? 'وضعیت همگام‌سازی' : 'Sync status'));
     if (sync.sourceHost) lines.push((fa ? 'مسیر: ' : 'Endpoint: ') + playlistSourceLabel(sync.sourceHost));
@@ -3739,6 +3865,7 @@
   }
 
   async function loadCustomPack(pack) {
+    if (pack._xtream) return loadXtreamPack(pack);
     if (pack._localContent) {
       const entries = await parseM3uAsync(pack._localContent);
       if (entries.length === 0) throw new Error('Empty playlist');
@@ -3777,7 +3904,23 @@
       _localContent: src.content || '',
       _local: !!src._local,
     }));
-    return [...PACKS, ...custom];
+    const xtream = (state.xtreamAccounts || []).map(acc => ({
+      id: acc.id,
+      path: '',
+      category: PackCategory.CUSTOM,
+      titleFa: acc.name || xtreamAccountFallbackTitle(acc.server),
+      titleEn: acc.name || xtreamAccountFallbackTitle(acc.server),
+      subtitleFa: xtreamPackSubtitle(acc),
+      subtitleEn: xtreamPackSubtitle(acc),
+      badge: '🔑',
+      p1: '#7C3AED',
+      p2: '#4C1D95',
+      _custom: true,
+      _xtream: acc.id,
+      _url: '',
+      _local: false,
+    }));
+    return [...PACKS, ...custom, ...xtream];
   }
 
   function getActivePack() {
@@ -3786,6 +3929,7 @@
 
   function renderPacks() {
     const packs = getAllPacks();
+    updateXtreamVodButton();
     const groups = [
       { cat: PackCategory.MAIN, label: t('mainPacks') },
       { cat: PackCategory.PROFILE, label: t('profilePacks') },
@@ -4478,6 +4622,9 @@
         sources: rec.sources,
       };
     }
+    // Xtream on-demand items (movies/series episodes) live outside the channel catalog.
+    const vodChannel = getXtreamVodChannelByKey(key);
+    if (vodChannel) return vodChannel;
     return null;
   }
 
@@ -4602,6 +4749,7 @@
       if (state.playing.activeEngine !== 'libvlc') return;
       clearLibVlcStartupWatchdog();
       finishPlaybackAttempt('playing');
+      applyVodResumeIfPending();
       return;
     }
     if (eventName === 'paused') clearLibVlcStartupWatchdog();
@@ -4613,12 +4761,14 @@
     if (state.playing.activeEngine === 'libvlc') {
       if (eventName === 'paused' || eventName === 'stopped') {
         recordPlaybackPaused();
+        recordVodProgress('pause').catch(() => {});
         setPlayStatsFreshness('paused');
         el.btnPlayPause.textContent = '▶';
         notifyPlaybackActive(false);
       }
       if (eventName === 'error' || eventName === 'endReached') {
         recordPlaybackPaused(eventName === 'endReached');
+        recordVodProgress(eventName === 'endReached' ? 'ended' : 'pause').catch(() => {});
         clearLibVlcStartupWatchdog();
         const channel = getChannelByKey(state.playing.channelKey);
         if (eventName === 'endReached' && channel && state.playing.startedAt && isFinishedRecording(channel)) {
@@ -4990,7 +5140,12 @@
       return;
     }
 
+    // An on-demand item that was watched part-way continues from its saved position.
+    prepareVodResume(channel);
+
     const requestId = ++playbackRequestId;
+    // A VOD item that was left mid-way keeps its position before the stream is torn down.
+    recordVodProgress('switch').catch(() => {});
     if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
     finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'کانال عوض شد' : 'channel changed');
     clearStartupWatchdog();
@@ -5911,6 +6066,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   function stopPlayback() {
+    recordVodProgress('stop').catch(() => {});
     playbackRequestId++;
     try { if (window.desktopAPI && window.desktopAPI.setStreamHeaders) window.desktopAPI.setStreamHeaders({ rules: [] }).catch(() => {}); } catch (_) {}
     if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
@@ -6577,6 +6733,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.urlModalUrlLabel.textContent = t('playlistUrl');
     el.urlModalCancel.textContent = t('cancel');
     el.urlModalOk.textContent = t('add');
+    el.xtreamModalTitle.textContent = t('xtreamTitle');
+    el.xtreamModalSub.textContent = t('xtreamSub');
+    el.xtreamModalServerLabel.textContent = t('xtreamServer');
+    el.xtreamModalUserLabel.textContent = t('xtreamUsername');
+    el.xtreamModalPassLabel.textContent = t('xtreamPassword');
+    el.xtreamModalNameLabel.textContent = t('xtreamNameOptional');
+    el.xtreamModalCancel.textContent = t('cancel');
+    el.xtreamModalOk.textContent = t('add');
+    el.vodModalTitle.textContent = t('vodTitle');
+    el.vodCloseModal.textContent = t('vodClose');
+    el.vodSearch.placeholder = t('searchPlaceholder');
     el.overlayTitle.textContent = t('selectChannel');
     el.overlaySub.textContent = t('selectChannelSub');
 
@@ -6591,6 +6758,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     // Update dynamic bits
     renderPacks();
     renderNav();
+    updateXtreamVodButton();
+    renderXtreamAccountsList();
+    if (el.vodModal && el.vodModal.classList.contains('show')) renderXtreamVodPanel();
     renderGroups();
     // Refresh count label with proper locale
     el.channelCount.textContent = `${state.filteredChannels.length.toLocaleString(isFa ? 'fa-IR' : 'en-US')} ${t('channelWord')}`;
@@ -6628,6 +6798,950 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     state.lang = state.lang === 'fa' ? 'en' : 'fa';
     persist();
     applyLanguage();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Xtream (Xtream Codes API): accounts, pack loading, VOD panel, resume
+  // All network calls go through the bounded main-process fetcher (fetchRemoteText)
+  // because panel servers do not send CORS headers. Pure logic lives in xtream.js.
+  // ---------------------------------------------------------------------------
+  const XTREAM_CATALOG_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+  const XTREAM_SERIES_INFO_TTL_MS = 30 * 60 * 1000;
+  const XTREAM_VOD_PAGE_SIZE = 120;
+  let xtreamModalBusy = false;
+  const xtreamVodChannelIndex = new Map(); // session-only: key -> channel for VOD items
+  let vodUi = { tab: 'movies', search: '', categoryId: '__all__', page: 1, accountId: '', loading: false, seriesId: null, detailLoading: false };
+
+  function xtreamPolicy() { return window.XtreamPolicy || null; }
+  function xtreamAccountFallbackTitle(server) {
+    const P = xtreamPolicy();
+    return (P && P.serverHost(server)) || 'Xtream';
+  }
+  function xtreamPackSubtitle(acc) {
+    const host = (xtreamPolicy() && xtreamPolicy().serverHost(acc.server)) || acc.server || '';
+    const counts = acc.counts && typeof acc.counts === 'object' ? acc.counts : null;
+    if (!counts || (!counts.live && !counts.movies && !counts.series)) return host;
+    const fa = state.lang === 'fa';
+    const fmt = n => Number(n || 0).toLocaleString(fa ? 'fa-IR' : 'en-US');
+    return `${host}${counts.live ? ` · ${fmt(counts.live)} ${fa ? 'کانال' : 'live'}` : ''}` +
+      `${counts.movies ? ` · ${fmt(counts.movies)} ${fa ? 'فیلم' : 'movies'}` : ''}` +
+      `${counts.series ? ` · ${fmt(counts.series)} ${fa ? 'سریال' : 'series'}` : ''}`;
+  }
+  function getXtreamAccount(accountId) {
+    return (state.xtreamAccounts || []).find(acc => acc.id === accountId) || null;
+  }
+  function xtreamErrorText(error) {
+    const fa = state.lang === 'fa';
+    const kind = String(error && error.xtreamKind || '');
+    if (kind === 'auth') return fa
+      ? 'سرور پاسخ داد، ولی نام کاربری یا رمز عبور درست نیست یا اشتراک منقضی شده است.'
+      : 'The server answered, but the username or password is wrong, or the subscription expired.';
+    if (kind === 'timeout') return fa
+      ? 'سرور دیر پاسخ داد؛ بعداً دوباره تلاش کنید یا آدرس را بررسی کنید.'
+      : 'The server took too long to answer; try again later or check the address.';
+    if (kind === 'too-large') return fa
+      ? 'پاسخ سرور بیش‌ازحد بزرگ بود و دریافت متوقف شد.'
+      : 'The server response was too large and was stopped.';
+    if (kind === 'http') return fa
+      ? `سرور خطای HTTP ${Number(error && error.xtreamStatus) || ''} برگرداند.`
+      : `The server answered with HTTP ${Number(error && error.xtreamStatus) || ''}.`;
+    if (kind === 'invalid') return fa
+      ? 'پاسخ سرور قابل خواندن نبود؛ این آدرس احتمالاً یک سرور Xtream نیست.'
+      : 'The answer could not be read; this address is probably not an Xtream server.';
+    return fa
+      ? 'اتصال به سرور برقرار نشد؛ آدرس، اینترنت یا پروکسی را بررسی کنید.'
+      : 'Could not reach the server; check the address, your connection or proxy.';
+  }
+
+  async function xtreamFetchJson(url, timeoutMs = 30000) {
+    const P = xtreamPolicy();
+    let result = null;
+    if (window.desktopAPI && typeof window.desktopAPI.fetchRemoteText === 'function') {
+      result = await window.desktopAPI.fetchRemoteText({ url, timeoutMs, maxBytes: 64 * 1024 * 1024 });
+    } else {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', redirect: 'follow' });
+        if (!res.ok) result = { ok: false, kind: 'http', statusCode: res.status };
+        else result = { ok: true, text: await res.text(), statusCode: res.status };
+      } catch (error) {
+        result = { ok: false, kind: String(error && error.name) === 'AbortError' ? 'timeout' : 'network' };
+      } finally { clearTimeout(timer); }
+    }
+    if (!result || !result.ok) {
+      const error = new Error('Xtream request failed: ' + (result && result.kind || 'network'));
+      error.xtreamKind = (result && result.kind) || 'network';
+      error.xtreamStatus = (result && result.statusCode) || 0;
+      throw error;
+    }
+    const parsed = P ? P.parseJsonResponse(result.text) : { ok: false, kind: 'invalid' };
+    if (!parsed.ok) {
+      const error = new Error('Xtream response was not valid JSON');
+      error.xtreamKind = parsed.kind === 'not-json' ? 'invalid' : 'invalid';
+      error.responseText = String(result.text || '').slice(0, 200);
+      throw error;
+    }
+    return parsed.value;
+  }
+
+  function xtreamNormalizeCategories(list) {
+    const P = xtreamPolicy();
+    const map = P ? P.categoryMap(list) : new Map();
+    return [...map.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+  }
+
+  // player_api.php without an action is the cheapest "do these credentials work" probe.
+  async function xtreamCheckAccount(server, username, password) {
+    const P = xtreamPolicy();
+    const value = await xtreamFetchJson(P.buildPlayerApiUrl(server, username, password, {}), 20000);
+    const check = P.classifyAuthResponse(value, '');
+    if (!check.ok) {
+      const error = new Error('Xtream credentials rejected');
+      error.xtreamKind = check.kind;
+      throw error;
+    }
+    return value;
+  }
+
+  async function fetchXtreamCatalog(acc) {
+    const P = xtreamPolicy();
+    const build = action => P.buildPlayerApiUrl(acc.server, acc.username, acc.password, action ? { action } : {});
+    await xtreamCheckAccount(acc.server, acc.username, acc.password);
+    // One dead endpoint (some panels ship no VOD at all) must not kill the whole sync.
+    const safe = async (action, timeoutMs) => {
+      try { return await xtreamFetchJson(build(action), timeoutMs); }
+      catch (error) { logEvent('warn', `Xtream ${action} failed: ${error.xtreamKind || 'network'}`); return null; }
+    };
+    const [liveCats, liveStreams, vodCats, vodStreams, seriesCats, seriesList] = await Promise.all([
+      safe('get_live_categories', 30000),
+      safe('get_live_streams', 60000),
+      safe('get_vod_categories', 30000),
+      safe('get_vod_streams', 60000),
+      safe('get_series_categories', 30000),
+      safe('get_series', 60000),
+    ]);
+    if (!Array.isArray(liveStreams) || liveStreams.length === 0) {
+      const error = new Error('Xtream live list is empty');
+      error.xtreamKind = 'auth';
+      throw error;
+    }
+    const live = P.normalizeLiveCatalog(liveCats, liveStreams);
+    const movies = P.normalizeVodCatalog(vodCats, vodStreams);
+    const series = P.normalizeSeriesCatalog(seriesCats, seriesList);
+    return {
+      ts: Date.now(),
+      live: live.channels,
+      movies: movies.movies,
+      series: series.series,
+      cats: {
+        live: xtreamNormalizeCategories(liveCats),
+        vod: xtreamNormalizeCategories(vodCats),
+        series: xtreamNormalizeCategories(seriesCats),
+      },
+    };
+  }
+
+  function xtreamCatalogCacheKey(accountId) { return 'xtream-catalog:' + String(accountId || ''); }
+
+  async function saveXtreamCatalogCache(accountId, catalog) {
+    try {
+      const json = JSON.stringify(catalog);
+      if (!json || json.length > 7.5 * 1024 * 1024) return false;
+      const db = await openPlaylistCacheDb();
+      if (!db) return false;
+      const saved = await new Promise(resolve => {
+        try {
+          const tx = db.transaction('packs', 'readwrite');
+          tx.objectStore('packs').put({ ts: Date.now(), catalogJson: json }, xtreamCatalogCacheKey(accountId));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = tx.onabort = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+      db.close();
+      return saved;
+    } catch (_) { return false; }
+  }
+
+  async function loadXtreamCatalogCache(accountId) {
+    try {
+      const db = await openPlaylistCacheDb();
+      if (!db) return null;
+      const record = await new Promise(resolve => {
+        try {
+          const request = db.transaction('packs', 'readonly').objectStore('packs').get(xtreamCatalogCacheKey(accountId));
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+      db.close();
+      if (record && typeof record.catalogJson === 'string') {
+        const catalog = JSON.parse(record.catalogJson);
+        if (catalog && typeof catalog === 'object' && Array.isArray(catalog.live)) {
+          return { ts: Number(record.ts) || 0, catalog };
+        }
+      }
+    } catch (_) { /* cache miss */ }
+    return null;
+  }
+
+  async function clearXtreamCatalogCache(accountId) {
+    try {
+      const db = await openPlaylistCacheDb();
+      if (!db) return;
+      await new Promise(resolve => {
+        try {
+          const tx = db.transaction('packs', 'readwrite');
+          tx.objectStore('packs').delete(xtreamCatalogCacheKey(accountId));
+          tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+        } catch (_) { resolve(); }
+      });
+      db.close();
+    } catch (_) { /* best effort */ }
+  }
+
+  function buildXtreamLiveChannels(pack, acc, catalog) {
+    const P = xtreamPolicy();
+    const channels = [];
+    for (const item of catalog.live) {
+      const urls = P.buildLiveUrls(acc.server, acc.username, acc.password, item.streamId, '');
+      if (!urls.length) continue;
+      channels.push({
+        key: `xtv:${acc.id}:${item.streamId}`,
+        packId: pack.id,
+        number: item.number,
+        name: item.name,
+        group: item.category,
+        tvgId: item.epgId || '',
+        tvgName: '',
+        originalTvgId: '',
+        logoUrl: item.icon,
+        country: '',
+        language: '',
+        quality: detectQuality('', item.name),
+        sources: urls.map((url, index) => ({
+          url,
+          label: index === 0 ? (state.lang === 'fa' ? 'اصلی · Primary' : 'Primary') : (state.lang === 'fa' ? `جایگزین #${index + 1}` : `Alt #${index + 1}`),
+          quality: '', userAgent: '', referer: '', origin: '', isBackup: false,
+        })),
+        sortOrder: channels.length,
+        isXtream: true,
+        xtreamArchive: !!item.archive,
+      });
+    }
+    return channels;
+  }
+
+  async function loadXtreamPack(pack) {
+    const P = xtreamPolicy();
+    const acc = getXtreamAccount(pack._xtream);
+    if (!acc || !P) throw new Error('Xtream account not found');
+    const generation = state.packLoadGeneration;
+    const onActivePack = () => state.activePackId === pack.id && generation === state.packLoadGeneration;
+
+    const cached = await loadXtreamCatalogCache(acc.id);
+    let catalog = cached && cached.catalog && Array.isArray(cached.catalog.live) ? cached.catalog : null;
+    const fresh = !!catalog && (Date.now() - (cached.ts || 0)) < XTREAM_CATALOG_MAX_AGE_MS;
+
+    if (!fresh) {
+      try {
+        setStatus(state.lang === 'fa' ? 'در حال دریافت فهرست از سرور Xtream…' : 'Fetching the list from the Xtream server…');
+        catalog = await fetchXtreamCatalog(acc);
+        await saveXtreamCatalogCache(acc.id, catalog);
+        acc.lastSyncAt = Date.now();
+        acc.counts = { live: catalog.live.length, movies: catalog.movies.length, series: catalog.series.length };
+        persist();
+        const text = P.liveCatalogToM3u(catalog.live, acc.server, acc.username, acc.password);
+        const previousCache = await loadCachedPackText(pack.id);
+        await saveCachedPackText(pack.id, text);
+        if (previousCache && previousCache.text) announcePlaylistChanges(await comparePlaylistText(previousCache.text, text));
+        if (onActivePack()) {
+          state.playlistSync = { kind: 'xtream', packId: pack.id, at: Date.now(), verifiedCount: 0, fileCount: 1 };
+          renderPlaylistSyncStatus();
+        }
+        logEvent('good', `Xtream sync: ${catalog.live.length} live, ${catalog.movies.length} movies, ${catalog.series.length} series`);
+      } catch (error) {
+        if (!catalog) {
+          error.xtreamKind = error.xtreamKind || 'network';
+          if (onActivePack()) {
+            state.playlistSync = { kind: 'error', packId: pack.id, at: Date.now(), verifiedCount: 0, fileCount: 1, error: xtreamErrorText(error) };
+            renderPlaylistSyncStatus();
+          }
+          throw error;
+        }
+        logEvent('warn', 'Xtream refresh failed; showing the saved list (' + (error.xtreamKind || 'network') + ')');
+        if (onActivePack()) {
+          state.playlistSync = { kind: 'xtream-offline', packId: pack.id, at: cached.ts || Date.now(), verifiedCount: 0, fileCount: 1 };
+          renderPlaylistSyncStatus();
+        }
+      }
+    } else if (onActivePack()) {
+      state.playlistSync = { kind: 'xtream-cache', packId: pack.id, at: cached.ts || 0, verifiedCount: 0, fileCount: 1 };
+      renderPlaylistSyncStatus();
+    }
+
+    state.xtreamCatalogByAccount.set(acc.id, catalog);
+    // The guide follows the account; loadPack copies this into the pack cache entry.
+    if (generation === state.packLoadGeneration) state.epg.playlistUrl = P.buildXmltvUrl(acc.server, acc.username, acc.password) || '';
+    const channels = buildXtreamLiveChannels(pack, acc, catalog);
+    if (channels.length === 0) throw new Error('Empty playlist');
+    return channels;
+  }
+
+  // --- VOD channels ---------------------------------------------------------
+
+  function isXtreamVodKey(key) {
+    return typeof key === 'string' && key.startsWith('xtvod:');
+  }
+
+  function buildXtreamMovieChannel(acc, movie) {
+    const P = xtreamPolicy();
+    if (!acc || !movie || !P) return null;
+    const url = P.buildMovieUrl(acc.server, acc.username, acc.password, movie.streamId, movie.extension);
+    if (!url) return null;
+    return {
+      key: P.vodChannelKey(acc.id, 'movie', movie.streamId),
+      packId: acc.id,
+      name: movie.name,
+      group: '🎬 ' + (state.lang === 'fa' ? 'فیلم‌ها' : 'Movies'),
+      tvgId: '', tvgName: '', originalTvgId: '',
+      logoUrl: movie.poster || '',
+      country: '', language: '',
+      quality: detectQuality('', movie.name),
+      sources: [{ url, label: 'Xtream', quality: '', userAgent: '', referer: '', origin: '', isBackup: false }],
+      isVod: true,
+      vodKind: 'movie',
+      vodCategory: movie.category || '',
+    };
+  }
+
+  function buildXtreamEpisodeChannel(acc, series, episode) {
+    const P = xtreamPolicy();
+    if (!acc || !series || !episode || !P) return null;
+    const url = P.buildEpisodeUrl(acc.server, acc.username, acc.password, episode.id, episode.extension);
+    if (!url) return null;
+    const title = episode.title && episode.title !== 'EP ' + episode.number ? ` · ${episode.title}` : '';
+    return {
+      key: P.vodChannelKey(acc.id, 'series', episode.id),
+      packId: acc.id,
+      name: `${series.name} — S${episode.season}·E${episode.number}${title}`.slice(0, 200),
+      group: '📺 ' + (state.lang === 'fa' ? 'سریال‌ها' : 'Series'),
+      tvgId: '', tvgName: '', originalTvgId: '',
+      logoUrl: series.poster || episode.still || '',
+      country: '', language: '',
+      quality: '',
+      sources: [{ url, label: 'Xtream', quality: '', userAgent: '', referer: '', origin: '', isBackup: false }],
+      isVod: true,
+      vodKind: 'series',
+      vodCategory: series.category || '',
+    };
+  }
+
+  function getXtreamVodChannelByKey(key) {
+    const P = xtreamPolicy();
+    if (!P || !isXtreamVodKey(key)) return null;
+    const indexed = xtreamVodChannelIndex.get(key);
+    if (indexed) return indexed;
+    // A saved progress record keeps «ادامهٔ تماشا» and recents working even
+    // before (or without) the catalog being loaded in this session.
+    const saved = state.xtreamProgress[key];
+    if (saved && saved.url) {
+      return {
+        key,
+        packId: '',
+        name: saved.name || 'VOD',
+        group: saved.group || '',
+        tvgId: '', tvgName: '', originalTvgId: '',
+        logoUrl: saved.logoUrl || '',
+        country: '', language: '', quality: '',
+        sources: [{ url: saved.url, label: 'Xtream', quality: '', userAgent: '', referer: '', origin: '', isBackup: false }],
+        isVod: true,
+      };
+    }
+    const parsed = P.parseVodChannelKey(key);
+    if (!parsed) return null;
+    const acc = getXtreamAccount(parsed.accountId);
+    const catalog = acc && state.xtreamCatalogByAccount.get(acc.id);
+    if (acc && catalog && parsed.kind === 'movie') {
+      const movie = catalog.movies.find(item => item.streamId === parsed.itemId);
+      if (movie) {
+        const channel = buildXtreamMovieChannel(acc, movie);
+        if (channel) xtreamVodChannelIndex.set(key, channel);
+        return channel;
+      }
+    }
+    return null;
+  }
+
+  function playXtreamVodChannel(channel) {
+    if (!channel) return;
+    if (state.settings.kidsMode) {
+      showToast(state.lang === 'fa' ? 'حالت کودک فعال است؛ فیلم و سریال در دسترس نیست.' : 'Kids mode is on; movies and series are unavailable.', 'warn');
+      return;
+    }
+    if (refuseIfLocked(channel)) return;
+    xtreamVodChannelIndex.set(channel.key, channel);
+    playChannelByKey(channel.key);
+  }
+
+  // --- Resume («ادامهٔ تماشا») -----------------------------------------------
+
+  function prepareVodResume(channel) {
+    state.vodResumePending = null;
+    if (!channel || !isXtreamVodKey(channel.key)) return;
+    const saved = state.xtreamProgress[channel.key];
+    if (!saved) return;
+    const pos = Number(saved.pos) || 0;
+    const dur = Number(saved.dur) || 0;
+    if (pos <= 15) return;
+    if (dur > 0 && pos >= dur * 0.97) return; // already watched to the end
+    state.vodResumePending = { key: channel.key, pos: Math.max(0, pos - 3), tries: 0, applied: false };
+  }
+
+  function formatVodMinutes(seconds) {
+    const minutes = Math.max(0, Math.round((Number(seconds) || 0) / 60));
+    return state.lang === 'fa' ? `${minutes.toLocaleString('fa-IR')} دقیقه` : `${minutes} min`;
+  }
+
+  function applyVodResumeIfPending() {
+    const pending = state.vodResumePending;
+    if (!pending || pending.applied) return;
+    if (state.playing.channelKey !== pending.key) { state.vodResumePending = null; return; }
+    pending.tries += 1;
+    if (pending.tries > 60) { state.vodResumePending = null; return; }
+    const fa = state.lang === 'fa';
+    if (['hls.js', 'html5-native'].includes(state.playing.activeEngine)) {
+      const duration = Number(el.video.duration) || 0;
+      if (!duration || !Number.isFinite(duration)) return; // metadata not ready yet
+      state.vodResumePending = null;
+      try {
+        el.video.currentTime = Math.min(pending.pos, Math.max(0, duration - 10));
+        showToast(`${fa ? 'ادامه از' : 'Resuming at'} ${formatVodMinutes(pending.pos)}`, 'good');
+      } catch (_) { /* seek is best effort */ }
+    } else if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) {
+      window.desktopAPI.controlLibVlc({ action: 'get-length-ms' }).then(res => {
+        if (!state.vodResumePending || state.vodResumePending !== pending || pending.applied) return;
+        const lengthMs = res && res.ok ? Number(res.value) : 0;
+        if (!lengthMs || lengthMs <= 0) return; // libVLC has no length yet; the next progress tick retries
+        state.vodResumePending = null;
+        const targetMs = Math.round(Math.min(pending.pos, Math.max(0, lengthMs / 1000 - 10)) * 1000);
+        window.desktopAPI.controlLibVlc({ action: 'set-time-ms', value: Math.max(0, targetMs) }).catch(() => {});
+        showToast(`${fa ? 'ادامه از' : 'Resuming at'} ${formatVodMinutes(pending.pos)}`, 'good');
+      }).catch(() => { /* next tick retries */ });
+    }
+  }
+
+  async function recordVodProgress(reason = 'pause') {
+    try {
+      const key = state.playing.channelKey;
+      if (!isXtreamVodKey(key)) return;
+      const engine = state.playing.activeEngine;
+      let pos = 0;
+      let dur = 0;
+      if (['hls.js', 'html5-native'].includes(engine)) {
+        pos = Number(el.video.currentTime) || 0;
+        dur = Number(el.video.duration) || 0;
+      } else if (engine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) {
+        const time = await window.desktopAPI.controlLibVlc({ action: 'get-time-ms' }).catch(() => null);
+        const length = await window.desktopAPI.controlLibVlc({ action: 'get-length-ms' }).catch(() => null);
+        pos = (time && time.ok ? Number(time.value) : 0) / 1000;
+        dur = (length && length.ok ? Number(length.value) : 0) / 1000;
+      } else {
+        return;
+      }
+      if (!Number.isFinite(pos) || pos <= 5) return;
+      if (reason === 'ended' || (dur > 0 && pos >= dur - 5)) {
+        if (state.xtreamProgress[key]) { delete state.xtreamProgress[key]; persist(); }
+        return;
+      }
+      const channel = getChannelByKey(key);
+      const previous = state.xtreamProgress[key] || {};
+      state.xtreamProgress[key] = {
+        pos: Math.min(pos, 100 * 3600 * 12),
+        dur: dur > 0 ? dur : (Number(previous.dur) || 0),
+        at: Date.now(),
+        name: (channel && channel.name) || previous.name || '',
+        url: (channel && channel.sources && channel.sources[0] && channel.sources[0].url) || previous.url || '',
+        group: (channel && channel.group) || previous.group || '',
+        logoUrl: (channel && channel.logoUrl) || previous.logoUrl || '',
+      };
+      persist();
+    } catch (_) { /* progress is best effort */ }
+  }
+
+  function forgetVodProgress(key) {
+    if (!isXtreamVodKey(key) || !state.xtreamProgress[key]) return;
+    delete state.xtreamProgress[key];
+    persist();
+    renderXtreamVodPanel();
+  }
+
+  // --- Xtream account modal --------------------------------------------------
+
+  function openXtreamModal() {
+    if (!el.xtreamModal) return;
+    el.xtreamModalServer.value = '';
+    el.xtreamModalUser.value = '';
+    el.xtreamModalPass.value = '';
+    el.xtreamModalName.value = '';
+    el.xtreamModalStatus.textContent = '';
+    el.xtreamModalServer.placeholder = state.lang === 'fa' ? 'http://server.com:8080' : 'http://server.com:8080';
+    el.xtreamModal.classList.add('show');
+    el.xtreamModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => el.xtreamModalServer.focus(), 50);
+  }
+  function closeXtreamModal() {
+    if (!el.xtreamModal) return;
+    el.xtreamModal.classList.remove('show');
+    el.xtreamModal.setAttribute('aria-hidden', 'true');
+  }
+  function setXtreamModalStatus(message, kind) {
+    if (!el.xtreamModalStatus) return;
+    el.xtreamModalStatus.textContent = message || '';
+    el.xtreamModalStatus.className = 'xtream-modal-status' + (kind ? ' ' + kind : '');
+  }
+
+  async function submitXtreamModal() {
+    if (xtreamModalBusy) return;
+    const P = xtreamPolicy();
+    if (!P) return;
+    const fa = state.lang === 'fa';
+    const server = P.normalizeServerUrl(el.xtreamModalServer.value);
+    const username = String(el.xtreamModalUser.value || '').trim();
+    const password = String(el.xtreamModalPass.value || '');
+    const name = String(el.xtreamModalName.value || '').trim();
+    if (!server) {
+      setXtreamModalStatus(fa ? 'آدرس سرور معتبر نیست. مثال: http://server.com:8080' : 'The server address is not valid. Example: http://server.com:8080', 'error');
+      return;
+    }
+    if (!username || !password) {
+      setXtreamModalStatus(fa ? 'نام کاربری و رمز عبور را وارد کنید.' : 'Enter the username and password.', 'error');
+      return;
+    }
+    xtreamModalBusy = true;
+    el.xtreamModalOk.disabled = true;
+    setXtreamModalStatus(fa ? 'در حال بررسی اتصال…' : 'Checking the connection…', '');
+    try {
+      await xtreamCheckAccount(server, username, password);
+      const id = 'xt_' + hashKey(P.accountFingerprint(server, username));
+      const existing = getXtreamAccount(id);
+      const host = P.serverHost(server);
+      if (existing) {
+        existing.server = server;
+        existing.username = username;
+        existing.password = password;
+        if (name) existing.name = name.slice(0, 80);
+        existing.lastSyncAt = 0;
+      } else {
+        state.xtreamAccounts.push({
+          id,
+          name: (name || host || 'Xtream').slice(0, 80),
+          server,
+          username,
+          password,
+          addedAt: Date.now(),
+          lastSyncAt: 0,
+          counts: null,
+        });
+      }
+      persist();
+      renderPacks();
+      renderXtreamAccountsList();
+      updateXtreamVodButton();
+      closeXtreamModal();
+      showToast(fa ? (existing ? 'اطلاعات حساب Xtream به‌روز شد.' : 'حساب Xtream اضافه شد.') : (existing ? 'Xtream account updated.' : 'Xtream account added.'), 'good');
+      if (!existing) selectPack(id);
+    } catch (error) {
+      setXtreamModalStatus(xtreamErrorText(error), 'error');
+      logEvent('warn', 'Xtream login failed: ' + (error.xtreamKind || 'network'));
+    } finally {
+      xtreamModalBusy = false;
+      if (el.xtreamModalOk) el.xtreamModalOk.disabled = false;
+    }
+  }
+
+  function renderXtreamAccountsList() {
+    if (!el.xtreamAccountsList) return;
+    const accounts = state.xtreamAccounts || [];
+    if (el.xtreamAccountsCount) el.xtreamAccountsCount.textContent = String(accounts.length);
+    if (!accounts.length) {
+      el.xtreamAccountsList.innerHTML = `<div class="muted-note">${escapeHtml(t('xtreamNoAccounts'))}</div>`;
+      return;
+    }
+    const fa = state.lang === 'fa';
+    el.xtreamAccountsList.innerHTML = accounts.map(acc => `
+      <div class="custom-source-row">
+        <div class="custom-source-main">
+          <div class="custom-source-name">🔑 ${escapeHtml(acc.name || 'Xtream')}</div>
+          <div class="custom-source-url">${escapeHtml(xtreamPackSubtitle(acc))}${acc.username ? ` · ${escapeHtml(acc.username)}` : ''}</div>
+        </div>
+        <div class="hidden-item-actions">
+          <button class="btn-secondary btn-small" data-xtream-refresh="${escapeHtml(acc.id)}">${escapeHtml(fa ? 'تازه‌سازی' : 'Refresh')}</button>
+          <button class="btn-secondary btn-small" data-xtream-delete="${escapeHtml(acc.id)}">${escapeHtml(t('deleteSource'))}</button>
+        </div>
+      </div>
+    `).join('');
+    el.xtreamAccountsList.querySelectorAll('[data-xtream-refresh]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-xtream-refresh');
+        const acc = getXtreamAccount(id);
+        if (!acc) return;
+        acc.lastSyncAt = 0;
+        state.packCache.delete(id);
+        persist();
+        renderPacks();
+        showToast(t('xtreamRefreshing'), '');
+        if (state.activePackId === id) {
+          try { await loadAndShowActivePack(true); } catch (_) { /* surfaced by the sync status */ }
+        }
+      });
+    });
+    el.xtreamAccountsList.querySelectorAll('[data-xtream-delete]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-xtream-delete');
+        state.xtreamAccounts = (state.xtreamAccounts || []).filter(acc => acc.id !== id);
+        state.xtreamCatalogByAccount.delete(id);
+        for (const cacheKey of [...state.xtreamSeriesInfoCache.keys()]) {
+          if (String(cacheKey).startsWith(id + ':')) state.xtreamSeriesInfoCache.delete(cacheKey);
+        }
+        for (const progressKey of Object.keys(state.xtreamProgress || {})) {
+          if (String(progressKey).startsWith('xtvod:' + id + ':')) delete state.xtreamProgress[progressKey];
+        }
+        if (state.activePackId === id) {
+          state.activePackId = 'full';
+          selectPack('full');
+        }
+        persist();
+        renderPacks();
+        renderXtreamAccountsList();
+        updateXtreamVodButton();
+        await clearXtreamCatalogCache(id);
+        logEvent('info', 'Xtream account deleted: ' + id);
+      });
+    });
+  }
+
+  function updateXtreamVodButton() {
+    if (!el.btnXtreamVod) return;
+    const show = (state.xtreamAccounts || []).length > 0 && !state.settings.kidsMode;
+    el.btnXtreamVod.style.display = show ? '' : 'none';
+  }
+
+  // --- VOD panel -------------------------------------------------------------
+
+  function openXtreamVodModal() {
+    if (!el.vodModal) return;
+    if (!(state.xtreamAccounts || []).length) {
+      showToast(t('vodNotAvailable'), 'warn');
+      return;
+    }
+    if (state.settings.kidsMode) {
+      showToast(state.lang === 'fa' ? 'حالت کودک فعال است؛ فیلم و سریال در دسترس نیست.' : 'Kids mode is on; movies and series are unavailable.', 'warn');
+      return;
+    }
+    el.vodModal.classList.add('show');
+    el.vodModal.setAttribute('aria-hidden', 'false');
+    if (!vodUi.accountId || !getXtreamAccount(vodUi.accountId)) vodUi.accountId = state.xtreamAccounts[0].id;
+    vodUi.search = '';
+    if (el.vodSearch) el.vodSearch.value = '';
+    renderXtreamVodPanel();
+  }
+  function closeXtreamVodModal() {
+    if (!el.vodModal) return;
+    el.vodModal.classList.remove('show');
+    el.vodModal.setAttribute('aria-hidden', 'true');
+    vodUi.seriesId = null;
+  }
+
+  function vodMatchesSearch(item, query) {
+    const raw = String(query || '').trim();
+    if (!raw) return true;
+    const haystack = `${item.name || ''} ${item.category || ''}`;
+    if (typeof matchesFuzzySearch === 'function' && matchesFuzzySearch(raw, haystack)) return true;
+    return normalizeText(haystack).includes(normalizeText(raw));
+  }
+
+  function vodProgressPercent(key) {
+    const saved = state.xtreamProgress[key];
+    if (!saved) return 0;
+    const pos = Number(saved.pos) || 0;
+    const dur = Number(saved.dur) || 0;
+    if (dur <= 0) return 0;
+    return Math.max(2, Math.min(96, Math.round(pos / dur * 100)));
+  }
+
+  function renderXtreamVodPanel() {
+    if (!el.vodModal || !el.vodModal.classList.contains('show')) return;
+    const fa = state.lang === 'fa';
+    // Account switcher
+    const accounts = state.xtreamAccounts || [];
+    if (el.vodAccountSelect) {
+      el.vodAccountSelect.innerHTML = accounts.map(acc =>
+        `<option value="${escapeHtml(acc.id)}"${acc.id === vodUi.accountId ? ' selected' : ''}>${escapeHtml(acc.name || xtreamAccountFallbackTitle(acc.server))}</option>`
+      ).join('');
+      el.vodAccountSelect.style.display = accounts.length > 1 ? '' : 'none';
+    }
+    el.vodTabMovies.classList.toggle('active', vodUi.tab === 'movies');
+    el.vodTabSeries.classList.toggle('active', vodUi.tab === 'series');
+    el.vodTabMovies.textContent = t('vodMovies');
+    el.vodTabSeries.textContent = t('vodSeries');
+
+    const acc = getXtreamAccount(vodUi.accountId);
+    if (!acc) {
+      el.vodStatus.textContent = t('vodNotAvailable');
+      el.vodGrid.innerHTML = '';
+      el.vodContinueRow.style.display = 'none';
+      return;
+    }
+    let catalog = state.xtreamCatalogByAccount.get(acc.id);
+    if (!catalog) {
+      el.vodStatus.textContent = t('vodLoading');
+      el.vodGrid.innerHTML = '';
+      el.vodContinueRow.style.display = 'none';
+      el.vodSeriesDetail.style.display = 'none';
+      if (!vodUi.loading) {
+        vodUi.loading = true;
+        loadXtreamCatalogCache(acc.id).then(cached => {
+          if (cached && cached.catalog && !state.xtreamCatalogByAccount.get(acc.id)) {
+            state.xtreamCatalogByAccount.set(acc.id, cached.catalog);
+            catalog = cached.catalog;
+          }
+        }).catch(() => {}).finally(() => {
+          vodUi.loading = false;
+          if (!state.xtreamCatalogByAccount.get(acc.id)) {
+            fetchXtreamCatalog(acc).then(fresh => {
+              state.xtreamCatalogByAccount.set(acc.id, fresh);
+              acc.lastSyncAt = Date.now();
+              acc.counts = { live: fresh.live.length, movies: fresh.movies.length, series: fresh.series.length };
+              persist();
+              saveXtreamCatalogCache(acc.id, fresh);
+            }).catch(error => {
+              el.vodStatus.textContent = t('vodLoadFailed') + ' · ' + xtreamErrorText(error);
+            }).finally(() => renderXtreamVodPanel());
+          } else {
+            renderXtreamVodPanel();
+          }
+        });
+      }
+      return;
+    }
+
+    vodUi.loading = false;
+    el.vodStatus.textContent = '';
+    renderXtreamVodContinue(acc, catalog);
+    if (vodUi.seriesId) {
+      renderXtreamSeriesDetail(acc, catalog);
+      return;
+    }
+    el.vodSeriesDetail.style.display = 'none';
+    el.vodGrid.style.display = '';
+    renderXtreamVodGrid(acc, catalog);
+  }
+
+  function renderXtreamVodContinue(acc, catalog) {
+    const fa = state.lang === 'fa';
+    const prefix = 'xtvod:' + acc.id + ':';
+    const entries = Object.entries(state.xtreamProgress || {})
+      .filter(([key, rec]) => key.startsWith(prefix) && rec && Number(rec.pos) > 60)
+      .sort((a, b) => (Number(b[1].at) || 0) - (Number(a[1].at) || 0))
+      .slice(0, 12);
+    if (!entries.length) {
+      el.vodContinueRow.style.display = 'none';
+      el.vodContinueRow.innerHTML = '';
+      return;
+    }
+    el.vodContinueRow.style.display = '';
+    el.vodContinueRow.innerHTML =
+      `<div class="vod-continue-title">${escapeHtml(t('vodResume'))}</div>` +
+      `<div class="vod-continue-list">` + entries.map(([key, rec]) => {
+        const percent = vodProgressPercent(key);
+        return `<div class="vod-continue-item" data-vod-resume="${escapeHtml(key)}">
+          <div class="vod-continue-poster">${rec.logoUrl ? `<img src="${escapeHtml(rec.logoUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">` : '🎬'}</div>
+          <div class="vod-continue-meta">
+            <div class="vod-continue-name">${escapeHtml(rec.name || 'VOD')}</div>
+            <div class="vod-progress-bar"><span style="width:${percent}%"></span></div>
+          </div>
+          <button class="vod-continue-forget" data-vod-forget="${escapeHtml(key)}" title="${escapeHtml(fa ? 'از فهرست ادامه پاک کن' : 'Remove from Continue watching')}">✕</button>
+        </div>`;
+      }).join('') + `</div>`;
+    el.vodContinueRow.querySelectorAll('[data-vod-resume]').forEach(item => {
+      item.addEventListener('click', event => {
+        if (event.target.closest('[data-vod-forget]')) return;
+        const key = item.getAttribute('data-vod-resume');
+        const channel = getChannelByKey(key);
+        if (channel) playXtreamVodChannel(channel);
+      });
+    });
+    el.vodContinueRow.querySelectorAll('[data-vod-forget]').forEach(btn => {
+      btn.addEventListener('click', () => forgetVodProgress(btn.getAttribute('data-vod-forget')));
+    });
+  }
+
+  function renderXtreamVodGrid(acc, catalog) {
+    const fa = state.lang === 'fa';
+    const isMovies = vodUi.tab === 'movies';
+    const items = (isMovies ? catalog.movies : catalog.series)
+      .filter(item => (vodUi.categoryId === '__all__' || item.categoryId === vodUi.categoryId))
+      .filter(item => vodMatchesSearch(item, vodUi.search));
+    // Category chips
+    const cats = (isMovies ? catalog.cats.vod : catalog.cats.series).slice(0, 60);
+    const counts = new Map();
+    for (const item of (isMovies ? catalog.movies : catalog.series)) {
+      counts.set(item.categoryId, (counts.get(item.categoryId) || 0) + 1);
+    }
+    const chips = [{ id: '__all__', name: t('vodAllCategories'), total: (isMovies ? catalog.movies : catalog.series).length }]
+      .concat(cats.map(cat => ({ id: cat.id, name: cat.name, total: counts.get(cat.id) || 0 })));
+    el.vodCategoryChips.innerHTML = chips.map(chip =>
+      `<button class="vod-chip${chip.id === vodUi.categoryId ? ' active' : ''}" data-vod-cat="${escapeHtml(chip.id)}" title="${escapeHtml(chip.name)}">${escapeHtml(chip.name)} <span>${Number(chip.total).toLocaleString(fa ? 'fa-IR' : 'en-US')}</span></button>`
+    ).join('');
+    el.vodCategoryChips.querySelectorAll('[data-vod-cat]').forEach(chipBtn => {
+      chipBtn.addEventListener('click', () => {
+        vodUi.categoryId = chipBtn.getAttribute('data-vod-cat');
+        vodUi.page = 1;
+        renderXtreamVodPanel();
+      });
+    });
+
+    const visible = items.slice(0, vodUi.page * XTREAM_VOD_PAGE_SIZE);
+    el.vodGrid.innerHTML = visible.length === 0
+      ? `<div class="muted-note vod-empty">${escapeHtml(t('vodEmpty'))}</div>`
+      : visible.map(item => {
+        const key = isMovies
+          ? xtreamPolicy().vodChannelKey(acc.id, 'movie', item.streamId)
+          : xtreamPolicy().vodChannelKey(acc.id, 'series', item.seriesId);
+        const percent = vodProgressPercent(key);
+        const sub = isMovies ? (item.category || '') : (item.genre || item.category || '');
+        return `<button class="vod-card" data-vod-${isMovies ? 'movie' : 'series'}="${escapeHtml(isMovies ? item.streamId : item.seriesId)}" title="${escapeHtml(item.name)}">
+          <span class="vod-poster">${item.poster ? `<img src="${escapeHtml(item.poster)}" alt="" loading="lazy" onerror="this.remove()">` : '🎬'}</span>
+          ${percent ? `<span class="vod-progress-bar card"><span style="width:${percent}%"></span></span>` : ''}
+          ${item.rating ? `<span class="vod-rating">★ ${escapeHtml(item.rating)}</span>` : ''}
+          <span class="vod-card-name">${escapeHtml(item.name)}</span>
+          ${sub ? `<span class="vod-card-sub">${escapeHtml(sub.slice(0, 40))}</span>` : ''}
+        </button>`;
+      }).join('');
+    el.vodGrid.querySelectorAll('[data-vod-movie]').forEach(card => {
+      card.addEventListener('click', () => {
+        const streamId = card.getAttribute('data-vod-movie');
+        const movie = catalog.movies.find(item => item.streamId === streamId);
+        const channel = buildXtreamMovieChannel(acc, movie);
+        if (channel) playXtreamVodChannel(channel);
+      });
+    });
+    el.vodGrid.querySelectorAll('[data-vod-series]').forEach(card => {
+      card.addEventListener('click', () => {
+        vodUi.seriesId = card.getAttribute('data-vod-series');
+        renderXtreamVodPanel();
+      });
+    });
+    if (items.length > visible.length) {
+      const more = document.createElement('button');
+      more.className = 'btn-secondary btn-small vod-show-more';
+      more.textContent = `${t('vodShowMore')} (${(items.length - visible.length).toLocaleString(fa ? 'fa-IR' : 'en-US')})`;
+      more.addEventListener('click', () => { vodUi.page += 1; renderXtreamVodPanel(); });
+      el.vodGrid.appendChild(more);
+    }
+  }
+
+  async function fetchXtreamSeriesInfo(acc, seriesId) {
+    const P = xtreamPolicy();
+    const cacheKey = acc.id + ':' + seriesId;
+    const cached = state.xtreamSeriesInfoCache.get(cacheKey);
+    if (cached && (Date.now() - cached.ts) < XTREAM_SERIES_INFO_TTL_MS) return cached.info;
+    const value = await xtreamFetchJson(P.buildPlayerApiUrl(acc.server, acc.username, acc.password, { action: 'get_series_info', series_id: seriesId }), 30000);
+    const info = P.normalizeSeriesInfo(value);
+    state.xtreamSeriesInfoCache.set(cacheKey, { ts: Date.now(), info });
+    return info;
+  }
+
+  function renderXtreamSeriesDetail(acc, catalog) {
+    const fa = state.lang === 'fa';
+    const series = catalog.series.find(item => item.seriesId === vodUi.seriesId);
+    el.vodGrid.style.display = 'none';
+    el.vodSeriesDetail.style.display = '';
+    if (!series) {
+      vodUi.seriesId = null;
+      renderXtreamVodPanel();
+      return;
+    }
+    el.vodSeriesDetail.innerHTML = `
+      <div class="vod-series-head">
+        <button class="btn-secondary btn-small" id="vodSeriesBack">‹ ${escapeHtml(t('vodBack'))}</button>
+        <div class="vod-series-title">${escapeHtml(series.name)}</div>
+      </div>
+      <div class="vod-series-info">
+        <div class="vod-series-loading muted-note">${escapeHtml(t('vodLoading'))}</div>
+      </div>`;
+    document.getElementById('vodSeriesBack').addEventListener('click', () => {
+      vodUi.seriesId = null;
+      renderXtreamVodPanel();
+    });
+    fetchXtreamSeriesInfo(acc, series.seriesId).then(info => {
+      if (!vodUi.seriesId || vodUi.seriesId !== series.seriesId) return;
+      const seasons = info.seasons.length ? info.seasons : [...new Set(info.episodes.map(ep => ep.season))].map(season => ({ season }));
+      let currentSeason = seasons.length ? seasons[0].season : null;
+      if (info.episodes.length && !info.episodes.some(ep => ep.season === currentSeason)) currentSeason = info.episodes[0].season;
+      const meta = [
+        info.releaseDate || series.releaseDate || '',
+        info.genre || series.genre || '',
+        info.episodeRunTime ? `${fa ? 'هر قسمت' : 'runtime'} ${info.episodeRunTime} ${fa ? 'دقیقه' : 'min'}` : '',
+      ].filter(Boolean).join(' · ');
+      const plot = info.plot || series.plot || '';
+      el.vodSeriesDetail.innerHTML = `
+        <div class="vod-series-head">
+          <button class="btn-secondary btn-small" id="vodSeriesBack">‹ ${escapeHtml(t('vodBack'))}</button>
+          <div class="vod-series-title">${escapeHtml(series.name)}</div>
+        </div>
+        <div class="vod-series-meta">${escapeHtml(meta)}</div>
+        ${plot ? `<div class="vod-series-plot">${escapeHtml(plot)}</div>` : ''}
+        <div class="vod-season-chips">${seasons.map(season =>
+          `<button class="vod-chip season${season.season === currentSeason ? ' active' : ''}" data-vod-season="${escapeHtml(season.season)}">${escapeHtml(`${t('vodSeason')} ${season.season}`)}</button>`
+        ).join('')}</div>
+        <div class="vod-episode-list" id="vodEpisodeList"></div>`;
+      document.getElementById('vodSeriesBack').addEventListener('click', () => {
+        vodUi.seriesId = null;
+        renderXtreamVodPanel();
+      });
+      const episodeBox = document.getElementById('vodEpisodeList');
+      const renderEpisodes = () => {
+        el.vodSeriesDetail.querySelectorAll('[data-vod-season]').forEach(chip => {
+          chip.classList.toggle('active', Number(chip.getAttribute('data-vod-season')) === Number(currentSeason));
+          chip.onclick = () => { currentSeason = Number(chip.getAttribute('data-vod-season')); renderEpisodes(); };
+        });
+        const episodes = info.episodes.filter(ep => Number(ep.season) === Number(currentSeason));
+        episodeBox.innerHTML = episodes.length === 0
+          ? `<div class="muted-note">${escapeHtml(t('vodEmpty'))}</div>`
+          : episodes.map(ep => {
+            const channel = buildXtreamEpisodeChannel(acc, series, ep);
+            const percent = channel ? vodProgressPercent(channel.key) : 0;
+            return `<button class="vod-episode-row" data-vod-episode="${escapeHtml(ep.id)}" ${channel ? '' : 'disabled'}>
+              <span class="vod-episode-num">${fa ? 'قسمت' : 'EP'} ${Number(ep.number).toLocaleString(fa ? 'fa-IR' : 'en-US')}</span>
+              <span class="vod-episode-title">${escapeHtml(ep.title)}</span>
+              ${percent ? `<span class="vod-progress-bar row"><span style="width:${percent}%"></span></span>` : ''}
+            </button>`;
+          }).join('');
+        episodeBox.querySelectorAll('[data-vod-episode]').forEach(row => {
+          row.addEventListener('click', () => {
+            const episodeId = row.getAttribute('data-vod-episode');
+            const episode = info.episodes.find(item => String(item.id) === String(episodeId));
+            const channel = buildXtreamEpisodeChannel(acc, series, episode);
+            if (channel) playXtreamVodChannel(channel);
+          });
+        });
+      };
+      renderEpisodes();
+    }).catch(error => {
+      if (!vodUi.seriesId || vodUi.seriesId !== series.seriesId) return;
+      el.vodSeriesDetail.innerHTML = `
+        <div class="vod-series-head">
+          <button class="btn-secondary btn-small" id="vodSeriesBack">‹ ${escapeHtml(t('vodBack'))}</button>
+          <div class="vod-series-title">${escapeHtml(series.name)}</div>
+        </div>
+        <div class="muted-note">${escapeHtml(t('vodLoadFailed'))} · ${escapeHtml(xtreamErrorText(error))}</div>`;
+      document.getElementById('vodSeriesBack').addEventListener('click', () => {
+        vodUi.seriesId = null;
+        renderXtreamVodPanel();
+      });
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -8602,6 +9716,22 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       );
       const candidates = [...new Set(urls)].slice(0, 5);
       for (const url of candidates) {
+        // Panel and custom-guide servers rarely send CORS headers: when the
+        // main-process fetcher exists, it goes first and the direct fetch stays as fallback.
+        if (window.desktopAPI && typeof window.desktopAPI.fetchRemoteText === 'function') {
+          try {
+            const viaMain = await window.desktopAPI.fetchRemoteText({
+              url,
+              timeoutMs: /\.gz(?:[?#]|$)/i.test(url) ? 90000 : 30000,
+              maxBytes: 64 * 1024 * 1024,
+            });
+            if (viaMain && viaMain.ok && typeof viaMain.text === 'string' && isValidXmltvText(viaMain.text)) {
+              xmlText = viaMain.text;
+              sourceUrl = url;
+              break;
+            }
+          } catch (_) { /* fall through to the renderer fetch below */ }
+        }
         const controller = new AbortController();
         let timeout = setTimeout(() => controller.abort(), 12000);
         try {
@@ -10336,6 +11466,20 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.urlModalBackdrop.addEventListener('click', closeUrlModal);
     el.urlModalCancel.addEventListener('click', closeUrlModal);
     el.urlModalOk.addEventListener('click', submitUrlModal);
+
+    // Xtream accounts and the on-demand panel
+    if (el.btnAddXtream) el.btnAddXtream.addEventListener('click', openXtreamModal);
+    if (el.xtreamModalBackdrop) el.xtreamModalBackdrop.addEventListener('click', closeXtreamModal);
+    if (el.xtreamModalCancel) el.xtreamModalCancel.addEventListener('click', closeXtreamModal);
+    if (el.xtreamModalOk) el.xtreamModalOk.addEventListener('click', submitXtreamModal);
+    if (el.xtreamModalPass) el.xtreamModalPass.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitXtreamModal(); });
+    if (el.btnXtreamVod) el.btnXtreamVod.addEventListener('click', openXtreamVodModal);
+    if (el.vodModalBackdrop) el.vodModalBackdrop.addEventListener('click', closeXtreamVodModal);
+    if (el.vodCloseModal) el.vodCloseModal.addEventListener('click', closeXtreamVodModal);
+    if (el.vodTabMovies) el.vodTabMovies.addEventListener('click', () => { vodUi.tab = 'movies'; vodUi.categoryId = '__all__'; vodUi.page = 1; vodUi.seriesId = null; renderXtreamVodPanel(); });
+    if (el.vodTabSeries) el.vodTabSeries.addEventListener('click', () => { vodUi.tab = 'series'; vodUi.categoryId = '__all__'; vodUi.page = 1; vodUi.seriesId = null; renderXtreamVodPanel(); });
+    if (el.vodAccountSelect) el.vodAccountSelect.addEventListener('change', () => { vodUi.accountId = el.vodAccountSelect.value; vodUi.page = 1; vodUi.seriesId = null; renderXtreamVodPanel(); });
+    if (el.vodSearch) el.vodSearch.addEventListener('input', debounce(() => { vodUi.search = el.vodSearch.value; vodUi.page = 1; renderXtreamVodPanel(); }, 250));
     el.urlModalUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitUrlModal(); });
     el.urlModalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.urlModalUrl.focus(); });
     el.streamHeadersBackdrop.addEventListener('click', closeStreamHeadersModal);
@@ -10357,12 +11501,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       else updatePlayStatsFromNativeVideo();
       clearStartupWatchdog();
       finishPlaybackAttempt('playing');
+      applyVodResumeIfPending();
       notifyPlaybackActive(true);
     });
     el.video.addEventListener('pause', () => {
       if (state.playing.activeEngine !== 'libvlc') el.btnPlayPause.textContent = '▶';
       if (['hls.js', 'html5-native'].includes(state.playing.activeEngine)) {
         recordPlaybackPaused();
+        recordVodProgress('pause').catch(() => {});
         setPlayStatsFreshness('paused');
       }
       notifyPlaybackActive(isPlaybackActive());
@@ -10370,6 +11516,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.video.addEventListener('ended', () => {
       if (['hls.js', 'html5-native'].includes(state.playing.activeEngine)) {
         recordPlaybackPaused(true);
+        recordVodProgress('ended').catch(() => {});
         setPlayStatsFreshness('ended');
       }
       notifyPlaybackActive(isPlaybackActive());
