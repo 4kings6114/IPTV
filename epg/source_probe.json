@@ -1,9 +1,9 @@
 {
-  "probed_at": "2026-12-25T13:57:36.569392+00:00",
+  "probed_at": "2026-12-25T14:12:32.555832+00:00",
   "today": "2026-12-25",
   "live_guides": {
     "telewebion": {
-      "bytes": 382162,
+      "bytes": 382596,
       "first_400": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv><channel id=\"AbadanTV.ir\"><display-name>AbadanTV.ir</display-name></channel><channel id=\"AflakTV.ir\"><display-name>AflakTV.ir</display-name></channel><channel id=\"AftabTV.ir\"><display-name>AftabTV.ir</display-name></channel><channel id=\"AlborzTV.ir\"><display-name>AlborzTV.ir</display-name></channel><channel id=\"AmouzeshTV.ir\"><display-name>AmouzeshTV.ir</",
       "channels": 53,
       "invalid_programmes": 0,
@@ -418,7 +418,7 @@
           "names": [
             "AftabTV.ir"
           ],
-          "count": 40,
+          "count": 41,
           "windows": [
             [
               "2026-12-22T22:20:53+00:00",
@@ -579,6 +579,10 @@
             [
               "2026-12-25T08:45:53+00:00",
               "2026-12-25T09:38:33+00:00"
+            ],
+            [
+              "2026-12-25T11:59:18+00:00",
+              "2026-12-25T12:28:11+00:00"
             ]
           ]
         }
@@ -889,7 +893,7 @@
       "rsc_pushes": 3,
       "duration_hits": 0,
       "heading_segments": [
-        "ount\" content=\"ca-pub-7753790121110564\"/><link rel=\"icon\" href=\"/favicon.ico?favicon.2-xfk85lemjcd.ico\" sizes=\"48x48\" type=\"image/x-icon\"/><script>document.querySelectorAll('body link[rel=\"icon\"], body link[rel=\"apple-touch-icon\"]').forEach(el => document.head.appendChild(el))</script><div hidden id=\"S:0\"></div><script>$RC(\"B:0\",\"S:0\")</script><div hidden id=\"S:3\"></div><script>$RC(\"B:3\",\"S:3\")</script><div hidden id=\"S:2\"><div class=\"page\"><div class=\"container\"><section><!--$--><div class=\"widget\" style=\"margin-block:0 1.5rem\"><div class=\"UpDr8q_LiveTVEmbed\"><iframe src=\"https://ott.afintl.com/tv?lang=fa\" title=\"Live TV\" width=\"100%\" frameBorder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" style=\"aspect-ratio:16 / 9;display:flex\" allowFullScreen=\"\"></iframe></div></div><!--/$--></section><section><section class=\"w9XaJG_schedule\"><header><a target=\"_blank\" href=\"https://www.afintl.com/tvschedule\"><h2 class=\"w9XaJG_scheduleTitle\">جدول پخش</h2></a></header><div class=\"w9XaJG_timeline\"><div id=\"btsschedule.aitv.401814\" class=\"w9XaJG_timelineItem w9XaJG_current\"><div class=\"w9XaJG_progress\" style=\"width:63.86%\"></div><div><div class=\"w9XaJG_time\">در حال پخش</div><div class=\"w9XaJG_time\">۱۸:۰۰</div></div><span class=\"w9XaJG_title\">خبرها</span></div><div id=\"btsschedule.aitv.401815\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۸:۴۵</time><span class=\"w9XaJG_title\">خبر ورزشی</span></div><div id=\"btsschedule.aitv.401816\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۰۰</time><span class=\"w9XaJG_title\">خبر</span></div><div id=\"btsschedule.aitv.401817\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۳۰</time><span class=\"w9XaJG_title\">خبر ورزشی</span></div><div id=\"btsschedule.aitv.403632\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401818\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/vadi-reghabat\"><span>وادی رقابت</span></a></div><div id=\"btsschedule.aitv.403441\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/special-interview\"><span>گفت‌وگوی ویژه</span></a></div><div id=\"btsschedule.aitv.401819\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۰۰</time><span class=\"w9XaJG_title\"></span></div><div id=\"btsschedule.aitv.403633\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۴۵</time><span class=\"w9XaJG_title\">جه"
+        "ount\" content=\"ca-pub-7753790121110564\"/><link rel=\"icon\" href=\"/favicon.ico?favicon.2-xfk85lemjcd.ico\" sizes=\"48x48\" type=\"image/x-icon\"/><script>document.querySelectorAll('body link[rel=\"icon\"], body link[rel=\"apple-touch-icon\"]').forEach(el => document.head.appendChild(el))</script><div hidden id=\"S:0\"></div><script>$RC(\"B:0\",\"S:0\")</script><div hidden id=\"S:3\"></div><script>$RC(\"B:3\",\"S:3\")</script><div hidden id=\"S:2\"><div class=\"page\"><div class=\"container\"><section><!--$--><div class=\"widget\" style=\"margin-block:0 1.5rem\"><div class=\"UpDr8q_LiveTVEmbed\"><iframe src=\"https://ott.afintl.com/tv?lang=fa\" title=\"Live TV\" width=\"100%\" frameBorder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" style=\"aspect-ratio:16 / 9;display:flex\" allowFullScreen=\"\"></iframe></div></div><!--/$--></section><section><section class=\"w9XaJG_schedule\"><header><a target=\"_blank\" href=\"https://www.afintl.com/tvschedule\"><h2 class=\"w9XaJG_scheduleTitle\">جدول پخش</h2></a></header><div class=\"w9XaJG_timeline\"><div id=\"btsschedule.aitv.401814\" class=\"w9XaJG_timelineItem w9XaJG_current\"><div class=\"w9XaJG_progress\" style=\"width:96.62%\"></div><div><div class=\"w9XaJG_time\">در حال پخش</div><div class=\"w9XaJG_time\">۱۸:۰۰</div></div><span class=\"w9XaJG_title\">خبرها</span></div><div id=\"btsschedule.aitv.401815\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۸:۴۵</time><span class=\"w9XaJG_title\">خبر ورزشی</span></div><div id=\"btsschedule.aitv.401816\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۰۰</time><span class=\"w9XaJG_title\">خبر</span></div><div id=\"btsschedule.aitv.401817\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۳۰</time><span class=\"w9XaJG_title\">خبر ورزشی</span></div><div id=\"btsschedule.aitv.403632\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱۹:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401818\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/vadi-reghabat\"><span>وادی رقابت</span></a></div><div id=\"btsschedule.aitv.403441\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/special-interview\"><span>گفت‌وگوی ویژه</span></a></div><div id=\"btsschedule.aitv.401819\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۰۰</time><span class=\"w9XaJG_title\"></span></div><div id=\"btsschedule.aitv.403633\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۴۵</time><span class=\"w9XaJG_title\">جه"
       ],
       "title_segments": [
         ".403441\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/special-interview\"><span>گفت‌وگوی ویژه</span></a></div><div id=\"btsschedule.aitv.401819\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۰۰</time><span class=\"w9XaJG_title\"></span></div><div id=\"btsschedule.aitv.403633\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۱:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401839\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۲:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/pa/esperne\"><span>سپړنه</span></a></div><div id=\"btsschedule.aitv.403634\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۲:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.401821\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۳:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/madar-show-live\"><span>مدار</span></a></div><div id=\"btsschedule.aitv.403470\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۳:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/yare-dyar-series-1\"><span>یار دیار </span></a></div><div id=\"btsschedule.aitv.403484\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲۳:۴۵</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/in-depth-view\"><span>نگاه ژرف</span></a></div><div id=\"btsschedule.aitv.403641\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۰:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/vadi-reghabat\"><span>وادی رقابت</span></a></div><div id=\"btsschedule.aitv.403400\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۰:۳۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/madar-show-live\"><span>مدار</span></a></div><div id=\"btsschedule.aitv.403407\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱:۰۰</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/talk-of-the-day\"><span>بحث روز</span></a></div><div id=\"btsschedule.aitv.403635\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۱:۴۵</time><span class=\"w9XaJG_title\">جهان‌نما</span></div><div id=\"btsschedule.aitv.403495\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲:۰۰</time><span class=\"w9XaJG_title\">کنسرت داوود خان در لندن</span></div><div id=\"btsschedule.aitv.403491\" class=\"w9XaJG_timelineItem \"><time class=\"w9XaJG_time\">۲:۱۵</time><a class=\"w9XaJG_title\" target=\"_blank\" href=\"/program/resistance-literature\"><span>ادبیات ایستادگی</span></a></div><div id=\"btsschedule.aitv.403636\" clas"
@@ -929,7 +933,7 @@
       "url": "https://persianagroup.tv/",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
-      "bytes": 63068,
+      "bytes": 64121,
       "interesting_hrefs": [
         "schedule.html",
         "channels.html"
@@ -968,7 +972,7 @@
       "url": "https://persianagroup.tv/?lang=fa",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
-      "bytes": 63068,
+      "bytes": 64121,
       "interesting_hrefs": [
         "schedule.html",
         "channels.html"
@@ -1007,8 +1011,8 @@
       "url": "https://persianagroup.com/api/v1/home",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "bytes": 250791,
-      "first_2500": "{\"builtAt\":\"2026-12-25T13:56:44.925Z\",\"date\":\"2026-12-25\",\"stale\":false,\"heroSlides\":[{\"programId\":11095594,\"title\":{\"fa\":\"وقتی که عنکبوت می‌آید\",\"en\":\"Along Came a Spider\"},\"channel\":\"cinema\",\"time\":\"09:30\",\"startsAt\":1798191000,\"endsAt\":1798197240,\"year\":2001,\"descFa\":\"پس از مرگ دردناک همکارش، الکس کراس از کار کناره گرفته و در عذاب وجدان زندگی می‌کند. اما با ربوده شدن دختر یک سناتور، دوباره به میدان برمی‌گردد؛ چون آدم‌ربا می‌خواهد شخصاً با او روبه‌رو شود. الکس و مأمور سرویس مخفی، رد سرنخ‌ها را می‌گیرند و به حقیقتی تکان‌دهنده می‌رسند: هدف فقط پول نیست.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/5C6njaciKvyZlKWUrQX7mjdl4D1.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/1YtsND7vSNymylnOSzgg3DdVFMB.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/7oeXIkc2rzQWWJHlTNLTSTSm7Wl.png\",\"imdb\":6.4,\"director\":\"Lee Tamahori\",\"cast\":\"Morgan Freeman, Monica Potter, Michael Wincott, Dylan Baker, Mika Boorem\",\"country\":\"کانادا، آمریکا\",\"pgRating\":\"+17\",\"spotlight\":\"برترین فیلمهای مورگان فریمن\",\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"اکشن\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095750,\"title\":{\"fa\":\"اسد\",\"en\":\"Asad\"},\"channel\":\"plus\",\"time\":\"19:30\",\"startsAt\":1798227000,\"endsAt\":1798235100,\"year\":2026,\"descFa\":\"برده‌ای در مصر قرن نوزدهم علیه اربابانش می‌شورد تا برای بردگان حق زندگی آزاد و برابر را به دست آورد.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/bQ4LuUFN3mozUKGewYj4IkLhwL4.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/jsm08DuftiIxPrnIXDm0SMD3m5M.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/yLZ4M8cToOXU8g4VtdFXRka8Zag.png\",\"imdb\":7.7,\"director\":\"Mohamed Diab\",\"cast\":\"Mohamed Ramadan, Razane Jammal, Aly Kassem, Kamel El Basha, Mustafa Shehata\",\"country\":\"مصر، عربستان سعودی\",\"pgRating\":\"+15\",\"spotlight\":null,\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"درام\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095627,\"title\":{\"fa\":\"درمانِ درست\",\"en\":\"Therapy Done Right\"},\"channel\":\"comedy\",\"time\":\"19:45\",\"startsAt\":1798227900,\"endsAt\":1798233720,\"year\":2026,\"descFa\":\"یک روان‌کاو که به درمان سنتی بی‌اعتماد شده، برای کمک به رمان‌نویسی که در بن‌بست خلاقه گیر کرده، از هر مرزی عبور می‌کند؛ کمدی سیاه آرژانتینی‌ای تند و تلخ.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/3eZQoaWm2cDE2QV02GUHUrWsxAC.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/2gJiHJYhPXQy4ovDD5ZvSjwYfMZ.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/kNKAyyjx3Z6OTucEtNIkjyDemHg.png\",\"imdb\":7.4,\"director\":\"Hernán Goldfrid\",\"cast\":\"Ricardo Darín, Diego Peretti, Inés Efrón, Carlos Santamarí",
+      "bytes": 251844,
+      "first_2500": "{\"builtAt\":\"2026-12-25T14:06:44.948Z\",\"date\":\"2026-12-25\",\"stale\":false,\"heroSlides\":[{\"programId\":11095594,\"title\":{\"fa\":\"وقتی که عنکبوت می‌آید\",\"en\":\"Along Came a Spider\"},\"channel\":\"cinema\",\"time\":\"09:30\",\"startsAt\":1798191000,\"endsAt\":1798197240,\"year\":2001,\"descFa\":\"پس از مرگ دردناک همکارش، الکس کراس از کار کناره گرفته و در عذاب وجدان زندگی می‌کند. اما با ربوده شدن دختر یک سناتور، دوباره به میدان برمی‌گردد؛ چون آدم‌ربا می‌خواهد شخصاً با او روبه‌رو شود. الکس و مأمور سرویس مخفی، رد سرنخ‌ها را می‌گیرند و به حقیقتی تکان‌دهنده می‌رسند: هدف فقط پول نیست.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/5C6njaciKvyZlKWUrQX7mjdl4D1.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/1YtsND7vSNymylnOSzgg3DdVFMB.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/7oeXIkc2rzQWWJHlTNLTSTSm7Wl.png\",\"imdb\":6.4,\"director\":\"Lee Tamahori\",\"cast\":\"Morgan Freeman, Monica Potter, Michael Wincott, Dylan Baker, Mika Boorem\",\"country\":\"کانادا، آمریکا\",\"pgRating\":\"+17\",\"spotlight\":\"برترین فیلمهای مورگان فریمن\",\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"اکشن\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095750,\"title\":{\"fa\":\"اسد\",\"en\":\"Asad\"},\"channel\":\"plus\",\"time\":\"19:30\",\"startsAt\":1798227000,\"endsAt\":1798235100,\"year\":2026,\"descFa\":\"برده‌ای در مصر قرن نوزدهم علیه اربابانش می‌شورد تا برای بردگان حق زندگی آزاد و برابر را به دست آورد.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/bQ4LuUFN3mozUKGewYj4IkLhwL4.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/jsm08DuftiIxPrnIXDm0SMD3m5M.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/yLZ4M8cToOXU8g4VtdFXRka8Zag.png\",\"imdb\":7.7,\"director\":\"Mohamed Diab\",\"cast\":\"Mohamed Ramadan, Razane Jammal, Aly Kassem, Kamel El Basha, Mustafa Shehata\",\"country\":\"مصر، عربستان سعودی\",\"pgRating\":\"+15\",\"spotlight\":null,\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"درام\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095627,\"title\":{\"fa\":\"درمانِ درست\",\"en\":\"Therapy Done Right\"},\"channel\":\"comedy\",\"time\":\"19:45\",\"startsAt\":1798227900,\"endsAt\":1798233720,\"year\":2026,\"descFa\":\"یک روان‌کاو که به درمان سنتی بی‌اعتماد شده، برای کمک به رمان‌نویسی که در بن‌بست خلاقه گیر کرده، از هر مرزی عبور می‌کند؛ کمدی سیاه آرژانتینی‌ای تند و تلخ.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/3eZQoaWm2cDE2QV02GUHUrWsxAC.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/2gJiHJYhPXQy4ovDD5ZvSjwYfMZ.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/kNKAyyjx3Z6OTucEtNIkjyDemHg.png\",\"imdb\":7.4,\"director\":\"Hernán Goldfrid\",\"cast\":\"Ricardo Darín, Diego Peretti, Inés Efrón, Carlos Santamarí",
       "top_keys": [
         "builtAt",
         "channels",
@@ -1028,8 +1032,8 @@
       "url": "https://persianagroup.tv/api/v1/home",
       "status": 200,
       "content_type": "application/json; charset=utf-8",
-      "bytes": 250791,
-      "first_2500": "{\"builtAt\":\"2026-12-25T13:56:44.925Z\",\"date\":\"2026-12-25\",\"stale\":false,\"heroSlides\":[{\"programId\":11095594,\"title\":{\"fa\":\"وقتی که عنکبوت می‌آید\",\"en\":\"Along Came a Spider\"},\"channel\":\"cinema\",\"time\":\"09:30\",\"startsAt\":1798191000,\"endsAt\":1798197240,\"year\":2001,\"descFa\":\"پس از مرگ دردناک همکارش، الکس کراس از کار کناره گرفته و در عذاب وجدان زندگی می‌کند. اما با ربوده شدن دختر یک سناتور، دوباره به میدان برمی‌گردد؛ چون آدم‌ربا می‌خواهد شخصاً با او روبه‌رو شود. الکس و مأمور سرویس مخفی، رد سرنخ‌ها را می‌گیرند و به حقیقتی تکان‌دهنده می‌رسند: هدف فقط پول نیست.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/5C6njaciKvyZlKWUrQX7mjdl4D1.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/1YtsND7vSNymylnOSzgg3DdVFMB.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/7oeXIkc2rzQWWJHlTNLTSTSm7Wl.png\",\"imdb\":6.4,\"director\":\"Lee Tamahori\",\"cast\":\"Morgan Freeman, Monica Potter, Michael Wincott, Dylan Baker, Mika Boorem\",\"country\":\"کانادا، آمریکا\",\"pgRating\":\"+17\",\"spotlight\":\"برترین فیلمهای مورگان فریمن\",\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"اکشن\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095750,\"title\":{\"fa\":\"اسد\",\"en\":\"Asad\"},\"channel\":\"plus\",\"time\":\"19:30\",\"startsAt\":1798227000,\"endsAt\":1798235100,\"year\":2026,\"descFa\":\"برده‌ای در مصر قرن نوزدهم علیه اربابانش می‌شورد تا برای بردگان حق زندگی آزاد و برابر را به دست آورد.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/bQ4LuUFN3mozUKGewYj4IkLhwL4.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/jsm08DuftiIxPrnIXDm0SMD3m5M.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/yLZ4M8cToOXU8g4VtdFXRka8Zag.png\",\"imdb\":7.7,\"director\":\"Mohamed Diab\",\"cast\":\"Mohamed Ramadan, Razane Jammal, Aly Kassem, Kamel El Basha, Mustafa Shehata\",\"country\":\"مصر، عربستان سعودی\",\"pgRating\":\"+15\",\"spotlight\":null,\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"درام\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095627,\"title\":{\"fa\":\"درمانِ درست\",\"en\":\"Therapy Done Right\"},\"channel\":\"comedy\",\"time\":\"19:45\",\"startsAt\":1798227900,\"endsAt\":1798233720,\"year\":2026,\"descFa\":\"یک روان‌کاو که به درمان سنتی بی‌اعتماد شده، برای کمک به رمان‌نویسی که در بن‌بست خلاقه گیر کرده، از هر مرزی عبور می‌کند؛ کمدی سیاه آرژانتینی‌ای تند و تلخ.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/3eZQoaWm2cDE2QV02GUHUrWsxAC.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/2gJiHJYhPXQy4ovDD5ZvSjwYfMZ.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/kNKAyyjx3Z6OTucEtNIkjyDemHg.png\",\"imdb\":7.4,\"director\":\"Hernán Goldfrid\",\"cast\":\"Ricardo Darín, Diego Peretti, Inés Efrón, Carlos Santamarí",
+      "bytes": 251844,
+      "first_2500": "{\"builtAt\":\"2026-12-25T14:06:44.948Z\",\"date\":\"2026-12-25\",\"stale\":false,\"heroSlides\":[{\"programId\":11095594,\"title\":{\"fa\":\"وقتی که عنکبوت می‌آید\",\"en\":\"Along Came a Spider\"},\"channel\":\"cinema\",\"time\":\"09:30\",\"startsAt\":1798191000,\"endsAt\":1798197240,\"year\":2001,\"descFa\":\"پس از مرگ دردناک همکارش، الکس کراس از کار کناره گرفته و در عذاب وجدان زندگی می‌کند. اما با ربوده شدن دختر یک سناتور، دوباره به میدان برمی‌گردد؛ چون آدم‌ربا می‌خواهد شخصاً با او روبه‌رو شود. الکس و مأمور سرویس مخفی، رد سرنخ‌ها را می‌گیرند و به حقیقتی تکان‌دهنده می‌رسند: هدف فقط پول نیست.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/5C6njaciKvyZlKWUrQX7mjdl4D1.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/1YtsND7vSNymylnOSzgg3DdVFMB.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/7oeXIkc2rzQWWJHlTNLTSTSm7Wl.png\",\"imdb\":6.4,\"director\":\"Lee Tamahori\",\"cast\":\"Morgan Freeman, Monica Potter, Michael Wincott, Dylan Baker, Mika Boorem\",\"country\":\"کانادا، آمریکا\",\"pgRating\":\"+17\",\"spotlight\":\"برترین فیلمهای مورگان فریمن\",\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"اکشن\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095750,\"title\":{\"fa\":\"اسد\",\"en\":\"Asad\"},\"channel\":\"plus\",\"time\":\"19:30\",\"startsAt\":1798227000,\"endsAt\":1798235100,\"year\":2026,\"descFa\":\"برده‌ای در مصر قرن نوزدهم علیه اربابانش می‌شورد تا برای بردگان حق زندگی آزاد و برابر را به دست آورد.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/bQ4LuUFN3mozUKGewYj4IkLhwL4.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/jsm08DuftiIxPrnIXDm0SMD3m5M.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/yLZ4M8cToOXU8g4VtdFXRka8Zag.png\",\"imdb\":7.7,\"director\":\"Mohamed Diab\",\"cast\":\"Mohamed Ramadan, Razane Jammal, Aly Kassem, Kamel El Basha, Mustafa Shehata\",\"country\":\"مصر، عربستان سعودی\",\"pgRating\":\"+15\",\"spotlight\":null,\"presentation\":\"دوبله\",\"genreFa\":null,\"genreEn\":\"درام\",\"type\":\"فیلم سینمایی\"},{\"programId\":11095627,\"title\":{\"fa\":\"درمانِ درست\",\"en\":\"Therapy Done Right\"},\"channel\":\"comedy\",\"time\":\"19:45\",\"startsAt\":1798227900,\"endsAt\":1798233720,\"year\":2026,\"descFa\":\"یک روان‌کاو که به درمان سنتی بی‌اعتماد شده، برای کمک به رمان‌نویسی که در بن‌بست خلاقه گیر کرده، از هر مرزی عبور می‌کند؛ کمدی سیاه آرژانتینی‌ای تند و تلخ.\",\"descEn\":null,\"bg\":\"https://image.tmdb.org/t/p/w1280/3eZQoaWm2cDE2QV02GUHUrWsxAC.jpg\",\"poster\":\"https://image.tmdb.org/t/p/w300/2gJiHJYhPXQy4ovDD5ZvSjwYfMZ.jpg\",\"logo\":\"https://image.tmdb.org/t/p/w300/kNKAyyjx3Z6OTucEtNIkjyDemHg.png\",\"imdb\":7.4,\"director\":\"Hernán Goldfrid\",\"cast\":\"Ricardo Darín, Diego Peretti, Inés Efrón, Carlos Santamarí",
       "top_keys": [
         "builtAt",
         "channels",
@@ -1055,6 +1059,311 @@
         "channels"
       ]
     }
+  },
+  "persiana_epg": {
+    "builtAt": "2026-12-25T14:06:44.948Z",
+    "date": "2026-12-25",
+    "stale": false,
+    "home_channels_len": 21,
+    "home_channels_sample": [
+      {
+        "id": "family",
+        "name": "Family",
+        "nameFa": "Family",
+        "genreFa": "خانواده",
+        "genreEn": "Family",
+        "descFa": "محتوای مناسب برای تماشای خانوادگی.",
+        "descEn": "Wholesome content the whole family enjoys.",
+        "accent": "#409F39",
+        "gradient": "linear-gradient(135deg, #1B656E, #2D3142)",
+        "logo": "assets/logos/family.png"
+      },
+      {
+        "id": "series",
+        "name": "Series",
+        "nameFa": "Series",
+        "genreFa": "سریال",
+        "genreEn": "Series",
+        "descFa": "محبوب‌ترین سریال‌های روز جهان.",
+        "descEn": "The world's most-watched series, curated daily.",
+        "accent": "#5E366E",
+        "gradient": "linear-gradient(135deg, #1B656E, #2D3142)",
+        "logo": "assets/logos/series.png"
+      }
+    ],
+    "home_epg_counts": {
+      "series": 28,
+      "medical": 32,
+      "plus": 19,
+      "korea": 17,
+      "junior": 39,
+      "family": 28,
+      "comedy": 28,
+      "cinema": 10,
+      "docs": 20
+    },
+    "home_epg_target_samples": {
+      "cinema": {
+        "startsAt": 1798156800,
+        "endsAt": 1798163100,
+        "_keys": [
+          "backdrop",
+          "cast",
+          "country",
+          "desc_en",
+          "desc_fa",
+          "director",
+          "en",
+          "end",
+          "endsAt",
+          "episode",
+          "episodeTitle",
+          "fa",
+          "id",
+          "imdb",
+          "logo",
+          "pgRating",
+          "poster",
+          "presentation",
+          "season",
+          "spotlight",
+          "start",
+          "startsAt",
+          "type",
+          "year"
+        ]
+      }
+    },
+    "home_livePrograms_len": 6,
+    "home_livePrograms_sample": {
+      "startsAt": 1798206300,
+      "endsAt": 1798209000,
+      "_keys": [
+        "backdrop",
+        "ch",
+        "en",
+        "end",
+        "endsAt",
+        "fa",
+        "id",
+        "poster",
+        "start",
+        "startsAt",
+        "type",
+        "year"
+      ]
+    },
+    "home_tonight_len": 12,
+    "home_tonight_sample": {
+      "startsAt": 1798205400,
+      "endsAt": 1798208100,
+      "_keys": [
+        "backdrop",
+        "cast",
+        "ch",
+        "country",
+        "descEn",
+        "descFa",
+        "director",
+        "en",
+        "end",
+        "endsAt",
+        "fa",
+        "genres",
+        "id",
+        "imdb",
+        "logo",
+        "pgRating",
+        "poster",
+        "presentation",
+        "rating",
+        "spotlight",
+        "start",
+        "startsAt",
+        "type",
+        "year"
+      ]
+    },
+    "home_coming_len": 8,
+    "home_coming_sample": {
+      "startsAt": 1798208100,
+      "endsAt": 1798211700,
+      "_keys": [
+        "backdrop",
+        "cast",
+        "ch",
+        "country",
+        "descEn",
+        "descFa",
+        "director",
+        "en",
+        "end",
+        "endsAt",
+        "fa",
+        "genres",
+        "id",
+        "imdb",
+        "logo",
+        "pgRating",
+        "poster",
+        "presentation",
+        "rating",
+        "spotlight",
+        "start",
+        "startsAt",
+        "type",
+        "year"
+      ]
+    },
+    "census": [
+      {
+        "id": "family",
+        "name": "Family",
+        "name_fa": "Family",
+        "xcast_slug": "family",
+        "requires_plus": 0
+      },
+      {
+        "id": "series",
+        "name": "Series",
+        "name_fa": "Series",
+        "xcast_slug": "series",
+        "requires_plus": 0
+      },
+      {
+        "id": "cinema",
+        "name": "Cinema",
+        "name_fa": "Cinema",
+        "xcast_slug": "cinema",
+        "requires_plus": 0
+      },
+      {
+        "id": "korea",
+        "name": "Korea",
+        "name_fa": "Korea",
+        "xcast_slug": "korea",
+        "requires_plus": 0
+      },
+      {
+        "id": "plus",
+        "name": "Persiana+",
+        "name_fa": "Persiana+",
+        "xcast_slug": "persiana-plus",
+        "requires_plus": 1
+      },
+      {
+        "id": "iranian",
+        "name": "Iranian",
+        "name_fa": "Iranian",
+        "xcast_slug": "emirates",
+        "requires_plus": 0
+      },
+      {
+        "id": "comedy",
+        "name": "Comedy",
+        "name_fa": "Comedy",
+        "xcast_slug": "comedy",
+        "requires_plus": 0
+      },
+      {
+        "id": "reality",
+        "name": "Reality",
+        "name_fa": "Reality",
+        "xcast_slug": "reality",
+        "requires_plus": 0
+      },
+      {
+        "id": "turkey",
+        "name": "Türkiye",
+        "name_fa": "Türkiye",
+        "xcast_slug": "4turk",
+        "requires_plus": 0
+      },
+      {
+        "id": "medical",
+        "name": "Medical",
+        "name_fa": "Medical",
+        "xcast_slug": "medical",
+        "requires_plus": 0
+      },
+      {
+        "id": "docs",
+        "name": "Docs",
+        "name_fa": "Docs",
+        "xcast_slug": "docs",
+        "requires_plus": 0
+      },
+      {
+        "id": "junior",
+        "name": "Junior",
+        "name_fa": "Junior",
+        "xcast_slug": "junior",
+        "requires_plus": 0
+      },
+      {
+        "id": "fight",
+        "name": "Fight",
+        "name_fa": "Fight",
+        "xcast_slug": "fight",
+        "requires_plus": 0
+      },
+      {
+        "id": "music",
+        "name": "Music",
+        "name_fa": "Music",
+        "xcast_slug": "music",
+        "requires_plus": 0
+      },
+      {
+        "id": "nostalgia",
+        "name": "Nostalgia",
+        "name_fa": "Nostalgia",
+        "xcast_slug": "nostalgia",
+        "requires_plus": 0
+      },
+      {
+        "id": "folk",
+        "name": "Folk",
+        "name_fa": "سنتی",
+        "xcast_slug": "folk",
+        "requires_plus": 0
+      },
+      {
+        "id": "setmix",
+        "name": "SetMix",
+        "name_fa": "SetMix",
+        "xcast_slug": "setmix",
+        "requires_plus": 0
+      },
+      {
+        "id": "travel",
+        "name": "Travel",
+        "name_fa": "Travel",
+        "xcast_slug": "travel",
+        "requires_plus": 0
+      },
+      {
+        "id": "Podcast",
+        "name": "Podcast",
+        "name_fa": "Podcast",
+        "xcast_slug": "podcast",
+        "requires_plus": 0
+      },
+      {
+        "id": "Rap",
+        "name": "Rap",
+        "name_fa": "Rap",
+        "xcast_slug": "rap",
+        "requires_plus": 0
+      },
+      {
+        "id": "Voyage",
+        "name": "Voyage",
+        "name_fa": "Voyage",
+        "xcast_slug": "voyage",
+        "requires_plus": 0
+      }
+    ]
   },
   "uncovered": {
     "report_generated_at": "2026-12-25T13:08:26.640710+00:00",
