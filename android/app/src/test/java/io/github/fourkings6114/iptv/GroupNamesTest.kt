@@ -9,6 +9,7 @@ class GroupNamesTest {
     @Test fun everyBuiltInCatalogGroupHasBothLocalizedLabels() {
         val builtIns = listOf(
             "فارسی - تلویزیون" to "Persian - TV",
+            "فارسی - استانی و محلی" to "Persian - Provincial & Local",
             "فارسی - فیلم و سریال" to "Persian - Movies & Series",
             "فارسی - موزیک" to "Persian - Music",
             "اخبار - فارسی" to "News - Persian",

@@ -104,7 +104,7 @@ class SelectionTests(unittest.TestCase):
 
         config = settings()
         overrides = {"channels": {}, "names": {}}
-        item = channel(name="Abadan TV", tvg_id="AbadanTV.ir@SD")
+        item = channel(name="Example TV", tvg_id="ExampleTV.ir@SD")
         country = prepare_channels(
             render_m3u([item]), Source("country", country="ir"), config, overrides, (set(), set())
         )

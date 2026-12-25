@@ -9,6 +9,7 @@ object GroupNames {
     private data class Label(val key: String, val fa: String, val en: String, val aliases: List<String> = emptyList())
     private val labels = listOf(
         Label("فارسی - تلویزیون", "فارسی - تلویزیون", "Persian - TV"),
+        Label("فارسی - استانی و محلی", "فارسی - استانی و محلی", "Persian - Provincial & Local"),
         Label("فارسی - فیلم و سریال", "فارسی - فیلم و سریال", "Persian - Movies & Series"),
         Label("فارسی - موزیک", "فارسی - موسیقی", "Persian - Music"),
         Label("اخبار - فارسی", "اخبار - فارسی", "News - Persian", listOf("Persian - News")),

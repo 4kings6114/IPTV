@@ -186,6 +186,108 @@ def override_for(channel: Channel, overrides: dict) -> dict:
     return result
 
 
+# Iranian provincial and local IRIB networks get their own group so viewers can
+# find every provincial channel in one place instead of hunting through
+# «فارسی - تلویزیون». Curated from the official IRIB network list (provincial
+# stations such as سهند/سبلان/افلاک, the local centres آبادان/کیش/مهاباد and
+# the newer internet provincial channels کارون/مکران).
+PROVINCIAL_NAMES: frozenset[str] = frozenset(
+    {
+        "abadan tv",
+        "aflak tv",
+        "aftab tv",
+        "alborz tv",
+        "atrak tv",
+        "baran tv",
+        "boushehr tv",
+        "dena tv",
+        "eshragh network",
+        "fars tv",
+        "hamedan tv",
+        "hamoon tv",
+        "ilam tv",
+        "irib tv5 (tehran)",
+        "isfahan tv",
+        "jahanbin tv",
+        "karoon tv",
+        "kerman tv",
+        "khalij-e fars tv",
+        "khavaran tv",
+        "khorasan razavi tv",
+        "khozestan tv",
+        "kish tv",
+        "kordestan tv",
+        "mahabad tv",
+        "makran | شبکه مکران",
+        "noor tv",
+        "qazvin tv",
+        "sabalan tv",
+        "sabz tv",
+        "sahand tv",
+        "semnan tv",
+        "tabarestan tv",
+        "tehran tv",
+        "west azerbaijan tv",
+        "yazd tv",
+        "zagros tv",
+    }
+)
+
+# Stable tvg-id stems (casefolded) for the same networks, so an alias or a
+# renamed display name still lands in the provincial group.
+PROVINCIAL_IDS: frozenset[str] = frozenset(
+    {
+        "abadantv.ir",
+        "aflaktv.ir",
+        "aftabtv.ir",
+        "alborztv.ir",
+        "atraktv.ir",
+        "barantv.ir",
+        "boushehrtv.ir",
+        "denatv.ir",
+        "eshraghnetwork.ir",
+        "farstv.ir",
+        "hamedantv.ir",
+        "hamoontv.ir",
+        "ilamtv.ir",
+        "irib5.ir",
+        "isfahantv.ir",
+        "jahanbintv.ir",
+        "karoontv.ir",
+        "kermantv.ir",
+        "khalijefarstv.ir",
+        "khavarantv.ir",
+        "khorasanrazavitv.ir",
+        "khozestantv.ir",
+        "kishtv.ir",
+        "kordestantv.ir",
+        "mahabadtv.ir",
+        "makrantv.ir",
+        "noortv.ir",
+        "qazvintv.ir",
+        "sabalantv.ir",
+        "sabztv.ir",
+        "sahandtv.ir",
+        "semnantv.ir",
+        "tabarestantv.ir",
+        "tehrantv.ir",
+        "westazerbaijantv.ir",
+        "yazdtv.ir",
+        "zagrostv.ir",
+    }
+)
+
+
+def is_provincial(name: str, channel_id: str = "") -> bool:
+    """True for Iranian provincial/local IRIB networks, by name or tvg-id."""
+    if base_name(name) in PROVINCIAL_NAMES:
+        return True
+    if channel_id:
+        stem = stable_id(channel_id).split("@", 1)[0]
+        return stem in PROVINCIAL_IDS
+    return False
+
+
 def infer_language(name: str, explicit: str = "") -> str:
     if explicit:
         return language_code(explicit)
@@ -336,7 +438,7 @@ _LANG_FALLBACK_REGION = {
 }
 
 
-def classify(name: str, code: str = "", language: str = "", category: str = "") -> str:
+def classify(name: str, code: str = "", language: str = "", category: str = "", channel_id: str = "") -> str:
     language = infer_language(name, language)
     region = g.REGION.get(country_code(code), "other")
     # Explicit non-English language beats an English-speaking country's default.
@@ -354,6 +456,8 @@ def classify(name: str, code: str = "", language: str = "", category: str = "") 
     else:
         topic = meta_topic or name_topic
     if language == "fa":
+        if is_provincial(name, channel_id):
+            return g.FA_PROV
         if topic == "news":
             return g.FA_NEWS
         if topic in {"movies", "series", "classic", "horror", "action"}:
@@ -538,6 +642,7 @@ def prepare_channels(
                 override.get("category")
                 or metadata.get("category")
                 or attrs.get("group-title", ""),
+                channel_id=channel.channel_id,
             )
         # Region-scoped builds (e.g. East Asia) group channels by country with a
         # Persian label instead of the topic classification. Inactive by default.
