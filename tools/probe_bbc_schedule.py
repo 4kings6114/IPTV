@@ -1,8 +1,7 @@
-"""Extract the GraphQL schedule query text around SchedulesDetailDay in the bundle.
+"""Find the GraphQL query that returns schedule broadcasts in the BBC Partners bundle.
 
-Runs on a runner (full network). Prints +-1500 chars around every occurrence of
-SchedulesDetailDay / schedules-day in the wspartners bundle, plus any .gql-like
-operation text found near 'query ' keywords mentioning schedule.
+Runs on a runner (full network). Prints the text of every GraphQL operation
+whose body mentions 'broadcast', plus contexts around 'broadcasts' usages.
 """
 
 import json
@@ -24,26 +23,25 @@ def fetch(url: str) -> str:
 def main() -> int:
     js = fetch(BUNDLE)
     out: dict = {}
-    windows = []
-    for kw in ("SchedulesDetailDay", "schedules-day", "SchedulesDay", "scheduleDetail"):
-        for m in re.finditer(re.escape(kw), js):
-            s = max(0, m.start() - 1500)
-            windows.append({"kw": kw, "context": js[s : m.start() + 1500]})
-            if len(windows) >= 12:
-                break
-    out["keyword_windows"] = windows
-    # operation texts: find 'query X(' or 'query X {' substrings containing schedule words
     ops = []
-    for m in re.finditer(r"query\s+[A-Za-z0-9_]*\s*[({]", js):
-        chunk = js[m.start() : m.start() + 2500]
-        if re.search(r"schedul|episode|brand|channel", chunk, re.I):
+    for m in re.finditer(r"query\s*[({]", js):
+        chunk = js[m.start() : m.start() + 3500]
+        if "broadcast" in chunk.lower():
             ops.append(chunk)
-        if len(ops) >= 8:
+        if len(ops) >= 6:
             break
-    out["operation_texts"] = ops
+    out["broadcast_ops"] = ops
+    # every occurrence context of broadcasts (non-op)
+    ctxs = []
+    for m in re.finditer(r"broadcasts", js):
+        s = max(0, m.start() - 400)
+        ctxs.append(js[s : m.start() + 600])
+        if len(ctxs) >= 15:
+            break
+    out["broadcasts_contexts"] = ctxs
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("wrote", OUT, "| windows", len(windows), "| ops", len(ops))
+    print("wrote", OUT, "| ops", len(ops), "| ctxs", len(ctxs))
     return 0
 
 
