@@ -121,6 +121,8 @@ def message_text(
         lines.append(
             f"⚠️ در خطر: {risk.get('count', 0)} لینک منتشرشده هم‌اکنون ناموفق است"
         )
+    if report.get("claimed_quality_fixed"):
+        lines.append(f"اصلاح کیفیت ادعایی از روی manifest: {report.get('claimed_quality_fixed')} کانال")
     guard = report.get("watch_guard")
     if isinstance(guard, dict) and guard.get("dead"):
         dead = guard.get("dead") or []
