@@ -1,81 +1,49 @@
-"""Introspect the BBC Partners GraphQL schema and fetch the Persian TV day schedule.
+"""Extract the GraphQL schedule query text around SchedulesDetailDay in the bundle.
 
-Runs on a runner (full network). 1) introspects /graphql for the schedule query
-fields, 2) calls SchedulesDetailDay (or the discovered equivalent) for
-bbc_persian_tv on 2026-12-25, 3) saves everything to epg/bbc_schedule_probe.json.
+Runs on a runner (full network). Prints +-1500 chars around every occurrence of
+SchedulesDetailDay / schedules-day in the wspartners bundle, plus any .gql-like
+operation text found near 'query ' keywords mentioning schedule.
 """
 
 import json
+import re
 from pathlib import Path
 
-GQL = "https://wspartners.bbc.com/graphql"
+BUNDLE = "https://static.files.bbci.co.uk/wspartners/react/v1.1.46-dev.26/assets/index-KjoeVi3d.js"
 OUT = Path("epg/bbc_schedule_probe.json")
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
 
-def gql(payload: dict):
+def fetch(url: str) -> str:
     import urllib.request
 
-    req = urllib.request.Request(
-        GQL,
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "User-Agent": UA},
-    )
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read().decode("utf-8", "replace")
 
 
 def main() -> int:
+    js = fetch(BUNDLE)
     out: dict = {}
-    # 1) introspection: query fields + their args
-    intro = gql(
-        {
-            "query": "{__schema{queryType{fields{name args{name type{name kind ofType{name}}}}}}}"
-        }
-    )
-    fields = (
-        intro.get("data", {})
-        .get("__schema", {})
-        .get("queryType", {})
-        .get("fields", [])
-    )
-    out["query_fields"] = [
-        {
-            "name": f["name"],
-            "args": [
-                {"name": a["name"], "type": a["type"]} for a in (f.get("args") or [])
-            ],
-        }
-        for f in fields
-    ]
-    schedule_fields = [f for f in out["query_fields"] if "sched" in f["name"].lower()]
-    out["schedule_fields"] = schedule_fields
-
-    # 2) probe plausible calls for the Persian TV day schedule
-    probes = {}
-    candidates = [
-        ("schedulesDay", {"channel": "bbc_persian_tv", "date": "2026-12-25"}),
-        ("schedulesDetailDay", {"channel": "bbc_persian_tv", "date": "2026-12-25"}),
-        ("scheduleDetailDay", {"channel": "bbc_persian_tv", "date": "2026-12-25"}),
-    ]
-    for name, variables in candidates:
-        # build a query with the discovered arg names if present, else the guess
-        args = schedule_fields[0]["args"] if schedule_fields else []
-        argdecl = ",".join(f"${a['name']}:String" for a in args) if args else ""
-        arguse = ",".join(f"{a['name']}:${a['name']}" for a in args) if args else ""
-        q = (
-            f"query({argdecl}){{{name}({arguse}){{__typename}}}}"
-            if args
-            else f"query{{{name}{{__typename}}}}"
-        )
-        try:
-            probes[name] = gql({"operationName": name, "variables": variables, "query": q})
-        except Exception as exc:  # noqa: BLE001 - probing
-            probes[name] = f"error: {str(exc)[:200]}"
-    out["call_probes"] = probes
+    windows = []
+    for kw in ("SchedulesDetailDay", "schedules-day", "SchedulesDay", "scheduleDetail"):
+        for m in re.finditer(re.escape(kw), js):
+            s = max(0, m.start() - 1500)
+            windows.append({"kw": kw, "context": js[s : m.start() + 1500]})
+            if len(windows) >= 12:
+                break
+    out["keyword_windows"] = windows
+    # operation texts: find 'query X(' or 'query X {' substrings containing schedule words
+    ops = []
+    for m in re.finditer(r"query\s+[A-Za-z0-9_]*\s*[({]", js):
+        chunk = js[m.start() : m.start() + 2500]
+        if re.search(r"schedul|episode|brand|channel", chunk, re.I):
+            ops.append(chunk)
+        if len(ops) >= 8:
+            break
+    out["operation_texts"] = ops
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("wrote", OUT, "| fields", len(fields), "| schedule_fields", len(schedule_fields))
+    print("wrote", OUT, "| windows", len(windows), "| ops", len(ops))
     return 0
 
 
