@@ -349,6 +349,7 @@ data class ChannelOverride(
     val audioLang: String = "",
     val subtitleLang: String = "",
     val audioBoostPct: Int = 100, // 100..200
+    val preferLibVlc: Boolean = false,
 )
 
 data class RecordingEntry(

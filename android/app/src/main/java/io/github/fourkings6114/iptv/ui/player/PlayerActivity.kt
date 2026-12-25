@@ -636,6 +636,7 @@ class PlayerActivity : ComponentActivity() {
                     },
                     onOpenExternal = { openInExternalPlayer(active, active.sources.getOrElse(mirrorIdx) { active.primarySource }) },
                     onOpenLibVlc = { openInLibVlcFallback(active, active.sources.getOrElse(mirrorIdx) { active.primarySource }) },
+                    preferLibVlcSaved = parentalOverrides[active.key]?.preferLibVlc == true,
                     onToggleOrientation = { toggleOrientation() },
                     onSleepExpire = {
                         exoPlayer?.pause()
@@ -717,8 +718,15 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Resuming Media3 must wait until the LibVLC activity has torn down its native player;
+        // resuming immediately lets both engines fight over codecs/audio and can crash the app.
         if (libVlcResumeOnReturn && exoPlayer?.playWhenReady != true && !isFinishing) {
-            exoPlayer?.play()
+            lifecycleScope.launch {
+                delay(450L)
+                if (!activityStarted || isFinishing || isDestroyed) return@launch
+                val player = exoPlayer ?: return@launch
+                if (player.playWhenReady != true) player.play()
+            }
         }
         libVlcResumeOnReturn = false
         handingOffToLibVlc = false
@@ -1231,6 +1239,7 @@ class PlayerActivity : ComponentActivity() {
         }
         triedMirrors.add(safeIdx)
 
+        val freshChannelChange = currentChannelState.value?.key != channel.key
         currentChannelState.value = channel
         currentMirrorIdxState.value = safeIdx
         predictiveBandwidthAdvisor.reset()
@@ -1262,6 +1271,11 @@ class PlayerActivity : ComponentActivity() {
                     else -> b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setPreferredTextLanguage(ov.subtitleLang)
                 }
                 p.trackSelectionParameters = b.build()
+            }
+            // A saved per-channel engine choice (set by the manual LibVLC switch) opens LibVLC
+            // automatically for fresh selections of this channel.
+            if (freshChannelChange && ov?.preferLibVlc == true) {
+                maybeOpenSavedLibVlcEngine(channel)
             }
         }
     }
@@ -1754,12 +1768,60 @@ class PlayerActivity : ComponentActivity() {
             ).show()
             return
         }
-        launchLibVlc(
+        val launched = launchLibVlc(
             spec = spec,
             resumeMedia3OnReturn = errorDiagnosisState.value == null,
             automaticFallback = false,
             manualHandoff = true,
         )
+        if (launched) {
+            // Remember the explicit engine choice: some streams play video-only on Media3
+            // but have sound on LibVLC, so this channel reopens on LibVLC automatically.
+            lifecycleScope.launch {
+                app.repository.updateChannelOverride(channel.key) { it.copy(preferLibVlc = true) }
+                refreshParentalCache()
+            }
+            Toast.makeText(
+                this,
+                trLang(
+                    app.prefs.current.language,
+                    "برای ${channel.cleanName} ذخیره شد؛ دفعهٔ بعد خودکار با LibVLC باز می‌شود",
+                    "Saved for ${channel.cleanName}; it auto-opens with LibVLC next time",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+
+    /**
+     * Opens LibVLC for channels whose engine choice was saved by the manual switch, so streams
+     * that are silent or broken on Media3 keep playing correctly without extra taps.
+     */
+    private fun maybeOpenSavedLibVlcEngine(channel: Channel) {
+        if (handingOffToLibVlc || isFinishing || isDestroyed) return
+        if (enteringFloatingOverlay || isInPictureInPictureMode) return
+        if (!LibVlcPlayerActivity.isLibVlcAvailable(this)) return
+        val spec = createLibVlcSpec(
+            channel,
+            libVlcSourceFor(channel, mirrorAttempts.getOrNull(mirrorAttemptIdx)),
+        ) ?: return
+        val opened = launchLibVlc(
+            spec = spec,
+            resumeMedia3OnReturn = true,
+            automaticFallback = false,
+            manualHandoff = true,
+        )
+        if (opened) {
+            Toast.makeText(
+                this,
+                trLang(
+                    app.prefs.current.language,
+                    "باز شد با موتور ذخیره‌شدهٔ LibVLC",
+                    "Opened with the saved LibVLC engine",
+                ),
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
     }
 
     private fun tryAutoLibVlcFallback(channel: Channel, source: StreamSource): Boolean {
@@ -1971,6 +2033,7 @@ private fun PlayerRoot(
     subtitleDelayMs: Int = 0,
     audioOnly: Boolean,
     audioBoostPct: Int,
+    preferLibVlcSaved: Boolean = false,
     digitBuffer: String,
     remoteOsdNonce: Int,
     smartWeakNetEnabled: Boolean = true,
@@ -3234,8 +3297,13 @@ private fun PlayerRoot(
                     },
                     PlayerToolTile(
                         AppIcons.Activity,
-                        tr("موتور جایگزین LibVLC", "LibVLC fallback"),
-                        tint = palette.textPrimary,
+                        if (preferLibVlcSaved) {
+                            tr("موتور LibVLC (ذخیره‌شده)", "LibVLC engine (saved)")
+                        } else {
+                            tr("موتور جایگزین LibVLC", "LibVLC fallback")
+                        },
+                        tint = if (preferLibVlcSaved) palette.accent else palette.textPrimary,
+                        active = preferLibVlcSaved,
                     ) {
                         activeSheet = PlayerSheet.NONE
                         onOpenLibVlc()
