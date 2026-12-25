@@ -306,6 +306,8 @@ https://stream.ottlive.co.in/utvtamil/index.m3u8
 https://mumbai-edge.smartplaytv.in/utv/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="971" tvg-logo="https://i.imgur.com/etr1k08.png" tvg-country="in" tvg-language="tam" x-original-tvg-id="VaanavilTV.in" tvg-chno="241",Vaanavil TV (720p)
 https://6n3yope4d9ok-hls-live.5centscdn.com/vaanavil/TV.stream/playlist.m3u8
+#EXTINF:-1 tvg-id="VaanavilTV.in@SD" tvg-logo="https://i.imgur.com/etr1k08.png" tvg-country="in" tvg-language="tam" group-title="موزیک هندی" tvg-name="Vaanavil TV (576p) [جایگزین]" tvg-chno="241",Vaanavil TV (576p) [جایگزین]
+https://mumt01.tangotv.in/O5aw8Zn3VAANAVILTV/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="VIJAY.TAKKAR.in" tvg-logo="https://dtil.tmsimg.com/assets/s144078_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tam" x-original-tvg-id="VijayTakkar.in" tvg-chno="242",Vijay Takkar APAC (1080p)
 https://tglmp01.akamaized.net/out/v1/c1071012b73f4f189b202e1529e8f802/manifest.mpd
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="VisionBeats.in" tvg-logo="https://i.imgur.com/lxR5FKh.png" tvg-country="in" tvg-language="hi" tvg-chno="243",Vision Beats (720p)

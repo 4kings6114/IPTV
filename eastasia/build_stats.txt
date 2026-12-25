@@ -1,22 +1,21 @@
-OK: 244 channels
-Added: 2 | Removed: 1 | Unavailable links: 544
-URL changes: 9 | Quality up/down: 1/2 | Recovered: 0
-Checked now: 674 | Cached successes: 0 | Dead backoff: 165
-Retained unverified: 12
-Channels with manual alternative: 36
-Raw-IP published: 41 (http: 41)
-Without alternative: 208 (no candidate: 184 | no healthy candidate: 12 | candidate taken: 0 | primary unhealthy: 12)
-At risk: 12 published links failing now — 13 Siam Thai (1080p) (http_error), CCTV-4K (invalid), Dopa Channel (timeout)
-EPG: 53/244 covered (21.7%) | Missing: 191 | Rewritten IDs: 24
+OK: 241 channels
+Added: 1 | Removed: 4 | Unavailable links: 535
+URL changes: 8 | Quality up/down: 1/1 | Recovered: 8
+Checked now: 440 | Cached successes: 295 | Dead backoff: 105
+Retained unverified: 0
+Channels with manual alternative: 37
+Raw-IP published: 38 (http: 38)
+Without alternative: 204 (no candidate: 191 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 50/241 covered (20.7%) | Missing: 191 | Rewritten IDs: 21
 EPG suggestions: 9 pending manual aliases (e.g. KBS World (576p) → KBS.WORLD.HD.jp|KBS.World.hk)
 Source scores: 7 evaluated | watch=0 | prune-candidates=0
-Playback (ffmpeg): 23/24 decoded | Timeout: 0 | Failed: 1
+Playback (ffmpeg): 20/24 decoded | Timeout: 2 | Failed: 2
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایلند: 60
-  تایوان: 11
+  تایوان: 10
   مغولستان: 5
-  هنگ‌کنگ: 8
-  چین: 95
+  هنگ‌کنگ: 7
+  چین: 94
   ژاپن: 12
   کرهٔ جنوبی: 53
-Published: 2026-12-25T07:34:09.361180+00:00
+Published: 2026-12-25T09:39:50.902945+00:00
