@@ -19,10 +19,12 @@ jobs:
         run: python tools/export_epg_suggestions.py
       - name: Probe every configured guide for missing channel ids
         run: python tools/epg_gap_probe.py
+      - name: Dump BBC Partners Persian schedule markup
+        run: python tools/probe_bbc_schedule.py
       - name: Commit results to the dispatched branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f epg/suggestions.json epg/gap_probe.json
+          git add -f epg/suggestions.json epg/gap_probe.json epg/bbc_schedule_probe.json
           git commit -m "EPG suggestions export" || echo "no changes"
           git push origin "HEAD:${{ github.ref_name }}"
