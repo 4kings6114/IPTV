@@ -252,6 +252,7 @@ class Settings:
     new_channel_quarantine_days: int = 0
     new_channel_badge_days: int = 7
     auto_prune_sources: bool = False
+    fix_claimed_quality: bool = False
     source_prune_days: int = 5
     source_prune_max_per_run: int = 2
     source_reprobe_days: int = 7
@@ -430,8 +431,8 @@ def load_settings(path: Path) -> Settings:
         value = getattr(settings, key)
         if type(value) is not int or not 0 <= value <= 30:
             raise ValueError(f"{key} must be an integer between 0 and 30")
-    if type(settings.auto_prune_sources) is not bool:
-        raise ValueError("auto_prune_sources must be a boolean")
+    if type(settings.auto_prune_sources) is not bool or type(settings.fix_claimed_quality) is not bool:
+        raise ValueError("auto_prune_sources and fix_claimed_quality must be booleans")
     for key, low, high in (
         ("source_prune_days", 1, 60),
         ("source_prune_max_per_run", 1, 10),

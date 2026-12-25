@@ -391,5 +391,6 @@
     "max_http_bytes": 1073741824
   },
   "new_channel_quarantine_days": 3,
-  "auto_prune_sources": true
+  "auto_prune_sources": true,
+  "fix_claimed_quality": true
 }

@@ -306,6 +306,57 @@ def dead_backoff_summary(history: dict, settings, now: datetime) -> dict:
     return {"weekly": weekly, "monthly": monthly}
 
 
+_CLAIMED_TOKEN_RE = re.compile(r"\b(\d{3,4})\s*p\b", re.I)
+_BAND_HEIGHT = {"4K": 2160, "FHD": 1080, "HD": 720, "SD": 576}
+
+
+def fix_name_quality_claims(channels: list, results: dict, enabled: bool) -> tuple[list, list]:
+    """Replace explicit NNNp tokens in names with the manifest-measured truth.
+
+    Fires only when the health probe confidently parsed a manifest RESOLUTION
+    (healthy, height > 0) and the name carries an explicit numeric token whose
+    quality band disagrees with reality. Never invents a token when the name
+    has none, and never touches identity (base_name strips quality tokens).
+    """
+    if not enabled:
+        return channels, []
+    fixed: list = []
+    rows: list[dict] = []
+    for channel in channels:
+        result = results.get(channel.probe_key)
+        height = getattr(result, "resolution", 0) if result is not None else 0
+        if (
+            result is None
+            or not result.healthy
+            or type(height) is not int
+            or height <= 0
+        ):
+            fixed.append(channel)
+            continue
+        match = _CLAIMED_TOKEN_RE.search(channel.name)
+        if not match:
+            fixed.append(channel)
+            continue
+        claimed = int(match[1])
+        want = _quality_band(height)
+        if _quality_band(claimed) == want:
+            fixed.append(channel)
+            continue
+        want_height = _BAND_HEIGHT[want]
+        new_name = _CLAIMED_TOKEN_RE.sub(f"{want_height}p", channel.name, count=1)
+        rows.append(
+            {
+                "identity": channel.identity,
+                "name": channel.name[:120],
+                "before": f"{claimed}p",
+                "after": f"{want_height}p",
+                "actual_height": height,
+            }
+        )
+        fixed.append(channel.renamed(new_name))
+    return fixed, rows
+
+
 def apply_new_channel_quarantine(
     channels: list,
     settings,
@@ -1048,6 +1099,9 @@ def _build(
             ch.with_attribute("x-new", "1") if ch.identity in new_channel_ids else ch
             for ch in final
         ]
+    final, claimed_quality_fixes = fix_name_quality_claims(
+        final, results, settings.fix_claimed_quality
+    )
     final = annotate_flags(final, results)
     final = disambiguate_names(final)
     final = assign_channel_numbers(final, set(favorites))
@@ -1242,6 +1296,8 @@ def _build(
         "quarantine": quarantine_report,
         "watch_guard": read_watch_guard_report(cache_dir),
         "dead_backoff": dead_backoff_summary(history, settings, datetime.now(timezone.utc)),
+        "claimed_quality_fixed": len(claimed_quality_fixes),
+        "claimed_quality_fixes": claimed_quality_fixes[:60],
     }
     if settings.alternative_sources:
         report["alternative_sources"] = runtime.get("alternative_sources", [])
