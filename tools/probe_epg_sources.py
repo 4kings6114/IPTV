@@ -17,9 +17,14 @@ Everything is best-effort per item; one failure never hides the rest.
 
 import json
 import re
+import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+
+# The workflow runs this as `python tools/probe_epg_sources.py`, which puts
+# tools/ (not the repo root) on sys.path — add the root so iptv_builder imports.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 OUT = Path("epg/source_probe.json")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
@@ -30,7 +35,7 @@ TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 def _get(url, headers=None, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, dict(r.headers), r.read(4 * 1024 * 1024).decode("utf-8", errors="replace")
+        return r.status, dict(r.headers), r.read().decode("utf-8", errors="replace")
 
 
 def _post(url, payload, headers=None, timeout=60):
@@ -40,7 +45,7 @@ def _post(url, payload, headers=None, timeout=60):
         headers={"User-Agent": UA, "Content-Type": "application/json", **(headers or {})},
     )
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, r.read(4 * 1024 * 1024).decode("utf-8", errors="replace")
+        return r.status, r.read().decode("utf-8", errors="replace")
 
 
 def probe_live_guides(now):
@@ -95,7 +100,7 @@ def probe_live_guides(now):
     return result
 
 
-def probe_schedule_pages():
+def probe_schedule_pages(now):
     out = {}
     pages = {
         "iranintl_tvschedule": "https://www.iranintl.com/tvschedule",
