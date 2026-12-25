@@ -186,7 +186,7 @@ class RepairBuildTests(unittest.TestCase):
         sources = [SourceResult(self.source, render_m3u(main_channels), "fresh")]
         alt_results = [SourceResult(self.alt_source, render_m3u(alt_channels), "fresh")]
 
-        def fake_check(candidates, settings_arg, previous=None):
+        def fake_check(candidates, settings_arg, previous=None, priority_ids=None):
             return {
                 item.probe_key: health_by_url.get(item.url, BAD) for item in candidates
             }

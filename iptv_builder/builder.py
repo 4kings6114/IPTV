@@ -131,6 +131,13 @@ def update_history(results: dict[str, ProbeResult], previous: dict, now: str) ->
             # Attempts within one build count as one failed observation.
             "consecutive_failures": 0 if result.healthy else failures + 1,
         }
+        if not result.healthy:
+            # First moment of the current dead streak; kept across failures so
+            # the graduated backoff can measure how long the link has been dead.
+            old_dead_since = old.get("dead_since")
+            entry["dead_since"] = (
+                old_dead_since if isinstance(old_dead_since, str) else checked_at
+            )
         if result.referer:
             # Persisted so a cache hit can re-attach the required Referer.
             entry["referer"] = result.referer
@@ -275,6 +282,28 @@ def apply_source_prune(
         ],
         "restored": list(restored),
     }
+
+
+def dead_backoff_summary(history: dict, settings, now: datetime) -> dict:
+    """Count dead links currently on the weekly/monthly recheck ladders."""
+    options = settings.health_cache
+    weekly = monthly = 0
+    if options.dead_hours > 0 and isinstance(history, dict):
+        for old in history.values():
+            if not isinstance(old, dict) or old.get("status") in {"healthy", "unchecked", ""}:
+                continue
+            dead_since = old.get("dead_since")
+            if not isinstance(dead_since, str):
+                continue
+            try:
+                age_days = (now - datetime.fromisoformat(dead_since)).total_seconds() / 86400
+            except (TypeError, ValueError):
+                continue
+            if age_days >= options.dead_monthly_days:
+                monthly += 1
+            elif age_days >= options.dead_weekly_days:
+                weekly += 1
+    return {"weekly": weekly, "monthly": monthly}
 
 
 def apply_new_channel_quarantine(
@@ -746,9 +775,12 @@ def _build(
     )
     output_epg_urls = (guide_header_url,) if guide_header_url else ()
     checkpoint("epg")
-    results = budget.stage_call(
-        "health", 3600, check_candidates, channels, settings, previous_history
-    )
+    health_args = (channels, settings, previous_history)
+    if watched:
+        # Only pass the priority set when non-empty, so external callers and
+        # test doubles with the classic 3-argument signature keep working.
+        health_args = (*health_args, watched)
+    results = budget.stage_call("health", 3600, check_candidates, *health_args)
     seg_enabled = bool(
         settings.check_links and settings.verify_selected_segments and not settings.check_segments
     )
@@ -1209,6 +1241,7 @@ def _build(
         "channel_catalog": catalog_rows,
         "quarantine": quarantine_report,
         "watch_guard": read_watch_guard_report(cache_dir),
+        "dead_backoff": dead_backoff_summary(history, settings, datetime.now(timezone.utc)),
     }
     if settings.alternative_sources:
         report["alternative_sources"] = runtime.get("alternative_sources", [])

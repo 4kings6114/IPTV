@@ -26,7 +26,7 @@ class FeatureBuildTests(unittest.TestCase):
         self.config = settings(extra_sources=(self.source,), max_drop_ratio=1)
 
     def build(self, channels, config=None, dry_run=False, status="healthy"):
-        def checks(candidates, settings, previous):
+        def checks(candidates, settings, previous, priority_ids=None):
             return {item.probe_key: ProbeResult(status, "fixture") for item in candidates}
 
         with (
