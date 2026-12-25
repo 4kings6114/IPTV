@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 535
+# count: 533
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -363,7 +363,7 @@ last_success: unknown
 
 Good 2 (720p)
 https://live.streamingfast.net/osmflivech2.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 Good TV (1080p)
@@ -438,7 +438,7 @@ last_success: unknown
 
 GOOD TV CH3 真情部落格 短版 (720p)
 https://live.streamingfast.net/osmflivech3.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 GOOD TV CH30 天堂敬拜 (720p) [Not 24/7]
@@ -1101,11 +1101,6 @@ http://70.39.201.210/gatt/?[redacted]
 http_error: HTTP 404
 last_success: 2026-12-24T18:05:19.855108+00:00
 
-now Chinese Drama Channel
-http://70.39.201.210/gatt/?[redacted]
-http_error: HTTP 502
-last_success: unknown
-
 NS Home Shopping (720p)
 https://livestream.nsmall.com/IPHONE/nsmallMobile.m3u8
 network_error: Connection interrupted
@@ -1518,13 +1513,8 @@ last_success: unknown
 
 Videoland Drama
 http://70.39.201.210/gatt/?[redacted]
-http_error: HTTP 502
+http_error: Segment check failed: HTTP 502
 last_success: unknown
-
-Videoland Max TV
-http://70.39.201.210/gatt/?[redacted]
-timeout: Request timed out
-last_success: 2026-12-24T18:04:03.851594+00:00
 
 Workpoint TV
 https://lb1-live-mv.v2h-cdn.com/hls/ffcb/gbinrvp/gbinrvp.m3u8
@@ -1908,7 +1898,7 @@ last_success: unknown
 
 吴江新闻综合 (720p) [Not 24/7]
 http://30515.hlsplay.aodianyun.com/lms_30515/tv_channel_239.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 嘉佳卡通 (576p)
@@ -2308,7 +2298,7 @@ last_success: unknown
 
 漳州新闻综合 (720p) [Not 24/7]
 https://31182.hlsplay.aodianyun.com/lms_31182/tv_channel_175.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 灵台新闻综合 (1080p)
@@ -2323,7 +2313,7 @@ last_success: unknown
 
 甘肃公共 (540p) [Not 24/7]
 https://hls.gstv.com.cn/49048r/3t5xyc.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 甘肃移动 (540p) [Not 24/7]
@@ -2608,12 +2598,12 @@ last_success: unknown
 
 隨州綜合 (720p) [Not 24/7]
 http://34766.hlsplay.aodianyun.com/guangdianyun_34766/tv_channel_304.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 隨州農村 (720p) [Not 24/7]
 http://34766.hlsplay.aodianyun.com/guangdianyun_34766/tv_channel_305.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 霸州公共頻道 (576p) [Not 24/7]
