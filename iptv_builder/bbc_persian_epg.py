@@ -102,8 +102,9 @@ def _parse_rows(rows: list[dict]) -> list[tuple[str, str, datetime, datetime]]:
         if not brand:
             continue
         try:
-            start = datetime.fromisoformat(str(row.get("start")))
-            stop = datetime.fromisoformat(str(row.get("end")))
+            # Python 3.10's fromisoformat does not accept a trailing "Z".
+            start = datetime.fromisoformat(str(row.get("start")).replace("Z", "+00:00"))
+            stop = datetime.fromisoformat(str(row.get("end")).replace("Z", "+00:00"))
         except (TypeError, ValueError):
             continue
         if start.tzinfo is None:
