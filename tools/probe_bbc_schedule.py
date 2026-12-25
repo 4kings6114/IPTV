@@ -1,8 +1,8 @@
-"""Find the data API inside the BBC Partners SPA bundle.
+"""Extract the GraphQL schedule queries from the BBC Partners SPA bundle.
 
-Runs on a runner (full network). Downloads the wspartners JS bundle and greps
-it for schedule API paths, then probes the discovered endpoints and prints a
-compact report to epg/bbc_schedule_probe.json.
+Runs on a runner (full network). Finds the GraphQL query documents (names like
+SchedulesDay / schedulesDay) inside the bundle, prints them, and tries the
+/graphql endpoint with the discovered query for bbc_persian_tv on 2026-12-25.
 """
 
 import json
@@ -10,15 +10,18 @@ import re
 from pathlib import Path
 
 BUNDLE = "https://static.files.bbci.co.uk/wspartners/react/v1.1.46-dev.26/assets/index-KjoeVi3d.js"
+GQL = "https://wspartners.bbc.com/graphql"
 OUT = Path("epg/bbc_schedule_probe.json")
 
 
-def fetch(url: str) -> str:
+def fetch(url: str, data: bytes | None = None, headers: dict | None = None) -> str:
     import urllib.request
 
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"},
+        data=data,
+        headers=headers
+        or {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"},
     )
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read().decode("utf-8", "replace")
@@ -26,26 +29,37 @@ def fetch(url: str) -> str:
 
 def main() -> int:
     js = fetch(BUNDLE)
-    out = {"bundle_bytes": len(js)}
-    # every string literal containing schedule-ish or api-ish words
-    lits = re.findall(r"[\"'`]([^\"'`\n]{3,200})[\"'`]", js)
-    sched = [s for s in lits if re.search(r"schedul", s, re.I)]
-    apis = [s for s in lits if re.search(r"/api|api\.|graphql|endpoint", s, re.I)]
-    urls = [s for s in lits if re.search(r"^https?://", s)]
-    out["schedule_literals"] = sorted(set(sched))[:80]
-    out["api_literals"] = sorted(set(apis))[:80]
-    out["url_literals"] = sorted(set(urls))[:120]
-    # fetch( calls context
-    fetch_ctx = []
-    for m in re.finditer(r"fetch\(", js):
-        s = max(0, m.start() - 200)
-        fetch_ctx.append(js[s : m.start() + 300])
-        if len(fetch_ctx) >= 25:
-            break
-    out["fetch_contexts"] = fetch_ctx
+    out: dict = {}
+    # GraphQL query/mutation documents embedded as template strings
+    docs = re.findall(r"(?:query|mutation)\s+\w+\s*[({][^\"`]{0,3000}", js)
+    sched_docs = [d for d in docs if re.search(r"schedul", d, re.I)]
+    out["graphql_doc_count"] = len(docs)
+    out["schedule_docs"] = [d[:2500] for d in sched_docs][:6]
+    # also try to find operation names near schedules-day
+    ops = sorted(set(re.findall(r"[A-Za-z]*[Ss]chedules?[A-Za-z]*", js)))
+    out["operation_names"] = ops[:60]
+    # try the GraphQL endpoint with a simple introspection-ish probe
+    probes = {}
+    for body in [
+        {"query": "{__typename}"},
+        {"operationName": "SchedulesDay", "variables": {}, "query": "query SchedulesDay{__typename}"},
+    ]:
+        try:
+            resp = fetch(
+                GQL,
+                data=json.dumps(body).encode(),
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
+                },
+            )
+            probes[json.dumps(body)[:80]] = resp[:500]
+        except Exception as exc:  # noqa: BLE001 - probing
+            probes[json.dumps(body)[:80]] = f"error: {str(exc)[:150]}"
+    out["graphql_probes"] = probes
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("wrote", OUT, "| bundle", len(js), "| sched", len(set(sched)), "| api", len(set(apis)))
+    print("wrote", OUT, "| docs", len(docs), "| sched_docs", len(sched_docs))
     return 0
 
 
