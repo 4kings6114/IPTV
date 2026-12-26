@@ -1,13 +1,13 @@
 OK: 228 channels
-Added: 0 | Removed: 0 | Unavailable links: 546
-URL changes: 7 | Quality up/down: 0/0 | Recovered: 1
-Checked now: 342 | Cached successes: 289 | Dead backoff: 206
+Added: 0 | Removed: 0 | Unavailable links: 547
+URL changes: 7 | Quality up/down: 0/0 | Recovered: 0
+Checked now: 334 | Cached successes: 287 | Dead backoff: 216
 Retained unverified: 0
 Channels with manual alternative: 37
 Raw-IP published: 29 (http: 29)
 Without alternative: 191 (no candidate: 181 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 46/228 covered (20.2%) | Missing: 182 | Rewritten IDs: 16
-EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
+EPG: 27/228 covered (11.8%) | Missing: 201 | Rewritten IDs: 18
+EPG suggestions: 8 pending manual aliases (e.g. CCTV-1 (1080p) → CCTV-1.hk)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایلند: 59
@@ -17,4 +17,4 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   چین: 93
   ژاپن: 11
   کرهٔ جنوبی: 52
-Published: 2026-12-26T15:26:45.362089+00:00
+Published: 2026-12-26T16:33:23.606570+00:00

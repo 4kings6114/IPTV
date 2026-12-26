@@ -957,7 +957,7 @@ https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae0
 https://jmp2.uk/stvp-USBD3500010MT
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Stingray.Jukebox.Oldies.ca2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="StingrayJukeboxOldies.ca" tvg-chno="2221",Stingray Jukebox Oldies (1080p)
 https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="MovieMusicbyStingray.ca" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png" tvg-country="ca" tvg-language="en" tvg-chno="2222",Stingray Movie Music (1080p)
+#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="US4700003DP" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="MovieMusicbyStingray.ca" tvg-chno="2222",Stingray Movie Music (1080p)
 https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="Stingray.Nothin’.but.’90s.ca2" tvg-name="Stingray Nothin' But 90s" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" tvg-logo="https://i.imgur.com/Tq3I0po.png" x-original-tvg-id="StingrayNothinBut90s.ca@SD" tvg-chno="2223",Stingray Nothin' But 90s
 https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8
@@ -995,7 +995,7 @@ https://jmp2.uk/stvp-USBD3000133M
 https://jmp2.uk/stvp-USBD120002431
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Vevo2K.us" tvg-logo="https://images.pluto.tv/channels/5fd7bca3e0a4ee0007a38e8c/featuredImage.jpg" tvg-country="us" tvg-language="en" tvg-chno="2240",Vevo 2K (Samsung TV+)
 https://jmp2.uk/stvp-USBB4400015F5
-#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US400006630_20260117T020414SQUARE.png" tvg-chno="2241",Vevo Country Rewind (1080p)
+#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US400006630_20260117T020414SQUARE.png" tvg-id="US400006630" tvg-chno="2241",Vevo Country Rewind (1080p)
 https://dtpafgv4jlncv.cloudfront.net/mt/rsu/v1/channel/AZlegsFKILvcvwCBYqT4vQ-V2/index.m3u8
 #EXTINF:-1 tvg-id="FRBC2100002JA" group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100002JA_20241015T040410SQUARE.png" tvg-chno="2242",Vevo Hip-Hop & R&B (France)
 https://jmp2.uk/stvp-FRBC2100002JA
