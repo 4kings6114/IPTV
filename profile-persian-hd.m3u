@@ -51,7 +51,7 @@ https://live-aburayhan1102.telewebion.ir/ek/quran/live/1080p/index.m3u8
 https://live-aburayhan1104.telewebion.ir/ek/razavi/live/720p/index.m3u8
 #EXTINF:-1 tvg-id="TehranTV.ir" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/IRIBTV5.svg/500px-IRIBTV5.svg.png" group-title="فارسی - استانی و محلی" tvg-country="ir" tvg-language="fa" x-original-tvg-id="TehranTV.ir@SD" tvg-chno="12",Tehran TV (1080p)
 https://live-aburayhan1107.telewebion.ir/ek/tehran/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="VelayatTV.ir" tvg-logo="https://static.telewebion.com/channelsLogo/ae05de5b-9fe4-4012-900a-4d0763d6fafc/default" group-title="فارسی - استانی و محلی" tvg-country="ir" tvg-language="fa" x-original-tvg-id="VelayatTV.ir@SD" tvg-chno="88",Velayat TV (720p)
+#EXTINF:-1 tvg-id="VelayatTV.ir@SD" tvg-logo="https://static.telewebion.com/channelsLogo/ae05de5b-9fe4-4012-900a-4d0763d6fafc/default" group-title="فارسی - استانی و محلی" tvg-country="ir" tvg-language="fa" tvg-chno="88",Velayat TV (720p)
 https://live-aburayhan1105.telewebion.ir/na/velayat/live/720p/index.m3u8
 #EXTINF:-1 tvg-id="4UTV.tr@SD" tvg-logo="https://i.imgur.com/PexhKwp.png" tvg-country="tr" tvg-language="fa" group-title="فارسی - فیلم و سریال" tvg-chno="252",4U TV (720p)
 https://hls.4utv.live/hls/stream.m3u8
@@ -81,7 +81,7 @@ https://iptv.tapesh.tv/tapesh/playlist.m3u8
 https://hls.rahenejat.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="RasoulallahTv.ir@HD" tvg-logo="https://i.imgur.com/Jh5ADee.png" tvg-country="ir" tvg-language="fa" group-title="فارسی - فیلم و سریال" tvg-chno="292",RasoulallahTv (1080p)
 https://avr.host247.net/live/rasoulallahtv/playlist.m3u8
-#EXTINF:-1 tvg-id="RoyaTV.ir" tvg-logo="https://static.telewebion.com/channelsLogo/0e3d7425-1a1b-47c4-b020-2e09a5fc2598/default" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" x-original-tvg-id="RoyaTV.ir@SD" tvg-chno="294",Roya TV (720p)
+#EXTINF:-1 tvg-id="RoyaTV.ir@SD" tvg-logo="https://static.telewebion.com/channelsLogo/0e3d7425-1a1b-47c4-b020-2e09a5fc2598/default" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="294",Roya TV (720p)
 https://live-aburayhan1103.telewebion.ir/na/iribu/live/720p/index.m3u8
 #EXTINF:-1 tvg-id="RTA.af@SD" tvg-logo="https://i.imgur.com/pJU2KPh.png" tvg-country="af" tvg-language="fa" group-title="فارسی - فیلم و سریال" tvg-chno="295",RTA (1080p)
 https://rta-tv.akamaized.net/live/SD/RTA-1/RTA/RTA-1-avc1_5800000=10002.m3u8
@@ -129,11 +129,11 @@ https://hlspackager.akamaized.net/live/DB/ALTERNATIVE_SHORAI_TV/HLS/ALTERNATIVE_
 https://simaytv.akamaized.net/hls/live/a162cb6c-3be1-4e57-87dc-a75a50b3b8d9/simayhls/44/media.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" tvg-chno="22",VOA Persian (1080p)
 https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
-#EXTINF:-1 tvg-id="sport1" tvg-name="Telewebion Sport 1" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport1.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport1.ir" tvg-chno="1107",Telewebion Sport 1 | تلوبیون ورزشی ۱ (1082p)
+#EXTINF:-1 tvg-id="sport1" tvg-name="Telewebion Sport 1" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport1.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport1.ir" tvg-chno="1108",Telewebion Sport 1 | تلوبیون ورزشی ۱ (1082p)
 https://live-aburayhan1101.telewebion.ir/ek/sport1/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="sport2" tvg-name="Telewebion Sport 2" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport2.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport2.ir" tvg-chno="1108",Telewebion Sport 2 (1082p)
+#EXTINF:-1 tvg-id="sport2" tvg-name="Telewebion Sport 2" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport2.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport2.ir" tvg-chno="1109",Telewebion Sport 2 (1082p)
 https://live-aburayhan1101.telewebion.ir/ek/sport2/live/108050p/index.m3u8
-#EXTINF:-1 tvg-id="sport3" tvg-name="Telewebion Sport 3" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport3.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport3.ir" tvg-chno="1109",Telewebion Sport 3 (1082p)
+#EXTINF:-1 tvg-id="sport3" tvg-name="Telewebion Sport 3" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TelewebionSport3.ir.png" group-title="ورزشی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" x-original-tvg-id="TelewebionSport3.ir" tvg-chno="1110",Telewebion Sport 3 (1082p)
 https://live-aburayhan1109.telewebion.ir/ek/sport3/live/108050p/index.m3u8
 #EXTINF:-1 tvg-name="IRIB Varzesh" tvg-logo="https://i.imgur.com/tRLSrxa.png" tvg-id="VarzeshTV.ir" tvg-chno="24" tvg-country="ir" group-title="ورزشی" tvg-language="fa",Varzesh TV (1082p)
 https://live-aburayhan1105.telewebion.ir/ek/varzesh/live/108050p/index.m3u8

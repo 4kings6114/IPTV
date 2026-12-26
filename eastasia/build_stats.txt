@@ -1,12 +1,12 @@
-OK: 228 channels
+OK: 229 channels
 Added: 0 | Removed: 0 | Unavailable links: 548
-URL changes: 7 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 338 | Cached successes: 283 | Dead backoff: 216
+URL changes: 7 | Quality up/down: 0/0 | Recovered: 1
+Checked now: 333 | Cached successes: 288 | Dead backoff: 216
 Retained unverified: 0
 Channels with manual alternative: 37
 Raw-IP published: 29 (http: 29)
-Without alternative: 191 (no candidate: 181 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 26/228 covered (11.4%) | Missing: 202 | Rewritten IDs: 18
+Without alternative: 192 (no candidate: 181 | no healthy candidate: 11 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 24/229 covered (10.5%) | Missing: 205 | Rewritten IDs: 19
 EPG suggestions: 8 pending manual aliases (e.g. CCTV-1 (1080p) → CCTV-1.hk)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
@@ -14,7 +14,7 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایوان: 6
   مغولستان: 5
   هنگ‌کنگ: 2
-  چین: 93
+  چین: 94
   ژاپن: 11
   کرهٔ جنوبی: 52
-Published: 2026-12-26T19:21:12.808689+00:00
+Published: 2026-12-26T20:37:55.283898+00:00
