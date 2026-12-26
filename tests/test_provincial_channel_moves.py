@@ -63,6 +63,8 @@ MOVED = (
     ("IRIB3.ir", "IRIB TV3"),
     ("IRIB1Plus.ir", "IRIB TV1 + | شبکه یک پلاس"),
     ("tv1plus", "IRIB TV1 + | شبکه یک پلاس"),
+    # Follow-up (user screenshot): IRINN from News - Persian to Provincial.
+    ("IRINN.ir", "IRINN"),
 )
 
 
