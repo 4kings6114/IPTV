@@ -391,7 +391,7 @@ test('repository playlists are fetched with a short timeout and checked against 
   const text = '#EXTM3U\n#EXTINF:-1,One\nhttps://example.invalid/one.m3u8\n';
   const bytes = new TextEncoder().encode(text);
   const context = { crypto: webcrypto, TextEncoder };
-  vm.runInNewContext(`${code}; this.validatePublishedPlaylist = validatePublishedPlaylist;`, context);
+  vm.runInNewContext(`${code}; this.validatePublishedPlaylist = validatePublishedPlaylist; this.freshCachedTextOrNull = freshCachedTextOrNull;`, context);
   const manifest = { revision: 'test-revision', files: { 'playlist.m3u': {
     bytes: bytes.byteLength,
     channels: 1,
@@ -405,6 +405,14 @@ test('repository playlists are fetched with a short timeout and checked against 
     ...manifest, files: { 'playlist.m3u': { ...manifest.files['playlist.m3u'], sha256: '0'.repeat(64) } },
   }), /checksum does not match/);
   await assert.rejects(() => context.validatePublishedPlaylist('#EXTM3U\n', 'playlist.m3u', null), /no complete channel entries/);
+
+  // A cached body byte-identical to the manifest record is fresh enough to skip
+  // re-download; a tampered body or a missing record must fail closed (null).
+  assert.equal(await context.freshCachedTextOrNull(text, 'playlist.m3u', manifest), text);
+  assert.equal(await context.freshCachedTextOrNull(text + ' ', 'playlist.m3u', manifest), null);
+  assert.equal(await context.freshCachedTextOrNull(text, 'playlist.m3u', null), null);
+  assert.equal(await context.freshCachedTextOrNull(text, 'playlist.m3u', { revision: 'x', files: {} }), null);
+  assert.equal(await context.freshCachedTextOrNull('', 'playlist.m3u', manifest), null);
 });
 
 test('repository diagnostic button checks only publication metadata, never channel streams', () => {

@@ -3442,6 +3442,22 @@
     return { channelCount, revision: manifest.revision || '' };
   }
 
+  // Returns the cached body only when it is byte-identical to the latest
+  // publication for this path, so the caller can skip re-downloading it.
+  // Any doubt (no manifest record, no digest, checksum mismatch) fails closed
+  // and the file is downloaded normally.
+  async function freshCachedTextOrNull(text, relativePath, manifest) {
+    if (!text || !manifest || !manifest.files) return null;
+    const record = manifest.files[String(relativePath || '').replace(/^\/+/, '')];
+    if (!record || typeof record.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(record.sha256)) return null;
+    try {
+      await validatePublishedPlaylist(text, relativePath, manifest);
+      return String(text);
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function fetchPublicationManifest(force = false, diagnostics = []) {
     const cached = publicationManifestCache;
     if (!force && cached.value && Date.now() - cached.ts < MANIFEST_CACHE_TTL_MS) return cached.value;
@@ -3749,9 +3765,10 @@
     const isCurrentLoad = () => options.generation == null || options.generation === state.packLoadGeneration;
     const cached = state.packCache.get(pack.id);
     const now = Date.now();
-    const previousCache = force ? await loadCachedPackText(pack.id) : null;
+    const memoryFresh = !force && cached && (now - cached.ts) < 10 * 60 * 1000 && cached.channels.length > 0;
+    const previousCache = memoryFresh ? null : await loadCachedPackText(pack.id);
     const previousText = previousCache && previousCache.text || '';
-    if (!force && cached && (now - cached.ts) < 10 * 60 * 1000 && cached.channels.length > 0) {
+    if (memoryFresh) {
       if (isCurrentLoad()) {
         state.playlistSync = cached.sync || state.playlistSync;
         renderPlaylistSyncStatus();
@@ -3781,8 +3798,20 @@
     const manifest = await fetchPublicationManifest(force, diagnostics);
     const fetchOptions = { cacheBust: force, manifest, diagnostics };
     let primaryRes;
+    const cachedPrimaryText = await freshCachedTextOrNull(previousText, pack.path, manifest);
+    if (cachedPrimaryText) {
+      // The locally stored body is byte-identical to this publication revision,
+      // so the playlist file does not need to be downloaded again.
+      primaryRes = {
+        text: cachedPrimaryText,
+        url: previousCache && previousCache.sourceHost ? 'https://' + previousCache.sourceHost + '/' + pack.path : pack.path,
+      };
+      logEvent('info', 'Playlist already at the latest revision; reusing the validated local copy (' + pack.path + ').');
+    }
     try {
-      primaryRes = await fetchTextWithFallback(pack.path, PLAYLIST_REQUEST_TIMEOUT_MS, { ...fetchOptions, stage: 'primary' });
+      if (!primaryRes) {
+        primaryRes = await fetchTextWithFallback(pack.path, PLAYLIST_REQUEST_TIMEOUT_MS, { ...fetchOptions, stage: 'primary' });
+      }
     } catch (error) {
       error.repositoryDiagnostics = compactRepositoryDiagnostics([...diagnostics, ...(error.repositoryDiagnostics || [])]);
       throw error;
@@ -3815,11 +3844,19 @@
 
     // The verified primary list is usable now. Fetch the larger mirror bundles
     // asynchronously so a slow optional endpoint cannot hold the first render.
+    const fetchMirrorText = (path, cachedText, stage) => {
+      if (!path) return Promise.resolve({ text: '' });
+      return freshCachedTextOrNull(cachedText, path, manifest).then(fresh => {
+        if (fresh) {
+          logEvent('info', 'Mirror file already at the latest revision; reusing the validated local copy (' + path + ').');
+          return { text: fresh };
+        }
+        return fetchTextWithFallback(path, PLAYLIST_REQUEST_TIMEOUT_MS, { ...fetchOptions, stage });
+      });
+    };
     Promise.allSettled([
-      pack.alternativesPath ? fetchTextWithFallback(pack.alternativesPath, PLAYLIST_REQUEST_TIMEOUT_MS,
-        { ...fetchOptions, stage: 'alternate' }) : Promise.resolve({ text: '' }),
-      pack.backupPath ? fetchTextWithFallback(pack.backupPath, PLAYLIST_REQUEST_TIMEOUT_MS,
-        { ...fetchOptions, stage: 'backup' }) : Promise.resolve({ text: '' }),
+      fetchMirrorText(pack.alternativesPath, previousCache && previousCache.alternativesText, 'alternate'),
+      fetchMirrorText(pack.backupPath, previousCache && previousCache.backupText, 'backup'),
     ]).then(async ([altRes, backupRes]) => {
       const altText = altRes.status === 'fulfilled' ? altRes.value.text : '';
       const backupText = backupRes.status === 'fulfilled' ? backupRes.value.text : '';
