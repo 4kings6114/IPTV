@@ -12,7 +12,10 @@ class XtreamApiClientTest {
             "http://server.example:8080/", "bob", "s3cret",
             mapOf("action" to "get_live_streams"),
         )!!
-        assertEquals("http://server.example:8080/player_api.php", url.newBuilder().clearQuery().build().toString())
+        assertEquals("http", url.scheme)
+        assertEquals("server.example", url.host)
+        assertEquals(8080, url.port)
+        assertEquals(listOf("player_api.php"), url.pathSegments)
         assertEquals("bob", url.queryParameter("username"))
         assertEquals("s3cret", url.queryParameter("password"))
         assertEquals("get_live_streams", url.queryParameter("action"))
