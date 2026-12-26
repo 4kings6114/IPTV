@@ -1080,6 +1080,7 @@ class MainActivity : ComponentActivity() {
                                     onSetSubtitleStyle = vm::setSubtitleStyle,
                                     onSetAutoFrameRate = vm::setAutoFrameRate,
                                     onSetLibVlcDeinterlace = vm::setLibVlcDeinterlace,
+                                    onSetBlockScreenshotsOnPin = vm::setBlockScreenshotsOnPin,
                                     onSetPreferredAudioLang = vm::setPreferredAudioLang,
                                     onSetPreferredSubtitleLang = vm::setPreferredSubtitleLang,
                                     onSetSubtitleDelayMs = vm::setSubtitleDelayMs,
@@ -1229,6 +1230,7 @@ class MainActivity : ComponentActivity() {
                     if (showSetPinDialog) {
                         val lang = state.settings.language
                         PinLockDialog(
+                            secureWindow = state.settings.blockScreenshotsOnPin,
                             title = trLang(lang, "تنظیم رمز ۴ رقمی والدین", "Set 4-Digit Parental PIN"),
                             subtitle = trLang(lang, "برای قفل شبکه‌ها، پوشه‌ها و دسته‌ها", "Protects locked channels, folders & groups"),
                             confirmMode = true,
@@ -1245,6 +1247,7 @@ class MainActivity : ComponentActivity() {
                     if (pendingUnlock != null) {
                         val lang = state.settings.language
                         PinLockDialog(
+                            secureWindow = state.settings.blockScreenshotsOnPin,
                             title = trLang(lang, "ورود رمز والدین", "Enter Parental PIN"),
                             subtitle = pinUnlockTitle,
                             confirmMode = false,

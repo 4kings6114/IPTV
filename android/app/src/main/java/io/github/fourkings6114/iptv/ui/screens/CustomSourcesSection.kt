@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.fourkings6114.iptv.data.CleartextCredentialPolicy
 import io.github.fourkings6114.iptv.data.CustomSource
 import io.github.fourkings6114.iptv.data.CustomSourceStore
 import io.github.fourkings6114.iptv.ui.components.AppIcons
@@ -185,6 +186,11 @@ fun CustomSourcesSection(
             .joinToString("|")
         val hasHttpUrl = httpUrlFingerprint.isNotBlank()
         val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
+        val dialogUrls = listOf(m3uUrl.trim(), xmltvUrl.trim())
+        val strongCredentialWarning = dialogUrls.any { CleartextCredentialPolicy.needsStrongCleartextWarning(it) }
+        val httpsCredentialInfo = dialogUrls.any {
+            !CleartextCredentialPolicy.isCleartext(it) && CleartextCredentialPolicy.hasEmbeddedCredentials(it)
+        }
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -236,6 +242,27 @@ fun CustomSourcesSection(
                             )
                         }
                     }
+                    if (strongCredentialWarning) {
+                        Text(
+                            tr(
+                                "⚠️ این آدرس HTTP شامل اطلاعات ورود (نام کاربری/رمز/توکن) است و روی شبکه به‌صورت متن ساده ارسال می‌شود؛ هر کسی روی مسیر شبکه می‌تواند آن را بخواند.",
+                                "⚠️ This HTTP URL embeds credentials (username/password/token) sent in plain text; anyone on the network path can read them.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.rose,
+                        )
+                    }
+                    if (httpsCredentialInfo) {
+                        Text(
+                            tr(
+                                "این آدرس HTTPS شامل اطلاعات ورود است؛ روی شبکه رمزگذاری می‌شود اما در خودِ آدرس باقی می‌ماند — از اشتراک‌گذاری آن خودداری کنید.",
+                                "This HTTPS URL embeds credentials; encrypted in transit but still present in the URL itself — avoid sharing it.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.gold,
+                        )
+                    }
                     error?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
                     }
@@ -282,6 +309,11 @@ fun CustomSourcesSection(
             .joinToString("|")
         val hasHttpUrl = httpUrlFingerprint.isNotBlank()
         val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
+        val dialogUrls = listOf(src.m3uUrl.trim(), xmltvUrl.trim())
+        val strongCredentialWarning = dialogUrls.any { CleartextCredentialPolicy.needsStrongCleartextWarning(it) }
+        val httpsCredentialInfo = dialogUrls.any {
+            !CleartextCredentialPolicy.isCleartext(it) && CleartextCredentialPolicy.hasEmbeddedCredentials(it)
+        }
 
         AlertDialog(
             onDismissRequest = { editingSource = null },
@@ -325,6 +357,27 @@ fun CustomSourcesSection(
                                 color = palette.textSecondary,
                             )
                         }
+                    }
+                    if (strongCredentialWarning) {
+                        Text(
+                            tr(
+                                "⚠️ این آدرس HTTP شامل اطلاعات ورود (نام کاربری/رمز/توکن) است و روی شبکه به‌صورت متن ساده ارسال می‌شود؛ هر کسی روی مسیر شبکه می‌تواند آن را بخواند.",
+                                "⚠️ This HTTP URL embeds credentials (username/password/token) sent in plain text; anyone on the network path can read them.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.rose,
+                        )
+                    }
+                    if (httpsCredentialInfo) {
+                        Text(
+                            tr(
+                                "این آدرس HTTPS شامل اطلاعات ورود است؛ روی شبکه رمزگذاری می‌شود اما در خودِ آدرس باقی می‌ماند — از اشتراک‌گذاری آن خودداری کنید.",
+                                "This HTTPS URL embeds credentials; encrypted in transit but still present in the URL itself — avoid sharing it.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.gold,
+                        )
                     }
                     error?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)

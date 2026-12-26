@@ -1418,6 +1418,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         prefs.update { it.copy(subtitleStyle = style) }
     fun setAutoFrameRate(enabled: Boolean) = prefs.update { it.copy(autoFrameRate = enabled) }
     fun setLibVlcDeinterlace(enabled: Boolean) = prefs.update { it.copy(libVlcDeinterlace = enabled) }
+    fun setBlockScreenshotsOnPin(enabled: Boolean) = prefs.update { it.copy(blockScreenshotsOnPin = enabled) }
     fun setPreferredAudioLang(code: String) =
         prefs.update { it.copy(preferredAudioLang = code.trim().lowercase().take(12)) }
     fun setPreferredSubtitleLang(code: String) =

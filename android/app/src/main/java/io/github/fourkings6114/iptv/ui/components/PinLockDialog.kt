@@ -1,5 +1,7 @@
 package io.github.fourkings6114.iptv.ui.components
 
+import android.app.Activity
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.fourkings6114.iptv.data.ParentalLock
@@ -46,10 +50,21 @@ fun PinLockDialog(
     subtitle: String? = null,
     confirmMode: Boolean = false,
     errorMessage: String? = null,
+    /** v0.6.6 hardening: hold FLAG_SECURE on the host window while this pad is composed. */
+    secureWindow: Boolean = false,
     onDismiss: () -> Unit,
     onSubmitPin: (String) -> Boolean,
 ) {
     val palette = LocalOledPalette.current
+    if (secureWindow) {
+        val secureActivity = LocalContext.current as? Activity
+        DisposableEffect(secureActivity) {
+            secureActivity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            onDispose {
+                secureActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+    }
     var digits by remember { mutableStateOf("") }
     var firstPin by remember { mutableStateOf<String?>(null) }
     var localError by remember(errorMessage) { mutableStateOf(errorMessage) }

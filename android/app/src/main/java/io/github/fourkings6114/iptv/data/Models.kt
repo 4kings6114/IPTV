@@ -634,6 +634,8 @@ data class UserSettings(
     val autoFrameRate: Boolean = true,
     // v0.6.6: force deinterlacing for interlaced broadcasts inside LibVLC (init options)
     val libVlcDeinterlace: Boolean = false,
+    // v0.6.6 hardening: block screenshots/screen-capture while the parental PIN pad is shown
+    val blockScreenshotsOnPin: Boolean = false,
     // v0.4.5 global track language priorities & subtitle delay sync (ms, 0..+5000 step 250)
     val preferredAudioLang: String = "",
     val preferredSubtitleLang: String = "off",

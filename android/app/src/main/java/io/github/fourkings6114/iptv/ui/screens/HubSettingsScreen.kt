@@ -131,6 +131,7 @@ fun HubSettingsScreen(
     onSetSubtitleStyle: (io.github.fourkings6114.iptv.data.SubtitleStylePreset) -> Unit = {},
     onSetAutoFrameRate: (Boolean) -> Unit = {},
     onSetLibVlcDeinterlace: (Boolean) -> Unit = {},
+    onSetBlockScreenshotsOnPin: (Boolean) -> Unit = {},
     onSetPreferredAudioLang: (String) -> Unit = {},
     onSetPreferredSubtitleLang: (String) -> Unit = {},
     onSetSubtitleDelayMs: (Int) -> Unit = {},
@@ -1167,6 +1168,16 @@ fun HubSettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("مسدودکردن اسکرین‌شات در صفحهٔ رمز", "Block Screenshots on PIN Screen"),
+                    subtitle = tr(
+                        "هنگام نمایش صفحهٔ ورود رمز والدین، از گرفتن اسکرین‌شات و ضبط صفحه جلوگیری می‌کند",
+                        "Prevents screenshots and screen recording while the parental PIN pad is shown",
+                    ),
+                    checked = s.blockScreenshotsOnPin,
+                    onCheckedChange = onSetBlockScreenshotsOnPin,
+                )
+                Spacer(Modifier.height(8.dp))
                 ToggleRow(
                     title = tr("حالت کودک (Kids Mode)", "Kids Mode"),
                     subtitle = tr("فقط شبکه‌های کودک و خانواده را نمایش می‌دهد", "Show only kid-friendly & family channels"),
