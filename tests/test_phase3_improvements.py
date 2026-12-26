@@ -69,11 +69,13 @@ class Phase3ConfigAndInputsTests(unittest.TestCase):
             self.assertTrue(profiles[name]["exclude_drm"])
             self.assertTrue(profiles[name]["live_only"])
 
-    def test_manual_general_irib_channels_are_in_persian_tv_group(self):
+    def test_manual_general_irib_channels_are_in_persian_movies_group(self):
         entries = parse((ROOT / "manual.m3u").read_text("utf-8"))
         by_id = {c.attrs.get("tvg-id", "").split("@", 1)[0]: c.group for c in entries}
+        # The old Persian - TV group was deleted; its channels now sit in
+        # Persian - Movies & Series alongside the dedicated movie channels.
         for cid in ("IRIB2.ir", "IRIB3.ir", "Nasim.ir"):
-            self.assertEqual(by_id.get(cid), "فارسی - تلویزیون")
+            self.assertEqual(by_id.get(cid), "فارسی - فیلم و سریال")
         for movie_cid in ("NamayeshTV.ir", "Tamasha.ir", "iFilmPersian.ir", "iFilm2.ir"):
             self.assertEqual(by_id.get(movie_cid), "فارسی - فیلم و سریال")
 
