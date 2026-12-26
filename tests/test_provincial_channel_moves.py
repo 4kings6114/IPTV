@@ -11,8 +11,8 @@ classification (and manual group-titles) on every build.
 
 Keys use each channel's source/internal id (the ``x-original-tvg-id`` when
 the published tvg-id was rewritten by EPG aliasing, e.g. Al-Mahdi TV or the
-slug ids labbayk/razavi/quran). IRIB TV1+ and Khorasan Razavi TV are
-deliberately not listed and must stay untouched by these overrides.
+slug ids labbayk/razavi/quran, golkhane and tv1plus). Khorasan Razavi TV
+is deliberately not listed and must stay untouched by these overrides.
 """
 
 import unittest
@@ -57,6 +57,12 @@ MOVED = (
     ("AraTV.ir", "Ara TV"),
     ("IRINN2.ir", "IRINN 2"),
     ("IRNATV.ir", "IRNA TV | ایرنا"),
+    # Follow-up batch (user screenshots): Golkhane TV, IRIB TV3, IRIB TV1+.
+    ("GolkhaneTv.ir", "Golkhane Tv"),
+    ("golkhane", "Golkhane Tv"),
+    ("IRIB3.ir", "IRIB TV3"),
+    ("IRIB1Plus.ir", "IRIB TV1 + | شبکه یک پلاس"),
+    ("tv1plus", "IRIB TV1 + | شبکه یک پلاس"),
 )
 
 
@@ -82,11 +88,6 @@ class ProvincialChannelMoveTests(unittest.TestCase):
         self.assertEqual(g.normalize_group(PROVINCIAL_GROUP), g.FA_PROV)
         self.assertIn(g.FA_PROV, g.ORDER)
         self.assertIn(g.FA_PROV, g.SPLIT["persian.m3u"])
-
-    def test_irib_tv1_plus_is_not_moved(self):
-        # IRIB TV1 + is a different channel from IRIB TV1 and was not listed.
-        override = override_for(channel("IRIB1Plus.ir", "IRIB TV1 +"), self.overrides)
-        self.assertIsNone(override.get("group"))
 
     def test_khorasan_razavi_is_not_swept_in_by_the_razavi_slug(self):
         # Khorasan Razavi TV is already provincial by classification; the
