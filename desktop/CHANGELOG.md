@@ -1,6 +1,11 @@
 # 4Kings TV Desktop changelog
 
-## 1.17.0 — Windows release (unreleased build in progress)
+## 1.18.0 — Windows test release
+
+- Fixed Kalemeh TV alternative and backup mirror attachment on Windows Desktop by matching Android's quality-only ID variants and cleaned channel names, while preserving saved channel keys and distinct regional feeds.
+- Fixed the global-search button layout so it stays beside the search input instead of overlapping its text.
+
+## 1.17.0 — Windows test release
 
 Global search
 - A «Search everywhere» button next to the channel search opens one dialog that searches channels (current pack, favorites, recents) and the Xtream movies and series libraries together, with exact/prefix/substring/fuzzy ranking. Kids mode and hidden channels are respected.
