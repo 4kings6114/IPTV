@@ -1,15 +1,15 @@
-OK: 4838 channels
-Added: 0 | Removed: 1 | Unavailable links: 2562
-URL changes: 228 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 1483 | Cached successes: 6404 | Dead backoff: 1803
-Retained unverified: 6
-Channels with manual alternative: 1042
-Raw-IP published: 573 (http: 573)
+OK: 4833 channels
+Added: 0 | Removed: 6 | Unavailable links: 2574
+URL changes: 227 | Quality up/down: 1/0 | Recovered: 4
+Checked now: 961 | Cached successes: 6911 | Dead backoff: 1820
+Retained unverified: 15
+Channels with manual alternative: 1041
+Raw-IP published: 572 (http: 572)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 4579 (no candidate: 4111 | no healthy candidate: 461 | candidate taken: 1 | primary unhealthy: 6)
+Without alternative: 4579 (no candidate: 4102 | no healthy candidate: 461 | candidate taken: 1 | primary unhealthy: 15)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 6 published links failing now — Bihor TV (576p) (timeout), La 2 (720p) (restricted), La 2 Canarias (720p) (restricted)
-EPG: 2404/4838 covered (49.7%) | Missing: 2434 | Rewritten IDs: 692
+At risk: 15 published links failing now — A1 (576p) (http_error), AVI (1080p) (http_error), BAMOS TV (1080p) (restricted)
+EPG: 2385/4833 covered (49.3%) | Missing: 2448 | Rewritten IDs: 692
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=2 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
@@ -19,16 +19,16 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - موزیک: 11
   اخبار - فارسی: 32
   اخبار انگلیسی و سایر زبان‌ها: 318
-  ورزشی: 272
+  ورزشی: 271
   esport -poker: 17
-  موزیک انگلیسی و سایر: 400
+  موزیک انگلیسی و سایر: 399
   موزیک راک و کلاسیک: 102
-  فیلم وسریال انگلیسی-سایر: 473
+  فیلم وسریال انگلیسی-سایر: 471
   فیلم اکشن: 17
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2505
+  سرگرمی انگلیسی و سایر: 2504
   کارتون انگلیسی و سایر: 224
   مستند وعلمی انگلیسی-سایر زبان ها: 187
   سبک زندگی، آشپزی و سفر: 135
   حیوانات و طبیعت: 13
-Published: 2026-12-26T16:33:23.704057+00:00
+Published: 2026-12-26T19:21:12.775753+00:00

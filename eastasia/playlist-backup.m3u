@@ -37,11 +37,11 @@ http://221.120.140.115:8000/play/a01f
 https://btn.nowcdn.co.kr/btn/btnlive2m/playlist.m3u8
 #EXTINF:-1 tvg-id="CCTV1.cn@SD" tvg-logo="https://i.imgur.com/TpA3cUl.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8018" tvg-quality="HD",CCTV-1 (720p)
 http://74.91.26.218:82/live/cctv1hd.m3u8
-#EXTINF:-1 tvg-id="CCTV10.cn@SD" tvg-logo="https://i.imgur.com/sSSO7UD.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8019" tvg-quality="HD",CCTV-10 (720p)
+#EXTINF:-1 tvg-id="cctv10.cn" tvg-logo="https://i.imgur.com/sSSO7UD.png" tvg-country="cn" tvg-language="zho" group-title="چین" x-original-tvg-id="CCTV10.cn@SD" tvg-chno="8019" tvg-quality="HD",CCTV-10 (720p)
 http://74.91.26.218:82/live/cctv10hd.m3u8
-#EXTINF:-1 tvg-id="CCTV11.cn@SD" tvg-logo="https://i.imgur.com/CjOWx7L.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8020" tvg-quality="HD",CCTV-11 (720p)
+#EXTINF:-1 tvg-id="cctv11.cn" tvg-logo="https://i.imgur.com/CjOWx7L.png" tvg-country="cn" tvg-language="zho" group-title="چین" x-original-tvg-id="CCTV11.cn@SD" tvg-chno="8020" tvg-quality="HD",CCTV-11 (720p)
 http://74.91.26.218:82/live/cctv11hd.m3u8
-#EXTINF:-1 tvg-id="CCTV12.cn@SD" tvg-logo="https://i.imgur.com/3yTuiOM.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8021" tvg-quality="HD",CCTV-12 (720p)
+#EXTINF:-1 tvg-id="cctv12.cn" tvg-logo="https://i.imgur.com/3yTuiOM.png" tvg-country="cn" tvg-language="zho" group-title="چین" x-original-tvg-id="CCTV12.cn@SD" tvg-chno="8021" tvg-quality="HD",CCTV-12 (720p)
 http://74.91.26.218:82/live/cctv12hd.m3u8
 #EXTINF:-1 tvg-id="CCTV13.cn@SD" tvg-logo="https://i.imgur.com/6MTar6J.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8022" tvg-quality="FHD",CCTV-13 (720p)
 http://74.91.26.218:82/live/cctv13hd.m3u8
@@ -59,7 +59,7 @@ http://74.91.26.218:82/live/cctv3hd.m3u8
 http://74.91.26.218:82/live/cctv4hd.m3u8
 #EXTINF:-1 tvg-id="CCTV4Europe.cn@SD" tvg-logo="https://i.imgur.com/HGLFdfk.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8029" tvg-quality="HD",CCTV-4 Europe
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/cctv_4/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="CCTV6.cn@SD" tvg-logo="https://i.imgur.com/rFiaef7.png" tvg-country="cn" tvg-language="zho" group-title="چین" x-original-tvg-id="CCTV6.cn@HD" tvg-chno="8030" tvg-quality="HD",CCTV-6 (1080p)
+#EXTINF:-1 tvg-id="CCTV6.cn@HD" tvg-logo="https://i.imgur.com/rFiaef7.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8030" tvg-quality="HD",CCTV-6 (1080p)
 http://198.204.240.250:82/live/cctv6.m3u8
 #EXTINF:-1 tvg-id="CCTV7.cn@SD" tvg-logo="https://i.imgur.com/CKcPMQC.png" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8031" tvg-quality="HD",CCTV-7 (720p)
 http://74.91.26.218:82/live/cctv7hd.m3u8
