@@ -1,36 +1,36 @@
-OK: 4847 channels
-Added: 0 | Removed: 60 | Unavailable links: 2800
-URL changes: 276 | Quality up/down: 69/81 | Recovered: 16
-Checked now: 7915 | Cached successes: 1 | Dead backoff: 1746
-Retained unverified: 190
-Channels with manual alternative: 1019
-Raw-IP published: 570 (http: 570)
+OK: 4765 channels
+Added: 0 | Removed: 88 | Unavailable links: 2667
+URL changes: 230 | Quality up/down: 1/4 | Recovered: 106
+Checked now: 1720 | Cached successes: 6860 | Dead backoff: 1111
+Retained unverified: 0
+Channels with manual alternative: 1039
+Raw-IP published: 520 (http: 520)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 4562 (no candidate: 3931 | no healthy candidate: 440 | candidate taken: 1 | primary unhealthy: 190)
+Without alternative: 4471 (no candidate: 4028 | no healthy candidate: 442 | candidate taken: 1 | primary unhealthy: 0)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 187 published links failing now — 13eme Rue (1080p) (network_error), 24 Horas [CL] (1080p) (http_error), 5tv (608p) (timeout)
-EPG: 2354/4847 covered (48.6%) | Missing: 2493 | Rewritten IDs: 698
+At risk: 1 published links failing now — TV Brasil Oeste (720p) (restricted)
+EPG: 2303/4765 covered (48.3%) | Missing: 2462 | Rewritten IDs: 676
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=2 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  فارسی - تلویزیون: 69
+  فارسی - تلویزیون: 57
   فارسی - استانی و محلی: 37
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
-  اخبار - فارسی: 23
-  اخبار انگلیسی و سایر زبان‌ها: 319
-  ورزشی: 273
+  اخبار - فارسی: 34
+  اخبار انگلیسی و سایر زبان‌ها: 315
+  ورزشی: 259
   esport -poker: 17
-  موزیک انگلیسی و سایر: 398
-  موزیک راک و کلاسیک: 103
-  فیلم وسریال انگلیسی-سایر: 470
+  موزیک انگلیسی و سایر: 393
+  موزیک راک و کلاسیک: 102
+  فیلم وسریال انگلیسی-سایر: 465
   فیلم اکشن: 17
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2504
-  کارتون انگلیسی و سایر: 221
-  مستند وعلمی انگلیسی-سایر زبان ها: 187
-  سبک زندگی، آشپزی و سفر: 135
+  سرگرمی انگلیسی و سایر: 2459
+  کارتون انگلیسی و سایر: 219
+  مستند وعلمی انگلیسی-سایر زبان ها: 185
+  سبک زندگی، آشپزی و سفر: 132
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-26T09:36:19.386565+00:00
+Published: 2026-12-26T13:01:39.128693+00:00

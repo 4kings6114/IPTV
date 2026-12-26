@@ -19,30 +19,30 @@ https://ncdn.telewebion.ir/tv3/live/playlist.m3u8
 https://live-aburayhan1109.telewebion.ir/ek/tv4/live/576p/index.m3u8
 #EXTINF:-1 group-title="فارسی - تلویزیون" tvg-name="IRIB UHD-HDR" tvg-logo="https://i.imgur.com/qZ98jaa.png" tvg-id="IRIBUHD.ir" tvg-chno="10" tvg-country="ir"  tvg-language="fa",IRIB UHD-HDR
 https://ncdn.telewebion.ir/faratar/live/playlist.m3u8
-#EXTINF:-1 group-title="فارسی - تلویزیون" tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" tvg-chno="11",VOA Persian (1080p)
-https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
-#EXTINF:-1 tvg-id="TehranTV.ir" tvg-name="IRIB TV5 (Tehran)" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TehranTV.ir.png" group-title="فارسی - استانی و محلی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="12",Tehran TV
+#EXTINF:-1 tvg-id="TehranTV.ir" tvg-name="IRIB TV5 (Tehran)" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TehranTV.ir.png" group-title="فارسی - استانی و محلی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="11",Tehran TV
 https://live-aburayhan1105.telewebion.ir/ek/tehran/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="iFilmPersian.ir" tvg-language="fa" tvg-country="ir" group-title="فارسی - فیلم و سریال" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" x-original-tvg-id="iFilmPersian.ir@SD" tvg-chno="13",iFilm Persian (1080p)
+#EXTINF:-1 tvg-id="iFilmPersian.ir" tvg-language="fa" tvg-country="ir" group-title="فارسی - فیلم و سریال" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b9/IFILM.png" x-original-tvg-id="iFilmPersian.ir@SD" tvg-chno="12",iFilm Persian (1080p)
 https://live-aburayhan1112.telewebion.ir/ek/ifilm/live/1080p/index.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-name="IRIB Namayesh" tvg-logo="https://i.imgur.com/Nq0pCGr.png" tvg-id="NamayeshTV.ir" tvg-chno="14" tvg-country="ir"  tvg-language="fa",IRIB Namayesh
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-name="IRIB Namayesh" tvg-logo="https://i.imgur.com/Nq0pCGr.png" tvg-id="NamayeshTV.ir" tvg-chno="13" tvg-country="ir"  tvg-language="fa",IRIB Namayesh
 https://ncdn.telewebion.ir/namayesh/live/playlist.m3u8
-#EXTINF:-1 tvg-id="cinema" tvg-logo="https://i.imgur.com/hgIro9r.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaCinema.fr@SD" tvg-chno="15",Persiana Cinema
+#EXTINF:-1 tvg-id="cinema" tvg-logo="https://i.imgur.com/hgIro9r.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaCinema.fr@SD" tvg-chno="14",Persiana Cinema
 https://cinehls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="series" tvg-logo="https://www.persianagroup.tv/assets/logos/series.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaSeries.fr@HD" tvg-chno="16",Persiana Series
+#EXTINF:-1 tvg-id="series" tvg-logo="https://www.persianagroup.tv/assets/logos/series.png" group-title="فارسی - فیلم و سریال" tvg-country="fr" tvg-language="fa" x-original-tvg-id="PersianaSeries.fr@HD" tvg-chno="15",Persiana Series
 https://onehls.persiana.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="hdtest" tvg-logo="https://i.imgur.com/YffSCWH.png" tvg-country="ir" tvg-language="fa" group-title="فارسی - فیلم و سریال" x-original-tvg-id="Tamasha.ir@SD" tvg-chno="17",Tamasha (1082p)
+#EXTINF:-1 tvg-id="hdtest" tvg-logo="https://i.imgur.com/YffSCWH.png" tvg-country="ir" tvg-language="fa" group-title="فارسی - فیلم و سریال" x-original-tvg-id="Tamasha.ir@SD" tvg-chno="16",Tamasha (1082p)
 http://edge02.cdn.omxx.net/live/ir/ir/unit/irib_tamasha/index.m3u8
-#EXTINF:-1 group-title="فارسی - موزیک" tvg-id="AvangTV.us@SD" tvg-logo="https://i.imgur.com/3I1n7fO.png" tvg-country="us" tvg-language="fa" tvg-chno="18",Avang TV (1080p)
+#EXTINF:-1 group-title="فارسی - موزیک" tvg-id="AvangTV.us@SD" tvg-logo="https://i.imgur.com/3I1n7fO.png" tvg-country="us" tvg-language="fa" tvg-chno="17",Avang TV (1080p)
 https://hls.avang.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="BBCPersian.uk@SD" tvg-logo="https://i.imgur.com/4uTMnPb.png" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-chno="19",BBC Persian (720p)
+#EXTINF:-1 tvg-id="BBCPersian.uk@SD" tvg-logo="https://i.imgur.com/4uTMnPb.png" tvg-language="fa" tvg-country="uk" group-title="اخبار - فارسی" tvg-chno="18",BBC Persian (720p)
 https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8
-#EXTINF:-1 group-title="اخبار - فارسی" tvg-id="iranintl.iitv" tvg-logo="https://i.imgur.com/55RpaF3.png" tvg-country="uk" tvg-language="fa" x-original-tvg-id="IranInternational.uk@SD" tvg-chno="20",Iran International (1080p)
+#EXTINF:-1 group-title="اخبار - فارسی" tvg-id="iranintl.iitv" tvg-logo="https://i.imgur.com/55RpaF3.png" tvg-country="uk" tvg-language="fa" x-original-tvg-id="IranInternational.uk@SD" tvg-chno="19",Iran International (1080p)
 https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8
-#EXTINF:-1 tvg-id="IRINN.ir" tvg-name="IRINN" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="21",IRINN
+#EXTINF:-1 tvg-id="IRINN.ir" tvg-name="IRINN" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="20",IRINN
 https://live-aburayhan1107.telewebion.ir/ek/irinn/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="RadioFardaTV.us" tvg-name="Radio Farda TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RadioFardaTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="SD" tvg-country="us" tvg-chno="22",Radio Farda TV
+#EXTINF:-1 tvg-id="RadioFardaTV.us" tvg-name="Radio Farda TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RadioFardaTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="SD" tvg-country="us" tvg-chno="21",Radio Farda TV
 https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
+#EXTINF:-1 group-title="اخبار - فارسی" tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" tvg-chno="22",VOA Persian (1080p)
+https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
 #EXTINF:-1 tvg-name="BBC News" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-kingdom/bbc-news-uk.png" tvg-id="BBC.NEWS.HD.uk" tvg-chno="23" tvg-country="uk" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" x-original-tvg-id="BBCNews.uk",BBC News [UK]
 https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8
 #EXTINF:-1 tvg-name="IRIB Varzesh" tvg-logo="https://upload.wikimedia.org/wikipedia/fa/thumb/f/f5/Iribvarzesh2022.png/960px-Iribvarzesh2022.png" tvg-id="VarzeshTV.ir" tvg-chno="24" tvg-country="ir" group-title="ورزشی" tvg-language="fa",Varzesh TV

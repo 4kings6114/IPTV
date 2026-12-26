@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 556
+# count: 549
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -38,7 +38,7 @@ last_success: unknown
 
 Beijing Satellite TV (1080p)
 http://go.bkpcp.top/mg/bjws
-restricted: HTTP 403
+http_error: HTTP 400
 last_success: unknown
 
 Beijing Traffic Radio TV [Geo-blocked]
@@ -88,7 +88,7 @@ last_success: unknown
 
 CCTV-13 (1080p)
 http://go.bkpcp.top/mg/cctv13
-restricted: HTTP 403
+http_error: HTTP 400
 last_success: unknown
 
 CCTV-16 (1080p)
@@ -665,11 +665,6 @@ Hunan Politics & Law Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Hunan Politics & Law Channel
-https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8?[redacted]
-restricted: HTTP 403
-last_success: 2026-12-25T21:48:28.882141+00:00
 
 Hunan Womens Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_349.m3u8
@@ -1806,16 +1801,6 @@ http://123.146.162.24:8013/tslslive/noEX9SG/hls/live_sd.m3u8
 timeout: Request timed out
 last_success: unknown
 
-上虞3新商都 (720p) [Not 24/7]
-https://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-25T14:17:28.634415+00:00
-
-上虞經濟文化 (720p) [Not 24/7]
-https://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-25T14:17:28.353494+00:00
-
 乐清新闻 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_170.m3u8
 restricted: HTTP 403
@@ -1860,11 +1845,6 @@ last_success: unknown
 http://220.180.110.101:8083/videos/live/33/59/NC7XQdEveyncq/NC7XQdEveyncq.m3u8
 timeout: Request timed out
 last_success: unknown
-
-余姚新闻综合 (576p)
-https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-25T14:17:28.352719+00:00
 
 内蒙古卫视 (576p)
 http://117.169.120.140:8080/live/neimenggustv/.m3u8
@@ -2551,11 +2531,6 @@ http://www.pxitv.com:8099/hls-live/livepkgr/_definst_/pxitvevent/pxtv2stream.m3u
 network_error: Connection interrupted
 last_success: unknown
 
-萧山新闻综合 (720p) [Not 24/7]
-https://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8
-timeout: Request timed out
-last_success: 2026-12-25T14:17:05.766565+00:00
-
 萬州三峽移民 (576p)
 http://123.146.162.24:8017/c2F0hmi/1000/live.m3u8
 timeout: Request timed out
@@ -2600,11 +2575,6 @@ last_success: unknown
 http://palive.patv123.com:8091/live/xwpd_800K.m3u8
 timeout: Request timed out
 last_success: unknown
-
-蕭山生活頻道 (720p) [Not 24/7]
-https://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8
-timeout: Request timed out
-last_success: 2026-12-25T14:16:44.273999+00:00
 
 西安乐购购物 (180p) [Not 24/7]
 http://stream2.xiancity.cn/xatv6/playlist.m3u8
@@ -2730,11 +2700,6 @@ last_success: unknown
 http://117.156.28.119/270000001111/1110000147/index.m3u8
 timeout: Request timed out
 last_success: unknown
-
-餘姚姚江文化 (576p) [Not 24/7]
-https://l.cztvcloud.com/channels/lantian/SXyuyao2/720p.m3u8
-timeout: Request timed out
-last_success: 2026-12-25T14:16:18.405533+00:00
 
 高清电影 (1080p)
 http://39.134.19.76/dbiptv.sn.chinamobile.com/PLTV/88888888/224/3221226463/index.m3u8

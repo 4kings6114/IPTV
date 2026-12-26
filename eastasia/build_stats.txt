@@ -1,21 +1,20 @@
-OK: 239 channels
-Added: 0 | Removed: 1 | Unavailable links: 556
-URL changes: 8 | Quality up/down: 0/1 | Recovered: 0
-Checked now: 648 | Cached successes: 0 | Dead backoff: 190
-Retained unverified: 17
+OK: 227 channels
+Added: 0 | Removed: 12 | Unavailable links: 549
+URL changes: 7 | Quality up/down: 0/0 | Recovered: 6
+Checked now: 421 | Cached successes: 281 | Dead backoff: 135
+Retained unverified: 0
 Channels with manual alternative: 36
-Raw-IP published: 38 (http: 38)
-Without alternative: 203 (no candidate: 176 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 17)
-At risk: 17 published links failing now — Celestial Classic Movies (http_error), CTi Entertainment (http_error), EBC Variety (http_error)
-EPG: 48/239 covered (20.1%) | Missing: 191 | Rewritten IDs: 18
+Raw-IP published: 29 (http: 29)
+Without alternative: 191 (no candidate: 181 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 45/227 covered (19.8%) | Missing: 182 | Rewritten IDs: 16
 EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایلند: 59
-  تایوان: 9
+  تایوان: 6
   مغولستان: 5
-  هنگ‌کنگ: 8
-  چین: 94
-  ژاپن: 12
+  هنگ‌کنگ: 1
+  چین: 93
+  ژاپن: 11
   کرهٔ جنوبی: 52
-Published: 2026-12-26T09:36:19.404015+00:00
+Published: 2026-12-26T13:01:39.066820+00:00
