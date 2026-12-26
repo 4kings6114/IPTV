@@ -1,15 +1,15 @@
-OK: 240 channels
-Added: 1 | Removed: 5 | Unavailable links: 541
-URL changes: 11 | Quality up/down: 1/1 | Recovered: 3
-Checked now: 422 | Cached successes: 293 | Dead backoff: 130
-Retained unverified: 1
-Channels with manual alternative: 40
+OK: 239 channels
+Added: 0 | Removed: 1 | Unavailable links: 556
+URL changes: 8 | Quality up/down: 0/1 | Recovered: 0
+Checked now: 648 | Cached successes: 0 | Dead backoff: 190
+Retained unverified: 17
+Channels with manual alternative: 36
 Raw-IP published: 38 (http: 38)
-Without alternative: 200 (no candidate: 188 | no healthy candidate: 11 | candidate taken: 0 | primary unhealthy: 1)
-At risk: 1 published links failing now — HLAN-DTV (480p) (restricted)
-EPG: 51/240 covered (21.2%) | Missing: 189 | Rewritten IDs: 23
+Without alternative: 203 (no candidate: 176 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 17)
+At risk: 17 published links failing now — Celestial Classic Movies (http_error), CTi Entertainment (http_error), EBC Variety (http_error)
+EPG: 48/239 covered (20.1%) | Missing: 191 | Rewritten IDs: 18
 EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
-Source scores: 7 evaluated | watch=0 | prune-candidates=0
+Source scores: 7 evaluated | watch=1 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایلند: 59
   تایوان: 9
@@ -17,5 +17,5 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   هنگ‌کنگ: 8
   چین: 94
   ژاپن: 12
-  کرهٔ جنوبی: 53
-Published: 2026-12-25T21:48:18.214599+00:00
+  کرهٔ جنوبی: 52
+Published: 2026-12-26T09:36:19.404015+00:00

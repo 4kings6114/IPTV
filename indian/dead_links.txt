@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 23
+# count: 49
 
 9X Jalwa (1080p)
 https://wiselp.wiseplayout.com/9X_Jalwa/master.m3u8
@@ -21,6 +21,11 @@ https://wiselp.wiseplayout.com/9XM/master.m3u8
 timeout: Request timed out
 last_success: unknown
 
+All Time Movies (576p)
+https://samitaorigin.tangotv.in/ALLTIMEMOVIES/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:03.952823+00:00
+
 Andy Haryana (576p)
 https://mumt03.tangotv.in/Dsly5z3HANDYHARYANA/index.m3u8
 restricted: HTTP 403
@@ -41,6 +46,11 @@ https://cc-t2mudtkmuz4wb.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da6
 http_error: HTTP 504
 last_success: unknown
 
+B4U Kadak (576p)
+https://mumt06.tangotv.in/qYyB8fXVB4UKADAK/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:01.145530+00:00
+
 B4U Movies (1080p)
 https://amg00877-b4unew-amg00877c2-xiaomi-in-5489.playouts.now.amagi.tv/playlist.m3u8
 invalid: Non-public network target in stream URL
@@ -55,6 +65,11 @@ B4U Music (1080p)
 https://amg01408-amg01408c5-amgplt0747.playout.now3.amagi.tv/b4um001/playlist.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
+
+Bhojpuri Cinema (576p)
+https://streams.tangotv.in/BHOJPURICINEMA/ORIGIN/index.m3u8
+http_error: HTTP 404
+last_success: 2026-12-25T14:16:05.207146+00:00
 
 Colors Bangla Cinema (576p)
 http://103.151.60.162:2122/play/a02m/index.m3u8?[redacted]
@@ -71,6 +86,41 @@ https://mumt06.tangotv.in/qYyB8fXVDHOOMMUSIC/index.m3u8
 http_error: HTTP 404
 last_success: unknown
 
+Epic Bhojpuri (576p)
+https://mumt01.tangotv.in/O5aw8Zn3EPICBHOJPURI/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:02.178379+00:00
+
+Goldmines (576p)
+https://mumt04.tangotv.in/m18aqlK4GOLDMINES/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:02.086348+00:00
+
+Goldmines 2 (576p)
+https://samitaorigin.tangotv.in/GOLDMINES2/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:02.937385+00:00
+
+Goldmines Action (576p)
+https://samitaorigin.tangotv.in/GOLDMINESACTION/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:02.500609+00:00
+
+Goldmines Bollywood (576p)
+https://samitaorigin.tangotv.in/GOLDMINESBOLLYWOOD/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:01.531040+00:00
+
+Goldmines Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4GOLDMINEMOVIES/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:01.508951+00:00
+
+Hindi Hits (720p)
+https://samitaorigin.tangotv.in/HINDIHITS/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:00.440021+00:00
+
 HMTV (576p)
 https://mumbai-edge.smartplaytv.in/HMTV/index.m3u8
 timeout: Request timed out
@@ -81,10 +131,45 @@ https://box.bbaria.net:8083/Jalsha_Movie/tracks-v1a1/mono.m3u8
 http_error: HTTP 404
 last_success: unknown
 
+Manoranjan Grand (576p)
+https://streams.tangotv.in/MANORANJANGRAND/ORIGIN/index.m3u8
+http_error: HTTP 404
+last_success: 2026-12-25T14:16:04.002683+00:00
+
+Manoranjan Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4MANORANJANMOVIES/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:03.169506+00:00
+
+MH One Dil Se (576p)
+https://mumt01.tangotv.in/O5aw8Zn3MHONEDILSE/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:15:58.302609+00:00
+
+MH One Movies (576p)
+https://samitaorigin.tangotv.in/MHONEMOVIE/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:02.093758+00:00
+
 Movies Now HD (576p)
 http://27.124.71.27/Movies_Now/index.m3u8
 http_error: HTTP 404
 last_success: unknown
+
+Music India (576p)
+https://mumt05.tangotv.in/87NeALx2MUSICINDIA/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:15:58.322064+00:00
+
+Oscar Movies Bhojpuri (576p)
+https://mumt05.tangotv.in/87NeALx2OSCARMOVIESBHOJPURI/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:01.737625+00:00
+
+Pankh (360p)
+https://samitaorigin.tangotv.in/PANKH/SAMITAORIGIN/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:15:58.314888+00:00
 
 Peppers TV (576p)
 https://mumt07.tangotv.in/zHjX9OFlPEPPERS/index.m3u8
@@ -96,10 +181,45 @@ https://vglivessai.akamaized.net/sg/v1/manifest/611d79b11b77e2f571934fd80ca14134
 restricted: Segment check failed: HTTP 403
 last_success: unknown
 
+PTC Chakde (576p)
+https://mumt06.tangotv.in/qYyB8fXVPTCCHAKDE/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:15:58.381775+00:00
+
+PTC Music (576p)
+https://mumt04.tangotv.in/m18aqlK4PTCMUSIC/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:00.327041+00:00
+
+Public Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4PUBLICMOVIES/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:03.412168+00:00
+
+Public Music (576p)
+https://mumt04.tangotv.in/m18aqlK4PUBLICMUSIC/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:15:58.462643+00:00
+
+Raj Musix Kannada (576p)
+https://mumt01.tangotv.in/O5aw8Zn3RAJMUSIXKANDA/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:00.643951+00:00
+
 Raj Musix Telugu (576p)
 https://mumt07.tangotv.in/zHjX9OFlRAJMUSIXTELUGU/index.m3u8
 restricted: HTTP 403
 last_success: unknown
+
+Sangeet Bangla (576p)
+https://mumt05.tangotv.in/87NeALx2SANGEETBANGLA/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:00.778851+00:00
+
+Sangeet Bhojpuri (576p)
+https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:01.710414+00:00
 
 Sangeet Marathi (576p)
 https://mumt07.tangotv.in/zHjX9OFlSANGEETMARATHI/index.m3u8
@@ -115,4 +235,14 @@ Steelbird Music (720p) [Not 24/7]
 https://cdn2.in/SteelbirdMusicTVhls/live.m3u8
 http_error: HTTP 404
 last_success: unknown
+
+Studio One + (576p)
+https://mumt04.tangotv.in/m18aqlK4STUDIOONEPLUS/index.m3u8
+timeout: Request timed out
+last_success: 2026-12-25T14:16:02.564798+00:00
+
+Suriyan TV (576p)
+https://hlslive.olidigital.in/suriyantv/suriyantv/index.m3u8
+http_error: HTTP 503
+last_success: 2026-12-25T21:48:20.788677+00:00
 

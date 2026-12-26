@@ -1,14 +1,15 @@
 OK: 98 channels
-Added: 0 | Removed: 0 | Unavailable links: 23
-URL changes: 0 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 16 | Cached successes: 153 | Dead backoff: 9
-Retained unverified: 0
-Channels with manual alternative: 64
+Added: 0 | Removed: 0 | Unavailable links: 49
+URL changes: 11 | Quality up/down: 0/16 | Recovered: 0
+Checked now: 163 | Cached successes: 0 | Dead backoff: 15
+Retained unverified: 12
+Channels with manual alternative: 52
 Raw-IP published: 4 (http: 4)
-Without alternative: 34 (no candidate: 26 | no healthy candidate: 8 | candidate taken: 0 | primary unhealthy: 0)
+Without alternative: 46 (no candidate: 24 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 12)
+At risk: 12 published links failing now — All Time Movies (576p) (timeout), Goldmines 2 (576p) (timeout), Manoranjan Grand (576p) (http_error)
 EPG: 64/98 covered (65.3%) | Missing: 34 | Rewritten IDs: 55
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فیلم هندی و بالیوود: 51
   موزیک هندی: 47
-Published: 2026-12-25T21:48:18.185186+00:00
+Published: 2026-12-26T09:36:19.398910+00:00
