@@ -147,13 +147,22 @@ function send(method, params, timeout = 15000) {
   return new Promise((resolve, reject) => {
     const id = ++messageId;
     const timer = setTimeout(() => { pending.delete(id); reject(new Error(`no answer to ${method} in ${timeout} ms`)); }, timeout);
-    pending.set(id, message => { clearTimeout(timer); resolve(message.result); });
+    pending.set(id, message => {
+      clearTimeout(timer);
+      if (message.error) {
+        reject(new Error(`${method}: ${message.error.message || 'DevTools error'}`));
+        return;
+      }
+      resolve(message.result);
+    });
     socket.send(JSON.stringify({ id, method, params }));
   });
 }
 async function run(expression, timeout) {
   const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, timeout);
+  if (!result) throw new Error('DevTools returned no result');
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+  if (!result.result) throw new Error('DevTools returned no evaluation result');
   return result.result.value;
 }
 
@@ -161,10 +170,14 @@ async function run(expression, timeout) {
 let worstPing = 0;
 let slowest = 0;
 let pinging = true;
+// The deliberate reload below destroys the old execution context. Do not
+// mistake that expected navigation for a frozen application.
+let pingerEnabled = false;
 let frozenAt = '';
 let step = 'start';
 const pinger = (async () => {
   while (pinging) {
+    if (!pingerEnabled) { await sleep(150); continue; }
     const pageStarted = Date.now();
     try { await run('1', 12000); } catch (error) { if (pinging && !frozenAt) frozenAt = `${step}: ${error.message}`; }
     if (Date.now() - pageStarted > 1000) note(`slow page: ${Date.now() - pageStarted} ms during "${step}"`);
@@ -184,6 +197,7 @@ try {
   await sleep(6000);
   check((await run(`document.querySelectorAll('.channel-item').length`)) === Object.keys(channels).length, 'local test playlist is listed');
   note(`libVLC status: ${await run('window.desktopAPI.getLibVlcStatus().then(JSON.stringify)')}`);
+  pingerEnabled = true;
 
   const handle = await ps(`(Get-Process | Where-Object { $_.MainWindowTitle -like '4Kings TV*' } | Select-Object -First 1).MainWindowHandle.ToInt64()`);
   note(`screen ${await ps(`[E2E]::Fill([IntPtr]${handle})`)}`);
