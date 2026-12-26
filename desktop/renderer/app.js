@@ -3216,9 +3216,54 @@
     const channels = [];
     const byKey = new Map(); // key -> channel
     const byId = new Map();   // stableId -> [keys]
-    const byName = new Map(); // nameKey -> [keys]
+    const byName = new Map(); // mirror nameKey -> [keys]
     const byChno = new Map(); // number -> [keys]
     const seenKeys = new Set();
+
+    // Android treats resolution-only suffixes as alternatives, but keeps
+    // regional feeds such as @East and @West distinct. These helpers are for
+    // mirror lookup only: the persisted channel keys below still use stableId
+    // and nameKey exactly as before.
+    const qualityVariant = /^(?:sd|hd|fhd|uhd|4k|\d{3,4}p)$/i;
+
+    function mirrorStableId(raw) {
+      const value = String(raw || '').trim().toLowerCase();
+      if (!value) return '';
+      const at = value.indexOf('@');
+      const base = at >= 0 ? value.slice(0, at) : value;
+      const variant = at >= 0 ? value.slice(at + 1).trim() : '';
+      const normalizedBase = stableId(base).replace(/\.gb$/, '.uk');
+      if (!normalizedBase || !variant || qualityVariant.test(variant)) return normalizedBase;
+      const normalizedVariant = stableId(variant);
+      return normalizedVariant ? `${normalizedBase}@${normalizedVariant}` : normalizedBase;
+    }
+
+    function hasRegionalVariant(raw) {
+      const value = String(raw || '').trim().toLowerCase();
+      const at = value.indexOf('@');
+      if (at < 0) return false;
+      const variant = value.slice(at + 1).trim();
+      return !!variant && !qualityVariant.test(variant);
+    }
+
+    function hasRegionalIdentity(entry) {
+      return hasRegionalVariant(entry.tvgId) || hasRegionalVariant(entry.originalTvgId);
+    }
+
+    function mirrorNameKey(name) {
+      const original = String(name || '').trim();
+      let cleaned = original.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+      let previous;
+      do {
+        previous = cleaned;
+        cleaned = cleaned.replace(
+          /\s*(?:\[(?:جایگزین|backup|alt|geo-blocked|not 24\/7)[^\]]*\]|\((?:2160p|1080p|720p|576p|480p|360p|4k|uhd|fhd|hd|sd)[^)]*\))/gi,
+          '',
+        ).trim();
+      } while (cleaned !== previous);
+      // Android folds punctuation and spacing when comparing mirror names.
+      return nameKey(cleaned || original).replace(/[^\p{L}\p{N}]+/gu, '');
+    }
 
     function addIndex(map, k, v) {
       if (!k) return;
@@ -3257,17 +3302,21 @@
       channels.push(channel);
       byKey.set(key, channel);
 
-      const sid = stableId(entry.tvgId);
-      const osid = stableId(entry.originalTvgId);
+      const sid = mirrorStableId(entry.tvgId);
+      const osid = mirrorStableId(entry.originalTvgId);
       if (sid) addIndex(byId, sid, key);
       if (osid && osid !== sid) addIndex(byId, osid, key);
-      if (nk && nk.length >= 3) addIndex(byName, nk, key);
+      const mirrorNk = mirrorNameKey(entry.name);
+      if (mirrorNk && mirrorNk.length >= 3) addIndex(byName, mirrorNk, key);
+      // Keep the old name index as a fallback for names whose punctuation was
+      // normalized differently by older Desktop playlists.
+      if (nk && nk.length >= 3 && nk !== mirrorNk) addIndex(byName, nk, key);
       if (Number.isFinite(entry.number)) addIndex(byChno, entry.number, key);
     });
 
     function resolveTargets(entry) {
-      const sid = stableId(entry.tvgId);
-      const osid = stableId(entry.originalTvgId);
+      const sid = mirrorStableId(entry.tvgId);
+      const osid = mirrorStableId(entry.originalTvgId);
       const idMatches = [...new Set([...(byId.get(sid) || []), ...(byId.get(osid) || [])])];
       if (idMatches.length > 0) {
         if (Number.isFinite(entry.number) && idMatches.length > 1) {
@@ -3277,11 +3326,23 @@
         }
         return idMatches;
       }
-      const nk = nameKey(entry.name);
-      if (Number.isFinite(entry.number) && nk.length >= 3) {
+      const mirrorNk = mirrorNameKey(entry.name);
+      const legacyNk = nameKey(entry.name);
+      const nameKeys = [...new Set([mirrorNk, legacyNk])].filter(nk => nk && nk.length >= 3);
+      if (Number.isFinite(entry.number) && nameKeys.length) {
         const chnoMatches = byChno.get(entry.number) || [];
-        const nameMatches = new Set(byName.get(nk) || []);
-        const both = chnoMatches.filter(k => nameMatches.has(k));
+        const nameMatches = new Set();
+        for (const nk of nameKeys) {
+          for (const key of byName.get(nk) || []) nameMatches.add(key);
+        }
+        // A regional feed must match its own ID. Never let the name/number
+        // fallback collapse @East, @West, or another distinct regional feed
+        // into the base channel (or into one another).
+        const both = chnoMatches.filter(key => {
+          if (!nameMatches.has(key) || hasRegionalIdentity(entry)) return false;
+          const target = byKey.get(key);
+          return target && !hasRegionalIdentity(target);
+        });
         if (both.length > 0) return both;
       }
       return [];

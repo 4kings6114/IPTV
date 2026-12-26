@@ -377,6 +377,11 @@ html[dir="rtl"] .page-kicker { letter-spacing: .04em; }
 }
 .search-input:not(:placeholder-shown) + .search-kbd { display: none; }
 
+/* The global-search action is a sibling of the input, not another child of
+   the positioned search box. Keep it on the topbar flex row so it cannot
+   wrap underneath the input and cover its text. */
+.global-search-button { flex: 0 0 auto; }
+
 .chip-btn {
   display: inline-flex;
   align-items: center;
