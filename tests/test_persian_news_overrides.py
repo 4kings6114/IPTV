@@ -27,6 +27,9 @@ MOVED = (
     ("VoATVPersian.us@SD", "VOA Persian (1080p)"),
     ("SimayeAzadi.uk", "Simaye Azadi"),
     ("SetarehTV.uk@SD", "Setareh TV"),
+    # The source/internal id; EPG aliasing rewrites the published tvg-id to
+    # Payam.TV.ae (x-original-tvg-id keeps the source id), so both are listed.
+    ("PayameAfghanTV.us@SD", "Payam-e-Afghan TV (1080p)"),
     ("Payam.TV.ae", "Payam-e-Afghan TV (1080p)"),
     ("OmidJavedan.us", "Omid Javedan"),
     ("OmideIranTV.us@SD", "Omid e Iran TV"),
