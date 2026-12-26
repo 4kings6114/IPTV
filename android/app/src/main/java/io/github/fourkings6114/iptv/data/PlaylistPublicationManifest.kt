@@ -4,6 +4,7 @@ import okhttp3.OkHttpClient
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -186,18 +187,20 @@ internal data class DownloadedPlaylist(
     val entries: List<RawM3uEntry>,
     val bytes: Long,
     val sha256: String,
+    /** Exact decoded body when the caller asked the parser to capture it; null otherwise. */
+    val text: String? = null,
 )
 
 /** Streams the M3U through a strict parser, enforcing a hard limit before it can replace cache. */
 internal object VerifiedPlaylistParser {
     @Throws(IOException::class)
-    fun parse(input: InputStream): DownloadedPlaylist {
+    fun parse(input: InputStream, captureText: Boolean = false): DownloadedPlaylist {
         val digest = MessageDigest.getInstance("SHA-256")
         val bounded = CustomSourceStore.limitedInputStream(
             input,
             PlaylistPublicationManifestParser.MAX_PLAYLIST_BYTES,
         )
-        val counted = CountingInputStream(DigestInputStream(bounded, digest))
+        val counted = CountingInputStream(DigestInputStream(bounded, digest), captureText)
         val decoder = Charsets.UTF_8.newDecoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
@@ -217,24 +220,35 @@ internal object VerifiedPlaylistParser {
         val actualDigest = digest.digest().joinToString(separator = "") { byte ->
             "%02x".format(byte.toInt() and 0xff)
         }
-        return DownloadedPlaylist(entries, counted.bytesRead, actualDigest)
+        return DownloadedPlaylist(entries, counted.bytesRead, actualDigest, counted.capturedText())
     }
 
-    private class CountingInputStream(input: InputStream) : FilterInputStream(input) {
+    private class CountingInputStream(input: InputStream, captureText: Boolean) : FilterInputStream(input) {
         var bytesRead: Long = 0L
             private set
 
+        private val captured = if (captureText) ByteArrayOutputStream() else null
+
         override fun read(): Int {
             val value = super.read()
-            if (value >= 0) bytesRead++
+            if (value >= 0) {
+                bytesRead++
+                captured?.write(value)
+            }
             return value
         }
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
             val count = super.read(buffer, offset, length)
-            if (count > 0) bytesRead += count
+            if (count > 0) {
+                bytesRead += count
+                captured?.write(buffer, offset, count)
+            }
             return count
         }
+
+        /** The exact bytes read so far when capturing was requested, decoded as UTF-8. */
+        fun capturedText(): String? = captured?.toByteArray()?.decodeToString()
     }
 }
 

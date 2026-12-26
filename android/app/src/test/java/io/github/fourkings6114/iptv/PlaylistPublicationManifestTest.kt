@@ -37,6 +37,21 @@ https://streams.test/live.m3u8
     }
 
     @Test
+    fun capturedTextReproducesTheExactDownloadedBody() {
+        val downloaded = VerifiedPlaylistParser.parse(ByteArrayInputStream(playlist), captureText = true)
+
+        assertEquals(playlist.decodeToString(), downloaded.text)
+        assertEquals(playlist.size.toLong(), downloaded.bytes)
+    }
+
+    @Test
+    fun textIsOnlyCapturedWhenRequested() {
+        val downloaded = VerifiedPlaylistParser.parse(ByteArrayInputStream(playlist))
+
+        assertNull(downloaded.text)
+    }
+
+    @Test
     fun checksumMismatchAndUnsupportedManifestVersionAreRejected() {
         val badDigestManifest = PlaylistPublicationManifestParser.parse(
             ByteArrayInputStream(
