@@ -118,7 +118,7 @@ class SelectionTests(unittest.TestCase):
         selected = select_channels(
             country + persian, {item.probe_key: OK}, {}, [], config
         ).channels[0]
-        self.assertEqual((selected.group, selected.attrs["tvg-language"]), (g.FA_TV, "fa"))
+        self.assertEqual((selected.group, selected.attrs["tvg-language"]), (g.FA_MOV, "fa"))
         item = channel(name="Example News", tvg_id="Example.ir@SD")
         english = prepare_channels(
             render_m3u([item.with_attribute("tvg-language", "en")]),

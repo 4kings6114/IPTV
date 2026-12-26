@@ -55,7 +55,6 @@ ICON_SLUGS: frozenset[str] = frozenset(spec[0] for spec in _SPECS)
 _CACHE: dict[str, bytes] = {}
 
 _GROUP_TO_SLUG: dict[str, str] = {
-    g.FA_TV: "persian-tv",
     g.FA_PROV: "persian-tv",
     g.FA_MOV: "persian-movies",
     g.FA_MUS: "persian-music",
