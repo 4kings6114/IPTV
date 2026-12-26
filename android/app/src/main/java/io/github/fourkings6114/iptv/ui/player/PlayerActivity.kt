@@ -2246,9 +2246,6 @@ class PlayerActivity : ComponentActivity() {
     }
 }
 
-@OptIn(UnstableApi::class)
-@kotlin.OptIn(ExperimentalMaterial3Api::class)
-@Composable
 /** v0.6.6+ mini sparkline for the codec HUD: buffered seconds (emerald) and bitrate (accent). */
 @Composable
 private fun HudSparkline(
@@ -2276,6 +2273,9 @@ private fun HudSparkline(
     }
 }
 
+@OptIn(UnstableApi::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun PlayerRoot(
     player: ExoPlayer?,
     channel: Channel,
