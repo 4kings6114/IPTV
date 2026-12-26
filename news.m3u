@@ -29,45 +29,41 @@ https://iranefardalive.com/stream/live.m3u8
 https://irwhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="IRINN.ir" tvg-name="IRINN" tvg-logo="https://i.imgur.com/8tzsC9h.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="20",IRINN
 https://live-aburayhan1107.telewebion.ir/ek/irinn/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="IRINN2.ir" tvg-name="IRINN 2" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/IRINN2.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="ir" tvg-chno="392",IRINN 2
-https://live-aburayhan1102.telewebion.ir/ek/irinn2/live/1080p/index.m3u8
-#EXTINF:-1 tvg-id="IRNATV.ir" tvg-name="IRNA TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/IRNATV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-country="ir" tvg-chno="393",IRNA TV | ایرنا
-https://tv.irna.ir/live/stream/index.m3u8
-#EXTINF:-1 tvg-id="KalemehTV.uk" tvg-name="Kalemeh TV" tvg-logo="https://i.imgur.com/RsKKULI.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="uk" tvg-chno="394",Kalemeh TV
+#EXTINF:-1 tvg-id="KalemehTV.uk" tvg-name="Kalemeh TV" tvg-logo="https://i.imgur.com/RsKKULI.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="uk" tvg-chno="392",Kalemeh TV
 https://player.kalemeh.tv/live/ngrp:kalemeh_all/playlist.m3u8
-#EXTINF:-1 group-title="اخبار - فارسی" tvg-id="KayhanTV.af@SD" tvg-logo="https://i.imgur.com/2MDjU7x.png" tvg-country="af" tvg-language="ps" tvg-chno="395",Kayhan TV (720p)
+#EXTINF:-1 group-title="اخبار - فارسی" tvg-id="KayhanTV.af@SD" tvg-logo="https://i.imgur.com/2MDjU7x.png" tvg-country="af" tvg-language="ps" tvg-chno="393",Kayhan TV (720p)
 https://playout395.livestreamingcdn.com/live/Stream1/playlist.m3u8
-#EXTINF:-1 tvg-id="MelliGTV.us" tvg-name="MelliG TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MelliGTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="396",MelliG TV | ملی‌گرا
+#EXTINF:-1 tvg-id="MelliGTV.us" tvg-name="MelliG TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MelliGTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="394",MelliG TV | ملی‌گرا
 https://mellihls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="MihanTV.ir@SD" tvg-logo="https://i.imgur.com/XEMsM7w.png" tvg-country="ir" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="397",Mihan TV (1080p)
+#EXTINF:-1 tvg-id="MihanTV.ir@SD" tvg-logo="https://i.imgur.com/XEMsM7w.png" tvg-country="ir" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="395",Mihan TV (1080p)
 https://iptv.mihantv.com/mihantv/playlist.m3u8
-#EXTINF:-1 tvg-id="NahadeAzadi.us" tvg-name="Nahade Azadi" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/NahadeAzadi.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="398",Nahade Azadi | نهاد آزادی
+#EXTINF:-1 tvg-id="NahadeAzadi.us" tvg-name="Nahade Azadi" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/NahadeAzadi.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="396",Nahade Azadi | نهاد آزادی
 https://livestream.5centscdn.com/nahadeazadi/14a66ff6dca989d3a2eb0dc8cdb50892.sdp/chunks.m3u8
-#EXTINF:-1 tvg-id="NationalIranianCongressTV.us@SD" tvg-logo="https://iraniancongress.com/tv/logo.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="399",National Iranian Congress TV
+#EXTINF:-1 tvg-id="NationalIranianCongressTV.us@SD" tvg-logo="https://iraniancongress.com/tv/logo.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" tvg-chno="397",National Iranian Congress TV
 https://tv.iraniancongress.com/stream/tv.m3u8
-#EXTINF:-1 tvg-id="NovinTV.ir" tvg-name="Novin TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/NovinTV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir" tvg-chno="400",Novin TV
+#EXTINF:-1 tvg-id="NovinTV.ir" tvg-name="Novin TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/NovinTV.ir.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="ir" tvg-chno="398",Novin TV
 https://stream.novin.live/hls/playlist.m3u8
-#EXTINF:-1 tvg-id="OmideIranTV.us@SD" tvg-logo="https://i.imgur.com/CeMf68L.png" group-title="اخبار - فارسی" tvg-country="us" tvg-language="fa" tvg-chno="401",Omid e Iran TV
+#EXTINF:-1 tvg-id="OmideIranTV.us@SD" tvg-logo="https://i.imgur.com/CeMf68L.png" group-title="اخبار - فارسی" tvg-country="us" tvg-language="fa" tvg-chno="399",Omid e Iran TV
 https://oitnhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="OmidJavedan.us" tvg-name="Omid Javedan" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/OmidJavedan.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="402",Omid Javedan
+#EXTINF:-1 tvg-id="OmidJavedan.us" tvg-name="Omid Javedan" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/OmidJavedan.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="400",Omid Javedan
 https://livestream.5centscdn.com/pwocchurchweb1/cebac1e921182acff008ab1222f0c916.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="Payam.TV.ae" tvg-logo="https://i.imgur.com/t9wYYY9.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" x-original-tvg-id="PayameAfghanTV.us@SD" tvg-chno="403",Payam-e-Afghan TV (1080p)
+#EXTINF:-1 tvg-id="Payam.TV.ae" tvg-logo="https://i.imgur.com/t9wYYY9.png" tvg-country="us" tvg-language="fa" group-title="اخبار - فارسی" x-original-tvg-id="PayameAfghanTV.us@SD" tvg-chno="401",Payam-e-Afghan TV (1080p)
 https://g5nl6xx5lpq6-hls-live.5centscdn.com/live1234/2621b29e501b445fabf227b086123b70.sdp/mono.m3u8
-#EXTINF:-1 tvg-id="ProjectLeon.us" tvg-name="Project Leon" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ProjectLeon.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="404",Project Leon | پروژه لئون
+#EXTINF:-1 tvg-id="ProjectLeon.us" tvg-name="Project Leon" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ProjectLeon.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="402",Project Leon | پروژه لئون
 https://pleonhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="PulseMedia.us" tvg-name="Pulse Media" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PulseMedia.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-country="us" tvg-chno="405",Pulse Media | پالس مدیا
+#EXTINF:-1 tvg-id="PulseMedia.us" tvg-name="Pulse Media" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/PulseMedia.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-country="us" tvg-chno="403",Pulse Media | پالس مدیا
 https://pulsehls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="RadioFardaTV.us" tvg-name="Radio Farda TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/RadioFardaTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="SD" tvg-country="us" tvg-chno="21",Radio Farda TV
 https://rferl-ingest.akamaized.net/hls/live/2121768/tvmc01/playlist.m3u8
-#EXTINF:-1 tvg-id="SetarehTV.uk@SD" tvg-logo="https://www.setareh.tv/images/logo/logo.webp" group-title="اخبار - فارسی" tvg-country="uk" tvg-language="fa" tvg-chno="406",Setareh TV
+#EXTINF:-1 tvg-id="SetarehTV.uk@SD" tvg-logo="https://www.setareh.tv/images/logo/logo.webp" group-title="اخبار - فارسی" tvg-country="uk" tvg-language="fa" tvg-chno="404",Setareh TV
 https://setarehhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="ShoraiTV.us" tvg-name="Shorai TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ShoraiTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="407",Shorai TV | تلویزیون دمکراسی شورایی
+#EXTINF:-1 tvg-id="ShoraiTV.us" tvg-name="Shorai TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ShoraiTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="405",Shorai TV | تلویزیون دمکراسی شورایی
 https://hlspackager.akamaized.net/live/DB/ALTERNATIVE_SHORAI_TV/HLS/ALTERNATIVE_SHORAI_TV.m3u8
-#EXTINF:-1 tvg-id="SimayeAzadi.uk" tvg-name="Simaye Azadi" tvg-logo="https://i.imgur.com/yXcczMq.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="uk" tvg-chno="408",Simaye Azadi
+#EXTINF:-1 tvg-id="SimayeAzadi.uk" tvg-name="Simaye Azadi" tvg-logo="https://i.imgur.com/yXcczMq.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="uk" tvg-chno="406",Simaye Azadi
 https://simaytv.akamaized.net/hls/live/a162cb6c-3be1-4e57-87dc-a75a50b3b8d9/simayhls/index.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="VoATVPersian.us@SD" tvg-logo="https://i.imgur.com/TmqComb.png" tvg-country="us" tvg-language="fa" tvg-chno="22",VOA Persian (1080p)
 https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8
-#EXTINF:-1 tvg-id="ZedTV.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ZedTV.ir.png" group-title="اخبار - فارسی" tvg-country="ir" tvg-language="fa" tvg-chno="409",Zed TV
+#EXTINF:-1 tvg-id="ZedTV.ir@SD" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/ZedTV.ir.png" group-title="اخبار - فارسی" tvg-country="ir" tvg-language="fa" tvg-chno="407",Zed TV
 https://zedhls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="100NEWS.ua@SD" tvg-logo="https://i.imgur.com/bSXKdK5.png" tvg-country="ua" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="450",100% NEWS (576p)
 http://85.238.112.40:8810/hls_sec/239.33.16.32-.m3u8
@@ -683,39 +679,43 @@ https://mumbai-edge.smartplaytv.in/TRTWorld/index.m3u8
 https://189790-castr.akamaized.net/633d685a281cd401ae82c2f7/live_bc04bf70449f11ed80952100db9e5fd9/tracks-v1a1/rewind-3600.m3u8
 #EXTINF:-1 tvg-id="TurkHaberTV.tr@SD" tvg-logo="https://i.imgur.com/2AcRKdL.png" tvg-country="tr" tvg-language="tr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="747",TurkHaber TV (1080p)
 https://edge.taksimbilisim.com/turkhaber/bant1/playlist.m3u8
-#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="748",TV Brusque (720p)
+#EXTINF:-1 tvg-id="Turno.cl@SD" tvg-logo="https://i.imgur.com/XuSeHBt.png" tvg-country="cl" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="748",Turno (1080p)
+https://redirector.dps.live/hls/turno/playlist.m3u8
+#EXTINF:-1 tvg-id="TVBrusque.br@SD" tvg-logo="https://i.imgur.com/J2EAZPS.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="749",TV Brusque (720p)
 https://5ad482a77183d.streamlock.net/rodrigotvbrusque.com.br/5d880199c902eb4a1e8df00d/playlist.m3u8
-#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="749",TV5Monde Info (1080p)
+#EXTINF:-1 tvg-id="TVPeruNoticias.pe@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/TV_Per%C3%BA_Noticias_-_2019_logo.png/960px-TV_Per%C3%BA_Noticias_-_2019_logo.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="750",TV Peru Noticias (1080p)
+http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8
+#EXTINF:-1 tvg-id="TV5MondeInfo.fr@SD" tvg-logo="https://i.imgur.com/AJx5Fy2.png" tvg-country="fr" tvg-language="fr" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="751",TV5Monde Info (1080p)
 https://c9851ec-rbm-hilv-fsly.cdn.redbee.live/L4/b21193ce/2ee2c40a.isml/.m3u8
-#EXTINF:-1 tvg-id="TVideoNews.br@SD" tvg-logo="https://i.imgur.com/vstHOYx.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="750",TVideoNews (1080p)
+#EXTINF:-1 tvg-id="TVideoNews.br@SD" tvg-logo="https://i.imgur.com/vstHOYx.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="752",TVideoNews (1080p)
 https://video01.logicahost.com.br/tvideonews/tvideonews/playlist.m3u8
-#EXTINF:-1 tvg-id="TVKStella.pl@SD" tvg-logo="https://www.tvkstella.pl/img/poster.png" tvg-country="pl" tvg-language="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="751",TVK Stella (576p)
+#EXTINF:-1 tvg-id="TVKStella.pl@SD" tvg-logo="https://www.tvkstella.pl/img/poster.png" tvg-country="pl" tvg-language="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="753",TVK Stella (576p)
 https://stream.tvkstella.pl/stella/stella.m3u8
-#EXTINF:-1 tvg-name="TVP World" tvg-logo="https://i.imgur.com/lB4MgRI.png" tvg-id="TVP.World.pl" tvg-chno="752" tvg-country="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" x-original-tvg-id="TVPWorld.pl",TVP World
+#EXTINF:-1 tvg-name="TVP World" tvg-logo="https://i.imgur.com/lB4MgRI.png" tvg-id="TVP.World.pl" tvg-chno="754" tvg-country="pl" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-language="en" x-original-tvg-id="TVPWorld.pl",TVP World
 https://dash2.antik.sk/live/test_tvp_world/playlist.m3u8
-#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="753",TVR Info (1440p)
+#EXTINF:-1 tvg-id="TVR.Info.ro" tvg-logo="https://i.imgur.com/7oE7ThR.png" tvg-country="ro" tvg-language="ro" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="TVRInfo.ro@SD" tvg-chno="755",TVR Info (1440p)
 https://tvr-info.lg.mncdn.com/tvrinfo/smil:tvrinfo.smil/playlist.m3u8
-#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="UNWebTV.us@SD" tvg-logo="https://i.imgur.com/UcAwBep.png" tvg-country="us" tvg-language="en" tvg-chno="754",UN Web TV (1080p)
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="UNWebTV.us@SD" tvg-logo="https://i.imgur.com/UcAwBep.png" tvg-country="us" tvg-language="en" tvg-chno="756",UN Web TV (1080p)
 https://cdnapi.kaltura.com/p/2503451/sp/250345100/playManifest/entryId/1_gb6tjmle/protocol/https/format/applehttp/a.m3u8
-#EXTINF:-1 tvg-name="USA Today" tvg-logo="https://i.imgur.com/37K0AZX.png" tvg-id="USATODAY.us" tvg-chno="755" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en",USA TODAY
+#EXTINF:-1 tvg-name="USA Today" tvg-logo="https://i.imgur.com/37K0AZX.png" tvg-id="USATODAY.us" tvg-chno="757" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-country="us" tvg-language="en",USA TODAY
 https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00731-gannettcoinc-usatodaynews-plex/playlist.m3u8
-#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="756",VEJA+ TV (1080p)
+#EXTINF:-1 tvg-id="VEJAPlusTV.br@HD" tvg-logo="https://i.imgur.com/n0pxHo4.png" tvg-country="br" tvg-language="pt" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="758",VEJA+ TV (1080p)
 https://gpa-vja.otteravision.com/gpa/vja/vja.m3u8
-#EXTINF:-1 tvg-id="VestiFM.ru@HD" tvg-logo="https://i.imgur.com/ZBHqSZj.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="757",Vesti FM (720p)
+#EXTINF:-1 tvg-id="VestiFM.ru@HD" tvg-logo="https://i.imgur.com/ZBHqSZj.png" tvg-country="ru" tvg-language="ru" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="759",Vesti FM (720p)
 https://stream.smotrim.ru/hls2/vesti_fm/playlist_4.m3u8
-#EXTINF:-1 tvg-id="VIVETV.ar@HD" tvg-logo="https://raw.githubusercontent.com/vivetvargentina/vive-tv/main/Logo%20512x512-04.png" tvg-country="ar" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="758",VIVE TV (1080p)
+#EXTINF:-1 tvg-id="VIVETV.ar@HD" tvg-logo="https://raw.githubusercontent.com/vivetvargentina/vive-tv/main/Logo%20512x512-04.png" tvg-country="ar" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="760",VIVE TV (1080p)
 https://vivo.solumedia.com:19360/vivetv/vivetv.m3u8
-#EXTINF:-1 tvg-id="VNP.pe@SD" tvg-logo="https://i.imgur.com/TOnknEW.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="759",VNP
+#EXTINF:-1 tvg-id="VNP.pe@SD" tvg-logo="https://i.imgur.com/TOnknEW.png" tvg-country="pe" tvg-language="es" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="761",VNP
 https://videoserver.tmcreativos.com:19360/visionnoticias/visionnoticias.m3u8
-#EXTINF:-1 tvg-id="VoATV.us@SD" tvg-name="VoA TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/rtRnlqN.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="760",VoA TV
+#EXTINF:-1 tvg-id="VoATV.us@SD" tvg-name="VoA TV" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/rtRnlqN.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="762",VoA TV
 https://voa-ingest.akamaized.net/hls/live/2033874/tvmc06/playlist.m3u8
-#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="W14DKD142.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/NewsNetLogo2022.png" tvg-country="us" tvg-language="en" tvg-chno="761",W14DK-D 14.2 NEWSNET
+#EXTINF:-1 group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-id="W14DKD142.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/98/NewsNetLogo2022.png" tvg-country="us" tvg-language="en" tvg-chno="763",W14DK-D 14.2 NEWSNET
 https://2-fss-2.streamhoster.com/pl_118/204972-1954106-1/playlist.m3u8
-#EXTINF:-1 tvg-id="WELT.de" tvg-logo="https://i.imgur.com/s4TZoxx.png" tvg-country="de" tvg-language="de" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="WELT.de@SD" tvg-chno="762",WELT (576p)
+#EXTINF:-1 tvg-id="WELT.de" tvg-logo="https://i.imgur.com/s4TZoxx.png" tvg-country="de" tvg-language="de" group-title="اخبار انگلیسی و سایر زبان‌ها" x-original-tvg-id="WELT.de@SD" tvg-chno="764",WELT (576p)
 #EXTVLCOPT:http-referrer=https://s5.hopslan.com
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36
 https://s5.hopslan.com/N240/tracks-v1a1/rewind-150.m3u8|Referer=https%3A%2F%2Fs5.hopslan.com&User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F158.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="WFTSTV321.us@HD" tvg-name="WFTS-TV 32.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/27/WWAY_logo.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="763",WFTS-TV 32.1
+#EXTINF:-1 tvg-id="WFTSTV321.us@HD" tvg-name="WFTS-TV 32.1" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/27/WWAY_logo.png" group-title="اخبار انگلیسی و سایر زبان‌ها" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="765",WFTS-TV 32.1
 https://amg01438-amg01438c12-vizio-us-10904.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="WSOCNow.us@SD" tvg-logo="https://i.imgur.com/tUb1mdc.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="764",WSOC Now (1080p)
+#EXTINF:-1 tvg-id="WSOCNow.us@SD" tvg-logo="https://i.imgur.com/tUb1mdc.png" tvg-country="us" tvg-language="en" group-title="اخبار انگلیسی و سایر زبان‌ها" tvg-chno="766",WSOC Now (1080p)
 https://amg00327-coxmediagroup-wsocbreaking-plex-t51et.amagi.tv/playlist/amg00327-coxmediagroup-wsocbreaking-plex/playlist.m3u8

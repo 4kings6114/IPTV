@@ -57,6 +57,8 @@ https://60efd7a2b4d02.streamlock.net/a_steiermark/ngrp:livestream_all/playlist.m
 https://atomic.streamnet.ro/academia.m3u8
 #EXTINF:-1 tvg-id="AtomicTV.ro@SD" tvg-logo="https://i.imgur.com/O4uI0Uy.png" tvg-country="ro" tvg-language="ro" group-title="موزیک انگلیسی و سایر" tvg-chno="2378",Atomic TV (360p)
 https://atomic.streamnet.ro/atomictv.m3u8
+#EXTINF:-1 tvg-id="BalcanMusicTV.ro@HD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/d/d4/Balcan_Music_TV.svg/revision/latest?cb=20220815201215" tvg-country="ro" tvg-language="ro" group-title="موزیک انگلیسی و سایر" tvg-chno="9000",Balcan Music TV
+https://rundle.tv/proxy5.php?src=https%3A%2F%2Fcdn.doloresmanga.xyz%2Fbalkmus%2Fusergenko4x0g-got.htm&_=17982925022740
 #EXTINF:-1 tvg-id="Bandamax.mx@SD" tvg-logo="https://i.imgur.com/4DfnOTA.png" tvg-country="mx" tvg-language="es" group-title="موزیک انگلیسی و سایر" tvg-chno="2379",Bandamax (1080p)
 https://streaming.onnethn.com/Bandamax/index.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="BarazaTV.gr@SD" tvg-logo="https://i.imgur.com/TZ1unwF.png" tvg-country="gr" tvg-language="el" tvg-chno="2380",Baraza TV (1080p)
@@ -104,7 +106,7 @@ https://cmc-kowdtv.amagi.tv/playlist.m3u8
 https://tv.phil.rocks/live/stream.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="ChamameTV.ar@SD" tvg-logo="https://i.imgur.com/JigzJck.png" tvg-country="ar" tvg-language="es" tvg-chno="2402",Chamame TV
 https://srv4.zcast.com.br/chamametv/chamametv/playlist.m3u8
-#EXTINF:-1 tvg-id="CityEdenClassicMusic.ru@HD" tvg-name="City Eden Classic Music" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/l7BE8l6.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="9000",City Eden Classic Music
+#EXTINF:-1 tvg-id="CityEdenClassicMusic.ru@HD" tvg-name="City Eden Classic Music" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/l7BE8l6.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="9001",City Eden Classic Music
 https://cityeden.catcast.tv/content/47400/index.m3u8
 #EXTINF:-1 tvg-id="CiudadanoRadio.cl@SD" tvg-logo="https://cdn.m3u.cl/logo/1655_Ciudadano_Radio.png" tvg-country="cl" tvg-language="es" group-title="موزیک انگلیسی و سایر" tvg-chno="2403",Ciudadano Radio (1080p)
 https://5eaccbab48461.streamlock.net:1936/8222/8222/chunklist_w546813272.m3u8
@@ -142,13 +144,13 @@ https://mdn.dg.church/683c0cb036885-1/index.m3u8
 https://d-m-f.iptv-playoutcenter.de/dmf/dmf1/playlist.m3u8
 #EXTINF:-1 tvg-id="DreamTurk.tr@SD" tvg-logo="https://i.imgur.com/vJ8VaZi.png" tvg-country="tr" tvg-language="tr" group-title="موزیک انگلیسی و سایر" tvg-chno="2425",Dream Turk (720p)
 https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8
-#EXTINF:-1 tvg-id="EBSMusika.us@SD" tvg-name="EBS Musika" tvg-country="us" tvg-language="am" tvg-logo="https://i.imgur.com/lSpplhD.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="9001",EBS Musika
+#EXTINF:-1 tvg-id="EBSMusika.us@SD" tvg-name="EBS Musika" tvg-country="us" tvg-language="am" tvg-logo="https://i.imgur.com/lSpplhD.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="9002",EBS Musika
 https://rpn.bozztv.com/ebstv/ebsmusika/index.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="EllinikosFM.gr@SD" tvg-logo="https://i.ibb.co/y0ydCNB/unnamed-4.png" tvg-country="gr" tvg-language="el" tvg-chno="2426",Ellinikos FM (720p)
 https://rtmp.win:3603/live/ellinikosfmlive.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="EMI.TV.ro" tvg-logo="https://i.imgur.com/B5zssCz.png" tvg-country="ro" tvg-language="ro" x-original-tvg-id="EMITV.ro@SD" tvg-chno="2427",EMI TV
 https://astra.emitv.ro/hls/emi/index.m3u8
-#EXTINF:-1 tvg-id="nx-feva-music.us" tvg-name="Feva Music" tvg-country="us" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9002",Feva Music
+#EXTINF:-1 tvg-id="nx-feva-music.us" tvg-name="Feva Music" tvg-country="us" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9003",Feva Music
 https://d2y0xw9ugf4if7.cloudfront.net/scheduler/scheduleMaster/417.m3u8
 #EXTINF:-1 tvg-id="FMITALIA.it@SD" tvg-logo="https://i.imgur.com/54CO2u9.png" tvg-country="it" tvg-language="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2430",FM ITALIA (1080p)
 https://stream2.xdevel.com/video0s975817-1183/stream/playlist.m3u8
@@ -159,7 +161,7 @@ https://folxapp.b-cdn.net/1080p/index.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="FomixTV.nl@HD" tvg-logo="https://i.imgur.com/7SLYEMG.png" tvg-country="nl" tvg-language="nl" tvg-chno="2434",FomixTV (1080p)
 #EXTVLCOPT:http-referrer=https://www.fomix.nl
 https://stream.fomixmedia.nl/FomixTV/video.m3u8|Referer=https%3A%2F%2Fwww.fomix.nl
-#EXTINF:-1 tvg-id="FONMusic.ru@SD" tvg-name="FON Music" tvg-country="ru" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-fon-music.ru" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9003",FON Music
+#EXTINF:-1 tvg-id="FONMusic.ru@SD" tvg-name="FON Music" tvg-country="ru" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-fon-music.ru" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9004",FON Music
 https://tntm.mediacdn.ru/cdn/tntmusic/playlist.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="FunVision.be@SD" tvg-logo="https://i.imgur.com/AhkKr7Y.png" tvg-country="be" tvg-language="fr" tvg-chno="2436",Fun Vision
 https://funradiovisionhd.vedge.infomaniak.com/livecast/ik:funradiovisionhd/manifest.m3u8
@@ -313,7 +315,7 @@ https://cloudvideo.servers10.com:8081/8116/index.m3u8
 https://oneapp.b-cdn.net/1080p/index.m3u8
 #EXTINF:-1 tvg-id="Orizont.TV.ro" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/8/8b/Orizont_TV.svg/revision/latest/scale-to-width-down/1000?cb=20241219232954" tvg-country="ro" tvg-language="ro" group-title="موزیک انگلیسی و سایر" x-original-tvg-id="OrizontTV.ro@SD" tvg-chno="2527",Orizont TV
 https://hls01ns.antenaplay.ro/hls/orizont-tv-sd/index.m3u8
-#EXTINF:-1 tvg-name="Oxygen Music" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9004" tvg-country="hu" group-title="موزیک انگلیسی و سایر",Oxygen Music
+#EXTINF:-1 tvg-name="Oxygen Music" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9005" tvg-country="hu" group-title="موزیک انگلیسی و سایر",Oxygen Music
 https://oxygenmusic.hu:2443/hls/oxygenmusic_2200.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="P2MTV.fr@SD" tvg-logo="https://i.imgur.com/TrecSeG.png" tvg-country="fr" tvg-language="fr" tvg-chno="2529",P2M TV (720p)
 https://vdo2.pro-fhi.net:3207/stream/play.m3u8
@@ -433,7 +435,7 @@ https://radiojnd.cdn.hostin.cc/radiojnd/playlist.m3u8
 https://5926fc9c7c5b2.streamlock.net/9108/9108/chunklist_w1548570493.m3u8
 #EXTINF:-1 tvg-name="Radio Kiss Kiss Italia TV" tvg-logo="https://hostux.pics/images/2026/09/11/11_radio_kiss_kiss_italia_tv14a58fd92334188a.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2593",Radio Kiss Kiss Italia TV (720p)
 https://58f12ffd2447a.streamlock.net/KKTV01/livestream/chunklist_w1504442376.m3u8
-#EXTINF:-1 tvg-name="Radio Kiss Kiss Napoli TV" tvg-logo="https://hostux.pics/images/2026/09/11/12_radio_kiss_kiss_napoli_tv9bfaa8b980862ccb.png" tvg-chno="9005" tvg-country="it" group-title="موزیک انگلیسی و سایر",Radio Kiss Kiss Napoli TV (720p)
+#EXTINF:-1 tvg-name="Radio Kiss Kiss Napoli TV" tvg-logo="https://hostux.pics/images/2026/09/11/12_radio_kiss_kiss_napoli_tv9bfaa8b980862ccb.png" tvg-chno="9006" tvg-country="it" group-title="موزیک انگلیسی و سایر",Radio Kiss Kiss Napoli TV (720p)
 https://58f12ffd2447a.streamlock.net/KKTVNapoli/livestream/chunklist_w2010242612.m3u8
 #EXTINF:-1 tvg-id="RadioLaKalle969FMBogota.co@SD" tvg-logo="https://www.tdtparatodos.tv/sites/default/files/la_kalle.png" tvg-country="co" tvg-language="es" group-title="موزیک انگلیسی و سایر" tvg-chno="2594",Radio La Kalle 96.9 FM Bogota (720p)
 https://mdstrm.com/live-stream-playlist/58d191f07290fbb058025843.m3u8
@@ -455,7 +457,7 @@ https://playerservices.streamtheworld.com/api/livestream-redirect/RADIONOVA.mp3
 https://tv.telselec.cl:3376/live/nublefmlive.m3u8
 #EXTINF:-1 tvg-id="RadioNumberOne.it@SD" tvg-logo="https://i.imgur.com/8cpuaG5.png" tvg-country="it" tvg-language="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2604",Radio Number One (720p)
 https://56b50ada2d659.streamlock.net/RN1TV/livestream/chunklist_w1117943185.m3u8
-#EXTINF:-1 tvg-name="Radio Number One TV" tvg-logo="https://hostux.pics/images/2026/09/11/14_radio_number_one_tv7003522663a1b412.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="9006",Radio Number One TV
+#EXTINF:-1 tvg-name="Radio Number One TV" tvg-logo="https://hostux.pics/images/2026/09/11/14_radio_number_one_tv7003522663a1b412.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="9007",Radio Number One TV
 https://56b50ada2d659.streamlock.net/RN1TV/livestream/playlist.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="RadioOndaDigital.pe@SD" tvg-logo="https://i.imgur.com/Lid5RTv.png" tvg-country="pe" tvg-language="es" tvg-chno="2605",Radio Onda Digital (1080p)
 https://live.ondadigitaltv.com/RADIOODTV/index.m3u8
@@ -513,7 +515,7 @@ https://59d39900ebfb8.streamlock.net/radiotelesentinel/radiotelesentinel/chunkli
 https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8
 #EXTINF:-1 tvg-name="Radio Televisione Sarda" tvg-logo="https://hostux.pics/images/2026/09/11/20_radio_televisione_sarda1e0f712e2f44bb50.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2633",Radio Televisione Sarda
 https://stream.ejatv.com/memfs/dff807e1-b3b2-49f5-92d6-5b178be4eb6d.m3u8
-#EXTINF:-1 tvg-id="nx-radio-ticino-channel.it" tvg-name="Radio Ticino Channel" tvg-country="it" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9007",Radio Ticino Channel (1080p)
+#EXTINF:-1 tvg-id="nx-radio-ticino-channel.it" tvg-name="Radio Ticino Channel" tvg-country="it" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9008",Radio Ticino Channel (1080p)
 https://2-fss-2.themediacdn.com/pl_124/amlst:204654-1927794/chunklist_b3500000.m3u8
 #EXTINF:-1 tvg-name="Radio Tivù Azzurra" tvg-logo="https://hostux.pics/images/2026/09/11/21_radio_tivu_azzurra44ecaf55746f67ba.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2634",Radio Tivù Azzurra (720p)
 https://video.azotosolutions.com:9553/radiotivuazzurralive/radiotivuazzurralive/chunklist_w593251519.m3u8
@@ -541,7 +543,7 @@ https://stream1.antenaplay.ro/zurtv/zurtv/chunklist.m3u8
 https://streaming.rtvc.gov.co/TV_Radionica_live/live-750/chunklist.m3u8
 #EXTINF:-1 tvg-id="RadioNLTV.nl@SD" tvg-logo="https://i.imgur.com/TVaMJYB.png" tvg-country="nl" tvg-language="nl" group-title="موزیک انگلیسی و سایر" tvg-chno="2647",RadioNL TV (1080p)
 https://stream.radionl.tv/radionltv/radionltv/playlist.m3u8
-#EXTINF:-1 tvg-id="RadyoGunes.tr@SD" tvg-logo="https://www.radyogunes.com/radiodns/logos/gunes-fm-600x600.png" tvg-country="tr" tvg-language="tr" group-title="موزیک انگلیسی و سایر" tvg-chno="9008",Radyo Gunes (360p)
+#EXTINF:-1 tvg-id="RadyoGunes.tr@SD" tvg-logo="https://www.radyogunes.com/radiodns/logos/gunes-fm-600x600.png" tvg-country="tr" tvg-language="tr" group-title="موزیک انگلیسی و سایر" tvg-chno="9009",Radyo Gunes (360p)
 https://hls.radyogunes.com/live-video/visual.m3u8
 #EXTINF:-1 tvg-name="Rai Radio 2 Visual Radio" tvg-logo="https://i.imgur.com/nVBet0h.png" tvg-id="RaiRadio2Visual.it" tvg-chno="2648" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-language="it",Rai Radio 2 Visual
 https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=5674080&output=7&forceUserAgent=rainet/4.0.5
@@ -611,25 +613,25 @@ https://5ff3d9babae13.streamlock.net/8000/8000/playlist.m3u8
 https://cloudvideo.servers10.com:8081/8026/tracks-v1a1/index.m3u8
 #EXTINF:-1 tvg-id="SpiritTV.us@SD" tvg-logo="https://i.imgur.com/yCp6vXz.png" tvg-country="us" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-chno="2684",Spirit TV (720p)
 https://cdnlive.myspirit.tv/LS-ATL-43240-2/index.m3u8
-#EXTINF:-1 tvg-id="Stingray.Alternative.ca2" tvg-name="Stingray Alternative" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayAlternative.ca@SD" tvg-chno="9009",Stingray Alternative (1080p)
+#EXTINF:-1 tvg-id="Stingray.Alternative.ca2" tvg-name="Stingray Alternative" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayAlternative.ca@SD" tvg-chno="9010",Stingray Alternative (1080p)
 https://lotus.stingray.com/manifest/ose-102ads-montreal/samsungtvplus/86c450ed-9e6a-3c4f-9b87-08174d04fab6/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-christian-hits.ca" tvg-name="Stingray Christian Hits" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9010",Stingray Christian Hits (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-christian-hits.ca" tvg-name="Stingray Christian Hits" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9011",Stingray Christian Hits (1080p)
 https://lotus.stingray.com/manifest/ose-144ads-montreal/samsungtvplus/ec0500e0-754c-3db9-8545-36d0ea481860/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayCityscapes.ca@HD" tvg-name="Stingray Cityscapes" tvg-country="ca" tvg-language="en" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZlXPCl4ze9lr2DnadYazKxuyyEEWmgO1O1Q&s" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="2685",Stingray Cityscapes
 https://aka-live1050.delivery.roku.com/7572d640-7373-4137-8b14-a3afff395349/t2-origin/out/v1/live.m3u8
 #EXTINF:-1 tvg-id="StingrayCozyCafe.ca@HD" tvg-name="Stingray Cozy Cafe" tvg-country="ca" tvg-language="en" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-PtqqxxfI0SgHcNO5YJqxdufqnVtPFwpDvQ&s" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="2686",Stingray Cozy Cafe
 https://aka-live1050.delivery.roku.com/372c813e-1fb9-41d4-a4d0-5fbd803659c5/t2-origin/out/v1/live.m3u8
-#EXTINF:-1 tvg-id="Stingray.Easy.Listening.ca2" tvg-name="Stingray Easy Listening" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayEasyListening.ca@SD" tvg-chno="9011",Stingray Easy Listening (1080p)
+#EXTINF:-1 tvg-id="Stingray.Easy.Listening.ca2" tvg-name="Stingray Easy Listening" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayEasyListening.ca@SD" tvg-chno="9012",Stingray Easy Listening (1080p)
 https://lotus.stingray.com/manifest/ose-137ads-montreal/samsungtvplus/8254a89c-49b0-3801-833e-c8a535b9d854/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="US4700002UF" tvg-name="Stingray Euro Hits" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA4700001Z6_20260421T140821SQUARE.png" x-original-tvg-id="nx-stingray-euro-hits.ca" tvg-chno="9012",Stingray Euro Hits (1080p)
+#EXTINF:-1 tvg-id="US4700002UF" tvg-name="Stingray Euro Hits" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA4700001Z6_20260421T140821SQUARE.png" x-original-tvg-id="nx-stingray-euro-hits.ca" tvg-chno="9013",Stingray Euro Hits (1080p)
 https://lotus.stingray.com/manifest/ose-214ads-montreal/samsungtvplus/88ca249d-6ba5-3f94-b2a3-afdd3a482d20/1790800/manifest.m3u8
-#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA290001647_20260421T140701SQUARE.png" tvg-chno="9013",Stingray Franco Pop (1080p)
+#EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA290001647_20260421T140701SQUARE.png" tvg-chno="9014",Stingray Franco Pop (1080p)
 https://lotus.stingray.com/manifest/ose-013ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="StingrayGreatestHolidayHits.us@SD" tvg-logo="https://i.imgur.com/Hz2d6og.png" tvg-country="us" tvg-language="en" tvg-chno="2687",Stingray Greatest Holiday Hits
 https://d39g1vxj2ef6in.cloudfront.net/v1/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/54947915-6504-4548-aaef-eabd451f8607/1.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="Stingray.Hit.List.ca2" tvg-logo="https://i.imgur.com/lgpIwId.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="StingrayHitList.ca" tvg-chno="2688",Stingray Hitlist (1080p)
 https://d39g1vxj2ef6in.cloudfront.net/v1/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/f083f636-b4f1-4f82-b6ae-b06401f0ed23/1.m3u8
-#EXTINF:-1 tvg-id="StingrayHolidayHits.ca@SD" tvg-name="Stingray Holiday Hits" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/4xVVKH8.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="9014",Stingray Holiday Hits (1080p)
+#EXTINF:-1 tvg-id="StingrayHolidayHits.ca@SD" tvg-name="Stingray Holiday Hits" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/4xVVKH8.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="9015",Stingray Holiday Hits (1080p)
 https://lotus.stingray.com/manifest/ose-155ads-montreal/samsungtvplus/b60fdee7-b18d-3d13-94e6-91a82593e061/1699825/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayHolidayscapes.ca@HD" tvg-name="Stingray Holidayscapes" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F9cb4b15c-8244-4499-ae2c-9a92d4cdff6d%2F13895_SHS_Plex_Logos_Holidays_1500x1000_Dark-Background.png" tvg-chno="2689",Stingray Holidayscapes (1080p)
 https://lotus.stingray.com/manifest/holidayscapes-hol001ads_hol001-montreal/samsungtvplus/b0548d18-bc31-3d13-94b2-7461aeed6cbd/5711200/manifest.m3u8
@@ -637,25 +639,25 @@ https://lotus.stingray.com/manifest/holidayscapes-hol001ads_hol001-montreal/sams
 https://dash4.antik.sk/live/test_stingray_iconcerts_hd_hevc50/playlist.m3u8
 #EXTINF:-1 tvg-id="StingrayKaraoke.ca@SD" tvg-name="Stingray Karaoke" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/9TLTLS3.png" tvg-chno="2691",Stingray Karaoke (720p)
 https://lotus.stingray.com/manifest/karaoke-kar000-montreal/samsungtvplus/c92ba6bd-21aa-39b1-8f4a-8d02bef17886/3291200/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-music-for-focus.ca" tvg-name="Stingray Music For Focus" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9015",Stingray Music For Focus (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-music-for-focus.ca" tvg-name="Stingray Music For Focus" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9016",Stingray Music For Focus (1080p)
 https://lotus.stingray.com/manifest/ose-814ads-montreal/samsungtvplus/aa04598e-97b5-3260-8a16-2e36401f8e50/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayNaturescape.ca@SD" tvg-name="Stingray Naturescape" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/882kd90.png" tvg-chno="2692",Stingray Naturescape (1080p)
 https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/f7ed86a4-b8ac-38e0-a745-710077a95be6/5711200/manifest.m3u8
-#EXTINF:-1 tvg-id="USBD3500017CE" tvg-name="Stingray Romance Latino" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayRomanceLatino.ca@SD" tvg-chno="9016",Stingray Romance Latino (1080p)
+#EXTINF:-1 tvg-id="USBD3500017CE" tvg-name="Stingray Romance Latino" tvg-country="ca" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayRomanceLatino.ca@SD" tvg-chno="9017",Stingray Romance Latino (1080p)
 https://lotus.stingray.com/manifest/ose-202ads-montreal/samsungtvplus/c48b76a5-f00b-3a50-954b-ef72b1f0bd41/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="Stingray.Smooth.Jazz.ca2" tvg-name="Stingray Smooth Jazz" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/h1DsOzH.png" x-original-tvg-id="StingraySmoothJazz.ca@SD" tvg-chno="2694",Stingray Smooth Jazz (1080p)
 https://lotus.stingray.com/manifest/ose-140ads-montreal/samsungtvplus/e2d052eb-8636-3304-b427-f98cc0be8a10/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="US4700007GV" tvg-name="Stingray Soft Hits" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-stingray-soft-hits.ca" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US4700007GV_20260421T143101SQUARE.png" tvg-chno="9017",Stingray Soft Hits (1080p)
+#EXTINF:-1 tvg-id="US4700007GV" tvg-name="Stingray Soft Hits" tvg-country="ca" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-stingray-soft-hits.ca" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US4700007GV_20260421T143101SQUARE.png" tvg-chno="9018",Stingray Soft Hits (1080p)
 https://lotus.stingray.com/manifest/ose-237ads-montreal/samsungtvplus/494382c3-5967-3dfe-8fc8-d48a0bbb5967/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayStargaze.ca@HD" tvg-logo="https://www.stingray.com/wp-content/uploads/2026/01/stargaze_logo_200x98.png" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-chno="2695",Stingray Stargaze (1080p)
 https://aka-live1050.delivery.roku.com/e315a33c-9101-4e32-b6ee-34fdc2988e17/t2-origin/out/v1/live.m3u8
-#EXTINF:-1 tvg-id="Stingray.The.Spa.ca2" tvg-name="Stingray The Spa" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/ywAN923.png" x-original-tvg-id="StingrayTheSpa.ca@SD" tvg-chno="9018",Stingray The Spa (1080p)
+#EXTINF:-1 tvg-id="Stingray.The.Spa.ca2" tvg-name="Stingray The Spa" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/ywAN923.png" x-original-tvg-id="StingrayTheSpa.ca@SD" tvg-chno="9019",Stingray The Spa (1080p)
 https://lotus.stingray.com/manifest/ose-122ads-montreal/samsungtvplus/3db6a047-c610-359d-a79d-87adf9dc89cc/1790800/manifest.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="StingrayTikTokRadio.ca@HD" tvg-logo="https://images.pluto.tv/channels/69445a9a78c0c45b6c9aa8b9/colorLogoPNG_1771261855448.png" tvg-country="ca" tvg-language="en" tvg-chno="2696",Stingray TikTok Radio (1080p)
 https://d3f4oii5n0oeqi.cloudfront.net/11701/88814594/hls/master.m3u8?ads.xumo_channelId=88814594
-#EXTINF:-1 tvg-id="USBD3500016NH" tvg-name="Stingray Today's K-Pop" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/mMbntB5.png" x-original-tvg-id="StingrayTodaysKPop.ca@SD" tvg-chno="9019",Stingray Today's K-Pop (1080p)
+#EXTINF:-1 tvg-id="USBD3500016NH" tvg-name="Stingray Today's K-Pop" tvg-country="ca" tvg-language="en" group-title="موزیک انگلیسی و سایر" tvg-logo="https://i.imgur.com/mMbntB5.png" x-original-tvg-id="StingrayTodaysKPop.ca@SD" tvg-chno="9020",Stingray Today's K-Pop (1080p)
 https://lotus.stingray.com/manifest/ose-317ads-montreal/samsungtvplus/7f580049-e104-34da-bf75-65c1708e6c1f/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="USBD3500009Y3" tvg-name="Stingray Today's Latin Pop" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/Os3kRRP.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayTodaysLatinPop.ca@SD" tvg-chno="9020",Stingray Today's Latin Pop (1080p)
+#EXTINF:-1 tvg-id="USBD3500009Y3" tvg-name="Stingray Today's Latin Pop" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/Os3kRRP.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StingrayTodaysLatinPop.ca@SD" tvg-chno="9021",Stingray Today's Latin Pop (1080p)
 https://lotus.stingray.com/manifest/ose-190ads-montreal/samsungtvplus/04939495-ffda-3654-b847-6e66ef589ab2/1775313/manifest.m3u8
 #EXTINF:-1 tvg-id="StranaFM.ru@SD" tvg-name="Strana FM" tvg-country="ru" tvg-language="ru" tvg-logo="https://i.imgur.com/WsPlKJJ.png" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="2698",Strana FM
 https://live-stranafm.cdnvideo.ru/stranafm/smil:stranafm.smil/playlist.m3u8
@@ -667,13 +669,13 @@ https://backupmaxmedia.hvmultiplay.com/hls/stream4/supermusica.m3u8
 https://swrswr3vr-hls.akamaized.net/hls/live/2018683/swr3vr/master-1080p-5128.m3u8
 #EXTINF:-1 tvg-name="Tele Radio Ercolano" tvg-logo="https://i.imgur.com/YPuoy8N.jpg" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="2702",Tele Radio Ercolano
 https://rst2.saiuzwebnetwork.it:8081/teleradioercolano/index.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 1" tvg-logo="https://i.imgur.com/ORkkXM8.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="6170",Tele Radio Pace 1
+#EXTINF:-1 tvg-name="Tele Radio Pace 1" tvg-logo="https://i.imgur.com/ORkkXM8.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="6173",Tele Radio Pace 1
 https://jk3lz2bwlw79-hls-live.mariatvcdn.it/teleradiopace1/efcc8fc46cab26315ce3f5845d76008f.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 2" tvg-logo="https://i.imgur.com/U4E3eEr.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="6171",Tele Radio Pace 2
+#EXTINF:-1 tvg-name="Tele Radio Pace 2" tvg-logo="https://i.imgur.com/U4E3eEr.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="6174",Tele Radio Pace 2
 https://zkpywrbgdbeg-hls-live.mariatvcdn.it/teleradiopace2/254c9b5c52a73a94ef0f6169cbd05dc2.sdp/playlist.m3u8
 #EXTINF:-1 tvg-name="Tele Radio Pace 3" tvg-logo="https://i.imgur.com/pTqIxFD.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="3859",Tele Radio Pace 3
 https://932y4273djv8-hls-live.mariatvcdn.it/teleradiopace3/d2274c22e9ee09eb2eda01ed0496f8f5.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Tele Radio Pace 4" tvg-logo="https://i.imgur.com/KPHHsN5.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="6172",Tele Radio Pace 4
+#EXTINF:-1 tvg-name="Tele Radio Pace 4" tvg-logo="https://i.imgur.com/KPHHsN5.png" tvg-country="it" group-title="موزیک انگلیسی و سایر" tvg-chno="6175",Tele Radio Pace 4
 https://j78dpr7nyq5r-hls-live.mariatvcdn.it/teleradiopace4/13d74f2cfe921bfbc262697203d47d8f.sdp/playlist.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="Tele7music.ro@SD" tvg-logo="https://i.imgur.com/11b5W8u.png" tvg-country="ro" tvg-language="ro" tvg-chno="2703",Tele7music (576i)
 https://live.tele7music.ro/hls/stream/index.m3u8
@@ -709,7 +711,7 @@ https://amg01131-tracetv-tracelatina-glewed-vtnk7.amagi.tv/playlist.m3u8
 https://5db313b643fd8.streamlock.net/TRL/TRL/chunklist_w106051670.m3u8
 #EXTINF:-1 tvg-name="TRSP Tele Radio San Pietro" tvg-logo="https://hostux.pics/images/2026/09/11/31_trsp_tele_radio_san_pietroe201f062394d1eaa.png" tvg-chno="2720" tvg-country="it" group-title="موزیک انگلیسی و سایر",TRSP Tele Radio San Pietro (720p)
 https://5a1178b42cc03.streamlock.net/trsptv/trsptv/chunklist_w161259983.m3u8
-#EXTINF:-1 tvg-id="TRT.MÜZİK.tr" tvg-logo="https://i.imgur.com/JgUzRH8.png" tvg-country="tr" tvg-language="tr" group-title="موزیک انگلیسی و سایر" x-original-tvg-id="TRTMuzik.tr@SD" tvg-chno="9021",TRT Muzik (1440p)
+#EXTINF:-1 tvg-id="TRT.MÜZİK.tr" tvg-logo="https://i.imgur.com/JgUzRH8.png" tvg-country="tr" tvg-language="tr" group-title="موزیک انگلیسی و سایر" x-original-tvg-id="TRTMuzik.tr@SD" tvg-chno="9022",TRT Muzik (1440p)
 https://tv-trtmuzik.medya.trt.com.tr/master_1440.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TurboMixRadioTV.pe@SD" tvg-logo="https://i.imgur.com/AsdBQa3.png" tvg-country="pe" tvg-language="es" tvg-chno="2721",Turbo Mix Radio TV (720p)
 https://live-evg11.tv360.bitel.com.pe/bitel/turbomixSRT/playlist.m3u8
@@ -731,7 +733,7 @@ https://tvr-folclor.lg.mncdn.com/tvrfolclor/smil:tvrfolclor.smil/playlist.m3u8
 https://rpn.bozztv.com/gusa/gusa-tvsmusic/index.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="TVUNO.pe@SD" tvg-logo="https://i.imgur.com/dht94P4.png" tvg-country="pe" tvg-language="es" tvg-chno="2731",TVUNO (720p)
 https://streamtv.onliv3.online:1936/karibtv/karibtv/playlist.m3u8
-#EXTINF:-1 tvg-id="Vevo.Country.us2" tvg-name="Vevo Country" tvg-country="us" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/5da0d75e84830900098a1ea0/featuredImage.jpg" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="VevoCountry.us@SD" tvg-chno="9022",Vevo Country
+#EXTINF:-1 tvg-id="Vevo.Country.us2" tvg-name="Vevo Country" tvg-country="us" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/5da0d75e84830900098a1ea0/featuredImage.jpg" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="VevoCountry.us@SD" tvg-chno="9023",Vevo Country
 https://amg00056-vevotv-vevocountry-vizious-nxv37.amagi.tv/playlist/amg00056-vevotv-vevocountry-vizious/playlist.m3u8
 #EXTINF:-1 group-title="موزیک انگلیسی و سایر" tvg-id="Vevo.Latino.us2" tvg-logo="https://i.imgur.com/D7SwmuB.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoLatino.us" tvg-chno="2733",Vevo Latino (US)
 https://jmp2.uk/stvp-USBC3600015GF
@@ -739,15 +741,15 @@ https://jmp2.uk/stvp-USBC3600015GF
 https://amg00056-amg00056c6-rakuten-uk-3235.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="FRBC2100001YY" group-title="موزیک انگلیسی و سایر" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100001YY_20241015T040412SQUARE.png" tvg-chno="2735",Vevo Pop France (1080p)
 https://dxjjczhzl3d73.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-qkf498mh6fyde/bf878bef-a241-4a9a-8fd1-8adf0da724e7/3.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-pop-germany.de" tvg-name="Vevo Pop Germany" tvg-country="de" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9023",Vevo Pop Germany
+#EXTINF:-1 tvg-id="nx-vevo-pop-germany.de" tvg-name="Vevo Pop Germany" tvg-country="de" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9024",Vevo Pop Germany
 https://amg00056-amg00056c7-rakuten-de-3245.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-pop-italy.it" tvg-name="Vevo Pop Italy" tvg-country="it" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9024",Vevo Pop Italy
+#EXTINF:-1 tvg-id="nx-vevo-pop-italy.it" tvg-name="Vevo Pop Italy" tvg-country="it" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9025",Vevo Pop Italy
 https://amg00056-amg00056c8-rakuten-it-3239.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-pop-spain.es" tvg-name="Vevo Pop Spain" tvg-country="es" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9025",Vevo Pop Spain
+#EXTINF:-1 tvg-id="nx-vevo-pop-spain.es" tvg-name="Vevo Pop Spain" tvg-country="es" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9026",Vevo Pop Spain
 https://amg00056-amg00056c10-rakuten-es-3242.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-pop-uk.uk" tvg-name="Vevo Pop UK" tvg-country="uk" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9026",Vevo Pop UK
+#EXTINF:-1 tvg-id="nx-vevo-pop-uk.uk" tvg-name="Vevo Pop UK" tvg-country="uk" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/music.png" tvg-chno="9027",Vevo Pop UK
 https://d2n3779oy6efpi.cloudfront.net/playlist.m3u8
-#EXTINF:-1 tvg-id="DEBC21000022L" tvg-name="Vevo Schlager Pop" tvg-country="de" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-vevo-schlager-pop.de" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBC21000022L_20250107T024438SQUARE.png" tvg-chno="9027",Vevo Schlager Pop
+#EXTINF:-1 tvg-id="DEBC21000022L" tvg-name="Vevo Schlager Pop" tvg-country="de" group-title="موزیک انگلیسی و سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-vevo-schlager-pop.de" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/DEBC21000022L_20250107T024438SQUARE.png" tvg-chno="9028",Vevo Schlager Pop
 https://amg00056-amg00056c15-rakuten-it-3241.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-name="VH1+ Back to 90's – Pluto TV" tvg-logo="https://i.imgur.com/vGgh3cs.png" group-title="موزیک انگلیسی و سایر" tvg-id="6552085aab05240008b05f6c" tvg-chno="2737",VH1+ Back to 90's – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6552085aab05240008b05f6c/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
@@ -793,7 +795,7 @@ https://hls-tvsoyuz.cdnvideo.ru/tvsoyuz2/muzsoyuz.6fw0-58xp-acts-esy0/playlist.m
 https://jmp2.uk/plu-62ba60f059624e000781c436.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="5f4d86f519358a00072b978e" tvg-logo="https://i.imgur.com/KoGko6M.png" tvg-country="us" tvg-language="en" x-original-tvg-id="90sThrowback.us" tvg-chno="2161",90s Throwback (Pluto TV)
 https://jmp2.uk/plu-5f4d86f519358a00072b978e.m3u8
-#EXTINF:-1 tvg-id="nx-allhiphop.us" tvg-name="AllHipHop" tvg-country="us" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9028",AllHipHop (720p)
+#EXTINF:-1 tvg-id="nx-allhiphop.us" tvg-name="AllHipHop" tvg-country="us" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9029",AllHipHop (720p)
 https://stream.ads.ottera.tv/cl/261226dcnoogqn533c73bth6t0/1280x720_2300000_0_f.m3u8?i=475_11877
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="BETThrowbacks.us" tvg-logo="https://images.pluto.tv/channels/61326275b3c86a00078e4833/colorLogoSVG_1759340008909.svg" tvg-country="us" tvg-language="en" tvg-chno="2162",BET Throwbacks
 https://jmp2.uk/plu-61326275b3c86a00078e4833.m3u8
@@ -813,7 +815,7 @@ https://sdn-global-live-streaming-packager-cache.3qsdn.com/65183/65183_264_live.
 https://d3ds1by45rawr2.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-urfx2cvmasxg7/904e7b0a-a218-4fd4-8544-c6c70c81596f/3.m3u8
 #EXTINF:-1 tvg-id="ITBC11000108G" group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBC11000108G_20241022T051632SQUARE.png" tvg-chno="2173",Hip Hop TV (Italy) (720p)
 https://9ea6ba0f84904cf4b17433f6a489638b.mediatailor.us-east-1.amazonaws.com/v1/manifest/0fb304b2320b25f067414d481a779b77db81760d/Samsung-it_HipHopTV/be75a706-c42f-4c9f-b2fc-ac16054c659c/2.m3u8
-#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9029",HIPTV (1080p)
+#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9030",HIPTV (1080p)
 https://stream.ads.ottera.tv/playlist.m3u8?content_livestream=1&network_id=16993
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="LamoreRockShowWebTV.br@SD" tvg-logo="https://www.lamorerockshowwebtv.com.br/wp-content/uploads/2024/11/logo_rockshow.avif" tvg-country="br" tvg-language="pt" tvg-chno="2174",Lamore Rock Show WebTV (720p)
 https://a.cdni.live/rodrigo2364/rodrigo2364/playlist.m3u8
@@ -881,43 +883,43 @@ https://lotus.stingray.com/manifest/ose-101ads-montreal/samsungtvplus/master.m3u
 https://lotus.stingray.com/manifest/classica-cla008-montreal/samsungtvplus/ab2001ec-760a-3ffc-94e5-f8a15e702859/5711200/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayDJAZZ.ca@SD" tvg-name="Stingray DJAZZ" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stingray_Djazz.png/960px-Stingray_Djazz.png" tvg-chno="2217",Stingray DJAZZ (1080p)
 https://lotus.stingray.com/manifest/djazz-djaads-montreal/samsungtvplus/73e02e1d-5121-3c33-b4f9-5fe1cc759880/5711200/manifest.m3u8
-#EXTINF:-1 tvg-id="StingrayEverything80s.ca@SD" tvg-name="Stingray Everything '80s" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" tvg-logo="https://i.imgur.com/6E3wYrb.png" tvg-chno="9030",Stingray Everything '80s (1080p)
+#EXTINF:-1 tvg-id="StingrayEverything80s.ca@SD" tvg-name="Stingray Everything '80s" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" tvg-logo="https://i.imgur.com/6E3wYrb.png" tvg-chno="9031",Stingray Everything '80s (1080p)
 https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/82f53b7b-ca5e-3494-9844-c2faca0e2ad7/1790800/manifest.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Stingray.Flashback.’70s.ca2" tvg-logo="https://i.imgur.com/jf5C9QF.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="StingrayFlashback70s.ca" tvg-chno="2218",Stingray Flashback 70s (1080p)
 https://lotus.stingray.com/manifest/ose-115ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-franco-retro.ca" tvg-name="Stingray Franco Retro" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA29000139Y_20260421T140658SQUARE.png" tvg-chno="9031",Stingray Franco Retro (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-franco-retro.ca" tvg-name="Stingray Franco Retro" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA29000139Y_20260421T140658SQUARE.png" tvg-chno="9032",Stingray Franco Retro (1080p)
 https://lotus.stingray.com/manifest/ose-043ads-montreal/samsungtvplus/91eb8347-9be9-3f45-8d5b-bcd47e961ce0/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayGreatestHits.ca@Poland" tvg-name="Stingray Greatest Hits" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="2219",Stingray Greatest Hits
 https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883053
-#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="StingrayGreatestHits.ca" tvg-country="ca" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9032",Stingray Greatest Hits (Rakuten (1080p)
+#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="StingrayGreatestHits.ca" tvg-country="ca" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9033",Stingray Greatest Hits (Rakuten (1080p)
 https://d39g1vxj2ef6in.cloudfront.net/v1/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/8a0fce44-4046-466c-9d13-29bc04a9ab37/1.m3u8
 #EXTINF:-1 tvg-id="USBD3500010MT" group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3500010MT_20260421T141910SQUARE.png" tvg-chno="2220",Stingray Hip Hop (US) (1080p)
 https://d3hshmhqto4yaq.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-mhdilgoozwwjb/19943c2d-bfcf-4dcf-ba94-78410de67817/1.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-hip-hop-r-b.ca" tvg-name="Stingray Hip Hop R&B" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3500010MT_20260421T141910SQUARE.png" tvg-chno="9033",Stingray Hip Hop R&B (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-hip-hop-r-b.ca" tvg-name="Stingray Hip Hop R&B" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD3500010MT_20260421T141910SQUARE.png" tvg-chno="9034",Stingray Hip Hop R&B (1080p)
 https://lotus.stingray.com/manifest/ose-133ads-montreal/samsungtvplus/f0ddd223-c745-3962-8e7b-b9ba58b428a0/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-italo-disco.ca" tvg-name="Stingray Italo Disco" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9034",Stingray Italo Disco (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-italo-disco.ca" tvg-name="Stingray Italo Disco" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9035",Stingray Italo Disco (1080p)
 https://lotus.stingray.com/manifest/ose-311ads-montreal/samsungtvplus/addb4957-0cf2-3bfa-a7fa-d7d1ac3b91dc/1656002/manifest.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Stingray.Jukebox.Oldies.ca2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="StingrayJukeboxOldies.ca" tvg-chno="2221",Stingray Jukebox Oldies (1080p)
 https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="US4700003DP" tvg-logo="https://provider-static.plex.tv/epg/cms/production/a28301e1-00c2-4783-9a44-1e822be96cb9/11810_MMS_Plex-TV_Channel-Logo_1500x1000_V01-Color-Rev.png" tvg-country="ca" tvg-language="en" x-original-tvg-id="MovieMusicbyStingray.ca" tvg-chno="2222",Stingray Movie Music (1080p)
 https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-nostalgie.ca" tvg-name="Stingray Nostalgie" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA2900017MW_20250630T232945SQUARE.png" tvg-chno="9035",Stingray Nostalgie (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-nostalgie.ca" tvg-name="Stingray Nostalgie" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/CA2900017MW_20250630T232945SQUARE.png" tvg-chno="9036",Stingray Nostalgie (1080p)
 https://lotus.stingray.com/manifest/ose-014ads-montreal/samsungtvplus/e7a41efb-b739-33f1-bb60-830bdd2d9628/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="Stingray.Nothin’.but.’90s.ca2" tvg-name="Stingray Nothin' But 90s" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" tvg-logo="https://i.imgur.com/Tq3I0po.png" x-original-tvg-id="StingrayNothinBut90s.ca@SD" tvg-chno="2223",Stingray Nothin' But 90s (1080p)
 https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/f5102ca4-edd7-30ac-a357-877f60db023b/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="USBD35000149S" group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBD35000149S_20260421T143145SQUARE.png" tvg-chno="2224",Stingray Nothin' But 90s (US)
 https://jmp2.uk/stvp-USBD35000149S
-#EXTINF:-1 tvg-id="nx-stingray-pop-mexicano-80s.ca" tvg-name="Stingray Pop Mexicano 80s" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://images.pluto.tv/channels/6a73b9032cf3064bdf7d3b4e/colorLogoPNG_1788558035360.png" tvg-chno="9036",Stingray Pop Mexicano 80s (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-pop-mexicano-80s.ca" tvg-name="Stingray Pop Mexicano 80s" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://images.pluto.tv/channels/6a73b9032cf3064bdf7d3b4e/colorLogoPNG_1788558035360.png" tvg-chno="9037",Stingray Pop Mexicano 80s (1080p)
 https://lotus.stingray.com/manifest/ose-218ads-montreal/samsungtvplus/b7dcbe5d-8a30-3d55-97de-deeb4c42aa83/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-reggaeton.ca" tvg-name="Stingray Reggaeton" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9037",Stingray Reggaeton (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-reggaeton.ca" tvg-name="Stingray Reggaeton" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9038",Stingray Reggaeton (1080p)
 https://lotus.stingray.com/manifest/ose-176ads-montreal/samsungtvplus/a11d2ee3-df83-31bf-a5e2-67742785ac65/1790800/manifest.m3u8
 #EXTINF:-1 tvg-id="StingrayRememberthe80s.ca@Poland" tvg-name="Stingray Remember the 80s" tvg-country="ca" tvg-language="en" tvg-logo="https://i.imgur.com/duwc8E8.png" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="2693",Stingray Remember the 80s
 https://d39g1vxj2ef6in.cloudfront.net/v1/master/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod-rakuten-stitched/master.m3u8?ads.xumo_channelId=88883071
-#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="StingrayRockAlternative.ca" tvg-logo="https://i.imgur.com/mt8ulVX.png" tvg-country="ca" tvg-language="en" tvg-chno="9038",Stingray Rock Alternative (1080p)
+#EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="StingrayRockAlternative.ca" tvg-logo="https://i.imgur.com/mt8ulVX.png" tvg-country="ca" tvg-language="en" tvg-chno="9039",Stingray Rock Alternative (1080p)
 https://lotus.stingray.com/manifest/ose-102ads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-id="StingraySoulStorm.ca@SD" tvg-name="Stingray Soul Storm" tvg-country="ca" tvg-language="en" group-title="موزیک راک و کلاسیک" tvg-logo="https://i.imgur.com/dU1KC3f.png" tvg-chno="2225",Stingray Soul Storm (1080p)
 https://lotus.stingray.com/manifest/ose-134ads-montreal/samsungtvplus/33357341-efb9-3b26-b81b-f78a0f4b7617/1790800/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-stingray-y2k.ca" tvg-name="Stingray Y2K" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9039",Stingray Y2K (1080p)
+#EXTINF:-1 tvg-id="nx-stingray-y2k.ca" tvg-name="Stingray Y2K" tvg-country="ca" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9040",Stingray Y2K (1080p)
 https://lotus.stingray.com/manifest/ose-232ads-montreal/samsungtvplus/b5ea7995-b9f5-30f8-9193-c7de60a4c2b7/1790800/manifest.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="SUMtvEnglish.us@SD" tvg-logo="https://i.imgur.com/hp1rJjX.png" tvg-country="us" tvg-language="en" tvg-chno="2226",SUMtv English (1080p)
 https://bozztv.com/uni10rtmp/ssstv1-cdn/smil:ssstv1web.smil/playlist.m3u8
@@ -931,7 +933,7 @@ https://jmp2.uk/plu-69ef54f3c700cf0140272def.m3u8
 https://jmp2.uk/plu-69ef55c3b80e144b55d74e36.m3u8
 #EXTINF:-1 tvg-id="69ef5682980899a9edf1a884" group-title="موزیک راک و کلاسیک" tvg-logo="https://images.pluto.tv/channels/69ef5682980899a9edf1a884/colorLogoPNG_1779094988172.png" tvg-chno="2231",That's Rock (720p)
 https://jmp2.uk/plu-69ef5682980899a9edf1a884.m3u8
-#EXTINF:-1 tvg-id="nx-the-breakfast-club-on-iheartradio.us" tvg-name="The Breakfast Club on iHeartRadio" tvg-country="us" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9040",The Breakfast Club on iHeartRadio (1080p)
+#EXTINF:-1 tvg-id="nx-the-breakfast-club-on-iheartradio.us" tvg-name="The Breakfast Club on iHeartRadio" tvg-country="us" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9041",The Breakfast Club on iHeartRadio (1080p)
 https://aegis-cloudfront-1.tubi.video/94121431-038e-4a12-9634-3978765cde03/1080p/index.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="TraceUK.uk" tvg-logo="https://a.jsrdn.com/hls/23073/trace-uk/logo_20240627_183320_70.png" tvg-country="uk" tvg-language="en" tvg-chno="2232",Trace UK (Samsung TV+) (720p)
 https://d2l4tng0wskzvn.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-i4w0aagbo260c/56ce726d-1bf2-4e12-a9bf-676f085803fe/3.m3u8
@@ -941,15 +943,15 @@ https://jmp2.uk/stvp-DEBA3300030O1
 https://jmp2.uk/stvp-GBBC900001SC
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Rivne1.ua@SD" tvg-logo="https://i.imgur.com/ytz7jYV.png" tvg-country="ua" tvg-language="uk" tvg-chno="2235",TV Rivne 1 (720p)
 https://cdn1.live-tv.cloud/rivne1/rivne1-abr/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-70s-80s.uk" tvg-name="Vevo '70s & '80s" tvg-country="uk" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD1900009UD_20250107T030827SQUARE.png" tvg-chno="9041",Vevo '70s & '80s
+#EXTINF:-1 tvg-id="nx-vevo-70s-80s.uk" tvg-name="Vevo '70s & '80s" tvg-country="uk" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBD1900009UD_20250107T030827SQUARE.png" tvg-chno="9042",Vevo '70s & '80s
 https://d38e11bvtr8xdq.cloudfront.net/Vevo70sand80s_GB.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Vevo70s.us" tvg-logo="https://images.pluto.tv/channels/5f32f26bcd8aea00071240e5/featuredImage.jpg" tvg-country="us" tvg-language="en" tvg-chno="2236",Vevo '70s (Samsung TV+)
 https://jmp2.uk/stvp-USBD300011KQ
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Vevo80s.us" tvg-logo="https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg" tvg-country="us" tvg-language="en" tvg-chno="2237",Vevo '80s (Samsung TV+)
 https://jmp2.uk/stvp-USBD300012YC
-#EXTINF:-1 tvg-id="nx-vevo-90s-00s.uk" tvg-name="Vevo '90s & '00s" tvg-country="uk" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC2100002HP_20250107T025831SQUARE.png" tvg-chno="9042",Vevo '90s & '00s
+#EXTINF:-1 tvg-id="nx-vevo-90s-00s.uk" tvg-name="Vevo '90s & '00s" tvg-country="uk" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/GBBC2100002HP_20250107T025831SQUARE.png" tvg-chno="9043",Vevo '90s & '00s
 https://d1cj21il6keqa2.cloudfront.net/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-90s-00s-italy.it" tvg-name="Vevo '90s & '00s Italy" tvg-country="it" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBC210000200_20241022T043924SQUARE.png" tvg-chno="9043",Vevo '90s & '00s Italy
+#EXTINF:-1 tvg-id="nx-vevo-90s-00s-italy.it" tvg-name="Vevo '90s & '00s Italy" tvg-country="it" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/ITBC210000200_20241022T043924SQUARE.png" tvg-chno="9044",Vevo '90s & '00s Italy
 https://amg00056-amg00056c12-rakuten-it-3240.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Vevo90s.us" tvg-logo="https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg" tvg-country="us" tvg-language="en" tvg-chno="2238",Vevo '90s (Samsung TV+)
 https://jmp2.uk/stvp-USBD3000133M
@@ -959,7 +961,7 @@ https://jmp2.uk/stvp-USBD120002431
 https://jmp2.uk/stvp-USBB4400015F5
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/US400006630_20260117T020414SQUARE.png" tvg-id="US400006630" tvg-chno="2241",Vevo Country Rewind (1080p)
 https://dtpafgv4jlncv.cloudfront.net/mt/rsu/v1/channel/AZlegsFKILvcvwCBYqT4vQ-V2/index.m3u8
-#EXTINF:-1 tvg-id="nx-vevo-hip-hop-r-b.uk" tvg-name="Vevo Hip Hop & R&B" tvg-country="uk" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9044",Vevo Hip Hop & R&B
+#EXTINF:-1 tvg-id="nx-vevo-hip-hop-r-b.uk" tvg-name="Vevo Hip Hop & R&B" tvg-country="uk" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9045",Vevo Hip Hop & R&B
 https://d7i20u8nlyf1b.cloudfront.net/VevoHipHopRB_GB.m3u8
 #EXTINF:-1 tvg-id="FRBC2100002JA" group-title="موزیک راک و کلاسیک" tvg-logo="https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/FRBC2100002JA_20241015T040410SQUARE.png" tvg-chno="2242",Vevo Hip-Hop & R&B (France) (1080p)
 https://d31hrnaw6zz2g.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-2ueaswgl25hs2/bdcda46b-f53e-4ed6-9e79-6e1a041640a6/3.m3u8
@@ -969,7 +971,7 @@ https://amg00056-amg00056c26-rakuten-uk-3236.playouts.now.amagi.tv/playlist.m3u8
 https://d3u48a5ty6r7sm.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-pli9rs644m41i/2d9d1fef-703a-40b1-8c13-b3470a820c5b/3.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="Vevo.Hip-Hop.us2" tvg-logo="https://i.imgur.com/Lbc9cYw.png" tvg-country="us" tvg-language="en" x-original-tvg-id="VevoHipHop.us" tvg-chno="2245",Vevo Hip-Hop (US)
 https://jmp2.uk/stvp-USBC3600002EK
-#EXTINF:-1 tvg-id="nx-vevo-hip-hop-et-rnb.fr" tvg-name="Vevo Hip-Hop et RnB" tvg-country="fr" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9045",Vevo Hip-Hop et RnB
+#EXTINF:-1 tvg-id="nx-vevo-hip-hop-et-rnb.fr" tvg-name="Vevo Hip-Hop et RnB" tvg-country="fr" group-title="موزیک راک و کلاسیک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/rock.png" tvg-chno="9046",Vevo Hip-Hop et RnB
 https://amg00056-amg00056c14-rakuten-fr-3244.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevohiphopandrbfr-rakutenfr/playlist.m3u8
 #EXTINF:-1 group-title="موزیک راک و کلاسیک" tvg-id="VevoRB.us" tvg-logo="https://images.pluto.tv/channels/5da0d83f66c9700009b96d0e/featuredImage.jpg" tvg-country="us" tvg-language="en" tvg-chno="2246",Vevo R&B (Samsung TV+)
 https://jmp2.uk/stvp-USBC3900009K5
