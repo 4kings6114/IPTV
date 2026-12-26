@@ -128,7 +128,8 @@ class MainActivity : ComponentActivity() {
     private val pendingOpenCatchupQueue = MutableStateFlow(false)
 
     private fun isBiometricAvailable(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        // canAuthenticate(int) needs API 30; the prompt itself works from API 28.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
         return runCatching {
             val manager = getSystemService(android.hardware.biometrics.BiometricManager::class.java)
             manager?.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK) ==

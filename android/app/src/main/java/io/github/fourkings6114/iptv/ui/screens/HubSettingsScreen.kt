@@ -1196,8 +1196,8 @@ fun HubSettingsScreen(
                     ToggleRow(
                         title = tr("بازگشایی با اثر انگشت/چهره", "Unlock with Biometrics"),
                         subtitle = tr(
-                            "در صورت پشتیبانی دستگاه (اندروید ۱۰ به بالا) در صفحه قفل نمایش داده می‌شود",
-                            "Shown on the lock screen when the device supports it (Android 10+)",
+                            "در صورت پشتیبانی دستگاه (اندروید ۱۱ به بالا) در صفحه قفل نمایش داده می‌شود",
+                            "Shown on the lock screen when the device supports it (Android 11+)",
                         ),
                         checked = s.appLockBiometricEnabled,
                         onCheckedChange = onSetAppLockBiometricEnabled,
