@@ -171,6 +171,7 @@
         icon: cleanText(item.stream_icon, 600),
         number: /^\d{1,6}$/.test(String(item.num)) ? Number(item.num) : null,
         archive: item.tv_archive === 1 || item.tv_archive === '1' || item.tv_archive === true,
+        archiveDuration: /^\d{1,5}$/.test(String(item.tv_archive_duration)) ? Number(item.tv_archive_duration) : 0,
       });
     }
     return { channels };
@@ -295,6 +296,46 @@
     return lines.join('\n') + '\n';
   }
 
+  // Catch-up (archive): a finished programme plays through the channel's
+  // archive window with the usual utc/lutc query. The start is clamped to the
+  // advertised archive duration so very old picks fall back to nothing.
+  function buildCatchupUrls(serverUrl, username, password, streamId, startEpoch, endEpoch, archiveHours, nowEpoch) {
+    const base = normalizeServerUrl(serverUrl);
+    const id = cleanText(streamId, 20).replace(/[^0-9]/g, '');
+    const start = Math.round(Number(startEpoch));
+    const end = Math.round(Number(endEpoch));
+    const now = Math.round(Number(nowEpoch) || 0);
+    if (!base || !username || !password || !id || Number(id) <= 0) return [];
+    if (!Number.isFinite(start) || start <= 0) return [];
+    if (!Number.isFinite(now) || now <= 0) return [];
+    const hours = Number(archiveHours) > 0 ? Number(archiveHours) : 0;
+    const clampedStart = hours > 0 ? Math.max(start, now - Math.floor(hours * 3600)) : start;
+    let clampedEnd = Number.isFinite(end) && end > clampedStart ? end : now;
+    clampedEnd = Math.min(clampedEnd, now);
+    if (clampedEnd - clampedStart < 30) return []; // nothing meaningful left in the archive window
+    const creds = encodeURIComponent(String(username)) + '/' + encodeURIComponent(String(password));
+    const query = 'utc=' + clampedStart + '&lutc=' + clampedEnd;
+    return [
+      base + '/live/' + creds + '/' + id + '.m3u8?' + query,
+      base + '/live/' + creds + '/' + id + '.ts?' + query,
+    ];
+  }
+
+  // Session-only key for a catch-up playback; never persisted.
+  function catchupChannelKey(accountId, streamId, startEpoch, endEpoch) {
+    return 'xtcu:' + String(accountId) + ':' + String(streamId) + ':' +
+      Math.round(Number(startEpoch) || 0) + ':' + Math.round(Number(endEpoch) || 0);
+  }
+
+  function parseCatchupChannelKey(key) {
+    const parts = String(key || '').split(':');
+    if (parts.length !== 5 || parts[0] !== 'xtcu') return null;
+    if (!/^xt_[0-9a-z]{3,14}$/.test(parts[1])) return null;
+    if (!/^[0-9]{1,12}$/.test(parts[2]) || Number(parts[2]) <= 0) return null;
+    if (!/^[0-9]{1,12}$/.test(parts[3]) || !/^[0-9]{1,12}$/.test(parts[4])) return null;
+    return { accountId: parts[1], streamId: parts[2], startEpoch: Number(parts[3]), endEpoch: Number(parts[4]) };
+  }
+
   // Favorites/recents/restart keep working for on-demand items because the
   // channel object is rebuilt from a stable key.
   function vodChannelKey(accountId, kind, itemId) {
@@ -325,6 +366,9 @@
     buildLiveUrls,
     buildMovieUrl,
     buildEpisodeUrl,
+    buildCatchupUrls,
+    catchupChannelKey,
+    parseCatchupChannelKey,
     parseJsonResponse,
     classifyAuthResponse,
     categoryMap,

@@ -77,7 +77,7 @@ test('live catalog normalization keeps one entry per stream with category names'
   assert.equal(result.channels.length, 2);
   assert.deepEqual(result.channels[0], {
     streamId: '10', name: 'SS Sport 1', categoryId: '1', category: 'sport HD',
-    epgId: 'ss1.tv', icon: 'http://i/1.png', number: 5, archive: true,
+    epgId: 'ss1.tv', icon: 'http://i/1.png', number: 5, archive: true, archiveDuration: 0,
   });
   assert.equal(result.channels[1].category, 'Xtream');
 });

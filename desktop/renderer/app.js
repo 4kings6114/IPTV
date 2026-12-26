@@ -629,6 +629,20 @@
       vodClose: 'بستن',
       vodLoadFailed: 'دریافت کتابخانه ناموفق بود.',
       vodNotAvailable: 'ابتدا از دکمهٔ «افزودن حساب Xtream» حساب خود را اضافه کنید.',
+      globalSearch: 'جست‌وجوی همه‌جا',
+      globalSearchTitle: 'جست‌وجوی سراسری',
+      globalSearchHint: 'حداقل دو حرف بنویسید؛ کانال، فیلم و سریال با هم جست‌وجو می‌شوند.',
+      globalSearchNoResults: 'نتیجه‌ای پیدا نشد.',
+      globalSearchChannels: 'کانال‌ها',
+      globalSearchClose: 'بستن',
+      catchupTitle: 'تماشای برنامه‌های گذشته (آرشیو)',
+      recordingNoChannel: 'اول کانالی را انتخاب کنید.',
+      recordingsTitle: 'ضبط',
+      recordingsHint: 'ضبط مستقل از پخش در پوشهٔ Videos\\4KingsTV-Recordings ذخیره می‌شود. با ⏺ روی پخش‌کننده شروع و متوقف می‌شود؛ در فهرست یادآورها هم می‌توانید «ضبط» را روشن کنید تا کل برنامه خودکار ضبط شود. حداکثر ۴ ساعت یا ۸ گیگابایت برای هر ضبط.',
+      openRecordingsFolder: 'باز کردن پوشهٔ ضبط‌ها',
+      reminderRecordOff: '⏺ ضبط',
+      reminderRecordOn: '⏺ در حال ضبط خودکار',
+      reminderRecordTitle: 'در زمان پخش برنامه، به‌صورت خودکار ضبط شود',
     },
     en: {
       library: 'Library',
@@ -1069,6 +1083,20 @@
       vodClose: 'Close',
       vodLoadFailed: 'Could not load the library.',
       vodNotAvailable: 'Add your account first, using the "Add Xtream account" button.',
+      globalSearch: 'Search everywhere',
+      globalSearchTitle: 'Global search',
+      globalSearchHint: 'Type at least two characters; channels, movies and series are searched together.',
+      globalSearchNoResults: 'Nothing found.',
+      globalSearchChannels: 'Channels',
+      globalSearchClose: 'Close',
+      catchupTitle: 'Watch past programmes (archive)',
+      recordingNoChannel: 'Select a channel first.',
+      recordingsTitle: 'Recording',
+      recordingsHint: 'Recordings are saved to Videos\\4KingsTV-Recordings, independent of playback. Start and stop with ⏺ on the player; reminders can be flagged to record a whole programme automatically. Each recording is capped at 4 hours or 8 GiB.',
+      openRecordingsFolder: 'Open recordings folder',
+      reminderRecordOff: '⏺ Record',
+      reminderRecordOn: '⏺ Auto-recording',
+      reminderRecordTitle: 'Record this programme automatically while it airs',
     },
   };
 
@@ -1207,6 +1235,7 @@
     xtreamCatalogByAccount: new Map(), // accId -> {ts,live,movies,series,cats}
     xtreamSeriesInfoCache: new Map(),  // accId+seriesId -> {ts, info}
     vodResumePending: null,      // {key,pos,tries} while a VOD item is heading to its saved position
+    recording: { active: false, channelKey: '', channelName: '', sourceIndex: -1, startedAt: 0, file: '', reminderId: '', kind: '' }, // session-only
   };
 
   // ---------------------------------------------------------------------------
@@ -1405,6 +1434,20 @@
     xtreamModalCancel: $('xtreamModalCancel'),
     xtreamModalOk: $('xtreamModalOk'),
     btnXtreamVod: $('btnXtreamVod'),
+    btnGlobalSearch: $('btnGlobalSearch'),
+    globalSearchModal: $('globalSearchModal'),
+    globalSearchTitle: $('globalSearchTitle'),
+    globalSearchBackdrop: $('globalSearchBackdrop'),
+    globalSearchInput: $('globalSearchInput'),
+    globalSearchChannels: $('globalSearchChannels'),
+    globalSearchVod: $('globalSearchVod'),
+    globalSearchEmpty: $('globalSearchEmpty'),
+    globalSearchClose: $('globalSearchClose'),
+    btnRecord: $('btnRecord'),
+    recordingStatusCard: $('recordingStatusCard'),
+    recordingStatusText: $('recordingStatusText'),
+    btnRecordingToggle: $('btnRecordingToggle'),
+    btnOpenRecordingsFolder: $('btnOpenRecordingsFolder'),
     vodModal: $('vodModal'),
     vodModalBackdrop: $('vodModalBackdrop'),
     vodAccountSelect: $('vodAccountSelect'),
@@ -3173,9 +3216,54 @@
     const channels = [];
     const byKey = new Map(); // key -> channel
     const byId = new Map();   // stableId -> [keys]
-    const byName = new Map(); // nameKey -> [keys]
+    const byName = new Map(); // mirror nameKey -> [keys]
     const byChno = new Map(); // number -> [keys]
     const seenKeys = new Set();
+
+    // Android treats resolution-only suffixes as alternatives, but keeps
+    // regional feeds such as @East and @West distinct. These helpers are for
+    // mirror lookup only: the persisted channel keys below still use stableId
+    // and nameKey exactly as before.
+    const qualityVariant = /^(?:sd|hd|fhd|uhd|4k|\d{3,4}p)$/i;
+
+    function mirrorStableId(raw) {
+      const value = String(raw || '').trim().toLowerCase();
+      if (!value) return '';
+      const at = value.indexOf('@');
+      const base = at >= 0 ? value.slice(0, at) : value;
+      const variant = at >= 0 ? value.slice(at + 1).trim() : '';
+      const normalizedBase = stableId(base).replace(/\.gb$/, '.uk');
+      if (!normalizedBase || !variant || qualityVariant.test(variant)) return normalizedBase;
+      const normalizedVariant = stableId(variant);
+      return normalizedVariant ? `${normalizedBase}@${normalizedVariant}` : normalizedBase;
+    }
+
+    function hasRegionalVariant(raw) {
+      const value = String(raw || '').trim().toLowerCase();
+      const at = value.indexOf('@');
+      if (at < 0) return false;
+      const variant = value.slice(at + 1).trim();
+      return !!variant && !qualityVariant.test(variant);
+    }
+
+    function hasRegionalIdentity(entry) {
+      return hasRegionalVariant(entry.tvgId) || hasRegionalVariant(entry.originalTvgId);
+    }
+
+    function mirrorNameKey(name) {
+      const original = String(name || '').trim();
+      let cleaned = original.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+      let previous;
+      do {
+        previous = cleaned;
+        cleaned = cleaned.replace(
+          /\s*(?:\[(?:جایگزین|backup|alt|geo-blocked|not 24\/7)[^\]]*\]|\((?:2160p|1080p|720p|576p|480p|360p|4k|uhd|fhd|hd|sd)[^)]*\))/gi,
+          '',
+        ).trim();
+      } while (cleaned !== previous);
+      // Android folds punctuation and spacing when comparing mirror names.
+      return nameKey(cleaned || original).replace(/[^\p{L}\p{N}]+/gu, '');
+    }
 
     function addIndex(map, k, v) {
       if (!k) return;
@@ -3214,17 +3302,21 @@
       channels.push(channel);
       byKey.set(key, channel);
 
-      const sid = stableId(entry.tvgId);
-      const osid = stableId(entry.originalTvgId);
+      const sid = mirrorStableId(entry.tvgId);
+      const osid = mirrorStableId(entry.originalTvgId);
       if (sid) addIndex(byId, sid, key);
       if (osid && osid !== sid) addIndex(byId, osid, key);
-      if (nk && nk.length >= 3) addIndex(byName, nk, key);
+      const mirrorNk = mirrorNameKey(entry.name);
+      if (mirrorNk && mirrorNk.length >= 3) addIndex(byName, mirrorNk, key);
+      // Keep the old name index as a fallback for names whose punctuation was
+      // normalized differently by older Desktop playlists.
+      if (nk && nk.length >= 3 && nk !== mirrorNk) addIndex(byName, nk, key);
       if (Number.isFinite(entry.number)) addIndex(byChno, entry.number, key);
     });
 
     function resolveTargets(entry) {
-      const sid = stableId(entry.tvgId);
-      const osid = stableId(entry.originalTvgId);
+      const sid = mirrorStableId(entry.tvgId);
+      const osid = mirrorStableId(entry.originalTvgId);
       const idMatches = [...new Set([...(byId.get(sid) || []), ...(byId.get(osid) || [])])];
       if (idMatches.length > 0) {
         if (Number.isFinite(entry.number) && idMatches.length > 1) {
@@ -3234,11 +3326,23 @@
         }
         return idMatches;
       }
-      const nk = nameKey(entry.name);
-      if (Number.isFinite(entry.number) && nk.length >= 3) {
+      const mirrorNk = mirrorNameKey(entry.name);
+      const legacyNk = nameKey(entry.name);
+      const nameKeys = [...new Set([mirrorNk, legacyNk])].filter(nk => nk && nk.length >= 3);
+      if (Number.isFinite(entry.number) && nameKeys.length) {
         const chnoMatches = byChno.get(entry.number) || [];
-        const nameMatches = new Set(byName.get(nk) || []);
-        const both = chnoMatches.filter(k => nameMatches.has(k));
+        const nameMatches = new Set();
+        for (const nk of nameKeys) {
+          for (const key of byName.get(nk) || []) nameMatches.add(key);
+        }
+        // A regional feed must match its own ID. Never let the name/number
+        // fallback collapse @East, @West, or another distinct regional feed
+        // into the base channel (or into one another).
+        const both = chnoMatches.filter(key => {
+          if (!nameMatches.has(key) || hasRegionalIdentity(entry)) return false;
+          const target = byKey.get(key);
+          return target && !hasRegionalIdentity(target);
+        });
         if (both.length > 0) return both;
       }
       return [];
@@ -4611,6 +4715,34 @@
   let channelLookupSource = null;
   let channelLookup = new Map();
 
+  function xtreamMetadataForSavedChannel(channel) {
+    if (!channel || channel.isXtream !== true) return {};
+    const streamId = String(channel.xtreamStreamId || '').replace(/[^0-9]/g, '');
+    if (!streamId || Number(streamId) <= 0) return {};
+    const duration = Number(channel.xtreamArchiveDuration);
+    return {
+      isXtream: true,
+      xtreamStreamId: streamId,
+      xtreamArchive: channel.xtreamArchive === true,
+      xtreamArchiveDuration: Number.isFinite(duration) ? Math.max(0, Math.min(24 * 365, Math.round(duration))) : 0,
+    };
+  }
+
+  function applyXtreamMetadata(target, channel) {
+    const metadata = xtreamMetadataForSavedChannel(channel);
+    let changed = false;
+    for (const field of ['isXtream', 'xtreamStreamId', 'xtreamArchive', 'xtreamArchiveDuration']) {
+      const next = metadata[field];
+      if (next === undefined) {
+        if (Object.prototype.hasOwnProperty.call(target, field)) { delete target[field]; changed = true; }
+      } else if (target[field] !== next) {
+        target[field] = next;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function getChannelByKey(key) {
     if (!key) return null;
     // Rebuild only when the catalog array is replaced. A cached index avoids
@@ -4638,6 +4770,7 @@
         logoUrl: fav.logoUrl || '',
         quality: fav.quality || '',
         sources: fav.sources,
+        ...xtreamMetadataForSavedChannel(fav),
       };
     }
     // Search in recent
@@ -4657,6 +4790,7 @@
         logoUrl: rec.logoUrl || '',
         quality: rec.quality || '',
         sources: rec.sources,
+        ...xtreamMetadataForSavedChannel(rec),
       };
     }
     // Xtream on-demand items (movies/series episodes) live outside the channel catalog.
@@ -5305,6 +5439,9 @@
           isHls: useHls,
           hlsSupported,
           libVlcAvailable: !!libVlcAvailable,
+          // Matroska/MPEG-TS files always fail in the browser engine first;
+          // start libVLC directly instead of going through the error round-trip.
+          directFileNeedsVlc: enginePolicy.directFilePrefersLibVlc(url),
         })
       : (opts.forceNativeFallback ? 'html5-native' : (hlsSupported ? 'hls.js' : 'html5-native'));
     setActivePlaybackEngine(initialEngine);
@@ -6201,6 +6338,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function toggleFavoriteByKey(key) {
     const ch = getChannelByKey(key);
     if (!ch) return;
+    // A catch-up playback is tied to one past programme; it must not enter favorites.
+    if (ch.isCatchup) { showToast(state.lang === 'fa' ? 'بازه‌های آرشیو به علاقه‌مندی‌ها اضافه نمی‌شوند.' : 'Archive windows cannot be favorited.', 'warn'); return; }
     if (state.favorites[key]) {
       delete state.favorites[key];
       showToast(t('favRemoved'));
@@ -6219,6 +6358,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         quality: ch.quality || '',
         packId: ch.packId || state.activePackId,
         sources: (ch.sources || []).slice(0, 8),
+        ...xtreamMetadataForSavedChannel(ch),
         savedAt: Date.now(),
       };
       showToast(t('favAdded'), 'good');
@@ -6259,6 +6399,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function pushRecent(channel) {
     if (!channel || !channel.key) return;
+    // Catch-up windows are session-only; recents would keep a dead utc link.
+    if (channel.isCatchup) return;
     const entry = {
       key: channel.key,
       name: channel.name,
@@ -6273,6 +6415,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       quality: channel.quality || '',
       packId: channel.packId || state.activePackId,
       sources: (channel.sources || []).slice(0, 8),
+      ...xtreamMetadataForSavedChannel(channel),
       watchedAt: Date.now(),
     };
     state.recent = [entry, ...state.recent.filter(r => r.key !== channel.key)].slice(0, 60);
@@ -6317,7 +6460,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const known = new Set(channel.sources.map(source => source.url));
       const extra = complete ? [] : (item.sources || []).slice(1).filter(source => source && !known.has(source.url));
       const next = [...channel.sources, ...extra].slice(0, 8);
-      if (JSON.stringify(next) === JSON.stringify(item.sources) && item.logoUrl === (channel.logoUrl || '')) continue;
+      const metadataChanged = applyXtreamMetadata(item, channel);
+      if (!metadataChanged && JSON.stringify(next) === JSON.stringify(item.sources) && item.logoUrl === (channel.logoUrl || '')) continue;
       item.sources = next;
       item.logoUrl = channel.logoUrl || '';
       changed = true;
@@ -6782,6 +6926,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     el.vodModalTitle.textContent = t('vodTitle');
     el.vodCloseModal.textContent = t('vodClose');
     el.vodSearch.placeholder = t('searchPlaceholder');
+    el.globalSearchTitle.textContent = '🔍 ' + t('globalSearchTitle');
+    el.globalSearchClose.textContent = t('globalSearchClose');
+    el.globalSearchInput.placeholder = t('searchPlaceholder');
+    el.globalSearchEmpty.textContent = t('globalSearchHint');
+    updateRecordingUi();
+    if (el.globalSearchModal && el.globalSearchModal.classList.contains('show')) renderGlobalSearch();
     el.overlayTitle.textContent = t('selectChannel');
     el.overlaySub.textContent = t('selectChannelSub');
 
@@ -7064,7 +7214,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         })),
         sortOrder: channels.length,
         isXtream: true,
+        xtreamStreamId: item.streamId,
         xtreamArchive: !!item.archive,
+        xtreamArchiveDuration: Number(item.archiveDuration) || 0,
       });
     }
     return channels;
@@ -7176,10 +7328,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   function getXtreamVodChannelByKey(key) {
-    const P = xtreamPolicy();
-    if (!P || !isXtreamVodKey(key)) return null;
+    // The same session index also owns synthetic catch-up channels. Resolve it
+    // before the VOD-key guard: catch-up keys deliberately use a different prefix.
     const indexed = xtreamVodChannelIndex.get(key);
     if (indexed) return indexed;
+    const P = xtreamPolicy();
+    if (!P || !isXtreamVodKey(key)) return null;
     // A saved progress record keeps «ادامهٔ تماشا» and recents working even
     // before (or without) the catalog being loaded in this session.
     const saved = state.xtreamProgress[key];
@@ -7780,6 +7934,463 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         renderXtreamVodPanel();
       });
     });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Global search: channels (current pack, favorites, recents) + Xtream movies
+  // and series in one dialog. Pure ranking lives in global-search-policy.js.
+  // ---------------------------------------------------------------------------
+  let globalSearchUi = { query: '', loadingAccounts: new Set() };
+
+  function ensureXtreamCatalogForAccount(acc) {
+    if (!acc) return Promise.resolve(null);
+    const inMemory = state.xtreamCatalogByAccount.get(acc.id);
+    if (inMemory) return Promise.resolve(inMemory);
+    return loadXtreamCatalogCache(acc.id).then(cached => {
+      if (cached && cached.catalog && !state.xtreamCatalogByAccount.get(acc.id)) {
+        state.xtreamCatalogByAccount.set(acc.id, cached.catalog);
+        return cached.catalog;
+      }
+      if (globalSearchUi.loadingAccounts.has(acc.id)) return null;
+      globalSearchUi.loadingAccounts.add(acc.id);
+      return fetchXtreamCatalog(acc).then(fresh => {
+        state.xtreamCatalogByAccount.set(acc.id, fresh);
+        acc.lastSyncAt = Date.now();
+        acc.counts = { live: fresh.live.length, movies: fresh.movies.length, series: fresh.series.length };
+        persist();
+        saveXtreamCatalogCache(acc.id, fresh);
+        return fresh;
+      }).catch(() => null).finally(() => {
+        globalSearchUi.loadingAccounts.delete(acc.id);
+      });
+    });
+  }
+
+  function collectGlobalSearchChannels(query) {
+    const P = window.GlobalSearchPolicy;
+    const normalize = value => normalizeSearchText(value);
+    const fuzzy = (q, hay) => matchesFuzzySearch(q, hay);
+    const pool = dedupeGlobalChannels();
+    return P.searchItems(pool, query, { normalize, fuzzy, limit: P.MAX_PER_SECTION });
+  }
+
+  function dedupeGlobalChannels() {
+    const seen = new Set();
+    const pool = [];
+    const push = channel => {
+      if (!channel || !channel.key || seen.has(channel.key)) return;
+      if (state.hiddenChannels[channel.key] && !state.settings.showHidden) return;
+      seen.add(channel.key);
+      pool.push(channel);
+    };
+    for (const channel of state.channels || []) push(channel);
+    for (const fav of Object.values(state.favorites || {})) push(fav);
+    for (const rec of state.recent || []) push(rec);
+    return pool;
+  }
+
+  function collectGlobalSearchVod(query) {
+    const P = window.GlobalSearchPolicy;
+    const normalize = value => normalizeSearchText(value);
+    const fuzzy = (q, hay) => matchesFuzzySearch(q, hay);
+    const movies = [];
+    const series = [];
+    for (const acc of state.xtreamAccounts || []) {
+      const catalog = state.xtreamCatalogByAccount.get(acc.id);
+      if (!catalog) continue;
+      for (const movie of catalog.movies || []) movies.push({ ...movie, accountId: acc.id, accountName: acc.name });
+      for (const item of catalog.series || []) series.push({ ...item, accountId: acc.id, accountName: acc.name });
+    }
+    return {
+      movies: P.searchItems(movies, query, { normalize, fuzzy, limit: P.MAX_PER_SECTION }),
+      series: P.searchItems(series, query, { normalize, fuzzy, limit: P.MAX_PER_SECTION }),
+    };
+  }
+
+  function renderGlobalSearch() {
+    if (!el.globalSearchModal || !el.globalSearchModal.classList.contains('show')) return;
+    const fa = state.lang === 'fa';
+    const query = globalSearchUi.query;
+    const channels = collectGlobalSearchChannels(query);
+    const vod = (state.settings.kidsMode || !(state.xtreamAccounts || []).length)
+      ? { movies: [], series: [] }
+      : collectGlobalSearchVod(query);
+    const total = channels.length + vod.movies.length + vod.series.length;
+    if (el.globalSearchEmpty) {
+      el.globalSearchEmpty.style.display = total ? 'none' : '';
+      el.globalSearchEmpty.textContent = query.trim().length < window.GlobalSearchPolicy.MIN_QUERY_LENGTH
+        ? t('globalSearchHint')
+        : t('globalSearchNoResults');
+    }
+    // Channels section
+    if (el.globalSearchChannels) {
+      el.globalSearchChannels.style.display = channels.length ? '' : 'none';
+      el.globalSearchChannels.innerHTML = (channels.length
+        ? `<div class="gs-section-title">${escapeHtml(t('globalSearchChannels'))} <span>${channels.length.toLocaleString(fa ? 'fa-IR' : 'en-US')}</span></div>`
+          + channels.map(channel => `
+            <button class="gs-row" data-gs-channel="${escapeHtml(channel.key)}">
+              <span class="gs-logo">${channel.logoUrl ? `<img src="${escapeHtml(channel.logoUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">` : '📺'}</span>
+              <span class="gs-name">${escapeHtml(channelDisplayName(channel))}</span>
+              <span class="gs-sub">${escapeHtml(displayGroupName(channel.group || ''))}</span>
+            </button>`).join('')
+        : '');
+      el.globalSearchChannels.querySelectorAll('[data-gs-channel]').forEach(row => {
+        row.addEventListener('click', () => {
+          const channel = getChannelByKey(row.getAttribute('data-gs-channel'));
+          closeGlobalSearchModal();
+          if (channel) { selectChannel(channel.key, true); }
+        });
+      });
+    }
+    // VOD sections
+    if (el.globalSearchVod) {
+      const hasVod = vod.movies.length + vod.series.length > 0;
+      el.globalSearchVod.style.display = hasVod ? '' : 'none';
+      el.globalSearchVod.innerHTML = (vod.movies.length
+        ? `<div class="gs-section-title">${escapeHtml(t('vodMovies'))} <span>${vod.movies.length.toLocaleString(fa ? 'fa-IR' : 'en-US')}</span></div>
+           <div class="gs-cards">` + vod.movies.map(movie => `
+             <button class="gs-card" data-gs-movie="${escapeHtml(movie.streamId)}" data-gs-account="${escapeHtml(movie.accountId)}" title="${escapeHtml(movie.name)}">
+               <span class="gs-poster">${movie.poster ? `<img src="${escapeHtml(movie.poster)}" alt="" loading="lazy" onerror="this.remove()">` : '🎬'}</span>
+               <span class="gs-card-name">${escapeHtml(movie.name)}</span>
+             </button>`).join('') + `</div>`
+        : '')
+        + (vod.series.length
+          ? `<div class="gs-section-title">${escapeHtml(t('vodSeries'))} <span>${vod.series.length.toLocaleString(fa ? 'fa-IR' : 'en-US')}</span></div>
+             <div class="gs-cards">` + vod.series.map(item => `
+               <button class="gs-card" data-gs-series="${escapeHtml(item.seriesId)}" data-gs-account="${escapeHtml(item.accountId)}" title="${escapeHtml(item.name)}">
+                 <span class="gs-poster">${item.poster ? `<img src="${escapeHtml(item.poster)}" alt="" loading="lazy" onerror="this.remove()">` : '📺'}</span>
+                 <span class="gs-card-name">${escapeHtml(item.name)}</span>
+               </button>`).join('') + `</div>`
+          : '');
+      el.globalSearchVod.querySelectorAll('[data-gs-movie]').forEach(card => {
+        card.addEventListener('click', () => {
+          const acc = getXtreamAccount(card.getAttribute('data-gs-account'));
+          const movie = (state.xtreamCatalogByAccount.get(acc && acc.id) || { movies: [] }).movies.find(item => item.streamId === card.getAttribute('data-gs-movie'));
+          const channel = buildXtreamMovieChannel(acc, movie);
+          closeGlobalSearchModal();
+          if (channel) playXtreamVodChannel(channel);
+        });
+      });
+      el.globalSearchVod.querySelectorAll('[data-gs-series]').forEach(card => {
+        card.addEventListener('click', () => {
+          const acc = getXtreamAccount(card.getAttribute('data-gs-account'));
+          const seriesId = card.getAttribute('data-gs-series');
+          const item = (state.xtreamCatalogByAccount.get(acc && acc.id) || { series: [] }).series.find(entry => entry.seriesId === seriesId);
+          if (!acc || !item) return;
+          closeGlobalSearchModal();
+          vodUi.accountId = acc.id;
+          vodUi.tab = 'series';
+          vodUi.categoryId = '__all__';
+          vodUi.page = 1;
+          vodUi.seriesId = seriesId;
+          openXtreamVodModal();
+          renderXtreamVodPanel();
+        });
+      });
+    }
+  }
+
+  function openGlobalSearchModal(prefill = '') {
+    if (!el.globalSearchModal) return;
+    el.globalSearchModal.classList.add('show');
+    el.globalSearchModal.setAttribute('aria-hidden', 'false');
+    globalSearchUi.query = String(prefill || '').trim();
+    if (el.globalSearchInput) el.globalSearchInput.value = globalSearchUi.query;
+    renderGlobalSearch();
+    // Catalogs that are only on disk come in without blocking the dialog.
+    for (const acc of state.xtreamAccounts || []) {
+      if (!state.xtreamCatalogByAccount.get(acc.id)) {
+        ensureXtreamCatalogForAccount(acc).then(() => renderGlobalSearch()).catch(() => {});
+      }
+    }
+    setTimeout(() => { if (el.globalSearchInput) el.globalSearchInput.focus(); }, 50);
+  }
+  function closeGlobalSearchModal() {
+    if (!el.globalSearchModal) return;
+    el.globalSearchModal.classList.remove('show');
+    el.globalSearchModal.setAttribute('aria-hidden', 'true');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Catch-up (Xtream archive): finished programmes of an archive-enabled live
+  // channel are listed in the info panel and play from their utc window.
+  // ---------------------------------------------------------------------------
+  function channelSupportsCatchup(channel) {
+    return !!(channel && channel.isXtream && channel.xtreamArchive && Number(channel.xtreamArchiveDuration) > 0 &&
+      xtreamPolicy() && !channel.isCatchup);
+  }
+
+  function recentCatchupProgrammes(channel, maxItems = 8) {
+    if (!state.epg || !state.epg.loaded) return [];
+    const list = getEpgListForChannel(channel);
+    if (!list || !list.length) return [];
+    const nowRaw = Date.now();
+    const durationHours = Number(channel.xtreamArchiveDuration) || 0;
+    const windowMs = durationHours > 0 ? durationHours * 3600 * 1000 : 24 * 3600 * 1000;
+    const finished = [];
+    for (let i = list.length - 1; i >= 0 && finished.length < maxItems; i--) {
+      const item = list[i];
+      // List times are raw server-epoch milliseconds; the EPG offset is display-only.
+      if (!(item.e <= nowRaw)) continue; // only finished programmes
+      if (nowRaw - item.e > windowMs) break; // older than the archive keeps
+      finished.push(item);
+    }
+    return finished;
+  }
+
+  function playCatchupProgramme(channel, programme) {
+    if (!channel || !programme) return;
+    const P = xtreamPolicy();
+    if (!P) return;
+    const acc = getXtreamAccount(String(channel.packId || ''));
+    if (!acc) { showToast(t('vodNotAvailable'), 'warn'); return; }
+    const startEpoch = Math.round(Number(programme.s) / 1000);
+    const endEpoch = Math.round(Number(programme.e) / 1000);
+    const urls = P.buildCatchupUrls(acc.server, acc.username, acc.password, channel.xtreamStreamId, startEpoch, endEpoch, Number(channel.xtreamArchiveDuration) || 0, Math.floor(Date.now() / 1000));
+    if (!urls.length) {
+      showToast(state.lang === 'fa' ? 'این برنامه دیگر در آرشیو سرور نیست.' : 'This programme is no longer in the server archive.', 'warn');
+      return;
+    }
+    const catchupChannel = {
+      key: P.catchupChannelKey(acc.id, channel.xtreamStreamId, startEpoch, endEpoch),
+      packId: acc.id,
+      name: `${channelDisplayName(channel)} — ${programme.t || ''}`.slice(0, 200),
+      group: channel.group || '',
+      tvgId: channel.tvgId || '', tvgName: '', originalTvgId: '',
+      logoUrl: channel.logoUrl || '',
+      country: '', language: '', quality: '',
+      sources: urls.map((url, index) => ({
+        url,
+        label: index === 0 ? 'Catch-up HLS' : 'Catch-up TS',
+        quality: '', userAgent: '', referer: '', origin: '', isBackup: false,
+      })),
+      isCatchup: true,
+    };
+    // playChannelByKey resolves the key through the session index, so the
+    // synthetic channel must be registered first.
+    xtreamVodChannelIndex.set(catchupChannel.key, catchupChannel);
+    playChannelByKey(catchupChannel.key);
+  }
+
+  function renderCatchupList(channel) {
+    const box = document.getElementById('infoCatchup');
+    if (!box) return;
+    const fa = state.lang === 'fa';
+    if (!channelSupportsCatchup(channel)) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    const programmes = recentCatchupProgrammes(channel);
+    if (!programmes.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    const fmt = ms => { const d = new Date(ms); return d.toLocaleTimeString(fa ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); };
+    box.style.display = '';
+    box.innerHTML = `<div class="catchup-title">${escapeHtml(t('catchupTitle'))}</div>` +
+      `<div class="catchup-list">` + programmes.map(programme => `
+        <button class="catchup-row" data-catchup-start="${Math.round(Number(programme.s) / 1000)}" data-catchup-end="${Math.round(Number(programme.e) / 1000)}" title="${escapeHtml(programme.t || '')}">
+          <span class="catchup-time">${escapeHtml(fmt(Number(programme.s)))}</span>
+          <span class="catchup-name">${escapeHtml(programme.t || '—')}</span>
+          <span class="catchup-play">▶</span>
+        </button>`).join('') + `</div>`;
+    box.querySelectorAll('[data-catchup-start]').forEach(row => {
+      row.addEventListener('click', () => {
+        const programme = { s: Number(row.getAttribute('data-catchup-start')) * 1000, e: Number(row.getAttribute('data-catchup-end')) * 1000, t: row.querySelector('.catchup-name') ? row.querySelector('.catchup-name').textContent : '' };
+        playCatchupProgramme(channel, programme);
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Recording: writes the stream to disk from the main process, independent of
+  // playback. Decisions live in recording-policy.js, the writer in stream-recorder.js.
+  // ---------------------------------------------------------------------------
+  let recordingStatusTimer = null;
+  const scheduledRecordingStarted = new Set(); // reminder ids already started in this session
+  const scheduledRecordingSkipped = new Set(); // over-cap programmes rejected once, with a visible warning
+  const scheduledRecordingCancelled = new Set(); // reminder ids the user stopped manually
+
+  function recordingIpcAvailable() {
+    return !!(window.desktopAPI && window.desktopAPI.recordingStart && window.desktopAPI.recordingStop);
+  }
+
+  function currentRecordingTargetChannel() {
+    const key = state.playing.channelKey || state.selectedChannelKey;
+    return getChannelByKey(key);
+  }
+
+  function updateRecordingUi() {
+    if (!el.btnRecord) return;
+    const rec = state.recording;
+    const fa = state.lang === 'fa';
+    el.btnRecord.classList.toggle('recording-active', !!rec.active);
+    el.btnRecord.textContent = rec.active ? '■' : '⏺';
+    el.btnRecord.title = rec.active
+      ? `${fa ? 'توقف ضبط' : 'Stop recording'} · ${rec.channelName || ''}`
+      : (fa ? 'ضبط کانال' : 'Record channel');
+    if (el.recordingStatusCard) {
+      if (el.recordingStatusText) {
+        el.recordingStatusText.style.display = rec.active || rec.file ? '' : 'none';
+        el.recordingStatusText.textContent = rec.active
+          ? `${fa ? 'در حال ضبط' : 'Recording'}: ${rec.channelName || ''} · ${window.RecordingPolicy.formatRecordingDuration((Date.now() - rec.startedAt) / 1000)}` +
+            (rec.reminderId ? ` · ${fa ? 'ضبط زمان‌بندی‌شده' : 'scheduled'}` : '')
+          : (rec.file ? `${fa ? 'آخرین ضبط' : 'Last recording'}: ${String(rec.file).split(/[\\/]/).pop()}` : '');
+      }
+      if (el.btnRecordingToggle) el.btnRecordingToggle.textContent = rec.active ? (fa ? 'توقف ضبط' : 'Stop recording') : (fa ? 'شروع ضبط' : 'Start recording');
+    }
+  }
+
+  function startRecordingFor(channel, sourceIndex, opts = {}) {
+    const P = window.RecordingPolicy;
+    if (!recordingIpcAvailable()) {
+      showToast(state.lang === 'fa' ? 'ضبط در این نسخه در دسترس نیست.' : 'Recording is not available in this build.', 'error');
+      return Promise.resolve(false);
+    }
+    if (state.recording.active) {
+      showToast(state.lang === 'fa' ? 'یک ضبط همین حالا در جریان است؛ اول آن را متوقف کنید.' : 'A recording is already running; stop it first.', 'warn');
+      return Promise.resolve(false);
+    }
+    if (!channel) return Promise.resolve(false);
+    if (refuseIfLocked(channel)) return Promise.resolve(false);
+    const pick = (sourceIndex != null && (channel.sources || [])[sourceIndex])
+      ? P.pickRecordingSource({ sources: [channel.sources[sourceIndex]], _forced: true })
+      : null;
+    const chosen = pick || P.pickRecordingSource(channel);
+    if (!chosen) {
+      showToast(state.lang === 'fa' ? 'هیچ لینکی از این کانال قابل ضبط نیست.' : 'No link of this channel can be recorded.', 'error');
+      return Promise.resolve(false);
+    }
+    const headers = getEffectiveStreamHeaders(chosen.source || (channel.sources || [])[chosen.index] || {});
+    const requestedDuration = opts.maxDurationSec != null ? Number(opts.maxDurationSec) : P.MAX_DURATION_SEC;
+    const maxDurationSec = Math.max(10, Math.min(P.MAX_DURATION_SEC,
+      Number.isFinite(requestedDuration) ? Math.round(requestedDuration) : P.MAX_DURATION_SEC));
+    return window.desktopAPI.recordingStart({
+      url: chosen.url,
+      headers,
+      fileNameStem: P.sanitizeRecordingName(channelDisplayName(channel)),
+      maxDurationSec,
+      maxBytes: P.MAX_BYTES,
+    }).then(result => {
+      if (!result || !result.ok) {
+        const fa = state.lang === 'fa';
+        const reason = result && result.kind === 'busy' ? (fa ? 'ضبط دیگری فعال است.' : 'Another recording is active.')
+          : result && result.kind === 'invalid-request' ? (fa ? 'این لینک قابل ضبط نیست.' : 'This link cannot be recorded.')
+          : (fa ? 'شروع ضبط ناموفق بود.' + (result && result.error ? ' ' + result.error : '') : 'Could not start recording.' + (result && result.error ? ' ' + result.error : ''));
+        showToast(reason, 'error');
+        logEvent('warn', 'Recording failed to start: ' + ((result && (result.kind + ' ' + (result.error || ''))) || 'unknown'));
+        return false;
+      }
+      state.recording = {
+        active: true,
+        channelKey: channel.key,
+        channelName: channelDisplayName(channel),
+        sourceIndex: chosen.index,
+        startedAt: Date.now(),
+        file: result.file || '',
+        reminderId: opts.reminderId || '',
+        kind: result.kind || chosen.kind,
+      };
+      logEvent('good', `Recording started: ${state.recording.channelName} (${state.recording.kind})`);
+      showToast(state.lang === 'fa' ? 'ضبط شروع شد.' : 'Recording started.', 'good');
+      updateRecordingUi();
+      scheduleRecordingStatusPolling();
+      return true;
+    }).catch(error => {
+      logEvent('error', 'Recording start IPC failed: ' + (error && error.message ? error.message : error));
+      showToast(state.lang === 'fa' ? 'شروع ضبط ناموفق بود.' : 'Could not start recording.', 'error');
+      return false;
+    });
+  }
+
+  function stopRecordingSession(reason = 'user') {
+    if (!state.recording.active) return Promise.resolve(null);
+    const rec = { ...state.recording };
+    const stopReason = reason === 'schedule-end' ? 'schedule-end' : 'user';
+    // Only a manual stop cancels a reminder for the rest of this session. The
+    // normal programme-end stop is already covered by scheduledRecordingStarted.
+    if (rec.reminderId && stopReason === 'user') scheduledRecordingCancelled.add(rec.reminderId);
+    return window.desktopAPI.recordingStop({ reason: stopReason }).then(result => {
+      state.recording = { active: false, channelKey: '', channelName: '', sourceIndex: -1, startedAt: 0, file: (result && result.file) || rec.file, reminderId: '', kind: '' };
+      if (result && result.ok) {
+        const minutes = Math.round((result.durationSec || 0) / 60);
+        logEvent('good', `Recording saved: ${result.file} (${result.bytes || 0} bytes, ${minutes} min)`);
+        showToast(state.lang === 'fa'
+          ? `ضبط ذخیره شد · ${minutes.toLocaleString('fa-IR')} دقیقه`
+          : `Recording saved · ${minutes} min`, 'good');
+      } else {
+        logEvent('warn', 'Recording stop returned no summary');
+      }
+      updateRecordingUi();
+      scheduleRecordingStatusPolling();
+      return result;
+    }).catch(error => {
+      state.recording = { ...state.recording, active: false, reminderId: '' };
+      updateRecordingUi();
+      logEvent('error', 'Recording stop IPC failed: ' + (error && error.message ? error.message : error));
+      return null;
+    });
+  }
+
+  // The main process may finish a recording on its own (duration cap, server
+  // dropped). Poll only while a recording is believed to be active.
+  function scheduleRecordingStatusPolling() {
+    if (recordingStatusTimer) { clearTimeout(recordingStatusTimer); recordingStatusTimer = null; }
+    if (!state.recording.active || !recordingIpcAvailable()) { updateRecordingUi(); return; }
+    recordingStatusTimer = setTimeout(() => {
+      recordingStatusTimer = null;
+      window.desktopAPI.recordingStatus().then(status => {
+        if (state.recording.active && status && status.active === false) {
+          state.recording = { ...state.recording, active: false, reminderId: '' };
+          const fa = state.lang === 'fa';
+          if (status.lastSummary) {
+            showToast(fa ? 'ضبط تمام شد و ذخیره شد.' : 'Recording finished and was saved.', 'good');
+            logEvent('good', `Recording finished: ${status.lastSummary.file} (${status.lastSummary.bytes || 0} bytes, reason ${status.lastSummary.reason || ''})`);
+          } else if (status.error) {
+            showToast(fa ? 'ضبط با خطا متوقف شد.' : 'Recording stopped with an error.', 'error');
+            logEvent('warn', 'Recording stopped with error: ' + status.error);
+          }
+        }
+        updateRecordingUi();
+        scheduleRecordingStatusPolling();
+      }).catch(() => { scheduleRecordingStatusPolling(); });
+    }, window.RecordingPolicy.STATUS_POLL_MS);
+  }
+
+  function toggleRecordingForCurrentChannel() {
+    if (state.recording.active) { stopRecordingSession('user'); return; }
+    const channel = currentRecordingTargetChannel();
+    if (!channel) { showToast(t('recordingNoChannel'), 'warn'); return; }
+    startRecordingFor(channel, state.playing.channelKey === channel.key ? state.playing.sourceIndex : null);
+  }
+
+  // Scheduled recordings ride on the reminder list: a reminder flagged with
+  // `record` starts and stops its recording inside checkRemindersDue().
+  function handleScheduledRecordings() {
+    if (!recordingIpcAvailable()) return;
+    const now = Date.now();
+    const P = window.RecordingPolicy;
+    for (const reminder of state.reminders || []) {
+      if (!P.isRecordableReminder(reminder)) continue;
+      if (P.shouldAutoStopRecording(reminder, now)) {
+        if (state.recording.active && state.recording.reminderId === reminder.id) {
+          stopRecordingSession('schedule-end');
+        }
+        continue;
+      }
+      if (!P.shouldAutoStartRecording(reminder, now)) continue;
+      if (scheduledRecordingStarted.has(reminder.id) || scheduledRecordingSkipped.has(reminder.id) || scheduledRecordingCancelled.has(reminder.id)) continue;
+      if (state.recording.active) continue;
+      const channel = getChannelByKey(reminder.channelKey);
+      if (!channel || !channel.sources || !channel.sources.length) continue;
+      if (isChannelLocked(channel)) { scheduledRecordingStarted.add(reminder.id); continue; }
+      // A scheduled recording promises the whole programme. Do not silently
+      // truncate a longer one at the 4-hour safety cap; reject it visibly once.
+      if (!P.canRecordWholeReminder(reminder)) {
+        scheduledRecordingSkipped.add(reminder.id);
+        showToast(state.lang === 'fa'
+          ? 'این برنامه طولانی‌تر از سقف ۴ ساعت ضبط است؛ ضبط خودکار انجام نشد.'
+          : 'This programme is longer than the 4-hour recording cap; automatic recording was not started.', 'warn');
+        continue;
+      }
+      const maxDurationSec = Math.min(P.MAX_DURATION_SEC, P.scheduledRecordingDurationSec(reminder, now));
+      scheduledRecordingStarted.add(reminder.id);
+      startRecordingFor(channel, null, { reminderId: reminder.id, maxDurationSec });
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -8506,6 +9117,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       el.infoMirrors.textContent = '—';
       el.infoFormat.textContent = '—';
       if (el.mirrorsList) el.mirrorsList.innerHTML = '';
+      renderCatchupList(null); // the previous channel's archive list must not linger
       return;
     }
     el.infoGroup.textContent = displayGroupName(channel.group) || '—';
@@ -9262,6 +9874,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         quality: cleanBackupText(entry.quality, 30),
         packId: cleanBackupText(entry.packId, 100),
         sources,
+        ...xtreamMetadataForSavedChannel(entry),
         ...(Number.isFinite(Number(entry.savedAt)) ? { savedAt: Number(entry.savedAt) } : {}),
         ...(Number.isFinite(Number(entry.watchedAt)) ? { watchedAt: Number(entry.watchedAt) } : {}),
       };
@@ -9359,7 +9972,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         const key = cleanBackupText(item.key, 240);
         const sources = cleanBackupSources(item.sources);
         if (!key || !sources.length) continue;
-        recentMap[key] = { key, name: cleanBackupText(item.name,200) || 'Channel', tvgId: cleanBackupText(item.tvgId,240), tvgName: cleanBackupText(item.tvgName,200), originalTvgId: cleanBackupText(item.originalTvgId,240), country: cleanBackupText(item.country,40), language: cleanBackupText(item.language,40), number: Number.isFinite(Number(item.number)) && item.number !== null ? Number(item.number) : null, group: cleanBackupText(item.group,160), logoUrl: /^https?:\/\//i.test(item.logoUrl||'') ? cleanBackupText(item.logoUrl,2048) : '', quality: cleanBackupText(item.quality,30), packId: cleanBackupText(item.packId,100), sources, watchedAt: Number.isFinite(Number(item.watchedAt)) ? Number(item.watchedAt) : 0 };
+        recentMap[key] = { key, name: cleanBackupText(item.name,200) || 'Channel', tvgId: cleanBackupText(item.tvgId,240), tvgName: cleanBackupText(item.tvgName,200), originalTvgId: cleanBackupText(item.originalTvgId,240), country: cleanBackupText(item.country,40), language: cleanBackupText(item.language,40), number: Number.isFinite(Number(item.number)) && item.number !== null ? Number(item.number) : null, group: cleanBackupText(item.group,160), logoUrl: /^https?:\/\//i.test(item.logoUrl||'') ? cleanBackupText(item.logoUrl,2048) : '', quality: cleanBackupText(item.quality,30), packId: cleanBackupText(item.packId,100), sources, ...xtreamMetadataForSavedChannel(item), watchedAt: Number.isFinite(Number(item.watchedAt)) ? Number(item.watchedAt) : 0 };
       }
       clean.recent = Object.values(recentMap).slice(0,80);
     }
@@ -9408,6 +10021,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         id: cleanBackupText(r.id,300), channelKey: cleanBackupText(r.channelKey,240),
         channelName: cleanBackupText(r.channelName,200), title: cleanBackupText(r.title,300),
         startMs: Number(r.startMs), stopMs: Number(r.stopMs), packId: cleanBackupText(r.packId,100),
+        ...(typeof r.record === 'boolean' ? {record:r.record} : {}),
         ...(r._fired === true ? {_fired:true} : {}),
         ...(Number.isFinite(Number(r.snoozedUntilMs)) && Number(r.snoozedUntilMs) > Date.now() && Number(r.snoozedUntilMs) <= Date.now() + 16 * 60000
           ? {snoozedUntilMs:Number(r.snoozedUntilMs), _fired:false} : {}),
@@ -9552,6 +10166,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         quality: ch.quality || '',
         packId: ch.packId || state.activePackId,
         sources: (ch.sources || []).slice(0, 8),
+        ...xtreamMetadataForSavedChannel(ch),
         savedAt: Date.now(),
       } : {
         key,
@@ -9973,15 +10588,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (!elEpg) return;
     if (!state.epg.loaded) {
       elEpg.textContent = state.epg.loading ? (state.lang==='fa'?'در حال دریافت EPG...':'Loading EPG...') : (state.lang==='fa'?'EPG بارگذاری نشده':'EPG not loaded');
+      renderCatchupList(channel);
       return;
     }
     const nn = getNowNextForChannel(channel);
-    if (!nn || (!nn.now && !nn.next)) { elEpg.textContent = state.lang==='fa' ? 'برنامه‌ای برای این کانال یافت نشد' : 'No EPG data for this channel'; return; }
+    if (!nn || (!nn.now && !nn.next)) { elEpg.textContent = state.lang==='fa' ? 'برنامه‌ای برای این کانال یافت نشد' : 'No EPG data for this channel'; renderCatchupList(channel); return; }
     const fmt = (ms) => { const d=new Date(ms); return d.toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'}); };
     const parts = [];
     if (nn.now) parts.push((state.lang==='fa'?'اکنون: ':'Now: ') + nn.now.t + ' (' + fmt(nn.now.s) + '-' + fmt(nn.now.e) + ')');
     if (nn.next) parts.push((state.lang==='fa'?'بعدی: ':'Next: ') + nn.next.t + ' (' + fmt(nn.next.s) + ')');
     elEpg.textContent = parts.join(' | ');
+    renderCatchupList(channel);
   }
 
   function bindSettingsInspector() {
@@ -10043,8 +10660,29 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         ? `<div class="custom-source-url">${escapeHtml(t('reminderSnoozedUntil'))} ${escapeHtml(new Date(r.snoozedUntilMs).toLocaleTimeString(state.lang==='fa'?'fa-IR':'en-US'))}</div>` : '';
       const snoozeButtons = r._fired && !r.snoozedUntilMs
         ? `<button class="btn-secondary btn-small" data-reminder-snooze="5" data-reminder-id="${escapeHtml(r.id)}">${escapeHtml(t('reminderSnooze5m'))}</button><button class="btn-secondary btn-small" data-reminder-snooze="10" data-reminder-id="${escapeHtml(r.id)}">${escapeHtml(t('reminderSnooze10m'))}</button><button class="btn-secondary btn-small" data-reminder-snooze="15" data-reminder-id="${escapeHtml(r.id)}">${escapeHtml(t('reminderSnooze15m'))}</button>` : '';
-      return `<div class="custom-source-row"><div class="custom-source-main"><div class="custom-source-name">${escapeHtml(r.title || '')} — ${escapeHtml(r.channelName || '')}</div><div class="custom-source-url">${escapeHtml(when)}</div>${snoozeInfo}</div><div class="hidden-item-actions">${snoozeButtons}<button class="btn-secondary btn-small" data-reminder-del="${escapeHtml(r.id)}">${escapeHtml(state.lang==='fa'?'حذف':'Delete')}</button></div></div>`;
+      const recordButton = recordingIpcAvailable()
+        ? `<button class="btn-secondary btn-small${r.record ? ' recording-flag' : ''}" data-reminder-record="${escapeHtml(r.id)}" title="${escapeHtml(t('reminderRecordTitle'))}">${escapeHtml(r.record ? t('reminderRecordOn') : t('reminderRecordOff'))}</button>`
+        : '';
+      return `<div class="custom-source-row"><div class="custom-source-main"><div class="custom-source-name">${escapeHtml(r.title || '')} — ${escapeHtml(r.channelName || '')}</div><div class="custom-source-url">${escapeHtml(when)}${r.record ? ' · ' + escapeHtml(t('reminderRecordOn')) : ''}</div>${snoozeInfo}</div><div class="hidden-item-actions">${recordButton}${snoozeButtons}<button class="btn-secondary btn-small" data-reminder-del="${escapeHtml(r.id)}">${escapeHtml(state.lang==='fa'?'حذف':'Delete')}</button></div></div>`;
     }).join('');
+    box.querySelectorAll('[data-reminder-record]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-reminder-record');
+      const reminder = (state.reminders || []).find(item => item.id === id);
+      if (!reminder) return;
+      if (reminder.record) {
+        reminder.record = false;
+        scheduledRecordingCancelled.add(id); // an active recording of it should not restart
+        if (state.recording.active && state.recording.reminderId === id) stopRecordingSession('user');
+      } else {
+        reminder.record = true;
+        scheduledRecordingCancelled.delete(id);
+        scheduledRecordingStarted.delete(id); // allow a later manual enable to start
+        scheduledRecordingSkipped.delete(id);
+      }
+      persist();
+      renderRemindersList();
+      handleScheduledRecordings();
+    }));
     box.querySelectorAll('[data-reminder-snooze]').forEach(btn => btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-reminder-id');
       const reminder = (state.reminders || []).find(item => item.id === id);
@@ -10164,6 +10802,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     const before = (state.reminders||[]).length;
     state.reminders = (state.reminders||[]).filter(r => (Number(r.stopMs||r.startMs||0) > now - 6*3600*1000));
     if (changed || state.reminders.length !== before) { persist(); renderRemindersList(); }
+    // A reminder flagged for recording keeps its recording inside the programme window.
+    handleScheduledRecordings();
   }
 
   function scanKeywordAlerts() {
@@ -11527,6 +12167,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (el.vodTabSeries) el.vodTabSeries.addEventListener('click', () => { vodUi.tab = 'series'; vodUi.categoryId = '__all__'; vodUi.page = 1; vodUi.seriesId = null; renderXtreamVodPanel(); });
     if (el.vodAccountSelect) el.vodAccountSelect.addEventListener('change', () => { vodUi.accountId = el.vodAccountSelect.value; vodUi.page = 1; vodUi.seriesId = null; renderXtreamVodPanel(); });
     if (el.vodSearch) el.vodSearch.addEventListener('input', debounce(() => { vodUi.search = el.vodSearch.value; vodUi.page = 1; renderXtreamVodPanel(); }, 250));
+
+    // Global search, catch-up and recording
+    if (el.btnGlobalSearch) el.btnGlobalSearch.addEventListener('click', () => openGlobalSearchModal(el.searchInput ? el.searchInput.value : ''));
+    if (el.globalSearchBackdrop) el.globalSearchBackdrop.addEventListener('click', closeGlobalSearchModal);
+    if (el.globalSearchClose) el.globalSearchClose.addEventListener('click', closeGlobalSearchModal);
+    if (el.globalSearchInput) el.globalSearchInput.addEventListener('input', debounce(() => { globalSearchUi.query = el.globalSearchInput.value; renderGlobalSearch(); }, 200));
+    if (el.btnRecord) el.btnRecord.addEventListener('click', toggleRecordingForCurrentChannel);
+    if (el.btnRecordingToggle) el.btnRecordingToggle.addEventListener('click', toggleRecordingForCurrentChannel);
+    if (el.btnOpenRecordingsFolder && window.desktopAPI && window.desktopAPI.openRecordingsFolder) {
+      el.btnOpenRecordingsFolder.addEventListener('click', () => window.desktopAPI.openRecordingsFolder().catch(() => {}));
+    }
     el.urlModalUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitUrlModal(); });
     el.urlModalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.urlModalUrl.focus(); });
     el.streamHeadersBackdrop.addEventListener('click', closeStreamHeadersModal);

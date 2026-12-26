@@ -1,5 +1,26 @@
 # 4Kings TV Desktop changelog
 
+## 1.18.0 — Windows test release
+
+- Fixed Kalemeh TV alternative and backup mirror attachment on Windows Desktop by matching Android's quality-only ID variants and cleaned channel names, while preserving saved channel keys and distinct regional feeds.
+- Fixed the global-search button layout so it stays beside the search input instead of overlapping its text.
+
+## 1.17.0 — Windows test release
+
+Global search
+- A «Search everywhere» button next to the channel search opens one dialog that searches channels (current pack, favorites, recents) and the Xtream movies and series libraries together, with exact/prefix/substring/fuzzy ranking. Kids mode and hidden channels are respected.
+
+Catch-up (Xtream archive)
+- Archive-enabled live channels show «Watch past programmes» in the channel info panel: the finished programmes of the last days come from the guide and play from their `utc/lutc` window (HLS first, TS second). The start is clamped to the channel's advertised archive duration; archive windows never enter favorites or recents.
+
+Recording (DVR)
+- A ⏺ button on the player records the current stream to `Videos\4KingsTV-Recordings` from the main process, independent of playback (switching channels does not stop it). Direct streams are byte-copied; HLS playlists are polled and their MPEG-TS segments appended. Encrypted or fMP4 playlists are refused instead of producing a broken file. Each recording is capped at 4 hours / 8 GiB.
+- Reminders can be flagged «⏺ Record» in the reminders list: the whole programme is recorded automatically at air time, even while another channel is on screen, and stops after the programme end. Locked channels are never recorded. Scheduled recordings also honor the 4-hour cap; programmes that cannot fit are refused with a warning instead of being silently truncated.
+- Backup import preserves reminder record flags and Xtream archive metadata, and scheduled stop reasons are passed through to the recorder.
+
+Playback fixes
+- Direct files the browser engine cannot demux (Matroska, MPEG-TS, AVI, ...) now start libVLC directly instead of failing in HTML5 first and moving on after an error round-trip.
+
 ## 1.16.0 — Windows release
 
 Xtream (Xtream Codes API)

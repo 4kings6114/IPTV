@@ -377,6 +377,11 @@ html[dir="rtl"] .page-kicker { letter-spacing: .04em; }
 }
 .search-input:not(:placeholder-shown) + .search-kbd { display: none; }
 
+/* The global-search action is a sibling of the input, not another child of
+   the positioned search box. Keep it on the topbar flex row so it cannot
+   wrap underneath the input and cover its text. */
+.global-search-button { flex: 0 0 auto; }
+
 .chip-btn {
   display: inline-flex;
   align-items: center;
@@ -2890,4 +2895,111 @@ body.battery-saver .live-dot { animation: none; box-shadow: none; }
 @media (max-width: 760px) {
   .vod-card { width: calc(100vw - 40px); }
   .vod-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+}
+
+/* ---------------------------------------------------------------------------
+   Global search, catch-up archive and recording (1.17.0)
+--------------------------------------------------------------------------- */
+.gs-head { display: flex; align-items: center; gap: 12px; }
+.gs-head .modal-title { flex: 1; margin: 0; }
+.gs-results { overflow-y: auto; flex: 1; min-height: 200px; padding-bottom: 6px; }
+.gs-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2, #cbd5e1);
+  margin: 10px 0 6px;
+}
+.gs-section-title span { opacity: 0.6; font-weight: 400; }
+.gs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  color: inherit;
+  text-align: start;
+}
+.gs-row:hover { border-color: var(--accent, #7c3aed); }
+.gs-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex: none;
+}
+.gs-logo img { width: 100%; height: 100%; object-fit: cover; }
+.gs-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-sub { font-size: 11px; color: var(--text-2, #94a3b8); margin-inline-start: auto; flex: none; max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.gs-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  padding: 7px;
+  cursor: pointer;
+  color: inherit;
+  text-align: start;
+}
+.gs-card:hover { border-color: var(--accent, #7c3aed); }
+.gs-poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.55);
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+.gs-poster img { width: 100%; height: 100%; object-fit: cover; }
+.gs-card-name { font-size: 11.5px; font-weight: 600; line-height: 1.3; max-height: 2.6em; overflow: hidden; }
+
+.catchup-box { margin-top: 8px; }
+.catchup-title { font-size: 12px; font-weight: 700; color: var(--text-2, #cbd5e1); margin-bottom: 6px; }
+.catchup-list { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow-y: auto; }
+.catchup-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: inherit;
+  text-align: start;
+}
+.catchup-row:hover { border-color: var(--accent, #7c3aed); }
+.catchup-time { font-size: 11px; color: var(--text-2, #94a3b8); flex: none; min-width: 44px; }
+.catchup-name { font-size: 12px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.catchup-play { font-size: 11px; color: var(--accent, #7c3aed); flex: none; }
+
+.ctl-btn.recording-active {
+  color: #ef4444;
+  border-color: #ef4444;
+  animation: recording-pulse 1.6s ease-in-out infinite;
+}
+@keyframes recording-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.btn-secondary.recording-flag {
+  border-color: #ef4444;
+  color: #ef4444;
+  font-weight: 700;
 }
