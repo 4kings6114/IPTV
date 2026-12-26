@@ -1419,6 +1419,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setAutoFrameRate(enabled: Boolean) = prefs.update { it.copy(autoFrameRate = enabled) }
     fun setLibVlcDeinterlace(enabled: Boolean) = prefs.update { it.copy(libVlcDeinterlace = enabled) }
     fun setBlockScreenshotsOnPin(enabled: Boolean) = prefs.update { it.copy(blockScreenshotsOnPin = enabled) }
+    fun setAppLockEnabled(enabled: Boolean) =
+        prefs.update { it.copy(appLockEnabled = enabled, appLockBiometricEnabled = if (enabled) it.appLockBiometricEnabled else false) }
+    fun setAppLockBiometricEnabled(enabled: Boolean) = prefs.update { it.copy(appLockBiometricEnabled = enabled) }
     fun setPreferredAudioLang(code: String) =
         prefs.update { it.copy(preferredAudioLang = code.trim().lowercase().take(12)) }
     fun setPreferredSubtitleLang(code: String) =

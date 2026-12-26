@@ -49,6 +49,18 @@ object PlayerEnhancementsPolicy {
         BufferPreset.WEAK_NETWORK.id,
     )
 
+    /**
+     * Normalizes a telemetry series to 0..1 fractions for the HUD sparkline.
+     * A flat or empty series maps to 0f so the graph draws a resting baseline.
+     */
+    fun normalizeSparkline(values: List<Float>, minValue: Float = 0f, maxValue: Float? = null): List<Float> {
+        if (values.isEmpty()) return emptyList()
+        val hi = maxValue ?: (values.maxOrNull() ?: minValue)
+        val range = hi - minValue
+        if (range <= 0f) return List(values.size) { 0f }
+        return values.map { ((it - minValue) / range).coerceIn(0f, 1f) }
+    }
+
     /** "" (global default) → fast → stable → weak-network → back to the global default. */
     fun nextChannelBufferPreset(currentId: String): String {
         val idx = channelPresetCycle.indexOf(currentId).let { if (it < 0) 0 else it }

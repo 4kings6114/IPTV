@@ -132,6 +132,8 @@ fun HubSettingsScreen(
     onSetAutoFrameRate: (Boolean) -> Unit = {},
     onSetLibVlcDeinterlace: (Boolean) -> Unit = {},
     onSetBlockScreenshotsOnPin: (Boolean) -> Unit = {},
+    onSetAppLockEnabled: (Boolean) -> Unit = {},
+    onSetAppLockBiometricEnabled: (Boolean) -> Unit = {},
     onSetPreferredAudioLang: (String) -> Unit = {},
     onSetPreferredSubtitleLang: (String) -> Unit = {},
     onSetSubtitleDelayMs: (Int) -> Unit = {},
@@ -1177,6 +1179,30 @@ fun HubSettingsScreen(
                     checked = s.blockScreenshotsOnPin,
                     onCheckedChange = onSetBlockScreenshotsOnPin,
                 )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("قفل کل اپ با PIN هنگام بازشدن", "Lock App with PIN on Launch"),
+                    subtitle = tr(
+                        "با همان رمز والدین؛ هنگام اجرای برنامه ابتدا رمز خواسته می‌شود",
+                        "Uses your parental PIN; the app asks for it on every launch",
+                    ),
+                    checked = s.appLockEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && !s.hasParentalPin) onSetParentalPin() else onSetAppLockEnabled(enabled)
+                    },
+                )
+                if (s.appLockEnabled) {
+                    Spacer(Modifier.height(8.dp))
+                    ToggleRow(
+                        title = tr("بازگشایی با اثر انگشت/چهره", "Unlock with Biometrics"),
+                        subtitle = tr(
+                            "در صورت پشتیبانی دستگاه (اندروید ۱۰ به بالا) در صفحه قفل نمایش داده می‌شود",
+                            "Shown on the lock screen when the device supports it (Android 10+)",
+                        ),
+                        checked = s.appLockBiometricEnabled,
+                        onCheckedChange = onSetAppLockBiometricEnabled,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 ToggleRow(
                     title = tr("حالت کودک (Kids Mode)", "Kids Mode"),

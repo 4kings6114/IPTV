@@ -114,6 +114,8 @@ class AppPrefs(context: Context) {
         autoFrameRate = prefs.getBoolean(KEY_AUTO_FRAME_RATE, true),
         libVlcDeinterlace = prefs.getBoolean(KEY_LIBVLC_DEINTERLACE, false),
         blockScreenshotsOnPin = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS_ON_PIN, false),
+        appLockEnabled = prefs.getBoolean(KEY_APP_LOCK_ENABLED, false),
+        appLockBiometricEnabled = prefs.getBoolean(KEY_APP_LOCK_BIOMETRIC, false),
         preferredAudioLang = (prefs.getString(KEY_PREF_AUDIO_LANG, "") ?: "").trim().lowercase().take(12),
         preferredSubtitleLang = (prefs.getString(KEY_PREF_SUB_LANG, "off") ?: "off").trim().lowercase().take(12),
         subtitleDelayMs = prefs.getInt(KEY_SUB_DELAY_MS, 0).coerceIn(0, 5_000),
@@ -238,6 +240,8 @@ class AppPrefs(context: Context) {
             putBoolean(KEY_AUTO_FRAME_RATE, next.autoFrameRate)
             putBoolean(KEY_LIBVLC_DEINTERLACE, next.libVlcDeinterlace)
             putBoolean(KEY_BLOCK_SCREENSHOTS_ON_PIN, next.blockScreenshotsOnPin)
+            putBoolean(KEY_APP_LOCK_ENABLED, next.appLockEnabled)
+            putBoolean(KEY_APP_LOCK_BIOMETRIC, next.appLockBiometricEnabled)
             putString(KEY_PREF_AUDIO_LANG, next.preferredAudioLang.trim().lowercase().take(12))
             putString(KEY_PREF_SUB_LANG, next.preferredSubtitleLang.trim().lowercase().take(12))
             putInt(KEY_SUB_DELAY_MS, next.subtitleDelayMs.coerceIn(0, 5_000))
@@ -309,6 +313,8 @@ class AppPrefs(context: Context) {
         private const val KEY_AUTO_FRAME_RATE = "auto_frame_rate"
         private const val KEY_LIBVLC_DEINTERLACE = "libvlc_deinterlace"
         private const val KEY_BLOCK_SCREENSHOTS_ON_PIN = "block_screenshots_on_pin"
+        private const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
+        private const val KEY_APP_LOCK_BIOMETRIC = "app_lock_biometric"
         private const val KEY_PREF_AUDIO_LANG = "preferred_audio_lang"
         private const val KEY_PREF_SUB_LANG = "preferred_subtitle_lang"
         private const val KEY_SUB_DELAY_MS = "subtitle_delay_ms"

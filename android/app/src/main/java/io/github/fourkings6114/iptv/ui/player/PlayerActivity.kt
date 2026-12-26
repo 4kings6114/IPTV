@@ -36,6 +36,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -105,6 +108,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -250,6 +255,12 @@ class PlayerActivity : ComponentActivity() {
     // unlike hasPlayedFirstFrame it is NOT reset per attempt (keep-frame zaps stay calm).
     private var firstFrameEverState = MutableStateFlow(false)
     private var channelBufferPresetIdState = MutableStateFlow("")
+    // v0.6.6+ synchronous per-channel buffer-preset cache: the async override load in
+    // playChannel finishes after the first attempt starts, so without this map a zap's
+    // first attempt (and its prewarm) would inherit the previous channel's preset.
+    private var bufferPresetByChannelState = MutableStateFlow<Map<String, String>>(emptyMap())
+    private var resumeSaveJob: Job? = null
+    private var resumeSeekDoneThisAttempt = false
     private var appliedDisplayModeId: Int? = null
     private var favoritesState = MutableStateFlow<Set<String>>(emptySet())
     private var audioOnlyState = MutableStateFlow(false)
@@ -342,6 +353,12 @@ class PlayerActivity : ComponentActivity() {
         enableEdgeToEdge()
         app = application as FourKingsApp
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        lifecycleScope.launch {
+            runCatching {
+                val overrides = app.repository.getChannelOverridesMap()
+                bufferPresetByChannelState.value = overrides.mapValues { (_, ov) -> ov.bufferPresetId }
+            }
+        }
 
         // Close any floating overlay player so audio never doubles.
         FloatingPlayerService.stop(this)
@@ -425,6 +442,14 @@ class PlayerActivity : ComponentActivity() {
                 override fun onPlaybackStateChanged(state: Int) {
                     isBufferingState.value = state == Player.STATE_BUFFERING
                     updateKeepScreenOn()
+                    if (state == Player.STATE_ENDED && catchupUrlOverride != null) {
+                        val resumeKey = currentChannelState.value?.key
+                        if (resumeKey != null) {
+                            lifecycleScope.launch {
+                                runCatching { app.repository.putMetaValue(resumeMetaKey(resumeKey), "0") }
+                            }
+                        }
+                    }
                     if (state == Player.STATE_BUFFERING) {
                         if (hasPlayedFirstFrame && app.prefs.current.smartWeakNetworkMode) {
                             onMidPlaybackStall()
@@ -446,6 +471,19 @@ class PlayerActivity : ComponentActivity() {
                         reconnectJob?.cancel()
                         errorDiagnosisState.value = null
                         updateTelemetry(this@apply)
+                        if (catchupUrlOverride != null && !resumeSeekDoneThisAttempt) {
+                            resumeSeekDoneThisAttempt = true
+                            val resumeKey = currentChannelState.value?.key
+                            if (resumeKey != null) {
+                                lifecycleScope.launch {
+                                    val saved = runCatching {
+                                        app.repository.getMetaValue(resumeMetaKey(resumeKey))
+                                    }.getOrNull()?.toLongOrNull() ?: 0L
+                                    if (saved > 15_000L) exoPlayer?.seekTo(saved)
+                                }
+                            }
+                        }
+                        startResumeSaver()
                         applyLoudnessBoost(this@apply.audioSessionId, audioBoostPctState.value)
                         updatePipParams()
                         if (thermalQualityCap != null || (app.prefs.current.smartWeakNetworkMode &&
@@ -614,6 +652,8 @@ class PlayerActivity : ComponentActivity() {
                     weakNetLevel = weakNetLevel,
                     firstFrameEver = firstFrameEver,
                     channelBufferPresetId = channelBufferPresetId,
+                    sportModeActive = settings.autoFrameRate &&
+                        channelBufferPresetId == BufferPreset.LOW_LATENCY.id,
                     recordingState = recordingState,
                     streamClient = app.streamHttpClient,
                     castController = app.castController,
@@ -632,6 +672,7 @@ class PlayerActivity : ComponentActivity() {
                     onToggleAudioOnly = { toggleAudioOnly() },
                     onCycleAudioBoost = { cycleAudioBoost(active.key) },
                     onCycleChannelBuffer = { cycleChannelBufferPreset(active.key) },
+                    onToggleSportMode = { toggleSportMode(active.key) },
                     onToggleRecording = { toggleRecording(active, mirrorIdx) },
                     onSaveChannelAspect = { mode -> saveChannelAspect(active.key, mode) },
                     onSaveChannelAudioLang = { code -> saveChannelTrackLang(active.key, isAudio = true, code = code) },
@@ -714,6 +755,7 @@ class PlayerActivity : ComponentActivity() {
     override fun onStop() {
         activityStarted = false
         resetDisplayMode()
+        saveResumePosition()
         unregisterThermalMonitor()
         val decision = PlaybackLifecyclePolicy.onStop(
             finishing = isFinishing,
@@ -863,6 +905,7 @@ class PlayerActivity : ComponentActivity() {
         stallWatchdogJob?.cancel()
         reconnectJob?.cancel()
         smoothRecoveryJob?.cancel()
+        resumeSaveJob?.cancel()
         StreamPreWarmer.cancelAll()
         weakNetAudioPolicy.reset()
         unregisterThermalMonitor()
@@ -1253,6 +1296,9 @@ class PlayerActivity : ComponentActivity() {
             )
         }
         if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
+            if (catchupUrlOverride != null) {
+                saveResumePosition(currentChannelState.value?.key)
+            }
             catchupUrlOverride = null
             catchupTitleOverride = null
             autoLibVlcFallbackKey = null
@@ -1276,14 +1322,30 @@ class PlayerActivity : ComponentActivity() {
         // v0.6.6: warm DNS/TCP/TLS for the primary source (and the next mirror on weak
         // networks) so the player's own request starts on a hot connection. Fire-and-forget.
         runCatching {
-            val effective = PlayerEnhancementsPolicy.effectiveBufferPreset(
-                channelBufferPresetIdState.value,
-                app.prefs.current.bufferPreset,
-            )
+            val effective = effectivePresetFor(channel.key)
             StreamPreWarmer.warm(app.streamHttpClient, "primary", source.url, source.headers())
             if (effective == BufferPreset.WEAK_NETWORK && channel.sources.size > 1) {
                 val nextSource = channel.sources[(safeIdx + 1) % channel.sources.size]
                 StreamPreWarmer.warm(app.streamHttpClient, "mirror", nextSource.url, nextSource.headers())
+            }
+            // Adjacent-channel prewarm (prev/next in the playback queue) so zapping
+            // starts on an already-warm DNS/TCP/TLS connection. Range-capped and
+            // single-flight inside StreamPreWarmer.
+            val queue = PlaybackSession.state.value.queue
+            if (queue.size > 1) {
+                val qIdx = queue.indexOfFirst { it.key == channel.key }
+                if (qIdx >= 0) {
+                    val prevChannel = queue[(qIdx - 1 + queue.size) % queue.size]
+                    val nextChannel = queue[(qIdx + 1) % queue.size]
+                    prevChannel.sources.firstOrNull()?.let { prevSource ->
+                        StreamPreWarmer.warm(app.streamHttpClient, "prev", prevSource.url, prevSource.headers())
+                    }
+                    if (nextChannel.key != prevChannel.key) {
+                        nextChannel.sources.firstOrNull()?.let { nextSrc ->
+                            StreamPreWarmer.warm(app.streamHttpClient, "next", nextSrc.url, nextSrc.headers())
+                        }
+                    }
+                }
             }
         }
         mirrorAttempts = StreamUrlHelper.buildAttempts(source)
@@ -1297,6 +1359,8 @@ class PlayerActivity : ComponentActivity() {
             val boost = ov?.audioBoostPct ?: 100
             audioBoostPctState.value = boost
             channelBufferPresetIdState.value = ov?.bufferPresetId ?: ""
+            bufferPresetByChannelState.value =
+                bufferPresetByChannelState.value + (channel.key to (ov?.bufferPresetId ?: ""))
             exoPlayer?.let { p ->
                 applyLoudnessBoost(p.audioSessionId, boost)
                 val b = p.trackSelectionParameters.buildUpon()
@@ -1382,13 +1446,26 @@ class PlayerActivity : ComponentActivity() {
         statusToastState.value = trLang(lang, "تقویت صدا: $next٪", "Audio Boost: $next%")
     }
 
+    private fun effectivePresetFor(channelKey: String): BufferPreset =
+        PlayerEnhancementsPolicy.effectiveBufferPreset(
+            bufferPresetByChannelState.value[channelKey].orEmpty(),
+            app.prefs.current.bufferPreset,
+        )
+
+    private fun setChannelBufferPresetId(channelKey: String, presetId: String) {
+        if (currentChannelState.value?.key == channelKey) {
+            channelBufferPresetIdState.value = presetId
+        }
+        bufferPresetByChannelState.value = bufferPresetByChannelState.value + (channelKey to presetId)
+        lifecycleScope.launch {
+            app.repository.updateChannelOverride(channelKey) { it.copy(bufferPresetId = presetId) }
+        }
+    }
+
     /** v0.6.6: cycle this channel's buffer preset override (global → fast → stable → weak). */
     private fun cycleChannelBufferPreset(channelKey: String) {
         val next = PlayerEnhancementsPolicy.nextChannelBufferPreset(channelBufferPresetIdState.value)
-        channelBufferPresetIdState.value = next
-        lifecycleScope.launch {
-            app.repository.updateChannelOverride(channelKey) { it.copy(bufferPresetId = next) }
-        }
+        setChannelBufferPresetId(channelKey, next)
         val lang = app.prefs.current.language
         val (fa, en) = when (BufferPreset.entries.firstOrNull { it.id == next }) {
             BufferPreset.LOW_LATENCY -> "بافر: تأخیر کم" to "Buffer: Low latency"
@@ -1397,6 +1474,60 @@ class PlayerActivity : ComponentActivity() {
             else -> "بافر: پیش‌فرض همگانی" to "Buffer: Global default"
         }
         statusToastState.value = trLang(lang, "$fa • از پخش بعدی", "$en • applies next play")
+    }
+
+    /** v0.6.6+ Sport Mode one-touch preset: AFR on + low-latency buffer for this channel. */
+    private fun toggleSportMode(channelKey: String) {
+        val lang = app.prefs.current.language
+        val sportActive = app.prefs.current.autoFrameRate &&
+            bufferPresetByChannelState.value[channelKey] == BufferPreset.LOW_LATENCY.id
+        if (sportActive) {
+            setChannelBufferPresetId(channelKey, "")
+            statusToastState.value = trLang(
+                lang,
+                "حالت ورزش خاموش شد؛ بافر پیش‌فرض همگانی",
+                "Sport Mode off; global buffer default",
+            )
+        } else {
+            app.prefs.update { it.copy(autoFrameRate = true) }
+            setChannelBufferPresetId(channelKey, BufferPreset.LOW_LATENCY.id)
+            val fps = telemetryState.value.fps
+            if (fps > 1f) applyContentFrameRate(fps)
+            statusToastState.value = trLang(
+                lang,
+                "حالت ورزش روشن شد؛ AFR + بافر کم‌تأخیر",
+                "Sport Mode on; AFR + low-latency buffer",
+            )
+        }
+    }
+
+    // --- Resume playback (catchup/VOD positions persisted in sync_meta) ---
+
+    private fun resumeMetaKey(channelKey: String) = "resume_pos_$channelKey"
+
+    private fun saveResumePosition(channelKeyOverride: String? = null) {
+        if (catchupUrlOverride == null && channelKeyOverride == null) return
+        val player = exoPlayer ?: return
+        val key = channelKeyOverride ?: currentChannelState.value?.key ?: return
+        val pos = player.currentPosition
+        val dur = player.duration
+        if (pos <= 15_000L) return
+        val value = if (dur > 0L && pos >= dur - 15_000L) "0" else pos.toString()
+        lifecycleScope.launch {
+            runCatching { app.repository.putMetaValue(resumeMetaKey(key), value) }
+        }
+    }
+
+    private fun startResumeSaver() {
+        resumeSaveJob?.cancel()
+        resumeSaveJob = null
+        if (catchupUrlOverride == null) return
+        resumeSaveJob = lifecycleScope.launch {
+            while (isActive) {
+                delay(15_000L)
+                saveResumePosition()
+            }
+        }
     }
 
     private fun saveChannelAspect(channelKey: String, mode: AspectMode) {
@@ -1548,6 +1679,8 @@ class PlayerActivity : ComponentActivity() {
         inDiskTimeshiftReplay = false
         stallWatchdogJob?.cancel()
         reconnectJob?.cancel()
+        resumeSaveJob?.cancel()
+        resumeSeekDoneThisAttempt = false
         waitingForReconnect = false
         isBufferingState.value = true
         errorDiagnosisState.value = null
@@ -1577,10 +1710,7 @@ class PlayerActivity : ComponentActivity() {
                 subtitle = liveTitle ?: ch?.group?.let { io.github.fourkings6114.iptv.data.GroupNames.display(it, app.prefs.current.language) },
                 artworkUrl = artwork,
                 timeshiftTee = activeTee,
-                bufferPresetOverride = PlayerEnhancementsPolicy.effectiveBufferPreset(
-                    channelBufferPresetIdState.value,
-                    app.prefs.current.bufferPreset,
-                ),
+                bufferPresetOverride = effectivePresetFor(ch?.key.orEmpty()),
             )
         )
         player.prepare()
@@ -1707,7 +1837,12 @@ class PlayerActivity : ComponentActivity() {
 
     private fun togglePlayPause() {
         val p = exoPlayer ?: return
-        if (p.isPlaying) p.pause() else p.play()
+        if (p.isPlaying) {
+            saveResumePosition()
+            p.pause()
+        } else {
+            p.play()
+        }
     }
 
     private fun zapRelative(delta: Int) {
@@ -1774,7 +1909,10 @@ class PlayerActivity : ComponentActivity() {
      * Every failure is swallowed — a wrong guess must never break playback.
      */
     private fun applyContentFrameRate(contentFps: Float) {
-        if (!app.prefs.current.autoFrameRate) return
+        if (!app.prefs.current.autoFrameRate) {
+            resetDisplayMode()
+            return
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) return
         runCatching {
@@ -1967,12 +2105,7 @@ class PlayerActivity : ComponentActivity() {
         LibVlcPlaybackSpec.from(
             source = source,
             title = channel.cleanName,
-            networkCachingMs = LibVlcPlaybackSpec.cachingFor(
-                PlayerEnhancementsPolicy.effectiveBufferPreset(
-                    channelBufferPresetIdState.value,
-                    app.prefs.current.bufferPreset,
-                ),
-            ),
+            networkCachingMs = LibVlcPlaybackSpec.cachingFor(effectivePresetFor(channel.key)),
             deinterlace = app.prefs.current.libVlcDeinterlace,
         )
 
@@ -2116,6 +2249,33 @@ class PlayerActivity : ComponentActivity() {
 @OptIn(UnstableApi::class)
 @kotlin.OptIn(ExperimentalMaterial3Api::class)
 @Composable
+/** v0.6.6+ mini sparkline for the codec HUD: buffered seconds (emerald) and bitrate (accent). */
+@Composable
+private fun HudSparkline(
+    bitrates: List<Float>,
+    bufferedSec: List<Float>,
+    accent: Color,
+    secondary: Color,
+) {
+    val bitratePoints = PlayerEnhancementsPolicy.normalizeSparkline(bitrates)
+    val bufferedPoints = PlayerEnhancementsPolicy.normalizeSparkline(bufferedSec)
+    if (bitratePoints.size < 2 || bufferedPoints.size < 2) return
+    Canvas(modifier = Modifier.width(160.dp).height(26.dp)) {
+        fun strokePath(points: List<Float>): Path {
+            val path = Path()
+            val stepX = if (points.size > 1) size.width / (points.size - 1) else size.width
+            points.forEachIndexed { index, fraction ->
+                val x = index * stepX
+                val y = size.height - fraction * size.height
+                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            return path
+        }
+        drawPath(strokePath(bufferedPoints), color = secondary.copy(alpha = 0.85f), style = Stroke(width = 1.5.dp.toPx()))
+        drawPath(strokePath(bitratePoints), color = accent, style = Stroke(width = 1.5.dp.toPx()))
+    }
+}
+
 private fun PlayerRoot(
     player: ExoPlayer?,
     channel: Channel,
@@ -2145,6 +2305,8 @@ private fun PlayerRoot(
     firstFrameEver: Boolean = false,
     channelBufferPresetId: String = "",
     onCycleChannelBuffer: () -> Unit = {},
+    sportModeActive: Boolean = false,
+    onToggleSportMode: () -> Unit = {},
     recordingState: RecordingUiState,
     streamClient: OkHttpClient,
     castController: CastController,
@@ -2187,6 +2349,7 @@ private fun PlayerRoot(
     var showUnlockHint by remember { mutableStateOf(false) }
     var showMiniEpgZap by remember { mutableStateOf(false) }
     var zapPillVisible by remember { mutableStateOf(false) }
+    val crossfadeAnim = remember { Animatable(0f) }
     var miniEpgSeenFirst by remember { mutableStateOf(false) }
     var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
     var interactionNonce by remember { mutableIntStateOf(0) }
@@ -2204,6 +2367,18 @@ private fun PlayerRoot(
             miniEpgSeenFirst = true
             delay(1_600L)
             zapPillVisible = false
+        }
+    }
+
+    // v0.6.6+ crossfade: dim the outgoing frame briefly on zap, then clear the dim
+    // once the new channel reports its first frame (telemetry height) or an error
+    // card takes over. A black overlay is used because SurfaceView ignores alpha.
+    LaunchedEffect(channel.key, inPip) {
+        if (!inPip) crossfadeAnim.animateTo(0.55f, animationSpec = tween(140))
+    }
+    LaunchedEffect(telemetry.height, diagnosis, inPip) {
+        if (inPip || diagnosis != null || telemetry.height > 0) {
+            crossfadeAnim.animateTo(0f, animationSpec = tween(240))
         }
     }
 
@@ -2303,6 +2478,8 @@ private fun PlayerRoot(
     }
 
     var hudBufferText by remember { mutableStateOf("") }
+    var hudGraphBitrates by remember { mutableStateOf<List<Float>>(emptyList()) }
+    var hudGraphBuffered by remember { mutableStateOf<List<Float>>(emptyList()) }
     // Localized HUD labels resolved in composition (tr() is @Composable; the ticker
     // effect below runs outside composition and must only use plain strings).
     val hudBufferLabel = tr("بافر", "Buffer")
@@ -2310,7 +2487,7 @@ private fun PlayerRoot(
     val hudStallsLabel = tr("توقف‌ها", "Stalls")
 
     // v0.6.6 HUD buffer-health line, refreshed every second while the HUD is visible.
-    LaunchedEffect(player, showCodecHud, telemetry.rebufferCount) {
+    LaunchedEffect(player, showCodecHud, telemetry.rebufferCount, telemetry.bitrateBps) {
         val p = player
         if (!showCodecHud || p == null) {
             hudBufferText = ""
@@ -2331,6 +2508,8 @@ private fun PlayerRoot(
                 parts.add("$hudBufferLabel ${bufferedSec}s")
                 if (behindSec >= 0L) parts.add("$hudBehindLabel ${behindSec}s")
                 parts.add("$hudStallsLabel ${telemetry.rebufferCount}")
+                hudGraphBitrates = (hudGraphBitrates + telemetry.bitrateBps.toFloat()).takeLast(60)
+                hudGraphBuffered = (hudGraphBuffered + bufferedSec.toFloat()).takeLast(60)
                 parts.joinToString(" · ")
             }.getOrDefault("")
             delay(1_000L)
@@ -2380,6 +2559,15 @@ private fun PlayerRoot(
                 modifier = videoModifier,
             )
             DisposableEffect(Unit) { onDispose {} }
+        }
+
+        // Crossfade dim overlay: above the video, below gestures and controls.
+        if (!inPip && player != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = crossfadeAnim.value)),
+            )
         }
 
         // Gesture Layer (disabled in PiP)
@@ -2638,6 +2826,15 @@ private fun PlayerRoot(
                             hudBufferText,
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White.copy(alpha = 0.78f),
+                        )
+                    }
+                    if (hudGraphBitrates.size >= 2 && hudGraphBuffered.size >= 2) {
+                        Spacer(Modifier.height(4.dp))
+                        HudSparkline(
+                            bitrates = hudGraphBitrates,
+                            bufferedSec = hudGraphBuffered,
+                            accent = palette.accent,
+                            secondary = palette.emerald,
                         )
                     }
                 }
@@ -3651,6 +3848,16 @@ private fun PlayerRoot(
                     ) {
                         activeSheet = PlayerSheet.NONE
                         onCycleChannelBuffer()
+                    },
+                    // v0.6.6+ Sport Mode one-touch preset (AFR + low-latency buffer).
+                    PlayerToolTile(
+                        AppIcons.Activity,
+                        if (sportModeActive) tr("حالت ورزش ✓", "Sport Mode ✓") else tr("حالت ورزش", "Sport Mode"),
+                        active = sportModeActive,
+                        tint = if (sportModeActive) palette.emerald else palette.textPrimary,
+                    ) {
+                        activeSheet = PlayerSheet.NONE
+                        onToggleSportMode()
                     },
                 )
                 PlayerToolsContainer {

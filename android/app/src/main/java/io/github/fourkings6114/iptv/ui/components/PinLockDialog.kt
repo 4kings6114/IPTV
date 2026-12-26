@@ -51,6 +51,8 @@ fun PinLockDialog(
     errorMessage: String? = null,
     /** v0.6.6 hardening: hold FLAG_SECURE on the host window while this pad is composed. */
     secureWindow: Boolean = false,
+    /** Optional biometric unlock action (shown as a button when non-null). */
+    onBiometric: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onSubmitPin: (String) -> Boolean,
 ) {
@@ -214,8 +216,15 @@ fun PinLockDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("انصراف", "Cancel"), color = palette.textMuted)
+            Row {
+                if (onBiometric != null) {
+                    TextButton(onClick = onBiometric) {
+                        Text(tr("اثر انگشت / چهره", "Fingerprint / Face"), color = palette.accent)
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(tr("انصراف", "Cancel"), color = palette.textMuted)
+                }
             }
         },
     )

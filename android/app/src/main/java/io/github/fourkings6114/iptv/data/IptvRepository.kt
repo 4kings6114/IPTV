@@ -735,6 +735,13 @@ class IptvRepository(
     suspend fun getChannelOverride(channelKey: String): ChannelOverride? =
         withContext(Dispatchers.IO) { db.getChannelOverride(channelKey) }
 
+    /** Generic sync_meta access (resume-playback positions and similar small values). */
+    suspend fun getMetaValue(key: String): String? =
+        withContext(Dispatchers.IO) { db.getMeta(key) }
+
+    suspend fun putMetaValue(key: String, value: String) =
+        withContext(Dispatchers.IO) { db.putMeta(key, value) }
+
     suspend fun updateChannelOverride(
         channelKey: String,
         transform: (ChannelOverride) -> ChannelOverride,

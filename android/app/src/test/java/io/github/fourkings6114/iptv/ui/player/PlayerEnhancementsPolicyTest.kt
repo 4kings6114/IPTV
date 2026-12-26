@@ -95,4 +95,31 @@ class PlayerEnhancementsPolicyTest {
         // A value outside the cycle restarts from the global default.
         assertEquals(BufferPreset.LOW_LATENCY.id, PlayerEnhancementsPolicy.nextChannelBufferPreset("ultra"))
     }
+
+    @Test
+    fun sparklineNormalizationScalesAndClamps() {
+        assertEquals(
+            listOf(0f, 0.5f, 1f),
+            PlayerEnhancementsPolicy.normalizeSparkline(listOf(0f, 50f, 100f), maxValue = 100f),
+        )
+        // Auto max: series scales to its own peak.
+        assertEquals(
+            listOf(0.5f, 1f),
+            PlayerEnhancementsPolicy.normalizeSparkline(listOf(10f, 20f)),
+        )
+        // Values outside the range are clamped.
+        assertEquals(
+            listOf(0f, 1f),
+            PlayerEnhancementsPolicy.normalizeSparkline(listOf(-5f, 500f), maxValue = 100f),
+        )
+    }
+
+    @Test
+    fun sparklineNormalizationHandlesFlatAndEmptySeries() {
+        assertEquals(emptyList<Float>(), PlayerEnhancementsPolicy.normalizeSparkline(emptyList()))
+        assertEquals(
+            listOf(0f, 0f),
+            PlayerEnhancementsPolicy.normalizeSparkline(listOf(0f, 0f)),
+        )
+    }
 }
