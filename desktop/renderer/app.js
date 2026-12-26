@@ -8237,6 +8237,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const channel = getChannelByKey(reminder.channelKey);
       if (!channel || !channel.sources || !channel.sources.length) continue;
       if (isChannelLocked(channel)) { scheduledRecordingStarted.add(reminder.id); continue; }
+      // Never let a scheduled recording hit the 4-hour guard before its own
+      // stop window: startRecordingFor clamps to that guard, so skip it here.
+      if (state.recording.reminderId === reminder.id) continue;
       scheduledRecordingStarted.add(reminder.id);
       const maxDurationSec = Math.max(P.MIN_SCHEDULED_RECORD_SEC, Math.round((Number(reminder.stopMs) - now) / 1000) + 30);
       startRecordingFor(channel, null, { reminderId: reminder.id, maxDurationSec });
