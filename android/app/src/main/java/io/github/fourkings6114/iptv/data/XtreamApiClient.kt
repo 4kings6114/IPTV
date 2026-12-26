@@ -106,9 +106,8 @@ class XtreamApiClient(private val client: OkHttpClient) {
         val movieCategories = fetchCategories(server, username, password, "get_vod_categories")
         val movies = ArrayList<XtreamVodItem>()
         val seenMovieIds = HashSet<Int>()
-        val movieArray = getJsonArray(
-            buildApiUrl(server, username, password, mapOf("action" to "get_vod_streams")),
-        )
+        val movieArray = buildApiUrl(server, username, password, mapOf("action" to "get_vod_streams"))
+            ?.let { getJsonArray(it) }
         if (movieArray != null) {
             for (i in 0 until movieArray.length()) {
                 if (movies.size >= MAX_ITEMS) break
@@ -138,9 +137,8 @@ class XtreamApiClient(private val client: OkHttpClient) {
         val seriesCategories = fetchCategories(server, username, password, "get_series_categories")
         val series = ArrayList<XtreamSeriesItem>()
         val seenSeriesIds = HashSet<Int>()
-        val seriesArray = getJsonArray(
-            buildApiUrl(server, username, password, mapOf("action" to "get_series")),
-        )
+        val seriesArray = buildApiUrl(server, username, password, mapOf("action" to "get_series"))
+            ?.let { getJsonArray(it) }
         if (seriesArray != null) {
             for (i in 0 until seriesArray.length()) {
                 if (series.size >= MAX_ITEMS) break
