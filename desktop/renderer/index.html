@@ -93,6 +93,7 @@
             <span class="search-icon">⌕</span>
             <input id="searchInput" class="search-input" type="search" placeholder="جستجوی شبکه..." autocomplete="off" spellcheck="false" />
             <kbd class="search-kbd" id="searchKbd">/</kbd>
+            <button class="chip-btn chip-btn-sm" id="btnGlobalSearch" title="Search everywhere" data-i18n="globalSearch">همه‌جا</button>
           </div>
           <select id="sortSelect" class="chip-select" title="Sort">
             <option value="default">مرتب‌سازی: پیش‌فرض</option>
@@ -284,6 +285,7 @@
                       <div class="player-quick-group player-options-quick-group">
                         <button class="ctl-btn" id="btnFavorite" title="Favorite" aria-label="Favorite">☆</button>
                         <button class="ctl-btn" id="btnRetry" title="Retry / next mirror" aria-label="Retry or next mirror">↻</button>
+                        <button class="ctl-btn" id="btnRecord" title="Record channel" aria-label="Record">⏺</button>
                         <button class="ctl-btn" id="btnPiP" title="Picture in Picture" aria-label="Picture in Picture">⧉</button>
                         <button class="ctl-btn" id="btnFullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button>
                         <button class="ctl-btn" id="btnStop" title="Stop" aria-label="Stop">■</button>
@@ -326,6 +328,7 @@
                 <div class="info-item"><span class="info-k" id="infoEngineLabel" data-i18n="playbackEngine">موتور پخش</span><span class="info-v" id="infoEngine" data-engine-state="idle" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="infoEngineLabel">—</span></div>
                 <div class="info-item info-item-wide"><span class="info-k" data-i18n="epgNow">EPG / Now</span><span class="info-v" id="infoEpg">—</span></div>
               </div>
+              <div class="catchup-box" id="infoCatchup" style="display:none;"></div>
               <div class="mirrors-list" id="mirrorsList"></div>
               <div class="health-log" id="healthLog"></div>
             </div>
@@ -701,6 +704,18 @@
                 <div class="custom-sources-list" id="xtreamAccountsList"></div>
               </div>
 
+              <div class="settings-subcard" id="recordingStatusCard">
+                <div class="settings-subcard-head">
+                  <div class="settings-subcard-title" data-i18n="recordingsTitle">ضبط</div>
+                </div>
+                <div class="custom-source-url" id="recordingStatusText" style="display:none;"></div>
+                <div class="hidden-item-actions" style="margin-top:8px;">
+                  <button class="btn-secondary btn-small" id="btnRecordingToggle">شروع ضبط</button>
+                  <button class="btn-secondary btn-small" id="btnOpenRecordingsFolder" data-i18n="openRecordingsFolder">باز کردن پوشهٔ ضبط‌ها</button>
+                </div>
+                <div class="muted-note" style="margin-top:6px;" data-i18n="recordingsHint"></div>
+              </div>
+
               <div class="settings-subcard">
                 <div class="settings-subcard-head">
                   <div class="settings-subcard-title" data-i18n="importAdapters">آداپترهای واردسازی</div>
@@ -1030,9 +1045,25 @@
     </div>
   </div>
 
+  <!-- Global search modal -->
+  <div class="modal vod-modal" id="globalSearchModal" aria-hidden="true">
+    <div class="modal-backdrop" id="globalSearchBackdrop"></div>
+    <section class="modal-card glass vod-card" role="dialog" aria-modal="true" aria-labelledby="globalSearchTitle">
+      <div class="gs-head">
+        <div class="modal-title" id="globalSearchTitle">🔍 جست‌وجوی سراسری</div>
+        <button class="btn-secondary btn-small" id="globalSearchClose">بستن</button>
+      </div>
+      <input id="globalSearchInput" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="کانال، فیلم، سریال…" />
+      <div class="gs-results">
+        <div id="globalSearchChannels"></div>
+        <div id="globalSearchVod"></div>
+        <div class="muted-note vod-empty" id="globalSearchEmpty"></div>
+      </div>
+    </section>
+  </div>
+
   <!-- Xtream movies & series panel -->
-  <div class="modal vod-modal" id="vodModal" aria-hidden="true">
-    <div class="modal-backdrop" id="vodModalBackdrop"></div>
+  <div class="modal vod-modal" id="vodModal" aria-hidden="true">    <div class="modal-backdrop" id="vodModalBackdrop"></div>
     <section class="modal-card glass vod-card" role="dialog" aria-modal="true" aria-labelledby="vodModalTitle">
       <div class="vod-head">
         <div class="modal-title" id="vodModalTitle">🎬 فیلم و سریال</div>
@@ -1140,6 +1171,8 @@
   <script src="./import-adapter-api.js"></script>
   <script src="./epg-parser.js"></script>
   <script src="./xtream.js"></script>
+  <script src="./global-search-policy.js"></script>
+  <script src="./recording-policy.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

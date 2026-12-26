@@ -38,6 +38,16 @@
 - **ادامهٔ تماشا**: هر فیلم یا قسمت که نیمه‌کاره رها شود، همان‌جا از سر گرفته می‌شود؛ ردیف «ادامهٔ تماشا» هم در بالای پنل است
 - پخش فیلم و قسمت‌ها با همان موتورهای سه‌گانه و رفتن خودکار به موتور بعدی
 
+### 🔍 جست‌وجوی سراسری
+- یک پنجرهٔ واحد که کانال‌ها، علاقه‌مندی‌ها و کتابخانهٔ فیلم و سریال همهٔ حساب‌ها را با هم می‌گردد؛ جست‌وجوی فارسی و انگلیسی با تحمل غلط املایی
+
+### ⏪ تماشای برنامه‌های گذشته (آرشیو — با حساب Xtream)
+- کانال‌هایی که آرشیو دارند، فهرست برنامه‌های تمام‌شدهٔ چند روز اخیر را در پنل اطلاعات نشان می‌دهند؛ کلیک روی هر برنامه همان را از آرشیو پخش می‌کند
+
+### ⏺ ضبط
+- ضبط کانال در حال پخش با یک دکمه؛ فایل‌ها در پوشهٔ Videos\4KingsTV-Recordings ذخیره می‌شود و ضبط مستقل از پخش ادامه می‌یابد
+- ضبط زمان‌بندی‌شده: هر یادآور راهنمای برنامه‌ها را می‌توان «ضبط» علامت زد تا کل برنامه در زمان پخش، حتی بدون تماشا، ضبط شود
+
 ### 🗓 راهنمای برنامه‌ها (EPG)
 - برنامهٔ «اکنون» و «بعدی» هر کانال و جست‌وجو در برنامه‌ها، از جمله بر اساس موضوع
 - یادآور برنامه با اعلان ویندوز، هشدار تداخل زمان و خروجی تقویم ICS
@@ -58,13 +68,12 @@
 - به‌روزرسانی از داخل برنامه، همراه با بررسی SHA-256 پیش از اجرا
 - نمایش مصرف CPU و RAM، حالت کم‌مصرف و گزارش عیب‌یابی بدون لینک کامل کانال‌ها
 
-## تازه‌ها نسبت به 1.15.6
+## تازه‌ها نسبت به 1.16.0
 
-- **پشتیبانی از حساب Xtream**: با وارد کردن سرور، نام کاربری و رمز، کانال‌های زنده با دسته‌بندی و راهنمای برنامه‌ها خودکار از سرور شما دریافت می‌شود؛ نیازی به لینک M3U نیست.
-- **پنل فیلم و سریال**: با پوستر و دسته‌بندی و امتیاز؛ سریال‌ها با فصل و قسمت باز می‌شوند و قسمت دلخواه پخش می‌شود.
-- **ادامهٔ تماشا**: فیلم یا قسمت نیمه‌کاره، دفعهٔ بعد از همان‌جا ادامه پیدا می‌کند.
-- دریافت راهنمای برنامه‌ها (EPG) از سرورهای بدون CORS حالا از مسیر امن داخلی انجام می‌شود و دیگر روی خیلی از فهرست‌های دلخواه خالی نمی‌ماند.
-- فهرست Xtream هر ۶ ساعت تازه می‌شود، و اگر سرور در دسترس نبود نسخهٔ ذخیره‌شدهٔ قبلی باز می‌شود.
+- **جست‌وجوی سراسری**: کانال‌ها، فیلم‌ها و سریال‌ها در یک پنجره.
+- **تماشای برنامه‌های گذشته** از آرشیو سرورهای Xtream که آرشیو دارند.
+- **ضبط کانال و ضبط زمان‌بندی‌شدهٔ برنامه‌ها** با ذخیره در پوشهٔ Videos.
+- فایل‌های MKV/TS و امثال آن حالا بی‌درنگ با libVLC باز می‌شوند و اول سیاه نمی‌مانند.
 
 [فهرست کامل تغییرات](https://github.com/4kings6114/IPTV/blob/main/desktop/CHANGELOG.md)
 
@@ -75,4 +84,4 @@
 
 ---
 
-**English:** A free IPTV player for Windows x64 with a Persian and English interface: HLS.js, HTML5 and built-in libVLC engines with automatic fallback and mirror failover, M3U playlists, **Xtream Codes API accounts with live categories and automatic EPG**, a movies & series (VOD) panel with posters, seasons and episodes, «continue watching» resume, TV guide with reminders, favorites, profiles, parental lock, subtitles and audio tracks, picture-in-picture, encrypted backups and verified in-app updates. The installer is not code-signed, so SmartScreen may show a warning.
+**English:** A free IPTV player for Windows x64 with a Persian and English interface: HLS.js, HTML5 and built-in libVLC engines with automatic fallback and mirror failover, M3U playlists, **Xtream Codes API accounts with live categories and automatic EPG**, a movies & series (VOD) panel with posters, seasons and episodes, «continue watching» resume, global search across channels and VOD, catch-up for archived channels, stream recording with scheduled reminders, TV guide with reminders, favorites, profiles, parental lock, subtitles and audio tracks, picture-in-picture, encrypted backups and verified in-app updates. The installer is not code-signed, so SmartScreen may show a warning.

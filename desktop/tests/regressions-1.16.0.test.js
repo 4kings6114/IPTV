@@ -22,7 +22,7 @@ function extractBlock(from, to) {
 
 test('Xtream module is loaded before app.js and exposes its policy', () => {
   const scriptOrder = html.slice(html.indexOf('<script'));
-  assert.match(scriptOrder, /<script src="\.\/xtream\.js"><\/script>\s*<script src="\.\/app\.js"><\/script>/);
+  assert.match(scriptOrder, /<script src="\.\/xtream\.js"><\/script>\s*<script src="\.\/global-search-policy\.js"><\/script>\s*<script src="\.\/recording-policy\.js"><\/script>\s*<script src="\.\/app\.js"><\/script>/);
   assert.match(html, /id="btnAddXtream"/);
 });
 

@@ -12,6 +12,8 @@ const { createRepositoryFetcher } = require('./repository-fetch');
 const fetchRepositoryFile = createRepositoryFetcher({ fetchImpl: (url, options) => net.fetch(url, options) });
 const { createRemoteTextFetcher } = require('./remote-fetch');
 const fetchRemoteText = createRemoteTextFetcher({ fetchImpl: (url, options) => net.fetch(url, options) }).fetchRemoteText;
+const { createStreamRecorder } = require('./stream-recorder');
+const streamRecorder = createStreamRecorder({ fetchImpl: (url, options) => net.fetch(url, options) });
 
 let mainWindow = null;
 let tray = null;
@@ -445,6 +447,49 @@ ipcMain.handle('fetch-repository-file', async (event, payload = {}) => {
 ipcMain.handle('fetch-remote-text', async (event, payload = {}) => {
   if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer', elapsedMs: 0 };
   return fetchRemoteText(payload);
+});
+
+// Recording writes the current or a scheduled stream straight to disk in the
+// main process, independent of what the player is doing.
+function recordingsDirectory() {
+  let base = app.getPath('videos');
+  if (!base) base = app.getPath('userData');
+  return path.join(base, '4KingsTV-Recordings');
+}
+
+ipcMain.handle('recording-start', async (event, payload = {}) => {
+  if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer' };
+  try {
+    return await streamRecorder.start({ ...payload, directory: recordingsDirectory() });
+  } catch (error) {
+    return { ok: false, kind: 'error', error: String(error && error.message || error) };
+  }
+});
+
+ipcMain.handle('recording-stop', async (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer' };
+  try {
+    return await streamRecorder.stop('user');
+  } catch (error) {
+    return { ok: false, kind: 'error', error: String(error && error.message || error) };
+  }
+});
+
+ipcMain.handle('recording-status', (event) => {
+  if (!isTrustedRenderer(event)) return { active: false };
+  return streamRecorder.status();
+});
+
+ipcMain.handle('open-recordings-folder', async (event) => {
+  if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer' };
+  try {
+    const dir = recordingsDirectory();
+    fs.mkdirSync(dir, { recursive: true });
+    const result = await shell.openPath(dir);
+    return { ok: !result, error: result || '' };
+  } catch (error) {
+    return { ok: false, error: String(error && error.message || error) };
+  }
 });
 
 function cleanStreamHeaderValue(value, maxLength = 2048) {
