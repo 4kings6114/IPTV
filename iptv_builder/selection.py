@@ -47,7 +47,6 @@ _HEVC_HINT_RE = re.compile(r"(?:^|[/_.-])(?:hevc|h\.?265)(?:$|[/_.-])", re.I)
 
 # Deterministic, non-colliding channel number block starts per group.
 _GROUP_CHNO_START: dict[str, int] = {
-    g.FA_TV: 100,
     g.FA_PROV: 40,
     g.FA_MOV: 250,
     g.FA_MUS: 320,
@@ -65,7 +64,6 @@ _GROUP_CHNO_START: dict[str, int] = {
     g.ANIMALS: 3950,
     g.LIFE: 4050,
     g.ENT_EN: 4200,
-    g.OTHER: 7500,
     # Separate Indian playlist groups
     "فیلم هندی و بالیوود": 101,
     "موزیک هندی": 201,

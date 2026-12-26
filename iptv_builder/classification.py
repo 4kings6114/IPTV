@@ -465,7 +465,8 @@ def classify(name: str, code: str = "", language: str = "", category: str = "", 
         if topic in {"music", "mtv", "rock", "retro", "concert", "hiphop"}:
             return g.FA_MUS
         if not topic:
-            return g.FA_TV
+            # Persian - TV was merged into Persian - Movies & Series.
+            return g.FA_MOV
     if topic == "news":
         return g.EN_NEWS if english else g.WORLD_NEWS
     if topic == "gaming":
@@ -500,7 +501,7 @@ def classify(name: str, code: str = "", language: str = "", category: str = "", 
             return {"en": g.MOV_EN, "eu": g.MOV_EU, "latam": g.MOV_LATAM, "me": g.MOV_ME}[fallback_region]
         if (not language and not country_code(code)) or "pluto tv" in name.casefold():
             return g.MOV_EN
-        return g.OTHER
+        return g.ENT_EN
     if topic == "kids":
         if fallback_region in {"en", "eu", "latam", "me"}:
             return {"en": g.KIDS_EN, "eu": g.KIDS_EU, "latam": g.KIDS_LATAM, "me": g.KIDS_ME}[fallback_region]
@@ -508,9 +509,9 @@ def classify(name: str, code: str = "", language: str = "", category: str = "", 
             return g.KIDS_EU
         if not language and not country_code(code):
             return g.KIDS_EN
-        return g.OTHER
+        return g.ENT_EN
     return {"en": g.ENT_EN, "eu": g.ENT_EU, "latam": g.ENT_LATAM, "me": g.ENT_ME}.get(
-        fallback_region, g.ENT_EU if "– pluto tv" in name.casefold() else g.OTHER
+        fallback_region, g.ENT_EU if "– pluto tv" in name.casefold() else g.ENT_EN
     )
 
 

@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .catalog import ENGLISH_GROUPS
+from .catalog import ENGLISH_GROUPS, normalize_group
 from .m3u import Channel, attributes, parse, render_m3u, res_of, validate_output
 from .privacy import exportable_channel, sensitive_url
 from .storage import atomic_write, json_text, read_json
@@ -160,7 +160,7 @@ def to_m3u8(text: str) -> tuple[str, int]:
 def to_english_groups_m3u(text: str) -> tuple[str, int]:
     """Produce a public M3U with LTR English group-title labels for Smart TVs."""
     channels = [
-        item.with_group(ENGLISH_GROUPS.get(item.group, item.group))
+        item.with_group(ENGLISH_GROUPS.get(normalize_group(item.group), item.group))
         for item in _exportable_channels(text)
     ]
     rendered = render_m3u(channels, _safe_guides(text))
