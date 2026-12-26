@@ -11,6 +11,7 @@ internal object LocalDatabaseSchema {
         createV4Tables(db)
         createV5Tables(db)
         createV6Tables(db)
+        createV7Tables(db)
     }
 
     internal fun createV1Tables(db: SQLiteDatabase) {
@@ -169,7 +170,8 @@ internal object LocalDatabaseSchema {
                 audio_lang TEXT NOT NULL DEFAULT '',
                 subtitle_lang TEXT NOT NULL DEFAULT '',
                 audio_boost_pct INTEGER NOT NULL DEFAULT 100,
-                prefer_lib_vlc INTEGER NOT NULL DEFAULT 0
+                prefer_lib_vlc INTEGER NOT NULL DEFAULT 0,
+                buffer_preset TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent()
         )
@@ -271,6 +273,10 @@ internal object LocalDatabaseSchema {
 
     fun createV6Tables(db: SQLiteDatabase) {
         ensureColumn(db, "channel_overrides", "prefer_lib_vlc", "INTEGER NOT NULL DEFAULT 0")
+    }
+
+    fun createV7Tables(db: SQLiteDatabase) {
+        ensureColumn(db, "channel_overrides", "buffer_preset", "TEXT NOT NULL DEFAULT ''")
     }
 
     private fun ensureColumn(

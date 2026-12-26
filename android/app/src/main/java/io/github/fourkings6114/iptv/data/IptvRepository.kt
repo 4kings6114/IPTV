@@ -580,6 +580,69 @@ class IptvRepository(
         }
     }
 
+    suspend fun addXtreamSource(
+        name: String,
+        server: String,
+        username: String,
+        password: String,
+        xmltvUrl: String = "",
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanName = name.trim().filter { it.code >= 32 }.take(48)
+            require(cleanName.isNotBlank()) { "Source name required" }
+            val cleanServer = XtreamApiClient.normalizeServer(server)
+                ?: throw IOException("Invalid Xtream server URL")
+            val cleanUsername = username.trim().filter { it.code >= 32 }.take(128)
+            require(cleanUsername.isNotBlank()) { "Xtream username required" }
+            require(password.isNotBlank() && password.length <= 256) { "Xtream password required" }
+            val cleanEpg = xmltvUrl.trim()
+            require(cleanEpg.isEmpty() || CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg)) {
+                "Invalid XMLTV URL"
+            }
+            val prefs = appPrefs ?: throw IOException("Secure storage unavailable")
+            val client = XtreamApiClient(httpClient)
+            require(client.authenticate(cleanServer, cleanUsername, password)) { "Xtream login rejected" }
+            val list = getCustomSourcesSync().toMutableList()
+            require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
+            val src = CustomSource(
+                id = CustomSourceStore.newId(),
+                name = cleanName,
+                m3uUrl = "",
+                xmltvUrl = cleanEpg,
+                isLocal = false,
+                enabled = true,
+                createdAt = System.currentTimeMillis(),
+                xtreamServer = cleanServer,
+                xtreamUsername = cleanUsername,
+            )
+            require(prefs.saveXtreamPassword(src.id, password)) { "Could not store Xtream password securely" }
+            list.add(src)
+            db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            src
+        }
+    }
+
+    suspend fun fetchXtreamCatalog(source: CustomSource): Result<XtreamCatalog> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(source.isXtream) { "Not an Xtream source" }
+            val password = appPrefs?.loadXtreamPassword(source.id).orEmpty()
+            require(password.isNotBlank()) { "Xtream credentials missing" }
+            XtreamApiClient(httpClient).fetchCatalog(source.xtreamServer, source.xtreamUsername, password)
+        }
+    }
+
+    suspend fun fetchXtreamEpisodes(source: CustomSource, seriesId: String): Result<List<XtreamEpisode>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                require(source.isXtream) { "Not an Xtream source" }
+                val password = appPrefs?.loadXtreamPassword(source.id).orEmpty()
+                require(password.isNotBlank()) { "Xtream credentials missing" }
+                XtreamApiClient(httpClient).fetchEpisodes(
+                    source.xtreamServer, source.xtreamUsername, password, seriesId,
+                )
+            }
+        }
+
     suspend fun importCustomLocalSource(
         name: String,
         m3uContent: String,
@@ -666,12 +729,18 @@ class IptvRepository(
         db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
         db.replaceChannels("${CustomSourceStore.PACK_PREFIX}$safeId", emptyList())
         db.putMeta("sync_pack_${CustomSourceStore.PACK_PREFIX}$safeId", "0")
+        appPrefs?.removeXtreamPassword(safeId)
         appFilesDir?.let { dir ->
             runCatching { CustomSourceStore.localM3uFile(dir, safeId).delete() }
         }
     }
 
     private fun fetchCustomM3uEntries(src: CustomSource): List<RawM3uEntry> {
+        if (src.isXtream) {
+            val password = appPrefs?.loadXtreamPassword(src.id).orEmpty()
+            if (password.isBlank()) throw IOException("Xtream credentials missing")
+            return XtreamApiClient(httpClient).fetchLiveEntries(src.xtreamServer, src.xtreamUsername, password)
+        }
         if (src.isLocal) {
             val baseDir = appFilesDir ?: throw IOException("Local storage unavailable")
             val file = CustomSourceStore.localM3uFile(baseDir, src.id)
@@ -782,6 +851,13 @@ class IptvRepository(
 
     suspend fun getChannelOverride(channelKey: String): ChannelOverride? =
         withContext(Dispatchers.IO) { db.getChannelOverride(channelKey) }
+
+    /** Generic sync_meta access (resume-playback positions and similar small values). */
+    suspend fun getMetaValue(key: String): String? =
+        withContext(Dispatchers.IO) { db.getMeta(key) }
+
+    suspend fun putMetaValue(key: String, value: String) =
+        withContext(Dispatchers.IO) { db.putMeta(key, value) }
 
     suspend fun updateChannelOverride(
         channelKey: String,

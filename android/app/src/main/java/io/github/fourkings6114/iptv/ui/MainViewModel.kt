@@ -19,6 +19,8 @@ import io.github.fourkings6114.iptv.data.CatchupQueueStatus
 import io.github.fourkings6114.iptv.data.ChannelOverride
 import io.github.fourkings6114.iptv.data.ChannelSort
 import io.github.fourkings6114.iptv.data.CustomSource
+import io.github.fourkings6114.iptv.data.XtreamCatalog
+import io.github.fourkings6114.iptv.data.XtreamEpisode
 import io.github.fourkings6114.iptv.data.CustomSourceStore
 import io.github.fourkings6114.iptv.data.DvrStorageFolder
 import io.github.fourkings6114.iptv.data.EpgProgramme
@@ -1417,6 +1419,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setSubtitleStyle(style: io.github.fourkings6114.iptv.data.SubtitleStylePreset) =
         prefs.update { it.copy(subtitleStyle = style) }
     fun setAutoFrameRate(enabled: Boolean) = prefs.update { it.copy(autoFrameRate = enabled) }
+    fun setLibVlcDeinterlace(enabled: Boolean) = prefs.update { it.copy(libVlcDeinterlace = enabled) }
+    fun setBlockScreenshotsOnPin(enabled: Boolean) = prefs.update { it.copy(blockScreenshotsOnPin = enabled) }
+    fun setAppLockEnabled(enabled: Boolean) =
+        prefs.update { it.copy(appLockEnabled = enabled, appLockBiometricEnabled = if (enabled) it.appLockBiometricEnabled else false) }
+    fun setAppLockBiometricEnabled(enabled: Boolean) = prefs.update { it.copy(appLockBiometricEnabled = enabled) }
     fun setPreferredAudioLang(code: String) =
         prefs.update { it.copy(preferredAudioLang = code.trim().lowercase().take(12)) }
     fun setPreferredSubtitleLang(code: String) =
@@ -1451,6 +1458,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
         }
     }
+
+    fun addXtreamSource(name: String, server: String, username: String, password: String, xmltvUrl: String = "") {
+        viewModelScope.launch {
+            val isFa = prefs.current.language == AppLanguage.FA
+            repo.addXtreamSource(name, server, username, password, xmltvUrl)
+                .onSuccess { src ->
+                    val updated = repo.getCustomSources()
+                    _state.update {
+                        it.copy(
+                            customSources = updated,
+                            bannerMessage = if (isFa) "منبع Xtream «${src.name}» اضافه شد" else "Added Xtream source '${src.name}'",
+                        )
+                    }
+                    selectPack(src.packId, forceSync = true)
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            bannerMessage = if (isFa) {
+                                "افزودن منبع Xtream ناموفق است؛ اطلاعات ورود یا آدرس سرور را بررسی کنید"
+                            } else {
+                                "Failed to add Xtream source: ${err.message ?: "Error"}"
+                            },
+                        )
+                    }
+                }
+        }
+    }
+
+    suspend fun loadXtreamCatalog(source: CustomSource): Result<XtreamCatalog> =
+        repo.fetchXtreamCatalog(source)
+
+    suspend fun loadXtreamEpisodes(source: CustomSource, seriesId: String): Result<List<XtreamEpisode>> =
+        repo.fetchXtreamEpisodes(source, seriesId)
 
     fun importCustomLocalSource(name: String, m3uContent: String, xmltvUrl: String = "") {
         viewModelScope.launch {

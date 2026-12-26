@@ -3,6 +3,7 @@ package io.github.fourkings6114.iptv.ui.player
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
@@ -90,6 +91,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
     private var videoHost: FrameLayout? = null
     private var controller: ReflectiveLibVlcController? = null
     private var streamGuardHandle: StreamingTrafficGuard.SessionHandle? = null
+    private var appliedDisplayModeId: Int? = null
 
     private var playbackStatus by mutableStateOf(LibVlcPlaybackStatus.LOADING)
 
@@ -149,7 +151,39 @@ class LibVlcPlayerActivity : ComponentActivity() {
             source = StreamSource(url = url, label = title, userAgent = userAgent),
             title = title,
             networkCachingMs = cacheMs,
+            deinterlace = intent.getBooleanExtra(EXTRA_DEINTERLACE, false),
         )
+    }
+
+    /** v0.6.6+ AFR for LibVLC: same panel-mode policy as the Media3 player. */
+    private fun applyLibVlcFrameRate(contentFps: Float) {
+        if (!app.prefs.current.autoFrameRate) {
+            resetLibVlcDisplayMode()
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        runCatching {
+            val currentDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                @Suppress("DEPRECATION") windowManager.defaultDisplay
+            }
+            val mode = currentDisplay?.mode ?: return
+            val candidates = currentDisplay.supportedModes
+                .filter { it.physicalWidth == mode.physicalWidth && it.physicalHeight == mode.physicalHeight }
+                .map { PlayerEnhancementsPolicy.RefreshMode(modeId = it.modeId, refreshHz = it.refreshRate) }
+            val chosen = PlayerEnhancementsPolicy.chooseRefreshMode(candidates, contentFps, mode.refreshRate) ?: return
+            window.attributes = window.attributes.apply { preferredDisplayModeId = chosen.modeId }
+            appliedDisplayModeId = chosen.modeId
+        }
+    }
+
+    private fun resetLibVlcDisplayMode() {
+        if (appliedDisplayModeId == null) return
+        appliedDisplayModeId = null
+        runCatching {
+            window.attributes = window.attributes.apply { preferredDisplayModeId = 0 }
+        }
     }
 
     private fun attachPlayer(host: FrameLayout) {
@@ -157,7 +191,15 @@ class LibVlcPlayerActivity : ComponentActivity() {
             playbackStatus = LibVlcPlaybackStatus.LIBRARY_MISSING
             return
         }
-        val created = ReflectiveLibVlcController(this, spec!!) { next ->
+        val created = ReflectiveLibVlcController(
+            this,
+            spec!!,
+            onVideoFps = { fps ->
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) applyLibVlcFrameRate(fps)
+                }
+            },
+        ) { next ->
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) playbackStatus = next
             }
@@ -199,6 +241,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        resetLibVlcDisplayMode()
         streamGuardHandle?.release()
         streamGuardHandle = null
         super.onStop()
@@ -243,6 +286,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
         private const val EXTRA_USER_AGENT = "libvlc_user_agent"
         private const val EXTRA_NETWORK_CACHING_MS = "libvlc_network_caching_ms"
         private const val EXTRA_AUTOMATIC_FALLBACK = "libvlc_automatic_fallback"
+        private const val EXTRA_DEINTERLACE = "libvlc_deinterlace"
 
         fun isLibVlcAvailable(context: Context): Boolean =
             ReflectiveLibVlcController.isAvailable(context)
@@ -257,6 +301,7 @@ class LibVlcPlayerActivity : ComponentActivity() {
             putExtra(EXTRA_USER_AGENT, spec.userAgent)
             putExtra(EXTRA_NETWORK_CACHING_MS, spec.networkCachingMs)
             putExtra(EXTRA_AUTOMATIC_FALLBACK, automaticFallback)
+            putExtra(EXTRA_DEINTERLACE, spec.deinterlace)
         }
     }
 }
@@ -274,9 +319,14 @@ private fun LibVlcPlayerScreen(
     val palette = LocalOledPalette.current
     val isFa = LocalAppLanguage.current.code == "fa"
     var controlsVisible by remember { mutableStateOf(true) }
+    // v0.6.6: once any frame has played, later buffering shows a small corner pill instead
+    // of a big center spinner (matches the built-in player's behaviour).
+    var everPlayed by remember { mutableStateOf(false) }
 
     // Mirror the built-in player: controls fade away while playing and return on tap/status change.
     LaunchedEffect(status) {
+        if (status == LibVlcPlaybackStatus.ERROR) everPlayed = false
+        if (status == LibVlcPlaybackStatus.PLAYING) everPlayed = true
         if (status != LibVlcPlaybackStatus.PLAYING) controlsVisible = true
     }
     LaunchedEffect(controlsVisible, status) {
@@ -363,6 +413,8 @@ private fun LibVlcPlayerScreen(
                         text = "LibVLC",
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.accent,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(palette.accent.copy(alpha = 0.16f))
@@ -375,12 +427,34 @@ private fun LibVlcPlayerScreen(
                 LibVlcPlaybackStatus.LIBRARY_MISSING -> MissingLibVlcCard(isFa = isFa, onBack = onBack)
                 LibVlcPlaybackStatus.ERROR -> ErrorLibVlcCard(isFa = isFa, onRetry = onRetry)
                 else -> {
-                    if (status == LibVlcPlaybackStatus.LOADING) {
+                    if (status == LibVlcPlaybackStatus.LOADING && !everPlayed) {
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.CenterHorizontally).size(44.dp),
                             color = palette.accent,
                             strokeWidth = 3.dp,
                         )
+                    }
+                    if (status == LibVlcPlaybackStatus.LOADING && everPlayed) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(Color(0xB3000000))
+                                .padding(horizontal = 9.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                color = palette.accent,
+                                strokeWidth = 2.dp,
+                            )
+                            Text(
+                                text = if (isFa) "بافرینگ…" else "Buffering…",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                            )
+                        }
                     }
                     AnimatedVisibility(
                         visible = controlsVisible,
@@ -494,6 +568,7 @@ private fun ErrorLibVlcCard(isFa: Boolean, onRetry: () -> Unit) {
 private class ReflectiveLibVlcController(
     private val context: Context,
     private val spec: LibVlcPlaybackSpec,
+    private val onVideoFps: (Float) -> Unit = {},
     private val onStatus: (LibVlcPlaybackStatus) -> Unit,
 ) {
     private var libVlc: Any? = null
@@ -508,6 +583,8 @@ private class ReflectiveLibVlcController(
     private var latestStatus = LibVlcPlaybackStatus.LOADING
     @Volatile
     private var hasPlayedOnce = false
+    @Volatile
+    private var lastReportedFps = 0f
     @Volatile
     private var released = false
     // Every native call (play/pause/stop/isPlaying/release) runs on this single serial thread:
@@ -541,7 +618,7 @@ private class ReflectiveLibVlcController(
                 params[1].isAssignableFrom(ArrayList::class.java)
         } ?: error("Unsupported LibVLC constructor")
         setupStage = "create LibVLC instance"
-        val instance = vlcConstructor.newInstance(context, ArrayList<String>())
+        val instance = vlcConstructor.newInstance(context, ArrayList(spec.libVlcOptions()))
         libVlc = instance
 
         setupStage = "find MediaPlayer constructor"
@@ -605,6 +682,18 @@ private class ReflectiveLibVlcController(
         nativeHandler.removeCallbacks(pollRunnable)
     }
 
+    /** Reports the native frame rate (when the binding exposes getFps) for display AFR. */
+    private fun reportVideoFps(player: Any) {
+        if (released) return
+        val fps = runCatching {
+            (invokeNoArg(player, "getFps") as? Number)?.toFloat() ?: 0f
+        }.getOrDefault(0f)
+        if (fps > 1f && fps != lastReportedFps) {
+            lastReportedFps = fps
+            onVideoFps(fps)
+        }
+    }
+
     private fun syncPlaybackStateFromNative() {
         if (released) return
         val player = mediaPlayer ?: return
@@ -612,6 +701,7 @@ private class ReflectiveLibVlcController(
         if (playing) {
             if (userWantsPlayback && !pausedForLifecycle) {
                 hasPlayedOnce = true
+                reportVideoFps(player)
                 if (latestStatus != LibVlcPlaybackStatus.PLAYING) setStatus(LibVlcPlaybackStatus.PLAYING)
             } else if (latestStatus != LibVlcPlaybackStatus.PAUSED) {
                 // A pause was requested; the native side just has not caught up yet.

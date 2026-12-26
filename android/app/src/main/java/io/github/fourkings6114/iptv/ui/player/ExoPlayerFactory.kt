@@ -305,6 +305,9 @@ object ExoPlayerFactory {
         subtitle: String? = null,
         artworkUrl: String? = null,
         timeshiftTee: TimeshiftBufferEngine? = null,
+        // v0.6.6: per-channel buffer override (live cushion only; the player's LoadControl
+        // is built once and keeps following the global preset/adaptive logic).
+        bufferPresetOverride: BufferPreset? = null,
     ): MediaSource {
         val requestHeaders = attempt.headersForRequest()
         val headers = LinkedHashMap<String, String>(requestHeaders.size + 2).apply {
@@ -336,10 +339,11 @@ object ExoPlayerFactory {
 
         val itemBuilder = MediaItem.Builder().setUri(attempt.url)
         val s = app.prefs.current
+        val effectivePreset = bufferPresetOverride ?: s.bufferPreset
         val weakDetected = s.smartWeakNetworkMode && WeakNetworkAdvisor.isDeviceLinkWeak(app)
         // Cushion behind live edge on stability / weak-network modes to avoid chasing unbuffered segments.
         when {
-            s.bufferPreset == BufferPreset.WEAK_NETWORK || weakDetected -> {
+            effectivePreset == BufferPreset.WEAK_NETWORK || weakDetected -> {
                 itemBuilder.setLiveConfiguration(
                     MediaItem.LiveConfiguration.Builder()
                         .setMinOffsetMs(14_000L)
@@ -350,7 +354,7 @@ object ExoPlayerFactory {
                         .build()
                 )
             }
-            s.bufferPreset == BufferPreset.ULTRA_STABLE -> {
+            effectivePreset == BufferPreset.ULTRA_STABLE -> {
                 itemBuilder.setLiveConfiguration(
                     MediaItem.LiveConfiguration.Builder()
                         .setMinOffsetMs(12_000L)
@@ -360,7 +364,7 @@ object ExoPlayerFactory {
                         .build()
                 )
             }
-            s.bufferPreset == BufferPreset.HIGH_STABILITY -> {
+            effectivePreset == BufferPreset.HIGH_STABILITY -> {
                 itemBuilder.setLiveConfiguration(
                     MediaItem.LiveConfiguration.Builder()
                         .setMinOffsetMs(6_000L)
@@ -394,7 +398,7 @@ object ExoPlayerFactory {
         }
         return DefaultMediaSourceFactory(finalFactory)
             .setLoadErrorHandlingPolicy(
-                SmartStreamLoadErrorPolicy(weakNetwork = s.smartWeakNetworkMode || s.bufferPreset == BufferPreset.WEAK_NETWORK)
+                SmartStreamLoadErrorPolicy(weakNetwork = s.smartWeakNetworkMode || effectivePreset == BufferPreset.WEAK_NETWORK)
             )
             .createMediaSource(itemBuilder.build())
     }

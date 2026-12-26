@@ -1,5 +1,7 @@
 package io.github.fourkings6114.iptv.ui.components
 
+import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,10 +49,23 @@ fun PinLockDialog(
     subtitle: String? = null,
     confirmMode: Boolean = false,
     errorMessage: String? = null,
+    /** v0.6.6 hardening: hold FLAG_SECURE on the host window while this pad is composed. */
+    secureWindow: Boolean = false,
+    /** Optional biometric unlock action (shown as a button when non-null). */
+    onBiometric: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onSubmitPin: (String) -> Boolean,
 ) {
     val palette = LocalOledPalette.current
+    if (secureWindow) {
+        val secureActivity = LocalActivity.current
+        DisposableEffect(secureActivity) {
+            secureActivity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            onDispose {
+                secureActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
+    }
     var digits by remember { mutableStateOf("") }
     var firstPin by remember { mutableStateOf<String?>(null) }
     var localError by remember(errorMessage) { mutableStateOf(errorMessage) }
@@ -200,8 +216,15 @@ fun PinLockDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("انصراف", "Cancel"), color = palette.textMuted)
+            Row {
+                if (onBiometric != null) {
+                    TextButton(onClick = onBiometric) {
+                        Text(tr("اثر انگشت / چهره", "Fingerprint / Face"), color = palette.accent)
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(tr("انصراف", "Cancel"), color = palette.textMuted)
+                }
             }
         },
     )

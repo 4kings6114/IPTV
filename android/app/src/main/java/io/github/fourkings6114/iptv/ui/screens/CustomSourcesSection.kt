@@ -34,8 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.fourkings6114.iptv.data.CleartextCredentialPolicy
 import io.github.fourkings6114.iptv.data.CustomSource
 import io.github.fourkings6114.iptv.data.CustomSourceStore
 import io.github.fourkings6114.iptv.ui.components.AppIcons
@@ -56,6 +58,9 @@ fun CustomSourcesSection(
     onDeleteSource: (String) -> Unit,
     modifier: Modifier = Modifier,
     onRenameSource: (sourceId: String, newName: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
+    onAddXtreamSource: (name: String, server: String, username: String, password: String, xmltvUrl: String) -> Unit =
+        { _, _, _, _, _ -> },
+    onOpenVodSource: (CustomSource) -> Unit = {},
 ) {
     val palette = LocalOledPalette.current
     var showAddDialog by remember { mutableStateOf(false) }
@@ -139,7 +144,7 @@ fun CustomSourcesSection(
                         )
                         Text(
                             text = buildString {
-                                append(if (src.isLocal) tr("فایل محلی", "Local file") else "URL")
+                                append(if (src.isLocal) tr("فایل محلی", "Local file") else if (src.isXtream) "Xtream" else "URL")
                                 if (src.channelCount > 0) append(" · ${src.channelCount} ${tr("شبکه", "ch")}")
                                 if (src.xmltvUrl.isNotBlank()) append(" · XMLTV")
                             },
@@ -152,6 +157,11 @@ fun CustomSourcesSection(
                             if (isActive) tr("فعال", "Active") else tr("باز کردن", "Open"),
                             color = if (isActive) palette.emerald else palette.accent,
                         )
+                    }
+                    if (src.isXtream) {
+                        TextButton(onClick = { onOpenVodSource(src) }) {
+                            Text(tr("فیلم و سریال", "Movies & Series"), color = palette.accent)
+                        }
                     }
                     IconButton(onClick = { editingSource = src }) {
                         Icon(
@@ -177,14 +187,27 @@ fun CustomSourcesSection(
     if (showAddDialog) {
         var name by remember { mutableStateOf("") }
         var m3uUrl by remember { mutableStateOf("") }
+        var xtreamMode by remember { mutableStateOf(false) }
+        var xtreamServer by remember { mutableStateOf("") }
+        var xtreamUsername by remember { mutableStateOf("") }
+        var xtreamPassword by remember { mutableStateOf("") }
         var xmltvUrl by remember { mutableStateOf("") }
         var acknowledgedHttpFingerprint by remember { mutableStateOf<String?>(null) }
         var error by remember { mutableStateOf<String?>(null) }
-        val httpUrlFingerprint = listOf(m3uUrl.trim(), xmltvUrl.trim())
+        val httpUrlFingerprint = (if (xtreamMode) listOf(xtreamServer.trim(), xmltvUrl.trim()) else listOf(m3uUrl.trim(), xmltvUrl.trim()))
             .filter { it.startsWith("http://", ignoreCase = true) }
             .joinToString("|")
         val hasHttpUrl = httpUrlFingerprint.isNotBlank()
         val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
+        val dialogUrls = if (xtreamMode) {
+            listOf(xtreamServer.trim(), xmltvUrl.trim())
+        } else {
+            listOf(m3uUrl.trim(), xmltvUrl.trim())
+        }
+        val strongCredentialWarning = dialogUrls.any { CleartextCredentialPolicy.needsStrongCleartextWarning(it) }
+        val httpsCredentialInfo = dialogUrls.any {
+            !CleartextCredentialPolicy.isCleartext(it) && CleartextCredentialPolicy.hasEmbeddedCredentials(it)
+        }
 
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -197,6 +220,24 @@ fun CustomSourcesSection(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { xtreamMode = false; error = null },
+                            enabled = xtreamMode,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text(tr("لیست M3U", "M3U Playlist"))
+                        }
+                        OutlinedButton(
+                            onClick = { xtreamMode = true; error = null },
+                            enabled = !xtreamMode,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text(tr("ورود Xtream", "Xtream Login"))
+                        }
+                    }
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it.take(48); error = null },
@@ -204,13 +245,38 @@ fun CustomSourcesSection(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(
-                        value = m3uUrl,
-                        onValueChange = { m3uUrl = it.take(2_048); error = null },
-                        label = { Text(tr("آدرس M3U / M3U8 (http:// یا https://...)", "M3U / M3U8 URL (http:// or https://...)")) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (xtreamMode) {
+                        OutlinedTextField(
+                            value = xtreamServer,
+                            onValueChange = { xtreamServer = it.take(2_048); error = null },
+                            label = { Text(tr("آدرس سرور Xtream (http:// یا https://...)", "Xtream server URL (http:// or https://...)")) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = xtreamUsername,
+                            onValueChange = { xtreamUsername = it.take(128); error = null },
+                            label = { Text(tr("نام کاربری Xtream", "Xtream username")) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = xtreamPassword,
+                            onValueChange = { xtreamPassword = it.take(256); error = null },
+                            label = { Text(tr("پسورد Xtream (فقط روی دستگاه ذخیره می‌شود)", "Xtream password (stored only on this device)")) },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        OutlinedTextField(
+                            value = m3uUrl,
+                            onValueChange = { m3uUrl = it.take(2_048); error = null },
+                            label = { Text(tr("آدرس M3U / M3U8 (http:// یا https://...)", "M3U / M3U8 URL (http:// or https://...)")) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     OutlinedTextField(
                         value = xmltvUrl,
                         onValueChange = { xmltvUrl = it.take(2_048); error = null },
@@ -236,6 +302,27 @@ fun CustomSourcesSection(
                             )
                         }
                     }
+                    if (strongCredentialWarning) {
+                        Text(
+                            tr(
+                                "⚠️ این آدرس HTTP شامل اطلاعات ورود (نام کاربری/رمز/توکن) است و روی شبکه به‌صورت متن ساده ارسال می‌شود؛ هر کسی روی مسیر شبکه می‌تواند آن را بخواند.",
+                                "⚠️ This HTTP URL embeds credentials (username/password/token) sent in plain text; anyone on the network path can read them.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.rose,
+                        )
+                    }
+                    if (httpsCredentialInfo) {
+                        Text(
+                            tr(
+                                "این آدرس HTTPS شامل اطلاعات ورود است؛ روی شبکه رمزگذاری می‌شود اما در خودِ آدرس باقی می‌ماند — از اشتراک‌گذاری آن خودداری کنید.",
+                                "This HTTPS URL embeds credentials; encrypted in transit but still present in the URL itself — avoid sharing it.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.gold,
+                        )
+                    }
                     error?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)
                     }
@@ -250,12 +337,24 @@ fun CustomSourcesSection(
                         val cleanEpg = xmltvUrl.trim()
                         when {
                             cleanName.isEmpty() -> error = "نام منبع را وارد کنید / Enter a name"
-                            !CustomSourceStore.isSafeRemoteSourceUrl(cleanM3u) ->
+                            !xtreamMode && !CustomSourceStore.isSafeRemoteSourceUrl(cleanM3u) ->
                                 error = "آدرس فهرست پخش معتبر نیست / Enter a valid playlist URL"
+                            xtreamMode && !CustomSourceStore.isSafeRemoteSourceUrl(xtreamServer.trim()) ->
+                                error = "آدرس سرور Xtream معتبر نیست / Enter a valid Xtream server URL"
+                            xtreamMode && xtreamUsername.trim().isEmpty() ->
+                                error = "نام کاربری Xtream را وارد کنید / Enter the Xtream username"
+                            xtreamMode && xtreamPassword.isBlank() ->
+                                error = "پسورد Xtream را وارد کنید / Enter the Xtream password"
                             cleanEpg.isNotEmpty() && !CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg) ->
                                 error = "آدرس XMLTV معتبر نیست / Enter a valid XMLTV URL"
                             else -> {
-                                onAddUrlSource(cleanName, cleanM3u, cleanEpg)
+                                if (xtreamMode) {
+                                    onAddXtreamSource(
+                                        cleanName, xtreamServer.trim(), xtreamUsername.trim(), xtreamPassword, cleanEpg,
+                                    )
+                                } else {
+                                    onAddUrlSource(cleanName, cleanM3u, cleanEpg)
+                                }
                                 showAddDialog = false
                             }
                         }
@@ -282,6 +381,11 @@ fun CustomSourcesSection(
             .joinToString("|")
         val hasHttpUrl = httpUrlFingerprint.isNotBlank()
         val httpAcknowledged = !hasHttpUrl || acknowledgedHttpFingerprint == httpUrlFingerprint
+        val dialogUrls = listOf(src.m3uUrl.trim(), xmltvUrl.trim())
+        val strongCredentialWarning = dialogUrls.any { CleartextCredentialPolicy.needsStrongCleartextWarning(it) }
+        val httpsCredentialInfo = dialogUrls.any {
+            !CleartextCredentialPolicy.isCleartext(it) && CleartextCredentialPolicy.hasEmbeddedCredentials(it)
+        }
 
         AlertDialog(
             onDismissRequest = { editingSource = null },
@@ -325,6 +429,27 @@ fun CustomSourcesSection(
                                 color = palette.textSecondary,
                             )
                         }
+                    }
+                    if (strongCredentialWarning) {
+                        Text(
+                            tr(
+                                "⚠️ این آدرس HTTP شامل اطلاعات ورود (نام کاربری/رمز/توکن) است و روی شبکه به‌صورت متن ساده ارسال می‌شود؛ هر کسی روی مسیر شبکه می‌تواند آن را بخواند.",
+                                "⚠️ This HTTP URL embeds credentials (username/password/token) sent in plain text; anyone on the network path can read them.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.rose,
+                        )
+                    }
+                    if (httpsCredentialInfo) {
+                        Text(
+                            tr(
+                                "این آدرس HTTPS شامل اطلاعات ورود است؛ روی شبکه رمزگذاری می‌شود اما در خودِ آدرس باقی می‌ماند — از اشتراک‌گذاری آن خودداری کنید.",
+                                "This HTTPS URL embeds credentials; encrypted in transit but still present in the URL itself — avoid sharing it.",
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.gold,
+                        )
                     }
                     error?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = palette.rose)

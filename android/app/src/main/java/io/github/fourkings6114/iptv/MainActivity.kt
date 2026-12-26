@@ -78,6 +78,9 @@ import io.github.fourkings6114.iptv.ui.components.AppIcons
 import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
 import io.github.fourkings6114.iptv.ui.components.ChannelActionSheet
 import io.github.fourkings6114.iptv.ui.components.MiniPlayerBar
+import io.github.fourkings6114.iptv.data.BackupCrypto
+import io.github.fourkings6114.iptv.data.CustomSource
+import io.github.fourkings6114.iptv.ui.components.BackupPasswordDialog
 import io.github.fourkings6114.iptv.ui.components.PinLockDialog
 import io.github.fourkings6114.iptv.ui.components.tvFocusRing
 import java.io.File
@@ -95,6 +98,7 @@ import io.github.fourkings6114.iptv.ui.screens.EpgGuideScreen
 import io.github.fourkings6114.iptv.ui.screens.FolderEditorDialog
 import io.github.fourkings6114.iptv.ui.screens.HomeScreen
 import io.github.fourkings6114.iptv.ui.screens.HubSettingsScreen
+import io.github.fourkings6114.iptv.ui.screens.VodLibraryScreen
 import io.github.fourkings6114.iptv.ui.screens.LocalM3uNameDialog
 import io.github.fourkings6114.iptv.ui.screens.SavedScreen
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
@@ -124,6 +128,41 @@ class MainActivity : ComponentActivity() {
     private val pendingDeepLinkChannelKey = MutableStateFlow<String?>(null)
     private val pendingOpenSettingsUpdate = MutableStateFlow(false)
     private val pendingOpenCatchupQueue = MutableStateFlow(false)
+
+    private fun isBiometricAvailable(): Boolean {
+        // canAuthenticate(int) needs API 30; the prompt itself works from API 28.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        return runCatching {
+            val manager = getSystemService(android.hardware.biometrics.BiometricManager::class.java)
+            manager?.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+                android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS
+        }.getOrDefault(false)
+    }
+
+    private fun showBiometricPrompt(cancelLabel: String, onSuccess: () -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        runCatching {
+            val prompt = android.hardware.biometrics.BiometricPrompt.Builder(this)
+                .setTitle("4Kings TV")
+                .setNegativeButton(
+                    cancelLabel,
+                    mainExecutor,
+                    android.content.DialogInterface.OnClickListener { _, _ -> },
+                )
+                .build()
+            prompt.authenticate(
+                android.os.CancellationSignal(),
+                mainExecutor,
+                object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(
+                        result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?,
+                    ) {
+                        runOnUiThread(onSuccess)
+                    }
+                },
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -194,6 +233,12 @@ class MainActivity : ComponentActivity() {
             var pinUnlockTitle by remember { mutableStateOf<String?>(null) }
             var pendingUnlockedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
             var pinErrorMsg by remember { mutableStateOf<String?>(null) }
+            var appUnlocked by remember { mutableStateOf(false) }
+            var vodSource by remember { mutableStateOf<CustomSource?>(null) }
+            var pendingExportPassword by remember { mutableStateOf<String?>(null) }
+            var showExportPasswordDialog by remember { mutableStateOf(false) }
+            var pendingImportRaw by remember { mutableStateOf<String?>(null) }
+            var showImportPasswordDialog by remember { mutableStateOf(false) }
 
             val voiceSearchLauncher = rememberLauncherForActivityResult(
                 ActivityResultContracts.StartActivityForResult()
@@ -300,10 +345,17 @@ class MainActivity : ComponentActivity() {
                     scope.launch {
                         val lang = vm.state.value.settings.language
                         runCatching {
+                            val exportPassword = pendingExportPassword
+                            pendingExportPassword = null
                             val json = vm.exportFavoritesJson()
+                            val outText = if (exportPassword.isNullOrBlank()) {
+                                json
+                            } else {
+                                withContext(Dispatchers.IO) { BackupCrypto.encrypt(json, exportPassword) }
+                            }
                             val output = contentResolver.openOutputStream(uri)
                                 ?: throw java.io.IOException("Could not open backup destination")
-                            output.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                            output.use { it.write(outText.toByteArray(Charsets.UTF_8)) }
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
@@ -353,7 +405,14 @@ class MainActivity : ComponentActivity() {
                                     .toString(Charsets.UTF_8)
                             }
                         }.onSuccess { raw ->
-                            if (!raw.isNullOrBlank()) vm.importFavoritesJson(raw)
+                            if (!raw.isNullOrBlank()) {
+                                if (BackupCrypto.isEncrypted(raw)) {
+                                    pendingImportRaw = raw
+                                    showImportPasswordDialog = true
+                                } else {
+                                    vm.importFavoritesJson(raw)
+                                }
+                            }
                         }.onFailure {
                             Toast.makeText(
                                 this@MainActivity,
@@ -997,7 +1056,7 @@ class MainActivity : ComponentActivity() {
                                     onCancelDownload = vm::cancelApkDownload,
                                     onInstallUpdate = { vm.installReadyApk() },
                                     onOpenUrl = ::openUrl,
-                                    onExportFavorites = { exportLauncher.launch("4kings-tv-library-backup-v6.json") },
+                                    onExportFavorites = { showExportPasswordDialog = true },
                                     onImportFavorites = {
                                         requireParentalPin(trLang(state.settings.language, "بازیابی نسخه پشتیبان", "Restore Backup")) {
                                             importLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -1079,6 +1138,12 @@ class MainActivity : ComponentActivity() {
                                     onSetSubtitleSize = vm::setSubtitleSize,
                                     onSetSubtitleStyle = vm::setSubtitleStyle,
                                     onSetAutoFrameRate = vm::setAutoFrameRate,
+                                    onSetLibVlcDeinterlace = vm::setLibVlcDeinterlace,
+                                    onSetBlockScreenshotsOnPin = vm::setBlockScreenshotsOnPin,
+                                    onSetAppLockEnabled = vm::setAppLockEnabled,
+                                    onSetAppLockBiometricEnabled = vm::setAppLockBiometricEnabled,
+                                    onAddXtreamSource = vm::addXtreamSource,
+                                    onOpenVodSource = { src -> vodSource = src },
                                     onSetPreferredAudioLang = vm::setPreferredAudioLang,
                                     onSetPreferredSubtitleLang = vm::setPreferredSubtitleLang,
                                     onSetSubtitleDelayMs = vm::setSubtitleDelayMs,
@@ -1225,9 +1290,128 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    // v0.6.6+ app-lock gate: PIN (and optional biometrics) on launch.
+                    // Dismissing the pad never unlocks; only a correct PIN/biometric does.
+                    vodSource?.let { vodSrc ->
+                        Box(
+                            modifier = Modifier.fillMaxSize().background(palette.bg),
+                        ) {
+                            VodLibraryScreen(
+                                sourceName = vodSrc.name,
+                                packId = vodSrc.packId,
+                                loadCatalog = { vm.loadXtreamCatalog(vodSrc) },
+                                loadEpisodes = { seriesId -> vm.loadXtreamEpisodes(vodSrc, seriesId) },
+                                onBack = { vodSource = null },
+                                onPlay = { channel ->
+                                    launchPlayerNow(channel, listOf(channel), catchupUrl = null, catchupTitle = null)
+                                },
+                            )
+                        }
+                    }
+
+                    val appLockGateVisible = state.settings.appLockEnabled &&
+                        state.settings.hasParentalPin && !appUnlocked
+                    if (appLockGateVisible) {
+                        val biometricReady = remember(state.settings.appLockBiometricEnabled) {
+                            state.settings.appLockBiometricEnabled && isBiometricAvailable()
+                        }
+                        Box(
+                            modifier = Modifier.fillMaxSize().background(palette.bg),
+                        )
+                        PinLockDialog(
+                            secureWindow = state.settings.blockScreenshotsOnPin,
+                            title = trLang(state.settings.language, "قفل اپ", "App Lock"),
+                            subtitle = trLang(
+                                state.settings.language,
+                                "برای ورود به برنامه رمز والدین را وارد کنید",
+                                "Enter the parental PIN to open the app",
+                            ),
+                            errorMessage = pinErrorMsg,
+                            onDismiss = { /* Stay locked: dismissing the pad must not unlock the app. */ },
+                            onSubmitPin = { pin ->
+                                val ok = vm.verifyParentalPin(pin)
+                                if (ok) {
+                                    appUnlocked = true
+                                    pinErrorMsg = null
+                                    true
+                                } else {
+                                    pinErrorMsg = trLang(state.settings.language, "رمز اشتباه است", "Incorrect PIN")
+                                    false
+                                }
+                            },
+                            onBiometric = if (biometricReady) {
+                                {
+                                    showBiometricPrompt(
+                                        trLang(state.settings.language, "انصراف", "Cancel"),
+                                    ) { appUnlocked = true }
+                                }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+
+                    if (showExportPasswordDialog) {
+                        BackupPasswordDialog(
+                            title = trLang(state.settings.language, "خروجی بکاپ", "Export Backup"),
+                            subtitle = trLang(
+                                state.settings.language,
+                                "برای رمزنگاری فایل بکاپ پسورد بگذارید؛ خالی گذاشتن یعنی فایل سادهٔ معمولی.",
+                                "Set a password to encrypt the backup file; leave empty for a plain backup.",
+                            ),
+                            confirmLabel = trLang(state.settings.language, "انتخاب مقصد ذخیره", "Choose Save Location"),
+                            allowEmpty = true,
+                            onDismiss = { showExportPasswordDialog = false },
+                            onConfirm = { pwd ->
+                                pendingExportPassword = pwd.ifBlank { null }
+                                showExportPasswordDialog = false
+                                exportLauncher.launch("4kings-tv-library-backup-v6.json")
+                            },
+                        )
+                    }
+                    if (showImportPasswordDialog) {
+                        BackupPasswordDialog(
+                            title = trLang(state.settings.language, "بکاپ رمزنگاری‌شده", "Encrypted Backup"),
+                            subtitle = trLang(
+                                state.settings.language,
+                                "این فایل رمزنگاری‌شده است؛ پسورد بکاپ را وارد کنید.",
+                                "This file is encrypted; enter the backup password.",
+                            ),
+                            confirmLabel = trLang(state.settings.language, "بازگردانی", "Restore"),
+                            allowEmpty = false,
+                            onDismiss = {
+                                showImportPasswordDialog = false
+                                pendingImportRaw = null
+                            },
+                            onConfirm = { pwd ->
+                                val encryptedRaw = pendingImportRaw
+                                showImportPasswordDialog = false
+                                pendingImportRaw = null
+                                if (!encryptedRaw.isNullOrBlank()) {
+                                    scope.launch {
+                                        val lang = state.settings.language
+                                        runCatching {
+                                            val plain = withContext(Dispatchers.IO) {
+                                                BackupCrypto.decrypt(encryptedRaw, pwd)
+                                            }
+                                            vm.importFavoritesJson(plain)
+                                        }.onFailure {
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                trLang(lang, "پسورد بکاپ اشتباه است یا فایل خراب است.", "Wrong backup password or corrupted file."),
+                                                Toast.LENGTH_LONG,
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                    }
+
                     if (showSetPinDialog) {
                         val lang = state.settings.language
                         PinLockDialog(
+                            secureWindow = state.settings.blockScreenshotsOnPin,
                             title = trLang(lang, "تنظیم رمز ۴ رقمی والدین", "Set 4-Digit Parental PIN"),
                             subtitle = trLang(lang, "برای قفل شبکه‌ها، پوشه‌ها و دسته‌ها", "Protects locked channels, folders & groups"),
                             confirmMode = true,
@@ -1244,6 +1428,7 @@ class MainActivity : ComponentActivity() {
                     if (pendingUnlock != null) {
                         val lang = state.settings.language
                         PinLockDialog(
+                            secureWindow = state.settings.blockScreenshotsOnPin,
                             title = trLang(lang, "ورود رمز والدین", "Enter Parental PIN"),
                             subtitle = pinUnlockTitle,
                             confirmMode = false,
