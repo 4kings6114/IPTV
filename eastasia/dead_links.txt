@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 548
+# count: 546
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -283,7 +283,7 @@ last_success: unknown
 
 Dopa Channel
 http://dopachannel.truegse.com/live/dopatv03.m3u8
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: 2026-12-25T09:40:26.556205+00:00
 
 Dunhuang TV (1080p)
@@ -388,7 +388,7 @@ last_success: unknown
 
 Good TV (720p)
 https://live.streamingfast.net/osmflivech1.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 GOOD TV CH12 維他命施 (720p)
@@ -893,7 +893,7 @@ last_success: unknown
 
 Jilin Rural Channel
 https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/index.m3u8
-http_error: HTTP 567
+timeout: Request timed out
 last_success: unknown
 
 Jingmen Comprehensive News Channel
@@ -1245,16 +1245,6 @@ QTV-6
 http://119.166.53.110:85/tsfile/live/0002_1.m3u8?[redacted]
 timeout: Request timed out
 last_success: unknown
-
-RTHK TV 31 (1080p)
-https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8
-restricted: HTTP 403
-last_success: 2026-12-25T21:48:48.636120+00:00
-
-RTHK TV 31 (360p)
-https://rthklive1-lh.akamaihd.net/i/rthk31_1@167495/master.m3u8
-restricted: HTTP 403
-last_success: 2026-12-25T21:48:48.562372+00:00
 
 RTHK TV 32 (1080p)
 https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8

@@ -1,36 +1,35 @@
-OK: 4820 channels
-Added: 0 | Removed: 0 | Unavailable links: 2577
-URL changes: 228 | Quality up/down: 0/0 | Recovered: 8
-Checked now: 854 | Cached successes: 7077 | Dead backoff: 1759
+OK: 4837 channels
+Added: 1 | Removed: 2 | Unavailable links: 2542
+URL changes: 228 | Quality up/down: 1/0 | Recovered: 19
+Checked now: 817 | Cached successes: 7113 | Dead backoff: 1760
 Retained unverified: 0
 Channels with manual alternative: 1046
-Raw-IP published: 563 (http: 563)
+Raw-IP published: 573 (http: 573)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 4544 (no candidate: 4089 | no healthy candidate: 454 | candidate taken: 1 | primary unhealthy: 0)
+Without alternative: 4577 (no candidate: 4117 | no healthy candidate: 459 | candidate taken: 1 | primary unhealthy: 0)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 1 published links failing now — TV Brasil Oeste (720p) (restricted)
-EPG: 2327/4820 covered (48.3%) | Missing: 2493 | Rewritten IDs: 689
+EPG: 2306/4837 covered (47.7%) | Missing: 2531 | Rewritten IDs: 685
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=2 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  فارسی - تلویزیون: 34
-  فارسی - استانی و محلی: 61
+  فارسی - تلویزیون: 32
+  فارسی - استانی و محلی: 65
   فارسی - فیلم و سریال: 30
   فارسی - موزیک: 11
-  اخبار - فارسی: 33
+  اخبار - فارسی: 32
   اخبار انگلیسی و سایر زبان‌ها: 318
   ورزشی: 271
   esport -poker: 17
-  موزیک انگلیسی و سایر: 397
+  موزیک انگلیسی و سایر: 400
   موزیک راک و کلاسیک: 102
-  فیلم وسریال انگلیسی-سایر: 470
+  فیلم وسریال انگلیسی-سایر: 473
   فیلم اکشن: 17
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2483
-  کارتون انگلیسی و سایر: 221
+  سرگرمی انگلیسی و سایر: 2490
+  کارتون انگلیسی و سایر: 224
   مستند وعلمی انگلیسی-سایر زبان ها: 187
   سبک زندگی، آشپزی و سفر: 135
   حیوانات و طبیعت: 13
   سایر: 15
-Published: 2026-12-26T13:39:20.837291+00:00
+Published: 2026-12-26T15:26:45.445988+00:00
