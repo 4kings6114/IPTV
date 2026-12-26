@@ -1,7 +1,7 @@
 package io.github.fourkings6114.iptv.ui.components
 
-import android.app.Activity
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.fourkings6114.iptv.data.ParentalLock
@@ -57,7 +56,7 @@ fun PinLockDialog(
 ) {
     val palette = LocalOledPalette.current
     if (secureWindow) {
-        val secureActivity = LocalContext.current as? Activity
+        val secureActivity = LocalActivity.current
         DisposableEffect(secureActivity) {
             secureActivity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             onDispose {
