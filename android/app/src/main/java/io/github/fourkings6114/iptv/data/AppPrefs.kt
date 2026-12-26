@@ -17,6 +17,17 @@ class AppPrefs(context: Context) {
     private val prefs: SharedPreferences get() = activePrefs
     private val secrets = SecureCredentialStore(appContext)
 
+    /** Xtream passwords are device-local Keystore secrets, never part of any backup. */
+    fun saveXtreamPassword(sourceId: String, password: String): Boolean =
+        secrets.putSecret("xtream_pass_$sourceId", password)
+
+    fun loadXtreamPassword(sourceId: String): String =
+        secrets.getSecret("xtream_pass_$sourceId")
+
+    fun removeXtreamPassword(sourceId: String) {
+        secrets.removeSecret("xtream_pass_$sourceId")
+    }
+
     init {
         // Keep the old mixed file out of future Auto Backup, even if Keystore migration fails.
         activePrefs = if (

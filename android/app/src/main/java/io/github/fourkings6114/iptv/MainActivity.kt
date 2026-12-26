@@ -79,6 +79,7 @@ import io.github.fourkings6114.iptv.ui.components.CastPickerSheet
 import io.github.fourkings6114.iptv.ui.components.ChannelActionSheet
 import io.github.fourkings6114.iptv.ui.components.MiniPlayerBar
 import io.github.fourkings6114.iptv.data.BackupCrypto
+import io.github.fourkings6114.iptv.data.CustomSource
 import io.github.fourkings6114.iptv.ui.components.BackupPasswordDialog
 import io.github.fourkings6114.iptv.ui.components.PinLockDialog
 import io.github.fourkings6114.iptv.ui.components.tvFocusRing
@@ -97,6 +98,7 @@ import io.github.fourkings6114.iptv.ui.screens.EpgGuideScreen
 import io.github.fourkings6114.iptv.ui.screens.FolderEditorDialog
 import io.github.fourkings6114.iptv.ui.screens.HomeScreen
 import io.github.fourkings6114.iptv.ui.screens.HubSettingsScreen
+import io.github.fourkings6114.iptv.ui.screens.VodLibraryScreen
 import io.github.fourkings6114.iptv.ui.screens.LocalM3uNameDialog
 import io.github.fourkings6114.iptv.ui.screens.SavedScreen
 import io.github.fourkings6114.iptv.ui.theme.FourKingsTheme
@@ -232,6 +234,7 @@ class MainActivity : ComponentActivity() {
             var pendingUnlockedAction by remember { mutableStateOf<(() -> Unit)?>(null) }
             var pinErrorMsg by remember { mutableStateOf<String?>(null) }
             var appUnlocked by remember { mutableStateOf(false) }
+            var vodSource by remember { mutableStateOf<CustomSource?>(null) }
             var pendingExportPassword by remember { mutableStateOf<String?>(null) }
             var showExportPasswordDialog by remember { mutableStateOf(false) }
             var pendingImportRaw by remember { mutableStateOf<String?>(null) }
@@ -1139,6 +1142,8 @@ class MainActivity : ComponentActivity() {
                                     onSetBlockScreenshotsOnPin = vm::setBlockScreenshotsOnPin,
                                     onSetAppLockEnabled = vm::setAppLockEnabled,
                                     onSetAppLockBiometricEnabled = vm::setAppLockBiometricEnabled,
+                                    onAddXtreamSource = vm::addXtreamSource,
+                                    onOpenVodSource = { src -> vodSource = src },
                                     onSetPreferredAudioLang = vm::setPreferredAudioLang,
                                     onSetPreferredSubtitleLang = vm::setPreferredSubtitleLang,
                                     onSetSubtitleDelayMs = vm::setSubtitleDelayMs,
@@ -1287,6 +1292,23 @@ class MainActivity : ComponentActivity() {
 
                     // v0.6.6+ app-lock gate: PIN (and optional biometrics) on launch.
                     // Dismissing the pad never unlocks; only a correct PIN/biometric does.
+                    vodSource?.let { vodSrc ->
+                        Box(
+                            modifier = Modifier.fillMaxSize().background(palette.bg),
+                        ) {
+                            VodLibraryScreen(
+                                sourceName = vodSrc.name,
+                                packId = vodSrc.packId,
+                                loadCatalog = { vm.loadXtreamCatalog(vodSrc) },
+                                loadEpisodes = { seriesId -> vm.loadXtreamEpisodes(vodSrc, seriesId) },
+                                onBack = { vodSource = null },
+                                onPlay = { channel ->
+                                    launchPlayerNow(channel, listOf(channel), catchupUrl = null, catchupTitle = null)
+                                },
+                            )
+                        }
+                    }
+
                     val appLockGateVisible = state.settings.appLockEnabled &&
                         state.settings.hasParentalPin && !appUnlocked
                     if (appLockGateVisible) {

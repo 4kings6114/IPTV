@@ -26,8 +26,14 @@ data class CustomSource(
     val channelCount: Int = 0,
     val lastSyncMs: Long = 0L,
     val createdAt: Long = 0L,
+    /** Xtream Codes login (server + username); the password lives in SecureCredentialStore. */
+    val xtreamServer: String = "",
+    val xtreamUsername: String = "",
 ) {
     val packId: String get() = "${CustomSourceStore.PACK_PREFIX}$id"
+
+    /** Non-blank server means this source is an Xtream login instead of an M3U URL. */
+    val isXtream: Boolean get() = xtreamServer.isNotBlank()
     val epgScope: String
         get() = if (xmltvUrl.isNotBlank()) "${CustomSourceStore.EPG_PREFIX}$id" else RepoCatalog.MAIN_EPG_PATH
 
@@ -40,9 +46,9 @@ data class CustomSource(
         category = PackCategory.CUSTOM,
         titleFa = name,
         titleEn = name,
-        subtitleFa = if (isLocal) "فایل محلی M3U ($channelCount شبکه)" else "منبع دلخواه URL ($channelCount شبکه)",
-        subtitleEn = if (isLocal) "Local M3U file ($channelCount ch)" else "Custom URL source ($channelCount ch)",
-        badge = if (isLocal) "FILE" else "USER",
+        subtitleFa = if (isLocal) "فایل محلی M3U ($channelCount شبکه)" else if (isXtream) "منبع Xtream ($channelCount شبکه)" else "منبع دلخواه URL ($channelCount شبکه)",
+        subtitleEn = if (isLocal) "Local M3U file ($channelCount ch)" else if (isXtream) "Xtream source ($channelCount ch)" else "Custom URL source ($channelCount ch)",
+        badge = if (isLocal) "FILE" else if (isXtream) "XTREAM" else "USER",
         startColor = 0xFF0EA5E9L,
         endColor = 0xFF6366F1L,
     )
@@ -158,7 +164,10 @@ object CustomSourceStore {
     fun encodeBackupList(sources: List<CustomSource>): BackupEncoding {
         val remote = sources.filterNot { it.isLocal }.take(MAX_SOURCES)
         val safe = remote.filter { source ->
-            isBackupSafeRemoteSourceUrl(source.m3uUrl) &&
+            // Xtream sources are never exported: the username is a credential and the
+            // password is not portable (it lives in this device's Keystore).
+            source.xtreamServer.isBlank() &&
+                isBackupSafeRemoteSourceUrl(source.m3uUrl) &&
                 (source.xmltvUrl.isBlank() || isBackupSafeRemoteSourceUrl(source.xmltvUrl))
         }
         return BackupEncoding(
@@ -199,6 +208,8 @@ object CustomSourceStore {
                     put("channel_count", src.channelCount.coerceAtLeast(0))
                     put("last_sync_ms", src.lastSyncMs.coerceAtLeast(0L))
                     put("created_at", src.createdAt.coerceAtLeast(0L))
+                    put("xtream_server", src.xtreamServer.take(2_048))
+                    put("xtream_username", src.xtreamUsername.take(128))
                 }
             )
         }
@@ -224,7 +235,14 @@ object CustomSourceStore {
             val name = o.optString("name", "").trim().filter { it.code >= 32 }.take(48)
             if (name.isEmpty()) continue
             val m3uUrl = o.optString("m3u_url", "").trim()
-            if (!isLocal && !isSafeRemoteSourceUrl(m3uUrl)) continue
+            val xtreamServerRaw = o.optString("xtream_server", "").trim().trimEnd('/')
+            val xtreamServer = if (xtreamServerRaw.isNotEmpty() && isSafeRemoteSourceUrl(xtreamServerRaw)) {
+                xtreamServerRaw
+            } else {
+                ""
+            }
+            val xtreamUsername = o.optString("xtream_username", "").trim().take(128)
+            if (!isLocal && xtreamServer.isEmpty() && !isSafeRemoteSourceUrl(m3uUrl)) continue
             val xmltvRaw = o.optString("xmltv_url", "").trim()
             val xmltvUrl = if (xmltvRaw.isNotEmpty() && isSafeRemoteSourceUrl(xmltvRaw)) xmltvRaw else ""
             out.add(
@@ -238,6 +256,8 @@ object CustomSourceStore {
                     channelCount = o.optInt("channel_count", 0).coerceAtLeast(0),
                     lastSyncMs = o.optLong("last_sync_ms", 0L).coerceAtLeast(0L),
                     createdAt = o.optLong("created_at", 0L).coerceAtLeast(0L),
+                    xtreamServer = xtreamServer,
+                    xtreamUsername = xtreamUsername,
                 )
             )
         }

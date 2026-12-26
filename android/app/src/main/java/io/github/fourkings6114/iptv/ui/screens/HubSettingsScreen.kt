@@ -138,6 +138,9 @@ fun HubSettingsScreen(
     onSetPreferredSubtitleLang: (String) -> Unit = {},
     onSetSubtitleDelayMs: (Int) -> Unit = {},
     onAddCustomUrlSource: (name: String, m3uUrl: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
+    onAddXtreamSource: (name: String, server: String, username: String, password: String, xmltvUrl: String) -> Unit =
+        { _, _, _, _, _ -> },
+    onOpenVodSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onImportCustomLocalFile: () -> Unit = {},
     onOpenCustomSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onDeleteCustomSource: (String) -> Unit = {},
@@ -617,6 +620,8 @@ fun HubSettingsScreen(
                 sources = state.customSources,
                 activePackId = s.activePackId,
                 onAddUrlSource = onAddCustomUrlSource,
+                onAddXtreamSource = onAddXtreamSource,
+                onOpenVodSource = onOpenVodSource,
                 onImportLocalFile = onImportCustomLocalFile,
                 onOpenSource = onOpenCustomSource,
                 onDeleteSource = onDeleteCustomSource,

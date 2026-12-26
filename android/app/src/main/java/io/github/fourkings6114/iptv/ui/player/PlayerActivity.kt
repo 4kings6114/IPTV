@@ -442,7 +442,7 @@ class PlayerActivity : ComponentActivity() {
                 override fun onPlaybackStateChanged(state: Int) {
                     isBufferingState.value = state == Player.STATE_BUFFERING
                     updateKeepScreenOn()
-                    if (state == Player.STATE_ENDED && catchupUrlOverride != null) {
+                    if (state == Player.STATE_ENDED && isResumablePlayback()) {
                         val resumeKey = currentChannelState.value?.key
                         if (resumeKey != null) {
                             lifecycleScope.launch {
@@ -471,7 +471,7 @@ class PlayerActivity : ComponentActivity() {
                         reconnectJob?.cancel()
                         errorDiagnosisState.value = null
                         updateTelemetry(this@apply)
-                        if (catchupUrlOverride != null && !resumeSeekDoneThisAttempt) {
+                        if (isResumablePlayback() && !resumeSeekDoneThisAttempt) {
                             resumeSeekDoneThisAttempt = true
                             val resumeKey = currentChannelState.value?.key
                             if (resumeKey != null) {
@@ -1296,7 +1296,7 @@ class PlayerActivity : ComponentActivity() {
             )
         }
         if (currentChannelState.value?.key != null && currentChannelState.value?.key != channel.key) {
-            if (catchupUrlOverride != null) {
+            if (isResumablePlayback()) {
                 saveResumePosition(currentChannelState.value?.key)
             }
             catchupUrlOverride = null
@@ -1505,8 +1505,12 @@ class PlayerActivity : ComponentActivity() {
 
     private fun resumeMetaKey(channelKey: String) = "resume_pos_$channelKey"
 
+    /** Catchup broadcasts and Xtream VOD movies/episodes both support resume. */
+    private fun isResumablePlayback(): Boolean =
+        catchupUrlOverride != null || currentChannelState.value?.key?.startsWith("vod:") == true
+
     private fun saveResumePosition(channelKeyOverride: String? = null) {
-        if (catchupUrlOverride == null && channelKeyOverride == null) return
+        if (!isResumablePlayback() && channelKeyOverride == null) return
         val player = exoPlayer ?: return
         val key = channelKeyOverride ?: currentChannelState.value?.key ?: return
         val pos = player.currentPosition
@@ -1521,7 +1525,7 @@ class PlayerActivity : ComponentActivity() {
     private fun startResumeSaver() {
         resumeSaveJob?.cancel()
         resumeSaveJob = null
-        if (catchupUrlOverride == null) return
+        if (!isResumablePlayback()) return
         resumeSaveJob = lifecycleScope.launch {
             while (isActive) {
                 delay(15_000L)
@@ -2923,7 +2927,13 @@ private fun PlayerRoot(
                             ) {
                                 LivePulseDot()
                                 channel.number?.let {
-                                    Text("#$it", style = MaterialTheme.typography.labelSmall, color = palette.accent)
+                                    Text(
+                                        "#$it",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.accent,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
                                 }
                                 Text(
                                     text = channel.cleanName,
@@ -2939,6 +2949,8 @@ private fun PlayerRoot(
                                     text = "Media3",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.accent,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(7.dp))
                                         .background(palette.accent.copy(alpha = 0.14f))
@@ -2962,6 +2974,8 @@ private fun PlayerRoot(
                                         text = qualityChip,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = palette.emerald,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(7.dp))
                                             .background(palette.emerald.copy(alpha = 0.14f))

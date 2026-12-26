@@ -413,6 +413,8 @@ private fun LibVlcPlayerScreen(
                         text = "LibVLC",
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.accent,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(palette.accent.copy(alpha = 0.16f))
