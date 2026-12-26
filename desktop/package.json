@@ -41,6 +41,7 @@
     "preload.js",
     "repository-fetch.js",
     "remote-fetch.js",
+    "stream-recorder.js",
     "renderer/**/*",
     "assets/**/*",
     "package.json"

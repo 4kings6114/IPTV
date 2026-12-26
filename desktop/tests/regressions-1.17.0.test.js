@@ -11,6 +11,7 @@ const recordingPolicy = require('../renderer/recording-policy');
 const enginePolicy = require('../renderer/playback-engine-policy');
 const xtream = require('../renderer/xtream');
 const { createStreamRecorder, parseMediaPlaylist, clampDurationSec, clampBytes, timestampForFile } = require('../stream-recorder');
+const packageJson = require('../package.json');
 
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
 const app = read('renderer/app.js');
@@ -25,6 +26,16 @@ function extractBlock(from, to) {
   assert.notEqual(end, -1, `missing end marker: ${to}`);
   return app.slice(start, end);
 }
+
+// ---------------------------------------------------------------------------
+// packaged application
+// ---------------------------------------------------------------------------
+
+test('packaged app includes the stream recorder required at startup', () => {
+  assert.match(main, /require\('\.\/stream-recorder'\)/);
+  assert.ok(packageJson.build.files.includes('stream-recorder.js'),
+    'main.js requires stream-recorder.js, so electron-builder must include it');
+});
 
 // ---------------------------------------------------------------------------
 // global-search-policy
