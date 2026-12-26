@@ -10,7 +10,8 @@ Catch-up (Xtream archive)
 
 Recording (DVR)
 - A ⏺ button on the player records the current stream to `Videos\4KingsTV-Recordings` from the main process, independent of playback (switching channels does not stop it). Direct streams are byte-copied; HLS playlists are polled and their MPEG-TS segments appended. Encrypted or fMP4 playlists are refused instead of producing a broken file. Each recording is capped at 4 hours / 8 GiB.
-- Reminders can be flagged «⏺ Record» in the reminders list: the whole programme is recorded automatically at air time, even while another channel is on screen, and stops after the programme end. Locked channels are never recorded.
+- Reminders can be flagged «⏺ Record» in the reminders list: the whole programme is recorded automatically at air time, even while another channel is on screen, and stops after the programme end. Locked channels are never recorded. Scheduled recordings also honor the 4-hour cap; programmes that cannot fit are refused with a warning instead of being silently truncated.
+- Backup import preserves reminder record flags and Xtream archive metadata, and scheduled stop reasons are passed through to the recorder.
 
 Playback fixes
 - Direct files the browser engine cannot demux (Matroska, MPEG-TS, AVI, ...) now start libVLC directly instead of failing in HTML5 first and moving on after an error round-trip.

@@ -70,7 +70,7 @@ function parseMediaPlaylist(text, baseUrl) {
 function clampDurationSec(value) {
   const requested = Number(value);
   if (!Number.isFinite(requested)) return 4 * 3600;
-  return Math.max(10, Math.min(12 * 3600, Math.round(requested)));
+  return Math.max(10, Math.min(4 * 3600, Math.round(requested)));
 }
 
 function clampBytes(value) {

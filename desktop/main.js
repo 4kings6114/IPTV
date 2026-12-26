@@ -466,10 +466,11 @@ ipcMain.handle('recording-start', async (event, payload = {}) => {
   }
 });
 
-ipcMain.handle('recording-stop', async (event) => {
+ipcMain.handle('recording-stop', async (event, payload = {}) => {
   if (!isTrustedRenderer(event)) return { ok: false, kind: 'untrusted-renderer' };
   try {
-    return await streamRecorder.stop('user');
+    const reason = payload && payload.reason === 'schedule-end' ? 'schedule-end' : 'user';
+    return await streamRecorder.stop(reason);
   } catch (error) {
     return { ok: false, kind: 'error', error: String(error && error.message || error) };
   }

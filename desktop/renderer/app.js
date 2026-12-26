@@ -1436,6 +1436,7 @@
     btnXtreamVod: $('btnXtreamVod'),
     btnGlobalSearch: $('btnGlobalSearch'),
     globalSearchModal: $('globalSearchModal'),
+    globalSearchTitle: $('globalSearchTitle'),
     globalSearchBackdrop: $('globalSearchBackdrop'),
     globalSearchInput: $('globalSearchInput'),
     globalSearchChannels: $('globalSearchChannels'),
@@ -4616,6 +4617,34 @@
   let channelLookupSource = null;
   let channelLookup = new Map();
 
+  function xtreamMetadataForSavedChannel(channel) {
+    if (!channel || channel.isXtream !== true) return {};
+    const streamId = String(channel.xtreamStreamId || '').replace(/[^0-9]/g, '');
+    if (!streamId || Number(streamId) <= 0) return {};
+    const duration = Number(channel.xtreamArchiveDuration);
+    return {
+      isXtream: true,
+      xtreamStreamId: streamId,
+      xtreamArchive: channel.xtreamArchive === true,
+      xtreamArchiveDuration: Number.isFinite(duration) ? Math.max(0, Math.min(24 * 365, Math.round(duration))) : 0,
+    };
+  }
+
+  function applyXtreamMetadata(target, channel) {
+    const metadata = xtreamMetadataForSavedChannel(channel);
+    let changed = false;
+    for (const field of ['isXtream', 'xtreamStreamId', 'xtreamArchive', 'xtreamArchiveDuration']) {
+      const next = metadata[field];
+      if (next === undefined) {
+        if (Object.prototype.hasOwnProperty.call(target, field)) { delete target[field]; changed = true; }
+      } else if (target[field] !== next) {
+        target[field] = next;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function getChannelByKey(key) {
     if (!key) return null;
     // Rebuild only when the catalog array is replaced. A cached index avoids
@@ -4643,6 +4672,7 @@
         logoUrl: fav.logoUrl || '',
         quality: fav.quality || '',
         sources: fav.sources,
+        ...xtreamMetadataForSavedChannel(fav),
       };
     }
     // Search in recent
@@ -4662,6 +4692,7 @@
         logoUrl: rec.logoUrl || '',
         quality: rec.quality || '',
         sources: rec.sources,
+        ...xtreamMetadataForSavedChannel(rec),
       };
     }
     // Xtream on-demand items (movies/series episodes) live outside the channel catalog.
@@ -6229,6 +6260,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         quality: ch.quality || '',
         packId: ch.packId || state.activePackId,
         sources: (ch.sources || []).slice(0, 8),
+        ...xtreamMetadataForSavedChannel(ch),
         savedAt: Date.now(),
       };
       showToast(t('favAdded'), 'good');
@@ -6285,6 +6317,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       quality: channel.quality || '',
       packId: channel.packId || state.activePackId,
       sources: (channel.sources || []).slice(0, 8),
+      ...xtreamMetadataForSavedChannel(channel),
       watchedAt: Date.now(),
     };
     state.recent = [entry, ...state.recent.filter(r => r.key !== channel.key)].slice(0, 60);
@@ -6329,7 +6362,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const known = new Set(channel.sources.map(source => source.url));
       const extra = complete ? [] : (item.sources || []).slice(1).filter(source => source && !known.has(source.url));
       const next = [...channel.sources, ...extra].slice(0, 8);
-      if (JSON.stringify(next) === JSON.stringify(item.sources) && item.logoUrl === (channel.logoUrl || '')) continue;
+      const metadataChanged = applyXtreamMetadata(item, channel);
+      if (!metadataChanged && JSON.stringify(next) === JSON.stringify(item.sources) && item.logoUrl === (channel.logoUrl || '')) continue;
       item.sources = next;
       item.logoUrl = channel.logoUrl || '';
       changed = true;
@@ -7196,10 +7230,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   }
 
   function getXtreamVodChannelByKey(key) {
-    const P = xtreamPolicy();
-    if (!P || !isXtreamVodKey(key)) return null;
+    // The same session index also owns synthetic catch-up channels. Resolve it
+    // before the VOD-key guard: catch-up keys deliberately use a different prefix.
     const indexed = xtreamVodChannelIndex.get(key);
     if (indexed) return indexed;
+    const P = xtreamPolicy();
+    if (!P || !isXtreamVodKey(key)) return null;
     // A saved progress record keeps «ادامهٔ تماشا» and recents working even
     // before (or without) the catalog being loaded in this session.
     const saved = state.xtreamProgress[key];
@@ -8012,7 +8048,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     if (!acc) { showToast(t('vodNotAvailable'), 'warn'); return; }
     const startEpoch = Math.round(Number(programme.s) / 1000);
     const endEpoch = Math.round(Number(programme.e) / 1000);
-    const urls = P.buildCatchupUrls(acc.server, acc.username, acc.password, channel.xtreamStreamId, startEpoch, endEpoch, Number(channel.xtreamArchiveDuration) || 0);
+    const urls = P.buildCatchupUrls(acc.server, acc.username, acc.password, channel.xtreamStreamId, startEpoch, endEpoch, Number(channel.xtreamArchiveDuration) || 0, Math.floor(Date.now() / 1000));
     if (!urls.length) {
       showToast(state.lang === 'fa' ? 'این برنامه دیگر در آرشیو سرور نیست.' : 'This programme is no longer in the server archive.', 'warn');
       return;
@@ -8068,6 +8104,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   // ---------------------------------------------------------------------------
   let recordingStatusTimer = null;
   const scheduledRecordingStarted = new Set(); // reminder ids already started in this session
+  const scheduledRecordingSkipped = new Set(); // over-cap programmes rejected once, with a visible warning
   const scheduledRecordingCancelled = new Set(); // reminder ids the user stopped manually
 
   function recordingIpcAvailable() {
@@ -8121,12 +8158,15 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       return Promise.resolve(false);
     }
     const headers = getEffectiveStreamHeaders(chosen.source || (channel.sources || [])[chosen.index] || {});
-    const maxDurationSec = opts.maxDurationSec != null ? Math.round(opts.maxDurationSec) : P.MAX_DURATION_SEC;
+    const requestedDuration = opts.maxDurationSec != null ? Number(opts.maxDurationSec) : P.MAX_DURATION_SEC;
+    const maxDurationSec = Math.max(10, Math.min(P.MAX_DURATION_SEC,
+      Number.isFinite(requestedDuration) ? Math.round(requestedDuration) : P.MAX_DURATION_SEC));
     return window.desktopAPI.recordingStart({
       url: chosen.url,
       headers,
       fileNameStem: P.sanitizeRecordingName(channelDisplayName(channel)),
       maxDurationSec,
+      maxBytes: P.MAX_BYTES,
     }).then(result => {
       if (!result || !result.ok) {
         const fa = state.lang === 'fa';
@@ -8162,8 +8202,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function stopRecordingSession(reason = 'user') {
     if (!state.recording.active) return Promise.resolve(null);
     const rec = { ...state.recording };
-    if (rec.reminderId) scheduledRecordingCancelled.add(rec.reminderId);
-    return window.desktopAPI.recordingStop().then(result => {
+    const stopReason = reason === 'schedule-end' ? 'schedule-end' : 'user';
+    // Only a manual stop cancels a reminder for the rest of this session. The
+    // normal programme-end stop is already covered by scheduledRecordingStarted.
+    if (rec.reminderId && stopReason === 'user') scheduledRecordingCancelled.add(rec.reminderId);
+    return window.desktopAPI.recordingStop({ reason: stopReason }).then(result => {
       state.recording = { active: false, channelKey: '', channelName: '', sourceIndex: -1, startedAt: 0, file: (result && result.file) || rec.file, reminderId: '', kind: '' };
       if (result && result.ok) {
         const minutes = Math.round((result.durationSec || 0) / 60);
@@ -8232,16 +8275,22 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         continue;
       }
       if (!P.shouldAutoStartRecording(reminder, now)) continue;
-      if (scheduledRecordingStarted.has(reminder.id) || scheduledRecordingCancelled.has(reminder.id)) continue;
+      if (scheduledRecordingStarted.has(reminder.id) || scheduledRecordingSkipped.has(reminder.id) || scheduledRecordingCancelled.has(reminder.id)) continue;
       if (state.recording.active) continue;
       const channel = getChannelByKey(reminder.channelKey);
       if (!channel || !channel.sources || !channel.sources.length) continue;
       if (isChannelLocked(channel)) { scheduledRecordingStarted.add(reminder.id); continue; }
-      // Never let a scheduled recording hit the 4-hour guard before its own
-      // stop window: startRecordingFor clamps to that guard, so skip it here.
-      if (state.recording.reminderId === reminder.id) continue;
+      // A scheduled recording promises the whole programme. Do not silently
+      // truncate a longer one at the 4-hour safety cap; reject it visibly once.
+      if (!P.canRecordWholeReminder(reminder)) {
+        scheduledRecordingSkipped.add(reminder.id);
+        showToast(state.lang === 'fa'
+          ? 'این برنامه طولانی‌تر از سقف ۴ ساعت ضبط است؛ ضبط خودکار انجام نشد.'
+          : 'This programme is longer than the 4-hour recording cap; automatic recording was not started.', 'warn');
+        continue;
+      }
+      const maxDurationSec = Math.min(P.MAX_DURATION_SEC, P.scheduledRecordingDurationSec(reminder, now));
       scheduledRecordingStarted.add(reminder.id);
-      const maxDurationSec = Math.max(P.MIN_SCHEDULED_RECORD_SEC, Math.round((Number(reminder.stopMs) - now) / 1000) + 30);
       startRecordingFor(channel, null, { reminderId: reminder.id, maxDurationSec });
     }
   }
@@ -9727,6 +9776,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         quality: cleanBackupText(entry.quality, 30),
         packId: cleanBackupText(entry.packId, 100),
         sources,
+        ...xtreamMetadataForSavedChannel(entry),
         ...(Number.isFinite(Number(entry.savedAt)) ? { savedAt: Number(entry.savedAt) } : {}),
         ...(Number.isFinite(Number(entry.watchedAt)) ? { watchedAt: Number(entry.watchedAt) } : {}),
       };
@@ -9824,7 +9874,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         const key = cleanBackupText(item.key, 240);
         const sources = cleanBackupSources(item.sources);
         if (!key || !sources.length) continue;
-        recentMap[key] = { key, name: cleanBackupText(item.name,200) || 'Channel', tvgId: cleanBackupText(item.tvgId,240), tvgName: cleanBackupText(item.tvgName,200), originalTvgId: cleanBackupText(item.originalTvgId,240), country: cleanBackupText(item.country,40), language: cleanBackupText(item.language,40), number: Number.isFinite(Number(item.number)) && item.number !== null ? Number(item.number) : null, group: cleanBackupText(item.group,160), logoUrl: /^https?:\/\//i.test(item.logoUrl||'') ? cleanBackupText(item.logoUrl,2048) : '', quality: cleanBackupText(item.quality,30), packId: cleanBackupText(item.packId,100), sources, watchedAt: Number.isFinite(Number(item.watchedAt)) ? Number(item.watchedAt) : 0 };
+        recentMap[key] = { key, name: cleanBackupText(item.name,200) || 'Channel', tvgId: cleanBackupText(item.tvgId,240), tvgName: cleanBackupText(item.tvgName,200), originalTvgId: cleanBackupText(item.originalTvgId,240), country: cleanBackupText(item.country,40), language: cleanBackupText(item.language,40), number: Number.isFinite(Number(item.number)) && item.number !== null ? Number(item.number) : null, group: cleanBackupText(item.group,160), logoUrl: /^https?:\/\//i.test(item.logoUrl||'') ? cleanBackupText(item.logoUrl,2048) : '', quality: cleanBackupText(item.quality,30), packId: cleanBackupText(item.packId,100), sources, ...xtreamMetadataForSavedChannel(item), watchedAt: Number.isFinite(Number(item.watchedAt)) ? Number(item.watchedAt) : 0 };
       }
       clean.recent = Object.values(recentMap).slice(0,80);
     }
@@ -9873,6 +9923,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         id: cleanBackupText(r.id,300), channelKey: cleanBackupText(r.channelKey,240),
         channelName: cleanBackupText(r.channelName,200), title: cleanBackupText(r.title,300),
         startMs: Number(r.startMs), stopMs: Number(r.stopMs), packId: cleanBackupText(r.packId,100),
+        ...(typeof r.record === 'boolean' ? {record:r.record} : {}),
         ...(r._fired === true ? {_fired:true} : {}),
         ...(Number.isFinite(Number(r.snoozedUntilMs)) && Number(r.snoozedUntilMs) > Date.now() && Number(r.snoozedUntilMs) <= Date.now() + 16 * 60000
           ? {snoozedUntilMs:Number(r.snoozedUntilMs), _fired:false} : {}),
@@ -10017,6 +10068,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         quality: ch.quality || '',
         packId: ch.packId || state.activePackId,
         sources: (ch.sources || []).slice(0, 8),
+        ...xtreamMetadataForSavedChannel(ch),
         savedAt: Date.now(),
       } : {
         key,
@@ -10527,6 +10579,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         reminder.record = true;
         scheduledRecordingCancelled.delete(id);
         scheduledRecordingStarted.delete(id); // allow a later manual enable to start
+        scheduledRecordingSkipped.delete(id);
       }
       persist();
       renderRemindersList();

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const vm = require('node:vm');
 const { PassThrough } = require('node:stream');
 
 const globalSearch = require('../renderer/global-search-policy');
@@ -131,6 +132,16 @@ test('scheduled recording decisions ride on reminder windows', () => {
   assert.equal(recordingPolicy.shouldAutoStartRecording({ ...reminder, record: false }, start), false);
   assert.equal(recordingPolicy.shouldAutoStopRecording(reminder, start + 3600_000 + 5000), true);
   assert.equal(recordingPolicy.shouldAutoStopRecording(reminder, start + 3600_000 + 4000), false);
+  assert.equal(recordingPolicy.scheduledRecordingDurationSec(reminder, start), 3630);
+  const longProgramme = { ...reminder, stopMs: start + 5 * 3600_000 };
+  assert.equal(recordingPolicy.scheduledRecordingDurationSec(longProgramme, start), 5 * 3600 + 30);
+  assert.ok(recordingPolicy.scheduledRecordingDurationSec(longProgramme, start) > recordingPolicy.MAX_DURATION_SEC);
+  assert.equal(recordingPolicy.canRecordWholeReminder(longProgramme), false);
+  const fourHourProgramme = { ...reminder, stopMs: start + 4 * 3600_000 };
+  assert.equal(recordingPolicy.canRecordWholeReminder(fourHourProgramme), true);
+  assert.equal(recordingPolicy.canRecordWholeReminder({ ...longProgramme, startMs: start + 3600_000 }), true);
+  assert.equal(recordingPolicy.canRecordWholeReminder({ ...longProgramme, startMs: start + 3600_000, stopMs: start + 6 * 3600_000 }), false);
+  assert.equal(recordingPolicy.scheduledRecordingDurationSec(fourHourProgramme, start), 4 * 3600 + 30);
   assert.equal(recordingPolicy.formatRecordingDuration(3661), '1:01:01');
   assert.equal(recordingPolicy.formatRecordingDuration(61), '01:01');
   assert.equal(recordingPolicy.formatRecordingDuration(0), '00:00');
@@ -311,7 +322,7 @@ test('direct recordings keep the source container extension', async () => {
 
 test('duration and size clamps stay inside sane bounds', () => {
   assert.equal(clampDurationSec(1), 10);
-  assert.equal(clampDurationSec(999999), 12 * 3600);
+  assert.equal(clampDurationSec(999999), 4 * 3600);
   assert.equal(clampDurationSec(undefined), 4 * 3600);
   assert.equal(clampBytes(1000), 1024 * 1024);
   assert.equal(clampBytes(1e12), 32 * 1024 * 1024 * 1024);
@@ -323,7 +334,7 @@ test('duration and size clamps stay inside sane bounds', () => {
 // ---------------------------------------------------------------------------
 
 test('global search UI is wired with i18n, kids mode and parental guards', () => {
-  for (const id of ['btnGlobalSearch', 'globalSearchModal', 'globalSearchBackdrop', 'globalSearchInput', 'globalSearchChannels', 'globalSearchVod', 'globalSearchEmpty', 'globalSearchClose']) {
+  for (const id of ['btnGlobalSearch', 'globalSearchModal', 'globalSearchTitle', 'globalSearchBackdrop', 'globalSearchInput', 'globalSearchChannels', 'globalSearchVod', 'globalSearchEmpty', 'globalSearchClose']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
   assert.match(app, /el\.btnGlobalSearch\.addEventListener\('click', \(\) => openGlobalSearchModal\(el\.searchInput \? el\.searchInput\.value : ''\)\)/);
@@ -337,6 +348,13 @@ test('global search UI is wired with i18n, kids mode and parental guards', () =>
     assert.match(app, new RegExp(`${key}: '`));
   }
   assert.match(app, /globalSearchTitle: 'Global search'/);
+});
+
+test('the renderer element map defines every element referenced by app.js', () => {
+  const elementMap = extractBlock('  const el = {', '\n  };');
+  const defined = new Set([...elementMap.matchAll(/^\s*([A-Za-z_$][\w$]*)\s*:/gm)].map(match => match[1]));
+  const used = new Set([...app.matchAll(/\bel\.([A-Za-z_$][\w$]*)/g)].map(match => match[1]));
+  assert.deepEqual([...used].filter(key => !defined.has(key)), []);
 });
 
 test('catch-up list renders only for xtream archive channels with the guide loaded', () => {
@@ -356,6 +374,104 @@ test('catch-up list renders only for xtream archive channels with the guide load
   assert.match(extractBlock('function pushRecent(', '// Navigation / view'), /if \(channel\.isCatchup\) return;/);
 });
 
+test('catch-up playback supplies the clock and resolves its session-only channel', () => {
+  const nowSec = 1_800_000_000;
+  const startEpoch = nowSec - 3600;
+  const endEpoch = nowSec - 600;
+  const key = xtream.catchupChannelKey('xt_abc', '42', startEpoch, endEpoch);
+  const calls = [];
+  const context = {
+    Date: { now: () => nowSec * 1000 },
+    state: {
+      lang: 'en', channels: [], favorites: {}, recent: [], xtreamProgress: {},
+      xtreamCatalogByAccount: new Map(), xtreamAccounts: [],
+    },
+    channelLookupSource: null,
+    channelLookup: new Map(),
+    xtreamVodChannelIndex: new Map(),
+    xtreamPolicy: () => ({
+      ...xtream,
+      buildCatchupUrls: (...args) => {
+        calls.push(args);
+        return xtream.buildCatchupUrls(...args);
+      },
+    }),
+    getXtreamAccount: id => id === 'xt_abc'
+      ? { id, server: 'http://host:8080', username: 'u', password: 'p' }
+      : null,
+    isXtreamVodKey: value => typeof value === 'string' && value.startsWith('xtvod:'),
+    showToast: () => {},
+    t: value => value,
+    channelDisplayName: channel => channel.name,
+    playChannelByKey: value => { calls.push(['play', value]); },
+  };
+  const code = [
+    extractBlock('function getXtreamVodChannelByKey(', 'function playXtreamVodChannel('),
+    extractBlock('function getChannelByKey(', 'function findCurrentFilteredIndex('),
+    extractBlock('function playCatchupProgramme(', 'function renderCatchupList('),
+    'this.getChannelByKey = getChannelByKey; this.playCatchupProgramme = playCatchupProgramme;',
+  ].join('\n');
+  vm.runInNewContext(code, context);
+  context.playCatchupProgramme({
+    key: 'xtv:xt_abc:42', packId: 'xt_abc', name: 'Sports', xtreamStreamId: '42',
+    xtreamArchive: true, xtreamArchiveDuration: 24, sources: [{ url: 'http://host/live/u/p/42.ts' }],
+  }, { s: startEpoch * 1000, e: endEpoch * 1000, t: 'Match' });
+
+  const urlCall = calls.find(call => Array.isArray(call) && typeof call[0] === 'string' && call[0].startsWith('http://host:8080'));
+  assert.ok(urlCall, 'the renderer called the URL builder');
+  assert.equal(urlCall.length, 8, 'nowEpoch is supplied as the eighth argument');
+  assert.equal(urlCall[7], nowSec);
+  const played = calls.find(call => call[0] === 'play');
+  assert.ok(played, 'a valid archive window reaches playback');
+  assert.equal(context.getChannelByKey(played[1]).key, played[1], 'the xtcu key resolves through the session index');
+  assert.equal(context.getChannelByKey(played[1]).isCatchup, true);
+  assert.equal(key.startsWith('xtcu:'), true);
+});
+
+test('saved-channel fallbacks and recent snapshots keep Xtream archive metadata', () => {
+  const key = 'xtv:xt_abc:42';
+  const saved = {
+    key, name: 'Sports', packId: 'xt_abc', sources: [{ url: 'http://host/live/u/p/42.ts' }],
+    isXtream: true, xtreamStreamId: '42', xtreamArchive: true, xtreamArchiveDuration: 24,
+  };
+  const context = {
+    state: { channels: [], favorites: { [key]: saved }, recent: [] },
+    channelLookupSource: null,
+    channelLookup: new Map(),
+    getXtreamVodChannelByKey: () => null,
+  };
+  const code = [
+    extractBlock('function xtreamMetadataForSavedChannel(', 'function applyXtreamMetadata('),
+    extractBlock('function getChannelByKey(', 'function findCurrentFilteredIndex('),
+    'this.getChannelByKey = getChannelByKey;',
+  ].join('\n');
+  vm.runInNewContext(code, context);
+  const fromFavorite = context.getChannelByKey(key);
+  assert.equal(fromFavorite.isXtream, true);
+  assert.equal(fromFavorite.xtreamStreamId, '42');
+  assert.equal(fromFavorite.xtreamArchive, true);
+  assert.equal(fromFavorite.xtreamArchiveDuration, 24);
+
+  context.state.favorites = {};
+  context.state.recent = [saved];
+  const fromRecent = context.getChannelByKey(key);
+  assert.equal(fromRecent.isXtream, true);
+  assert.equal(fromRecent.xtreamArchiveDuration, 24);
+
+  const recentContext = { state: { recent: [], activePackId: 'full' }, Date: { now: () => 123 } };
+  const recentCode = [
+    extractBlock('function xtreamMetadataForSavedChannel(', 'function applyXtreamMetadata('),
+    extractBlock('function pushRecent(', '// Navigation / view'),
+    'this.pushRecent = pushRecent;',
+  ].join('\n');
+  vm.runInNewContext(recentCode, recentContext);
+  recentContext.pushRecent(saved);
+  assert.equal(recentContext.state.recent[0].isXtream, true);
+  assert.equal(recentContext.state.recent[0].xtreamStreamId, '42');
+  assert.equal(recentContext.state.recent[0].xtreamArchive, true);
+  assert.equal(recentContext.state.recent[0].xtreamArchiveDuration, 24);
+});
+
 test('recording wiring: overlay button, settings card, IPC and preload', () => {
   assert.match(html, /id="btnRecord"/);
   assert.match(html, /id="recordingStatusCard"/);
@@ -371,7 +487,9 @@ test('recording wiring: overlay button, settings card, IPC and preload', () => {
   assert.match(extractBlock('function startRecordingFor(', 'function stopRecordingSession('), /if \(refuseIfLocked\(channel\)\) return Promise\.resolve\(false\);/);
   assert.match(extractBlock('function handleScheduledRecordings(', '// URL modal'), /if \(isChannelLocked\(channel\)\) \{ scheduledRecordingStarted\.add\(reminder\.id\); continue; \}/);
   assert.match(main, /ipcMain\.handle\('recording-start', async \(event, payload = \{\}\) => \{[\s\S]*?isTrustedRenderer\(event\)/);
-  assert.match(main, /ipcMain\.handle\('recording-stop', async \(event\) => \{/);
+  assert.match(main, /ipcMain\.handle\('recording-stop', async \(event, payload = \{\}\) => \{/);
+  assert.match(main, /streamRecorder\.stop\(reason\)/);
+  assert.match(preload, /recordingStop: \(payload = \{\}\) => ipcRenderer\.invoke\('recording-stop', payload\)/);
   assert.match(main, /ipcMain\.handle\('recording-status', \(event\) => \{/);
   assert.match(main, /ipcMain\.handle\('open-recordings-folder', async \(event\) => \{/);
   assert.match(main, /const \{ createStreamRecorder \} = require\('\.\/stream-recorder'\);/);
@@ -385,6 +503,163 @@ test('recording wiring: overlay button, settings card, IPC and preload', () => {
   // the reminders list carries the record toggle
   assert.match(app, /data-reminder-record=/);
   assert.match(app, /\[data-reminder-record\]'\)\.forEach/);
+});
+
+test('scheduled recordings reject over-cap programmes once and stop at programme end', () => {
+  const now = 1_000_000;
+  const starts = [];
+  const stops = [];
+  const toasts = [];
+  const shortProgramme = { id: 'short', channelKey: 'ch', record: true, startMs: now, stopMs: now + 3600_000 };
+  const longProgramme = { id: 'long', channelKey: 'ch', record: true, startMs: now, stopMs: now + 5 * 3600_000 };
+  const context = {
+    Date: { now: () => now },
+    window: { RecordingPolicy: recordingPolicy },
+    state: { lang: 'en', reminders: [shortProgramme, longProgramme], recording: { active: false, reminderId: '' } },
+    recordingIpcAvailable: () => true,
+    scheduledRecordingStarted: new Set(),
+    scheduledRecordingSkipped: new Set(),
+    scheduledRecordingCancelled: new Set(),
+    getChannelByKey: () => ({ key: 'ch', sources: [{ url: 'http://host/live.ts' }] }),
+    isChannelLocked: () => false,
+    startRecordingFor: (channel, sourceIndex, opts) => { starts.push(opts); return Promise.resolve(true); },
+    stopRecordingSession: reason => { stops.push(reason); },
+    showToast: message => { toasts.push(message); },
+  };
+  const code = `${extractBlock('function handleScheduledRecordings(', '// URL modal')}\nthis.handleScheduledRecordings = handleScheduledRecordings;`;
+  vm.runInNewContext(code, context);
+  context.handleScheduledRecordings();
+  assert.equal(starts.length, 1);
+  assert.equal(starts[0].reminderId, 'short');
+  assert.equal(starts[0].maxDurationSec, 3630);
+  assert.equal(context.scheduledRecordingSkipped.has('long'), true);
+  assert.equal(toasts.length, 1, 'the over-cap rejection is visible once');
+
+  context.handleScheduledRecordings();
+  assert.equal(starts.length, 1, 'a session reminder is not restarted');
+  assert.equal(toasts.length, 1);
+
+  context.state.recording = { active: true, reminderId: 'short' };
+  context.Date.now = () => now + 3600_000 + 5000;
+  context.handleScheduledRecordings();
+  assert.deepEqual(stops, ['schedule-end']);
+});
+
+test('renderer recording IPC clamps duration and forwards stop reasons', async () => {
+  const starts = [];
+  const startContext = {
+    window: {
+      RecordingPolicy: recordingPolicy,
+      desktopAPI: {
+        recordingStart: payload => {
+          starts.push(payload);
+          return Promise.resolve({ ok: true, file: '/tmp/recording.ts' });
+        },
+      },
+    },
+    state: { lang: 'en', recording: { active: false } },
+    recordingIpcAvailable: () => true,
+    refuseIfLocked: () => false,
+    getEffectiveStreamHeaders: () => ({}),
+    channelDisplayName: () => 'Sports',
+    showToast: () => {},
+    logEvent: () => {},
+  };
+  const startCode = `${extractBlock('function startRecordingFor(', 'function stopRecordingSession(')}\nthis.startRecordingFor = startRecordingFor;`;
+  vm.runInNewContext(startCode, startContext);
+  await startContext.startRecordingFor(
+    { key: 'ch', sources: [{ url: 'http://host/live.ts' }] },
+    null,
+    { reminderId: 'r', maxDurationSec: 5 * 3600 },
+  );
+  assert.equal(starts.length, 1);
+  assert.equal(starts[0].maxDurationSec, 4 * 3600);
+  assert.equal(starts[0].maxBytes, recordingPolicy.MAX_BYTES);
+
+  const stops = [];
+  const cancelled = new Set();
+  const stopContext = {
+    state: { lang: 'en', recording: { active: true, reminderId: 'r', file: 'old' } },
+    scheduledRecordingCancelled: cancelled,
+    window: {
+      desktopAPI: {
+        recordingStop: payload => {
+          stops.push(payload);
+          return Promise.resolve({ ok: true, file: 'new', durationSec: 1, bytes: 1 });
+        },
+      },
+    },
+    updateRecordingUi: () => {},
+    scheduleRecordingStatusPolling: () => {},
+    showToast: () => {},
+    logEvent: () => {},
+  };
+  const stopCode = `${extractBlock('function stopRecordingSession(', '  // The main process may finish a recording on its own')}\nthis.stopRecordingSession = stopRecordingSession;`;
+  vm.runInNewContext(stopCode, stopContext);
+  await stopContext.stopRecordingSession('schedule-end');
+  assert.equal(stops[0].reason, 'schedule-end');
+  assert.equal(cancelled.has('r'), false, 'programme-end stop does not cancel the reminder');
+
+  stopContext.state.recording = { active: true, reminderId: 'r', file: 'new' };
+  await stopContext.stopRecordingSession('user');
+  assert.equal(stops[1].reason, 'user');
+  assert.equal(cancelled.has('r'), true, 'manual stop cancels a later automatic restart');
+});
+
+test('backup sanitization keeps recording flags and Xtream archive metadata', () => {
+  const code = [
+    extractBlock('function xtreamMetadataForSavedChannel(', 'function applyXtreamMetadata('),
+    extractBlock('function isPlainRecord(', 'function mergePortableBackup('),
+  ].join('\n');
+  const payload = {
+    app: '4KingsTV-Desktop', schema: 2,
+    reminders: [
+      { id: 'recorded', channelKey: 'ch', startMs: 1, stopMs: 2, record: true },
+      { id: 'not-recorded', channelKey: 'ch', startMs: 1, stopMs: 2, record: 'yes' },
+      { id: 'disabled', channelKey: 'ch', startMs: 1, stopMs: 2, record: false },
+    ],
+    favorites: {
+      'xtv:xt_abc:42': {
+        key: 'xtv:xt_abc:42', name: 'Sports', packId: 'xt_abc',
+        sources: [{ url: 'http://host/live/u/p/42.ts' }],
+        isXtream: true, xtreamStreamId: '42', xtreamArchive: true, xtreamArchiveDuration: 24,
+      },
+    },
+    recent: [{
+      key: 'xtv:xt_abc:42', name: 'Sports', packId: 'xt_abc',
+      sources: [{ url: 'http://host/live/u/p/42.ts' }],
+      isXtream: true, xtreamStreamId: '42', xtreamArchive: true, xtreamArchiveDuration: 24,
+      watchedAt: 123,
+    }],
+    profileData: {
+      default: {
+        reminders: [{ id: 'nested', channelKey: 'ch', startMs: 1, stopMs: 2, record: true }],
+        favorites: {
+          'xtv:xt_abc:42': {
+            key: 'xtv:xt_abc:42', name: 'Sports', packId: 'xt_abc',
+            sources: [{ url: 'http://host/live/u/p/42.ts' }],
+            isXtream: true, xtreamStreamId: '42', xtreamArchive: true, xtreamArchiveDuration: 24,
+          },
+        },
+      },
+    },
+    profiles: [{ id: 'default', name: 'Default' }],
+  };
+  const context = { state: { settings: {}, profiles: [] }, window: {}, Date, isAllowedStreamUrl: () => true };
+  const result = vm.runInNewContext(`${code}\nvalidateBackupPayload(${JSON.stringify(payload)})`, context);
+  assert.equal(result.reminders[0].record, true, 'a real record flag survives import');
+  assert.equal(result.reminders[1].record, undefined, 'a non-boolean flag is discarded');
+  assert.equal(result.reminders[2].record, false, 'an explicit disabled flag survives for portable merges');
+  const saved = result.favorites['xtv:xt_abc:42'];
+  assert.equal(saved.isXtream, true);
+  assert.equal(saved.xtreamStreamId, '42');
+  assert.equal(saved.xtreamArchive, true);
+  assert.equal(saved.xtreamArchiveDuration, 24);
+  const recent = result.recent.find(item => item.key === 'xtv:xt_abc:42');
+  assert.equal(recent && recent.isXtream, true, 'recent history keeps archive metadata too');
+  assert.equal(recent && recent.xtreamArchiveDuration, 24);
+  assert.equal(result.profileData.default.reminders[0].record, true, 'nested profile reminders keep record');
+  assert.equal(result.profileData.default.favorites['xtv:xt_abc:42'].xtreamStreamId, '42');
 });
 
 test('stream headers reach the recorder but passwords never reach the log', () => {

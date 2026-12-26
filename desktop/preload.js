@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   fetchRepositoryFile: (payload) => ipcRenderer.invoke('fetch-repository-file', payload),
   fetchRemoteText: (payload) => ipcRenderer.invoke('fetch-remote-text', payload),
   recordingStart: (payload) => ipcRenderer.invoke('recording-start', payload),
-  recordingStop: () => ipcRenderer.invoke('recording-stop'),
+  recordingStop: (payload = {}) => ipcRenderer.invoke('recording-stop', payload),
   recordingStatus: () => ipcRenderer.invoke('recording-status'),
   openRecordingsFolder: () => ipcRenderer.invoke('open-recordings-folder'),
   openM3uFile: (extensions) => ipcRenderer.invoke('open-m3u-file', extensions),

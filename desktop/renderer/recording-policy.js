@@ -59,6 +59,25 @@
     return at >= startMs && at <= Math.max(startMs, stopMs - MIN_SCHEDULED_RECORD_SEC * 1000);
   }
 
+  function scheduledRecordingRemainingSec(reminder, now) {
+    if (!isRecordableReminder(reminder) || !Number.isFinite(Number(now))) return 0;
+    return Math.max(0, Math.ceil((Number(reminder.stopMs) - Number(now)) / 1000));
+  }
+
+  // Duration requested for a scheduled recording: the rest of the programme
+  // plus a short grace period. The renderer caps the actual request separately
+  // so a four-hour programme is not rejected just because of that grace period.
+  function scheduledRecordingDurationSec(reminder, now) {
+    const remainingSec = scheduledRecordingRemainingSec(reminder, now);
+    return remainingSec > 0 ? Math.max(MIN_SCHEDULED_RECORD_SEC, remainingSec + 30) : 0;
+  }
+
+  function canRecordWholeReminder(reminder) {
+    if (!isRecordableReminder(reminder)) return false;
+    const programmeSec = Math.ceil((Number(reminder.stopMs) - Number(reminder.startMs)) / 1000);
+    return programmeSec <= MAX_DURATION_SEC;
+  }
+
   // Scheduled stop: a grace period after the programme end.
   function shouldAutoStopRecording(reminder, now) {
     if (!isRecordableReminder(reminder)) return false;
@@ -78,7 +97,7 @@
     MAX_DURATION_SEC, MAX_BYTES, MIN_SCHEDULED_RECORD_SEC, STATUS_POLL_MS,
     recordingUrlKind, pickRecordingSource, sanitizeRecordingName,
     isRecordableReminder, shouldAutoStartRecording, shouldAutoStopRecording,
-    formatRecordingDuration,
+    scheduledRecordingRemainingSec, scheduledRecordingDurationSec, canRecordWholeReminder, formatRecordingDuration,
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.RecordingPolicy = api;

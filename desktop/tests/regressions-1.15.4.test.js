@@ -62,7 +62,7 @@ test('favorites and recent channels receive the new links of their playlist', ()
     favorites: { a: { key: 'a', packId: 'full', logoUrl: '', sources: [{ url: 'old' }, { url: 'mirror' }] }, b: { key: 'a', packId: 'other', sources: [{ url: 'old' }] } },
     recent: [{ key: 'a', packId: 'full', sources: [{ url: 'old' }] }],
   };
-  const refresh = load(['refreshSavedChannels'], { state, persist: () => { saved++; } });
+  const refresh = load(['refreshSavedChannels', 'xtreamMetadataForSavedChannel', 'applyXtreamMetadata'], { state, persist: () => { saved++; } });
   const channels = [{ key: 'a', sources: [{ url: 'new' }] }];
   refresh('full', channels, false);
   assert.deepEqual(plain(state.favorites.a.sources), [{ url: 'new' }, { url: 'mirror' }], 'mirrors stay until the new ones arrive');
