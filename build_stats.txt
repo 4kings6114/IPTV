@@ -1,33 +1,34 @@
-OK: 4700 channels
-Added: 0 | Removed: 127 | Unavailable links: 2720
-URL changes: 224 | Quality up/down: 0/13 | Recovered: 64
-Checked now: 1039 | Cached successes: 7110 | Dead backoff: 1798
-Retained unverified: 0
-Channels with manual alternative: 1050
-Raw-IP published: 482 (http: 482)
+OK: 4804 channels
+Added: 0 | Removed: 2 | Unavailable links: 2616
+URL changes: 225 | Quality up/down: 3/0 | Recovered: 105
+Checked now: 1333 | Cached successes: 6823 | Dead backoff: 1778
+Retained unverified: 15
+Channels with manual alternative: 1046
+Raw-IP published: 557 (http: 557)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 4654 (no candidate: 4222 | no healthy candidate: 431 | candidate taken: 1 | primary unhealthy: 0)
+Without alternative: 4773 (no candidate: 4299 | no healthy candidate: 458 | candidate taken: 1 | primary unhealthy: 15)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-EPG: 2279/4700 covered (48.5%) | Missing: 2421 | Rewritten IDs: 666
+At risk: 15 published links failing now — Canal 3 Formosa (http_error), CNC Cajamarca (1080p) (http_error), Esport3 (1080p) (restricted)
+EPG: 2386/4804 covered (49.7%) | Missing: 2418 | Rewritten IDs: 685
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
-Source scores: 45 evaluated | watch=2 | prune-candidates=0
-Playback (ffmpeg): 35/36 decoded | Timeout: 1 | Failed: 0
+Source scores: 45 evaluated | watch=3 | prune-candidates=0
+Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - استانی و محلی: 65
   فارسی - فیلم و سریال: 62
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 306
-  ورزشی: 252
+  اخبار انگلیسی و سایر زبان‌ها: 312
+  ورزشی: 273
   esport -poker: 14
-  موزیک انگلیسی و سایر: 381
+  موزیک انگلیسی و سایر: 396
   موزیک راک و کلاسیک: 100
-  فیلم وسریال انگلیسی-سایر: 460
+  فیلم وسریال انگلیسی-سایر: 467
   فیلم اکشن: 16
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2460
-  کارتون انگلیسی و سایر: 209
-  مستند وعلمی انگلیسی-سایر زبان ها: 183
-  سبک زندگی، آشپزی و سفر: 131
+  سرگرمی انگلیسی و سایر: 2496
+  کارتون انگلیسی و سایر: 219
+  مستند وعلمی انگلیسی-سایر زبان ها: 187
+  سبک زندگی، آشپزی و سفر: 136
   حیوانات و طبیعت: 13
-Published: 2026-12-27T09:58:31.223389+00:00
+Published: 2026-12-27T19:30:55.758475+00:00
