@@ -30,6 +30,7 @@ https://streams.test/live.m3u8
         val requestedUrls = mutableListOf<String>()
         val client = fakeClient(requestedUrls) { request ->
             when (request.url.toString()) {
+                pagesManifestUrl -> response(request, 200, manifestFor(playlist), "application/json")
                 pagesPlaylistUrl -> response(request, 503, "Pages unavailable", "text/plain")
                 rawPlaylistUrl -> response(request, 200, String(playlist, Charsets.UTF_8), playlistMimeType)
                 rawManifestUrl -> response(request, 200, manifestFor(playlist), "application/json")
@@ -41,7 +42,7 @@ https://streams.test/live.m3u8
 
         assertEquals(1, entries.size)
         assertEquals(
-            listOf(pagesPlaylistUrl, rawPlaylistUrl, rawManifestUrl),
+            listOf(pagesManifestUrl, pagesPlaylistUrl, rawManifestUrl, rawPlaylistUrl),
             requestedUrls,
         )
     }
@@ -60,7 +61,7 @@ https://streams.test/live.m3u8
         val entries = downloader(client).fetch("playlist.m3u")
 
         assertEquals(1, entries.size)
-        assertEquals(listOf(pagesPlaylistUrl, pagesManifestUrl), requestedUrls)
+        assertEquals(listOf(pagesManifestUrl, pagesPlaylistUrl), requestedUrls)
     }
 
     @Test
@@ -80,7 +81,80 @@ https://streams.test/live.m3u8
 
         assertEquals(1, entries.size)
         assertEquals(
-            listOf(pagesPlaylistUrl, pagesManifestUrl, rawPlaylistUrl, rawManifestUrl),
+            listOf(pagesManifestUrl, pagesPlaylistUrl, rawManifestUrl, rawPlaylistUrl),
+            requestedUrls,
+        )
+    }
+
+    @Test
+    fun unchangedPlaylistIsServedFromLocalCacheWithoutDownloading() {
+        val requestedUrls = mutableListOf<String>()
+        val client = fakeClient(requestedUrls) { request ->
+            when (request.url.toString()) {
+                pagesManifestUrl -> response(request, 200, manifestFor(playlist), "application/json")
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val cachingDownloader = PlaylistMirrorDownloader(
+            playlistClient = client,
+            manifestClient = client,
+            userAgent = "test-agent",
+            playlistUrlsFor = { _, _ -> listOf(pagesPlaylistUrl, rawPlaylistUrl) },
+            manifestUrlsFor = { _, _ -> listOf(pagesManifestUrl, rawManifestUrl) },
+            knownSha256 = { sha256(playlist) },
+            readCachedText = { String(playlist, Charsets.UTF_8) },
+        )
+
+        val entries = cachingDownloader.fetch("playlist.m3u")
+
+        assertEquals(1, entries.size)
+        assertEquals(listOf(pagesManifestUrl), requestedUrls)
+    }
+
+    @Test
+    fun changedPlaylistIsDownloadedDespiteLocalCache() {
+        val requestedUrls = mutableListOf<String>()
+        val client = fakeClient(requestedUrls) { request ->
+            when (request.url.toString()) {
+                pagesManifestUrl -> response(request, 200, manifestFor(playlist), "application/json")
+                pagesPlaylistUrl -> response(request, 200, String(playlist, Charsets.UTF_8), playlistMimeType)
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val cachingDownloader = PlaylistMirrorDownloader(
+            playlistClient = client,
+            manifestClient = client,
+            userAgent = "test-agent",
+            playlistUrlsFor = { _, _ -> listOf(pagesPlaylistUrl, rawPlaylistUrl) },
+            manifestUrlsFor = { _, _ -> listOf(pagesManifestUrl, rawManifestUrl) },
+            // Cached digest belongs to otherPlaylist, so the cache must not be trusted.
+            knownSha256 = { sha256(otherPlaylist) },
+            readCachedText = { String(otherPlaylist, Charsets.UTF_8) },
+        )
+
+        val entries = cachingDownloader.fetch("playlist.m3u")
+
+        assertEquals(1, entries.size)
+        assertEquals(listOf(pagesManifestUrl, pagesPlaylistUrl), requestedUrls)
+    }
+
+    @Test
+    fun manifestIsReusedAcrossFilesWithinTtl() {
+        val requestedUrls = mutableListOf<String>()
+        val client = fakeClient(requestedUrls) { request ->
+            when (request.url.toString()) {
+                pagesManifestUrl -> response(request, 200, manifestFor(playlist), "application/json")
+                pagesPlaylistUrl -> response(request, 200, String(playlist, Charsets.UTF_8), playlistMimeType)
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val downloader = downloader(client)
+
+        downloader.fetch("playlist.m3u")
+        downloader.fetch("playlist.m3u")
+
+        assertEquals(
+            listOf(pagesManifestUrl, pagesPlaylistUrl, pagesPlaylistUrl),
             requestedUrls,
         )
     }

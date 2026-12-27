@@ -301,6 +301,86 @@ def probe_persiana(now):
     return out
 
 
+
+_TARGET_SLUGS = (
+    "iranian", "nostalgia", "folk", "rap", "setmix", "fight",
+    "travel", "podcast", "voyage", "china", "turkiye", "cinema",
+)
+
+
+def _compact_programme(item):
+    if not isinstance(item, dict):
+        return item
+    keep = {}
+    for key in ("channel", "time", "startsAt", "endsAt", "title", "programId"):
+        if key in item:
+            keep[key] = item[key]
+    keep["_keys"] = sorted(item.keys())[:30]
+    return keep
+
+
+def probe_persiana_epg(now):
+    """Structure of the official Persiana home payload and channel census.
+
+    The community Persiana feeds declare several channels (iranian, nostalgia,
+    folk, rap, setmix, fight, travel, podcast, voyage, china) but carry zero
+    programmes for them. This probe reports exactly which channel slugs the
+    official ``/api/v1/home`` payload carries programmes for, and the item
+    shape, so a first-party builder can be written against real data.
+    """
+    out = {}
+    _status, _h, body = _get("https://persianagroup.com/api/v1/home", timeout=120)
+    home = json.loads(body)
+    if isinstance(home, dict):
+        out["builtAt"] = home.get("builtAt")
+        out["date"] = home.get("date")
+        out["stale"] = home.get("stale")
+        channels = home.get("channels")
+        if isinstance(channels, list):
+            out["home_channels_len"] = len(channels)
+            out["home_channels_sample"] = channels[:2]
+        elif isinstance(channels, dict):
+            out["home_channels_keys"] = sorted(str(k) for k in channels)[:60]
+        epg = home.get("epg")
+        if isinstance(epg, dict):
+            counts = {}
+            samples = {}
+            for slug, items in epg.items():
+                counts[str(slug)] = len(items) if isinstance(items, list) else type(items).__name__
+                if (
+                    isinstance(items, list)
+                    and items
+                    and any(t in str(slug).lower() for t in _TARGET_SLUGS)
+                ):
+                    samples[str(slug)] = _compact_programme(items[0])
+            out["home_epg_counts"] = counts
+            out["home_epg_target_samples"] = samples
+        elif isinstance(epg, list):
+            out["home_epg_len"] = len(epg)
+            out["home_epg_sample"] = _compact_programme(epg[0]) if epg else None
+        for field in ("programs", "livePrograms", "tonight", "coming"):
+            value = home.get(field)
+            if isinstance(value, list):
+                out[f"home_{field}_len"] = len(value)
+                out[f"home_{field}_sample"] = _compact_programme(value[0]) if value else None
+    _status, _h, body = _get("https://persianagroup.tv/api/v1/channels", timeout=120)
+    census = json.loads(body)
+    rows = census.get("channels") if isinstance(census, dict) else census
+    if isinstance(rows, list):
+        out["census"] = [
+            {
+                "id": r.get("id"),
+                "name": r.get("name"),
+                "name_fa": r.get("name_fa"),
+                "xcast_slug": r.get("xcast_slug"),
+                "requires_plus": r.get("requires_plus"),
+            }
+            for r in rows
+            if isinstance(r, dict)
+        ]
+    return out
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
     out = {"probed_at": now.isoformat(), "today": TODAY}
@@ -309,6 +389,7 @@ def main() -> int:
         ("schedule_pages", probe_schedule_pages),
         ("intl_pages", probe_intl_pages),
         ("persiana", probe_persiana),
+        ("persiana_epg", probe_persiana_epg),
         ("uncovered", probe_uncovered),
     ):
         try:

@@ -130,10 +130,17 @@ fun HubSettingsScreen(
     onSetSubtitleSize: (io.github.fourkings6114.iptv.data.SubtitleSizePreset) -> Unit = {},
     onSetSubtitleStyle: (io.github.fourkings6114.iptv.data.SubtitleStylePreset) -> Unit = {},
     onSetAutoFrameRate: (Boolean) -> Unit = {},
+    onSetLibVlcDeinterlace: (Boolean) -> Unit = {},
+    onSetBlockScreenshotsOnPin: (Boolean) -> Unit = {},
+    onSetAppLockEnabled: (Boolean) -> Unit = {},
+    onSetAppLockBiometricEnabled: (Boolean) -> Unit = {},
     onSetPreferredAudioLang: (String) -> Unit = {},
     onSetPreferredSubtitleLang: (String) -> Unit = {},
     onSetSubtitleDelayMs: (Int) -> Unit = {},
     onAddCustomUrlSource: (name: String, m3uUrl: String, xmltvUrl: String) -> Unit = { _, _, _ -> },
+    onAddXtreamSource: (name: String, server: String, username: String, password: String, xmltvUrl: String) -> Unit =
+        { _, _, _, _, _ -> },
+    onOpenVodSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onImportCustomLocalFile: () -> Unit = {},
     onOpenCustomSource: (io.github.fourkings6114.iptv.data.CustomSource) -> Unit = {},
     onDeleteCustomSource: (String) -> Unit = {},
@@ -494,6 +501,16 @@ fun HubSettingsScreen(
                     checked = s.autoFrameRate,
                     onCheckedChange = onSetAutoFrameRate,
                 )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("دی‌اینترسلِس در LibVLC (YADIF)", "Deinterlace in LibVLC (YADIF)"),
+                    subtitle = tr(
+                        "فعال‌سازی حذف خطوط بین‌خطی برای پخش‌های interlaced در موتور LibVLC؛ تصویر روان‌تر اما کمی نرم‌تر می‌شود",
+                        "Enable deinterlacing for interlaced broadcasts in the LibVLC engine; smoother motion with slightly softer picture",
+                    ),
+                    checked = s.libVlcDeinterlace,
+                    onCheckedChange = onSetLibVlcDeinterlace,
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(
                     tr("اندازه فونت زیرنویس", "Subtitle Font Size"),
@@ -603,6 +620,8 @@ fun HubSettingsScreen(
                 sources = state.customSources,
                 activePackId = s.activePackId,
                 onAddUrlSource = onAddCustomUrlSource,
+                onAddXtreamSource = onAddXtreamSource,
+                onOpenVodSource = onOpenVodSource,
                 onImportLocalFile = onImportCustomLocalFile,
                 onOpenSource = onOpenCustomSource,
                 onDeleteSource = onDeleteCustomSource,
@@ -1156,6 +1175,40 @@ fun HubSettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
+                ToggleRow(
+                    title = tr("مسدودکردن اسکرین‌شات در صفحهٔ رمز", "Block Screenshots on PIN Screen"),
+                    subtitle = tr(
+                        "هنگام نمایش صفحهٔ ورود رمز والدین، از گرفتن اسکرین‌شات و ضبط صفحه جلوگیری می‌کند",
+                        "Prevents screenshots and screen recording while the parental PIN pad is shown",
+                    ),
+                    checked = s.blockScreenshotsOnPin,
+                    onCheckedChange = onSetBlockScreenshotsOnPin,
+                )
+                Spacer(Modifier.height(8.dp))
+                ToggleRow(
+                    title = tr("قفل کل اپ با PIN هنگام بازشدن", "Lock App with PIN on Launch"),
+                    subtitle = tr(
+                        "با همان رمز والدین؛ هنگام اجرای برنامه ابتدا رمز خواسته می‌شود",
+                        "Uses your parental PIN; the app asks for it on every launch",
+                    ),
+                    checked = s.appLockEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled && !s.hasParentalPin) onSetParentalPin() else onSetAppLockEnabled(enabled)
+                    },
+                )
+                if (s.appLockEnabled) {
+                    Spacer(Modifier.height(8.dp))
+                    ToggleRow(
+                        title = tr("بازگشایی با اثر انگشت/چهره", "Unlock with Biometrics"),
+                        subtitle = tr(
+                            "در صورت پشتیبانی دستگاه (اندروید ۱۱ به بالا) در صفحه قفل نمایش داده می‌شود",
+                            "Shown on the lock screen when the device supports it (Android 11+)",
+                        ),
+                        checked = s.appLockBiometricEnabled,
+                        onCheckedChange = onSetAppLockBiometricEnabled,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 ToggleRow(
                     title = tr("حالت کودک (Kids Mode)", "Kids Mode"),
                     subtitle = tr("فقط شبکه‌های کودک و خانواده را نمایش می‌دهد", "Show only kid-friendly & family channels"),

@@ -76,7 +76,7 @@ enum class BufferPreset(
     val rebufferMs: Int,
 ) {
     LOW_LATENCY("low", 3_000, 12_000, 1_000, 2_000),
-    BALANCED("balanced", 8_000, 28_000, 2_000, 4_000),
+    BALANCED("balanced", 8_000, 28_000, 1_500, 4_000), // v0.6.6: start 2000→1500ms for faster first frame
     HIGH_STABILITY("high", 15_000, 50_000, 4_500, 8_000),
     ULTRA_STABLE("ultra", 30_000, 90_000, 6_000, 12_000),
     WEAK_NETWORK("weak_net", 25_000, 120_000, 1_800, 5_500);
@@ -350,6 +350,8 @@ data class ChannelOverride(
     val subtitleLang: String = "",
     val audioBoostPct: Int = 100, // 100..200
     val preferLibVlc: Boolean = false,
+    /** v0.6.6: per-channel BufferPreset override; "" follows the global setting. */
+    val bufferPresetId: String = "",
 )
 
 data class RecordingEntry(
@@ -630,6 +632,13 @@ data class UserSettings(
     val subtitleSize: SubtitleSizePreset = SubtitleSizePreset.NORMAL,
     val subtitleStyle: SubtitleStylePreset = SubtitleStylePreset.DARK_BOX,
     val autoFrameRate: Boolean = true,
+    // v0.6.6: force deinterlacing for interlaced broadcasts inside LibVLC (init options)
+    val libVlcDeinterlace: Boolean = false,
+    // v0.6.6 hardening: block screenshots/screen-capture while the parental PIN pad is shown
+    val blockScreenshotsOnPin: Boolean = false,
+    // v0.6.6+: lock the whole app with the parental PIN on launch (optional biometric)
+    val appLockEnabled: Boolean = false,
+    val appLockBiometricEnabled: Boolean = false,
     // v0.4.5 global track language priorities & subtitle delay sync (ms, 0..+5000 step 250)
     val preferredAudioLang: String = "",
     val preferredSubtitleLang: String = "off",

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import bbc_persian_epg, budget, rferl_epg, sepehr_epg, telewebion_epg
+from . import bbc_persian_epg, budget, intl_epg, rferl_epg, sepehr_epg, telewebion_epg
 from .classification import override_id
 from .config import Settings, country_code, http_url
 from .m3u import Channel, canonical_xmltv_ids, stable_id
@@ -372,6 +372,8 @@ _LIVE_DIASPORA_SOURCES = (
     ("voa://live/ir.voanews.com/schedule/tv/86", rferl_epg, "voa_xmltv"),
     ("farda://live/radiofarda.com/schedule/tv/97", rferl_epg, "farda_xmltv"),
     (bbc_persian_epg.SOURCE_LABEL, bbc_persian_epg, "xmltv"),
+    ("iranintl://live/iranintl.com/tvschedule", intl_epg, "iranintl_xmltv"),
+    ("afintl://live/afintl.com/tvschedule", intl_epg, "afintl_xmltv"),
 )
 
 
@@ -406,7 +408,8 @@ def _live_guide_resources(options, channels, now):
     the builder asks Telewebion's anonymous gateway and the official Sepehr
     EPG API directly, at build time, for exactly the IRIB ids the playlist
     uses. ``live_diaspora_epg`` does the same for VOA Persian TV, Radio
-    Farda TV and BBC Persian TV from their own schedule pages/APIs. All sources are best-effort and
+    Farda TV, BBC Persian TV, Iran International and Afghanistan
+    International from their own schedule pages/APIs. All sources are best-effort and
     bounded: a failing source just adds a failed guide entry, and no id is
     ever invented (the ids are the same verified ids used across the project).
     """

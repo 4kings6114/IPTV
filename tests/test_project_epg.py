@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from iptv_builder.m3u import canonical_xmltv_ids
-from iptv_builder.project_epg import SOURCES, create
+from iptv_builder.project_epg import SOURCES, create, split_xmltv_by_day
 from tools.compare_epg import compare
 
 NOW = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
@@ -141,6 +141,33 @@ class ProjectEPGTests(unittest.TestCase):
         report = self.generate({"bad": OSError(), "good": gzip.compress(guide("Film.in"))})
         self.assertEqual([x["status"] for x in report["sources"]], ["failed", "ok"])
         self.assertEqual(report["playlists"]["indian"]["covered"], 1)
+
+    def test_split_xmltv_by_day_buckets_programmes_by_utc_start(self):
+        text = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<tv generator-info-name="IPTV Project EPG">\n'
+            '<channel id="One"><display-name>One</display-name></channel>\n'
+            '<programme start="20261226120000 +0000" channel="One"><title>Midday</title></programme>\n'
+            '<programme start="20261226230000 -0500" channel="One"><title>LateShow</title></programme>\n'
+            '<programme start="20261227010000 +0000" channel="One"><title>Night</title></programme>\n'
+            '<programme channel="One"><title>Undated</title></programme>\n'
+            "</tv>\n"
+        )
+        days = split_xmltv_by_day(text)
+        self.assertEqual(sorted(days), ["2026-12-26", "2026-12-27"])
+        for xml_text in days.values():
+            document = ET.fromstring(xml_text)
+            self.assertEqual([c.get("id") for c in document.findall("channel")], ["One"])
+
+        # 23:00 at -0500 is 04:00 UTC on the next day; the undated programme
+        # is kept in every day file so clients never lose it.
+        titles26 = [p.findtext("title") for p in ET.fromstring(days["2026-12-26"]).findall("programme")]
+        self.assertEqual(titles26, ["Midday", "Undated"])
+        titles27 = [p.findtext("title") for p in ET.fromstring(days["2026-12-27"]).findall("programme")]
+        self.assertEqual(titles27, ["LateShow", "Night", "Undated"])
+
+    def test_split_xmltv_by_day_without_programmes_returns_empty(self):
+        self.assertEqual(split_xmltv_by_day("<tv></tv>"), {})
 
     def test_sources_are_unique_https_urls(self):
         self.assertEqual(len(SOURCES), len(set(SOURCES)))

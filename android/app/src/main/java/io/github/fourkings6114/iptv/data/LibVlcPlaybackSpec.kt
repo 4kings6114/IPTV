@@ -10,6 +10,8 @@ data class LibVlcPlaybackSpec private constructor(
     val title: String,
     val userAgent: String,
     val networkCachingMs: Int,
+    /** v0.6.6: enable YADIF deinterlacing at LibVLC init (per-media options are ignored by libvlc 3.x). */
+    val deinterlace: Boolean = false,
 ) {
     /** VLC media options. Never contains Cookie, Authorization, Referer or Origin values. */
     fun mediaOptions(): List<String> = listOf(
@@ -17,6 +19,13 @@ data class LibVlcPlaybackSpec private constructor(
         ":live-caching=$networkCachingMs",
         ":http-user-agent=$userAgent",
     )
+
+    /**
+     * Options for the LibVLC constructor itself. Deinterlacing must be set here:
+     * libvlc 3.x silently ignores `:deinterlace` per-media options.
+     */
+    fun libVlcOptions(): List<String> =
+        if (deinterlace) listOf("--deinterlace=1", "--deinterlace-mode=yadif") else emptyList()
 
     /** Keep stream URLs and header values out of accidental diagnostics/logs. */
     override fun toString(): String =
@@ -31,6 +40,7 @@ data class LibVlcPlaybackSpec private constructor(
             source: StreamSource,
             title: String,
             networkCachingMs: Int = DEFAULT_NETWORK_CACHING_MS,
+            deinterlace: Boolean = false,
         ): LibVlcPlaybackSpec? {
             val normalizedUrl = StreamUrlHelper.normalizeUrl(source.url)
             if (!StreamUrlHelper.isSafeExternalStreamUrl(normalizedUrl)) return null
@@ -52,6 +62,7 @@ data class LibVlcPlaybackSpec private constructor(
                 title = safeTitle,
                 userAgent = safeUserAgent,
                 networkCachingMs = networkCachingMs.coerceIn(MIN_NETWORK_CACHING_MS, MAX_NETWORK_CACHING_MS),
+                deinterlace = deinterlace,
             )
         }
 

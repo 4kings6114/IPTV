@@ -244,7 +244,6 @@ ANIMALS = "حیوانات و طبیعت"
 OTHER = "سایر"
 
 ORDER = [
-    FA_TV,
     FA_PROV,
     FA_MOV,
     FA_MUS,
@@ -262,11 +261,10 @@ ORDER = [
     DOC,
     LIFE,
     ANIMALS,
-    OTHER,
 ]
 
 SPLIT = {
-    "persian.m3u": {FA_TV, FA_PROV, FA_MOV, FA_MUS, FA_NEWS},
+    "persian.m3u": {FA_PROV, FA_MOV, FA_MUS, FA_NEWS},
     "news.m3u": {FA_NEWS, EN_NEWS},
     "music.m3u": {
         FA_MUS,
@@ -287,7 +285,6 @@ SPLIT["news.m3u"].add(WORLD_NEWS)
 
 # English (LTR) group titles for Smart TVs and players that reverse RTL strings.
 ENGLISH_GROUPS: dict[str, str] = {
-    FA_TV: "Persian - TV",
     FA_PROV: "Persian - Provincial & Local",
     FA_MOV: "Persian - Movies & Series",
     FA_MUS: "Persian - Music",
@@ -305,7 +302,6 @@ ENGLISH_GROUPS: dict[str, str] = {
     DOC: "Documentary & Science - English & Other Languages",
     LIFE: "Lifestyle, Cooking & Travel",
     ANIMALS: "Animals & Nature",
-    OTHER: "Other",
     # Separate Indian playlist groups
     "فیلم هندی و بالیوود": "Indian Movies & Bollywood",
     "فیلم هندی": "Indian Movies",
@@ -315,6 +311,13 @@ ENGLISH_GROUPS: dict[str, str] = {
 
 # Preserve compatibility with manual playlists and older group overrides.
 LEGACY_GROUPS: dict[str, str] = {
+    # Deleted groups (Persian - TV merged into Persian Movies & Series;
+    # Other merged into Entertainment - English & Other): older manual
+    # group-titles and overrides naming them land in the successor group.
+    FA_TV: FA_MOV,
+    "Persian - TV": FA_MOV,
+    OTHER: ENT_EN,
+    "Other": ENT_EN,
     "گیمینگ، ورزش‌های الکترونیک و پوکر": GAMING,
     "گیمینگ و پوکر": GAMING,
     "Gaming, Esports & Poker": GAMING,

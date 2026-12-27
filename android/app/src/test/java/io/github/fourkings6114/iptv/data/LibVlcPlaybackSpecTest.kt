@@ -118,4 +118,16 @@ class LibVlcPlaybackSpecTest {
         assertEquals(6_000, LibVlcPlaybackSpec.cachingFor(BufferPreset.ULTRA_STABLE))
         assertEquals(4_500, LibVlcPlaybackSpec.cachingFor(BufferPreset.WEAK_NETWORK))
     }
+
+    @Test
+    fun deinterlaceInitOptionsAreOptInOnly() {
+        val source = StreamSource("https://stream.example/live.m3u8", "Main")
+        val off = LibVlcPlaybackSpec.from(source, "News")!!
+        assertTrue(off.libVlcOptions().isEmpty())
+        assertFalse(off.deinterlace)
+        val on = LibVlcPlaybackSpec.from(source, "News", deinterlace = true)!!
+        assertEquals(listOf("--deinterlace=1", "--deinterlace-mode=yadif"), on.libVlcOptions())
+        // Per-media options stay untouched: libvlc 3.x ignores deinterlace there.
+        assertTrue(on.mediaOptions().none { it.contains("deinterlace") })
+    }
 }

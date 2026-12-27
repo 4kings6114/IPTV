@@ -41,6 +41,11 @@ class IptvRepository(
         playlistClient = playlistClient,
         manifestClient = playlistManifestClient,
         userAgent = APP_USER_AGENT,
+        // Verified bodies are kept locally so an unchanged publication (same
+        // manifest digest) is not downloaded again on the next sync.
+        knownSha256 = { path -> db.getMeta(repoFileMetaKey(path)) },
+        readCachedText = { path -> readRepoFileCache(path) },
+        storeVerified = { path, sha256, text -> storeRepoFileCache(path, sha256, text) },
     )
     private val customPlaylistDownloader = CustomSourceDownloader(playlistClient)
     private val customSourceDownloader = CustomSourceDownloader(httpClient)
@@ -69,15 +74,46 @@ class IptvRepository(
      * Keep a raw copy of the playlist on local storage in addition to the parsed DB rows,
      * so the exact published file is available inside the app (offline / export / sharing).
      */
-    private suspend fun persistLocalPlaylistCopy(path: String) {
+    private suspend fun persistLocalPlaylistCopy(path: String, downloadedText: String? = null) {
         val dir = appFilesDir ?: return
         try {
-            val text = fetchTextWithFallback(path)
+            // Reuse the body captured by the sync download; only fall back to a
+            // separate fetch when the caller did not already download the file.
+            val text = downloadedText ?: fetchTextWithFallback(path)
             if (text.isNotBlank()) {
                 File(dir, "playlist.m3u").writeText(text)
             }
         } catch (_: IOException) {
             // Best-effort local mirror; ignore network/storage errors.
+        }
+    }
+
+    /** Sanitized local file name for a repository-relative file such as "eastasia/playlist.m3u". */
+    private fun repoFileCacheName(path: String): String =
+        "repo-" + path.replace(Regex("[^A-Za-z0-9._-]"), "_")
+
+    private fun repoFileMetaKey(path: String): String = "repo_sha256_" + repoFileCacheName(path)
+
+    private fun readRepoFileCache(path: String): String? {
+        val dir = appFilesDir ?: return null
+        val file = File(dir, repoFileCacheName(path))
+        if (!file.isFile || file.length() > PlaylistPublicationManifestParser.MAX_PLAYLIST_BYTES) return null
+        return runCatching { file.readText() }.getOrNull()
+    }
+
+    private fun storeRepoFileCache(path: String, sha256: String, text: String) {
+        runCatching {
+            val dir = appFilesDir
+            if (dir != null) {
+                val file = File(dir, repoFileCacheName(path))
+                val tmp = File(dir, repoFileCacheName(path) + ".tmp")
+                tmp.writeText(text)
+                if (!tmp.renameTo(file)) {
+                    file.writeText(text)
+                    tmp.delete()
+                }
+            }
+            db.putMeta(repoFileMetaKey(path), sha256)
         }
     }
 
@@ -234,6 +270,9 @@ class IptvRepository(
                             ?: throw IOException("Custom source not found")
                     } else null
 
+                    // Raw primary body captured by the download below; reused for
+                    // the local raw copy so the file is not fetched twice.
+                    var downloadedPrimaryText: String? = null
                     val channels = if (needsPlaylist) {
                         _syncProgress.value = SyncProgress(
                             isSyncing = true,
@@ -244,8 +283,8 @@ class IptvRepository(
                         // Independent downloads overlap; primary remains mandatory. At most 3 requests.
                         val downloaded = coroutineScope {
                             val primary = async(Dispatchers.IO) {
-                                if (customSrc != null) fetchCustomM3uEntries(customSrc)
-                                else fetchM3uEntriesWithFallback(pack.path)
+                                if (customSrc != null) fetchCustomM3uEntries(customSrc) to null
+                                else fetchVerifiedPlaylist(pack.path).let { it.entries to it.text }
                             }
                             val alternatives = async(Dispatchers.IO) {
                                 if (customSrc != null) emptyList() else optionalEntries(pack.alternativesPath)
@@ -255,7 +294,8 @@ class IptvRepository(
                             }
                             Triple(primary.await(), alternatives.await(), backup.await())
                         }
-                        val primaryEntries = downloaded.first
+                        downloadedPrimaryText = downloaded.first.second
+                        val primaryEntries = downloaded.first.first
                         val altEntries = downloaded.second
                         val backupEntries = downloaded.third
                         if (primaryEntries.isEmpty()) throw IOException("Empty playlist returned for ${pack.path}")
@@ -348,7 +388,7 @@ class IptvRepository(
                         } finally { metadataMutex.unlock() }
                     }
                     runCatching { refreshDataVersion() }
-                    if (needsPlaylist) runCatching { persistLocalPlaylistCopy(pack.path) }
+                    if (needsPlaylist) runCatching { persistLocalPlaylistCopy(pack.path, downloadedPrimaryText) }
                     _syncProgress.value = SyncProgress(isSyncing = activeSyncs.get() > 1, fraction = 1f)
                     Result.success(channels)
                 } catch (cancelled: CancellationException) {
@@ -409,6 +449,14 @@ class IptvRepository(
         relativePath: String,
         allowRawFallback: Boolean = true,
     ): List<RawM3uEntry> = repositoryPlaylistDownloader.fetch(relativePath, allowRawFallback)
+
+    /** Repository download that also captures the raw body for local reuse. */
+    private fun fetchVerifiedPlaylist(
+        relativePath: String,
+        allowRawFallback: Boolean = true,
+    ): DownloadedPlaylist = repositoryPlaylistDownloader.fetchVerified(
+        relativePath, allowRawFallback, captureText = true,
+    )
 
     private fun fetchTextWithFallback(
         relativePath: String,
@@ -532,6 +580,69 @@ class IptvRepository(
         }
     }
 
+    suspend fun addXtreamSource(
+        name: String,
+        server: String,
+        username: String,
+        password: String,
+        xmltvUrl: String = "",
+    ): Result<CustomSource> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanName = name.trim().filter { it.code >= 32 }.take(48)
+            require(cleanName.isNotBlank()) { "Source name required" }
+            val cleanServer = XtreamApiClient.normalizeServer(server)
+                ?: throw IOException("Invalid Xtream server URL")
+            val cleanUsername = username.trim().filter { it.code >= 32 }.take(128)
+            require(cleanUsername.isNotBlank()) { "Xtream username required" }
+            require(password.isNotBlank() && password.length <= 256) { "Xtream password required" }
+            val cleanEpg = xmltvUrl.trim()
+            require(cleanEpg.isEmpty() || CustomSourceStore.isSafeRemoteSourceUrl(cleanEpg)) {
+                "Invalid XMLTV URL"
+            }
+            val prefs = appPrefs ?: throw IOException("Secure storage unavailable")
+            val client = XtreamApiClient(httpClient)
+            require(client.authenticate(cleanServer, cleanUsername, password)) { "Xtream login rejected" }
+            val list = getCustomSourcesSync().toMutableList()
+            require(list.size < CustomSourceStore.MAX_SOURCES) { "Custom source limit reached" }
+            val src = CustomSource(
+                id = CustomSourceStore.newId(),
+                name = cleanName,
+                m3uUrl = "",
+                xmltvUrl = cleanEpg,
+                isLocal = false,
+                enabled = true,
+                createdAt = System.currentTimeMillis(),
+                xtreamServer = cleanServer,
+                xtreamUsername = cleanUsername,
+            )
+            require(prefs.saveXtreamPassword(src.id, password)) { "Could not store Xtream password securely" }
+            list.add(src)
+            db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
+            src
+        }
+    }
+
+    suspend fun fetchXtreamCatalog(source: CustomSource): Result<XtreamCatalog> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(source.isXtream) { "Not an Xtream source" }
+            val password = appPrefs?.loadXtreamPassword(source.id).orEmpty()
+            require(password.isNotBlank()) { "Xtream credentials missing" }
+            XtreamApiClient(httpClient).fetchCatalog(source.xtreamServer, source.xtreamUsername, password)
+        }
+    }
+
+    suspend fun fetchXtreamEpisodes(source: CustomSource, seriesId: String): Result<List<XtreamEpisode>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                require(source.isXtream) { "Not an Xtream source" }
+                val password = appPrefs?.loadXtreamPassword(source.id).orEmpty()
+                require(password.isNotBlank()) { "Xtream credentials missing" }
+                XtreamApiClient(httpClient).fetchEpisodes(
+                    source.xtreamServer, source.xtreamUsername, password, seriesId,
+                )
+            }
+        }
+
     suspend fun importCustomLocalSource(
         name: String,
         m3uContent: String,
@@ -618,12 +729,18 @@ class IptvRepository(
         db.putMeta(CustomSourceStore.META_KEY, CustomSourceStore.encodeList(list).toString())
         db.replaceChannels("${CustomSourceStore.PACK_PREFIX}$safeId", emptyList())
         db.putMeta("sync_pack_${CustomSourceStore.PACK_PREFIX}$safeId", "0")
+        appPrefs?.removeXtreamPassword(safeId)
         appFilesDir?.let { dir ->
             runCatching { CustomSourceStore.localM3uFile(dir, safeId).delete() }
         }
     }
 
     private fun fetchCustomM3uEntries(src: CustomSource): List<RawM3uEntry> {
+        if (src.isXtream) {
+            val password = appPrefs?.loadXtreamPassword(src.id).orEmpty()
+            if (password.isBlank()) throw IOException("Xtream credentials missing")
+            return XtreamApiClient(httpClient).fetchLiveEntries(src.xtreamServer, src.xtreamUsername, password)
+        }
         if (src.isLocal) {
             val baseDir = appFilesDir ?: throw IOException("Local storage unavailable")
             val file = CustomSourceStore.localM3uFile(baseDir, src.id)
@@ -734,6 +851,13 @@ class IptvRepository(
 
     suspend fun getChannelOverride(channelKey: String): ChannelOverride? =
         withContext(Dispatchers.IO) { db.getChannelOverride(channelKey) }
+
+    /** Generic sync_meta access (resume-playback positions and similar small values). */
+    suspend fun getMetaValue(key: String): String? =
+        withContext(Dispatchers.IO) { db.getMeta(key) }
+
+    suspend fun putMetaValue(key: String, value: String) =
+        withContext(Dispatchers.IO) { db.putMeta(key, value) }
 
     suspend fun updateChannelOverride(
         channelKey: String,

@@ -148,7 +148,7 @@ class MusicAndClassificationTests(unittest.TestCase):
 
     def test_other_reduction_languages_and_ntd_news(self):
         self.assertEqual(classify("NTD TV (1080p)", "us", "zho"), g.WORLD_NEWS)
-        self.assertEqual(classify("Sample Dari TV", "", "prd"), g.FA_TV)
+        self.assertEqual(classify("Sample Dari TV", "", "prd"), g.FA_MOV)
         self.assertEqual(classify("Sample Azeri TV", "", "aze"), g.ENT_ME)
         self.assertEqual(classify("Sample Armenian TV", "", "hye"), g.ENT_EU)
         self.assertEqual(classify("Sample Irish TV", "", "gle"), g.ENT_EU)

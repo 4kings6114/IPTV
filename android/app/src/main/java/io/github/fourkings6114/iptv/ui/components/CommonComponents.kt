@@ -226,6 +226,8 @@ fun QualityBadge(quality: String, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = quality.uppercase(),
+            maxLines = 1,
+            softWrap = false,
             style = MaterialTheme.typography.labelSmall,
             color = fg,
             fontWeight = FontWeight.Bold,

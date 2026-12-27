@@ -1,5 +1,9 @@
 # 4Kings TV Desktop changelog
 
+## 1.19.0 — Windows release
+
+- Faster startup sync: the cached playlist is now verified against the publication manifest (SHA-256), so unchanged playlist files are no longer re-downloaded on every launch — only files whose content changed are fetched.
+
 ## 1.18.0 — Windows test release
 
 - Fixed Kalemeh TV alternative and backup mirror attachment on Windows Desktop by matching Android's quality-only ID variants and cleaned channel names, while preserving saved channel keys and distinct regional feeds.

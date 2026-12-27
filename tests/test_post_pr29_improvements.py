@@ -341,7 +341,7 @@ class ClassificationAndManualTests(unittest.TestCase):
         self.assertEqual(classify("VH1+ Canzoni Italiane – Pluto TV"), g.MUS_OTHER)
         self.assertEqual(classify("BBC Drama"), g.SERIES)
         self.assertEqual(classify("AMC en Espanol (1080p)", "us", "es"), g.MOV_LATAM)
-        self.assertEqual(classify("Nasim", "ir", "fa"), g.FA_TV)
+        self.assertEqual(classify("Nasim", "ir", "fa"), g.FA_MOV)
         # Preserve explicit language invariant for music.
         self.assertEqual(classify("Example Music", "us", "es"), g.MUS_OTHER)
 

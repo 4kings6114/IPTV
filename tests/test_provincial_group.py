@@ -19,13 +19,13 @@ class ProvincialGroupTests(unittest.TestCase):
     def test_catalog_declares_the_group_everywhere(self):
         self.assertEqual(g.FA_PROV, "فارسی - استانی و محلی")
         self.assertIn(g.FA_PROV, g.ORDER)
-        self.assertEqual(g.ORDER.index(g.FA_PROV), g.ORDER.index(g.FA_TV) + 1)
+        self.assertEqual(g.ORDER[0], g.FA_PROV)
         self.assertIn(g.FA_PROV, g.SPLIT["persian.m3u"])
         self.assertEqual(g.ENGLISH_GROUPS[g.FA_PROV], "Persian - Provincial & Local")
 
     def test_every_persian_catalog_group_has_an_icon_slug(self):
         self.assertIn(g.FA_PROV, _GROUP_TO_SLUG)
-        for group in (g.FA_TV, g.FA_PROV, g.FA_MOV, g.FA_MUS, g.FA_NEWS):
+        for group in (g.FA_PROV, g.FA_MOV, g.FA_MUS, g.FA_NEWS):
             with self.subTest(group=group):
                 self.assertIn(group, _GROUP_TO_SLUG)
         self.assertEqual(icon_slug_for(_channel("Isfahan TV", "IsfahanTV.ir", g.FA_PROV)), "persian-tv")
@@ -57,9 +57,9 @@ class ProvincialGroupTests(unittest.TestCase):
 
     def test_non_provincial_persian_channels_keep_their_groups(self):
         cases = [
-            ("IRIB TV1", "IRIB1.ir", g.FA_TV),
-            ("IRIB TV3", "IRIB3.ir", g.FA_TV),
-            ("Manoto", "Manoto.us", g.FA_TV),
+            ("IRIB TV1", "IRIB1.ir", g.FA_MOV),
+            ("IRIB TV3", "IRIB3.ir", g.FA_MOV),
+            ("Manoto", "Manoto.us", g.FA_MOV),
             ("Avang TV (1080p)", "AvangTV.us@SD", g.FA_MUS),
             ("Iran International (1080p)", "IranInternational.uk@SD", g.FA_NEWS),
             ("Persiana Cinema", "PersianaCinema.fr@SD", g.FA_MOV),
@@ -116,7 +116,8 @@ class ProvincialGroupTests(unittest.TestCase):
         # An explicit override still wins over the automatic provincial group.
         overrides = {"channels": {"irib5.ir": {"group": "فارسی - تلویزیون"}}, "names": {}}
         pinned = prepare_channels(text, source, settings(), overrides, (set(), set()), manual=True)
-        self.assertEqual([c.group for c in pinned], [g.FA_TV])
+        # The deleted Persian - TV label normalizes to its successor group.
+        self.assertEqual([c.group for c in pinned], [g.FA_MOV])
 
 
 if __name__ == "__main__":

@@ -44,8 +44,9 @@ class RecordingReceiver : BroadcastReceiver() {
 
                 try {
                     val channels = app.repository.loadCachedChannels(packId)
+                    // Pack-scoped lookup only: falling back to another pack's cache could
+                    // silently record a same-keyed channel from the wrong source.
                     val channel = channels.firstOrNull { it.key == channelKey }
-                        ?: app.repository.loadCachedChannels("full").firstOrNull { it.key == channelKey }
 
                     if (channel == null) {
                         postFailureNotification(
