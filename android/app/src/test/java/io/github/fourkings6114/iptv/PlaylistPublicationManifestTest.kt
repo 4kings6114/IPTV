@@ -52,6 +52,26 @@ https://streams.test/live.m3u8
     }
 
     @Test
+    fun manifestArtifactsAreParsedAndCoveredByTheRevision() {
+        val digest = "a".repeat(64)
+        val unsigned = "{\"artifacts\":{\"epg/guide.xml.gz\":{\"bytes\":123,\"sha256\":\"$digest\"}}," +
+            "\"files\":{\"playlist.m3u\":{\"bytes\":${playlist.size},\"channels\":1,\"sha256\":\"${sha256(playlist)}\"}}," +
+            "\"schema_version\":1}\n"
+        val revision = sha256(unsigned.toByteArray(Charsets.UTF_8))
+        val text = unsigned.removeSuffix("\n")
+            .replace("\"schema_version\":1}", "\"revision\":\"$revision\",\"schema_version\":1}")
+        val manifest = PlaylistPublicationManifestParser.parse(text)
+        assertEquals(digest, manifest.artifactFor("epg/guide.xml.gz")?.sha256)
+        assertEquals(123L, manifest.artifactFor("epg/guide.xml.gz")?.bytes)
+        assertEquals(1, manifest.fileFor("playlist.m3u")?.channels)
+
+        // Any tampering inside artifacts invalidates the publication revision.
+        assertThrows(IOException::class.java) {
+            PlaylistPublicationManifestParser.parse(text.replace("\"bytes\":123", "\"bytes\":124"))
+        }
+    }
+
+    @Test
     fun checksumMismatchAndUnsupportedManifestVersionAreRejected() {
         val badDigestManifest = PlaylistPublicationManifestParser.parse(
             ByteArrayInputStream(

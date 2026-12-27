@@ -671,3 +671,37 @@ test('category pills wrap without an internal scroll area; compact first-screen 
   assert.match(css, /\.player-controls\.glass\s*\{[^}]*padding:\s*8px 10px/s);
   assert.match(html, /compact-ui\.css/);
 });
+
+test('desktop EPG uses per-day guide files with full-guide fallback', () => {
+  const planBlock = extractBlock('function epgDayStamp(', 'async function dailyEpgPlan(');
+  const plan = new Function(planBlock + '\nreturn { epgDayStamp, epgDayPath };')();
+  assert.equal(plan.epgDayStamp(new Date(Date.UTC(2026, 11, 27, 15))), '2026-12-27');
+
+  const dailyBlock = extractBlock('async function dailyEpgPlan(', 'async function decodeGzipBytes(');
+  assert.match(dailyBlock, /manifest\.artifacts/);
+  assert.match(dailyBlock, /Math\.floor\(nowMs \/ 86400000\)/);
+  assert.match(dailyBlock, /-1, 0, 1, 2/);
+
+  const fetchBlock = extractBlock('async function fetchEpg(', 'function epgOffsetMs(');
+  assert.match(fetchBlock, /tryDailyEpgFetch/);
+  assert.ok(
+    fetchBlock.indexOf('tryDailyEpgFetch') < fetchBlock.indexOf('for (const url of candidates)'),
+    'daily path is attempted before the full guide download'
+  );
+  assert.match(fetchBlock, /guideResponse\.ok/);
+
+  const mergeBlock = extractBlock('function mergeXmltvDayTexts(', 'async function tryDailyEpgFetch(');
+  const merge = new Function(mergeBlock + '\nreturn mergeXmltvDayTexts;')();
+  const day1 = '<tv><channel id="a"><display-name>A</display-name></channel>'
+    + '<programme channel="a" start="20261227120000 +0000" stop="20261227130000 +0000"><title>News</title></programme>'
+    + '<programme channel="a"><title>Undated</title></programme></tv>';
+  const day2 = '<tv><channel id="a"><display-name>A</display-name></channel><channel id="b"><display-name>B</display-name></channel>'
+    + '<programme channel="b" start="20261228120000 +0000" stop="20261228130000 +0000"><title>Show</title></programme>'
+    + '<programme channel="a"><title>Undated</title></programme></tv>';
+  const merged = merge([day1, day2]);
+  assert.match(merged, /^<\?xml[^>]*><tv>/);
+  assert.equal((merged.match(/<channel /g) || []).length, 2, 'channels deduplicated by id');
+  assert.equal((merged.match(/Undated/g) || []).length, 1, 'repeated undated programme kept once');
+  assert.equal((merged.match(/<programme /g) || []).length, 3, 'all dated programmes kept');
+  assert.ok(merged.endsWith('</tv>'));
+});
