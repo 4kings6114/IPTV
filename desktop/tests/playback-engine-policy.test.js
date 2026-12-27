@@ -62,7 +62,7 @@ function makeLibVlcStarter(state, desktopAPI, calls) {
   const el = { video: { muted: false }, volumeRange: { value: '40' } };
   const params = {
     playbackRequestId: 7, libVlcAvailable: true, libVlcMuted: false, libVlcIsPlaying: false, window, state, el,
-    libVlcAttemptCounter: 0, activeLibVlcAttemptId: '',
+    libVlcAttemptCounter: 0, activeLibVlcAttemptId: '', lastLibVlcAttemptId: '',
     stopEmbeddedLibVlc() { if (calls.stops !== undefined) calls.stops++; },
     setActivePlaybackEngine(engine) { state.playing.activeEngine = engine; },
     setLibVlcSurfaceActive() {}, armLibVlcStartupWatchdog() {}, getEffectiveStreamHeaders: () => ({}),
