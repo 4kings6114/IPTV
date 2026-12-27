@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 548
+# count: 557
 
 ALTV (1080p)
 https://thaipbs-ujxrch.cdn.byteark.com/live/playlist.m3u8
@@ -38,7 +38,7 @@ last_success: unknown
 
 Beijing Satellite TV (1080p)
 http://go.bkpcp.top/mg/bjws
-http_error: HTTP 400
+http_error: HTTP 503
 last_success: unknown
 
 Beijing Traffic Radio TV [Geo-blocked]
@@ -71,6 +71,11 @@ http://202.69.67.66:443/webcast/bshdlive-pc/playlist.m3u8
 timeout: Request timed out
 last_success: unknown
 
+CCTV-1
+https://liveplay-srs.voc.com.cn/hls/tv/134_180adf.m3u8
+network_error: Connection interrupted
+last_success: 2026-12-26T09:37:01.868433+00:00
+
 CCTV-1 (1080p)
 http://198.204.240.250:82/live/cctv1.m3u8
 invalid: HTML response instead of stream
@@ -88,7 +93,7 @@ last_success: unknown
 
 CCTV-13 (1080p)
 http://go.bkpcp.top/mg/cctv13
-http_error: HTTP 400
+http_error: HTTP 503
 last_success: unknown
 
 CCTV-16 (1080p)
@@ -160,11 +165,6 @@ CGTN Spanish (720p)
 http://45.165.82.19/test/index.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Changsha News Channel
-https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_346.m3u8?[redacted]
-restricted: HTTP 403
-last_success: 2026-12-26T09:37:38.705260+00:00
 
 Channel 5 (1080p)
 https://639bc5877c5fe.streamlock.net/tv5hdlive/tv5hdlive/playlist.m3u8
@@ -393,7 +393,7 @@ last_success: unknown
 
 Good TV (720p)
 https://live.streamingfast.net/osmflivech1.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 GOOD TV CH12 維他命施 (720p)
@@ -581,10 +581,10 @@ http://117.156.28.119/270000001111/1110000146/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-HLAN-DTV (480p)
-https://stream.chmbc.co.kr/TV/myStream/playlist.m3u8
-restricted: HTTP 403
-last_success: 2026-12-25T15:13:35.608675+00:00
+HLAJ-DTV (352p)
+https://wowza.jejumbc.com/live/tv_jejumbc/playlist.m3u8
+http_error: HTTP 404
+last_success: 2026-12-26T16:33:51.838762+00:00
 
 HLAQ-DTV (1080p)
 http://123.254.93.7:1935/tvlive/livestream2/playlist.m3u8
@@ -675,6 +675,11 @@ Hunan Politics & Law Channel
 https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8?[redacted]
 restricted: HTTP 403
 last_success: 2026-12-26T13:01:56.067156+00:00
+
+Hunan TV (2160p)
+http://hlsal-ldvt.qing.mgtv.com/[redacted]
+timeout: Request timed out
+last_success: 2026-12-26T09:37:03.674739+00:00
 
 Hunan Womens Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_349.m3u8
@@ -1070,6 +1075,21 @@ National Assembly TV (720p)
 https://github.com/BellezaEmporium/IPTV_Exception/raw/master/channels/kr/natv.m3u8
 http_error: HTTP 404
 last_success: unknown
+
+NBT 2 HD
+https://cdn-edge.iiptvcdn.com/live_event/smil:f180-054a-38d7-ce66-f7cf.smil/playlist.m3u8
+timeout: Request timed out
+last_success: 2026-12-26T09:37:53.395234+00:00
+
+NBT TV Chiang Mai
+https://cdn-edge.iiptvcdn.com/live_event/smil:4f6e-aa34-2034-5492-c82d.smil/playlist.m3u8
+timeout: Request timed out
+last_success: 2026-12-26T09:37:37.636288+00:00
+
+NBT World (1080p)
+https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/playlist.m3u8
+timeout: Request timed out
+last_success: 2026-12-26T09:36:52.536416+00:00
 
 Nei Monggol TV
 http://1.24.190.98:10080/hls/39/index.m3u8
@@ -1626,6 +1646,11 @@ http://222.80.13.33:4022/udp/238.125.3.175:5140
 timeout: Request timed out
 last_success: unknown
 
+Xinjiang TV 2
+https://infolive.hongshannet.cn/RedHillEye/1781077833267957853648adb1cc9957853648adb1cc9.m3u8?[redacted]
+timeout: Request timed out
+last_success: 2026-12-26T09:37:03.274984+00:00
+
 Xinjiang TV 3
 http://110.153.180.106:55555/out_2/index.m3u8
 timeout: Request timed out
@@ -1665,6 +1690,16 @@ Yanbian Satellite TV (720p)
 http://scgctvshow.sctv.com/hdlive/kangba/1.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
+
+Yichang Sanxia General Channel
+https://liveplay.ycrmt.cn/sxgd/zhpd.m3u8
+timeout: Request timed out
+last_success: 2026-12-26T16:34:03.260391+00:00
+
+Yichang Sanxia Travel & Life Channel
+https://liveplay.ycrmt.cn/sxgd/lysh.m3u8
+timeout: Request timed out
+last_success: 2026-12-26T16:33:33.848514+00:00
 
 You Man Cartoon Channel (576p)
 http://183.207.249.15/PLTV/4/224/3221225933/index.m3u8
@@ -1798,12 +1833,12 @@ last_success: unknown
 
 乐清新闻 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_170.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 乐清生活 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_171.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 云南 Ⅰ 文山公共台 (1080p)
@@ -2206,6 +2241,11 @@ http://m3u8.channel.wsrtv.com.cn/cms/videos/nmip-media/channellive/channel7/play
 timeout: Request timed out
 last_success: unknown
 
+新昌新聞綜合 (1080p) [Not 24/7]
+https://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-26T09:38:02.845421+00:00
+
 新泰乡村党建 (480p) [Not 24/7]
 http://live.xtgdw.cn:1935/live/xtxc/playlist.m3u8
 timeout: Request timed out
@@ -2373,7 +2413,7 @@ last_success: unknown
 
 漳州新闻综合 (720p) [Not 24/7]
 https://31182.hlsplay.aodianyun.com/lms_31182/tv_channel_175.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 灵台新闻综合 (1080p)
@@ -2393,7 +2433,7 @@ last_success: unknown
 
 甘肃移动 (540p) [Not 24/7]
 https://hls.gstv.com.cn/49048r/y72q36.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 生活 (576p)
@@ -2571,6 +2611,11 @@ http://palive.patv123.com:8091/live/xwpd_800K.m3u8
 timeout: Request timed out
 last_success: unknown
 
+蕭山生活頻道 (720p) [Not 24/7]
+https://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8
+timeout: Segment check failed: Request timed out
+last_success: 2026-12-26T19:21:47.310159+00:00
+
 西安乐购购物 (180p) [Not 24/7]
 http://stream2.xiancity.cn/xatv6/playlist.m3u8
 invalid: Non-public network target in stream URL
@@ -2673,12 +2718,12 @@ last_success: unknown
 
 隨州綜合 (720p) [Not 24/7]
 http://34766.hlsplay.aodianyun.com/guangdianyun_34766/tv_channel_304.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 隨州農村 (720p) [Not 24/7]
 http://34766.hlsplay.aodianyun.com/guangdianyun_34766/tv_channel_305.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 霸州公共頻道 (576p) [Not 24/7]
