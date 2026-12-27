@@ -12,11 +12,11 @@ import io.github.fourkings6114.iptv.FourKingsApp
 import io.github.fourkings6114.iptv.MainActivity
 import io.github.fourkings6114.iptv.R
 import io.github.fourkings6114.iptv.data.AppLanguage
-import io.github.fourkings6114.iptv.data.RepoCatalog
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * OLED Home Screen Widget displaying up to 4 pinned channels (with fallback to watch history / top channels)
@@ -43,7 +43,7 @@ class PinnedChannelsWidgetProvider : AppWidgetProvider() {
         val app = context.applicationContext as? FourKingsApp ?: return views
         val settings = app.prefs.current
         val isFa = settings.language == AppLanguage.FA
-        val pack = RepoCatalog.byId(settings.activePackId)
+        val pack = withContext(Dispatchers.IO) { app.repository.resolvePackSync(settings.activePackId) }
 
         val channels = app.repository.loadCachedChannels(pack.id)
         val overrides = app.repository.getChannelOverridesMap()

@@ -1255,8 +1255,10 @@ class PlayerActivity : ComponentActivity() {
                 }
             }
         }
-        networkCallback = cb
+        // Publish the callback only after successful registration so a failed
+        // registration cannot leave a stale non-null handle behind.
         runCatching { cm.registerDefaultNetworkCallback(cb) }
+            .onSuccess { networkCallback = cb }
     }
 
     private fun unregisterNetworkRecoveryCallback() {
