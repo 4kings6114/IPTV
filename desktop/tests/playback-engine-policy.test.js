@@ -61,7 +61,9 @@ function makeLibVlcStarter(state, desktopAPI, calls) {
   const window = { desktopAPI };
   const el = { video: { muted: false }, volumeRange: { value: '40' } };
   const params = {
-    playbackRequestId: 7, libVlcAvailable: true, libVlcMuted: false, window, state, el,
+    playbackRequestId: 7, libVlcAvailable: true, libVlcMuted: false, libVlcIsPlaying: false, window, state, el,
+    libVlcAttemptCounter: 0, activeLibVlcAttemptId: '', lastLibVlcAttemptId: '',
+    stopEmbeddedLibVlc() { if (calls.stops !== undefined) calls.stops++; },
     setActivePlaybackEngine(engine) { state.playing.activeEngine = engine; },
     setLibVlcSurfaceActive() {}, armLibVlcStartupWatchdog() {}, getEffectiveStreamHeaders: () => ({}),
     clearLibVlcStartupWatchdog() { calls.cleared++; },
@@ -70,7 +72,8 @@ function makeLibVlcStarter(state, desktopAPI, calls) {
     console: { warn() {} },
   };
   const names = Object.keys(params);
-  return new Function(...names, `${libVlcStartSource}; return startEmbeddedLibVlc;`)(...names.map(name => params[name]));
+  const starter = new Function(...names, `${libVlcStartSource}; return { startEmbeddedLibVlc, getAttemptId: () => activeLibVlcAttemptId };`)(...names.map(name => params[name]));
+  return { start: starter.startEmbeddedLibVlc, getAttemptId: starter.getAttemptId };
 }
 
 function makeM3uParser(state, recordLimit = 100000) {
@@ -94,7 +97,7 @@ function makeAsyncM3uParser(state, onYield) {
 }
 
 test('Windows release uses the patched Electron runtime and supported build toolchain', () => {
-  assert.equal(packageJson.version, '1.19.0');
+  assert.equal(packageJson.version, '2.0.0');
   assert.equal(packageJson.devDependencies.electron, '45.8.2');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
   assert.equal(packageJson.engines.node, '>=22.22.2');
@@ -362,12 +365,38 @@ test('stale libVLC start completions cannot change volume or fail over a newer s
       playLibVlc: () => new Promise((resolve, reject) => { settle = outcome === 'resolve' ? resolve : reject; }),
       controlLibVlc: async () => { calls.control++; return { ok: true }; },
     };
-    const start = makeLibVlcStarter(state, desktopAPI, calls);
+    const { start } = makeLibVlcStarter(state, desktopAPI, calls);
     assert.equal(start(channel, 0, channel.sources[0].url, 7), true);
     state.playing.sourceIndex = 1;
     if (outcome === 'resolve') settle({ ok: true }); else settle(new Error('late start failure'));
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(calls, { control: 0, native: 0, failover: 0, cleared: 0 });
+  }
+});
+
+test('same-channel/source libVLC retries invalidate the previous attempt and its late completion', async () => {
+  const channel = { key: 'channel-1', sources: [{ url: 'https://media.example/one.m3u8' }] };
+  for (const outcome of ['resolve', 'reject']) {
+    const state = { playing: { activeEngine: 'libvlc', channelKey: channel.key, sourceIndex: 0 } };
+    const calls = { control: 0, native: 0, failover: 0, cleared: 0, stops: 0 };
+    const pending = [];
+    const desktopAPI = {
+      playLibVlc: payload => new Promise((resolve, reject) => pending.push({ payload, resolve, reject })),
+      controlLibVlc: async () => { calls.control++; return { ok: true }; },
+    };
+    const { start, getAttemptId } = makeLibVlcStarter(state, desktopAPI, calls);
+    assert.equal(start(channel, 0, channel.sources[0].url, 7), true);
+    const firstAttemptId = getAttemptId();
+    assert.equal(start(channel, 0, channel.sources[0].url, 7), true);
+    const secondAttemptId = getAttemptId();
+    assert.notEqual(secondAttemptId, firstAttemptId);
+    assert.equal(calls.stops, 1);
+    if (outcome === 'resolve') pending[0].resolve({ ok: true, attemptId: firstAttemptId });
+    else pending[0].reject(new Error('late start failure'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(calls, { control: 0, native: 0, failover: 0, cleared: 0, stops: 1 });
+    assert.equal(pending[0].payload.attemptId, firstAttemptId);
+    assert.equal(pending[1].payload.attemptId, secondAttemptId);
   }
 });
 
@@ -380,7 +409,7 @@ test('current libVLC startup errors fall back to native once before trying anoth
       playLibVlc: () => Promise.reject(new Error('startup failure')),
       controlLibVlc: async () => { calls.control++; return { ok: true }; },
     };
-    const start = makeLibVlcStarter(state, desktopAPI, calls);
+    const { start } = makeLibVlcStarter(state, desktopAPI, calls);
     assert.equal(start(channel, 0, channel.sources[0].url, 7), true);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(calls.native, 1);

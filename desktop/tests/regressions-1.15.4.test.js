@@ -79,7 +79,7 @@ function playback(sources, playing = {}) {
   const channel = { key: 'a', sources: sources.map(url => ({ url })) };
   const context = {
     state: { lang: 'en', settings: { autoFailover: true }, playing: { channelKey: 'a', sourceIndex: 0, activeEngine: 'hls.js', failedSources: new Set(), startedAt: 0, reconnectsLeft: 0, ...playing } },
-    current: channel, nativeFallbackSources: new Set([0]), libVlcFallbackSources: new Set([0]), playbackRequestId: 7,
+    current: channel, nativeFallbackSources: new Set([0]), libVlcFallbackSources: new Set([0]), playbackRequestId: 7, playbackSourceGeneration: 0, activeLibVlcAttemptId: '',
     getChannelByKey: () => context.current,
     setTimeout: (fn, delay) => { log.timers.push({ fn, delay }); },
     playCurrentSource: ch => { log.played.push(ch.sources[context.state.playing.sourceIndex].url); },
@@ -121,6 +121,26 @@ test('leaving the channel cancels a pending reconnect', () => {
   p.context.playbackRequestId++;
   p.log.timers[0].fn();
   assert.deepEqual(p.log.played, []);
+});
+
+test('a pending reconnect cannot overwrite a newer source generation, mirror, or engine', () => {
+  const transitions = [
+    ['generation', context => { context.playbackSourceGeneration++; }],
+    ['mirror', context => { context.state.playing.sourceIndex = 1; }],
+    ['engine', context => { context.state.playing.activeEngine = 'html5-native'; }],
+  ];
+  for (const [name, transition] of transitions) {
+    const p = playback(['one', 'two'], { startedAt: Date.now() - 60000 });
+    p.fail('network');
+    const timer = p.log.timers.at(-1);
+    transition(p.context);
+    timer.fn();
+    assert.deepEqual(p.log.played, [], name);
+  }
+  const current = playback(['one'], { startedAt: Date.now() - 60000 });
+  current.fail('network');
+  current.log.timers.at(-1).fn();
+  assert.deepEqual(current.log.played, ['one']);
 });
 
 test('failover uses mirrors that arrived after playback started', () => {

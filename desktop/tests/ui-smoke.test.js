@@ -159,17 +159,19 @@ test('Windows desktop pack catalog excludes and clears the retired Indian pack',
 });
 
 test('libVLC fullscreen and mini-player changes resync the native child-window layout', () => {
-  assert.match(app, /activeEngine === 'libvlc'[\s\S]{0,260}toggleLibVlcPageFullscreen\(\)/);
-  assert.match(app, /function toggleMiniPlayer\(\)[\s\S]*?notifyLibVlcLayoutChange\(\)/);
+  assert.match(app, /activeEngine === 'libvlc'[\s\S]{0,260}toggleLibVlcPageFullscreen\(attemptId\)/);
+  assert.match(app, /function toggleMiniPlayer\(\)[\s\S]*?notifyLibVlcLayoutChange\(attemptId\)/);
   assert.match(app, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) =>/);
-  assert.match(app, /exitLibVlcFullscreen\(\)\.then/);
-  assert.match(main, /ipcMain\.handle\('libvlc-toggle-page-fullscreen'[\s\S]*?setLibVlcFullscreen\(fullscreen\)/);
-  assert.match(main, /async function setLibVlcFullscreen\(on\) \{[\s\S]*?setPageFullscreen\(on\)[\s\S]*?mainWindow\.setFullScreen\(on\)/);
-  assert.match(main, /ipcMain\.handle\('libvlc-exit-fullscreen'[\s\S]*?isFullScreen\(\)[\s\S]*?setFullScreen\(false\)[\s\S]*?setLibVlcFullscreen\(false\)/);
+  assert.match(app, /exitLibVlcFullscreen\(attemptId\)\.then/);
+  assert.match(main, /ipcMain\.handle\('libvlc-toggle-page-fullscreen'[\s\S]*?setLibVlcFullscreen\(fullscreen, attemptId, requestId\)/);
+  assert.match(main, /async function setLibVlcFullscreen\(on,[^)]*\)[^{]*\{[\s\S]*?setPageFullscreen\(on\)[\s\S]*?mainWindow\.setFullScreen\(on\)/);
+  assert.match(main, /ipcMain\.handle\('libvlc-exit-fullscreen'[\s\S]*?isFullScreen\(\)[\s\S]*?setFullScreen\(false\)[\s\S]*?setLibVlcFullscreen\(false, attemptId, requestId\)/);
   assert.match(main, /ipcMain\.handle\('libvlc-layout-changed'[\s\S]*?notifyLayoutChange\(\)/);
   const preload = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
-  assert.match(preload, /toggleLibVlcPageFullscreen: \(\) => ipcRenderer\.invoke\('libvlc-toggle-page-fullscreen'\)/);
-  assert.match(preload, /notifyLibVlcLayoutChange: \(\) => ipcRenderer\.invoke\('libvlc-layout-changed'\)/);
+  assert.match(preload, /toggleLibVlcPageFullscreen: \(attemptId\) => attemptId[\s\S]*?ipcRenderer\.invoke\('libvlc-toggle-page-fullscreen', \{ attemptId \}\)/);
+  assert.match(preload, /notifyLibVlcLayoutChange: \(attemptId\) => attemptId[\s\S]*?ipcRenderer\.invoke\('libvlc-layout-changed', \{ attemptId \}\)/);
+  assert.match(preload, /: ipcRenderer\.invoke\('libvlc-toggle-page-fullscreen'\)/);
+  assert.match(preload, /: ipcRenderer\.invoke\('libvlc-layout-changed'\)/);
 });
 
 test('playback stats render the selected engine and explicit unknown fields', () => {

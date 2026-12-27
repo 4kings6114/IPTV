@@ -2467,8 +2467,12 @@
   let libVlcAvailable = false;
   let libVlcRuntimeBundled = false;
   let libVlcStatusReason = 'not-initialized';
+  let libVlcStatusRevision = -1;
   let libVlcIsPlaying = false;
   let libVlcMuted = false;
+  let libVlcAttemptCounter = 0;
+  let activeLibVlcAttemptId = '';
+  let lastLibVlcAttemptId = '';
 
   function isPlaybackActive() {
     if (state.playing && state.playing.activeEngine === 'libvlc') return !!libVlcIsPlaying;
@@ -4810,6 +4814,7 @@
   // ---------------------------------------------------------------------------
   let hlsInstance = null;
   let playbackRequestId = 0;
+  let playbackSourceGeneration = 0;
   let playbackAttemptCounter = 0; // session-only diagnostic id; not a security value
   let keyboardShortcutRecordingAction = '';
   let subtitleUserSelection = false;
@@ -4834,8 +4839,13 @@
   function armStartupWatchdog(channel, sourceIndex, ms) {
     clearStartupWatchdog();
     const token = startupWatchdogToken;
+    const requestId = playbackRequestId;
+    const sourceGeneration = playbackSourceGeneration;
+    const engine = state.playing.activeEngine;
     startupWatchdog = setTimeout(() => {
       if (token !== startupWatchdogToken) return;
+      if (requestId !== playbackRequestId || sourceGeneration !== playbackSourceGeneration ||
+          state.playing.activeEngine !== engine) return;
       startupWatchdog = null;
       const cur = getChannelByKey(state.playing.channelKey);
       if (!cur || cur.key !== (channel && channel.key)) return;
@@ -4882,37 +4892,44 @@
     });
   }
 
-  function syncLibVlcSurface() {
+  function syncLibVlcSurface(attemptId) {
     const api = window.desktopAPI;
     const host = document.getElementById('playerVideoWrap');
     if (!api || !api.setLibVlcSurfaceVisible || !host) return;
+    const currentAttemptId = attemptId === undefined
+      ? (typeof activeLibVlcAttemptId === 'undefined' ? '' : activeLibVlcAttemptId)
+      : attemptId;
     const visible = host.classList.contains('libvlc-active') && isPlayerAreaUncovered(host);
     const box = host.getBoundingClientRect();
     const bounds = [box.left, box.top, box.width, box.height].map(Math.round).join(',');
-    if (visible !== libVlcSurfaceShown) api.setLibVlcSurfaceVisible(visible).catch(() => {});
-    else if (visible && bounds !== libVlcSurfaceBounds) api.notifyLibVlcLayoutChange().catch(() => {});
+    if (visible !== libVlcSurfaceShown) api.setLibVlcSurfaceVisible(visible, currentAttemptId).catch(() => {});
+    else if (visible && bounds !== libVlcSurfaceBounds) api.notifyLibVlcLayoutChange(currentAttemptId).catch(() => {});
     libVlcSurfaceShown = visible;
     libVlcSurfaceBounds = bounds;
   }
 
-  function setLibVlcSurfaceActive(active) {
+  function setLibVlcSurfaceActive(active, attemptId) {
     const host = document.getElementById('playerVideoWrap');
     if (host) host.classList.toggle('libvlc-active', !!active);
     if (active && !libVlcSurfaceTimer) libVlcSurfaceTimer = setInterval(syncLibVlcSurface, 120);
     if (!active && libVlcSurfaceTimer) { clearInterval(libVlcSurfaceTimer); libVlcSurfaceTimer = null; }
-    syncLibVlcSurface();
+    syncLibVlcSurface(attemptId);
   }
 
   function handleLibVlcPlaybackEvent(payload = {}) {
     const eventName = String(payload.event || '');
+    const eventAttemptId = payload.attemptId == null ? '' : String(payload.attemptId);
+    const activeAttemptId = String(activeLibVlcAttemptId || '');
+    // An untagged event is not proof that the current attempt is still alive. In
+    // particular, ignore it after stop/channel changes have cleared the attempt.
+    if (!activeAttemptId || eventAttemptId !== activeAttemptId) return;
+    if (state.playing.activeEngine !== 'libvlc') return;
     if (eventName === 'playing') {
       libVlcIsPlaying = true;
-      if (state.playing.activeEngine === 'libvlc') {
-        setPlayStatsFreshness('current');
-        recordPlaybackResumed();
-        el.btnPlayPause.textContent = '⏸';
-        notifyPlaybackActive(true);
-      }
+      setPlayStatsFreshness('current');
+      recordPlaybackResumed();
+      el.btnPlayPause.textContent = '⏸';
+      notifyPlaybackActive(true);
       return;
     }
     // The start-up watchdog keeps running until the stream really moves: libVLC also reports
@@ -4960,8 +4977,25 @@
   }
 
   function updateEmbeddedEngineStatus(status = {}) {
+    const statusAttemptId = status.attemptId == null ? '' : String(status.attemptId);
+    const activeAttemptId = String(activeLibVlcAttemptId || '');
+    const hasStatusRevision = Number.isSafeInteger(status.revision) && status.revision >= 0;
+    if (hasStatusRevision && status.revision < libVlcStatusRevision) return;
+    // Revisions are process-wide and monotonic, so a late response from an old
+    // attempt also cannot make an older status acceptable again.
+    if (hasStatusRevision) libVlcStatusRevision = status.revision;
+    if (statusAttemptId && statusAttemptId !== activeAttemptId) return;
     libVlcAvailable = !!status.available;
-    libVlcIsPlaying = !!status.playing;
+    // Status refreshes can be delayed behind an event or a new attempt. Only a
+    // status for the live attempt may change its playing flag; an untagged
+    // metadata refresh must never resurrect a stopped/previous stream.
+    if (typeof status.playing === 'boolean') {
+      if (activeAttemptId && statusAttemptId === activeAttemptId) {
+        libVlcIsPlaying = status.playing && state.playing.activeEngine === 'libvlc';
+      } else if (!activeAttemptId) {
+        libVlcIsPlaying = false;
+      }
+    }
     libVlcRuntimeBundled = !!status.bundled;
     libVlcStatusReason = String(status.reason || '');
     const node = document.getElementById('libVlcRuntimeStatus');
@@ -4994,18 +5028,25 @@
 
   function stopEmbeddedLibVlc() {
     clearLibVlcStartupWatchdog();
+    playbackSourceGeneration++;
+    const attemptId = activeLibVlcAttemptId || lastLibVlcAttemptId;
+    lastLibVlcAttemptId = attemptId;
+    activeLibVlcAttemptId = '';
     let stopped = Promise.resolve({ ok: false });
     if (window.desktopAPI && window.desktopAPI.controlLibVlc) {
-      stopped = window.desktopAPI.controlLibVlc({ action: 'stop' }).catch(() => ({ ok: false }));
+      stopped = window.desktopAPI.controlLibVlc({ action: 'stop', attemptId }).catch(() => ({ ok: false }));
     }
     libVlcIsPlaying = false;
-    setLibVlcSurfaceActive(false);
+    setLibVlcSurfaceActive(false, attemptId);
     return stopped;
   }
 
-  function armLibVlcStartupWatchdog(channel, sourceIndex, requestId, ms = 16000) {
+  function armLibVlcStartupWatchdog(channel, sourceIndex, requestId, ms = 16000, attemptId = '') {
     clearLibVlcStartupWatchdog();
     libVlcStartupWatchdog = setTimeout(() => {
+      // A same-source retry has the same request/channel/source but a new native
+      // attempt id. Do not let its predecessor clear or fire the new watchdog.
+      if (attemptId && attemptId !== activeLibVlcAttemptId) return;
       libVlcStartupWatchdog = null;
       if (requestId !== playbackRequestId || state.playing.activeEngine !== 'libvlc' ||
           state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return;
@@ -5017,8 +5058,8 @@
     }, ms);
   }
 
-  function isCurrentLibVlcAttempt(channel, sourceIndex, requestId) {
-    return !!channel && requestId === playbackRequestId &&
+  function isCurrentLibVlcAttempt(channel, sourceIndex, requestId, attemptId) {
+    return !!channel && requestId === playbackRequestId && attemptId === activeLibVlcAttemptId &&
       state.playing.activeEngine === 'libvlc' &&
       state.playing.channelKey === channel.key &&
       state.playing.sourceIndex === sourceIndex;
@@ -5028,24 +5069,36 @@
     if (!libVlcAvailable || !window.desktopAPI || !window.desktopAPI.playLibVlc) return false;
     const source = (channel.sources || [])[sourceIndex];
     if (!source || !url) return false;
+    // A same-channel/source retry is still a new native stream. Invalidate the
+    // previous attempt before issuing another play IPC, even when its request
+    // id and mirror index are unchanged.
+    if (activeLibVlcAttemptId) stopEmbeddedLibVlc();
+    const attemptId = `vlc-${Date.now().toString(36)}-${(++libVlcAttemptCounter).toString(36)}-${Math.random().toString(36).slice(2, 10) || '0'}`;
+    activeLibVlcAttemptId = attemptId;
+    lastLibVlcAttemptId = attemptId;
+    libVlcIsPlaying = false;
     libVlcMuted = !!el.video.muted;
     setActivePlaybackEngine('libvlc');
-    setLibVlcSurfaceActive(true);
-    armLibVlcStartupWatchdog(channel, sourceIndex, requestId);
+    armLibVlcStartupWatchdog(channel, sourceIndex, requestId, 16000, attemptId);
     const headers = getEffectiveStreamHeaders(source);
-    window.desktopAPI.playLibVlc({ url, userAgent: headers.userAgent, referer: headers.referer })
+    // Register the attempt in the main process before showing its native
+    // surface. Otherwise the surface guard can reject the first visibility
+    // command while libVLC is still initializing, leaving a black window.
+    const playRequest = window.desktopAPI.playLibVlc({ url, attemptId, userAgent: headers.userAgent, referer: headers.referer });
+    setLibVlcSurfaceActive(true, attemptId);
+    playRequest
       .then(result => {
-        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId)) return;
-        if (!result || !result.ok) {
+        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId, attemptId)) return;
+        if (!result || !result.ok || (result.attemptId && result.attemptId !== attemptId)) {
           clearLibVlcStartupWatchdog();
           if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
           return;
         }
-        window.desktopAPI.controlLibVlc({ action: 'set-volume', value: Number(el.volumeRange.value) || 0 }).catch(() => {});
-        window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted }).catch(() => {});
+        window.desktopAPI.controlLibVlc({ action: 'set-volume', value: Number(el.volumeRange.value) || 0, attemptId }).catch(() => {});
+        window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted, attemptId }).catch(() => {});
       })
       .catch(error => {
-        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId)) return;
+        if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId, attemptId)) return;
         console.warn('Embedded libVLC start failed:', error);
         clearLibVlcStartupWatchdog();
         if (!tryNativePlaybackFallback(channel, sourceIndex, 'unsupported')) failoverToNextMirror(channel, 'libvlc-unavailable');
@@ -5069,6 +5122,7 @@
     });
     if (!shouldTry || !source || !url) return false;
 
+    playbackSourceGeneration++;
     libVlcFallbackSources.add(sourceIndex);
     const requestId = playbackRequestId;
     clearStartupWatchdog();
@@ -5105,12 +5159,25 @@
     });
     if (!shouldTry || !source || !url) return false;
 
+    playbackSourceGeneration++;
     nativeFallbackSources.add(sourceIndex);
     const previousEngine = state.playing.activeEngine;
     const requestId = playbackRequestId;
     clearStartupWatchdog();
     finishPlaybackAttempt('failed', `${previousEngine} ${reason}; trying native playback`);
-    const stopPromise = previousEngine === 'libvlc' ? stopEmbeddedLibVlc() : Promise.resolve();
+    const stopPromise = previousEngine === 'libvlc' || activeLibVlcAttemptId ? stopEmbeddedLibVlc() : Promise.resolve();
+    // stopEmbeddedLibVlc invalidates the old source generation as well. Keep the
+    // generation after that stop so this fallback can finish, but reject it if a
+    // newer same-source retry, mirror change, engine change, or stop supersedes it
+    // while the asynchronous native stop is still pending.
+    const fallbackGeneration = playbackSourceGeneration;
+    const isCurrentFallback = () => fallbackGeneration === playbackSourceGeneration &&
+      requestId === playbackRequestId && state.playing.channelKey === channel.key &&
+      state.playing.sourceIndex === sourceIndex && state.playing.activeEngine === 'html5-native';
+    const handleFallbackError = error => {
+      console.warn('Native playback fallback failed:', error);
+      failoverToNextMirror(channel, 'native-fallback-error');
+    };
     try { if (hlsInstance) hlsInstance.destroy(); } catch (_) { /* best effort */ }
     hlsInstance = null;
     setActivePlaybackEngine('html5-native');
@@ -5118,12 +5185,19 @@
     logEvent('warn', `Engine fallback: ${previousEngine} -> native HTML video on mirror ${sourceIndex + 1} (${reason}); no background probe`);
     showToast(fa ? 'تغییر خودکار موتور پخش؛ همان منبع با پخش بومی امتحان می‌شود.' : 'Switching playback engine; retrying this source with native playback.', 'warn');
     Promise.resolve(stopPromise).then(() => {
-      if (requestId !== playbackRequestId || state.playing.channelKey !== channel.key) return;
-      return playCurrentSource(channel, { forceNativeFallback: true, playbackRequestId: requestId });
+      if (!isCurrentFallback()) return;
+      const playPromise = playCurrentSource(channel, { forceNativeFallback: true, playbackRequestId: requestId });
+      // playCurrentSource starts a new generation. Keep that generation for its
+      // own rejection handler so a late error cannot fail over a newer attempt.
+      const playGeneration = playbackSourceGeneration;
+      return Promise.resolve(playPromise).catch(error => {
+        if (playGeneration !== playbackSourceGeneration || requestId !== playbackRequestId ||
+            state.playing.channelKey !== channel.key || state.playing.sourceIndex !== sourceIndex) return;
+        handleFallbackError(error);
+      });
     }).catch(error => {
-      if (requestId !== playbackRequestId || state.playing.channelKey !== channel.key) return;
-      console.warn('Native playback fallback failed:', error);
-      failoverToNextMirror(channel, 'native-fallback-error');
+      if (!isCurrentFallback()) return;
+      handleFallbackError(error);
     });
     return true;
   }
@@ -5318,7 +5392,7 @@
     const requestId = ++playbackRequestId;
     // A VOD item that was left mid-way keeps its position before the stream is torn down.
     recordVodProgress('switch').catch(() => {});
-    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    if (state.playing.activeEngine === 'libvlc' || activeLibVlcAttemptId) stopEmbeddedLibVlc();
     finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'کانال عوض شد' : 'channel changed');
     clearStartupWatchdog();
     destroyHls();
@@ -5377,6 +5451,11 @@
 
   async function playCurrentSource(channel, opts = {}) {
     if (!channel) return;
+    // Invalidate the old native attempt before the header IPC yields. Otherwise
+    // its delayed events can still look current while a same-source retry is in
+    // flight, and an older async start can race the replacement.
+    if (activeLibVlcAttemptId) stopEmbeddedLibVlc();
+    const sourceGeneration = ++playbackSourceGeneration;
     const requestId = Number.isInteger(opts.playbackRequestId) ? opts.playbackRequestId : playbackRequestId;
     const sources = channel.sources || [];
     if (sources.length === 0) {
@@ -5407,8 +5486,8 @@
     beginPlaybackAttempt(channel, idx);
 
     await applyStreamHeadersForChannel(channel, source);
-    if (requestId !== playbackRequestId || state.playing.channelKey !== channel.key || state.playing.sourceIndex !== idx) return;
-    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    if (sourceGeneration !== playbackSourceGeneration || requestId !== playbackRequestId ||
+        state.playing.channelKey !== channel.key || state.playing.sourceIndex !== idx) return;
 
     destroyHls();
     el.video.pause();
@@ -5652,12 +5731,19 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function reconnectAfterDrop(channel, reason) {
     const delay = [15000, 6000, 1500][--state.playing.reconnectsLeft];
     const requestId = playbackRequestId;
+    const sourceGeneration = playbackSourceGeneration;
+    const sourceIndex = state.playing.sourceIndex;
+    const engine = state.playing.activeEngine;
     logEvent('warn', `Playback dropped (${reason}); reconnecting in ${delay} ms: ${channel.name || channel.key}`);
     const text = state.lang === 'fa' ? 'اتصال قطع شد؛ در حال وصل شدن دوباره…' : 'Connection lost; reconnecting…';
     showToast(text, 'warn');
     setStatus(text);
     setTimeout(() => {
-      if (requestId === playbackRequestId && state.playing.channelKey === channel.key) playCurrentSource(getChannelByKey(channel.key) || channel, { playbackRequestId: requestId });
+      if (requestId === playbackRequestId && sourceGeneration === playbackSourceGeneration &&
+          sourceIndex === state.playing.sourceIndex && engine === state.playing.activeEngine &&
+          state.playing.channelKey === channel.key) {
+        playCurrentSource(getChannelByKey(channel.key) || channel, { playbackRequestId: requestId });
+      }
     }, delay);
   }
 
@@ -5673,13 +5759,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function failoverToNextMirror(channel, reason) {
     if (!channel || state.playing.channelKey !== channel.key || !channel.sources || channel.sources.length === 0) return;
+    playbackSourceGeneration++;
     const reasonText = reason ? String(reason) : 'unknown';
     channel = adoptCurrentSources(channel);
     const total = channel.sources.length;
     const current = state.playing.sourceIndex;
     const wasStable = wasPlayingWell();
     state.playing.startedAt = 0;
-    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    if (state.playing.activeEngine === 'libvlc' || activeLibVlcAttemptId) stopEmbeddedLibVlc();
     finishPlaybackAttempt(reasonText === 'manual' ? 'interrupted' : 'failed', reasonText === 'manual' ? (state.lang==='fa'?'تعویض دستی':'manual switch') : reasonText);
 
     if (!state.settings.autoFailover && reasonText !== 'manual') {
@@ -5989,7 +6076,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     );
     if (el.volumeRange) el.volumeRange.value = String(volume);
     if (state.playing.activeEngine === 'libvlc') {
-      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: volume }).catch(() => {});
+      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: volume, attemptId: activeLibVlcAttemptId }).catch(() => {});
     } else if (el.video) {
       el.video.volume = volume / 100;
     }
@@ -6244,7 +6331,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     recordVodProgress('stop').catch(() => {});
     playbackRequestId++;
     try { if (window.desktopAPI && window.desktopAPI.setStreamHeaders) window.desktopAPI.setStreamHeaders({ rules: [] }).catch(() => {}); } catch (_) {}
-    if (state.playing.activeEngine === 'libvlc') stopEmbeddedLibVlc();
+    if (state.playing.activeEngine === 'libvlc' || activeLibVlcAttemptId) stopEmbeddedLibVlc();
     setActivePlaybackEngine('stopped');
     finishPlaybackAttempt('interrupted', state.lang === 'fa' ? 'پخش متوقف شد' : 'stopped by user');
     clearStartupWatchdog();
@@ -6264,7 +6351,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
   function toggleMute() {
     if (state.playing.activeEngine === 'libvlc') {
       libVlcMuted = !libVlcMuted;
-      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted }).catch(() => {});
+      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-mute', value: libVlcMuted, attemptId: activeLibVlcAttemptId }).catch(() => {});
       syncMuteButton();
       persist();
       return;
@@ -6281,7 +6368,7 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
 
   function togglePlayPause() {
     if (state.playing.activeEngine === 'libvlc') {
-      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'toggle' }).catch(() => {});
+      if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'toggle', attemptId: activeLibVlcAttemptId }).catch(() => {});
       return;
     }
     if (!state.playing.channelKey) {
@@ -7411,13 +7498,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         showToast(`${fa ? 'ادامه از' : 'Resuming at'} ${formatVodMinutes(pending.pos)}`, 'good');
       } catch (_) { /* seek is best effort */ }
     } else if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) {
-      window.desktopAPI.controlLibVlc({ action: 'get-length-ms' }).then(res => {
-        if (!state.vodResumePending || state.vodResumePending !== pending || pending.applied) return;
+      const attemptId = activeLibVlcAttemptId;
+      window.desktopAPI.controlLibVlc({ action: 'get-length-ms', attemptId }).then(res => {
+        if (attemptId !== activeLibVlcAttemptId || !state.vodResumePending || state.vodResumePending !== pending || pending.applied) return;
         const lengthMs = res && res.ok ? Number(res.value) : 0;
         if (!lengthMs || lengthMs <= 0) return; // libVLC has no length yet; the next progress tick retries
         state.vodResumePending = null;
         const targetMs = Math.round(Math.min(pending.pos, Math.max(0, lengthMs / 1000 - 10)) * 1000);
-        window.desktopAPI.controlLibVlc({ action: 'set-time-ms', value: Math.max(0, targetMs) }).catch(() => {});
+        window.desktopAPI.controlLibVlc({ action: 'set-time-ms', value: Math.max(0, targetMs), attemptId }).catch(() => {});
         showToast(`${fa ? 'ادامه از' : 'Resuming at'} ${formatVodMinutes(pending.pos)}`, 'good');
       }).catch(() => { /* next tick retries */ });
     }
@@ -7434,8 +7522,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         pos = Number(el.video.currentTime) || 0;
         dur = Number(el.video.duration) || 0;
       } else if (engine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) {
-        const time = await window.desktopAPI.controlLibVlc({ action: 'get-time-ms' }).catch(() => null);
-        const length = await window.desktopAPI.controlLibVlc({ action: 'get-length-ms' }).catch(() => null);
+        const attemptId = activeLibVlcAttemptId;
+        // Switch/stop deliberately collect the old position while teardown has
+        // already cleared the active attempt. Other reasons must not write a
+        // delayed response into a newer channel or playback attempt.
+        const allowTeardown = reason === 'switch' || reason === 'stop';
+        const isStaleProgress = () => !allowTeardown &&
+          (attemptId !== activeLibVlcAttemptId || state.playing.channelKey !== key || state.playing.activeEngine !== 'libvlc');
+        const time = await window.desktopAPI.controlLibVlc({ action: 'get-time-ms', attemptId }).catch(() => null);
+        if (isStaleProgress()) return;
+        const length = await window.desktopAPI.controlLibVlc({ action: 'get-length-ms', attemptId }).catch(() => null);
+        if (isStaleProgress()) return;
         pos = (time && time.ok ? Number(time.value) : 0) / 1000;
         dur = (length && length.ok ? Number(length.value) : 0) / 1000;
       } else {
@@ -8335,7 +8432,12 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       recordingStatusTimer = null;
       window.desktopAPI.recordingStatus().then(status => {
         if (state.recording.active && status && status.active === false) {
-          state.recording = { ...state.recording, active: false, reminderId: '' };
+          state.recording = {
+            ...state.recording,
+            active: false,
+            reminderId: '',
+            file: typeof status.file === 'string' ? status.file : ((status.lastSummary && status.lastSummary.file) || ''),
+          };
           const fa = state.lang === 'fa';
           if (status.lastSummary) {
             showToast(fa ? 'ضبط تمام شد و ذخیره شد.' : 'Recording finished and was saved.', 'good');
@@ -8389,7 +8491,11 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       }
       const maxDurationSec = Math.min(P.MAX_DURATION_SEC, P.scheduledRecordingDurationSec(reminder, now));
       scheduledRecordingStarted.add(reminder.id);
-      startRecordingFor(channel, null, { reminderId: reminder.id, maxDurationSec });
+      startRecordingFor(channel, null, { reminderId: reminder.id, maxDurationSec }).then(started => {
+        // Keep the id while IPC is pending to prevent duplicate starts, but a
+        // failed attempt must be eligible on a later reminder check.
+        if (!started) scheduledRecordingStarted.delete(reminder.id);
+      });
     }
   }
 
@@ -8687,12 +8793,14 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       return;
     }
     if (state.playing.activeEngine !== 'libvlc' && document.body.classList.contains('evp-player-fullscreen') && window.desktopAPI && window.desktopAPI.exitLibVlcFullscreen) {
-      await window.desktopAPI.exitLibVlcFullscreen();
+      await window.desktopAPI.exitLibVlcFullscreen(activeLibVlcAttemptId);
       return;
     }
     // libVLC renders in a native child window; use its layout-aware fullscreen API.
     if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.toggleLibVlcPageFullscreen) {
-      const result = await window.desktopAPI.toggleLibVlcPageFullscreen();
+      const attemptId = activeLibVlcAttemptId;
+      const result = await window.desktopAPI.toggleLibVlcPageFullscreen(attemptId);
+      if (attemptId !== activeLibVlcAttemptId) return;
       if (!result || !result.ok) showToast(state.lang === 'fa' ? 'تغییر حالت تمام‌صفحهٔ libVLC ناموفق بود.' : 'Could not update libVLC fullscreen.', 'error');
       return;
     }
@@ -10294,8 +10402,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     document.body.classList.toggle('mini-player');
     if (el.btnMiniPlayer) el.btnMiniPlayer.classList.toggle('active', document.body.classList.contains('mini-player'));
     if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.notifyLibVlcLayoutChange) {
+      const attemptId = activeLibVlcAttemptId;
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        window.desktopAPI.notifyLibVlcLayoutChange().catch(() => {});
+        if (attemptId !== activeLibVlcAttemptId) return;
+        window.desktopAPI.notifyLibVlcLayoutChange(attemptId).catch(() => {});
       }));
     }
   }
@@ -12113,10 +12223,10 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
       const percent = Math.max(0, Math.min(100, Number(el.volumeRange.value)));
       const v = percent / 100;
       if (state.playing.activeEngine === 'libvlc') {
-        if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: percent }).catch(() => {});
+        if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: percent, attemptId: activeLibVlcAttemptId }).catch(() => {});
         if (v > 0 && libVlcMuted) {
           libVlcMuted = false;
-          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-mute', value: false }).catch(() => {});
+          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-mute', value: false, attemptId: activeLibVlcAttemptId }).catch(() => {});
         }
       } else {
         el.video.volume = v;
@@ -12259,7 +12369,9 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         if (el.urlModal && el.urlModal.classList.contains('show')) { closeUrlModal(); return; }
         if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.exitLibVlcFullscreen) {
           e.preventDefault();
-          window.desktopAPI.exitLibVlcFullscreen().then((result) => {
+          const attemptId = activeLibVlcAttemptId;
+          window.desktopAPI.exitLibVlcFullscreen(attemptId).then((result) => {
+            if (attemptId !== activeLibVlcAttemptId) return;
             if (!result || !result.handled) {
               if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
               else if (document.body.classList.contains('mini-player')) toggleMiniPlayer();
@@ -12303,8 +12415,8 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         const v = Math.min(100, Number(el.volumeRange.value) + 5);
         el.volumeRange.value = String(v);
         if (state.playing.activeEngine === 'libvlc') {
-          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v }).catch(() => {});
-          if (v > 0 && libVlcMuted) { libVlcMuted = false; window.desktopAPI.controlLibVlc({ action: 'set-mute', value: false }).catch(() => {}); }
+          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v, attemptId: activeLibVlcAttemptId }).catch(() => {});
+          if (v > 0 && libVlcMuted) { libVlcMuted = false; window.desktopAPI.controlLibVlc({ action: 'set-mute', value: false, attemptId: activeLibVlcAttemptId }).catch(() => {}); }
         } else {
           el.video.volume = v / 100;
           if (el.video.muted && v > 0) el.video.muted = false;
@@ -12317,16 +12429,16 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
         const v = Math.max(0, Number(el.volumeRange.value) - 5);
         el.volumeRange.value = String(v);
         if (state.playing.activeEngine === 'libvlc') {
-          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v }).catch(() => {});
+          if (window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'set-volume', value: v, attemptId: activeLibVlcAttemptId }).catch(() => {});
         } else el.video.volume = v / 100;
         rememberCurrentVolumePreference(v);
         syncMuteButton();
         persist();
       } else if (e.key === 'ArrowLeft') {
-        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: -10000 }).catch(() => {});
+        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: -10000, attemptId: activeLibVlcAttemptId }).catch(() => {});
         else try { el.video.currentTime = Math.max(0, (el.video.currentTime || 0) - 10); } catch(_){}
       } else if (e.key === 'ArrowRight') {
-        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: 10000 }).catch(() => {});
+        if (state.playing.activeEngine === 'libvlc' && window.desktopAPI && window.desktopAPI.controlLibVlc) window.desktopAPI.controlLibVlc({ action: 'seek-by-ms', value: 10000, attemptId: activeLibVlcAttemptId }).catch(() => {});
         else try { el.video.currentTime = (el.video.currentTime || 0) + 10; } catch(_){}
       } else if (shortcutAction === 'mute') {
         toggleMute();

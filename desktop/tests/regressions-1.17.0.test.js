@@ -340,6 +340,48 @@ test('duration and size clamps stay inside sane bounds', () => {
   assert.match(timestampForFile(1766000000000), /^\d{8}-\d{6}$/);
 });
 
+test('direct and HLS recordings never write past the size cap', async () => {
+  const cap = 1024 * 1024;
+  for (const kind of ['direct', 'hls']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rec-cap-${kind}-`));
+    const oversized = Buffer.alloc(cap + 128, 0x5a);
+    const playlistUrl = 'http://host/live/1.m3u8';
+    const fetchImpl = async (url) => {
+      if (kind === 'hls' && url === playlistUrl) {
+        return {
+          ok: true,
+          status: 200,
+          text: () => Promise.resolve('#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\nhttp://cdn/a.ts\n#EXT-X-ENDLIST\n'),
+          headers: { get: () => null },
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        body: new ReadableStream({ start(c) { c.enqueue(oversized); c.close(); } }),
+        headers: { get: () => null },
+      };
+    };
+    const recorder = createStreamRecorder({ fetchImpl, now: () => Date.now() });
+    const started = await recorder.start({
+      url: kind === 'hls' ? playlistUrl : 'http://host/live/1.ts',
+      directory: dir,
+      fileNameStem: kind,
+      maxBytes: cap,
+    });
+    assert.equal(started.ok, true);
+    for (let i = 0; i < 200 && recorder.status().active; i++) await new Promise(resolve => setTimeout(resolve, 10));
+    const status = recorder.status();
+    assert.equal(status.active, false);
+    assert.equal(status.bytes, cap, `${kind} byte count respects the cap`);
+    assert.equal(status.lastSummary.bytes, cap);
+    assert.equal(status.lastSummary.ok, false);
+    assert.match(status.error, /size cap/);
+    for (let i = 0; i < 100 && fs.statSync(started.file).size < cap; i++) await new Promise(resolve => setTimeout(resolve, 10));
+    assert.equal(fs.statSync(started.file).size, cap, `${kind} file respects the cap`);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // renderer + main wiring
 // ---------------------------------------------------------------------------
@@ -554,6 +596,80 @@ test('scheduled recordings reject over-cap programmes once and stop at programme
   context.Date.now = () => now + 3600_000 + 5000;
   context.handleScheduledRecordings();
   assert.deepEqual(stops, ['schedule-end']);
+});
+
+test('scheduled recordings retry a failed start but do not duplicate a successful one', async () => {
+  const now = 1_000_000;
+  let attempts = 0;
+  const context = {
+    Date: { now: () => now },
+    window: { RecordingPolicy: recordingPolicy },
+    state: {
+      lang: 'en',
+      reminders: [{ id: 'retry', channelKey: 'ch', record: true, startMs: now, stopMs: now + 3600_000 }],
+      recording: { active: false, reminderId: '' },
+    },
+    recordingIpcAvailable: () => true,
+    scheduledRecordingStarted: new Set(),
+    scheduledRecordingSkipped: new Set(),
+    scheduledRecordingCancelled: new Set(),
+    getChannelByKey: () => ({ key: 'ch', sources: [{ url: 'http://host/live.ts' }] }),
+    isChannelLocked: () => false,
+    startRecordingFor: () => { attempts += 1; return Promise.resolve(attempts > 1); },
+    stopRecordingSession: () => {},
+    showToast: () => {},
+  };
+  const code = `${extractBlock('function handleScheduledRecordings(', '// URL modal')}\nthis.handleScheduledRecordings = handleScheduledRecordings;`;
+  vm.runInNewContext(code, context);
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+
+  context.handleScheduledRecordings();
+  await settle();
+  assert.equal(attempts, 1);
+  assert.equal(context.scheduledRecordingStarted.has('retry'), false, 'a failed attempt can be retried');
+
+  context.handleScheduledRecordings();
+  await settle();
+  assert.equal(attempts, 2);
+  assert.equal(context.scheduledRecordingStarted.has('retry'), true);
+
+  context.handleScheduledRecordings();
+  await settle();
+  assert.equal(attempts, 2, 'a successful attempt remains marked as started');
+});
+
+test('automatic recording completion clears a stale file after an empty failed recording', async () => {
+  let poll;
+  const context = {
+    state: { lang: 'en', recording: { active: true, reminderId: 'r', file: '/tmp/removed.ts' } },
+    recordingStatusTimer: null,
+    recordingIpcAvailable: () => true,
+    window: {
+      RecordingPolicy: { STATUS_POLL_MS: 1 },
+      desktopAPI: {
+        recordingStatus: () => Promise.resolve({
+          active: false,
+          file: '',
+          error: 'HTTP 500',
+          lastSummary: { file: '', bytes: 0, reason: 'error' },
+        }),
+      },
+    },
+    updateRecordingUi: () => {},
+    showToast: () => {},
+    logEvent: () => {},
+    setTimeout: fn => { poll = fn; return 1; },
+    clearTimeout: () => {},
+  };
+  const code = `${extractBlock('function scheduleRecordingStatusPolling(', 'function toggleRecordingForCurrentChannel(')}\nthis.scheduleRecordingStatusPolling = scheduleRecordingStatusPolling;`;
+  vm.runInNewContext(code, context);
+  context.scheduleRecordingStatusPolling();
+  assert.equal(typeof poll, 'function');
+  poll();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(context.state.recording.active, false);
+  assert.equal(context.state.recording.reminderId, '');
+  assert.equal(context.state.recording.file, '', 'the removed partial file is not shown as a saved recording');
 });
 
 test('renderer recording IPC clamps duration and forwards stop reasons', async () => {

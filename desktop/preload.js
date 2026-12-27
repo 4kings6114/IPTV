@@ -23,10 +23,18 @@ contextBridge.exposeInMainWorld('desktopAPI', {
   getLibVlcStatus: () => ipcRenderer.invoke('get-libvlc-status'),
   playLibVlc: (payload) => ipcRenderer.invoke('libvlc-play', payload),
   controlLibVlc: (payload) => ipcRenderer.invoke('libvlc-control', payload),
-  toggleLibVlcPageFullscreen: () => ipcRenderer.invoke('libvlc-toggle-page-fullscreen'),
-  exitLibVlcFullscreen: () => ipcRenderer.invoke('libvlc-exit-fullscreen'),
-  setLibVlcSurfaceVisible: (visible) => ipcRenderer.invoke('libvlc-set-surface-visible', !!visible),
-  notifyLibVlcLayoutChange: () => ipcRenderer.invoke('libvlc-layout-changed'),
+  toggleLibVlcPageFullscreen: (attemptId) => attemptId
+    ? ipcRenderer.invoke('libvlc-toggle-page-fullscreen', { attemptId })
+    : ipcRenderer.invoke('libvlc-toggle-page-fullscreen'),
+  exitLibVlcFullscreen: (attemptId) => attemptId
+    ? ipcRenderer.invoke('libvlc-exit-fullscreen', { attemptId })
+    : ipcRenderer.invoke('libvlc-exit-fullscreen'),
+  setLibVlcSurfaceVisible: (visible, attemptId) => attemptId
+    ? ipcRenderer.invoke('libvlc-set-surface-visible', { visible: !!visible, attemptId })
+    : ipcRenderer.invoke('libvlc-set-surface-visible', !!visible),
+  notifyLibVlcLayoutChange: (attemptId) => attemptId
+    ? ipcRenderer.invoke('libvlc-layout-changed', { attemptId })
+    : ipcRenderer.invoke('libvlc-layout-changed'),
   onLibVlcPlaybackEvent: (cb) => {
     if (typeof cb !== 'function') return () => {};
     const listener = (_event, payload) => cb(payload);
