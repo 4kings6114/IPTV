@@ -63,8 +63,8 @@ class IptvRepository(
     /** Cache the published data-version marker locally (best-effort; never fails the sync). */
     private suspend fun refreshDataVersion() {
         try {
-            val text = fetchTextWithFallback("playlist-version.json")
-            if (text.isNotBlank()) db.putMeta(META_DATA_VERSION_JSON, text)
+            val (text, _) = fetchArtifactText("playlist-version.json", allowRawFallback = true)
+            if (!text.isNullOrBlank()) db.putMeta(META_DATA_VERSION_JSON, text)
         } catch (_: IOException) {
             // Offline or marker missing: keep the previously cached value.
         }
@@ -346,7 +346,7 @@ class IptvRepository(
                                 try {
                                     if (customSrc != null && customSrc.xmltvUrl.isNotBlank()) {
                                         syncCustomXmltv(customSrc, now) { context.ensureActive() }
-                                    } else {
+                                    } else if (!tryDailyEpgSync(pack.epgPath, now) { context.ensureActive() }) {
                                         syncEpgInternal(pack.epgPath, forceEpg, now) { context.ensureActive() }
                                     }
                                 } catch (error: IOException) {
@@ -371,18 +371,20 @@ class IptvRepository(
                                 val metadata = coroutineScope {
                                     listOf(RepoCatalog.BUILD_SUMMARY_PATH, RepoCatalog.COVERAGE_JSON_PATH, RepoCatalog.LOGO_MANIFEST_PATH)
                                         .map { path -> async(Dispatchers.IO) {
-                                            try { fetchTextWithFallback(path, allowRawFallback = path == RepoCatalog.BUILD_SUMMARY_PATH) }
-                                            catch (error: IOException) { null }
+                                            try { fetchArtifactText(path, path == RepoCatalog.BUILD_SUMMARY_PATH) }
+                                            catch (error: IOException) { null to false }
                                         } }.map { it.await() }
                                 }
-                                metadata[0]?.let { db.putMeta(META_SUMMARY_JSON, it) }
-                                metadata[1]?.let { db.putMeta(META_COVERAGE_JSON, it) }
-                                metadata[2]?.let { logoJson ->
+                                metadata[0].first?.let { db.putMeta(META_SUMMARY_JSON, it) }
+                                metadata[1].first?.let { db.putMeta(META_COVERAGE_JSON, it) }
+                                metadata[2].first?.let { logoJson ->
                                     if (LogoUrlHelper.loadMirrorManifestJson(logoJson, RepoCatalog.pagesBaseUrl) > 0) {
                                         db.putMeta(META_LOGO_MANIFEST_JSON, logoJson)
                                     }
                                 }
-                                if (metadata.all { it != null }) db.putMeta(META_SUMMARY_TS, now.toString())
+                                if (metadata.all { it.first != null || it.second }) {
+                                    db.putMeta(META_SUMMARY_TS, now.toString())
+                                }
                             }
 
                         } finally { metadataMutex.unlock() }
@@ -443,6 +445,120 @@ class IptvRepository(
             if (!newEtag.isNullOrBlank()) db.putMeta(etagKey, newEtag)
             db.putMeta("sync_epg_$epgPath", System.currentTimeMillis().toString())
         }
+    }
+
+    /**
+     * Fetches a repository text artifact, skipping the download when the
+     * publication manifest digest matches the body stored by an earlier sync.
+     * Returns the text paired with an "unchanged" flag (text is null then).
+     */
+    private fun fetchArtifactText(path: String, allowRawFallback: Boolean): Pair<String?, Boolean> {
+        val metaKey = "artifact_sha_" + path.replace('/', '_')
+        val expectedSha = runCatching {
+            repositoryPlaylistDownloader.manifestFor("playlist.m3u", allowRawFallback)
+                ?.artifactFor(path)?.sha256
+        }.getOrNull()
+        if (expectedSha != null && db.getMeta(metaKey) == expectedSha) return null to true
+        val text = fetchTextWithFallback(path, allowRawFallback)
+        if (expectedSha != null) {
+            runCatching { db.putMeta(metaKey, sha256Hex(text.toByteArray(Charsets.UTF_8))) }
+        }
+        return text to false
+    }
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString(separator = "") { byte -> "%02x".format(byte.toInt() and 0xff) }
+
+    /**
+     * Imports the guide from its per-day files when the publication manifest
+     * lists every day in the window. Returns false (without touching the
+     * stored guide) when daily files are unavailable or fail verification,
+     * so the caller falls back to the full-guide ETag flow.
+     */
+    private fun tryDailyEpgSync(epgPath: String, nowMs: Long, checkpoint: () -> Unit): Boolean {
+        val manifest = runCatching {
+            repositoryPlaylistDownloader.manifestFor("playlist.m3u")
+        }.getOrNull() ?: return false
+        val selected = EpgDailyPlan.select(
+            epgPath, manifest.artifacts, EpgDailyPlan.utcDayStartMs(nowMs),
+        ) ?: return false
+        val dir = appFilesDir?.let { File(it, "epg-days") } ?: return false
+        if (!dir.isDirectory && !dir.mkdirs()) return false
+        val keeperNames = mutableSetOf<String>()
+        val files = mutableListOf<File>()
+        try {
+            for ((path, record) in selected) {
+                val file = File(dir, path.replace('/', '_'))
+                keeperNames += file.name
+                val shaKey = "daysha_" + path.replace('/', '_')
+                val cached = record.sha256 != null && db.getMeta(shaKey) == record.sha256 && file.isFile
+                if (!cached) {
+                    val url = RepoCatalog.pagesBaseUrl + path.trimStart('/')
+                    if (!downloadGuideFile(url, file, record)) return false
+                    if (record.sha256 != null) db.putMeta(shaKey, record.sha256)
+                }
+                files += file
+            }
+            dir.listFiles()?.forEach { stale -> if (stale.name !in keeperNames) stale.delete() }
+            val streams = files.map { it.inputStream() }
+            try {
+                EpgImportStage.prepareAll(streams, appFilesDir, nowMs, checkpoint) { batches ->
+                    db.replaceProgrammesStreaming(epgPath, batches)
+                }
+            } finally {
+                streams.forEach { runCatching { it.close() } }
+            }
+            db.putMeta("sync_epg_$epgPath", System.currentTimeMillis().toString())
+            return true
+        } catch (error: IOException) {
+            return false
+        }
+    }
+
+    /** Downloads one guide day file to [dest], verifying size/digest when the manifest provides them. */
+    private fun downloadGuideFile(url: String, dest: File, record: PlaylistManifestFile): Boolean {
+        val tmp = File(dest.parentFile, dest.name + ".tmp")
+        var total = 0L
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val ok = runCatching {
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", APP_USER_AGENT)
+                .header("Accept", "application/gzip, application/xml, */*")
+                .build()
+            httpClient.newCall(request).execute().use { resp ->
+                if (!resp.isSuccessful) throw IOException("Guide day HTTP ${resp.code}")
+                val body = resp.body ?: throw IOException("Empty guide day body")
+                body.byteStream().use { input ->
+                    tmp.outputStream().buffered().use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            digest.update(buffer, 0, read)
+                            total += read
+                            if (total > 32L * 1024 * 1024) throw IOException("Guide day file too large")
+                            out.write(buffer, 0, read)
+                        }
+                    }
+                }
+            }
+            if (record.bytes != null && record.bytes > 0L && total != record.bytes) {
+                throw IOException("Guide day size mismatch")
+            }
+            if (record.sha256 != null && sha256Hex(digest.digest()) != record.sha256) {
+                throw IOException("Guide day checksum mismatch")
+            }
+            if (dest.exists()) dest.delete()
+            if (!tmp.renameTo(dest)) {
+                tmp.copyTo(dest, overwrite = true)
+                tmp.delete()
+            }
+            true
+        }.getOrDefault(false)
+        if (!ok) tmp.delete()
+        return ok
     }
 
     private fun fetchM3uEntriesWithFallback(

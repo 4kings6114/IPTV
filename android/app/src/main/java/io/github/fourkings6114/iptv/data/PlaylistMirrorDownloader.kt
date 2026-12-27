@@ -81,6 +81,21 @@ internal class PlaylistMirrorDownloader(
         throw lastError ?: IOException("Failed to fetch $relativePath")
     }
 
+    /** First reachable publication manifest for [relativePlaylistPath]'s directory, or null. */
+    fun manifestFor(
+        relativePlaylistPath: String,
+        allowRawFallback: Boolean = true,
+    ): PlaylistPublicationManifest? {
+        for (manifestUrl in manifestUrlsFor(relativePlaylistPath, allowRawFallback)) {
+            try {
+                fetchManifest(manifestUrl)?.let { return it }
+            } catch (error: IOException) {
+                // Try the next mirror.
+            }
+        }
+        return null
+    }
+
     private fun downloadPlaylist(
         url: String,
         relativePath: String,

@@ -3642,8 +3642,36 @@
     return (await fetchTextRequest(url, timeoutMs, 'repository')).text;
   }
 
+  const BUILD_META_CACHE_KEY = '4kings_desktop_build_meta_v1';
+
+  function readBuildMetaCache() {
+    try {
+      const raw = localStorage.getItem(BUILD_META_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.sha256 === 'string' && parsed.meta && typeof parsed.meta === 'object') return parsed;
+    } catch (_) { /* no usable cache */ }
+    return null;
+  }
+
+  function storeBuildMetaCache(sha256, meta) {
+    try { localStorage.setItem(BUILD_META_CACHE_KEY, JSON.stringify({ sha256, meta })); } catch (_) {}
+  }
+
   async function fetchBuildMeta() {
     // Read build_summary.json / publication.json like the Android app, for sync info.
+    // When the publication manifest digest for build_summary.json matches the
+    // body downloaded by an earlier refresh, reuse the stored fields instead
+    // of downloading the summary again. Any doubt falls back to a download.
+    try {
+      const manifest = await fetchPublicationManifest(false);
+      const record = manifest && manifest.artifacts && typeof manifest.artifacts === 'object'
+        ? manifest.artifacts['build_summary.json'] : null;
+      if (record && typeof record.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(record.sha256)) {
+        const cached = readBuildMetaCache();
+        if (cached && cached.sha256 === record.sha256.toLowerCase()) return cached.meta;
+      }
+    } catch (_) { /* download as before */ }
     const candidates = [
       PAGES_BASE + 'build_summary.json',
       RAW_BASE + 'build_summary.json',
@@ -3653,12 +3681,14 @@
         const text = await fetchText(url, 12000);
         const j = JSON.parse(text);
         if (j && typeof j === 'object') {
-          return {
+          const meta = {
             generatedAt: j.generated_at || j.generatedAt || '',
             channels: Number.isFinite(j.channels) ? j.channels : null,
             total: j.total || null,
             source: url,
           };
+          try { storeBuildMetaCache(await sha256Hex(text), meta); } catch (_) {}
+          return meta;
         }
       } catch (_) { /* try next */ }
     }
@@ -10445,6 +10475,110 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
     fetchEpg().catch(() => {});
   }
 
+  // ---------------------------------------------------------------------------
+  // Per-day guide files (guide-YYYY-MM-DD.xml.gz) published next to the full
+  // guide. The publication manifest lists their SHA-256 digests under
+  // "artifacts"; when every day in the import window is listed and verified,
+  // the small day files replace the full-guide download. Any doubt falls
+  // back to the full guide.
+  // ---------------------------------------------------------------------------
+  function epgDayStamp(date) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+  }
+
+  function epgDayPath(guideRelativePath, date) {
+    const rel = String(guideRelativePath || '');
+    const slash = rel.lastIndexOf('/');
+    const dir = slash >= 0 ? rel.slice(0, slash + 1) : '';
+    return `${dir}guide-${epgDayStamp(date)}.xml.gz`;
+  }
+
+  async function dailyEpgPlan(manifest, guideRelativePath, nowMs) {
+    if (!manifest || typeof manifest !== 'object' || !manifest.artifacts || typeof manifest.artifacts !== 'object') return null;
+    const dayStartMs = Math.floor(nowMs / 86400000) * 86400000;
+    const files = [];
+    for (const offset of [-1, 0, 1, 2]) {
+      const path = epgDayPath(guideRelativePath, new Date(dayStartMs + offset * 86400000));
+      const record = manifest.artifacts[path];
+      if (!record || typeof record.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(record.sha256)) return null;
+      files.push({
+        path,
+        sha256: record.sha256.toLowerCase(),
+        bytes: Number.isFinite(record.bytes) && record.bytes > 0 ? record.bytes : null,
+      });
+    }
+    return files;
+  }
+
+  async function decodeGzipBytes(buffer) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('gzip decompression unavailable');
+    const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+  }
+
+  async function sha256BytesHex(buffer) {
+    if (!globalThis.crypto || !globalThis.crypto.subtle) throw new Error('SHA-256 unavailable');
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function mergeXmltvDayTexts(texts) {
+    const channels = new Map();
+    const seenProgrammes = new Set();
+    const programmes = [];
+    const element = /<(channel|programme)\b((?:"[^"]*"|'[^']*'|[^>"])*?)(?:\/>|>([\s\S]*?)<\/\1\s*>)/g;
+    for (const text of texts) {
+      element.lastIndex = 0;
+      let match;
+      while ((match = element.exec(text))) {
+        const whole = match[0];
+        if (match[1] === 'channel') {
+          const idMatch = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(match[2] || '');
+          const id = idMatch ? (idMatch[1] !== undefined ? idMatch[1] : idMatch[2]) : '';
+          if (id && !channels.has(id)) channels.set(id, whole);
+        } else if (!seenProgrammes.has(whole)) {
+          // Undated programmes are repeated in every day file; keep one copy.
+          seenProgrammes.add(whole);
+          programmes.push(whole);
+        }
+      }
+    }
+    return `<?xml version="1.0" encoding="UTF-8"?><tv>${[...channels.values()].join('')}${programmes.join('')}</tv>`;
+  }
+
+  async function tryDailyEpgFetch() {
+    const playlistUrl = ((state.epg && state.epg.playlistUrl) ? String(state.epg.playlistUrl) : '').split(/[?#]/)[0];
+    let guideRelativePath = '';
+    for (const base of [PAGES_BASE, RAW_BASE]) {
+      if (playlistUrl.startsWith(base)) { guideRelativePath = playlistUrl.slice(base.length); break; }
+    }
+    // Daily files only exist next to this repository's own guides.
+    if (!guideRelativePath || !/^guide\.xml(\.gz)?$/i.test(guideRelativePath.split('/').pop() || '')) return null;
+    const manifest = await fetchPublicationManifest(false);
+    const plan = await dailyEpgPlan(manifest, guideRelativePath, Date.now());
+    if (!plan) return null;
+    // Raw bytes are fetched here (the main-process fetcher returns only
+    // decompressed text) so each day file can be verified against the
+    // manifest digest before it is decompressed and merged.
+    const texts = await Promise.all(plan.map(async file => {
+      const url = PAGES_BASE + file.path;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error('guide day HTTP ' + res.status);
+        const buffer = await res.arrayBuffer();
+        if (file.bytes != null && buffer.byteLength !== file.bytes) throw new Error('guide day size mismatch');
+        if ((await sha256BytesHex(buffer)) !== file.sha256) throw new Error('guide day checksum mismatch');
+        return await decodeGzipBytes(buffer);
+      } finally { clearTimeout(timer); }
+    }));
+    const merged = mergeXmltvDayTexts(texts);
+    if (!isValidXmltvText(merged)) return null;
+    return { ok: true, text: merged, source: `daily guide files (${plan.length})` };
+  }
+
   async function fetchEpg(preloadedXml = '', preloadedSource = '', skipCache = false) {
     if (state.epg.loading) return false;
     const hasProvidedXml = typeof preloadedXml === 'string' && preloadedXml.length > 0;
@@ -10463,6 +10597,17 @@ if (!tryAlternativePlaybackFallback(channel, idx, 'media')) {
           sourceUrl = 'local compressed cache';
         }
       } catch (_) {}
+    }
+    if (!xmlText && typeof tryDailyEpgFetch === 'function') {
+      // Per-day guide files first (small, digest-verified); any failure
+      // falls back to the full guide candidates below.
+      try {
+        const guideResponse = await tryDailyEpgFetch();
+        if (guideResponse && guideResponse.ok && isValidXmltvText(guideResponse.text)) {
+          xmlText = guideResponse.text;
+          sourceUrl = guideResponse.source;
+        }
+      } catch (_) { /* fall back to the full guide below */ }
     }
     if (!xmlText) {
       const playlistEpg = (state.epg && state.epg.playlistUrl) ? String(state.epg.playlistUrl).trim() : '';

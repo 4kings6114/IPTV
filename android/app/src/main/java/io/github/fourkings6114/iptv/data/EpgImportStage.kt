@@ -18,6 +18,14 @@ internal object EpgImportStage {
         nowMs: Long,
         checkpoint: () -> Unit = {},
         consume: (batches: ((List<EpgProgramme>) -> Unit) -> Unit) -> T,
+    ): T = prepareAll(listOf(input), directory, nowMs, checkpoint, consume)
+
+    fun <T> prepareAll(
+        inputs: List<InputStream>,
+        directory: File?,
+        nowMs: Long,
+        checkpoint: () -> Unit = {},
+        consume: (batches: ((List<EpgProgramme>) -> Unit) -> Unit) -> T,
     ): T {
         val stageDirectory = directory?.let { File(it, "epg-staging") }
         if (stageDirectory != null && !stageDirectory.isDirectory && !stageDirectory.mkdirs()) {
@@ -42,25 +50,27 @@ internal object EpgImportStage {
                     output.writeInt(bytes.size)
                     output.write(bytes)
                 }
-                val checkedInput = object : java.io.FilterInputStream(input) {
-                    override fun read(): Int { checkpoint(); return super.read() }
-                    override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
+                for (input in inputs) {
+                    val checkedInput = object : java.io.FilterInputStream(input) {
+                        override fun read(): Int { checkpoint(); return super.read() }
+                        override fun read(bytes: ByteArray, offset: Int, length: Int): Int {
+                            checkpoint()
+                            return `in`.read(bytes, offset, length)
+                        }
+                    }
+                    XmltvStreamParser.parseStream(checkedInput, nowMs, onBatch = { batch ->
                         checkpoint()
-                        return `in`.read(bytes, offset, length)
-                    }
+                        for (p in batch) {
+                            size += 16
+                            text(p.channelIdKey)
+                            output.writeLong(p.startMs)
+                            output.writeLong(p.stopMs)
+                            text(p.title)
+                            text(p.description)
+                            text(p.category)
+                        }
+                    })
                 }
-                XmltvStreamParser.parseStream(checkedInput, nowMs, onBatch = { batch ->
-                    checkpoint()
-                    for (p in batch) {
-                        size += 16
-                        text(p.channelIdKey)
-                        output.writeLong(p.startMs)
-                        output.writeLong(p.stopMs)
-                        text(p.title)
-                        text(p.description)
-                        text(p.category)
-                    }
-                })
             }
             checkpoint()
             return consume { insert ->

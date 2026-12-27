@@ -37,9 +37,12 @@ internal data class PlaylistPublicationManifest(
     /** Content-addressed publication version written by iptv_builder.publication. */
     val revision: String,
     val files: Map<String, PlaylistManifestFile>,
+    /** Digests of non-playlist artifacts (guides, summaries, logos) by repository path. */
+    val artifacts: Map<String, PlaylistManifestFile> = emptyMap(),
 ) {
     fun fileFor(relativePath: String): PlaylistManifestFile? =
         files[relativePath.substringAfterLast('/')]
+    fun artifactFor(relativePath: String): PlaylistManifestFile? = artifacts[relativePath]
 }
 
 /** Reads the versioned publication.json contract and validates its content-addressed revision. */
@@ -50,7 +53,9 @@ internal object PlaylistPublicationManifestParser {
     private const val MAX_FILES = 256
     private const val MAX_CHANNELS = 100_000
     private val safeFilename = Regex("[a-z0-9][a-z0-9-]{0,63}\\.m3u")
+    private val safeArtifactPath = Regex("[A-Za-z0-9][A-Za-z0-9._/-]*")
     private val sha256Pattern = Regex("[0-9a-f]{64}")
+    private const val MAX_ARTIFACT_BYTES = 512L * 1024 * 1024
 
     @Throws(IOException::class)
     fun parse(input: InputStream): PlaylistPublicationManifest {
@@ -111,6 +116,23 @@ internal object PlaylistPublicationManifestParser {
             files[name] = PlaylistManifestFile(sha256, bytes, channelsLong?.toInt())
         }
 
+        // Optional digest map for non-playlist files (guides, summaries, logos).
+        // Older publishers omit it; malformed entries are skipped individually
+        // because the revision hash below already authenticates the whole map.
+        val artifacts = LinkedHashMap<String, PlaylistManifestFile>()
+        val artifactObject = root.optJSONObject("artifacts")
+        if (artifactObject != null) {
+            for (name in artifactObject.keys().asSequence().toList()) {
+                if (!safeArtifactPath.matches(name) || name.split('/').any { it.isEmpty() || it == ".." }) continue
+                val record = artifactObject.optJSONObject(name) ?: continue
+                val sha256 = runCatching { optionalString(record, "sha256") }.getOrNull()
+                if (sha256 != null && !sha256Pattern.matches(sha256)) continue
+                val bytes = exactLong(record.opt("bytes"))
+                if (bytes != null && bytes !in 0L..MAX_ARTIFACT_BYTES) continue
+                artifacts[name] = PlaylistManifestFile(sha256, bytes, null)
+            }
+        }
+
         // Match the publisher's compact, sorted-key JSON (including its trailing newline).
         // The schema version and revision are checked even when a file has no optional digest.
         val unsigned = JSONObject()
@@ -121,7 +143,7 @@ internal object PlaylistPublicationManifestParser {
         )
         if (calculatedRevision != revision) throw IOException("Playlist manifest revision mismatch")
 
-        return PlaylistPublicationManifest(revision, files)
+        return PlaylistPublicationManifest(revision, files, artifacts)
     }
 
     private fun optionalString(record: JSONObject, key: String): String? {
