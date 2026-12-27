@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
@@ -610,6 +611,65 @@ def main(argv=None):
     except (OSError, ValueError, ET.ParseError) as error:
         print(f"Project EPG not updated: {type(error).__name__}: {error}")
         return 1
+
+
+_XMLTV_PROGRAMME_RE = re.compile(r"<programme\b.*?</programme>", re.DOTALL)
+_XMLTV_START_RE = re.compile(r'\bstart="([^"]+)"')
+_XMLTV_TIME_FORMATS = (
+    "%Y%m%d%H%M%S %z",
+    "%Y%m%d%H%M %z",
+    "%Y%m%d%H%M%S",
+    "%Y%m%d%H%M",
+)
+
+
+def _xmltv_utc_day(value: str) -> str | None:
+    text = value.strip()
+    parsed = None
+    for fmt in _XMLTV_TIME_FORMATS:
+        try:
+            parsed = datetime.strptime(text, fmt)
+            break
+        except ValueError:
+            continue
+    if parsed is None:
+        try:
+            return datetime.strptime(text[:8], "%Y%m%d").date().isoformat()
+        except ValueError:
+            return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).date().isoformat()
+
+
+def split_xmltv_by_day(text: str) -> dict[str, str]:
+    """Split one complete XMLTV document into per-day documents.
+
+    Programmes are bucketed by the UTC calendar day of their ``start``
+    attribute; programmes whose start cannot be parsed are included in every
+    day file so clients never lose them. Each day document reuses the source
+    header (declaration, ``<tv>`` attributes and all ``<channel>`` elements)
+    verbatim, so day files parse exactly like the full guide.
+    """
+    head, separator, _rest = text.partition("<programme")
+    if not separator:
+        return {}
+    buckets: dict[str, list[str]] = {}
+    undated: list[str] = []
+    for match in _XMLTV_PROGRAMME_RE.finditer(text):
+        fragment = match.group(0)
+        start_match = _XMLTV_START_RE.search(fragment, 0, 512)
+        day = _xmltv_utc_day(start_match.group(1)) if start_match else None
+        if day is None:
+            undated.append(fragment)
+        else:
+            buckets.setdefault(day, []).append(fragment)
+    if not buckets:
+        return {}
+    days = {}
+    for day in sorted(buckets):
+        days[day] = head + "\n".join([*buckets[day], *undated]) + "\n</tv>\n"
+    return days
 
 
 if __name__ == "__main__":
