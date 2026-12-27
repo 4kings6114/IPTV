@@ -31,15 +31,15 @@ http://146.59.253.52:8080/hindihitshd/index.m3u8
 https://d1msejlow1t3l4.cloudfront.net/fta/insync/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="ISAI.ARUVI.in" tvg-logo="https://dtil.tmsimg.com/assets/s143212_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="tam" x-original-tvg-id="IsaiAruvi.in" tvg-chno="216" tvg-quality="SD",Isai Aruvi (396p)
 https://segment.yuppcdn.net/140622/isaiaruvi/playlist.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="786" tvg-logo="https://i.imgur.com/e9qTjgB.png" tvg-country="in" tvg-language="mal" x-original-tvg-id="KappaTV.in" tvg-chno="217",Kappa TV (576p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="786" tvg-logo="https://i.imgur.com/e9qTjgB.png" tvg-country="in" tvg-language="mal" x-original-tvg-id="KappaTV.in" tvg-chno="217" tvg-quality="SD",Kappa TV (576p)
 https://d1msejlow1t3l4.cloudfront.net/fta/kappatv/playlist.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Mastiii.in" tvg-logo="https://i.imgur.com/lxgXHx4.png" tvg-country="in" tvg-language="hi" tvg-chno="218" tvg-quality="HD",Mastiii (576p)
 https://mumbai-edge.smartplaytv.in/MastiMusic/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="742" tvg-logo="https://dtil.tmsimg.com/assets/s143539_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="Mh1Music.in" tvg-chno="219" tvg-quality="FHD",Mh 1 Music (720p)
 https://livestream.jswk.online/playlisttest/live/playlist.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="MHOneDilSe.in" tvg-logo="https://dilse.mhone.in/wp-content/uploads/2022/02/MH-ONE-dil-se-LOGO-white-copy.png" tvg-country="in" tvg-language="hi" tvg-chno="220",MH One Dil Se (576p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="MHOneDilSe.in" tvg-logo="https://dilse.mhone.in/wp-content/uploads/2022/02/MH-ONE-dil-se-LOGO-white-copy.png" tvg-country="in" tvg-language="hi" tvg-chno="220" tvg-quality="HD",MH One Dil Se (576p)
 https://streams.tangotv.in/MHONEDILSE/ORIGIN/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="Music.India.in" tvg-logo="https://dtil.tmsimg.com/assets/s143563_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="MusicIndia.in" tvg-chno="221",Music India (576p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="Music.India.in" tvg-logo="https://dtil.tmsimg.com/assets/s143563_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="MusicIndia.in" tvg-chno="221" tvg-quality="HD",Music India (576p)
 https://streams.tangotv.in/MUSICINDIA/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3343" tvg-logo="https://i.ibb.co/BKB9mv1K/NH-Bolly-Raga.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="NHBollyRaga.in" tvg-chno="222" tvg-quality="FHD",NH BollyRaga (1080p)
 https://cc-up9j649x4thrj.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-up9j649x4thrj/f935ee75-bf1b-4bf6-a30c-1f096a0083c5/0.m3u8
@@ -63,7 +63,7 @@ https://cdn.pishow.tv/ott/live/1073/master.m3u8
 https://livestream.rajtv.tv/hlslive/Admin/px08241087/live/Raj_Musix/master_1.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3359" tvg-logo="https://i.imgur.com/N6tKUZv.png" tvg-country="in" tvg-language="tam" x-original-tvg-id="SanaPlus.in" tvg-chno="232" tvg-quality="FHD",Sana Plus (1080p)
 https://mumbai-edge.smartplaytv.in/SanaPlusHD/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="SANGEET.BANGLA.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00211H7T.png?lock=720x540" tvg-country="in" tvg-language="ben" x-original-tvg-id="SangeetBangla.in" tvg-chno="233",Sangeet Bangla (720p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="SANGEET.BANGLA.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00211H7T.png?lock=720x540" tvg-country="in" tvg-language="ben" x-original-tvg-id="SangeetBangla.in" tvg-chno="233" tvg-quality="SD",Sangeet Bangla (720p)
 https://cdn.pishow.tv/ott/live/1143/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Sangeet.Bhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="SangeetBhojpuri.in" tvg-chno="234" tvg-quality="HD",Sangeet Bhojpuri (576p)
 https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8

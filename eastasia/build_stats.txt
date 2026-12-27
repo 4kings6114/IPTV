@@ -1,21 +1,21 @@
-OK: 230 channels
-Added: 0 | Removed: 0 | Unavailable links: 557
-URL changes: 7 | Quality up/down: 0/1 | Recovered: 1
-Checked now: 696 | Cached successes: 0 | Dead backoff: 141
-Retained unverified: 8
+OK: 225 channels
+Added: 0 | Removed: 5 | Unavailable links: 550
+URL changes: 7 | Quality up/down: 0/0 | Recovered: 3
+Checked now: 348 | Cached successes: 280 | Dead backoff: 209
+Retained unverified: 0
 Channels with manual alternative: 36
 Raw-IP published: 29 (http: 29)
-Without alternative: 194 (no candidate: 174 | no healthy candidate: 12 | candidate taken: 0 | primary unhealthy: 8)
-At risk: 8 published links failing now — HLAJ-DTV (352p) (http_error), NBT 2 HD (timeout), NBT TV Chiang Mai (timeout)
-EPG: 46/230 covered (20.0%) | Missing: 184 | Rewritten IDs: 18
+Without alternative: 189 (no candidate: 177 | no healthy candidate: 12 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 46/225 covered (20.4%) | Missing: 179 | Rewritten IDs: 18
 EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
+Playback (ffmpeg): 23/24 decoded | Timeout: 0 | Failed: 1 | Anomalies: frozen=2, silent=1
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  تایلند: 59
+  تایلند: 56
   تایوان: 6
   مغولستان: 5
   هنگ‌کنگ: 2
-  چین: 94
+  چین: 92
   ژاپن: 11
   کرهٔ جنوبی: 53
-Published: 2026-12-27T09:05:37.453929+00:00
+Published: 2026-12-27T09:58:31.163008+00:00
