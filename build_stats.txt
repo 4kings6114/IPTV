@@ -1,34 +1,34 @@
-OK: 4804 channels
-Added: 0 | Removed: 2 | Unavailable links: 2616
-URL changes: 225 | Quality up/down: 3/0 | Recovered: 105
-Checked now: 1333 | Cached successes: 6823 | Dead backoff: 1778
-Retained unverified: 15
-Channels with manual alternative: 1046
-Raw-IP published: 557 (http: 557)
+OK: 4797 channels
+Added: 0 | Removed: 14 | Unavailable links: 2748
+URL changes: 246 | Quality up/down: 50/29 | Recovered: 11
+Checked now: 8876 | Cached successes: 820 | Dead backoff: 239
+Retained unverified: 109
+Channels with manual alternative: 1002
+Raw-IP published: 575 (http: 575)
 Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 4773 (no candidate: 4299 | no healthy candidate: 458 | candidate taken: 1 | primary unhealthy: 15)
+Without alternative: 4823 (no candidate: 4237 | no healthy candidate: 476 | candidate taken: 1 | primary unhealthy: 109)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 15 published links failing now — Canal 3 Formosa (http_error), CNC Cajamarca (1080p) (http_error), Esport3 (1080p) (restricted)
-EPG: 2386/4804 covered (49.7%) | Missing: 2418 | Rewritten IDs: 685
+At risk: 109 published links failing now — A&E (1080p) (restricted), AMC Europe [Poland] (1080p) (restricted), AMC Europe [Spain] (1080p) (restricted)
+EPG: 2338/4797 covered (48.7%) | Missing: 2459 | Rewritten IDs: 680
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
-Source scores: 45 evaluated | watch=3 | prune-candidates=0
+Source scores: 45 evaluated | watch=4 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - استانی و محلی: 65
   فارسی - فیلم و سریال: 62
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 312
-  ورزشی: 273
+  اخبار انگلیسی و سایر زبان‌ها: 313
+  ورزشی: 270
   esport -poker: 14
-  موزیک انگلیسی و سایر: 396
+  موزیک انگلیسی و سایر: 395
   موزیک راک و کلاسیک: 100
-  فیلم وسریال انگلیسی-سایر: 467
+  فیلم وسریال انگلیسی-سایر: 465
   فیلم اکشن: 16
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2496
-  کارتون انگلیسی و سایر: 219
+  سرگرمی انگلیسی و سایر: 2493
+  کارتون انگلیسی و سایر: 220
   مستند وعلمی انگلیسی-سایر زبان ها: 187
   سبک زندگی، آشپزی و سفر: 136
   حیوانات و طبیعت: 13
-Published: 2026-12-27T19:30:55.758475+00:00
+Published: 2026-12-27T21:14:21.671157+00:00

@@ -1,14 +1,14 @@
-OK: 227 channels
-Added: 0 | Removed: 0 | Unavailable links: 553
-URL changes: 7 | Quality up/down: 0/0 | Recovered: 2
-Checked now: 348 | Cached successes: 275 | Dead backoff: 214
-Retained unverified: 3
-Channels with manual alternative: 36
+OK: 226 channels
+Added: 0 | Removed: 1 | Unavailable links: 549
+URL changes: 7 | Quality up/down: 0/1 | Recovered: 2
+Checked now: 771 | Cached successes: 9 | Dead backoff: 57
+Retained unverified: 1
+Channels with manual alternative: 37
 Raw-IP published: 29 (http: 29)
-Without alternative: 191 (no candidate: 176 | no healthy candidate: 12 | candidate taken: 0 | primary unhealthy: 3)
-At risk: 3 published links failing now — HLAJ-DTV (352p) (http_error), Yichang Sanxia General Channel (timeout), Yichang Sanxia Travel & Life Channel (timeout)
-EPG: 25/227 covered (11.0%) | Missing: 202 | Rewritten IDs: 17
-EPG suggestions: 7 pending manual aliases (e.g. CCTV-1 (1080p) → CCTV-1.hk)
+Without alternative: 189 (no candidate: 177 | no healthy candidate: 11 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — HLDR-DTV (540p) (restricted)
+EPG: 43/226 covered (19.0%) | Missing: 183 | Rewritten IDs: 17
+EPG suggestions: 4 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   تایلند: 56
@@ -17,5 +17,5 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   هنگ‌کنگ: 2
   چین: 94
   ژاپن: 11
-  کرهٔ جنوبی: 53
-Published: 2026-12-27T19:30:55.731799+00:00
+  کرهٔ جنوبی: 52
+Published: 2026-12-27T21:14:21.649187+00:00
