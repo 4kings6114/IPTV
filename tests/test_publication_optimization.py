@@ -8,12 +8,60 @@ from pathlib import Path
 
 from iptv_builder.icons import ICON_BASE_URL
 from iptv_builder.m3u import parse
-from iptv_builder.publication import archive_release, restore_release, verify_manifest
+from iptv_builder.publication import (
+    archive_release,
+    restore_release,
+    verify_manifest,
+    write_manifest,
+)
 from iptv_builder.quick_refresh import refresh
 from iptv_builder.site import stage_site
 
 
 class PublicationOptimizationTests(unittest.TestCase):
+    def test_manifest_artifacts_cover_non_playlist_files_and_verify(self):
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "root"
+            (root / "epg").mkdir(parents=True)
+            shutil.copy(source / "playlist.m3u", root / "playlist.m3u")
+            summary_body = b'{"channels": 1}\n'
+            (root / "build_summary.json").write_bytes(summary_body)
+            (root / "epg" / "guide.xml.gz").write_bytes(b"not-a-real-guide")
+            (root / "epg" / "guide-2026-12-26.xml.gz").write_bytes(b"day-guide")
+
+            manifest = write_manifest(root)
+            artifacts = manifest["artifacts"]
+            self.assertEqual(artifacts["build_summary.json"]["bytes"], len(summary_body))
+            self.assertEqual(artifacts["epg/guide.xml.gz"]["bytes"], len(b"not-a-real-guide"))
+            self.assertIn("epg/guide-2026-12-26.xml.gz", artifacts)
+            self.assertNotIn("channels", artifacts["epg/guide.xml.gz"])
+            verify_manifest(root)
+
+            # Tampering with an artifact body must be detected.
+            (root / "epg" / "guide.xml.gz").write_bytes(b"tampered!")
+            with self.assertRaises(ValueError):
+                verify_manifest(root)
+
+    def test_refresh_manifest_artifacts_recomputes_revision_after_staging(self):
+        from iptv_builder.publication import refresh_manifest_artifacts
+
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "site"
+            (root / "epg").mkdir(parents=True)
+            shutil.copy(source / "playlist.m3u", root / "playlist.m3u")
+            manifest = write_manifest(root)
+            self.assertNotIn("artifacts", manifest)
+
+            # Guide files are staged after the manifest was first written.
+            (root / "epg" / "guide.xml.gz").write_bytes(b"staged-guide")
+            refreshed = refresh_manifest_artifacts(root)
+            self.assertIsNotNone(refreshed)
+            self.assertIn("epg/guide.xml.gz", refreshed["artifacts"])
+            self.assertEqual(refreshed["files"], manifest["files"])
+            verify_manifest(root)
+
     def test_quick_refresh_and_pages_preserve_health_timestamp(self):
         source = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:

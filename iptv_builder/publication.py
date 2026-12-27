@@ -10,6 +10,43 @@ from .m3u import http_url, parse, validate_output
 from .privacy import guide_urls, public_channel, sensitive_url
 from .storage import atomic_write, compact_json_text, read_json
 
+# Non-playlist files that clients may skip re-downloading when their digest
+# is unchanged. They live in a separate top-level "artifacts" object so older
+# clients (which strictly validate the "files" names as *.m3u) keep working.
+ARTIFACT_FILES = (
+    "build_summary.json",
+    "playlist-version.json",
+    "epg/coverage.json",
+    "logos/manifest.json",
+)
+ARTIFACT_GLOBS = (
+    "epg/guide*.xml.gz",
+    "indian/guide*.xml.gz",
+    "eastasia/guide*.xml.gz",
+    "guide*.xml.gz",
+)
+_SAFE_ARTIFACT_PATH = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+
+
+def _collect_artifacts(root: Path) -> dict[str, dict]:
+    """Digest/size for every known non-playlist artifact present under root."""
+    candidates = set(ARTIFACT_FILES)
+    for pattern in ARTIFACT_GLOBS:
+        for path in root.glob(pattern):
+            if path.is_file():
+                candidates.add(path.relative_to(root).as_posix())
+    artifacts = {}
+    for relative in sorted(candidates):
+        path = root / relative
+        if not path.is_file() or path.is_symlink():
+            continue
+        body = path.read_bytes()
+        artifacts[relative] = {
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "bytes": len(body),
+        }
+    return artifacts
+
 
 def verify_files(files: dict[str, str]) -> None:
     for name, text in files.items():
@@ -43,8 +80,35 @@ def write_manifest(root: Path) -> dict:
             "channels": len(parse(body.decode("utf-8"))),
         }
     manifest = {"schema_version": 1, "files": files}
+    artifacts = _collect_artifacts(root)
+    if artifacts:
+        manifest["artifacts"] = artifacts
     manifest["revision"] = hashlib.sha256(compact_json_text(manifest).encode()).hexdigest()
     atomic_write(root / "publication.json", compact_json_text(manifest))
+    return manifest
+
+
+def refresh_manifest_artifacts(root: Path) -> dict | None:
+    """Recompute only the artifacts section (and revision) of a written manifest.
+
+    Pages staging adds guide files after the site manifest is first written;
+    this refreshes their digests in place and leaves the playlist "files"
+    section byte-identical. Returns None when there is no usable manifest.
+    """
+    path = root / "publication.json"
+    if not path.is_file():
+        return None
+    manifest = read_json(path)
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), dict):
+        return None
+    manifest.pop("revision", None)
+    artifacts = _collect_artifacts(root)
+    if artifacts:
+        manifest["artifacts"] = artifacts
+    else:
+        manifest.pop("artifacts", None)
+    manifest["revision"] = hashlib.sha256(compact_json_text(manifest).encode()).hexdigest()
+    atomic_write(path, compact_json_text(manifest))
     return manifest
 
 
@@ -60,6 +124,21 @@ def verify_manifest(root: Path) -> None:
             raise ValueError("Unsafe manifest filename")
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != info["sha256"]:
             raise ValueError(f"Publication checksum mismatch: {name}")
+    artifacts = manifest.get("artifacts")
+    if artifacts is not None:
+        if not isinstance(artifacts, dict):
+            raise ValueError("Invalid publication artifacts")
+        for relative, info in artifacts.items():
+            if not _SAFE_ARTIFACT_PATH.fullmatch(relative) or ".." in relative.split("/"):
+                raise ValueError("Unsafe publication artifact path")
+            if not isinstance(info, dict):
+                raise ValueError(f"Invalid publication artifact metadata: {relative}")
+            target = root / relative
+            if not target.is_file():
+                raise ValueError(f"Missing publication artifact: {relative}")
+            body = target.read_bytes()
+            if hashlib.sha256(body).hexdigest() != info.get("sha256") or len(body) != info.get("bytes"):
+                raise ValueError(f"Publication artifact checksum mismatch: {relative}")
 
 
 def category_changes(previous, current) -> dict:
