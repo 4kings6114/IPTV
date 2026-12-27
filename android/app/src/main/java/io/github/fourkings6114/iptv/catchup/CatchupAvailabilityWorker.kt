@@ -57,8 +57,9 @@ class CatchupAvailabilityWorker(
             return@withContext Result.success()
         }
 
+        // Pack-scoped lookup only: probing another pack's same-keyed channel could
+        // mark a replay ready that then fails to play from the queued pack.
         val channels = app.repository.loadCachedChannels(entry.packId)
-            .ifEmpty { app.repository.loadCachedChannels("full") }
         val channel = channels.firstOrNull { it.key == entry.channelKey }
             ?: return@withContext Result.retry()
         val programme = queuedProgramme.copy(channelIdKey = channel.epgLookupKeys().firstOrNull().orEmpty())

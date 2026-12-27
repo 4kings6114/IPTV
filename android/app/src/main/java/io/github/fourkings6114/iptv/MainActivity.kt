@@ -545,7 +545,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            LaunchedEffect(pendingChKey, state.allChannels) {
+            LaunchedEffect(
+                pendingChKey,
+                state.allChannels,
+                appUnlocked,
+                state.settings.appLockEnabled,
+                state.settings.hasParentalPin,
+            ) {
+                // App Lock: a deep link (widget shortcut/notification) must not launch
+                // the player over the lock gate. Keep the pending key until unlock.
+                if (state.settings.appLockEnabled && state.settings.hasParentalPin && !appUnlocked) {
+                    return@LaunchedEffect
+                }
                 val key = pendingChKey ?: return@LaunchedEffect
                 val ch = state.allChannels.firstOrNull { it.key == key } ?: return@LaunchedEffect
                 pendingDeepLinkChannelKey.value = null

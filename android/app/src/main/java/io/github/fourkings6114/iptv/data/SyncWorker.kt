@@ -26,6 +26,8 @@ import io.github.fourkings6114.iptv.R
 import io.github.fourkings6114.iptv.reminder.ReminderScheduler
 import io.github.fourkings6114.iptv.tv.TvHomeChannelPublisher
 import io.github.fourkings6114.iptv.widget.PinnedChannelsWidgetProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 class SyncWorker(
@@ -39,7 +41,7 @@ class SyncWorker(
         if (settings.pauseBgDuringPlayback && app.trafficGuard.isStreamingActive()) {
             return Result.retry()
         }
-        val pack = RepoCatalog.byId(settings.activePackId)
+        val pack = withContext(Dispatchers.IO) { app.repository.resolvePackSync(settings.activePackId) }
         val outcome = app.repository.syncPack(pack, forceEpg = false, forcePlaylist = true)
 
         // Refresh Home Screen Widget & Android TV Home Preview Row with latest live EPG
