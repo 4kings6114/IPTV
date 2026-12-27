@@ -1,5 +1,10 @@
 # 4Kings TV Desktop changelog
 
+## 2.1.0 — Windows release
+
+- Smarter sync: the TV guide is now fetched as small per-day files (yesterday through the day after tomorrow), each verified against the publication manifest (SHA-256) before use, and unchanged metadata (the build summary) is no longer re-downloaded on every launch. Any verification or network failure falls back to the previously downloaded data or the full guide automatically.
+- Includes all fixes from 2.0.0 (libVLC playback reliability, stream recorder packaging, Kalemeh mirrors, global-search layout).
+
 ## 1.19.0 — Windows release
 
 - Faster startup sync: the cached playlist is now verified against the publication manifest (SHA-256), so unchanged playlist files are no longer re-downloaded on every launch — only files whose content changed are fetched.
