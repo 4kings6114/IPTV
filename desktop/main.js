@@ -26,11 +26,16 @@ let activeStreamHeaders = {
 };
 let libVlcPlayer = null;
 let libVlcStatus = { available: false, reason: 'not-initialized' };
+let libVlcStatusRevision = 0;
 let libVlcIsPlaying = false;
 let libVlcPlayerPromise = null;
 let libVlcSurfaceVisible = false;
 let libVlcProgressReported = false;
 let libVlcRequestId = 0;
+let libVlcActiveAttemptId = '';
+let libVlcEventBinding = null;
+
+const LIBVLC_PLAYBACK_EVENTS = ['playing', 'paused', 'stopped', 'buffering', 'error', 'endReached'];
 
 const MEDIA_EXT_RE = /\.(m3u8?|ts|m4s|mp4|mkv|aac|mp3|vtt|key)(\?|#|$)/i;
 
@@ -111,9 +116,63 @@ function createTray() {
   return tray;
 }
 
+function libVlcStatusSnapshot() {
+  return {
+    ...libVlcStatus,
+    playing: libVlcIsPlaying,
+    attemptId: libVlcActiveAttemptId,
+    revision: libVlcStatusRevision,
+  };
+}
+
 function publishLibVlcStatus() {
+  libVlcStatusRevision++;
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('libvlc-engine-status', { ...libVlcStatus, playing: libVlcIsPlaying });
+    mainWindow.webContents.send('libvlc-engine-status', libVlcStatusSnapshot());
+  }
+}
+
+function unbindLibVlcEvents() {
+  const binding = libVlcEventBinding;
+  libVlcEventBinding = null;
+  libVlcActiveAttemptId = '';
+  if (binding) {
+    for (const { eventName, listener } of binding.listeners) {
+      try { binding.player.removeListener(eventName, listener); } catch (_) { /* player may be destroyed */ }
+    }
+  }
+}
+
+function bindLibVlcEvents(player, attemptId) {
+  unbindLibVlcEvents();
+  const id = String(attemptId || '');
+  const binding = { player, listeners: [] };
+  libVlcEventBinding = binding;
+  libVlcActiveAttemptId = id;
+
+  // Use the named events, rather than the addon's generic `event` event. VlcPlayer
+  // suppresses endReached during source changes on the named event; the generic
+  // event would bypass that grace period and could fail over a replacement stream.
+  for (const eventName of [...LIBVLC_PLAYBACK_EVENTS, 'timeChanged']) {
+    const listener = () => {
+      if (libVlcEventBinding !== binding || libVlcActiveAttemptId !== id) return;
+      if (eventName === 'timeChanged') {
+        if (libVlcProgressReported) return;
+        libVlcProgressReported = true;
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('libvlc-playback-event', { event: 'progress', attemptId: id });
+        }
+        return;
+      }
+      if (eventName === 'playing') libVlcIsPlaying = true;
+      if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('libvlc-playback-event', { event: eventName, attemptId: id });
+      }
+      publishLibVlcStatus();
+    };
+    binding.listeners.push({ eventName, listener });
+    player.on(eventName, listener);
   }
 }
 
@@ -193,26 +252,12 @@ async function createLibVlcPlayer() {
     libVlcPlayer = player;
     applyLibVlcSurfaceVisibility();
 
-    for (const eventName of ['playing', 'paused', 'stopped', 'buffering', 'error', 'endReached']) {
-      player.on(eventName, () => {
-        if (eventName === 'playing') libVlcIsPlaying = true;
-        if (['paused', 'stopped', 'error', 'endReached'].includes(eventName)) libVlcIsPlaying = false;
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('libvlc-playback-event', { event: eventName });
-        }
-      });
-    }
-    // libVLC reports "playing" as soon as a stream opens, even if no picture or sound ever follows.
-    // Only a moving clock proves playback; tell the page once per stream.
-    player.on('timeChanged', () => {
-      if (libVlcProgressReported) return;
-      libVlcProgressReported = true;
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('libvlc-playback-event', { event: 'progress' });
-      }
-    });
+    // Each source gets its own forwarding listener in libvlc-play. Removing the
+    // previous listener prevents an old source's late events from being tagged
+    // as the new channel or engine attempt.
     return player;
   } catch (error) {
+    unbindLibVlcEvents();
     try { if (player) player.destroy(); } catch (_) { /* best effort */ }
     libVlcPlayer = null;
     libVlcIsPlaying = false;
@@ -226,8 +271,10 @@ async function createLibVlcPlayer() {
 function stopLibVlcPlayback() {
   libVlcRequestId++;
   libVlcIsPlaying = false;
+  unbindLibVlcEvents();
   setLibVlcSurfaceVisible(false);
   if (libVlcPlayer) libVlcPlayer.stop();
+  publishLibVlcStatus();
 }
 
 function createWindow() {
@@ -324,6 +371,7 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   isQuitting = true;
+  unbindLibVlcEvents();
   try { if (libVlcPlayer) libVlcPlayer.destroy(); } catch (_) { /* best effort */ }
   libVlcPlayer = null;
   libVlcIsPlaying = false;
@@ -521,7 +569,7 @@ function cleanVlcHeader(value) {
 
 ipcMain.handle('get-libvlc-status', (event) => {
   if (!isTrustedRenderer(event)) return { available: false, reason: 'untrusted-renderer' };
-  return { ...libVlcStatus, playing: libVlcIsPlaying };
+  return libVlcStatusSnapshot();
 });
 
 // Network streams only: libVLC must never be handed a local file or capture device by a playlist.
@@ -531,6 +579,10 @@ ipcMain.handle('libvlc-play', async (event, payload = {}) => {
   if (!isTrustedRenderer(event)) return { ok: false, error: 'Untrusted renderer.' };
   if (!libVlcStatus.available) return { ok: false, error: 'Embedded libVLC is unavailable.' };
   const source = String(payload.url || '');
+  const attemptId = String(payload.attemptId || '');
+  if (!attemptId || attemptId.length > 128 || /[\x00-\x1f\x7f]/.test(attemptId)) {
+    return { ok: false, error: 'Invalid playback attempt.' };
+  }
   let parsed;
   try { parsed = new URL(source); } catch (_) { return { ok: false, error: 'Invalid stream URL.' }; }
   if (!LIBVLC_PROTOCOLS.includes(parsed.protocol)) return { ok: false, error: 'Unsupported stream URL.' };
@@ -547,9 +599,12 @@ ipcMain.handle('libvlc-play', async (event, payload = {}) => {
   try {
     libVlcIsPlaying = false;
     libVlcProgressReported = false;
+    bindLibVlcEvents(player, attemptId);
     player.setSource(source, { mediaOptions });
-    return { ok: true };
+    publishLibVlcStatus();
+    return { ok: true, attemptId };
   } catch (_) {
+    if (libVlcActiveAttemptId === attemptId) unbindLibVlcEvents();
     return { ok: false, error: 'libVLC could not open this source.' };
   }
 });

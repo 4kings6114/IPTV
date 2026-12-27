@@ -168,11 +168,20 @@ function createStreamRecorder({
     }
   }
 
-  function guardSize(state) {
-    if (state.bytes > state.maxBytes) {
-      return Object.assign(new Error('Recording exceeded the size cap.'), { code: 'ERR_REC_TOO_LARGE' });
+  async function writeBounded(state, buffer) {
+    const remaining = Math.max(0, state.maxBytes - state.bytes);
+    const exceedsCap = buffer.length > remaining;
+    const chunk = exceedsCap ? buffer.subarray(0, remaining) : buffer;
+    if (chunk.length) {
+      await state.write(chunk);
+      state.bytes += chunk.length;
     }
-    return null;
+    if (exceedsCap) {
+      const error = Object.assign(new Error('Recording exceeded the size cap.'), { code: 'ERR_REC_TOO_LARGE' });
+      await finish(state, { abortReason: 'too-large', error });
+      return false;
+    }
+    return true;
   }
 
   // A pending body read must not outlive a stop: race it against the abort
@@ -200,10 +209,8 @@ function createStreamRecorder({
         if (done) break;
         if (value && value.length) {
           const buffer = Buffer.from(value);
-          await state.write(buffer);
-          state.bytes += buffer.length;
-          const tooLarge = guardSize(state);
-          if (tooLarge) { await finish(state, { abortReason: 'too-large', error: tooLarge }); break; }
+          const keepWriting = await writeBounded(state, buffer);
+          if (!keepWriting) break;
           if (now() - state.startedAt >= state.maxDurationSec * 1000) { await finish(state, { abortReason: 'max-duration' }); break; }
         }
       }
@@ -238,17 +245,13 @@ function createStreamRecorder({
             if (done) break;
             if (value && value.length) {
               const buffer = Buffer.from(value);
-              await state.write(buffer);
-              state.bytes += buffer.length;
-              const tooLarge = guardSize(state);
-              if (tooLarge) { await finish(state, { abortReason: 'too-large', error: tooLarge }); break; }
+              const keepWriting = await writeBounded(state, buffer);
+              if (!keepWriting) break;
             }
           }
           downloaded += 1;
           if (now() - state.startedAt >= state.maxDurationSec * 1000) { await finish(state, { abortReason: 'max-duration' }); break; }
         }
-        const tooLarge = guardSize(state);
-        if (tooLarge) { await finish(state, { abortReason: 'too-large', error: tooLarge }); break; }
         if (state.finished) break;
         if (playlist.ended) { await finish(state, { abortReason: 'completed' }); break; }
         // Poll at the playlist pace; a quiet window never spins hot.

@@ -284,6 +284,7 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 "Name" => src.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Group, StringComparer.OrdinalIgnoreCase),
                 "GroupName" => src.OrderBy(c => c.Group, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase),
+                "HealthyFirst" => src.OrderBy(c => c.HasLastError),
                 _ => src
             };
         }

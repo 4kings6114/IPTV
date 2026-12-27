@@ -79,7 +79,7 @@ function playback(sources, playing = {}) {
   const channel = { key: 'a', sources: sources.map(url => ({ url })) };
   const context = {
     state: { lang: 'en', settings: { autoFailover: true }, playing: { channelKey: 'a', sourceIndex: 0, activeEngine: 'hls.js', failedSources: new Set(), startedAt: 0, reconnectsLeft: 0, ...playing } },
-    current: channel, nativeFallbackSources: new Set([0]), libVlcFallbackSources: new Set([0]), playbackRequestId: 7,
+    current: channel, nativeFallbackSources: new Set([0]), libVlcFallbackSources: new Set([0]), playbackRequestId: 7, playbackSourceGeneration: 0, activeLibVlcAttemptId: '',
     getChannelByKey: () => context.current,
     setTimeout: (fn, delay) => { log.timers.push({ fn, delay }); },
     playCurrentSource: ch => { log.played.push(ch.sources[context.state.playing.sourceIndex].url); },

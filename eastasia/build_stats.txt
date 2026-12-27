@@ -1,20 +1,20 @@
-OK: 227 channels
-Added: 0 | Removed: 0 | Unavailable links: 549
-URL changes: 7 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 351 | Cached successes: 288 | Dead backoff: 198
+OK: 246 channels
+Added: 0 | Removed: 0 | Unavailable links: 529
+URL changes: 8 | Quality up/down: 0/0 | Recovered: 1
+Checked now: 338 | Cached successes: 310 | Dead backoff: 192
 Retained unverified: 0
-Channels with manual alternative: 36
-Raw-IP published: 29 (http: 29)
-Without alternative: 191 (no candidate: 181 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 45/227 covered (19.8%) | Missing: 182 | Rewritten IDs: 16
-EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
-Source scores: 7 evaluated | watch=1 | prune-candidates=0
+Channels with manual alternative: 38
+Raw-IP published: 42 (http: 42)
+Without alternative: 208 (no candidate: 195 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 53/246 covered (21.5%) | Missing: 193 | Rewritten IDs: 24
+EPG suggestions: 4 pending manual aliases (e.g. KBS World (576p) → KBS.WORLD.HD.jp|KBS.World.hk)
+Source scores: 7 evaluated | watch=0 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  تایلند: 59
-  تایوان: 6
+  تایلند: 60
+  تایوان: 11
   مغولستان: 5
-  هنگ‌کنگ: 1
-  چین: 93
-  ژاپن: 11
-  کرهٔ جنوبی: 52
-Published: 2026-12-26T13:14:41.449158+00:00
+  هنگ‌کنگ: 10
+  چین: 95
+  ژاپن: 12
+  کرهٔ جنوبی: 53
+Published: 2026-12-25T13:08:26.665506+00:00
