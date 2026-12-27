@@ -5042,10 +5042,14 @@
     libVlcIsPlaying = false;
     libVlcMuted = !!el.video.muted;
     setActivePlaybackEngine('libvlc');
-    setLibVlcSurfaceActive(true);
     armLibVlcStartupWatchdog(channel, sourceIndex, requestId, 16000, attemptId);
     const headers = getEffectiveStreamHeaders(source);
-    window.desktopAPI.playLibVlc({ url, attemptId, userAgent: headers.userAgent, referer: headers.referer })
+    // Register the attempt in the main process before showing its native
+    // surface. Otherwise the surface guard can reject the first visibility
+    // command while libVLC is still initializing, leaving a black window.
+    const playRequest = window.desktopAPI.playLibVlc({ url, attemptId, userAgent: headers.userAgent, referer: headers.referer });
+    setLibVlcSurfaceActive(true, attemptId);
+    playRequest
       .then(result => {
         if (!isCurrentLibVlcAttempt(channel, sourceIndex, requestId, attemptId)) return;
         if (!result || !result.ok || (result.attemptId && result.attemptId !== attemptId)) {

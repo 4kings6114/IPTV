@@ -639,3 +639,44 @@ test('a fullscreen continuation cannot change the window after a newer play', as
   assert.equal(result.stale, true);
   assert.equal(harness.calls.some(call => call[0] === 'windowFullscreen' || call[0] === 'layout'), false);
 });
+
+test('a libVLC start registers its attempt before showing the native surface', async () => {
+  const from = app.indexOf('  function isCurrentLibVlcAttempt(');
+  const to = app.indexOf('  function tryLibVlcPlaybackFallback(', from);
+  assert.ok(from !== -1 && to !== -1);
+  const calls = [];
+  const channel = { key: 'one', sources: [{ url: 'https://media.example/live.m3u8' }] };
+  const context = {
+    playbackRequestId: 7,
+    libVlcAvailable: true,
+    libVlcAttemptCounter: 0,
+    activeLibVlcAttemptId: '',
+    lastLibVlcAttemptId: '',
+    libVlcIsPlaying: false,
+    libVlcMuted: false,
+    state: { playing: { activeEngine: '', channelKey: 'one', sourceIndex: 0 } },
+    el: { video: { muted: false }, volumeRange: { value: '40' } },
+    window: { desktopAPI: {
+      playLibVlc: payload => {
+        calls.push(`play:${payload.attemptId}`);
+        return Promise.resolve({ ok: true, attemptId: payload.attemptId });
+      },
+      controlLibVlc: () => Promise.resolve({ ok: true }),
+    } },
+    setActivePlaybackEngine(engine) { context.state.playing.activeEngine = engine; },
+    setLibVlcSurfaceActive(active, attemptId) { calls.push(`surface:${active}:${attemptId}`); },
+    armLibVlcStartupWatchdog() {},
+    getEffectiveStreamHeaders: () => ({}),
+    clearLibVlcStartupWatchdog() {},
+    tryNativePlaybackFallback: () => false,
+    failoverToNextMirror() {},
+    console: { warn() {} },
+  };
+  const start = vm.runInNewContext(`${app.slice(from, to)}; startEmbeddedLibVlc`, context);
+  assert.equal(start(channel, 0, channel.sources[0].url, 7), true);
+  assert.equal(calls.length, 2);
+  assert.match(calls[0], /^play:/);
+  assert.match(calls[1], /^surface:true:/);
+  assert.equal(calls[0].split(':')[1], calls[1].split(':')[2], 'surface and play use the same attempt');
+  await flushPlaybackPromises();
+});
