@@ -47,9 +47,9 @@ https://ncdn.telewebion.ir/mostanad/live/playlist.m3u8
 https://ncdn.telewebion.ir/nasim/live/playlist.m3u8
 #EXTINF:-1 group-title="فارسی - استانی و محلی" tvg-name="IRIB Ofogh" tvg-logo="https://i.imgur.com/fhqeYGb.png" tvg-id="OfoghTV.ir" tvg-chno="3" tvg-country="ir"  tvg-language="fa",IRIB Ofogh
 https://ncdn.telewebion.ir/ofogh/live/playlist.m3u8
-#EXTINF:-1 tvg-id="IRIBOmid.ir" tvg-logo="https://i.imgur.com/s9iUe1l.png" tvg-country="ir" tvg-language="fa" group-title="فارسی - استانی و محلی" x-original-tvg-id="IRIBOmid.ir@SD" tvg-chno="61",IRIB Omid (1082p)
-http://edge02.cdn.omxx.net/live/ir/ir/unit/irib_omid/index.m3u8
-#EXTINF:-1 group-title="فارسی - استانی و محلی" tvg-name="IRIB Pooya & Nahal" tvg-logo="https://i.imgur.com/hjeQUtg.png" tvg-id="PooyaTV.ir" tvg-chno="4" tvg-country="ir"  tvg-language="fa" tvg-quality="FHD",IRIB Pooya & Nahal
+#EXTINF:-1 group-title="فارسی - استانی و محلی" tvg-name="IRIB Omid" tvg-logo="https://i.imgur.com/s9iUe1l.png" tvg-id="IRIBOmid.ir" tvg-chno="61" tvg-country="ir"  tvg-language="fa",IRIB Omid
+https://ncdn.telewebion.ir/omid/live/playlist.m3u8
+#EXTINF:-1 group-title="فارسی - استانی و محلی" tvg-name="IRIB Pooya & Nahal" tvg-logo="https://i.imgur.com/hjeQUtg.png" tvg-id="PooyaTV.ir" tvg-chno="4" tvg-country="ir"  tvg-language="fa",IRIB Pooya & Nahal
 https://ncdn.telewebion.ir/pooya/live/playlist.m3u8
 #EXTINF:-1 tvg-id="SalamatTV.ir" tvg-logo="https://i.imgur.com/K0YUhne.png" tvg-language="fa" tvg-country="ir" group-title="فارسی - استانی و محلی" tvg-chno="5",IRIB Salamat (576p)
 https://live-aburayhan1104.telewebion.ir/ek/salamat/live/576p/index.m3u8
@@ -303,8 +303,8 @@ https://ip2stream.iranpress.com/hls/ip2.m3u8
 https://iranefardalive.com/stream/live.m3u8
 #EXTINF:-1 tvg-id="IranWire.us" tvg-name="IranWire" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/IranWire.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="391",IranWire | ایران‌وایر
 https://irwhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="KalemehTV.uk@SD" tvg-logo="https://i.imgur.com/RsKKULI.png" group-title="اخبار - فارسی" tvg-country="uk" tvg-language="fa" tvg-chno="392",Kalemeh TV
-https://klmhls.wns.live/hls/stream.m3u8
+#EXTINF:-1 tvg-id="KalemehTV.uk" tvg-name="Kalemeh TV" tvg-logo="https://i.imgur.com/RsKKULI.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="FHD" tvg-country="uk" tvg-chno="392",Kalemeh TV
+https://player.kalemeh.tv/live/ngrp:kalemeh_all/playlist.m3u8
 #EXTINF:-1 group-title="اخبار - فارسی" tvg-id="KayhanTV.af@SD" tvg-logo="https://i.imgur.com/2MDjU7x.png" tvg-country="af" tvg-language="ps" tvg-chno="393",Kayhan TV (720p)
 https://playout395.livestreamingcdn.com/live/Stream1/playlist.m3u8
 #EXTINF:-1 tvg-id="MelliGTV.us" tvg-name="MelliG TV" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/MelliGTV.us.png" group-title="اخبار - فارسی" tvg-language="fa" tvg-quality="HD" tvg-country="us" tvg-chno="394",MelliG TV | ملی‌گرا
