@@ -27,7 +27,7 @@ https://d2de7cj2i2iwkc.cloudfront.net/asianet/master.m3u8
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:asianetmovies.smil/chunklist_b1928000.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1296" tvg-logo="https://i.imgur.com/NwOQUDp.png" tvg-country="in" tvg-language="bho" x-original-tvg-id="B4UBhojpuri.in" tvg-chno="107" tvg-quality="HD",B4U Bhojpuri (576p)
 https://streams.tangotv.in/B4UBHOJPURI/ORIGIN/index.m3u8
-#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="B4U.KADAK.in" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-chno="108" tvg-quality="HD",B4U Kadak (576p)
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1295" tvg-logo="https://dtil.tmsimg.com/assets/s142695_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UKadak.in" tvg-chno="108" tvg-quality="HD",B4U Kadak (576p)
 https://streams.tangotv.in/B4UKADAK/ORIGIN/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="B4U.Movies.in" tvg-logo="https://dtil.tmsimg.com/assets/s140063_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="B4UMovies.in" tvg-chno="109" tvg-quality="HD",B4U Movies (576p)
 https://streams.tangotv.in/B4UMOVIES/ORIGIN/index.m3u8
@@ -137,7 +137,7 @@ https://cdn.pishow.tv/ott/live/1073/master.m3u8
 https://livestream.rajtv.tv/hlslive/Admin/px08241087/live/Raj_Musix/master_1.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="3359" tvg-logo="https://i.imgur.com/N6tKUZv.png" tvg-country="in" tvg-language="tam" x-original-tvg-id="SanaPlus.in" tvg-chno="233" tvg-quality="FHD",Sana Plus (1080p)
 https://mumbai-edge.smartplaytv.in/SanaPlusHD/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="SANGEET.BANGLA.in" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00211H7T.png?lock=720x540" tvg-country="in" tvg-language="ben" x-original-tvg-id="SangeetBangla.in" tvg-chno="234" tvg-quality="SD",Sangeet Bangla (720p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="740" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG00211H7T.png?lock=720x540" tvg-country="in" tvg-language="ben" x-original-tvg-id="SangeetBangla.in" tvg-chno="234" tvg-quality="SD",Sangeet Bangla (720p)
 https://cdn.pishow.tv/ott/live/1143/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Sangeet.Bhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="SangeetBhojpuri.in" tvg-chno="235" tvg-quality="HD",Sangeet Bhojpuri (576p)
 https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8

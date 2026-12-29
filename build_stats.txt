@@ -1,34 +1,34 @@
-OK: 4616 channels
-Added: 6 | Removed: 198 | Unavailable links: 2735
-URL changes: 245 | Quality up/down: 8/9 | Recovered: 37
-Checked now: 2574 | Cached successes: 5499 | Dead backoff: 1624
-Retained unverified: 117
-Channels with manual alternative: 994
-Raw-IP published: 577 (http: 577)
-Geo probe: 354 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 317
-Without alternative: 4651 (no candidate: 4112 | no healthy candidate: 420 | candidate taken: 2 | primary unhealthy: 117)
+OK: 5240 channels
+Added: 709 | Removed: 118 | Unavailable links: 2698
+URL changes: 257 | Quality up/down: 26/38 | Recovered: 36
+Checked now: 8397 | Cached successes: 207 | Dead backoff: 1106
+Retained unverified: 50
+Channels with manual alternative: 989
+Raw-IP published: 508 (http: 508)
+Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
+Without alternative: 4604 (no candidate: 4146 | no healthy candidate: 406 | candidate taken: 2 | primary unhealthy: 50)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 117 published links failing now — 1001 Noites (720p) (http_error), A1 (576p) (http_error), Acasa (576p) (http_error)
-EPG: 2019/4616 covered (43.7%) | Missing: 2597 | Rewritten IDs: 615
-EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
+At risk: 49 published links failing now — 24 Horas [CL] (1080p) (http_error), Alma TV (timeout), AM Canal (http_error)
+EPG: 2255/5240 covered (43.0%) | Missing: 2985 | Rewritten IDs: 698
+EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 465032|465158)
 Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - استانی و محلی: 65
-  فارسی - فیلم و سریال: 62
+  فارسی - فیلم و سریال: 61
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 313
-  ورزشی: 221
-  esport -poker: 13
-  موزیک انگلیسی و سایر: 393
-  موزیک راک و کلاسیک: 100
-  فیلم وسریال انگلیسی-سایر: 424
-  فیلم اکشن: 15
+  اخبار انگلیسی و سایر زبان‌ها: 318
+  ورزشی: 223
+  esport -poker: 16
+  موزیک انگلیسی و سایر: 402
+  موزیک راک و کلاسیک: 112
+  فیلم وسریال انگلیسی-سایر: 496
+  فیلم اکشن: 22
   فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2453
-  کارتون انگلیسی و سایر: 197
-  مستند وعلمی انگلیسی-سایر زبان ها: 173
-  سبک زندگی، آشپزی و سفر: 126
-  حیوانات و طبیعت: 13
-Published: 2026-12-28T11:01:17.750777+00:00
+  سرگرمی انگلیسی و سایر: 2929
+  کارتون انگلیسی و سایر: 202
+  مستند وعلمی انگلیسی-سایر زبان ها: 189
+  سبک زندگی، آشپزی و سفر: 135
+  حیوانات و طبیعت: 22
+Published: 2026-12-29T00:08:24.616860+00:00
