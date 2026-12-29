@@ -4,6 +4,6 @@
   "private": true,
   "description": "Dev-only DOM regression test runner dependency (never shipped at runtime).",
   "devDependencies": {
-    "jsdom": "31.0.1"
+    "jsdom": "31.3.0"
   }
 }
