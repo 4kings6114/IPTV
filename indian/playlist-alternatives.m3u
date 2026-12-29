@@ -74,7 +74,7 @@ https://streams2.sofast.tv/umaxx/v1/0196d96223231ea506ec2e7986613e/0196d96312d71
 https://lamhas.net/bollywoodmasala/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3029" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/bollywoodmasala.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="BollywoodMasala.in" tvg-name="Bollywood Masala (1080p) [جایگزین]" tvg-chno="113",Bollywood Masala (1080p) [جایگزین]
 https://streams2.sofast.tv/vglive-sk-373192/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-logo="https://britasia.tv/wp-content/uploads/2023/11/batv-all-in-one.gif" tvg-chno="210",Brit Asia TV (1080p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-logo="https://britasia.tv/wp-content/uploads/2023/11/batv-all-in-one.gif" tvg-id="BritAsiaTV.uk@HD" tvg-chno="210",Brit Asia TV (1080p)
 https://hls.autopo.st/hls/britasiatv/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="DHOOM.MUSIC.in" tvg-logo="https://dtil.tmsimg.com/assets/s142882_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="ben" x-original-tvg-id="DhoomMusic.in" tvg-chno="211",Dhoom Music (576p)
 https://mumt06.tangotv.in/qYyB8fXVDHOOMMUSIC/index.m3u8
@@ -100,7 +100,7 @@ https://d1z9okhs5q5o80.cloudfront.net/e8903f8e970841deb594cc7c7f11bc8a/etv6N316.
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="565" tvg-logo="https://etvcoin.s3.ap-south-1.amazonaws.com/uploads/channellogo1787822939Music-Logo-100x100-P.png" tvg-country="in" tvg-language="tel" x-original-tvg-id="ETVMusic.in" tvg-chno="214",ETV Music (1080p)
 https://cc-szivnms4rlah6.akamaized.net/WWBI/Amagi/ETV_Music_IN/playlist.m3u8
 #EXTINF:-1 tvg-id="ETVMusic.in" tvg-logo="https://etvcoin.s3.ap-south-1.amazonaws.com/uploads/channellogo1787822939Music-Logo-100x100-P.png" group-title="موزیک هندی" tvg-country="in" tvg-language="tel" tvg-name="ETV Music (480p) [جایگزین]" tvg-chno="214",ETV Music (480p) [جایگزین]
-https://d3q3jhzdhmsx48.cloudfront.net/78e9244a64104ef48987207cea0cf20b/index.m3u8
+https://diy3vq1irs76a.cloudfront.net/78e9244a64104ef48987207cea0cf20b/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Goldmines.in" tvg-logo="https://dtil.tmsimg.com/assets/s143087_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="116",Goldmines (576p)
 https://mumt04.tangotv.in/m18aqlK4GOLDMINES/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Goldmines.in" tvg-logo="https://dtil.tmsimg.com/assets/s143087_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-name="Goldmines (576p) [جایگزین]" tvg-chno="116",Goldmines (576p) [جایگزین]
@@ -277,8 +277,6 @@ https://cc-yw7ztecy8do3q.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da6
 https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="SteelbirdMusic.in" tvg-logo="https://i.imgur.com/Egijzx3.png" tvg-country="in" tvg-language="hi" tvg-chno="237",Steelbird Music (720p) [Not 24/7]
 https://cdn2.in/SteelbirdMusicTVhls/live.m3u8
-#EXTINF:-1 tvg-id="SteelbirdMusic.in" tvg-logo="https://i.imgur.com/Egijzx3.png" group-title="موزیک هندی" tvg-country="in" tvg-language="hi" tvg-name="Steelbird Music (720p) [جایگزین]" tvg-chno="237",Steelbird Music (720p) [جایگزین]
-http://cdn25.live247stream.com/steelbirdmusic/tv/playlist.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1274" tvg-logo="https://i.imgur.com/yOPB7JB.png" tvg-country="in" tvg-language="tel" x-original-tvg-id="StudioOnePlus.in" tvg-chno="143",Studio One + (576p)
 https://mumt04.tangotv.in/m18aqlK4STUDIOONEPLUS/index.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1274" tvg-logo="https://i.imgur.com/yOPB7JB.png" tvg-country="in" tvg-language="tel" x-original-tvg-id="StudioOnePlus.in" tvg-name="Studio One + (720p) [جایگزین]" tvg-chno="143",Studio One + (720p) [جایگزین]
@@ -336,6 +334,6 @@ http://103.175.73.12:8080/live/270/270_0.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Zingabad.in" tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yupptvnew/content/common/logos/channel/logos/zingabad.png" tvg-country="in" tvg-language="hi" tvg-chno="248",Zingabad (1080p)
 https://stream.ottlive.co.in/zingabad/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="ZOOM.in" tvg-logo="https://dtil.tmsimg.com/assets/s157600_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="Zoom.in" tvg-chno="249",Zoom (576p)
+https://mumbai-edge.smartplaytv.in/Zoom/index.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="ZOOM.in" tvg-logo="https://dtil.tmsimg.com/assets/s157600_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="Zoom.in" tvg-name="Zoom (576p) [جایگزین]" tvg-chno="249",Zoom (576p) [جایگزین]
 https://d2esfk1pb9cdob.cloudfront.net/master.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="ZOOM.in" tvg-logo="https://dtil.tmsimg.com/assets/s157600_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="Zoom.in" tvg-name="Zoom (720p) [جایگزین]" tvg-chno="249",Zoom (720p) [جایگزین]
-https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8

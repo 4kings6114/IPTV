@@ -43,7 +43,7 @@ https://jmp2.uk/stvp-IN4000600Q
 https://streams2.sofast.tv/umaxx/v1/0196d96223231ea506ec2e7986613e/0196d96312d71ebd416a37ff7b3317/playlist.m3u8
 #EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="3029" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/bollywoodmasala.png" tvg-country="in" tvg-language="hi" x-original-tvg-id="BollywoodMasala.in" tvg-chno="113" tvg-quality="FHD",Bollywood Masala (1080p)
 https://lamhas.net/bollywoodmasala/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-logo="https://britasia.tv/wp-content/uploads/2023/11/batv-all-in-one.gif" tvg-chno="210" tvg-quality="FHD",Brit Asia TV (1080p)
+#EXTINF:-1 group-title="موزیک هندی" tvg-logo="https://britasia.tv/wp-content/uploads/2023/11/batv-all-in-one.gif" tvg-id="BritAsiaTV.uk@HD" tvg-chno="210" tvg-quality="FHD",Brit Asia TV (1080p)
 https://hls.autopo.st/hls/britasiatv/index.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="DHOOM.MUSIC.in" tvg-logo="https://dtil.tmsimg.com/assets/s142882_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="ben" x-original-tvg-id="DhoomMusic.in" tvg-chno="211",Dhoom Music (576p)
 https://mumt06.tangotv.in/qYyB8fXVDHOOMMUSIC/index.m3u8
@@ -197,5 +197,5 @@ https://server.zillarbarta.com/zbmusic/index.m3u8
 http://103.175.73.12:8080/live/270/270_0.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Zingabad.in" tvg-logo="https://d229kpbsb5jevy.cloudfront.net/yupptvnew/content/common/logos/channel/logos/zingabad.png" tvg-country="in" tvg-language="hi" tvg-chno="248" tvg-quality="FHD",Zingabad (1080p)
 https://stream.ottlive.co.in/zingabad/index.m3u8
-#EXTINF:-1 group-title="موزیک هندی" tvg-id="ZOOM.in" tvg-logo="https://dtil.tmsimg.com/assets/s157600_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="Zoom.in" tvg-chno="249" tvg-quality="HD",Zoom (576p)
-https://d2esfk1pb9cdob.cloudfront.net/master.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="ZOOM.in" tvg-logo="https://dtil.tmsimg.com/assets/s157600_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" x-original-tvg-id="Zoom.in" tvg-chno="249",Zoom (576p)
+https://mumbai-edge.smartplaytv.in/Zoom/index.m3u8

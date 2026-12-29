@@ -1,15 +1,15 @@
-OK: 5232 channels
-Added: 0 | Removed: 22 | Unavailable links: 2667
-URL changes: 229 | Quality up/down: 1/4 | Recovered: 37
-Checked now: 1259 | Cached successes: 6706 | Dead backoff: 1714
-Retained unverified: 19
-Channels with manual alternative: 1003
-Raw-IP published: 504 (http: 504)
+OK: 5254 channels
+Added: 0 | Removed: 7 | Unavailable links: 2635
+URL changes: 278 | Quality up/down: 0/2 | Recovered: 44
+Checked now: 1975 | Cached successes: 6159 | Dead backoff: 1581
+Retained unverified: 18
+Channels with manual alternative: 1012
+Raw-IP published: 501 (http: 501)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4567 (no candidate: 4152 | no healthy candidate: 394 | candidate taken: 2 | primary unhealthy: 19)
+Without alternative: 4593 (no candidate: 4183 | no healthy candidate: 390 | candidate taken: 2 | primary unhealthy: 18)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 19 published links failing now — Atlantis Radio TV (720p) (http_error), Canal 10 Durango (1080p) (http_error), Chiloe Red 25 (720p) (http_error)
-EPG: 2193/5232 covered (41.9%) | Missing: 3039 | Rewritten IDs: 718
+At risk: 17 published links failing now — ChileVision (1080p) (timeout), Esport3 (1080p) (restricted), Halom TV (invalid)
+EPG: 2353/5254 covered (44.8%) | Missing: 2901 | Rewritten IDs: 734
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
@@ -21,14 +21,14 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   اخبار انگلیسی و سایر زبان‌ها: 317
   ورزشی: 223
   esport -poker: 18
-  موزیک انگلیسی و سایر: 401
-  موزیک راک و کلاسیک: 114
-  فیلم وسریال انگلیسی-سایر: 496
-  فیلم اکشن: 22
-  فیلم ترسناک: 6
-  سرگرمی انگلیسی و سایر: 2922
-  کارتون انگلیسی و سایر: 200
+  موزیک انگلیسی و سایر: 405
+  موزیک راک و کلاسیک: 115
+  فیلم وسریال انگلیسی-سایر: 492
+  فیلم اکشن: 23
+  فیلم ترسناک: 5
+  سرگرمی انگلیسی و سایر: 2942
+  کارتون انگلیسی و سایر: 201
   مستند وعلمی انگلیسی-سایر زبان ها: 188
   سبک زندگی، آشپزی و سفر: 134
   حیوانات و طبیعت: 22
-Published: 2026-12-29T10:39:33.845415+00:00
+Published: 2026-12-29T21:47:17.128089+00:00

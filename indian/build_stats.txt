@@ -1,14 +1,15 @@
 OK: 100 channels
-Added: 0 | Removed: 0 | Unavailable links: 17
-URL changes: 0 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 7 | Cached successes: 157 | Dead backoff: 14
-Retained unverified: 0
-Channels with manual alternative: 66
+Added: 0 | Removed: 1 | Unavailable links: 18
+URL changes: 1 | Quality up/down: 0/0 | Recovered: 0
+Checked now: 10 | Cached successes: 155 | Dead backoff: 13
+Retained unverified: 1
+Channels with manual alternative: 65
 Raw-IP published: 4 (http: 4)
-Without alternative: 34 (no candidate: 26 | no healthy candidate: 8 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 64/100 covered (64.0%) | Missing: 36 | Rewritten IDs: 57
+Without alternative: 35 (no candidate: 26 | no healthy candidate: 8 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — Steelbird Music (720p) [Not 24/7] (http_error)
+EPG: 66/100 covered (66.0%) | Missing: 34 | Rewritten IDs: 57
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فیلم هندی و بالیوود: 51
   موزیک هندی: 49
-Published: 2026-12-29T10:39:33.822303+00:00
+Published: 2026-12-29T21:47:17.141811+00:00
