@@ -250,9 +250,8 @@ https://mumt05.tangotv.in/87NeALx2SANGEETBANGLA/index.m3u8
 https://cdn.pishow.tv/ott/live/1143/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="Sangeet.Bhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="SangeetBhojpuri.in" tvg-chno="235",Sangeet Bhojpuri (576p)
 https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8
-#EXTINF:-1 tvg-id="SangeetBhojpuri.in@SD" tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" group-title="موزیک هندی" tvg-name="Sangeet Bhojpuri (576p) [جایگزین]" tvg-chno="235",Sangeet Bhojpuri (576p) [جایگزین]
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36
-https://fta.ektv.in/live/349/master.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F147.0.0.0+Safari%2F537.36
+#EXTINF:-1 tvg-id="SangeetBhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" group-title="موزیک هندی" tvg-country="in" tvg-language="bho" tvg-name="Sangeet Bhojpuri (480p) [جایگزین]" tvg-chno="235",Sangeet Bhojpuri (480p) [جایگزین]
+https://cdn.pishow.tv/ott/live/1293/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="735" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Sangeet_Marathi.png" tvg-country="in" tvg-language="mar" x-original-tvg-id="SangeetMarathi.in" tvg-chno="236",Sangeet Marathi (720p)
 https://cdn.pishow.tv/ott/live/1229/master.m3u8
 #EXTINF:-1 group-title="موزیک هندی" tvg-id="735" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Sangeet_Marathi.png" tvg-country="in" tvg-language="mar" x-original-tvg-id="SangeetMarathi.in" tvg-name="Sangeet Marathi (576p) [جایگزین]" tvg-chno="236",Sangeet Marathi (576p) [جایگزین]

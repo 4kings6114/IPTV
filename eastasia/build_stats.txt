@@ -1,21 +1,21 @@
-OK: 229 channels
-Added: 0 | Removed: 2 | Unavailable links: 549
-URL changes: 8 | Quality up/down: 0/0 | Recovered: 0
-Checked now: 710 | Cached successes: 3 | Dead backoff: 126
-Retained unverified: 2
-Channels with manual alternative: 38
+OK: 230 channels
+Added: 0 | Removed: 1 | Unavailable links: 546
+URL changes: 8 | Quality up/down: 0/0 | Recovered: 3
+Checked now: 352 | Cached successes: 281 | Dead backoff: 205
+Retained unverified: 1
+Channels with manual alternative: 39
 Raw-IP published: 29 (http: 29)
-Without alternative: 191 (no candidate: 178 | no healthy candidate: 11 | candidate taken: 0 | primary unhealthy: 2)
-At risk: 2 published links failing now — Baan Baan TV 73 (http_error), Taiwan Indigenous TV (720p) (timeout)
-EPG: 42/229 covered (18.3%) | Missing: 187 | Rewritten IDs: 17
-EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
+Without alternative: 191 (no candidate: 180 | no healthy candidate: 10 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — HLAJ-DTV (352p) (http_error)
+EPG: 41/230 covered (17.8%) | Missing: 189 | Rewritten IDs: 17
+EPG suggestions: 4 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.fr@SD)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  تایلند: 59
+  تایلند: 58
   تایوان: 6
   مغولستان: 5
   هنگ‌کنگ: 2
-  چین: 93
+  چین: 95
   ژاپن: 11
   کرهٔ جنوبی: 53
-Published: 2026-12-29T00:08:24.590728+00:00
+Published: 2026-12-29T10:39:33.795670+00:00

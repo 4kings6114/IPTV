@@ -1,16 +1,16 @@
-OK: 5240 channels
-Added: 709 | Removed: 118 | Unavailable links: 2698
-URL changes: 257 | Quality up/down: 26/38 | Recovered: 36
-Checked now: 8397 | Cached successes: 207 | Dead backoff: 1106
-Retained unverified: 50
-Channels with manual alternative: 989
-Raw-IP published: 508 (http: 508)
+OK: 5232 channels
+Added: 0 | Removed: 22 | Unavailable links: 2667
+URL changes: 229 | Quality up/down: 1/4 | Recovered: 37
+Checked now: 1259 | Cached successes: 6706 | Dead backoff: 1714
+Retained unverified: 19
+Channels with manual alternative: 1003
+Raw-IP published: 504 (http: 504)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4604 (no candidate: 4146 | no healthy candidate: 406 | candidate taken: 2 | primary unhealthy: 50)
+Without alternative: 4567 (no candidate: 4152 | no healthy candidate: 394 | candidate taken: 2 | primary unhealthy: 19)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 49 published links failing now — 24 Horas [CL] (1080p) (http_error), Alma TV (timeout), AM Canal (http_error)
-EPG: 2255/5240 covered (43.0%) | Missing: 2985 | Rewritten IDs: 698
-EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 465032|465158)
+At risk: 19 published links failing now — Atlantis Radio TV (720p) (http_error), Canal 10 Durango (1080p) (http_error), Chiloe Red 25 (720p) (http_error)
+EPG: 2193/5232 covered (41.9%) | Missing: 3039 | Rewritten IDs: 718
+EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
 Stable list: 0 channels (uptime ≥90% over ≥7 days)
@@ -18,17 +18,17 @@ Stable list: 0 channels (uptime ≥90% over ≥7 days)
   فارسی - فیلم و سریال: 61
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 318
+  اخبار انگلیسی و سایر زبان‌ها: 317
   ورزشی: 223
-  esport -poker: 16
-  موزیک انگلیسی و سایر: 402
-  موزیک راک و کلاسیک: 112
+  esport -poker: 18
+  موزیک انگلیسی و سایر: 401
+  موزیک راک و کلاسیک: 114
   فیلم وسریال انگلیسی-سایر: 496
   فیلم اکشن: 22
-  فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2929
-  کارتون انگلیسی و سایر: 202
-  مستند وعلمی انگلیسی-سایر زبان ها: 189
-  سبک زندگی، آشپزی و سفر: 135
+  فیلم ترسناک: 6
+  سرگرمی انگلیسی و سایر: 2922
+  کارتون انگلیسی و سایر: 200
+  مستند وعلمی انگلیسی-سایر زبان ها: 188
+  سبک زندگی، آشپزی و سفر: 134
   حیوانات و طبیعت: 22
-Published: 2026-12-29T00:08:24.616860+00:00
+Published: 2026-12-29T10:39:33.845415+00:00
