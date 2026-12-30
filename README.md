@@ -19,7 +19,6 @@
 - [نسخه‌های منتشرشده (Releases)](#نسخههای-منتشرشده-releases)
 - [اپ اندروید: 4Kings TV](#اپ-اندروید-4kings-tv)
 - [اپ دسکتاپ ویندوز: 4Kings TV Desktop](#اپ-دسکتاپ-windows-4kings-tv-desktop)
-- [اپ بومی WPF ویندوز](#اپ-بومی-wpf-ویندوز)
 - [بات تلگرام محلی (اختیاری)](#بات-تلگرام-محلی-اختیاری)
 - [استفاده از پلی‌لیست‌ها](#استفاده-از-پلیلیستها)
 - [پلی‌لیست مستقل هندی](#پلیلیست-مستقل-هندی)
@@ -44,7 +43,7 @@
 | --- | --- | --- |
 | **سازندهٔ پلی‌لیست** (`build_playlist.py`, `iptv_builder/`) | دریافت فهرست‌های عمومی و ورودی‌های دستی، پاک‌سازی و دسته‌بندی کانال‌ها، بررسی سلامت لینک‌ها و ساخت خروجی‌ها | ورودی‌هایی مانند `config.json` و `manual.m3u`؛ خروجی‌های M3U، داده‌های EPG و گزارش‌ها |
 | **اپ Android — 4Kings TV** (`android/`) | پلیر بومی برای موبایل، تبلت و Android TV؛ می‌تواند از خروجی‌های پروژه و منابع دلخواه کاربر استفاده کند | M3U/M3U8 و XMLTV؛ جزئیات استفاده و قابلیت‌ها در [راهنمای فارسی اپ](android/README.fa.md) |
-| **اپ Windows — Electron و WPF** (`desktop/`, `desktop-wpf/`) | دو پلیر دسکتاپ مستقل: Electron برای تجربهٔ چندسکویی و WPF بومی برای Windows | راهنمای Electron در [desktop/README.md](desktop/README.md)، راهنمای WPF در [desktop-wpf/README.md](desktop-wpf/README.md)؛ ساخت‌ها در workflowهای جداگانهٔ Windows |
+| **اپ Windows — Electron** (`desktop/`) | پلیر دسکتاپ Electron برای Windows | راهنما و ساخت در [desktop/README.md](desktop/README.md) و workflow ویندوز (`desktop-windows.yml`) |
 | **GitHub Actions** (`.github/workflows/`) | زمان‌بندی ساخت و انتشار پلی‌لیست، اجرای تست‌های Python، ساخت/آزمون APK اندروید و ساخت برنامه‌های Windows | workflowهای جداگانه؛ ساخت برنامه به معنی تضمین پخش همهٔ منابع نیست |
 | **بات محلی اختیاری** (`local_bot/`) | نمایش گزارش انتشارها روی رایانهٔ کاربر؛ فقط‌خواندنی و مستقل از ساخت | راهنما در [README بات محلی](local_bot/README.fa.md) |
 
@@ -55,7 +54,6 @@
 نسخه‌های هر برنامه صفحهٔ جدا دارند: [ویندوز](https://github.com/4kings6114/IPTV/releases?q=Windows&expanded=true) و [اندروید](https://github.com/4kings6114/IPTV/releases?q=Android&expanded=true). انتشار Android با تگ‌های `vX.Y.Z` و Desktop با تگ‌های `desktop-vX.Y.Z` انجام می‌شود؛ این دو روند مستقل‌اند. برچسب «Latest» گیت‌هاب همیشه برای Android است، چون به‌روزرسانی درون‌برنامه‌ای اندروید نسخهٔ تازه را از آن پیدا می‌کند.
 
 - **Electron Desktop:** نسخهٔ پایدار فعلی `1.16.0` است؛ نصب‌کنندهٔ Windows، ZIP و checksum در [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.16.0) قرار دارند.
-- **WPF Desktop:** کد و راهنمای نصب در `desktop-wpf/` است؛ برای فایل‌های انتشار به صفحهٔ Releases و workflow اختصاصی آن مراجعه کنید.
 - **Android:** APKها و checksumها در [صفحهٔ نسخه‌های اندروید](https://github.com/4kings6114/IPTV/releases?q=Android&expanded=true) هستند؛ راهنمای flavorها، نصب و امضا در [راهنمای فارسی Android](android/README.fa.md) آمده است.
 
 پیش از نصب، checksum هر فایل را با `SHA256SUMS.txt` همان انتشار مقایسه کنید. قابلیت‌های هر نسخه و فایل‌های قابل‌دریافت را در متن صفحهٔ Release ببینید؛ ساخت CI به‌تنهایی تضمین پخش همهٔ منابع نیست.
@@ -67,7 +65,7 @@
 - [صفحهٔ انتشار Desktop](https://github.com/4kings6114/IPTV/releases/tag/desktop-v1.16.0)
 - [راهنمای دسکتاپ](desktop/README.md)
 - پلی‌لیست‌های مخزن از GitHub Pages و GitHub Raw به‌عنوان مسیر جایگزین دریافت می‌شوند؛ خود ویدئو از میزبان استریم منبع می‌آید و دسترس‌پذیری آن تضمین نمی‌شود.
-- راهنما: [desktop/README.md](desktop/README.md). نسخهٔ WPF مستقل است و راهنمای جداگانه دارد.
+- راهنما: [desktop/README.md](desktop/README.md).
 
 ## اپ اندروید: 4Kings TV
 
@@ -85,10 +83,6 @@
 - اگر کلید امضای دائمی در Secrets مخزن تنظیم نشده باشد، CI از کلید موقت استفاده می‌کند؛ نصب نسخهٔ جدید روی نسخهٔ CI قبلی ممکن است به حذف نسخهٔ قبلی نیاز داشته باشد. راهنمای امضای دائمی و نصب در [مستندات کامل اپ](android/README.fa.md) است. کلید امضا یا رمز آن را در مخزن یا چت قرار ندهید.
 
 برای مرور فهرست قابلیت‌ها، راهنمای نصب و نکات امضا، از [راهنمای کامل فارسی 4Kings TV](android/README.fa.md) شروع کنید. ادعاهای قابلیت در آن فایل، مستندات پروژه‌اند و به‌تنهایی اثبات انتشار یا آزمون همهٔ مسیرهای پخش نیستند.
-
-## اپ بومی WPF ویندوز
-
-نسخهٔ بومی WPF در مسیر `desktop-wpf/` مستقل از پلیر Electron است و مستندات قابلیت‌ها و نصب آن در [desktop-wpf/README.md](desktop-wpf/README.md) آمده است. ساخت Windows آن در workflow جداگانهٔ [desktop-wpf-windows.yml](.github/workflows/desktop-wpf-windows.yml) انجام می‌شود؛ فایل‌های نسخهٔ جاری را از صفحهٔ Releases یا artifact همان اجرای Actions دریافت کنید.
 
 ## بات تلگرام محلی (اختیاری)
 
