@@ -1,0 +1,25 @@
+[package]
+name = "fourkings-tv-rust"
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "4Kings TV Desktop (Rust) - Phase 0b GUI spike: Tauri shell with real libmpv/libVLC native video surfaces on Windows."
+
+[lib]
+name = "fourkings_tv_rust_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+raw-window-handle = "0.6"
+fourkings-core = { path = "../crates/core" }
+fourkings-playback = { path = "../crates/playback" }
+
+# This package is intentionally its own Cargo workspace: it is a Windows GUI
+# shell built separately (see .github/workflows/desktop-rust-phase0b.yml),
+# while the phase-0 pure-Rust workspace stays GUI-free and CI-testable
+# everywhere.
+[workspace]

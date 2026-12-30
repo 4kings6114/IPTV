@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4Kings TV Desktop (Rust) — Phase 0b</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="stage">
+    <header class="toolbar">
+      <div class="brand">4Kings TV <span class="badge" dir="ltr">Rust · Phase 0b</span></div>
+      <input id="urlInput" type="url" dir="ltr" spellcheck="false" autocomplete="off"
+             value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+      <select id="engineSelect" title="موتور پخش">
+        <option value="auto">خودکار</option>
+        <option value="mpv" selected>libmpv</option>
+        <option value="vlc">libVLC</option>
+      </select>
+      <button id="playBtn" class="primary">▶ پخش</button>
+      <button id="switchBtn">تعویض موتور</button>
+      <button id="stopBtn">توقف</button>
+      <button id="fsBtn">تمام‌صفحه</button>
+    </header>
+    <div class="presets">
+      <span class="presets-label">نمونه‌ها:</span>
+      <button data-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">HLS ‏(Mux)</button>
+      <button data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">MP4 ‏(BigBuckBunny)</button>
+      <span id="status" class="status">آماده — یک نمونه را انتخاب و «پخش» را بزن.</span>
+    </div>
+    <div id="videoHost" class="video-host">
+      <div class="host-hint">تصویر ویدئو اینجا نمایش داده می‌شود (سطح بومی ویندوز، بدون کپی فریم)</div>
+    </div>
+  </div>
+  <script src="./main.js"></script>
+</body>
+</html>

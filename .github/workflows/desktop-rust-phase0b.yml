@@ -1,0 +1,167 @@
+name: Desktop Rust Phase 0b (GUI test build)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/b72bfc5f-iptv
+    paths:
+      - "desktop-rust/src-tauri/**"
+      - "desktop-rust/web/**"
+      - "desktop-rust/Cargo.toml"
+      - "desktop/scripts/stage-vlc-runtime.ps1"
+      - ".github/workflows/desktop-rust-phase0b.yml"
+      - ".github/scripts/report_cargo_errors.py"
+
+permissions:
+  contents: write
+
+jobs:
+  test-linux:
+    name: Rust tests (Linux, regression)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run all Rust tests
+        shell: bash
+        run: |
+          set +e
+          cargo test --workspace --manifest-path desktop-rust/Cargo.toml > cargo-test.log 2>&1
+          code=$?
+          cat cargo-test.log
+          if [ "$code" -ne 0 ]; then
+            PYBIN="$(command -v python3 || command -v python)"
+            "$PYBIN" .github/scripts/report_cargo_errors.py cargo-test.log
+            exit "$code"
+          fi
+
+  build-windows-gui:
+    name: Windows GUI test build + release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Run core/playback tests on Windows
+        shell: bash
+        run: |
+          set +e
+          cargo test --workspace --manifest-path desktop-rust/Cargo.toml > cargo-test.log 2>&1
+          code=$?
+          cat cargo-test.log
+          if [ "$code" -ne 0 ]; then
+            PYBIN="$(command -v python3 || command -v python)"
+            "$PYBIN" .github/scripts/report_cargo_errors.py cargo-test.log
+            exit "$code"
+          fi
+
+      - name: Run GUI crate tests on Windows
+        shell: bash
+        run: |
+          set +e
+          cargo test --manifest-path desktop-rust/src-tauri/Cargo.toml > cargo-test-gui.log 2>&1
+          code=$?
+          cat cargo-test-gui.log
+          if [ "$code" -ne 0 ]; then
+            PYBIN="$(command -v python3 || command -v python)"
+            "$PYBIN" .github/scripts/report_cargo_errors.py cargo-test-gui.log
+            exit "$code"
+          fi
+
+      - name: Build GUI executable
+        run: cargo build --release --manifest-path desktop-rust/src-tauri/Cargo.toml
+
+      - name: Assemble bundle (exe + libVLC runtime)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force bundle | Out-Null
+          Copy-Item desktop-rust/src-tauri/target/release/fourkings-tv-rust.exe bundle/
+          & ./desktop/scripts/stage-vlc-runtime.ps1
+          Copy-Item desktop/vendor/vlc/*.dll bundle/ -Force
+          if (Test-Path bundle/plugins) { Remove-Item bundle/plugins -Recurse -Force }
+          Copy-Item desktop/vendor/vlc/plugins bundle/plugins -Recurse -Force
+          if (Test-Path desktop/vendor/vlc/VLC-RUNTIME-NOTICE.txt) { Copy-Item desktop/vendor/vlc/VLC-RUNTIME-NOTICE.txt bundle/ -Force }
+          if (Test-Path desktop/vendor/vlc/licenses) { Copy-Item desktop/vendor/vlc/licenses bundle/licenses -Recurse -Force }
+          Copy-Item desktop-rust/README.phase0b.fa.md bundle/
+          Copy-Item docs/rust-iptv-roadmap.fa.md bundle/
+          Write-Host "bundle staged:"; Get-ChildItem bundle | Select-Object Name, Length | Format-Table -AutoSize | Out-Host
+
+      - name: Stage libmpv runtime (zhongfly/shinchiro winbuild)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $asset = $null; $repo = $null; $rel = $null
+          foreach ($candidate in @('zhongfly/mpv-winbuild', 'shinchiro/mpv-winbuild')) {
+            try {
+              $rel = gh api "repos/$candidate/releases/latest" | ConvertFrom-Json
+              $asset = $rel.assets | Where-Object { $_.name -like 'mpv-dev-x86_64-*' -and $_.name -notlike '*-v3-*' } | Select-Object -First 1
+              if ($asset) { $repo = $candidate; break }
+            } catch { Write-Host "mpv source $candidate unavailable: $_" }
+          }
+          if (-not $asset) { throw 'No mpv-dev-x86_64 asset found in known winbuild repos' }
+          Write-Host "Using $($asset.name) from $repo ($($rel.tag_name))"
+          New-Item -ItemType Directory -Force mpv-pkg | Out-Null
+          gh release download $rel.tag_name --repo $repo --pattern $asset.name --dir mpv-pkg
+          $pkg = Get-ChildItem mpv-pkg -File | Select-Object -First 1
+          New-Item -ItemType Directory -Force mpv-extract | Out-Null
+          if ($pkg.Name -like '*.zip') {
+            Expand-Archive $pkg.FullName -DestinationPath mpv-extract -Force
+          } else {
+            $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+            if (-not (Test-Path $sevenZip)) { throw '7-Zip not found on runner for mpv package' }
+            & $sevenZip x -y $pkg.FullName "-o$PWD\mpv-extract" | Out-Host
+          }
+          $dll = Get-ChildItem mpv-extract -Recurse -Filter 'libmpv-2.dll' | Select-Object -First 1
+          if (-not $dll) { throw 'libmpv-2.dll not found in mpv package' }
+          Copy-Item $dll.FullName bundle/libmpv-2.dll -Force
+          $lic = Get-ChildItem mpv-extract -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING)' } | Select-Object -First 1
+          if ($lic) { Copy-Item $lic.FullName bundle/mpv-LICENSE.txt -Force }
+          Write-Host "libmpv staged: $($dll.FullName)"
+
+      - name: Smoke-run GUI (startup must not crash)
+        shell: pwsh
+        run: |
+          $exe = "$PWD\bundle\fourkings-tv-rust.exe"
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 10
+          $p.Refresh()
+          if ($p.HasExited) {
+            Write-Output "::error title=GUI smoke failed::process exited early with code $($p.ExitCode)"
+            exit 1
+          }
+          Write-Output "GUI startup OK (pid $($p.Id) still running after 10s)"
+          Stop-Process -Id $p.Id -Force
+
+      - name: Hashes and ZIP package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lines = Get-ChildItem bundle -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          }
+          $lines | Out-File -Encoding ascii bundle/SHA256SUMS.txt
+          Compress-Archive -Path "bundle/*" -DestinationPath 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip
+          $zipHash = (Get-FileHash 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip -Algorithm SHA256).Hash.ToLower()
+          Write-Host "ZIP SHA-256: $zipHash"
+          Write-Host "ZIP size: $((Get-Item 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip).Length) bytes"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4KingsTV-Desktop-Rust-Phase0b-Windows-test
+          path: |
+            bundle/fourkings-tv-rust.exe
+            bundle/SHA256SUMS.txt
+            4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip
+
+      - name: Publish GitHub test release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "desktop-rust-phase0b-test-" + $env:GITHUB_RUN_ID
+          gh release create $tag --prerelease --target $env:GITHUB_SHA --title "4Kings TV Desktop Rust - Phase 0b GUI test build" --notes "Phase 0b GUI spike: Tauri shell with REAL libmpv and libVLC video surfaces (native Win32 child window, zero frame copies) and live engine switching. Extract the ZIP fully (keep libmpv-2.dll, libvlc.dll and plugins/ next to fourkings-tv-rust.exe), run the exe, pick a sample stream and press Play; use the switch-engine button to move playback between libmpv and libVLC. Console test harness from Phase 0 remains in desktop-rust-phase0-test releases. Verify files with SHA256SUMS.txt." bundle/fourkings-tv-rust.exe 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip bundle/SHA256SUMS.txt

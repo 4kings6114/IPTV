@@ -5,6 +5,7 @@ members = [
     "crates/playback",
     "crates/test-app",
 ]
+exclude = ["src-tauri"]
 
 [workspace.package]
 edition = "2021"

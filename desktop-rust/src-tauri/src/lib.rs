@@ -1,0 +1,230 @@
+//! 4Kings TV Desktop (Rust) - Phase 0b GUI spike.
+//!
+//! A Tauri v2 shell whose video area is filled by a native Win32 child
+//! window. Real libmpv / libVLC engines render straight into that window
+//! with zero frame copies; the frontend only reports the placeholder
+//! rectangle and issues playback commands.
+//!
+//! Anti-freeze discipline (same rules as Phase 0):
+//! - the UI thread never calls into an engine for longer than the quick
+//!   load/play/stop entry points themselves take;
+//! - a dedicated sync thread re-asserts the child-window rectangle every
+//!   200 ms so WebView2 resizes can never cover or misplace the video;
+//! - switching engines always stops the current engine first, keeping the
+//!   surface single-writer.
+
+mod engines;
+mod ffi;
+mod geometry;
+
+use engines::{MpvEngine, VlcEngine};
+use geometry::VideoRect;
+use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use std::sync::{Arc, Mutex, MutexGuard};
+use tauri::Manager;
+
+#[derive(Default)]
+struct EnginePool {
+    mpv: Option<MpvEngine>,
+    vlc: Option<VlcEngine>,
+}
+
+#[derive(Default)]
+struct CurrentPlay {
+    engine: String,
+    url: String,
+}
+
+struct Inner {
+    child_hwnd: Mutex<isize>,
+    rect: Mutex<VideoRect>,
+    pool: Mutex<EnginePool>,
+    current: Mutex<CurrentPlay>,
+}
+
+pub type AppState = Arc<Inner>;
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Reports the placeholder element's physical rectangle; the native child
+/// window is moved/resized to cover it exactly.
+#[tauri::command]
+fn set_video_rect(
+    state: tauri::State<'_, AppState>,
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+) -> Result<(), String> {
+    let rect = VideoRect::new(x, y, width, height);
+    *lock(&state.rect) = rect;
+    let hwnd = *lock(&state.child_hwnd);
+    ffi::set_window_rect(hwnd, rect.x, rect.y, rect.width, rect.height);
+    Ok(())
+}
+
+/// Starts playback on the chosen engine (`auto` / `mpv` / `vlc`), stopping
+/// the other engine first so the surface keeps a single writer.
+#[tauri::command]
+fn play_video(
+    state: tauri::State<'_, AppState>,
+    engine: String,
+    url: String,
+) -> Result<String, String> {
+    let url = url.trim().to_string();
+    if url.is_empty() {
+        return Err("URL is empty".to_string());
+    }
+    let child = *lock(&state.child_hwnd);
+    if child == 0 {
+        return Err("video surface is not ready yet - wait a moment and retry".to_string());
+    }
+    ffi::show_window(child, true);
+    let chosen = geometry::choose_engine(&url, &engine);
+    let description = {
+        let mut pool = lock(&state.pool);
+        if chosen == "libvlc" {
+            if let Some(mpv) = pool.mpv.as_mut() {
+                mpv.stop();
+            }
+            if pool.vlc.is_none() {
+                pool.vlc = Some(VlcEngine::create(child)?);
+            }
+            let engine = pool.vlc.as_mut().expect("vlc engine just created");
+            engine.play(&url)?;
+            "libVLC"
+        } else {
+            if let Some(vlc) = pool.vlc.as_mut() {
+                vlc.stop();
+            }
+            if pool.mpv.is_none() {
+                pool.mpv = Some(MpvEngine::create(child)?);
+            }
+            let engine = pool.mpv.as_mut().expect("mpv engine just created");
+            engine.play(&url)?;
+            "libmpv"
+        }
+    };
+    {
+        let mut current = lock(&state.current);
+        current.engine = chosen.to_string();
+        current.url = url.clone();
+    }
+    Ok(format!("playing on {}: {}", description, url))
+}
+
+/// Restarts the current URL on the other engine.
+#[tauri::command]
+fn switch_engine(state: tauri::State<'_, AppState>) -> Result<String, String> {
+    let (engine, url) = {
+        let current = lock(&state.current);
+        (current.engine.clone(), current.url.clone())
+    };
+    if url.is_empty() {
+        return Err("nothing to switch yet - press Play first".to_string());
+    }
+    let target = if engine == "libvlc" { "libmpv" } else { "libvlc" };
+    play_video(state, target.to_string(), url)
+}
+
+#[tauri::command]
+fn stop_video(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    {
+        let mut pool = lock(&state.pool);
+        if let Some(mpv) = pool.mpv.as_mut() {
+            mpv.stop();
+        }
+        if let Some(vlc) = pool.vlc.as_mut() {
+            vlc.stop();
+        }
+    }
+    let mut current = lock(&state.current);
+    current.engine = "stopped".to_string();
+    Ok(())
+}
+
+#[tauri::command]
+fn engine_status(state: tauri::State<'_, AppState>) -> Result<String, String> {
+    let current = lock(&state.current);
+    if current.url.is_empty() {
+        return Ok("idle".to_string());
+    }
+    Ok(format!("{}: {}", current.engine, current.url))
+}
+
+fn init_surface<R: tauri::Runtime>(app: &tauri::App<R>, state: &AppState) {
+    let window = match app.get_webview_window("main") {
+        Some(window) => window,
+        None => {
+            eprintln!("[phase0b] main window not found during setup");
+            return;
+        }
+    };
+    let main_hwnd: isize = match window.window_handle() {
+        Ok(handle) => match handle.as_raw() {
+            RawWindowHandle::Win32(w) => w.hwnd.get() as isize,
+            _ => 0,
+        },
+        Err(_) => 0,
+    };
+    if main_hwnd == 0 {
+        eprintln!("[phase0b] could not obtain the main window HWND");
+        return;
+    }
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let size = window
+        .inner_size()
+        .unwrap_or(tauri::PhysicalSize { width: 1180, height: 760 });
+    let rect = geometry::default_rect(size.width as i32, size.height as i32, scale);
+    match ffi::create_child_window(main_hwnd, rect.x, rect.y, rect.width, rect.height) {
+        Ok(child) => {
+            *lock(&state.child_hwnd) = child;
+            *lock(&state.rect) = rect;
+            eprintln!("[phase0b] video surface created: hwnd={} rect={:?}", child, rect);
+        }
+        Err(error) => eprintln!("[phase0b] failed to create video surface: {}", error),
+    }
+}
+
+/// Re-asserts the child-window rectangle periodically: cheap Win32 calls on
+/// a side thread, never on the UI path, and immune to WebView2 raising
+/// itself above the video surface during resizes.
+fn spawn_sync_thread(state: AppState) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        let hwnd = *lock(&state.child_hwnd);
+        if hwnd == 0 {
+            continue;
+        }
+        let rect = *lock(&state.rect);
+        ffi::set_window_rect(hwnd, rect.x, rect.y, rect.width, rect.height);
+    });
+}
+
+pub fn run() {
+    let shared: AppState = Arc::new(Inner {
+        child_hwnd: Mutex::new(0),
+        rect: Mutex::new(VideoRect::default()),
+        pool: Mutex::new(EnginePool::default()),
+        current: Mutex::new(CurrentPlay::default()),
+    });
+    let setup_state = shared.clone();
+    tauri::Builder::default()
+        .manage(shared)
+        .setup(move |app| {
+            init_surface(app, &setup_state);
+            spawn_sync_thread(setup_state.clone());
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            set_video_rect,
+            play_video,
+            switch_engine,
+            stop_video,
+            engine_status
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running 4Kings TV Desktop (Rust) Phase 0b");
+}

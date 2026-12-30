@@ -1,0 +1,122 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0b1220;
+  color: #e5edf7;
+  font-family: Tahoma, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+#stage {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: #101a2e;
+  border-bottom: 1px solid #22314e;
+}
+
+.brand {
+  font-weight: bold;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.badge {
+  font-size: 11px;
+  color: #67e8f9;
+  border: 1px solid #155e75;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-inline-start: 6px;
+}
+
+.toolbar input[type="url"] {
+  flex: 1 1 320px;
+  min-width: 200px;
+  background: #0b1220;
+  color: #e5edf7;
+  border: 1px solid #2b3d5f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.toolbar select {
+  background: #16233c;
+  color: #e5edf7;
+  border: 1px solid #2b3d5f;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+button {
+  background: #1b2a46;
+  color: #e5edf7;
+  border: 1px solid #33497a;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+button:hover { background: #263c66; }
+
+button.primary {
+  background: #0e7490;
+  border-color: #0891b2;
+}
+
+button.primary:hover { background: #155e75; }
+
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #0d1729;
+  border-bottom: 1px solid #1c2942;
+  font-size: 12px;
+}
+
+.presets-label { color: #93a5c4; }
+
+.presets button { padding: 5px 10px; font-size: 12px; }
+
+.status {
+  margin-inline-start: auto;
+  color: #a5f3fc;
+  word-break: break-all;
+}
+
+.status.error { color: #fca5a5; }
+
+.video-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #000;
+  display: grid;
+  place-items: center;
+}
+
+.host-hint {
+  color: #64748b;
+  font-size: 13px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+#stage:fullscreen { background: #000; }
+#stage:fullscreen .toolbar,
+#stage:fullscreen .presets { display: none; }
