@@ -90,31 +90,51 @@ jobs:
 
       - name: Stage libmpv runtime (zhongfly/shinchiro winbuild)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $asset = $null; $repo = $null; $rel = $null
+          $headers = @{ 'User-Agent' = '4kings-ci'; 'Accept' = 'application/vnd.github+json' }
+          $asset = $null; $repo = $null; $rel = $null; $lastErr = ''
           foreach ($candidate in @('zhongfly/mpv-winbuild', 'shinchiro/mpv-winbuild')) {
             try {
-              $rel = gh api "repos/$candidate/releases/latest" | ConvertFrom-Json
+              $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$candidate/releases/latest" -Headers $headers
               $asset = $rel.assets | Where-Object { $_.name -like 'mpv-dev-x86_64-*' -and $_.name -notlike '*-v3-*' } | Select-Object -First 1
               if ($asset) { $repo = $candidate; break }
-            } catch { Write-Host "mpv source $candidate unavailable: $_" }
+              $lastErr = "no mpv-dev-x86_64 (non-v3) asset in $candidate latest release $($rel.tag_name)"
+            } catch { $lastErr = "$candidate : $($_.Exception.Message)" }
           }
-          if (-not $asset) { throw 'No mpv-dev-x86_64 asset found in known winbuild repos' }
+          if (-not $asset) {
+            Write-Output "::error title=libmpv staging failed::No mpv-dev asset found. Last error: $lastErr"
+            throw "No mpv-dev-x86_64 asset found in known winbuild repos. $lastErr"
+          }
           Write-Host "Using $($asset.name) from $repo ($($rel.tag_name))"
           New-Item -ItemType Directory -Force mpv-pkg | Out-Null
-          gh release download $rel.tag_name --repo $repo --pattern $asset.name --dir mpv-pkg
-          $pkg = Get-ChildItem mpv-pkg -File | Select-Object -First 1
+          $pkgPath = Join-Path $PWD "mpv-pkg/$($asset.name)"
+          try {
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $pkgPath -Headers $headers
+          } catch {
+            Write-Output "::error title=libmpv staging failed::download of $($asset.name) failed: $($_.Exception.Message)"
+            throw
+          }
           New-Item -ItemType Directory -Force mpv-extract | Out-Null
-          if ($pkg.Name -like '*.zip') {
-            Expand-Archive $pkg.FullName -DestinationPath mpv-extract -Force
+          if ($asset.name -like '*.zip') {
+            Expand-Archive $pkgPath -DestinationPath mpv-extract -Force
           } else {
-            $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
-            if (-not (Test-Path $sevenZip)) { throw '7-Zip not found on runner for mpv package' }
-            & $sevenZip x -y $pkg.FullName "-o$PWD\mpv-extract" | Out-Host
+            $sevenZip = (Get-Command 7z -ErrorAction SilentlyContinue).Source
+            if (-not $sevenZip -and (Test-Path 'C:\Program Files\7-Zip\7z.exe')) { $sevenZip = 'C:\Program Files\7-Zip\7z.exe' }
+            if (-not $sevenZip) {
+              Write-Output "::error title=libmpv staging failed::7-Zip not found on runner and package is not a zip"
+              throw '7-Zip not found on runner for mpv package'
+            }
+            & $sevenZip x -y $pkgPath "-o$PWD\mpv-extract" | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "7-Zip extraction failed with code $LASTEXITCODE" }
           }
           $dll = Get-ChildItem mpv-extract -Recurse -Filter 'libmpv-2.dll' | Select-Object -First 1
-          if (-not $dll) { throw 'libmpv-2.dll not found in mpv package' }
+          if (-not $dll) {
+            Write-Output "::error title=libmpv staging failed::libmpv-2.dll missing inside $($asset.name)"
+            throw 'libmpv-2.dll not found in mpv package'
+          }
           Copy-Item $dll.FullName bundle/libmpv-2.dll -Force
           $lic = Get-ChildItem mpv-extract -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING)' } | Select-Object -First 1
           if ($lic) { Copy-Item $lic.FullName bundle/mpv-LICENSE.txt -Force }
