@@ -1,22 +1,22 @@
-OK: 232 channels
-Added: 1 | Removed: 0 | Unavailable links: 558
-URL changes: 8 | Quality up/down: 0/1 | Recovered: 3
-Checked now: 692 | Cached successes: 5 | Dead backoff: 143
-Retained unverified: 9
-Channels with manual alternative: 35
-Raw-IP published: 30 (http: 30)
-Without alternative: 197 (no candidate: 175 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 9)
-At risk: 9 published links failing now — Ando TV (1080p) (invalid), Fujian Children's Channel (timeout), Fujian Straits TV (timeout)
-EPG: 43/232 covered (18.5%) | Missing: 189 | Rewritten IDs: 15
-EPG suggestions: 10 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.hu@SD)
-Source scores: 7 evaluated | watch=1 | prune-candidates=0
+OK: 235 channels
+Added: 6 | Removed: 4 | Unavailable links: 550
+URL changes: 8 | Quality up/down: 0/0 | Recovered: 6
+Checked now: 357 | Cached successes: 276 | Dead backoff: 212
+Retained unverified: 1
+Channels with manual alternative: 37
+Raw-IP published: 36 (http: 36)
+Without alternative: 198 (no candidate: 183 | no healthy candidate: 14 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — Beijing Satellite TV (2160p) (http_error)
+EPG: 18/235 covered (7.7%) | Missing: 217 | Rewritten IDs: 19
+EPG suggestions: 13 pending manual aliases (e.g. CCTV-1 (1080p) → CCTV-1.hk)
+Source scores: 7 evaluated | watch=0 | prune-candidates=0
 Uptime: avg 74% over 16 channels with ≥7 observed days
 Stable list: 4 channels (uptime ≥90% over ≥7 days)
-  تایلند: 59
+  تایلند: 60
   تایوان: 6
   مغولستان: 5
-  هنگ‌کنگ: 2
+  هنگ‌کنگ: 4
   چین: 96
   ژاپن: 11
   کرهٔ جنوبی: 53
-Published: 2026-12-30T10:28:35.194551+00:00
+Published: 2026-12-30T21:09:26.348406+00:00

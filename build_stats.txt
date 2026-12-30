@@ -1,22 +1,22 @@
-OK: 5538 channels
-Added: 272 | Removed: 8 | Unavailable links: 2774
-URL changes: 293 | Quality up/down: 43/32 | Recovered: 32
-Checked now: 8386 | Cached successes: 220 | Dead backoff: 1119
-Retained unverified: 88
-Channels with manual alternative: 993
-Raw-IP published: 503 (http: 503)
+OK: 5525 channels
+Added: 0 | Removed: 18 | Unavailable links: 2730
+URL changes: 224 | Quality up/down: 1/3 | Recovered: 78
+Checked now: 1221 | Cached successes: 6858 | Dead backoff: 1718
+Retained unverified: 7
+Channels with manual alternative: 1005
+Raw-IP published: 501 (http: 501)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4599 (no candidate: 4114 | no healthy candidate: 395 | candidate taken: 2 | primary unhealthy: 88)
+Without alternative: 4587 (no candidate: 4173 | no healthy candidate: 405 | candidate taken: 2 | primary unhealthy: 7)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 87 published links failing now — 100% NEWS (576p) (http_error), ABC [KITV] (http_error), ACTV (504p) [BE] (http_error)
-EPG: 2395/5538 covered (43.2%) | Missing: 3143 | Rewritten IDs: 801
+At risk: 7 published links failing now — La 2 (720p) (restricted), La 2 Canarias (720p) (restricted), La Metro TV (1080p) (http_error)
+EPG: 2449/5525 covered (44.3%) | Missing: 3076 | Rewritten IDs: 792
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
-Uptime: avg 75% over 196 channels with ≥7 observed days
+Uptime: avg 76% over 189 channels with ≥7 observed days
 Stable list: 79 channels (uptime ≥90% over ≥7 days)
   فارسی - استانی و محلی: 64
-  فارسی - فیلم و سریال: 61
+  فارسی - فیلم و سریال: 60
   فارسی - موزیک: 11
   اخبار - فارسی: 32
   اخبار انگلیسی و سایر زبان‌ها: 323
@@ -24,12 +24,12 @@ Stable list: 79 channels (uptime ≥90% over ≥7 days)
   esport -poker: 21
   موزیک انگلیسی و سایر: 408
   موزیک راک و کلاسیک: 117
-  فیلم وسریال انگلیسی-سایر: 520
+  فیلم وسریال انگلیسی-سایر: 518
   فیلم اکشن: 24
   فیلم ترسناک: 8
-  سرگرمی انگلیسی و سایر: 3145
+  سرگرمی انگلیسی و سایر: 3135
   کارتون انگلیسی و سایر: 203
   مستند وعلمی انگلیسی-سایر زبان ها: 205
   سبک زندگی، آشپزی و سفر: 139
   حیوانات و طبیعت: 22
-Published: 2026-12-30T10:28:35.156014+00:00
+Published: 2026-12-30T21:09:26.374819+00:00

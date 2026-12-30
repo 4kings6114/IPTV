@@ -345,7 +345,7 @@ https://r.eu.cdn-redge.media/livehls/oeu/mt/live/sport1/live.livx/playlist.m3u8
 http://88.212.7.14/live/sport1_cz_avc_25p/playlist.m3u8
 #EXTINF:-1 tvg-id="Sport2.cz@HD" tvg-logo="https://i.imgur.com/UxflVoU.png" tvg-country="cz" tvg-language="cs" group-title="ورزشی" tvg-chno="1068",Sport2 [CZ] (720p)
 http://88.212.7.14/live/sport2_cz_avc_25p/playlist.m3u8
-#EXTINF:-1 tvg-name="Sport2U" tvg-logo="https://i.imgur.com/WW0lNk1.png" tvg-chno="1069" group-title="ورزشی",Sport2U
+#EXTINF:-1 tvg-name="Sport2U" tvg-logo="https://i.imgur.com/WW0lNk1.png" tvg-chno="1069" group-title="ورزشی" x-vod="1",Sport2U
 https://stream9.xdevel.com/video0s976916-1685/stream/playlist_dvr.m3u8
 #EXTINF:-1 tvg-name="Sportitalia Plus" tvg-logo="https://i.imgur.com/0CJGGgd.png" tvg-id="Sportitalia.HD.it" tvg-chno="1070" tvg-country="it" group-title="ورزشی" tvg-language="it" x-original-tvg-id="Sportitalia.it",Sportitalia
 https://sportsitalia-samsungitaly.amagi.tv/playlist.m3u8

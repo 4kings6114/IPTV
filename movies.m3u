@@ -1,5 +1,5 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/epg/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/epg/guide.xml.gz"
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="247BoxTV.ir@SD" tvg-country="ir" tvg-language="fa" tvg-logo="https://4kings6114.github.io/IPTV/icons/persian-movies.png" tvg-chno="250" tvg-quality="HD",247 Box TV
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="247BoxTV.ir@SD" tvg-country="ir" tvg-language="fa" tvg-logo="https://4kings6114.github.io/IPTV/icons/persian-movies.png" tvg-chno="250",247 Box TV
 https://hls.247box.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="4UFamily.tr" tvg-name="4U Family" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/4UFamily.tr.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="HD" tvg-country="tr" tvg-chno="251",4U Family | فور یو خانواده
 https://familyhls.4utv.live/hls/stream.m3u8
@@ -105,21 +105,19 @@ https://sh7hls.wns.live/hls/stream.m3u8
 https://slonehls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-id="SL2.ir@SD" tvg-logo="https://i.imgur.com/BVuUx5R.jpg" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="297",SL 2
 https://sltwohls.wns.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="SohailTV.ca@SD" tvg-logo="https://i.ibb.co/dtzjKfT/Sohail-TV.png" tvg-country="ca" tvg-language="fa" group-title="فارسی - فیلم و سریال" tvg-chno="298",Sohail TV (1080p)
-https://iptv.sohailtv.com/sohail/playlist/index.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TamadonTV.af@SD" tvg-logo="https://i.imgur.com/edGyj5H.png" tvg-country="af" tvg-language="fa" tvg-chno="299",Tamadon TV (720p)
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TamadonTV.af@SD" tvg-logo="https://i.imgur.com/edGyj5H.png" tvg-country="af" tvg-language="fa" tvg-chno="298",Tamadon TV (720p)
 https://hls.tamadon.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="TapeshIran.us" tvg-name="Tapesh Iran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TapeshIran.us.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="300",Tapesh Iran | تپش ایران
+#EXTINF:-1 tvg-id="TapeshIran.us" tvg-name="Tapesh Iran" tvg-logo="https://raw.githubusercontent.com/shayanline/iptv-iran/main/assets/logos/TapeshIran.us.png" group-title="فارسی - فیلم و سریال" tvg-language="fa" tvg-quality="FHD" tvg-country="us" tvg-chno="299",Tapesh Iran | تپش ایران
 https://iptv.tapesh.tv/tapeshiran/playlist.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TBNNejatTV.ir@SD" tvg-logo="https://i.imgur.com/e4WffQA.png" tvg-country="ir" tvg-language="fa" tvg-chno="301",TBN Nejat TV
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TBNNejatTV.ir@SD" tvg-logo="https://i.imgur.com/e4WffQA.png" tvg-country="ir" tvg-language="fa" tvg-chno="300",TBN Nejat TV
 https://hls.nejat.live/hls/stream.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TinTV.us@SD" tvg-logo="https://i.imgur.com/hMqGs94.png" tvg-country="us" tvg-language="fa" x-not24x7="1" tvg-chno="302",Tin TV (720p) [Not 24/7]
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TinTV.us@SD" tvg-logo="https://i.imgur.com/hMqGs94.png" tvg-country="us" tvg-language="fa" x-not24x7="1" tvg-chno="301",Tin TV (720p) [Not 24/7]
 https://bozztv.com/1gbw5/tintv/tintv/playlist.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TMTV.us@SD" tvg-logo="https://tmlive.tv/wp-content/uploads/2018/07/immigration-consultants-network-en-.png" tvg-country="us" tvg-language="fa" tvg-chno="303",TM TV (720p)
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="TMTV.us@SD" tvg-logo="https://tmlive.tv/wp-content/uploads/2018/07/immigration-consultants-network-en-.png" tvg-country="us" tvg-language="fa" tvg-chno="302",TM TV (720p)
 https://hls.tmtv.live/hls/stream.m3u8
-#EXTINF:-1 tvg-id="TVITN.ir@SD" tvg-logo="https://i.imgur.com/U4sKHWy.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="304",TV ITN
+#EXTINF:-1 tvg-id="TVITN.ir@SD" tvg-logo="https://i.imgur.com/U4sKHWy.png" group-title="فارسی - فیلم و سریال" tvg-country="ir" tvg-language="fa" tvg-chno="303",TV ITN
 https://itnhls.wns.live/hls/stream.m3u8
-#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="YourTimeTV.ir@SD" tvg-logo="https://i.imgur.com/X38vWJ1.png" tvg-country="ir" tvg-language="fa" tvg-chno="305",YourTime TV
+#EXTINF:-1 group-title="فارسی - فیلم و سریال" tvg-id="YourTimeTV.ir@SD" tvg-logo="https://i.imgur.com/X38vWJ1.png" tvg-country="ir" tvg-language="fa" tvg-chno="304",YourTime TV
 https://live.yourtime.tv/hls/stream.m3u8
 #EXTINF:-1 tvg-id="PlusMaisUm.br@HD" tvg-logo="https://i.ibb.co/ZRDvqJcf/Logo-Mais-Um-original-sem-fundo.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1200",+MaisUm (720p)
 https://stream.ichibansys.com:3230/hybrid/play.m3u8
@@ -247,7 +245,7 @@ https://amogonetworx-artflix-1-se.samsung.wurl.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="AtHomewithFamilyHandyman.us@SD" tvg-name="At Home with Family Handyman" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/WfKlGbX.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1259",At Home with Family Handyman
 https://linear-458.frequency.stream/dist/xumo/458/hls/master/playlist.m3u8
 #EXTINF:-1 tvg-id="AtreseriesInternacional.es@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Atreseries_2020_logo.svg/960px-Atreseries_2020_logo.svg.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1260",Atreseries Internacional
-http://200.115.96.61:9090/play/a0jw/index.m3u8
+http://200.115.120.1:8000/play/ca0101/index.m3u8
 #EXTINF:-1 tvg-id="AWTV.br@HD" tvg-logo="https://i.imgur.com/2tdMyef.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1261",AWTV (1080p)
 #EXTVLCOPT:http-referrer=https://awtv.com.br
 https://awtv.nuvemplay.live/hls/stream.m3u8|Referer=https%3A%2F%2Fawtv.com.br
@@ -895,393 +893,391 @@ https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5a66795ef91fef2c70
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5ba3fb9c4b078e0f37ad34e8/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=51&deviceId=5ba3fb9c4b078e0f37ad34e8&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
 #EXTINF:-1 tvg-name="Pluto TV Staff Picks" tvg-logo="https://i.imgur.com/DFDHAT8.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="5f4d863b98b41000076cd061" tvg-chno="1564",Pluto TV Staff Picks
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f4d863b98b41000076cd061/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=90&deviceId=5f4d863b98b41000076cd061&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-id="PlutoTVStarTrek.se@DK" tvg-name="Pluto TV Star Trek" tvg-country="se" tvg-language="danish" tvg-logo="https://images.pluto.tv/channels/61c1979dfa307000070bbe4d/colorLogoPNG.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1565",Pluto TV Star Trek
-https://jmp2.uk/plu-61c1979dfa307000070bbe4d.m3u8
-#EXTINF:-1 tvg-name="Pluto TV Westerns" tvg-logo="https://i.imgur.com/79R7m0b.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="5b4e94282d4ec87bdcbb87cd" tvg-chno="1566",Pluto TV Westerns
+#EXTINF:-1 tvg-name="Pluto TV Westerns" tvg-logo="https://i.imgur.com/79R7m0b.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="5b4e94282d4ec87bdcbb87cd" tvg-chno="1565",Pluto TV Westerns
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5b4e94282d4ec87bdcbb87cd/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=103&deviceId=5b4e94282d4ec87bdcbb87cd&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="PopcornCentral.mx@SD" tvg-logo="https://i.imgur.com/ULGVjyC.png" tvg-country="mx" tvg-language="es" tvg-chno="1567",Popcorn Central (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="PopcornCentral.mx@SD" tvg-logo="https://i.imgur.com/ULGVjyC.png" tvg-country="mx" tvg-language="es" tvg-chno="1566",Popcorn Central (1080p)
 https://oly-ftvpc.otteravision.com/oly/ftvpc/ftvpc.m3u8
-#EXTINF:-1 tvg-id="Portlandia.us@SD" tvg-name="Portlandia" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/I4KDvu9.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1568",Portlandia
+#EXTINF:-1 tvg-id="Portlandia.us@SD" tvg-name="Portlandia" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/I4KDvu9.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1567",Portlandia
 https://amc-portlandia-1-us.xumo.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="Primired.ar@HD" tvg-logo="https://primired.vercel.app/imgs/primired-logo.png" tvg-country="ar" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1569",Primired (1080p)
+#EXTINF:-1 tvg-id="Primired.ar@HD" tvg-logo="https://primired.vercel.app/imgs/primired-logo.png" tvg-country="ar" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1568",Primired (1080p)
 https://cdn.40mediagroup.com/live/c7eds/Primired/SA_LIVE_hls_enc/master.m3u8
-#EXTINF:-1 tvg-id="Pure.Flix.TV.us2" tvg-name="Pure Flix TV" tvg-country="us" tvg-language="en" tvg-logo="https://www.tablotv.com/wp-content/uploads/2025/05/PureFlixTV_black.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="PureFlixTV.us@SD" x-new="1" tvg-chno="1570",Pure Flix TV
+#EXTINF:-1 tvg-id="Pure.Flix.TV.us2" tvg-name="Pure Flix TV" tvg-country="us" tvg-language="en" tvg-logo="https://www.tablotv.com/wp-content/uploads/2025/05/PureFlixTV_black.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="PureFlixTV.us@SD" x-new="1" tvg-chno="1569",Pure Flix TV
 https://amg01884-gac-amg01884c1-vizio-us-5495.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="RaiMovie.it" tvg-logo="https://i.imgur.com/0FjxXU9.png" tvg-country="it" tvg-language="it" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="RaiMovie.it@HD" tvg-chno="1571",Rai Movie (720p)
+#EXTINF:-1 tvg-id="RaiMovie.it" tvg-logo="https://i.imgur.com/0FjxXU9.png" tvg-country="it" tvg-language="it" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="RaiMovie.it@HD" tvg-chno="1570",Rai Movie (720p)
 http://team-tv.co:81/raimovie/index.m3u8
-#EXTINF:-1 tvg-name="Rakuten Viki Poland" tvg-logo="https://i.imgur.com/pbyd1g2.png" tvg-id="RakutenViki.us" tvg-chno="1572" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" tvg-language="es",Rakuten Viki
+#EXTINF:-1 tvg-name="Rakuten Viki Poland" tvg-logo="https://i.imgur.com/pbyd1g2.png" tvg-id="RakutenViki.us" tvg-chno="1571" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" tvg-language="es",Rakuten Viki
 https://fd18f1cadd404894a31a3362c5f319bd.mediatailor.us-east-1.amazonaws.com/v1/master/04fd913bb278d8775298c26fdca9d9841f37601f/RakutenTV-eu_RakutenViki-1/playlist.m3u8
-#EXTINF:-1 tvg-id="REDESBC.br@HD" tvg-logo="https://i.ibb.co/wFN65L6s/IMG-20261221-WA0000.jpg" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-new="1" tvg-chno="1573",REDE SBC
+#EXTINF:-1 tvg-id="REDESBC.br@HD" tvg-logo="https://i.ibb.co/wFN65L6s/IMG-20261221-WA0000.jpg" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-new="1" tvg-chno="1572",REDE SBC
 https://video01.brascast.com/rede1250/rede1250/playlist.m3u8
-#EXTINF:-1 tvg-name="Renegade – Pluto TV" tvg-logo="https://i.imgur.com/Qsd9wuS.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="634926e4b51d2d00077819a2" tvg-chno="1574",Renegade – Pluto TV
+#EXTINF:-1 tvg-name="Renegade – Pluto TV" tvg-logo="https://i.imgur.com/Qsd9wuS.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="634926e4b51d2d00077819a2" tvg-chno="1573",Renegade – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/634926e4b51d2d00077819a2/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="Retro.ru@SD" tvg-logo="https://xml-epgservice.cdnvideo.ru/EPGService/hs/xmldata/852f4b92-cae5-463e-aad6-cd8844c5a49/logo/69.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1575",Retro (1080p)
+#EXTINF:-1 tvg-id="Retro.ru@SD" tvg-logo="https://xml-epgservice.cdnvideo.ru/EPGService/hs/xmldata/852f4b92-cae5-463e-aad6-cd8844c5a49/logo/69.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1574",Retro (1080p)
 https://stream8.cinerama.uz/1047/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="RetroTV.us@East" tvg-logo="https://i.imgur.com/ofairB5.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1576",Retro TV [East] (720p)
+#EXTINF:-1 tvg-id="RetroTV.us@East" tvg-logo="https://i.imgur.com/ofairB5.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1575",Retro TV [East] (720p)
 https://freecast-lukentvlive.vgcdn.net/out/v1/665e9f91614b43b0a0654e9317f1d9f3/index.m3u8
-#EXTINF:-1 tvg-id="RetroCrush.us@SD" tvg-name="RetroCrush" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/M40b4YI.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1577",RetroCrush
+#EXTINF:-1 tvg-id="RetroCrush.us@SD" tvg-name="RetroCrush" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/M40b4YI.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1576",RetroCrush
 https://linear-899.frequency.stream/mt/vizio/899/hls/master/playlist.m3u8
-#EXTINF:-1 tvg-id="RiahTV.us@HD" tvg-logo="https://riahstudio.github.io/riah-tv/logo-512.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1578",Riah TV (720p)
+#EXTINF:-1 tvg-id="RiahTV.us@HD" tvg-logo="https://riahstudio.github.io/riah-tv/logo-512.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1577",Riah TV (720p)
 https://tv.riahstudio.com/live.m3u8
-#EXTINF:-1 tvg-name="Ridiculousness – Pluto TV" tvg-logo="https://i.imgur.com/Yyj3Dm6.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="61fbd721e5b49e00079bfedc" tvg-chno="1579",Ridiculousness – Pluto TV
+#EXTINF:-1 tvg-name="Ridiculousness – Pluto TV" tvg-logo="https://i.imgur.com/Yyj3Dm6.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="61fbd721e5b49e00079bfedc" tvg-chno="1578",Ridiculousness – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/61fbd721e5b49e00079bfedc/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="RidiculousnessNyeafsnit.se@DK" tvg-name="Ridiculousness: Nye afsnit" tvg-country="se" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/68dfa160cc3c6cd90404d798/colorLogoPNG_1762543256959.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1580",Ridiculousness: Nye afsnit
+#EXTINF:-1 tvg-id="RidiculousnessNyeafsnit.se@DK" tvg-name="Ridiculousness: Nye afsnit" tvg-country="se" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/68dfa160cc3c6cd90404d798/colorLogoPNG_1762543256959.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1579",Ridiculousness: Nye afsnit
 https://jmp2.uk/plu-68dfa160cc3c6cd90404d798.m3u8
-#EXTINF:-1 tvg-id="RiffTrax.us@US" tvg-name="RiffTrax" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/hM4yKMn.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1581",RiffTrax
+#EXTINF:-1 tvg-id="RiffTrax.us@US" tvg-name="RiffTrax" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/hM4yKMn.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1580",RiffTrax
 https://wurlrifftrax.global.transmit.live/hls/68222b9cbe836edbe6f39e74/playlist.m3u8
-#EXTINF:-1 tvg-id="RuntimeEspanol.us@SD" tvg-name="Runtime Espanol" tvg-country="us" tvg-language="es" tvg-logo="https://i.imgur.com/OMQq19N.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1582",Runtime Espanol
+#EXTINF:-1 tvg-id="RuntimeEspanol.us@SD" tvg-name="Runtime Espanol" tvg-country="us" tvg-language="es" tvg-logo="https://i.imgur.com/OMQq19N.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1581",Runtime Espanol
 https://run-rt-uh-roku.otteravision.com/run/rt_uh/rt_uh.m3u8
-#EXTINF:-1 tvg-id="Russkiyroman.ru@SD" tvg-logo="https://i.imgur.com/cQN0P2B.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1583",Russkiy roman (576p)
+#EXTINF:-1 tvg-id="Russkiyroman.ru@SD" tvg-logo="https://i.imgur.com/cQN0P2B.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1582",Russkiy roman (576p)
 https://vod.tuva.ru/rusroman/index.m3u8
-#EXTINF:-1 tvg-id="SabanTV.tr@SD" tvg-logo="https://www.sabantv.net/images/genel/logo_20260607_151024_1962.png" tvg-country="tr" tvg-language="tr" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1584",Saban TV (720p)
+#EXTINF:-1 tvg-id="SabanTV.tr@SD" tvg-logo="https://www.sabantv.net/images/genel/logo_20260607_151024_1962.png" tvg-country="tr" tvg-language="tr" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1583",Saban TV (720p)
 #EXTVLCOPT:http-referrer=https://www.sabantv.net/
 https://radyotelekomtv.com/player/m3u8/f602c115ad39b05b388785cd07bb0027/f602c115ad39b05b388785cd07bb0027.m3u8|Referer=https%3A%2F%2Fwww.sabantv.net%2F
-#EXTINF:-1 tvg-id="SabrinatheTeenageWitch.se@DK" tvg-name="Sabrina the Teenage Witch (DK)" tvg-country="se" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/6512ecf63a0d700008db506a/colorLogoPNG.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1585",Sabrina the Teenage Witch
+#EXTINF:-1 tvg-id="SabrinatheTeenageWitch.se@DK" tvg-name="Sabrina the Teenage Witch (DK)" tvg-country="se" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/6512ecf63a0d700008db506a/colorLogoPNG.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1584",Sabrina the Teenage Witch
 https://jmp2.uk/plu-6512ecf63a0d700008db506a.m3u8
-#EXTINF:-1 tvg-name="Sanctuary – Pluto TV" tvg-logo="https://i.imgur.com/iYyijeJ.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="63eb57d6c111bc0008fe2658" tvg-chno="1586",Sanctuary – Pluto TV
+#EXTINF:-1 tvg-name="Sanctuary – Pluto TV" tvg-logo="https://i.imgur.com/iYyijeJ.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="63eb57d6c111bc0008fe2658" tvg-chno="1585",Sanctuary – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/63eb57d6c111bc0008fe2658/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="Scares.by.Shudder.us2" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="ScaresbyShudder.us@SD" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1587",Scares by Shudder (1080p)
+#EXTINF:-1 tvg-id="Scares.by.Shudder.us2" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="ScaresbyShudder.us@SD" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1586",Scares by Shudder (1080p)
 https://aka-live1050.delivery.roku.com/bf4fff9b-e81f-4dcb-baaf-71b75e091599/t2-origin/out/v1/live.m3u8
-#EXTINF:-1 tvg-name="Scherzi e risate – Pluto TV" tvg-logo="https://i.imgur.com/kPxGzPI.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="609404b0a8ec810007d8de9d" tvg-chno="1588",Scherzi e risate – Pluto TV
+#EXTINF:-1 tvg-name="Scherzi e risate – Pluto TV" tvg-logo="https://i.imgur.com/kPxGzPI.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="609404b0a8ec810007d8de9d" tvg-chno="1587",Scherzi e risate – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/609404b0a8ec810007d8de9d/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="ScreamIN.fr@SD" tvg-name="ScreamIN" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/tGmKbil.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1589",ScreamIN
+#EXTINF:-1 tvg-id="ScreamIN.fr@SD" tvg-name="ScreamIN" tvg-country="fr" tvg-language="fr" tvg-logo="https://i.imgur.com/tGmKbil.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1588",ScreamIN
 https://rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv/playlist/rakutenAA-zylo-screamin-rakuten/playlist.m3u8
-#EXTINF:-1 tvg-name="Settimo Cielo – Pluto TV" tvg-logo="https://i.imgur.com/TC5lo6r.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="6245d3792792150007e20634" tvg-chno="1590",Settimo Cielo – Pluto TV
+#EXTINF:-1 tvg-name="Settimo Cielo – Pluto TV" tvg-logo="https://i.imgur.com/TC5lo6r.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="6245d3792792150007e20634" tvg-chno="1589",Settimo Cielo – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6245d3792792150007e20634/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="Shef.ru@SD" tvg-logo="https://cdn2-static.ntv.ru/home/promo/24740/shef_llive.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1591",Shef (720p)
+#EXTINF:-1 tvg-id="Shef.ru@SD" tvg-logo="https://cdn2-static.ntv.ru/home/promo/24740/shef_llive.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1590",Shef (720p)
 https://cdn-dvr.ntv.ru/Shef/index.m3u8
-#EXTINF:-1 tvg-id="6a1610bebdf296985fd95603-67ddc2c01d30518241f9249d" tvg-name="Shout! Movies" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-shout-movies.us" tvg-logo="https://provider-static.plex.tv/epg/cms/production/8baf6922-b7a2-45c8-9b38-394487e67a32/SM_Stacked_WHITEandRED_-_Paige_ShermanRDX.png" x-new="1" tvg-chno="1592",Shout! Movies
+#EXTINF:-1 tvg-id="6a1610bebdf296985fd95603-67ddc2c01d30518241f9249d" tvg-name="Shout! Movies" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-shout-movies.us" tvg-logo="https://provider-static.plex.tv/epg/cms/production/8baf6922-b7a2-45c8-9b38-394487e67a32/SM_Stacked_WHITEandRED_-_Paige_ShermanRDX.png" x-new="1" tvg-chno="1591",Shout! Movies
 https://amg00163-amg00163c15-vizio-us-7500.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="Skorayapomoshch.ru@SD" tvg-logo="https://cdn2-static.ntv.ru/home/promo/24740/skoraya_pom_llive.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1593",Skoraya pomoshch (720p)
+#EXTINF:-1 tvg-id="Skorayapomoshch.ru@SD" tvg-logo="https://cdn2-static.ntv.ru/home/promo/24740/skoraya_pom_llive.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1592",Skoraya pomoshch (720p)
 https://cdn-dvr.ntv.ru/Skoraja_pomosh/index.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Gorkogo.ru@SD" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/156/126/56.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1594",Smotrim 100% Gorkogo (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Gorkogo.ru@SD" tvg-logo="https://cdn.smotrim.ru/photobank/prod/large/156/126/56.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1593",Smotrim 100% Gorkogo (1080p)
 https://stream.smotrim.ru/hls2/fasttv07/playlist_3.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Klassika.ru@SD" tvg-logo="https://i.imgur.com/aASNpKq.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1595",Smotrim 100% Klassika (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Klassika.ru@SD" tvg-logo="https://i.imgur.com/aASNpKq.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1594",Smotrim 100% Klassika (1080p)
 https://stream.smotrim.ru/hls2/fasttv03/playlist_3.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Lyubov.ru@SD" tvg-logo="https://i.imgur.com/4EFh0nu.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1596",Smotrim 100% Lyubov (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Lyubov.ru@SD" tvg-logo="https://i.imgur.com/4EFh0nu.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1595",Smotrim 100% Lyubov (1080p)
 https://stream.smotrim.ru/hls2/fasttv01/playlist_2.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Muzhskoe.ru@SD" tvg-logo="https://i.imgur.com/UY3fjYU.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1597",Smotrim 100% Muzhskoe (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Muzhskoe.ru@SD" tvg-logo="https://i.imgur.com/UY3fjYU.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1596",Smotrim 100% Muzhskoe (1080p)
 https://stream.smotrim.ru/hls2/fasttv02/playlist_3.m3u8
-#EXTINF:-1 tvg-id="Smotrim100Serial.ru@SD" tvg-logo="https://cdn.smotrim.ru/photobank/prod/small/157/380/60.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1598",Smotrim 100% Serial (1080p)
+#EXTINF:-1 tvg-id="Smotrim100Serial.ru@SD" tvg-logo="https://cdn.smotrim.ru/photobank/prod/small/157/380/60.jpg" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1597",Smotrim 100% Serial (1080p)
 https://stream.smotrim.ru/hls3/fasttv10/playlist_1.m3u8
-#EXTINF:-1 tvg-id="SmotrimChestnyyDetektiv.ru@SD" tvg-name="Smotrim Chestnyy Detektiv" tvg-country="ru" tvg-language="ru" tvg-logo="https://cdn-st3.smotrim.ru/vh/pictures/svg/444/241/8.svg" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1599",Smotrim Chestnyy Detektiv
+#EXTINF:-1 tvg-id="SmotrimChestnyyDetektiv.ru@SD" tvg-name="Smotrim Chestnyy Detektiv" tvg-country="ru" tvg-language="ru" tvg-logo="https://cdn-st3.smotrim.ru/vh/pictures/svg/444/241/8.svg" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1598",Smotrim Chestnyy Detektiv
 https://live-vgtrksmotrim.cdnvideo.ru/vgtrksmotrim/smotrim-live-01.smil/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SNLVault.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1600",SNL Vault (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SNLVault.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1599",SNL Vault (1080p)
 https://d4whmvwm0rdvi.cloudfront.net/10007/99993017/hls/master.m3u8?ads.xumo_channelId=99993017
-#EXTINF:-1 tvg-id="nx-soap-latino.it" tvg-name="Soap Latino" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1601",Soap Latino
+#EXTINF:-1 tvg-id="nx-soap-latino.it" tvg-name="Soap Latino" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1600",Soap Latino
 https://fast-channels-network-soaplatino-1-it.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="IT3600007QQ" tvg-name="Soap Turco" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-original-tvg-id="nx-soap-turco.it" tvg-logo="https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3600007QQ_20261110T044239SQUARE.png&h=250" x-new="1" tvg-chno="1602",Soap Turco
+#EXTINF:-1 tvg-id="IT3600007QQ" tvg-name="Soap Turco" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-original-tvg-id="nx-soap-turco.it" tvg-logo="https://tvpdotcomdynamiclogopeu.samsungcloud.tv/resize?url=https://tvpnlogopeu.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IT3600007QQ_20261110T044239SQUARE.png&h=250" x-new="1" tvg-chno="1601",Soap Turco
 https://fast-channels-network-soapturco-1-it.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="SonyMovies.us@SD" tvg-name="Sony Movies" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1603",Sony Movies [US]
+#EXTINF:-1 tvg-id="SonyMovies.us@SD" tvg-name="Sony Movies" tvg-country="us" tvg-language="en" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-chno="1602",Sony Movies [US]
 https://a-cdn.klowdtv.com/live1/smc_720p/playlist.m3u8
-#EXTINF:-1 tvg-id="SonyMovies.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1604",Sony Movies [BR] (720p)
+#EXTINF:-1 tvg-id="SonyMovies.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1603",Sony Movies [BR] (720p)
 http://170.83.16.50/SONY_MOVIES/index.m3u8
-#EXTINF:-1 tvg-id="SonyMoviesLatinAmerica.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png" tvg-country="us" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1605",Sony Movies Latin America (1080p)
+#EXTINF:-1 tvg-id="SonyMoviesLatinAmerica.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png" tvg-country="us" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1604",Sony Movies Latin America (1080p)
 https://cdn-6.nxplay.com.br/SONY_MOVIES/index.m3u8
-#EXTINF:-1 tvg-id="SonyOneBlacklist.fr@HD" tvg-logo="https://i.imgur.com/uJC8rXr.png" tvg-country="fr" tvg-language="fr" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1606",Sony One Blacklist (1080p)
+#EXTINF:-1 tvg-id="SonyOneBlacklist.fr@HD" tvg-logo="https://i.imgur.com/uJC8rXr.png" tvg-country="fr" tvg-language="fr" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1605",Sony One Blacklist (1080p)
 https://06cb85ad6ccb4a6b97f561e62d16ad3f.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-822-FR-SONYONETHEBLACKLIST-LG_FR/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SonyOneFavoris.fr@HD" tvg-logo="https://i.imgur.com/RO4AM4b.png" tvg-country="fr" tvg-language="fr" tvg-chno="1607",Sony One Favoris (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SonyOneFavoris.fr@HD" tvg-logo="https://i.imgur.com/RO4AM4b.png" tvg-country="fr" tvg-language="fr" tvg-chno="1606",Sony One Favoris (1080p)
 https://49d735318d6b4c30a24a7997ea594e1b.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-820-FR-SONYONEFAVORIS-LG_FR/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SonyOneHitsAction.fr@HD" tvg-logo="https://i.imgur.com/pXsZEsR.png" tvg-country="fr" tvg-language="fr" tvg-chno="1608",Sony One Hits Action (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SonyOneHitsAction.fr@HD" tvg-logo="https://i.imgur.com/pXsZEsR.png" tvg-country="fr" tvg-language="fr" tvg-chno="1607",Sony One Hits Action (1080p)
 https://5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-817-FR-SONYONEHITSACTION-LG_FR/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SonyOneHitsComedie.fr@HD" tvg-logo="https://i.imgur.com/8sHuxxS.png" tvg-country="fr" tvg-language="fr" tvg-chno="1609",Sony One Hits Comedie (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SonyOneHitsComedie.fr@HD" tvg-logo="https://i.imgur.com/8sHuxxS.png" tvg-country="fr" tvg-language="fr" tvg-chno="1608",Sony One Hits Comedie (1080p)
 https://7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-818-FR-SONYONEHITSCOMDIE-LG_FR/playlist.m3u8
-#EXTINF:-1 tvg-name="South Park – Pluto TV" tvg-logo="https://i.imgur.com/06wIdRV.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62bc1f502b70e3000706298e" tvg-chno="1610",South Park – Pluto TV
+#EXTINF:-1 tvg-name="South Park – Pluto TV" tvg-logo="https://i.imgur.com/06wIdRV.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62bc1f502b70e3000706298e" tvg-chno="1609",South Park – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/62bc1f502b70e3000706298e/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="nx-space-series.us" tvg-name="Space Series" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1611",Space Series
+#EXTINF:-1 tvg-id="nx-space-series.us" tvg-name="Space Series" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1610",Space Series
 https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/18d329ef-d478-413c-b68f-c123494ac434/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-sparkle-movies.uk" tvg-name="Sparkle Movies" tvg-country="uk" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1612",Sparkle Movies
+#EXTINF:-1 tvg-id="nx-sparkle-movies.uk" tvg-name="Sparkle Movies" tvg-country="uk" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1611",Sparkle Movies
 https://candlelightmedia-sparklemovies-1-gb.samsung.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-name="Squadra Speciale Cobra 11 – Pluto TV" tvg-logo="https://i.imgur.com/HtDoAF2.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="625e6cc905e09f00073addee" tvg-chno="1613",Squadra Speciale Cobra 11 – Pluto TV
+#EXTINF:-1 tvg-name="Squadra Speciale Cobra 11 – Pluto TV" tvg-logo="https://i.imgur.com/HtDoAF2.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="625e6cc905e09f00073addee" tvg-chno="1612",Squadra Speciale Cobra 11 – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/625e6cc905e09f00073addee/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="Squirrel.es@SD" tvg-logo="https://i.imgur.com/9y8VcBr.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1614",Squirrel (576p)
+#EXTINF:-1 tvg-id="Squirrel.es@SD" tvg-logo="https://i.imgur.com/9y8VcBr.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1613",Squirrel (576p)
 https://squirrel.cdn.plenitas.pro/squirrel-es/hls/master.m3u8
-#EXTINF:-1 tvg-id="Squirrel2.es@SD" tvg-logo="https://i.imgur.com/BDv4ubA.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1615",Squirrel 2 (576p)
+#EXTINF:-1 tvg-id="Squirrel2.es@SD" tvg-logo="https://i.imgur.com/BDv4ubA.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1614",Squirrel 2 (576p)
 https://squirrel.cdn.plenitas.pro/squirreldos/hls/master.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarChannel.cl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Star_Channel_2020.svg/960px-Star_Channel_2020.svg.png" tvg-country="cl" tvg-language="es" tvg-chno="1616",Star Channel [CL] (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarChannel.cl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Star_Channel_2020.svg/960px-Star_Channel_2020.svg.png" tvg-country="cl" tvg-language="es" tvg-chno="1615",Star Channel [CL] (1080p)
 http://138.121.15.230:9002/STAR-CHANNEL/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarChannelLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Star_Channel_2020.svg/960px-Star_Channel_2020.svg.png" tvg-country="us" tvg-language="es" tvg-chno="1617",Star Channel Latin America (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarChannelLatinAmerica.us@Panregional" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Star_Channel_2020.svg/960px-Star_Channel_2020.svg.png" tvg-country="us" tvg-language="es" tvg-chno="1616",Star Channel Latin America (1080p)
 http://15.204.246.24:8080/STARCHANNELHD/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarCinema.ru@SD" tvg-logo="https://i.imgur.com/5sis895.png" tvg-country="ru" tvg-language="ru" tvg-chno="1618",Star Cinema
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarCinema.ru@SD" tvg-logo="https://i.imgur.com/5sis895.png" tvg-country="ru" tvg-language="ru" tvg-chno="1617",Star Cinema
 https://dash2.antik.sk/live/test_star_cinema_atktv/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarFamily.ru@SD" tvg-logo="https://i.imgur.com/eGuGHnZ.png" tvg-country="ru" tvg-language="ru" tvg-chno="1619",Star Family (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarFamily.ru@SD" tvg-logo="https://i.imgur.com/eGuGHnZ.png" tvg-country="ru" tvg-language="ru" tvg-chno="1618",Star Family (1080p)
 https://dash2.antik.sk/live/test_star_family_atktv/playlist.m3u8
-#EXTINF:-1 tvg-name="Star Trek: The Original Series – Pluto TV" tvg-logo="https://i.imgur.com/VnUrFqB.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="6581a09edfed030008e12b39" tvg-chno="1620",Star Trek: The Original Series – Pluto TV
+#EXTINF:-1 tvg-name="Star Trek: The Original Series – Pluto TV" tvg-logo="https://i.imgur.com/VnUrFqB.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="6581a09edfed030008e12b39" tvg-chno="1619",Star Trek: The Original Series – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/6581a09edfed030008e12b39/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="Starz.us@West" tvg-logo="https://i.imgur.com/N7oSm4d.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1621",Starz [West] (1080p)
+#EXTINF:-1 tvg-id="Starz.us@West" tvg-logo="https://i.imgur.com/N7oSm4d.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1620",Starz [West] (1080p)
 http://23.237.104.106:8080/USA_STARZ_WEST/index.m3u8
-#EXTINF:-1 tvg-id="Starz.us@East" tvg-logo="https://i.imgur.com/N7oSm4d.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1622",Starz [East] (720p)
+#EXTINF:-1 tvg-id="Starz.us@East" tvg-logo="https://i.imgur.com/N7oSm4d.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1621",Starz [East] (720p)
 http://23.237.104.27:8080/USA_STARZ/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarzComedy.us@East" tvg-logo="https://i.imgur.com/JpKvjZe.png" tvg-country="us" tvg-language="en" tvg-chno="1623",Starz Comedy (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="StarzComedy.us@East" tvg-logo="https://i.imgur.com/JpKvjZe.png" tvg-country="us" tvg-language="en" tvg-chno="1622",Starz Comedy (1080p)
 http://23.237.104.106:8080/USA_STARZ_COMEDY/index.m3u8
-#EXTINF:-1 tvg-id="Stories.by.AMC.us2" tvg-name="Stories by AMC" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/QJtwJoS.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StoriesbyAMC.us@SD" x-new="1" tvg-chno="1624",Stories by AMC
+#EXTINF:-1 tvg-id="Stories.by.AMC.us2" tvg-name="Stories by AMC" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/QJtwJoS.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="StoriesbyAMC.us@SD" x-new="1" tvg-chno="1623",Stories by AMC
 https://amc-amcpresents-1-us.xumo.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="SuperTV.it@SD" tvg-logo="https://i.imgur.com/hxF3yhw.png" tvg-country="it" tvg-language="it" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1625",Super TV (720p)
+#EXTINF:-1 tvg-id="SuperTV.it@SD" tvg-logo="https://i.imgur.com/hxF3yhw.png" tvg-country="it" tvg-language="it" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1624",Super TV (720p)
 https://59d7d6f47d7fc.streamlock.net/supertv/supertv/playlist.m3u8
-#EXTINF:-1 tvg-id="Survivor.us@SD" tvg-name="Survivor" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Zz9SgY8.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1626",Survivor
+#EXTINF:-1 tvg-id="Survivor.us@SD" tvg-name="Survivor" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/Zz9SgY8.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1625",Survivor
 https://amg00627-banijaygroup-surviour-uk-samsunguk-uyz22.amagi.tv/playlist/amg00627-banijaygroup-survivor-samsunguk/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SYFY.us@East" tvg-logo="https://i.imgur.com/4fMWhUE.png" tvg-country="us" tvg-language="en" tvg-chno="1627",SYFY (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="SYFY.us@East" tvg-logo="https://i.imgur.com/4fMWhUE.png" tvg-country="us" tvg-language="en" tvg-chno="1626",SYFY (1080p)
 http://23.237.104.106:8080/USA_SYFY/index.m3u8
-#EXTINF:-1 tvg-id="TCM.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/TCM_2021.svg/960px-TCM_2021.svg.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1628",TCM [East] (720p)
+#EXTINF:-1 tvg-id="TCM.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/TCM_2021.svg/960px-TCM_2021.svg.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1627",TCM [East] (720p)
 https://turnerlive.warnermediacdn.com/hls/live/2023186/tcmeast/noslate/VIDEO_1_5128000.m3u8
-#EXTINF:-1 tvg-id="TCM.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/TCM_2021.svg/960px-TCM_2021.svg.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1629",TCM [West] (720p)
+#EXTINF:-1 tvg-id="TCM.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/TCM_2021.svg/960px-TCM_2021.svg.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1628",TCM [West] (720p)
 https://turnerlive.warnermediacdn.com/hls/live/2023187/tcmwest/noslate/VIDEO_1_5128000.m3u8
-#EXTINF:-1 tvg-name="Teen Mom – Pluto TV" tvg-logo="https://i.imgur.com/LdiTgeW.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62e7fc8c0d061100083946a9" tvg-chno="1630",Teen Mom – Pluto TV
+#EXTINF:-1 tvg-name="Teen Mom – Pluto TV" tvg-logo="https://i.imgur.com/LdiTgeW.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62e7fc8c0d061100083946a9" tvg-chno="1629",Teen Mom – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/62e7fc8c0d061100083946a9/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="Telecine.Action.br" tvg-logo="https://i.imgur.com/BHYWG0h.png" tvg-country="br" tvg-language="pt" x-original-tvg-id="TelecineAction.br@SD" tvg-chno="1631",Telecine Action (1080p)
-http://46.151.196.223:14326/
-#EXTINF:-1 tvg-id="Telecine.Cult.br" tvg-logo="https://i.imgur.com/6GuHXnr.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecineCult.br@SD" tvg-chno="1632",Telecine Cult
+#EXTINF:-1 tvg-id="Telecine.Cult.br" tvg-logo="https://i.imgur.com/6GuHXnr.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecineCult.br@SD" tvg-chno="1630",Telecine Cult
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://45.185.15.154:9080/stream/64/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Telecine.Fun.br" tvg-logo="https://i.imgur.com/MO2Ynki.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecineFun.br@SD" tvg-chno="1633",Telecine Fun
+#EXTINF:-1 tvg-id="Telecine.Fun.br" tvg-logo="https://i.imgur.com/MO2Ynki.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecineFun.br@SD" tvg-chno="1631",Telecine Fun
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://45.185.15.154:9080/stream/63/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Telecine.Premium.br" tvg-logo="https://i.imgur.com/uVFgIr8.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecinePremium.br@SD" tvg-chno="1634",Telecine Premium
+#EXTINF:-1 tvg-id="Telecine.Premium.br" tvg-logo="https://i.imgur.com/uVFgIr8.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecinePremium.br@SD" tvg-chno="1632",Telecine Premium
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://45.185.15.154:9080/stream/28/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Telecine.Touch.br" tvg-logo="https://i.imgur.com/Nky0hRo.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecineTouch.br@SD" tvg-chno="1635",Telecine Touch
+#EXTINF:-1 tvg-id="Telecine.Touch.br" tvg-logo="https://i.imgur.com/Nky0hRo.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TelecineTouch.br@SD" tvg-chno="1633",Telecine Touch
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://45.185.15.154:9080/stream/29/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="Telecyan.us@HD" tvg-logo="https://i.imgur.com/9BnHCj5.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1636",Telecyan (720p)
+#EXTINF:-1 tvg-id="Telecyan.us@HD" tvg-logo="https://i.imgur.com/9BnHCj5.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1634",Telecyan (720p)
 https://183.giatvcdn.com/giatvplayout7/giatv-211227/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-telemundo-romance.us" tvg-name="Telemundo Romance" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1637",Telemundo Romance
+#EXTINF:-1 tvg-id="nx-telemundo-romance.us" tvg-name="Telemundo Romance" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1635",Telemundo Romance
 https://xumo-drct-ch836-57aiq.fast.nbcuni.com/live/master.m3u8
-#EXTINF:-1 tvg-id="TeleNostalgia.co@SD" tvg-logo="https://i.imgur.com/WZeMZNy.png" tvg-country="co" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1638",TeleNostalgia (720p)
+#EXTINF:-1 tvg-id="TeleNostalgia.co@SD" tvg-logo="https://i.imgur.com/WZeMZNy.png" tvg-country="co" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1636",TeleNostalgia (720p)
 http://190.124.20.69/TeleNostalgia/index.m3u8
-#EXTINF:-1 tvg-id="nx-televisa-telenovela-channel.fr" tvg-name="Televisa Telenovela Channel" tvg-country="fr" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1639",Televisa Telenovela Channel
+#EXTINF:-1 tvg-id="nx-televisa-telenovela-channel.fr" tvg-name="Televisa Telenovela Channel" tvg-country="fr" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1637",Televisa Telenovela Channel
 https://televisa-telenovelas-3-eu.rakuten.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-televisa-telenovelas.it" tvg-name="Televisa Telenovelas" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1640",Televisa Telenovelas
+#EXTINF:-1 tvg-id="nx-televisa-telenovelas.it" tvg-name="Televisa Telenovelas" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1638",Televisa Telenovelas
 https://televisa-televisa-1-it.samsung.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="TF1.Séries-Films.fr" tvg-logo="https://i.imgur.com/4CJIDKQ.png" tvg-country="fr" tvg-language="fr" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TF1SeriesFilms.fr@SD" tvg-chno="1641",TF1 Series Films (1080p)
+#EXTINF:-1 tvg-id="TF1.Séries-Films.fr" tvg-logo="https://i.imgur.com/4CJIDKQ.png" tvg-country="fr" tvg-language="fr" group-title="فیلم وسریال انگلیسی-سایر" x-original-tvg-id="TF1SeriesFilms.fr@SD" tvg-chno="1639",TF1 Series Films (1080p)
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tf1_series_films/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="TheArchive.us@SD" tvg-name="The Archive" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1642",The Archive
+#EXTINF:-1 tvg-id="TheArchive.us@SD" tvg-name="The Archive" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1640",The Archive
 https://linear-1080.frequency.stream/dist/cineverse/1080/hls/master/playlist.m3u8
-#EXTINF:-1 tvg-id="TheAsylum.us@US" tvg-name="The Asylum" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/dx9tt1B.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1643",The Asylum [US]
+#EXTINF:-1 tvg-id="TheAsylum.us@US" tvg-name="The Asylum" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/dx9tt1B.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1641",The Asylum [US]
 https://d1i3g4v4xlfhad.cloudfront.net/The_Asylum.m3u8
-#EXTINF:-1 tvg-name="The Asylum" tvg-logo="https://i.imgur.com/rOxQfdG.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TheAsylum.us@US" x-original-tvg-id="591105034c1806b47438342c" tvg-chno="1644",The Asylum
+#EXTINF:-1 tvg-name="The Asylum" tvg-logo="https://i.imgur.com/rOxQfdG.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TheAsylum.us@US" x-original-tvg-id="591105034c1806b47438342c" tvg-chno="1642",The Asylum
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/591105034c1806b47438342c/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=115&deviceId=591105034c1806b47438342c&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-name="The Asylum – Pluto TV" tvg-logo="https://i.imgur.com/S2jlaiJ.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62e8d5369e48940007fc1dc1" tvg-chno="1645",The Asylum – Pluto TV
+#EXTINF:-1 tvg-name="The Asylum – Pluto TV" tvg-logo="https://i.imgur.com/S2jlaiJ.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62e8d5369e48940007fc1dc1" tvg-chno="1643",The Asylum – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/62e8d5369e48940007fc1dc1/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="TheBobRossChannel.us@SD" tvg-name="The Bob Ross Channel" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1646",The Bob Ross Channel
+#EXTINF:-1 tvg-id="TheBobRossChannel.us@SD" tvg-name="The Bob Ross Channel" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1644",The Bob Ross Channel
 https://wurlcineverse.global.transmit.live/hls/678863ef58870f59fceabf94/v1/cinedigm_entertainment_corp_thebobrosschannel_1/vizio_us/latest/main/hls/playlist.m3u8
-#EXTINF:-1 tvg-id="TheCarolBurnettShow.us@SD" tvg-name="The Carol Burnett Show" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/1a03FlX.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1647",The Carol Burnett Show
+#EXTINF:-1 tvg-id="TheCarolBurnettShow.us@SD" tvg-name="The Carol Burnett Show" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/1a03FlX.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1645",The Carol Burnett Show
 https://vizioaaaa-carol-burnett-vizio-xam92.amagi.tv/playlist/vizioAAAA-carol-burnett-vizio/playlist.m3u8
-#EXTINF:-1 tvg-id="TheConners.us@SD" tvg-name="The Conners" tvg-country="us" tvg-language="en" tvg-logo="https://provider-static.plex.tv/epg/cms/production/3acd803e-a5e3-430c-a34e-508123d2bd95/TheConners_1500x1000_Logo_Dark.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1648",The Conners
+#EXTINF:-1 tvg-id="TheConners.us@SD" tvg-name="The Conners" tvg-country="us" tvg-language="en" tvg-logo="https://provider-static.plex.tv/epg/cms/production/3acd803e-a5e3-430c-a34e-508123d2bd95/TheConners_1500x1000_Logo_Dark.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1646",The Conners
 https://amg00353-amg00353c36-xumo-us-3803.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-the-hunger-games-5-film-collection.us" tvg-name="The Hunger Games 5 Film Collection" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1649",The Hunger Games 5 Film Collection
+#EXTINF:-1 tvg-id="nx-the-hunger-games-5-film-collection.us" tvg-name="The Hunger Games 5 Film Collection" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1647",The Hunger Games 5 Film Collection
 https://amg00353-amg00353c53-amgplt0022.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg00353-amg00353c53-amgplt0022/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TheLoop.us@SD" tvg-logo="https://i.imgur.com/iyYLuJj.png" tvg-country="us" tvg-language="en" tvg-chno="1650",The Loop (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TheLoop.us@SD" tvg-logo="https://i.imgur.com/iyYLuJj.png" tvg-country="us" tvg-language="en" tvg-chno="1648",The Loop (1080p)
 https://tgn.bozztv.com/watc57/watc57-theloop/watc57-theloop/index.m3u8
-#EXTINF:-1 tvg-id="TheWalkingDeadUniverse.us@SD" tvg-name="The Walking Dead Universe" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/IwJ5Pnc.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1651",The Walking Dead Universe
+#EXTINF:-1 tvg-id="TheWalkingDeadUniverse.us@SD" tvg-name="The Walking Dead Universe" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/IwJ5Pnc.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1649",The Walking Dead Universe
 https://amc-twdfanexperience-1-us.xumo.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="ThisOldHouse.us@SD" tvg-name="This Old House" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/nrVLyE6.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1652",This Old House
+#EXTINF:-1 tvg-id="ThisOldHouse.us@SD" tvg-name="This Old House" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/nrVLyE6.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1650",This Old House
 https://thisoldhouse-2-us.roku.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="TimelessTV.us@SD" tvg-logo="https://i.imgur.com/bjcpeVH.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1653",Timeless TV
+#EXTINF:-1 tvg-id="TimelessTV.us@SD" tvg-logo="https://i.imgur.com/bjcpeVH.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1651",Timeless TV
 https://timelesstv1.b-cdn.net/hls/TimelessTV.m3u8
-#EXTINF:-1 tvg-id="TinyHouseNation.us@SD" tvg-name="Tiny House Nation" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/ai1P06C.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1654",Tiny House Nation
+#EXTINF:-1 tvg-id="TinyHouseNation.us@SD" tvg-name="Tiny House Nation" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/ai1P06C.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1652",Tiny House Nation
 https://42bea5f2.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVGlueUhvdXNlTmF0aW9uX0hMUw/playlist.m3u8
-#EXTINF:-1 tvg-id="TlnovelasLatinAmerica.mx@SD" tvg-logo="https://i.imgur.com/Rvm38Mu.png" tvg-country="mx" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1655",Tlnovelas Latin America (1080p)
+#EXTINF:-1 tvg-id="TlnovelasLatinAmerica.mx@SD" tvg-logo="https://i.imgur.com/Rvm38Mu.png" tvg-country="mx" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1653",Tlnovelas Latin America (1080p)
 https://streaming.onnethn.com/TELENOVELAS/index.m3u8
-#EXTINF:-1 tvg-id="TNTSeriesLatinAmerica.us@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/TNT_Series_2025.svg/1920px-TNT_Series_2025.svg.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-new="1" tvg-chno="1656",TNT Series Latin America (720p)
+#EXTINF:-1 tvg-id="TNTSeriesLatinAmerica.us@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/TNT_Series_2025.svg/1920px-TNT_Series_2025.svg.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" x-new="1" tvg-chno="1654",TNT Series Latin America (720p)
 https://streaming.onnethn.com/TNT_SERIES/index.m3u8
-#EXTINF:-1 tvg-id="TodoNovelas.es@SD" tvg-name="Todo Novelas" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/NuYwGok.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1657",Todo Novelas
+#EXTINF:-1 tvg-id="TodoNovelas.es@SD" tvg-name="Todo Novelas" tvg-country="es" tvg-language="es" tvg-logo="https://i.imgur.com/NuYwGok.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1655",Todo Novelas
 https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1658",Toonami Aftermath Movies (540p)
+#EXTINF:-1 tvg-id="" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1656",Toonami Aftermath Movies (540p)
 http://api.toonamiaftermath.com:3000/movies/playlist.m3u8
-#EXTINF:-1 tvg-name="Totò – Pluto TV" tvg-logo="https://i.imgur.com/wLDteJZ.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="65253f9881f942000833ccd5" tvg-chno="1659",Totò – Pluto TV
+#EXTINF:-1 tvg-name="Totò – Pluto TV" tvg-logo="https://i.imgur.com/wLDteJZ.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="65253f9881f942000833ccd5" tvg-chno="1657",Totò – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/65253f9881f942000833ccd5/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-id="6a1610bebdf296985fd95603-60ede94f7da2ef002c55ce9b" tvg-name="Tribeca Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/JCpFAll.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="TribecaChannel.us@SD" tvg-chno="1660",Tribeca Channel
+#EXTINF:-1 tvg-id="6a1610bebdf296985fd95603-60ede94f7da2ef002c55ce9b" tvg-name="Tribeca Channel" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/JCpFAll.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="TribecaChannel.us@SD" tvg-chno="1658",Tribeca Channel
 https://amg02042-amg02042c43-vizio-us-11531.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-name="True Crime" tvg-logo="https://i.imgur.com/LK2NFst.png" tvg-id="TrueCrime.uk" tvg-chno="1661" tvg-country="uk" group-title="فیلم وسریال انگلیسی-سایر" tvg-language="en",True Crime
+#EXTINF:-1 tvg-name="True Crime" tvg-logo="https://i.imgur.com/LK2NFst.png" tvg-id="TrueCrime.uk" tvg-chno="1659" tvg-country="uk" group-title="فیلم وسریال انگلیسی-سایر" tvg-language="en",True Crime
 https://b6cca454.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UcnVlQ3JpbWVVS2Zyb21DQlNSZWFsaXR5X0hMUw/playlist.m3u8
-#EXTINF:-1 tvg-id="TrueCrimeNetwork.us@SD" tvg-name="True Crime Network" tvg-country="us" tvg-language="en" tvg-logo="https://www.truecrimenetworktv.com/sites/all/themes/jntheme/images/tcnetwork-logo-main.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1662",True Crime Network
+#EXTINF:-1 tvg-id="TrueCrimeNetwork.us@SD" tvg-name="True Crime Network" tvg-country="us" tvg-language="en" tvg-logo="https://www.truecrimenetworktv.com/sites/all/themes/jntheme/images/tcnetwork-logo-main.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1660",True Crime Network
 https://amg00979-amg00979c1-firetv-us-3622.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TV21.ru@SD" tvg-logo="https://i.imgur.com/nSmSnH6.png" tvg-country="ru" tvg-language="ru" tvg-chno="1663",TV 21 (576p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TV21.ru@SD" tvg-logo="https://i.imgur.com/nSmSnH6.png" tvg-country="ru" tvg-language="ru" tvg-chno="1661",TV 21 (576p)
 http://178.134.1.158:8081/TVXXI/index.m3u8
-#EXTINF:-1 tvg-id="TVSeries.br@SD" tvg-logo="https://i.imgur.com/Ff5mj0o.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1664",TV Series (480p)
+#EXTINF:-1 tvg-id="TVSeries.br@SD" tvg-logo="https://i.imgur.com/Ff5mj0o.png" tvg-country="br" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1662",TV Series (480p)
 https://stmv1.srvif.com/tvserie/tvserie/playlist.m3u8
-#EXTINF:-1 tvg-id="TV1000RussianKinoGlobal.ru@SD" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1665",TV1000 Russian Kino Global
+#EXTINF:-1 tvg-id="TV1000RussianKinoGlobal.ru@SD" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1663",TV1000 Russian Kino Global
 http://213.91.179.28:8000/play/a0bx
-#EXTINF:-1 tvg-id="TV2Comedy.hu@SD" tvg-logo="https://i.imgur.com/B02hbcV.png" tvg-country="hu" tvg-language="hu" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1666",TV2 Comedy
+#EXTINF:-1 tvg-id="TV2Comedy.hu@SD" tvg-logo="https://i.imgur.com/B02hbcV.png" tvg-country="hu" tvg-language="hu" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1664",TV2 Comedy
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36
 http://88.212.7.14/live/tv2_comedy/index.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F130.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="TVEStar.es@HD" tvg-logo="https://i.ibb.co/j98NY8Mr/starcolor.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1667",TVE Star (1080p)
+#EXTINF:-1 tvg-id="TVEStar.es@HD" tvg-logo="https://i.ibb.co/j98NY8Mr/starcolor.png" tvg-country="es" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1665",TVE Star (1080p)
 https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_1080.m3u8
-#EXTINF:-1 tvg-id="TVIFiccao.pt@SD" tvg-logo="https://cdn.iol.pt/img/logostvi/branco/tvificcao.png" tvg-country="pt" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1668",TVI Ficcao (720p)
+#EXTINF:-1 tvg-id="TVIFiccao.pt@SD" tvg-logo="https://cdn.iol.pt/img/logostvi/branco/tvificcao.png" tvg-country="pt" tvg-language="pt" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1666",TVI Ficcao (720p)
 https://raw.githubusercontent.com/thomraider12/canaistvpt/main/m3u8s/tvificcao.m3u8
-#EXTINF:-1 tvg-id="TVN3.cl@SD" tvg-logo="https://i.imgur.com/9LEiQPJ.png" tvg-country="cl" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1669",TVN3 (1080p)
+#EXTINF:-1 tvg-id="TVN3.cl@SD" tvg-logo="https://i.imgur.com/9LEiQPJ.png" tvg-country="cl" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1667",TVN3 (1080p)
 https://mdstrm.com/live-stream-playlist/5653641561b4eba30a7e4929.m3u8
-#EXTINF:-1 tvg-id="TvoyeKinoHit.ua@SD" tvg-country="ua" tvg-language="uk" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1670",Tvoye Kino Hit
+#EXTINF:-1 tvg-id="TvoyeKinoHit.ua@SD" tvg-country="ua" tvg-language="uk" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1668",Tvoye Kino Hit
 http://194.213.121.1:4321/udp/228.0.3.173:1234
-#EXTINF:-1 tvg-id="TvoyeKinoRelax.ua@SD" tvg-country="ua" tvg-language="uk" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1671",Tvoye Kino Relax
+#EXTINF:-1 tvg-id="TvoyeKinoRelax.ua@SD" tvg-country="ua" tvg-language="uk" group-title="فیلم وسریال انگلیسی-سایر" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" tvg-chno="1669",Tvoye Kino Relax
 http://194.213.121.1:4321/udp/228.0.3.175:1234
-#EXTINF:-1 tvg-id="TvoyeTVYumor.ru@SD" tvg-logo="https://smotret.tv/images/tvoe-tv-yumor.webp" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1672",Tvoye TV Yumor (1080p)
+#EXTINF:-1 tvg-id="TvoyeTVYumor.ru@SD" tvg-logo="https://smotret.tv/images/tvoe-tv-yumor.webp" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1670",Tvoye TV Yumor (1080p)
 http://tvoetv.space:8080/tvoetv_humor/index.m3u8
-#EXTINF:-1 tvg-id="TVSCipherNetwork.us@SD" tvg-logo="https://i.imgur.com/yyz1S2W.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1673",TVS Cipher Network (720p)
+#EXTINF:-1 tvg-id="TVSCipherNetwork.us@SD" tvg-logo="https://i.imgur.com/yyz1S2W.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1671",TVS Cipher Network (720p)
 https://rpn.bozztv.com/gusa/gusa-tvsmystery/index.m3u8
-#EXTINF:-1 tvg-id="TVSClassicMovies.us@SD" tvg-logo="https://i.imgur.com/st1xMsw.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1674",TVS Classic Movies (288p)
+#EXTINF:-1 tvg-id="TVSClassicMovies.us@SD" tvg-logo="https://i.imgur.com/st1xMsw.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1672",TVS Classic Movies (288p)
 https://rpn.bozztv.com/gusa/gusa-tvsclassicmovies/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSComedyNetwork.us@SD" tvg-logo="https://i.imgur.com/rXORbti.png" tvg-country="us" tvg-language="en" tvg-chno="1675",TVS Comedy Network (576p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSComedyNetwork.us@SD" tvg-logo="https://i.imgur.com/rXORbti.png" tvg-country="us" tvg-language="en" tvg-chno="1673",TVS Comedy Network (576p)
 https://rpn.bozztv.com/gusa/gusa-tvscomedy/index.m3u8
-#EXTINF:-1 tvg-id="TVSDriveInMovie.us@SD" tvg-logo="https://i.imgur.com/OR9APjb.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1676",TVS Drive In Movie (360p)
+#EXTINF:-1 tvg-id="TVSDriveInMovie.us@SD" tvg-logo="https://i.imgur.com/OR9APjb.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1674",TVS Drive In Movie (360p)
 https://rpn.bozztv.com/gusa/gusa-tvsdriveinmovie/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSHollywoodHistory.us@SD" tvg-logo="https://i.imgur.com/QtQGyMS.png" tvg-country="us" tvg-language="en" tvg-chno="1677",TVS Hollywood History (582p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSHollywoodHistory.us@SD" tvg-logo="https://i.imgur.com/QtQGyMS.png" tvg-country="us" tvg-language="en" tvg-chno="1675",TVS Hollywood History (582p)
 https://rpn.bozztv.com/gusa/gusa-tvshollywoohistory/index.m3u8
-#EXTINF:-1 tvg-id="TVSMainstreet.us@SD" tvg-logo="https://i.imgur.com/N9nQpnP.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1678",TVS Mainstreet (720p)
+#EXTINF:-1 tvg-id="TVSMainstreet.us@SD" tvg-logo="https://i.imgur.com/N9nQpnP.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1676",TVS Mainstreet (720p)
 https://rpn.bozztv.com/gusa/gusa-tvsmainst/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSNostalgia.us@SD" tvg-logo="https://i.imgur.com/q72FCCQ.png" tvg-country="us" tvg-language="en" tvg-chno="1679",TVS Nostalgia (472p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSNostalgia.us@SD" tvg-logo="https://i.imgur.com/q72FCCQ.png" tvg-country="us" tvg-language="en" tvg-chno="1677",TVS Nostalgia (472p)
 https://rpn.bozztv.com/gusa/gusa-nostalgia/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSNostalgiaMovies.us@SD" tvg-logo="https://i.imgur.com/w4fxiKi.png" tvg-country="us" tvg-language="en" tvg-chno="1680",TVS Nostalgia Movies (480p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSNostalgiaMovies.us@SD" tvg-logo="https://i.imgur.com/w4fxiKi.png" tvg-country="us" tvg-language="en" tvg-chno="1678",TVS Nostalgia Movies (480p)
 https://rpn.bozztv.com/gusa/gusa-tvsNostalgiaMovies/index.m3u8
-#EXTINF:-1 tvg-id="TVSPetParadeNetwork.us@SD" tvg-logo="https://i.imgur.com/oGE1MOP.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1681",TVS Pet Parade Network (720p)
+#EXTINF:-1 tvg-id="TVSPetParadeNetwork.us@SD" tvg-logo="https://i.imgur.com/oGE1MOP.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1679",TVS Pet Parade Network (720p)
 https://rpn.bozztv.com/gusa/gusa-petparadenetwork/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSQuizShowNetwork.us@SD" tvg-logo="https://i.imgur.com/5ljQwx2.png" tvg-country="us" tvg-language="en" tvg-chno="1682",TVS Quiz Show Network (576p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSQuizShowNetwork.us@SD" tvg-logo="https://i.imgur.com/5ljQwx2.png" tvg-country="us" tvg-language="en" tvg-chno="1680",TVS Quiz Show Network (576p)
 https://rpn.bozztv.com/gusa/gusa-tvsgameshow/index.m3u8
-#EXTINF:-1 tvg-id="TVSTalkNetwork.us@SD" tvg-logo="https://i.imgur.com/WsaVAhx.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1683",TVS Talk Network (360p)
+#EXTINF:-1 tvg-id="TVSTalkNetwork.us@SD" tvg-logo="https://i.imgur.com/WsaVAhx.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1681",TVS Talk Network (360p)
 https://rpn.bozztv.com/gusa/gusa-TVStalk/index.m3u8
-#EXTINF:-1 tvg-id="TVSTallyHo.us@SD" tvg-logo="https://i.imgur.com/JlFwnDD.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1684",TVS Tally Ho (360p)
+#EXTINF:-1 tvg-id="TVSTallyHo.us@SD" tvg-logo="https://i.imgur.com/JlFwnDD.png" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1682",TVS Tally Ho (360p)
 https://rpn.bozztv.com/gusa/gusa-tvstallyho/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSTavern.us@SD" tvg-logo="https://i.imgur.com/3GTIs4j.png" tvg-country="us" tvg-language="en" tvg-chno="1685",TVS Tavern (720p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSTavern.us@SD" tvg-logo="https://i.imgur.com/3GTIs4j.png" tvg-country="us" tvg-language="en" tvg-chno="1683",TVS Tavern (720p)
 https://rpn.bozztv.com/gusa/gusa-tavern/index.m3u8
-#EXTINF:-1 tvg-id="TVSVintageNetwork.us@SD" tvg-logo="https://www.watchyour.tv/channels/logo/tvs-vintage-network.jpg" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1686",TVS Vintage Network (360p)
+#EXTINF:-1 tvg-id="TVSVintageNetwork.us@SD" tvg-logo="https://www.watchyour.tv/channels/logo/tvs-vintage-network.jpg" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1684",TVS Vintage Network (360p)
 https://rpn.bozztv.com/gusa/gusa-tvsvintage/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSWesternMovie.us@SD" tvg-logo="https://i.imgur.com/dwr98qb.png" tvg-country="us" tvg-language="en" tvg-chno="1687",TVS Western Movie (720p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="TVSWesternMovie.us@SD" tvg-logo="https://i.imgur.com/dwr98qb.png" tvg-country="us" tvg-language="en" tvg-chno="1685",TVS Western Movie (720p)
 https://rpn.bozztv.com/gusa/gusa-tvswesternmovies/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="UniversalCinema.us@SD" tvg-logo="https://i.imgur.com/XxfET68.png" tvg-country="us" tvg-language="en" tvg-chno="1688",Universal Cinema (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="UniversalCinema.us@SD" tvg-logo="https://i.imgur.com/XxfET68.png" tvg-country="us" tvg-language="en" tvg-chno="1686",Universal Cinema (1080p)
 http://45.167.1.138:8000/play/a06m
-#EXTINF:-1 tvg-id="UniversalCrime.us@East" tvg-name="Universal Crime" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/OwSlGMu.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1689",Universal Crime
+#EXTINF:-1 tvg-id="UniversalCrime.us@East" tvg-name="Universal Crime" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/OwSlGMu.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1687",Universal Crime
 https://xumo-xumoent-vc-107-xmuvk.fast.nbcuni.com/live/master.m3u8
-#EXTINF:-1 tvg-id="nx-universal-westerns.us" tvg-name="Universal Westerns" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1690",Universal Westerns
+#EXTINF:-1 tvg-id="nx-universal-westerns.us" tvg-name="Universal Westerns" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1688",Universal Westerns
 https://xumo-xumoent-ch834-iwtka.fast.nbcuni.com/live/master.m3u8
-#EXTINF:-1 tvg-id="UnsolvedMysteries.us@US" tvg-name="Unsolved Mysteries" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/De3khrX.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1691",Unsolved Mysteries
+#EXTINF:-1 tvg-id="UnsolvedMysteries.us@US" tvg-name="Unsolved Mysteries" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/De3khrX.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" x-new="1" tvg-chno="1689",Unsolved Mysteries
 https://d31z96rdrmwfsp.cloudfront.net/master.m3u8
-#EXTINF:-1 tvg-id="ViasatEpicDrama.uk@Czechia" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e1/Viasat_Epic_Drama_2026.svg" tvg-country="uk" tvg-language="cs" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1692",Viasat Epic Drama [Czechia]
+#EXTINF:-1 tvg-id="ViasatEpicDrama.uk@Czechia" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e1/Viasat_Epic_Drama_2026.svg" tvg-country="uk" tvg-language="cs" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1690",Viasat Epic Drama [Czechia]
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 http://88.212.7.14/live/test_epic_drama_atk_tv/playlist.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F120.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="ViasatEpicDrama.uk@Ukraine" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e1/Viasat_Epic_Drama_2026.svg" tvg-country="uk" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1693",Viasat Epic Drama [Ukraine] (576p)
+#EXTINF:-1 tvg-id="ViasatEpicDrama.uk@Ukraine" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/e/e1/Viasat_Epic_Drama_2026.svg" tvg-country="uk" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1691",Viasat Epic Drama [Ukraine] (576p)
 http://195.189.60.253/118/index.m3u8
-#EXTINF:-1 tvg-name="Viasat Explore Classic (720p)" tvg-logo="https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/1f51bd5f-5c9a-486d-8720-800de7f73129-width200-quality90.jpeg" tvg-id="ViasatExploreClassic.pl" tvg-chno="1694" tvg-country="pl" group-title="فیلم وسریال انگلیسی-سایر" tvg-language="pl",Viasat Explore Classic (720p)
+#EXTINF:-1 tvg-name="Viasat Explore Classic (720p)" tvg-logo="https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/1f51bd5f-5c9a-486d-8720-800de7f73129-width200-quality90.jpeg" tvg-id="ViasatExploreClassic.pl" tvg-chno="1692" tvg-country="pl" group-title="فیلم وسریال انگلیسی-سایر" tvg-language="pl",Viasat Explore Classic (720p)
 https://da9c49fa.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLXBsX1ZpYXNhdEV4cGxvcmVfSExT/playlist.m3u8
-#EXTINF:-1 tvg-id="ViasatKinoComedy.ua@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/7/73/Viasat_Kino_Comedy_2025.svg/revision/latest?cb=20250506212506" tvg-country="ua" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" x-new="1" tvg-chno="1695",Viasat Kino Comedy
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-http://138.201.201.47/playlist.php?id=viasat_comedy|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="ViasatKinoWorld.ua@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/5/56/Viasat_Kino_World_2025.svg/revision/latest?cb=20250506211132" tvg-country="ua" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1696",Viasat Kino World
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
-http://138.201.201.47/playlist.php?id=viasat_world|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="ViasatSerial.ua@HD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/b/b3/Viasat_Serial_2026.svg/revision/latest?cb=20261128155213" tvg-country="ua" tvg-language="ru" tvg-chno="1697" x-vod="1",Viasat Serial
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="ViasatKinoComedy.ua@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/7/73/Viasat_Kino_Comedy_2025.svg/revision/latest?cb=20250506212506" tvg-country="ua" tvg-language="ru" x-vod="1" tvg-chno="1693",Viasat Kino Comedy
+#EXTVLCOPT:http-referrer=http://live.tvstitch.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
+http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI0MTo3MDAwL2NoNDQvdHJhY2tzLXYxYTEvbW9uby5tM3U4P2xpdmU9MSZpcD0xNzguMTM2LjQyLjIyMCZpZD05NDg4NjUmc2VjcmV0PW4xdTd1aTA2JnNzbD0xJjIxeW89MCZlPTE3OTA1OTk4Mzcmc3Q9UzRPS1VZemNocmREQWhnSTJkTDJ5QQ%3D%3D&master=249|Referer=http%3A%2F%2Flive.tvstitch.com%2F&User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F152.0.0.0+Safari%2F537.36
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="ViasatKinoWorld.ua@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/5/56/Viasat_Kino_World_2025.svg/revision/latest?cb=20250506211132" tvg-country="ua" tvg-language="ru" x-vod="1" tvg-chno="1694",Viasat Kino World
+#EXTVLCOPT:http-referrer=http://live.tvstitch.com/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
+http://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI0MTo3MDAwL2NoNDgvdHJhY2tzLXYxYTEvbW9uby5tM3U4P2xpdmU9MSZpcD0xNzguMTM2LjQyLjIyMCZpZD05NDg4NjUmc2VjcmV0PW4xdTd1aTA2JnNzbD0xJjIxeW89MCZlPTE3OTA1OTk5NDcmc3Q9N3ROblpCZy02WTBka1RuekRIZjU0QQ%3D%3D&master=102|Referer=http%3A%2F%2Flive.tvstitch.com%2F&User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F152.0.0.0+Safari%2F537.36
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="ViasatSerial.ua@HD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/b/b3/Viasat_Serial_2026.svg/revision/latest?cb=20261128155213" tvg-country="ua" tvg-language="ru" tvg-chno="1695" x-vod="1",Viasat Serial
 #EXTVLCOPT:http-referrer=http://live.tvstitch.com/
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
 https://777905.live.tvstitch.com/playlist.m3u8?source=aHR0cDovLzE3Ni4xMjIuMTAzLjI0MTo3MDAwL2NoNDUvdHJhY2tzLXYyYTEvbW9uby5tM3U4P2xpdmU9MSZpcD0xNzguMTM2LjQyLjIyMCZpZD05NDg4NjUmc2VjcmV0PW4xdTd1aTA2JnNzbD0xJjIxeW89MCZlPTE3OTA2MDExNzAmc3Q9VS12czVHQmhOdF9WQXJ4bHVYVzR2dw%3D%3D&master=599|Referer=http%3A%2F%2Flive.tvstitch.com%2F&User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F152.0.0.0+Safari%2F537.36
-#EXTINF:-1 tvg-id="vijuTV1000.ru@SD" tvg-logo="https://i.imgur.com/ZMsyjSr.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1698",viju TV1000 (576p)
+#EXTINF:-1 tvg-id="vijuTV1000.ru@SD" tvg-logo="https://i.imgur.com/ZMsyjSr.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1696",viju TV1000 (576p)
 http://185.121.1.163:8083/TV1000/index.m3u8
-#EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1699",viju TV1000 russkoe (1080p)
+#EXTINF:-1 tvg-id="vijuTV1000russkoe.ru@SD" tvg-logo="https://i.imgur.com/Meak2y4.png" tvg-country="ru" tvg-language="ru" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1697",viju TV1000 russkoe (1080p)
 https://stream8.cinerama.uz/1058/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-name="Vintage Radio Tv" tvg-logo="https://i.imgur.com/n3LtBNT.jpg" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1700",Vintage Radio Tv
+#EXTINF:-1 tvg-name="Vintage Radio Tv" tvg-logo="https://i.imgur.com/n3LtBNT.jpg" tvg-country="it" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1698",Vintage Radio Tv
 https://5f22d76e220e1.streamlock.net/vintageradiotv/vintageradiotv/playlist.m3u8
-#EXTINF:-1 tvg-id="WarnerChannel.us@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Warner_Channel_2026.svg/960px-Warner_Channel_2026.svg.png" tvg-country="us" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1701",Warner Channel (1080p)
+#EXTINF:-1 tvg-id="WarnerChannel.us@Mexico" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Warner_Channel_2026.svg/960px-Warner_Channel_2026.svg.png" tvg-country="us" tvg-language="es" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1699",Warner Channel (1080p)
 http://15.204.246.24:8080/WarnerChannelHD/index.m3u8
-#EXTINF:-1 tvg-id="WarnerTV.cz@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/c/c7/WarnerTV_2021.svg/revision/latest/scale-to-width-down/1000?cb=20230818123400" tvg-country="cz" tvg-language="cs" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1702",Warner TV
+#EXTINF:-1 tvg-id="WarnerTV.cz@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/c/c7/WarnerTV_2021.svg/revision/latest/scale-to-width-down/1000?cb=20230818123400" tvg-country="cz" tvg-language="cs" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1700",Warner TV
 http://88.212.15.50/live/warner_tv/index.m3u8
-#EXTINF:-1 tvg-id="WarnerTVAsia.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c9/WarnerTV_2021.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1703",Warner TV Asia (720p)
+#EXTINF:-1 tvg-id="WarnerTVAsia.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c9/WarnerTV_2021.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original" tvg-country="us" tvg-language="en" group-title="فیلم وسریال انگلیسی-سایر" tvg-chno="1701",Warner TV Asia (720p)
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36
 https://cdn4.skygo.mn/live/disk1/Warner/HLSv3-FTA/Warner.m3u8|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F144.0.0.0+Safari%2F537.36
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WatchitScream.us@SD" tvg-logo="https://i.imgur.com/bz3Caum.png" tvg-country="us" tvg-language="en" tvg-chno="1704",Watch it Scream! (720p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WatchitScream.us@SD" tvg-logo="https://i.imgur.com/bz3Caum.png" tvg-country="us" tvg-language="en" tvg-chno="1702",Watch it Scream! (720p)
 https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=2246
-#EXTINF:-1 tvg-id="nx-wbtv-at-the-movies.us" tvg-name="WBTV: At the Movies" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1705",WBTV: At the Movies
+#EXTINF:-1 tvg-id="nx-wbtv-at-the-movies.us" tvg-name="WBTV: At the Movies" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1703",WBTV: At the Movies
 https://amg00136-amg00136c3-amgplt0022.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg00136-amg00136c3-amgplt0022/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WeTV.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Wetv-july-2024-logo.svg/3840px-Wetv-july-2024-logo.svg.png" tvg-country="us" tvg-language="en" tvg-chno="1706",We TV (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WeTV.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Wetv-july-2024-logo.svg/3840px-Wetv-july-2024-logo.svg.png" tvg-country="us" tvg-language="en" tvg-chno="1704",We TV (1080p)
 http://23.237.104.106:8080/USA_WE_TV/index.m3u8
-#EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1707",wedotv Movies
+#EXTINF:-1 tvg-id="wedotvMovies.ch@UK" tvg-name="wedotv Movies (UK)" tvg-country="ch" tvg-language="en" tvg-logo="https://i.imgur.com/GYw6dpI.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1705",wedotv Movies
 https://videosolu-w4freemovies-samsunguk-jpmp3.amagi.tv/playlist/videosolu-w4freemovies-samsunguk/playlist.m3u8
-#EXTINF:-1 tvg-id="WeedsNurseJackie.us@SD" tvg-name="Weeds & Nurse Jackie" tvg-country="us" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/688a44cf5d73ec0a3f49718b/colorLogoPNG_1756145413989.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1708",Weeds & Nurse Jackie
+#EXTINF:-1 tvg-id="WeedsNurseJackie.us@SD" tvg-name="Weeds & Nurse Jackie" tvg-country="us" tvg-language="en" tvg-logo="https://images.pluto.tv/channels/688a44cf5d73ec0a3f49718b/colorLogoPNG_1756145413989.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" x-new="1" tvg-chno="1706",Weeds & Nurse Jackie
 https://amg00353-amg00353c38-vizio-us-10595.playouts.now.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-western-bound.us" tvg-name="Western Bound" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1709",Western Bound
+#EXTINF:-1 tvg-id="nx-western-bound.us" tvg-name="Western Bound" tvg-country="us" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/movies.png" x-new="1" tvg-chno="1707",Western Bound
 https://a-cdn.klowdtv.com/live3/westernbound_720p/playlist.m3u8
-#EXTINF:-1 tvg-name="Western – Pluto TV" tvg-logo="https://i.imgur.com/6vmgQBl.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62e7fb67478a5b0007e6c50c" tvg-chno="1710",Western – Pluto TV
+#EXTINF:-1 tvg-name="Western – Pluto TV" tvg-logo="https://i.imgur.com/6vmgQBl.png" group-title="فیلم وسریال انگلیسی-سایر" tvg-id="62e7fb67478a5b0007e6c50c" tvg-chno="1708",Western – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/62e7fb67478a5b0007e6c50c/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="MovieSphereGold.us@WFXT" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/87/MovieSphere_Gold_2025_logo.svg" tvg-country="us" tvg-language="en" tvg-chno="1711",WFXT-DT2 (1080p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="MovieSphereGold.us@WFXT" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/87/MovieSphere_Gold_2025_logo.svg" tvg-country="us" tvg-language="en" tvg-chno="1709",WFXT-DT2 (1080p)
 https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ionmystery-tablo/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WhiplashCinema.us@SD" tvg-logo="https://whiplash.cc/assets/img/channels/whiplashcinema.png" tvg-country="us" tvg-language="en" tvg-chno="1712",Whiplash Cinema (720p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WhiplashCinema.us@SD" tvg-logo="https://whiplash.cc/assets/img/channels/whiplashcinema.png" tvg-country="us" tvg-language="en" tvg-chno="1710",Whiplash Cinema (720p)
 https://cdn.whiplash.cc/whiplash-cinema/index.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WuTangCollection.us@SD" tvg-logo="https://i.imgur.com/sz55sBl.png" tvg-country="us" tvg-language="en" tvg-chno="1713",Wu Tang Collection (720p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="WuTangCollection.us@SD" tvg-logo="https://i.imgur.com/sz55sBl.png" tvg-country="us" tvg-language="en" tvg-chno="1711",Wu Tang Collection (720p)
 https://dbrb49pjoymg4.cloudfront.net/10001/99991745/hls/master.m3u8?ads.xumo_channelId=99991745
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XPTVUS.es@SD" tvg-logo="https://i.imgur.com/1m7kDmc.png" tvg-country="es" tvg-language="en" tvg-chno="1714",XPTV US (720p)
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XPTVUS.es@SD" tvg-logo="https://i.imgur.com/1m7kDmc.png" tvg-country="es" tvg-language="en" tvg-chno="1712",XPTV US (720p)
 https://janus.xpbroadcasting.com:8443/hls/xptvUS.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XtremaAccion.ar@SD" tvg-logo="https://i.imgur.com/z5NwizH.png" tvg-country="ar" tvg-language="es" tvg-chno="1715",Xtrema Accion
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XtremaAccion.ar@SD" tvg-logo="https://i.imgur.com/z5NwizH.png" tvg-country="ar" tvg-language="es" tvg-chno="1713",Xtrema Accion
 #EXTVLCOPT:http-referrer=https://xtrematv.com/?p=1434
 https://stmv6.voxtvhd.com.br/cineaccion/cineaccion/playlist.m3u8|Referer=https%3A%2F%2Fxtrematv.com%2F%3Fp%3D1434
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XtremaCineClasico.ar@SD" tvg-logo="https://i.imgur.com/j91M4Yf.png" tvg-country="ar" tvg-language="es" tvg-chno="1716",Xtrema Cine Clasico
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XtremaCineClasico.ar@SD" tvg-logo="https://i.imgur.com/j91M4Yf.png" tvg-country="ar" tvg-language="es" tvg-chno="1714",Xtrema Cine Clasico
 #EXTVLCOPT:http-referrer=https://xtrematv.com/?p=1460
 https://stmv6.voxtvhd.com.br/cineclasico/cineclasico/playlist.m3u8|Referer=https%3A%2F%2Fxtrematv.com%2F%3Fp%3D1460
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XtremaTerror.ar@SD" tvg-logo="https://i.imgur.com/FcaTUym.png" tvg-country="ar" tvg-language="es" tvg-chno="1717",Xtrema Terror
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="XtremaTerror.ar@SD" tvg-logo="https://i.imgur.com/FcaTUym.png" tvg-country="ar" tvg-language="es" tvg-chno="1715",Xtrema Terror
 #EXTVLCOPT:http-referrer=https://xtrematv.com/?p=1456
 https://stmv6.voxtvhd.com.br/cineterror/cineterror/playlist.m3u8|Referer=https%3A%2F%2Fxtrematv.com%2F%3Fp%3D1456
-#EXTINF:-1 tvg-id="YoungHollywood.us@SD" tvg-name="Young Hollywood" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/X27MGHd.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1718",Young Hollywood
+#EXTINF:-1 tvg-id="YoungHollywood.us@SD" tvg-name="Young Hollywood" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/X27MGHd.png" group-title="فیلم وسریال انگلیسی-سایر" x-tier="community" x-status="verified" x-quality="1080p" tvg-chno="1716",Young Hollywood
 https://younghollywood-vizio.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="KinoTV.ru@SD" tvg-logo="https://i.imgur.com/sMpamNO.png" tvg-country="ru" tvg-language="ru" tvg-chno="1719",КИНОТВ
+#EXTINF:-1 group-title="فیلم وسریال انگلیسی-سایر" tvg-id="KinoTV.ru@SD" tvg-logo="https://i.imgur.com/sMpamNO.png" tvg-country="ru" tvg-language="ru" tvg-chno="1717",КИНОТВ
 https://vod.tuva.ru/kinotv/index.m3u8
-#EXTINF:-1 tvg-id="Action.fr" tvg-logo="https://i.imgur.com/Zv9VsVq.png" tvg-country="fr" tvg-language="fr" group-title="فیلم اکشن" x-original-tvg-id="Action.fr@SD" tvg-chno="1720",Action (540p)
+#EXTINF:-1 tvg-id="Action.fr" tvg-logo="https://i.imgur.com/Zv9VsVq.png" tvg-country="fr" tvg-language="fr" group-title="فیلم اکشن" x-original-tvg-id="Action.fr@SD" tvg-chno="1718",Action (540p)
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/action/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="ACTION.24.gr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/88/Action24-logo-small.png" tvg-country="gr" tvg-language="el" group-title="فیلم اکشن" x-original-tvg-id="Action24.gr@SD" tvg-chno="1721",Action 24 (1080p)
+#EXTINF:-1 tvg-id="ACTION.24.gr" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/88/Action24-logo-small.png" tvg-country="gr" tvg-language="el" group-title="فیلم اکشن" x-original-tvg-id="Action24.gr@SD" tvg-chno="1719",Action 24 (1080p)
 http://actionlive.siliconweb.com/actionabr/actiontv/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-action-hollywood-movies.au" tvg-name="Action Hollywood Movies" tvg-country="au" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://papaji.freetvindia.com/media/action_hollywood_movie.png" x-new="1" tvg-chno="1722",Action Hollywood Movies [AU]
+#EXTINF:-1 tvg-id="nx-action-hollywood-movies.au" tvg-name="Action Hollywood Movies" tvg-country="au" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://papaji.freetvindia.com/media/action_hollywood_movie.png" x-new="1" tvg-chno="1720",Action Hollywood Movies [AU]
 https://amg01076-lightningintern-actionhollywood-samsungau-rs69y.amagi.tv/playlist/amg01076-lightningintern-actionhollywood-samsungau/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-action-hollywood-movies.nz" tvg-name="Action Hollywood Movies" tvg-country="nz" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://papaji.freetvindia.com/media/action_hollywood_movie.png" x-new="1" tvg-chno="1723",Action Hollywood Movies [NZ]
+#EXTINF:-1 tvg-id="nx-action-hollywood-movies.nz" tvg-name="Action Hollywood Movies" tvg-country="nz" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://papaji.freetvindia.com/media/action_hollywood_movie.png" x-new="1" tvg-chno="1721",Action Hollywood Movies [NZ]
 https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg01076-lightningintern-actionhollywood-samsungnz/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-afroland-thriller.us" tvg-name="AfroLand Thriller" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1724",AfroLand Thriller
+#EXTINF:-1 tvg-id="nx-afroland-thriller.us" tvg-name="AfroLand Thriller" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1722",AfroLand Thriller
 https://stream.ads.ottera.tv/playlist.m3u8?content_livestream=1&network_id=6073
-#EXTINF:-1 tvg-id="6a1610bebdf296985fd95603-5fc705e2a2236e002d69f36d" tvg-name="AMC Thrillers" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/EVD0aIt.png" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="AMCThrillers.us@SD" x-new="1" tvg-chno="1725",AMC Thrillers
+#EXTINF:-1 tvg-id="6a1610bebdf296985fd95603-5fc705e2a2236e002d69f36d" tvg-name="AMC Thrillers" tvg-country="us" tvg-language="en" tvg-logo="https://i.imgur.com/EVD0aIt.png" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="AMCThrillers.us@SD" x-new="1" tvg-chno="1723",AMC Thrillers
 https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="IN4000517J" tvg-name="Best Action TV" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-best-action-tv.us" tvg-logo="https://tvpdotcomdynamiclogopus.samsungcloud.tv/resize?url=https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN4000517J_20260623T013723SQUARE.png&h=250" x-new="1" tvg-chno="1726",Best Action TV
+#EXTINF:-1 tvg-id="IN4000517J" tvg-name="Best Action TV" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-best-action-tv.us" tvg-logo="https://tvpdotcomdynamiclogopus.samsungcloud.tv/resize?url=https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN4000517J_20260623T013723SQUARE.png&h=250" x-new="1" tvg-chno="1724",Best Action TV
 https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/9a4a5412-ca99-48d3-9013-d1811b95b9d2/manifest.m3u8
-#EXTINF:-1 tvg-id="nx-best-thriller-tv.us" tvg-name="Best Thriller TV" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1727",Best Thriller TV
+#EXTINF:-1 tvg-id="nx-best-thriller-tv.us" tvg-name="Best Thriller TV" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1725",Best Thriller TV
 https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/ce168a85-c8d4-41d6-a597-cc8fd7baddd9/manifest.m3u8
-#EXTINF:-1 tvg-id="CarChase.us@SD" tvg-logo="https://images.pluto.tv/channels/65244c403fd33c0008ffff31/colorLogoPNG.png" tvg-country="us" tvg-language="en" group-title="فیلم اکشن" tvg-chno="1728",Car Chase
+#EXTINF:-1 tvg-id="CarChase.us@SD" tvg-logo="https://images.pluto.tv/channels/65244c403fd33c0008ffff31/colorLogoPNG.png" tvg-country="us" tvg-language="en" group-title="فیلم اکشن" tvg-chno="1726",Car Chase
 https://dai.google.com/linear/hls/pa/event/RjvF1cd0Qx-65Dz14THpPA/stream/cf7f8205-55a7-40a2-8ca7-4738939275aa:MRN2/variant/cb3c5924b3340b99a76a07ebf3295cbe/bandwidth/4143876.m3u8
-#EXTINF:-1 tvg-name="Car Chase – Pluto TV" tvg-logo="https://i.imgur.com/F1jXkhK.png" group-title="فیلم اکشن" tvg-id="65a939fad77d450008863835" tvg-chno="1729",Car Chase – Pluto TV
+#EXTINF:-1 tvg-name="Car Chase – Pluto TV" tvg-logo="https://i.imgur.com/F1jXkhK.png" group-title="فیلم اکشن" tvg-id="65a939fad77d450008863835" tvg-chno="1727",Car Chase – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/65a939fad77d450008863835/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 group-title="فیلم اکشن" tvg-id="CrimePlusInvestigation.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/4d/Crime_%2B_Investigation_Logo_10.2019.svg" tvg-country="us" tvg-language="en" tvg-chno="1730",Crime + Investigation (720p)
+#EXTINF:-1 group-title="فیلم اکشن" tvg-id="CrimePlusInvestigation.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/4d/Crime_%2B_Investigation_Logo_10.2019.svg" tvg-country="us" tvg-language="en" tvg-chno="1728",Crime + Investigation (720p)
 http://23.237.104.106:8080/USA_CRIME_INVESTIGATION/index.m3u8
-#EXTINF:-1 tvg-name="Film Thriller – Pluto TV" tvg-logo="https://i.imgur.com/hIWMGRW.png" tvg-id="PlutoTVFilmThrillerItaly.it" group-title="فیلم اکشن" tvg-country="it" tvg-chno="1731",Film Thriller – Pluto TV
+#EXTINF:-1 tvg-name="Film Thriller – Pluto TV" tvg-logo="https://i.imgur.com/hIWMGRW.png" tvg-id="PlutoTVFilmThrillerItaly.it" group-title="فیلم اکشن" tvg-country="it" tvg-chno="1729",Film Thriller – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/608aa5e995132a00075f7005/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 group-title="فیلم اکشن" tvg-id="FILMBOXPlusLoveCrime.pl@Romania" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" tvg-chno="1732",FILMBOX+ Love & Crime Romania
+#EXTINF:-1 group-title="فیلم اکشن" tvg-id="FILMBOXPlusLoveCrime.pl@Romania" tvg-logo="https://spiintl.com/data/files/kcfinderUploadDir/images/filmboxplus/filmbox%2Blove-and-crime.png" tvg-country="pl" tvg-language="en" tvg-chno="1730",FILMBOX+ Love & Crime Romania
 https://nosignal1.antenaplay.ro/hls/fb-love-and-crime-sd/index.m3u8
-#EXTINF:-1 tvg-name="Flicks of Fury" tvg-logo="https://i.imgur.com/yhyzBfb.png" group-title="فیلم اکشن" tvg-id="58e55b14ad8e9c364d55f717" tvg-chno="1733",Flicks of Fury
+#EXTINF:-1 tvg-name="Flicks of Fury" tvg-logo="https://i.imgur.com/yhyzBfb.png" group-title="فیلم اکشن" tvg-id="58e55b14ad8e9c364d55f717" tvg-chno="1731",Flicks of Fury
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/58e55b14ad8e9c364d55f717/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=112&deviceId=58e55b14ad8e9c364d55f717&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-id="nx-free-action-network.us" tvg-name="Free Action Network" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1734",Free Action Network
+#EXTINF:-1 tvg-id="nx-free-action-network.us" tvg-name="Free Action Network" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1732",Free Action Network
 https://amg00346-amg00346c7-amgplt0022-zs.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg00346-vizioinc-action-vizious/playlist.m3u8
-#EXTINF:-1 tvg-name="Nova Action" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-action-cz.png" tvg-id="NovaAction.cz" tvg-chno="1735" tvg-country="cz" group-title="فیلم اکشن" tvg-language="cs",Nova Action
+#EXTINF:-1 tvg-name="Nova Action" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/czech-republic/nova-action-cz.png" tvg-id="NovaAction.cz" tvg-chno="1733" tvg-country="cz" group-title="فیلم اکشن" tvg-language="cs",Nova Action
 https://sktv.mxnticek.eu/new/stream.php?ch=NovaAction
-#EXTINF:-1 tvg-name="Pluto TV Action" tvg-logo="https://i.imgur.com/g8PCdh6.png" group-title="فیلم اکشن" tvg-id="561d7d484dc7c8770484914a" tvg-chno="1736",Pluto TV Action
+#EXTINF:-1 tvg-name="Pluto TV Action" tvg-logo="https://i.imgur.com/g8PCdh6.png" group-title="فیلم اکشن" tvg-id="561d7d484dc7c8770484914a" tvg-chno="1734",Pluto TV Action
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/561d7d484dc7c8770484914a/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=54&deviceId=561d7d484dc7c8770484914a&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-name="Pluto TV Crime Movies" tvg-logo="https://i.imgur.com/PlAQrIb.png" group-title="فیلم اکشن" tvg-id="5f4d8594eb979c0007706de7" tvg-chno="1737",Pluto TV Crime Movies
+#EXTINF:-1 tvg-name="Pluto TV Crime Movies" tvg-logo="https://i.imgur.com/PlAQrIb.png" group-title="فیلم اکشن" tvg-id="5f4d8594eb979c0007706de7" tvg-chno="1735",Pluto TV Crime Movies
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f4d8594eb979c0007706de7/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=73&deviceId=5f4d8594eb979c0007706de7&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-name="Pluto TV Thrillers" tvg-logo="https://i.imgur.com/jyiFzG4.png" group-title="فیلم اکشن" tvg-id="5b4e69e08291147bd04a9fd7" tvg-chno="1738",Pluto TV Thrillers
+#EXTINF:-1 tvg-name="Pluto TV Thrillers" tvg-logo="https://i.imgur.com/jyiFzG4.png" group-title="فیلم اکشن" tvg-id="5b4e69e08291147bd04a9fd7" tvg-chno="1736",Pluto TV Thrillers
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5b4e69e08291147bd04a9fd7/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=74&deviceId=5b4e69e08291147bd04a9fd7&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-id="StarAction.us@SD" tvg-logo="https://i.imgur.com/XD1Tpet.png" tvg-country="us" tvg-language="en" group-title="فیلم اکشن" tvg-chno="1739",Star Action (720p)
+#EXTINF:-1 tvg-id="StarAction.us@SD" tvg-logo="https://i.imgur.com/XD1Tpet.png" tvg-country="us" tvg-language="en" group-title="فیلم اکشن" tvg-chno="1737",Star Action (720p)
 http://85.237.89.159:3342/ar-s/STAR-Action-HD/index.m3u8
-#EXTINF:-1 tvg-id="TvoyeKinoAction.ua@SD" tvg-country="ua" tvg-language="uk" group-title="فیلم اکشن" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" tvg-chno="1740",Tvoye Kino Action
+#EXTINF:-1 tvg-id="TvoyeKinoAction.ua@SD" tvg-country="ua" tvg-language="uk" group-title="فیلم اکشن" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" tvg-chno="1738",Tvoye Kino Action
 http://194.213.121.1:4321/udp/228.0.3.174:1234
-#EXTINF:-1 tvg-id="nx-universal-action.us" tvg-name="Universal Action" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1741",Universal Action
+#EXTINF:-1 tvg-id="nx-universal-action.us" tvg-name="Universal Action" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1739",Universal Action
 https://xumo-xumoent-ch828-w6val.fast.nbcuni.com/live/master.m3u8
-#EXTINF:-1 tvg-id="nx-urban-action-tv.us" tvg-name="Urban Action TV" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1742",Urban Action TV
+#EXTINF:-1 tvg-id="nx-urban-action-tv.us" tvg-name="Urban Action TV" tvg-country="us" group-title="فیلم اکشن" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/action.png" x-new="1" tvg-chno="1740",Urban Action TV
 https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/7ad8ce96-5a3f-413e-ae15-7c2cef7bc8f8/manifest.m3u8
-#EXTINF:-1 tvg-id="ViasatKinoAction.ua@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/a/a9/Viasat_Kino_Action_2025.svg/revision/latest?cb=20250506212526" tvg-country="ua" tvg-language="ru" group-title="فیلم اکشن" tvg-chno="1743",Viasat Kino Action
+#EXTINF:-1 tvg-id="ViasatKinoAction.ua@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/a/a9/Viasat_Kino_Action_2025.svg/revision/latest?cb=20250506212526" tvg-country="ua" tvg-language="ru" group-title="فیلم اکشن" tvg-chno="1741",Viasat Kino Action
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://138.201.201.47/playlist.php?id=viasat_action|User-Agent=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F156.0.0.0+Safari%2F537.36
-#EXTINF:-1 group-title="فیلم ترسناک" tvg-id="AmericanHorrors.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/horror.png" tvg-chno="1744",American Horrors (480p)
+#EXTINF:-1 group-title="فیلم ترسناک" tvg-id="AmericanHorrors.us@SD" tvg-country="us" tvg-language="en" tvg-logo="https://4kings6114.github.io/IPTV/icons/horror.png" tvg-chno="1742",American Horrors (480p)
 http://107.167.7.162:8081/playlist/amhor/playlist.m3u8
-#EXTINF:-1 tvg-id="ANTENNAHorror.ru@HD" tvg-logo="https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/uzhasy/picon.png" tvg-country="ru" tvg-language="ru" group-title="فیلم ترسناک" tvg-chno="1745",ANTENNA Horror
+#EXTINF:-1 tvg-id="ANTENNAHorror.ru@HD" tvg-logo="https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/uzhasy/picon.png" tvg-country="ru" tvg-language="ru" group-title="فیلم ترسناک" tvg-chno="1743",ANTENNA Horror
 https://live.antenna-tv.com/uzhasy/index.m3u8
-#EXTINF:-1 tvg-id="nx-horror-by-alter.us" tvg-name="Horror by ALTER" tvg-country="us" group-title="فیلم ترسناک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/horror.png" x-new="1" tvg-chno="1746",Horror by ALTER
+#EXTINF:-1 tvg-id="nx-horror-by-alter.us" tvg-name="Horror by ALTER" tvg-country="us" group-title="فیلم ترسناک" x-tier="community" x-status="verified" x-quality="1080p" tvg-logo="https://4kings6114.github.io/IPTV/icons/horror.png" x-new="1" tvg-chno="1744",Horror by ALTER
 https://d3opw4b2eztyyq.cloudfront.net/playlist.m3u8
-#EXTINF:-1 tvg-id="nx-horror-machine.us" tvg-name="Horror Machine" tvg-country="us" group-title="فیلم ترسناک" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/horror.png" x-new="1" tvg-chno="1747",Horror Machine
+#EXTINF:-1 tvg-id="nx-horror-machine.us" tvg-name="Horror Machine" tvg-country="us" group-title="فیلم ترسناک" x-tier="community" x-status="verified" x-quality="720p" tvg-logo="https://4kings6114.github.io/IPTV/icons/horror.png" x-new="1" tvg-chno="1745",Horror Machine
 https://naviofrequency-horrormachine-klowdtv.amagi.tv/playlist.m3u8
-#EXTINF:-1 tvg-id="412655" tvg-name="Horror TV" tvg-country="us" group-title="فیلم ترسناک" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-horror-tv.us" tvg-logo="https://epg.pw/media/images/epg/2025/02/14/20250214022426555919_64.png" x-new="1" tvg-chno="1748",Horror TV
+#EXTINF:-1 tvg-id="412655" tvg-name="Horror TV" tvg-country="us" group-title="فیلم ترسناک" x-tier="community" x-status="verified" x-quality="1080p" x-original-tvg-id="nx-horror-tv.us" tvg-logo="https://epg.pw/media/images/epg/2025/02/14/20250214022426555919_64.png" x-new="1" tvg-chno="1746",Horror TV
 https://streams2.sofast.tv/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/93dc292b-cbcf-4988-ab97-94feced4c14b/manifest.m3u8
-#EXTINF:-1 tvg-name="Horror – Pluto TV" tvg-logo="https://i.imgur.com/zhoHRSE.png" group-title="فیلم ترسناک" tvg-id="61c09e3ac210ed0007606620" tvg-chno="1749",Horror – Pluto TV
+#EXTINF:-1 tvg-name="Horror – Pluto TV" tvg-logo="https://i.imgur.com/zhoHRSE.png" group-title="فیلم ترسناک" tvg-id="61c09e3ac210ed0007606620" tvg-chno="1747",Horror – Pluto TV
 https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/61c09e3ac210ed0007606620/master.m3u8?deviceId=channel&deviceModel=web&deviceVersion=1.0&appVersion=1.0&deviceType=rokuChannel&deviceMake=rokuChannel&deviceDNT=1&advertisingId=channel&embedPartner=rokuChannel&appName=rokuchannel&is_lat=1&bmodel=bm1&content=channel&platform=web&tags=ROKU_CONTENT_TAGS&coppa=false&content_type=livefeed&rdid=channel&genre=ROKU_ADS_CONTENT_GENRE&content_rating=ROKU_ADS_CONTENT_RATING&studio_id=viacom&channel_id=channel
-#EXTINF:-1 tvg-name="Pluto TV Horror" tvg-logo="https://i.imgur.com/An93hAh.png" group-title="فیلم ترسناک" tvg-id="569546031a619b8f07ce6e25" tvg-chno="1750",Pluto TV Horror
+#EXTINF:-1 tvg-name="Pluto TV Horror" tvg-logo="https://i.imgur.com/An93hAh.png" group-title="فیلم ترسناک" tvg-id="569546031a619b8f07ce6e25" tvg-chno="1748",Pluto TV Horror
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/569546031a619b8f07ce6e25/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=75&deviceId=569546031a619b8f07ce6e25&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
-#EXTINF:-1 tvg-name="Pluto TV Terror" tvg-logo="https://i.imgur.com/JLgn5jC.png" group-title="فیلم ترسناک" tvg-id="5c6dc88fcd232425a6e0f06e" tvg-chno="1751",Pluto TV Terror
+#EXTINF:-1 tvg-name="Pluto TV Terror" tvg-logo="https://i.imgur.com/JLgn5jC.png" group-title="فیلم ترسناک" tvg-id="5c6dc88fcd232425a6e0f06e" tvg-chno="1749",Pluto TV Terror
 https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5c6dc88fcd232425a6e0f06e/master.m3u8?terminate=false&deviceType=web&deviceMake=web&deviceModel=web&sid=76&deviceId=5c6dc88fcd232425a6e0f06e&deviceVersion=DNT&appVersion=DNT&deviceDNT=0&userId=&advertisingId=&deviceLat=&deviceLon=&app_name=&appName=web&buildVersion=&appStoreUrl=&architecture=&includeExtendedEvents=false&marketingRegion=US&serverSideAds=false
