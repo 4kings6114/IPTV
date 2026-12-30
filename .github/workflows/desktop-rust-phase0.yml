@@ -47,7 +47,17 @@ jobs:
         run: cargo build --release --manifest-path desktop-rust/Cargo.toml -p fourkings-rust-test
 
       - name: Smoke-run the test executable
-        run: desktop-rust/target/release/fourkings-rust-test.exe
+        shell: pwsh
+        run: |
+          $out = & desktop-rust/target/release/fourkings-rust-test.exe 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Output $out
+          if ($code -ne 0) {
+            $tail = (($out -split "`n") | Select-Object -Last 6) -join " | "
+            $tail = $tail -replace "%", "%25"
+            Write-Output "::error title=Phase 0 smoke run failed::$tail"
+            exit $code
+          }
 
       - name: Package test bundle with SHA-256
         shell: pwsh

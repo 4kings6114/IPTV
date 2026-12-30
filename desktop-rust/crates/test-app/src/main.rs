@@ -57,6 +57,7 @@ fn make_supervisor(
 fn pump_until_settled(
     sup: &mut EngineSupervisor,
     label: &str,
+    expected_engine: EngineKind,
 ) -> Result<(SupervisorState, u32, f64), String> {
     let start = Instant::now();
     let mut ticks: u32 = 0;
@@ -70,7 +71,10 @@ fn pump_until_settled(
             max_tick_ms = tick_ms;
         }
         ticks += 1;
-        if state.is_terminal() || state == SupervisorState::Playing {
+        if state.is_terminal()
+            || (state == SupervisorState::Playing
+                && sup.current_engine() == Some(expected_engine))
+        {
             println!(
                 "[{}] settled at tick {} state={:?} max_tick={:.3}ms",
                 label, ticks, state, max_tick_ms
@@ -115,7 +119,7 @@ fn scenario_engine_failure() -> Result<f64, String> {
         BufferProfile::Medium,
         0,
     );
-    let (state, _ticks, max_tick_ms) = pump_until_settled(&mut sup, "A")?;
+    let (state, _ticks, max_tick_ms) = pump_until_settled(&mut sup, "A", EngineKind::LibVlc)?;
     if state != SupervisorState::Playing {
         return Err(format!("A: expected Playing, got {:?}", state));
     }
@@ -162,7 +166,7 @@ fn scenario_stall_timeout() -> Result<f64, String> {
         BufferProfile::Medium,
         0,
     );
-    let (state, _ticks, max_tick_ms) = pump_until_settled(&mut sup, "B")?;
+    let (state, _ticks, max_tick_ms) = pump_until_settled(&mut sup, "B", EngineKind::LibVlc)?;
     if state != SupervisorState::Playing {
         return Err(format!("B: expected Playing after stall failover, got {:?}", state));
     }
