@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn codec_family_matching_matches_js() {
         assert_eq!(
-            match_reported_codec_families(\""avc1.42E01E\""),
+            match_reported_codec_families("\"avc1.42E01E\""),
             vec![CodecId::Avc]
         );
         assert_eq!(
