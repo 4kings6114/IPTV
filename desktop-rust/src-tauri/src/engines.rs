@@ -40,7 +40,9 @@ fn load_library_any(candidates: &[PathBuf], fallback_name: &str) -> Result<*mut 
 
 fn proc<T>(lib: *mut c_void, name: &str) -> Result<T, String> {
     let ptr = ffi::get_proc(lib, name)?;
-    Ok(unsafe { std::mem::transmute::<*mut c_void, T>(ptr) })
+    // SAFETY: callers only instantiate T with function-pointer types whose
+    // size matches a data pointer on the target platform.
+    Ok(unsafe { std::mem::transmute_copy::<*mut c_void, T>(&ptr) })
 }
 
 fn c_string(value: &str) -> Result<CString, String> {
