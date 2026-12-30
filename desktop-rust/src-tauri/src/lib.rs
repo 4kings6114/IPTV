@@ -212,6 +212,22 @@ pub fn run() {
     });
     let setup_state = shared.clone();
     tauri::Builder::default()
+        .on_page_load(|_window, payload| {
+            // Diagnostic hook: CI sets FOURKINGS_PAGELOAD_LOG to prove the
+            // window loads the embedded frontend (tauri.localhost/index.html)
+            // rather than a dev server. Inert in production: one env lookup
+            // per page load, and no file is written unless the variable is
+            // set. (Tauri does not fire this hook for external dev-server
+            // URLs, so a dev-mode binary leaves the log empty and CI fails.)
+            if let Ok(path) = std::env::var("FOURKINGS_PAGELOAD_LOG") {
+                use std::io::Write;
+                if let Ok(mut file) =
+                    std::fs::OpenOptions::new().create(true).append(true).open(&path)
+                {
+                    let _ = writeln!(file, "{:?} {}", payload.event(), payload.url());
+                }
+            }
+        })
         .manage(shared)
         .setup(move |app| {
             init_surface(app, &setup_state);

@@ -145,54 +145,51 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $exe = "$PWD\bundle\fourkings-tv-rust.exe"
-          $env:NO_PROXY = '127.0.0.1,localhost'
           $problems = @()
 
-          # --- static proof the web/ assets are embedded in the binary ---
-          # A dev-mode binary (custom-protocol feature missing) contains no
-          # page content at all; it only holds the devUrl string and makes
-          # the window navigate to a localhost dev server users do not have.
+          # --- static proof this is not a dev-mode binary ---
+          # Without the custom-protocol feature, tauri-build bakes the
+          # devUrl into the binary as the window entrypoint. Assets are
+          # embedded compressed, so searching page content in the EXE is
+          # meaningless; the devUrl string is the reliable discriminator.
           $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($exe))
           $hasDevUrl = $text.Contains('localhost:1420')
-          $hasMarker = $text.Contains('test-streams.mux.dev/x36xhzz')
-          Write-Output "string checks: devUrl-present=$hasDevUrl marker-present=$hasMarker"
-          if ($hasDevUrl) { $problems += 'EXE embeds localhost:1420 (dev-mode binary)' }
-          if (-not $hasMarker) { $problems += 'EXE lacks web/index.html content (assets not embedded)' }
+          Write-Output "static check: devUrl-present=$hasDevUrl"
+          if ($hasDevUrl) { $problems += 'EXE embeds localhost:1420 (dev-mode binary - custom-protocol missing)' }
 
-          # --- runtime proof: the window must load the embedded UI ---
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9229'
+          # --- runtime proof: window must load the embedded UI ---
+          # The app on_page_load hook appends "EVENT url" lines to the file
+          # named by FOURKINGS_PAGELOAD_LOG (inert when unset).
+          $log = "$PWD\pageload.log"
+          Remove-Item $log -ErrorAction SilentlyContinue
+          $env:FOURKINGS_PAGELOAD_LOG = $log
           $p = $null
           try { $p = Start-Process -FilePath $exe -PassThru } catch { $problems += "GUI failed to start: $_" }
           $loaded = $false
           $sawDevServer = $false
-          $sawDevTools = $false
-          $sawWebView2 = $false
-          $lastUrls = '(none seen)'
+          $content = ''
           if ($p) {
-            $deadline = (Get-Date).AddSeconds(60)
+            $deadline = (Get-Date).AddSeconds(45)
             while ((Get-Date) -lt $deadline) {
               $p.Refresh()
               if ($p.HasExited) { $problems += "GUI exited early code=$($p.ExitCode)"; break }
-              if (Get-Process msedgewebview2 -ErrorAction SilentlyContinue) { $sawWebView2 = $true }
-              try {
-                $null = Invoke-RestMethod 'http://127.0.0.1:9229/json/version' -TimeoutSec 2
-                $sawDevTools = $true
-                $targets = Invoke-RestMethod 'http://127.0.0.1:9229/json/list' -TimeoutSec 3
-                $urls = @($targets | ForEach-Object { "$($_.url)" })
-                $lastUrls = ($urls -join '; ')
-                Write-Output "webview targets: $lastUrls"
-                if ($urls -match 'localhost:\d+') { $sawDevServer = $true; break }
-                if ($urls -match 'tauri\.localhost') { $loaded = $true; break }
-              } catch {
-                # DevTools endpoint not up yet - keep polling.
+              if (Test-Path $log) {
+                try { $content = (Get-Content $log -Raw) -replace '\s+', ' ' } catch { $content = '' }
+                if ($content -match 'localhost:\d+') { $sawDevServer = $true; break }
+                if ($content -match 'tauri\.localhost') { $loaded = $true; break }
               }
               Start-Sleep -Seconds 2
             }
+            if ($loaded) {
+              Start-Sleep -Seconds 5
+              $p.Refresh()
+              if ($p.HasExited) { $problems += "GUI exited after load code=$($p.ExitCode)"; $loaded = $false }
+            }
             Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           }
-          if ($sawDevServer) { $problems += "WebView navigated to a dev server; targets: $lastUrls" }
+          if ($sawDevServer) { $problems += "WebView navigated to a dev server; pageload log: $content" }
           if (-not $loaded -and -not $sawDevServer) {
-            $problems += "tauri.localhost page never seen; devtools=$sawDevTools webview2=$sawWebView2 last-targets=$lastUrls"
+            $problems += "No tauri.localhost page-load recorded within 45s; pageload log: $content"
           }
           if ($problems.Count -gt 0) {
             foreach ($pr in $problems) { Write-Output "::error title=Embedded-frontend check failed::$pr" }
