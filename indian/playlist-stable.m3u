@@ -1,1 +1,23 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/indian/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/indian/guide.xml.gz"
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="AllTimeMovies.in" tvg-country="in" tvg-language="hi" tvg-logo="https://4kings6114.github.io/IPTV/icons/indian-movies.png" tvg-chno="102" tvg-quality="HD",All Time Movies (576p)
+https://samitaorigin.tangotv.in/ALLTIMEMOVIES/SAMITAORIGIN/index.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="Goldmines2.in" tvg-country="in" tvg-language="hi" tvg-logo="https://4kings6114.github.io/IPTV/icons/indian-movies.png" tvg-chno="117" tvg-quality="HD",Goldmines 2 (576p)
+https://samitaorigin.tangotv.in/GOLDMINES2/SAMITAORIGIN/index.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ManoranjanGrand.in" tvg-logo="https://dtil.tmsimg.com/assets/s143302_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="hi" tvg-chno="125" tvg-quality="HD",Manoranjan Grand (576p)
+https://streams.tangotv.in/MANORANJANGRAND/ORIGIN/index.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="ManoranjanMovies.in" tvg-logo="https://dtil.tmsimg.com/assets/s143303_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" tvg-chno="126" tvg-quality="HD",Manoranjan Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4MANORANJANMOVIES/index.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="OscarMoviesBhojpuri.in" tvg-logo="https://dtil.tmsimg.com/assets/s143638_ld_h9_ab.png?lock=720x540" tvg-country="in" tvg-language="bho" tvg-chno="132" tvg-quality="HD",Oscar Movies Bhojpuri (576p)
+https://mumt05.tangotv.in/87NeALx2OSCARMOVIESBHOJPURI/index.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="Pankh.in" tvg-logo="https://papaji.freetvindia.com/media/pankh.png" tvg-country="in" tvg-language="pan" tvg-chno="225" tvg-quality="HD",Pankh (360p)
+https://samitaorigin.tangotv.in/PANKH/SAMITAORIGIN/index.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="1172" tvg-logo="https://dtil.tmsimg.com/assets/s143681_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="pan" x-original-tvg-id="PTCChakde.in" tvg-chno="226" tvg-quality="HD",PTC Chakde (576p)
+https://mumt06.tangotv.in/qYyB8fXVPTCCHAKDE/index.m3u8
+#EXTINF:-1 group-title="فیلم هندی و بالیوود" tvg-id="1633" tvg-logo="https://dtil.tmsimg.com/assets/s143686_ld_h9_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="PublicMovies.in" tvg-chno="134" tvg-quality="HD",Public Movies (576p)
+https://mumt04.tangotv.in/m18aqlK4PUBLICMOVIES/index.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="773" tvg-logo="https://dtil.tmsimg.com/assets/s143687_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="PublicMusic.in" tvg-chno="228" tvg-quality="HD",Public Music (576p)
+https://mumt04.tangotv.in/m18aqlK4PUBLICMUSIC/index.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="RAJ.MUSIX.KANNADA.in" tvg-logo="https://dtil.tmsimg.com/assets/s143705_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="kan" x-original-tvg-id="RajMusixKannada.in" tvg-chno="230" tvg-quality="HD",Raj Musix Kannada (576p)
+https://mumt01.tangotv.in/O5aw8Zn3RAJMUSIXKANDA/index.m3u8
+#EXTINF:-1 group-title="موزیک هندی" tvg-id="741" tvg-logo="https://dtil.tmsimg.com/assets/s143757_ld_h15_aa.png?lock=720x540" tvg-country="in" tvg-language="bho" x-original-tvg-id="SangeetBhojpuri.in" tvg-chno="235" tvg-quality="HD",Sangeet Bhojpuri (576p)
+https://mumt01.tangotv.in/O5aw8Zn3SANGEETBHOJPURI/index.m3u8

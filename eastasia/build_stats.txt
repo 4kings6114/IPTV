@@ -1,21 +1,22 @@
-OK: 231 channels
-Added: 0 | Removed: 0 | Unavailable links: 549
-URL changes: 7 | Quality up/down: 0/0 | Recovered: 2
-Checked now: 381 | Cached successes: 275 | Dead backoff: 183
-Retained unverified: 3
-Channels with manual alternative: 38
-Raw-IP published: 29 (http: 29)
-Without alternative: 193 (no candidate: 179 | no healthy candidate: 11 | candidate taken: 0 | primary unhealthy: 3)
-At risk: 3 published links failing now — 余姚姚江文化 (576p) (timeout), 新昌新聞綜合 (1080p) [Not 24/7] (timeout), 蕭山生活頻道 (720p) [Not 24/7] (timeout)
-EPG: 42/231 covered (18.2%) | Missing: 189 | Rewritten IDs: 15
-EPG suggestions: 5 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.hu@SD)
+OK: 232 channels
+Added: 1 | Removed: 0 | Unavailable links: 558
+URL changes: 8 | Quality up/down: 0/1 | Recovered: 3
+Checked now: 692 | Cached successes: 5 | Dead backoff: 143
+Retained unverified: 9
+Channels with manual alternative: 35
+Raw-IP published: 30 (http: 30)
+Without alternative: 197 (no candidate: 175 | no healthy candidate: 13 | candidate taken: 0 | primary unhealthy: 9)
+At risk: 9 published links failing now — Ando TV (1080p) (invalid), Fujian Children's Channel (timeout), Fujian Straits TV (timeout)
+EPG: 43/232 covered (18.5%) | Missing: 189 | Rewritten IDs: 15
+EPG suggestions: 10 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.hu@SD)
 Source scores: 7 evaluated | watch=1 | prune-candidates=0
-Stable list: 0 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 74% over 16 channels with ≥7 observed days
+Stable list: 4 channels (uptime ≥90% over ≥7 days)
   تایلند: 59
   تایوان: 6
   مغولستان: 5
   هنگ‌کنگ: 2
-  چین: 95
+  چین: 96
   ژاپن: 11
   کرهٔ جنوبی: 53
-Published: 2026-12-29T21:47:17.147271+00:00
+Published: 2026-12-30T10:28:35.194551+00:00

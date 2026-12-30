@@ -1,34 +1,35 @@
-OK: 5254 channels
-Added: 0 | Removed: 7 | Unavailable links: 2635
-URL changes: 278 | Quality up/down: 0/2 | Recovered: 44
-Checked now: 1975 | Cached successes: 6159 | Dead backoff: 1581
-Retained unverified: 18
-Channels with manual alternative: 1012
-Raw-IP published: 501 (http: 501)
+OK: 5538 channels
+Added: 272 | Removed: 8 | Unavailable links: 2774
+URL changes: 293 | Quality up/down: 43/32 | Recovered: 32
+Checked now: 8386 | Cached successes: 220 | Dead backoff: 1119
+Retained unverified: 88
+Channels with manual alternative: 993
+Raw-IP published: 503 (http: 503)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4593 (no candidate: 4183 | no healthy candidate: 390 | candidate taken: 2 | primary unhealthy: 18)
+Without alternative: 4599 (no candidate: 4114 | no healthy candidate: 395 | candidate taken: 2 | primary unhealthy: 88)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 17 published links failing now — ChileVision (1080p) (timeout), Esport3 (1080p) (restricted), Halom TV (invalid)
-EPG: 2353/5254 covered (44.8%) | Missing: 2901 | Rewritten IDs: 734
+At risk: 87 published links failing now — 100% NEWS (576p) (http_error), ABC [KITV] (http_error), ACTV (504p) [BE] (http_error)
+EPG: 2395/5538 covered (43.2%) | Missing: 3143 | Rewritten IDs: 801
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
-Stable list: 0 channels (uptime ≥90% over ≥7 days)
-  فارسی - استانی و محلی: 65
+Uptime: avg 75% over 196 channels with ≥7 observed days
+Stable list: 79 channels (uptime ≥90% over ≥7 days)
+  فارسی - استانی و محلی: 64
   فارسی - فیلم و سریال: 61
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 317
-  ورزشی: 223
-  esport -poker: 18
-  موزیک انگلیسی و سایر: 405
-  موزیک راک و کلاسیک: 115
-  فیلم وسریال انگلیسی-سایر: 492
-  فیلم اکشن: 23
-  فیلم ترسناک: 5
-  سرگرمی انگلیسی و سایر: 2942
-  کارتون انگلیسی و سایر: 201
-  مستند وعلمی انگلیسی-سایر زبان ها: 188
-  سبک زندگی، آشپزی و سفر: 134
+  اخبار انگلیسی و سایر زبان‌ها: 323
+  ورزشی: 235
+  esport -poker: 21
+  موزیک انگلیسی و سایر: 408
+  موزیک راک و کلاسیک: 117
+  فیلم وسریال انگلیسی-سایر: 520
+  فیلم اکشن: 24
+  فیلم ترسناک: 8
+  سرگرمی انگلیسی و سایر: 3145
+  کارتون انگلیسی و سایر: 203
+  مستند وعلمی انگلیسی-سایر زبان ها: 205
+  سبک زندگی، آشپزی و سفر: 139
   حیوانات و طبیعت: 22
-Published: 2026-12-29T21:47:17.128089+00:00
+Published: 2026-12-30T10:28:35.156014+00:00
