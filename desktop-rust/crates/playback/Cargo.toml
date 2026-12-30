@@ -1,0 +1,9 @@
+[package]
+name = "fourkings-playback"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Non-blocking playback engine abstraction, EngineSupervisor state machine and scripted mock engines for 4Kings TV Desktop (Rust)."
+
+[dependencies]
+fourkings-core = { path = "../core" }

@@ -1,0 +1,68 @@
+name: Desktop Rust Phase 0 (test build)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/b72bfc5f-iptv
+    paths:
+      - "desktop-rust/**"
+      - ".github/workflows/desktop-rust-phase0.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  test-linux:
+    name: Rust tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run all Rust tests
+        run: cargo test --workspace --manifest-path desktop-rust/Cargo.toml
+
+  build-windows-test:
+    name: Windows test build + release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Run all Rust tests on Windows
+        run: cargo test --workspace --manifest-path desktop-rust/Cargo.toml
+
+      - name: Build Phase 0 test executable
+        run: cargo build --release --manifest-path desktop-rust/Cargo.toml -p fourkings-rust-test
+
+      - name: Smoke-run the test executable
+        run: desktop-rust/target/release/fourkings-rust-test.exe
+
+      - name: Package test bundle with SHA-256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item desktop-rust/target/release/fourkings-rust-test.exe dist/
+          Copy-Item desktop-rust/README.fa.md dist/
+          Copy-Item docs/rust-iptv-roadmap.fa.md dist/
+          $exeHash = (Get-FileHash dist/fourkings-rust-test.exe -Algorithm SHA256).Hash.ToLower()
+          "$exeHash  fourkings-rust-test.exe" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+          Compress-Archive -Path "dist/*" -DestinationPath 4KingsTV-Desktop-Rust-Phase0-Windows-test.zip
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4KingsTV-Desktop-Rust-Phase0-Windows-test
+          path: |
+            dist/fourkings-rust-test.exe
+            dist/SHA256SUMS.txt
+            4KingsTV-Desktop-Rust-Phase0-Windows-test.zip
+
+      - name: Publish GitHub test release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "desktop-rust-phase0-test-" + $env:GITHUB_RUN_ID
+          gh release create $tag --prerelease --target $env:GITHUB_SHA --title "4Kings TV Desktop Rust - Phase 0 test build" --notes "Phase 0 test build (console smoke harness with mock engines). Proves the Rust core policies, the EngineSupervisor anti-freeze tick budget and automatic engine switching on error/stall. Real libmpv/libVLC video surface (Tauri + HWND) is the next spike step. Verify the exe with SHA256SUMS.txt via Get-FileHash." dist/fourkings-rust-test.exe 4KingsTV-Desktop-Rust-Phase0-Windows-test.zip dist/SHA256SUMS.txt

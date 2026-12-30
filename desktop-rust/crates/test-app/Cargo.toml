@@ -1,0 +1,14 @@
+[package]
+name = "fourkings-rust-test"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Phase-0 console smoke harness: exercises the EngineSupervisor anti-freeze and engine-switching logic with mock engines. No GUI, no real video yet."
+
+[[bin]]
+name = "fourkings-rust-test"
+path = "src/main.rs"
+
+[dependencies]
+fourkings-core = { path = "../core" }
+fourkings-playback = { path = "../playback" }
