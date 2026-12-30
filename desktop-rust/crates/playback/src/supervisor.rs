@@ -277,6 +277,7 @@ impl EngineSupervisor {
             }
             None => {
                 self.state = SupervisorState::Failed(reason);
+                self.current = None;
                 false
             }
         }
@@ -285,6 +286,7 @@ impl EngineSupervisor {
     fn failover(&mut self, reason: FailureReason, now_ms: u64) -> bool {
         if !self.auto_failover || !reason.allows_failover() {
             self.state = SupervisorState::Failed(reason);
+            self.current = None;
             return false;
         }
         if let Some(idx) = self.current {
