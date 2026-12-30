@@ -143,15 +143,19 @@ mod tests {
         let path = temp_path("unknown");
         std::fs::write(
             &path,
-            r#"{"last_source":"x","engine_pairs":[["u1","bogus"],["u2","libmpv"],["u3","mpv"],["u4","vlc"]]}"#,
+            r#"{"last_source":"x","engine_pairs":[["u1","bogus"],["u2","libmpv"],["u3","mpv"],["u4","vlc"],["u5","libvlc"]]}"#,
         )
         .expect("write settings");
         let loaded = Settings::load(&path);
+        // Core semantics: only stored forms survive - "libmpv"/"libvlc"
+        // (plus the "mpv" alias in parse_exact); "bogus" and the "vlc"
+        // shorthand are dropped, exactly like the JS normalize step.
         assert_eq!(loaded.engine_count(), 3);
         assert_eq!(loaded.engine_for("u1"), None);
         assert_eq!(loaded.engine_for("u2"), Some(EnginePreference::LibMpv));
         assert_eq!(loaded.engine_for("u3"), Some(EnginePreference::LibMpv));
-        assert_eq!(loaded.engine_for("u4"), Some(EnginePreference::LibVlc));
+        assert_eq!(loaded.engine_for("u4"), None);
+        assert_eq!(loaded.engine_for("u5"), Some(EnginePreference::LibVlc));
         let _ = std::fs::remove_file(&path);
     }
 
