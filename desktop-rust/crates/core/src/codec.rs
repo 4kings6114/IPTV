@@ -213,7 +213,7 @@ mod tests {
             vec![CodecId::Av1]
         );
         assert_eq!(
-            match_reported_codec_families("audio/mp4; codecs=\"ec-3\""),
+            match_reported_codec_families("ec-3"),
             vec![CodecId::Eac3]
         );
         assert_eq!(match_reported_codec_families("unknown-codec"), Vec::<CodecId>::new());

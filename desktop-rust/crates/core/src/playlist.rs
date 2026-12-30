@@ -84,7 +84,9 @@ pub fn percent_decode(input: &str) -> String {
                 let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("");
                 match u8::from_str_radix(hex, 16) {
                     Ok(byte) => {
-                        out.push(byte);
+                        // JS parseInlineHeaders decodes %2B to a space (the
+                        // decoded '+' is then treated like a literal '+').
+                        out.push(if byte == b'+' { b' ' } else { byte });
                         i += 3;
                     }
                     Err(_) => {
