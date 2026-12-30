@@ -35,7 +35,9 @@ def main() -> int:
         return 2
     try:
         with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
-            lines = fh.read().splitlines()
+            raw = fh.read()
+        raw = re.sub(r"\x1b\[[0-9;]*m", "", raw)  # strip ANSI colour codes
+        lines = raw.splitlines()
     except OSError as exc:
         print(f"::error title=Rust errors::cannot read cargo log: {sanitize(str(exc))}")
         return 0

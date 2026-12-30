@@ -56,6 +56,8 @@ impl MockEngine {
             fail_attach: false,
             log: None,
             stats: EngineStats::default(),
+            open_count: 0,
+            stop_count: 0,
         }
     }
 
