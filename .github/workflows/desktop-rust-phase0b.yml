@@ -146,44 +146,59 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $exe = "$PWD\bundle\fourkings-tv-rust.exe"
           $env:NO_PROXY = '127.0.0.1,localhost'
+          $problems = @()
 
           # --- static proof the web/ assets are embedded in the binary ---
           # A dev-mode binary (custom-protocol feature missing) contains no
           # page content at all; it only holds the devUrl string and makes
           # the window navigate to a localhost dev server users do not have.
           $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($exe))
-          if ($text.Contains('localhost:1420')) {
-            throw "EXE embeds the dev-server URL (http://localhost:1420) - custom-protocol feature missing?"
-          }
-          if (-not $text.Contains('test-streams.mux.dev/x36xhzz')) {
-            throw 'EXE does not contain web/index.html content - frontend assets were not embedded'
-          }
-          Write-Output 'Embedded-frontend string checks passed'
+          $hasDevUrl = $text.Contains('localhost:1420')
+          $hasMarker = $text.Contains('test-streams.mux.dev/x36xhzz')
+          Write-Output "string checks: devUrl-present=$hasDevUrl marker-present=$hasMarker"
+          if ($hasDevUrl) { $problems += 'EXE embeds localhost:1420 (dev-mode binary)' }
+          if (-not $hasMarker) { $problems += 'EXE lacks web/index.html content (assets not embedded)' }
 
           # --- runtime proof: the window must load the embedded UI ---
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9229'
-          $p = Start-Process -FilePath $exe -PassThru
-          $deadline = (Get-Date).AddSeconds(60)
+          $p = $null
+          try { $p = Start-Process -FilePath $exe -PassThru } catch { $problems += "GUI failed to start: $_" }
           $loaded = $false
           $sawDevServer = $false
-          while ((Get-Date) -lt $deadline) {
-            $p.Refresh()
-            if ($p.HasExited) { throw "GUI exited early with code $($p.ExitCode)" }
-            try {
-              $targets = Invoke-RestMethod 'http://127.0.0.1:9229/json/list' -TimeoutSec 3
-              $urls = @($targets | ForEach-Object { "$($_.url)" })
-              Write-Output "webview targets: $($urls -join ' | ')"
-              if ($urls -match 'localhost:\d+') { $sawDevServer = $true; break }
-              if ($urls -match 'tauri\.localhost') { $loaded = $true; break }
-            } catch {
-              # DevTools endpoint not up yet - keep polling.
+          $sawDevTools = $false
+          $sawWebView2 = $false
+          $lastUrls = '(none seen)'
+          if ($p) {
+            $deadline = (Get-Date).AddSeconds(60)
+            while ((Get-Date) -lt $deadline) {
+              $p.Refresh()
+              if ($p.HasExited) { $problems += "GUI exited early code=$($p.ExitCode)"; break }
+              if (Get-Process msedgewebview2 -ErrorAction SilentlyContinue) { $sawWebView2 = $true }
+              try {
+                $null = Invoke-RestMethod 'http://127.0.0.1:9229/json/version' -TimeoutSec 2
+                $sawDevTools = $true
+                $targets = Invoke-RestMethod 'http://127.0.0.1:9229/json/list' -TimeoutSec 3
+                $urls = @($targets | ForEach-Object { "$($_.url)" })
+                $lastUrls = ($urls -join '; ')
+                Write-Output "webview targets: $lastUrls"
+                if ($urls -match 'localhost:\d+') { $sawDevServer = $true; break }
+                if ($urls -match 'tauri\.localhost') { $loaded = $true; break }
+              } catch {
+                # DevTools endpoint not up yet - keep polling.
+              }
+              Start-Sleep -Seconds 2
             }
-            Start-Sleep -Seconds 2
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           }
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          if ($sawDevServer) { throw 'WebView navigated to a localhost dev server instead of the embedded assets' }
-          if (-not $loaded) { throw 'Embedded UI page (tauri.localhost) never appeared within 60s' }
-          Write-Output 'GUI loaded embedded UI from tauri.localhost OK
+          if ($sawDevServer) { $problems += "WebView navigated to a dev server; targets: $lastUrls" }
+          if (-not $loaded -and -not $sawDevServer) {
+            $problems += "tauri.localhost page never seen; devtools=$sawDevTools webview2=$sawWebView2 last-targets=$lastUrls"
+          }
+          if ($problems.Count -gt 0) {
+            foreach ($pr in $problems) { Write-Output "::error title=Embedded-frontend check failed::$pr" }
+            exit 1
+          }
+          Write-Output 'GUI loaded embedded UI from tauri.localhost OK'
 
       - name: Hashes and ZIP package
         shell: pwsh
