@@ -1,6 +1,6 @@
 [package]
 name = "fourkings-tv-rust"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "4Kings TV Desktop (Rust) - Phase 0b GUI spike: Tauri shell with real libmpv/libVLC native video surfaces on Windows."
@@ -8,6 +8,18 @@ description = "4Kings TV Desktop (Rust) - Phase 0b GUI spike: Tauri shell with r
 [lib]
 name = "fourkings_tv_rust_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# REQUIRED for plain-cargo production builds (CI never runs the Tauri CLI):
+# without `custom-protocol`, tauri-build treats the binary as a dev build
+# (dev = !custom_protocol) and the window navigates to build.devUrl - a
+# localhost dev server users do not have - instead of the embedded
+# frontendDist assets, producing the ERR_CONNECTION_REFUSED blank window.
+# `tauri build` enables this feature automatically; plain cargo does not,
+# so it must stay in `default`. Guarded by build.rs, the shipped-config
+# unit tests in lib.rs, and the CI embedded-frontend checks.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

@@ -70,7 +70,7 @@ jobs:
           fi
 
       - name: Build GUI executable
-        run: cargo build --release --manifest-path desktop-rust/src-tauri/Cargo.toml
+        run: cargo build --release --features custom-protocol --manifest-path desktop-rust/src-tauri/Cargo.toml
 
       - name: Assemble bundle (exe + libVLC runtime)
         shell: pwsh
@@ -140,19 +140,50 @@ jobs:
           if ($lic) { Copy-Item $lic.FullName bundle/mpv-LICENSE.txt -Force }
           Write-Host "libmpv staged: $($dll.FullName)"
 
-      - name: Smoke-run GUI (startup must not crash)
+      - name: Verify embedded frontend + smoke-run GUI
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $exe = "$PWD\bundle\fourkings-tv-rust.exe"
-          $p = Start-Process -FilePath $exe -PassThru
-          Start-Sleep -Seconds 10
-          $p.Refresh()
-          if ($p.HasExited) {
-            Write-Output "::error title=GUI smoke failed::process exited early with code $($p.ExitCode)"
-            exit 1
+          $env:NO_PROXY = '127.0.0.1,localhost'
+
+          # --- static proof the web/ assets are embedded in the binary ---
+          # A dev-mode binary (custom-protocol feature missing) contains no
+          # page content at all; it only holds the devUrl string and makes
+          # the window navigate to a localhost dev server users do not have.
+          $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($exe))
+          if ($text.Contains('localhost:1420')) {
+            throw "EXE embeds the dev-server URL (http://localhost:1420) - custom-protocol feature missing?"
           }
-          Write-Output "GUI startup OK (pid $($p.Id) still running after 10s)"
-          Stop-Process -Id $p.Id -Force
+          if (-not $text.Contains('test-streams.mux.dev/x36xhzz')) {
+            throw 'EXE does not contain web/index.html content - frontend assets were not embedded'
+          }
+          Write-Output 'Embedded-frontend string checks passed'
+
+          # --- runtime proof: the window must load the embedded UI ---
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9229'
+          $p = Start-Process -FilePath $exe -PassThru
+          $deadline = (Get-Date).AddSeconds(60)
+          $loaded = $false
+          $sawDevServer = $false
+          while ((Get-Date) -lt $deadline) {
+            $p.Refresh()
+            if ($p.HasExited) { throw "GUI exited early with code $($p.ExitCode)" }
+            try {
+              $targets = Invoke-RestMethod 'http://127.0.0.1:9229/json/list' -TimeoutSec 3
+              $urls = @($targets | ForEach-Object { "$($_.url)" })
+              Write-Output "webview targets: $($urls -join ' | ')"
+              if ($urls -match 'localhost:\d+') { $sawDevServer = $true; break }
+              if ($urls -match 'tauri\.localhost') { $loaded = $true; break }
+            } catch {
+              # DevTools endpoint not up yet - keep polling.
+            }
+            Start-Sleep -Seconds 2
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if ($sawDevServer) { throw 'WebView navigated to a localhost dev server instead of the embedded assets' }
+          if (-not $loaded) { throw 'Embedded UI page (tauri.localhost) never appeared within 60s' }
+          Write-Output 'GUI loaded embedded UI from tauri.localhost OK
 
       - name: Hashes and ZIP package
         shell: pwsh

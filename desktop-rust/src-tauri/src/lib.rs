@@ -228,3 +228,53 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running 4Kings TV Desktop (Rust) Phase 0b");
 }
+
+#[cfg(test)]
+mod shipped_config_tests {
+    //! Regression guard for the Phase 0b blank-window bug: a plain-cargo
+    //! release build without the `custom-protocol` feature ships a binary
+    //! whose window navigates to the localhost dev server
+    //! (ERR_CONNECTION_REFUSED) instead of the embedded web/ assets.
+    //! These tests pin the facts that keep the assets embedded:
+    //! 1. tauri.conf.json references no dev-server URL,
+    //! 2. frontendDist still points at ../web,
+    //! 3. Cargo.toml keeps `custom-protocol` as a default feature
+    //!    (plain cargo, unlike the Tauri CLI, never enables it implicitly).
+    use std::path::Path;
+
+    fn read_repo_file(name: &str) -> String {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
+        std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("cannot read {}: {}", path.display(), e))
+    }
+
+    #[test]
+    fn tauri_config_has_no_dev_server_url() {
+        let conf = read_repo_file("tauri.conf.json");
+        assert!(
+            !conf.contains("localhost"),
+            "shipped tauri.conf.json must not reference a dev server \
+             (blank-window bug); found:\n{conf}"
+        );
+        assert!(
+            conf.contains("\"frontendDist\": \"../web\""),
+            "frontendDist must keep pointing at the embedded web/ folder; \
+             found:\n{conf}"
+        );
+    }
+
+    #[test]
+    fn custom_protocol_stays_a_default_feature() {
+        let cargo_toml = read_repo_file("Cargo.toml");
+        assert!(
+            cargo_toml.contains("default = [\"custom-protocol\"]"),
+            "custom-protocol must remain a default feature or plain cargo \
+             release builds ship a dev-mode binary; found:\n{cargo_toml}"
+        );
+        assert!(
+            cargo_toml.contains("custom-protocol = [\"tauri/custom-protocol\"]"),
+            "custom-protocol feature must forward to tauri/custom-protocol; \
+             found:\n{cargo_toml}"
+        );
+    }
+}
