@@ -46,9 +46,18 @@ def main() -> int:
     i = 0
     while i < len(lines) and count < MAX_ANNOTATIONS:
         line = lines[i]
-        err = re.match(r"error(?:\[E\d+\])?:\s*(.*)", line)
-        if err:
-            message = err.group(1).strip()
+        failed = re.match(r"test (\S+) \.\.\. FAILED$", line.strip())
+        if failed:
+            print(
+                "::error title=Failing Rust test::"
+                + sanitize(failed.group(1))
+            )
+            count += 1
+            i += 1
+            continue
+        err = re.match(r"error(\[E\d+\])?:\s*(.*)", line)
+        if err and (err.group(1) or any("-->" in follow for follow in lines[i + 1 : i + 5])):
+            message = err.group(2).strip()
             path, lineno = "", 1
             notes = []
             for follow in lines[i + 1 : i + 8]:
@@ -71,11 +80,14 @@ def main() -> int:
 
         panic = re.search(r"panicked at ([^:\s]+):(\d+):\d+:\s*(.*)", line)
         if panic:
+            message = panic.group(3).strip()
+            if not message and i + 1 < len(lines):
+                message = lines[i + 1].strip()
             annotate(
                 panic.group(1),
                 int(panic.group(2)),
                 "Rust test panic",
-                panic.group(3).strip(),
+                message,
             )
             count += 1
         i += 1
