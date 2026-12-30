@@ -59,6 +59,24 @@ type MpInit = unsafe extern "C" fn(*mut c_void) -> i32;
 type MpCommand = unsafe extern "C" fn(*mut c_void, *const *const c_char) -> i32;
 type MpDestroy = unsafe extern "C" fn(*mut c_void);
 
+/// Splits stream headers into mpv's dedicated `user-agent` setting and the
+/// comma-separated `http-header-fields` value for everything else.
+/// Header names match case-insensitively; a later duplicate wins.
+fn mpv_header_settings(headers: &[(String, String)]) -> (String, String) {
+    let mut user_agent = String::new();
+    let mut fields: Vec<String> = Vec::new();
+    for (name, value) in headers {
+        let name = name.trim();
+        let value = value.trim();
+        if name.eq_ignore_ascii_case("user-agent") {
+            user_agent = value.to_string();
+        } else if !name.is_empty() {
+            fields.push(format!("{name}: {value}"));
+        }
+    }
+    (user_agent, fields.join(","))
+}
+
 pub struct MpvEngine {
     ctx: *mut c_void,
     #[allow(dead_code)]
@@ -118,7 +136,21 @@ impl MpvEngine {
         })
     }
 
-    pub fn play(&mut self, url: &str) -> Result<(), String> {
+    pub fn play(&mut self, url: &str, headers: &[(String, String)]) -> Result<(), String> {
+        // Per-stream headers must be (re)applied before every loadfile:
+        // the engine is pooled and reused, so both properties are reset
+        // every time (an empty value clears the previous stream's headers).
+        let (user_agent, header_fields) = mpv_header_settings(headers);
+        for (prop, value) in [
+            ("user-agent", &user_agent),
+            ("http-header-fields", &header_fields),
+        ] {
+            if let (Ok(n), Ok(v)) = (c_string(prop), c_string(value)) {
+                unsafe {
+                    (self.set_property)(self.ctx, n.as_ptr(), v.as_ptr());
+                }
+            }
+        }
         self.run_command(&["loadfile", url])?;
         if let (Ok(name), Ok(value)) = (c_string("pause"), c_string("no")) {
             unsafe {
@@ -172,6 +204,26 @@ type VlcPlayerFromMedia = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
 type VlcSetHwnd = unsafe extern "C" fn(*mut c_void, *mut c_void);
 type VlcPlay = unsafe extern "C" fn(*mut c_void) -> i32;
 type VlcStop = unsafe extern "C" fn(*mut c_void);
+
+/// Maps stream headers to libVLC input options (`:http-user-agent=...`).
+/// Only headers with a known libVLC input option are mapped; libVLC has no
+/// generic per-media header API, so unknown headers are skipped.
+fn vlc_media_options(headers: &[(String, String)]) -> Vec<String> {
+    let mut opts = Vec::new();
+    for (name, value) in headers {
+        let key = match name.trim().to_ascii_lowercase().as_str() {
+            "user-agent" => "http-user-agent",
+            "referer" | "referrer" => "http-referrer",
+            "cookie" => "http-cookie",
+            _ => continue,
+        };
+        let value = value.trim();
+        if !value.is_empty() {
+            opts.push(format!(":{key}={value}"));
+        }
+    }
+    opts
+}
 
 pub struct VlcEngine {
     inst: *mut c_void,
@@ -238,7 +290,7 @@ impl VlcEngine {
         })
     }
 
-    pub fn play(&mut self, url: &str) -> Result<(), String> {
+    pub fn play(&mut self, url: &str, headers: &[(String, String)]) -> Result<(), String> {
         self.stop();
         let c_url = c_string(url)?;
         let media = unsafe { (self.media_new_location)(self.inst, c_url.as_ptr()) };
@@ -248,6 +300,13 @@ impl VlcEngine {
         if let Ok(option) = c_string(":network-caching=2500") {
             unsafe {
                 (self.media_add_option)(media, option.as_ptr(), 0);
+            }
+        }
+        for option_str in vlc_media_options(headers) {
+            if let Ok(option) = c_string(&option_str) {
+                unsafe {
+                    (self.media_add_option)(media, option.as_ptr(), 0);
+                }
             }
         }
         let player = unsafe { (self.player_from_media)(media) };
@@ -285,5 +344,59 @@ impl Drop for VlcEngine {
             unsafe { (self.inst_release)(self.inst) };
             self.inst = std::ptr::null_mut();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pairs(items: &[(&str, &str)]) -> Vec<(String, String)> {
+        items
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn mpv_headers_split_user_agent_from_fields() {
+        let headers = pairs(&[
+            ("User-Agent", "MyUA/1.0"),
+            ("Referer", "https://ref.example/"),
+            ("Cookie", "a=b"),
+        ]);
+        let (ua, fields) = mpv_header_settings(&headers);
+        assert_eq!(ua, "MyUA/1.0");
+        assert_eq!(fields, "Referer: https://ref.example/,Cookie: a=b");
+    }
+
+    #[test]
+    fn mpv_headers_empty_and_case_insensitive() {
+        let (ua, fields) = mpv_header_settings(&[]);
+        assert_eq!(ua, "");
+        assert_eq!(fields, "");
+        let headers = pairs(&[("user-agent", "x"), ("USER-AGENT", "y")]);
+        let (ua, _) = mpv_header_settings(&headers);
+        assert_eq!(ua, "y"); // last one wins, case-insensitive name match
+    }
+
+    #[test]
+    fn vlc_options_map_known_headers_only() {
+        let headers = pairs(&[
+            ("User-Agent", "MyUA"),
+            ("Referer", "https://r.example/"),
+            ("Cookie", "s=1"),
+            ("X-Custom", "skip-me"),
+            ("User-Agent", "   "),
+        ]);
+        let opts = vlc_media_options(&headers);
+        assert_eq!(
+            opts,
+            vec![
+                ":http-user-agent=MyUA".to_string(),
+                ":http-referrer=https://r.example/".to_string(),
+                ":http-cookie=s=1".to_string(),
+            ]
+        );
     }
 }

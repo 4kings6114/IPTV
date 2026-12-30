@@ -328,6 +328,20 @@ impl ChannelEnginePreferences {
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
     }
+
+    /// All entries as `(channel_key, engine.as_str())` in insertion order.
+    /// Inverse of `from_pairs` (round-trips through persistence), bounded
+    /// by construction to at most `MAX_CHANNELS` entries.
+    pub fn to_pairs(&self) -> Vec<(String, String)> {
+        self.order
+            .iter()
+            .filter_map(|key| {
+                self.map
+                    .get(key)
+                    .map(|pref| (key.clone(), pref.as_str().to_string()))
+            })
+            .collect()
+    }
 }
 
 /// Per-channel video-fit mode (`contain` / `cover` / `fill`).

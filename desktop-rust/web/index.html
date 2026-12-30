@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4Kings TV Desktop (Rust) — Phase 0b</title>
+  <title>4Kings TV Desktop (Rust) — Phase 1</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="stage">
     <header class="toolbar">
-      <div class="brand">4Kings TV <span class="badge" dir="ltr">Rust · Phase 0b</span></div>
+      <div class="brand">4Kings TV <span class="badge" dir="ltr">Rust · Phase 1</span></div>
       <input id="urlInput" type="url" dir="ltr" spellcheck="false" autocomplete="off"
              value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
       <select id="engineSelect" title="موتور پخش">
@@ -23,13 +23,32 @@
       <button id="fsBtn">تمام‌صفحه</button>
     </header>
     <div class="presets">
-      <span class="presets-label">نمونه‌ها:</span>
+      <span class="presets-label">نمونه‌های سریع:</span>
       <button data-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">HLS ‏(Mux)</button>
       <button data-url="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4">MP4 ‏(BigBuckBunny)</button>
       <span id="status" class="status">آماده — یک نمونه را انتخاب و «پخش» را بزن.</span>
     </div>
-    <div id="videoHost" class="video-host">
-      <div class="host-hint">تصویر ویدئو اینجا نمایش داده می‌شود (سطح بومی ویندوز، بدون کپی فریم)</div>
+    <div class="sourcebar">
+      <input id="sourceInput" type="text" dir="ltr" spellcheck="false" autocomplete="off"
+             placeholder="Playlist URL (http/https) or local M3U file path…" />
+      <button id="loadBtn">بارگذاری پلی‌لیست</button>
+      <span id="sourceStatus" class="source-status"></span>
+    </div>
+    <div class="main-row">
+      <aside class="library">
+        <div class="library-controls">
+          <input id="searchInput" type="search" placeholder="جستجوی کانال (فارسی/عربی/لاتین)…" />
+          <select id="groupSelect" title="گروه کانال‌ها">
+            <option value="">همه گروه‌ها</option>
+          </select>
+        </div>
+        <div id="channelList" class="channel-list">
+          <div class="list-empty">هنوز پلی‌لیستی بارگذاری نشده است.<br />آدرس پلی‌لیست را در نوار بالا وارد و «بارگذاری پلی‌لیست» را بزن.</div>
+        </div>
+      </aside>
+      <div id="videoHost" class="video-host">
+        <div class="host-hint">تصویر ویدئو اینجا نمایش داده می‌شود (سطح بومی ویندوز، بدون کپی فریم)</div>
+      </div>
     </div>
   </div>
   <script src="./main.js"></script>

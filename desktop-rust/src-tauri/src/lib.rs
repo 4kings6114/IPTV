@@ -1,4 +1,5 @@
-//! 4Kings TV Desktop (Rust) - Phase 0b GUI spike.
+//! 4Kings TV Desktop (Rust) - Phase 1: Tauri shell, native libmpv/libVLC
+//! surfaces, playlist library with Persian search and per-channel settings.
 //!
 //! A Tauri v2 shell whose video area is filled by a native Win32 child
 //! window. Real libmpv / libVLC engines render straight into that window
@@ -16,6 +17,8 @@
 mod engines;
 mod ffi;
 mod geometry;
+mod library;
+mod settings;
 
 use engines::{MpvEngine, VlcEngine};
 use geometry::VideoRect;
@@ -33,6 +36,7 @@ struct EnginePool {
 struct CurrentPlay {
     engine: String,
     url: String,
+    headers: Vec<(String, String)>,
 }
 
 struct Inner {
@@ -40,6 +44,9 @@ struct Inner {
     rect: Mutex<VideoRect>,
     pool: Mutex<EnginePool>,
     current: Mutex<CurrentPlay>,
+    library: Mutex<library::Library>,
+    settings: Mutex<settings::Settings>,
+    settings_path: std::path::PathBuf,
 }
 
 pub type AppState = Arc<Inner>;
@@ -72,6 +79,7 @@ fn play_video(
     state: tauri::State<'_, AppState>,
     engine: String,
     url: String,
+    headers: Vec<(String, String)>,
 ) -> Result<String, String> {
     let url = url.trim().to_string();
     if url.is_empty() {
@@ -93,7 +101,7 @@ fn play_video(
                 pool.vlc = Some(VlcEngine::create(child)?);
             }
             let engine = pool.vlc.as_mut().expect("vlc engine just created");
-            engine.play(&url)?;
+            engine.play(&url, &headers)?;
             "libVLC"
         } else {
             if let Some(vlc) = pool.vlc.as_mut() {
@@ -103,7 +111,7 @@ fn play_video(
                 pool.mpv = Some(MpvEngine::create(child)?);
             }
             let engine = pool.mpv.as_mut().expect("mpv engine just created");
-            engine.play(&url)?;
+            engine.play(&url, &headers)?;
             "libmpv"
         }
     };
@@ -111,6 +119,7 @@ fn play_video(
         let mut current = lock(&state.current);
         current.engine = chosen.to_string();
         current.url = url.clone();
+        current.headers = headers;
     }
     Ok(format!("playing on {}: {}", description, url))
 }
@@ -118,15 +127,19 @@ fn play_video(
 /// Restarts the current URL on the other engine.
 #[tauri::command]
 fn switch_engine(state: tauri::State<'_, AppState>) -> Result<String, String> {
-    let (engine, url) = {
+    let (engine, url, headers) = {
         let current = lock(&state.current);
-        (current.engine.clone(), current.url.clone())
+        (
+            current.engine.clone(),
+            current.url.clone(),
+            current.headers.clone(),
+        )
     };
     if url.is_empty() {
         return Err("nothing to switch yet - press Play first".to_string());
     }
     let target = if engine == "libvlc" { "libmpv" } else { "libvlc" };
-    play_video(state, target.to_string(), url)
+    play_video(state, target.to_string(), url, headers)
 }
 
 #[tauri::command]
@@ -203,12 +216,142 @@ fn spawn_sync_thread(state: AppState) {
     });
 }
 
+#[derive(serde::Serialize)]
+struct PlaylistSummary {
+    source: String,
+    total: usize,
+    groups: Vec<(String, usize)>,
+}
+
+/// Downloads a remote playlist with a hard size cap (streamed chunk by
+/// chunk, aborted as soon as the cap is exceeded) and a fixed timeout.
+/// Runs on the async runtime - the UI thread is never blocked by network.
+async fn fetch_url_text(url: &str) -> Result<String, String> {
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(library::FETCH_TIMEOUT_SECS))
+        .user_agent("4KingsTV/0.3 (Tauri/Rust)")
+        .build()
+        .map_err(|e| format!("http client: {e}"))?;
+    let mut resp = client
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| format!("fetch {url}: {e}"))?;
+    if !resp.status().is_success() {
+        return Err(format!("fetch {url}: HTTP {}", resp.status()));
+    }
+    let mut body: Vec<u8> = Vec::new();
+    while let Some(chunk) = resp
+        .chunk()
+        .await
+        .map_err(|e| format!("read {url}: {e}"))?
+    {
+        body.extend_from_slice(&chunk);
+        if body.len() as u64 > library::MAX_PLAYLIST_BYTES {
+            return Err(format!(
+                "playlist response exceeds {} MiB limit",
+                library::MAX_PLAYLIST_BYTES / (1024 * 1024)
+            ));
+        }
+    }
+    Ok(String::from_utf8_lossy(&body).into_owned())
+}
+
+/// Loads a playlist from an http(s) URL, a `file://` URL or a plain path,
+/// caches it in memory, remembers it as the last source, and returns a
+/// summary (total channels + per-group counts) for the frontend.
+#[tauri::command]
+async fn load_playlist(
+    state: tauri::State<'_, AppState>,
+    source: String,
+) -> Result<PlaylistSummary, String> {
+    let kind = library::classify_source(&source)?;
+    let text = match &kind {
+        library::SourceKind::Url(url) => fetch_url_text(url).await?,
+        library::SourceKind::File(path) => library::read_local_text(path)?,
+    };
+    let summary = {
+        let mut lib = lock(&state.library);
+        lib.load(&text, &source);
+        PlaylistSummary {
+            source: lib.source().to_string(),
+            total: lib.len(),
+            groups: lib.groups().to_vec(),
+        }
+    };
+    {
+        let mut settings = lock(&state.settings);
+        settings.set_last_source(source.trim());
+        // Persistence is best-effort: a read-only install folder must not
+        // fail the load itself.
+        let _ = settings.save(&state.settings_path);
+    }
+    Ok(summary)
+}
+
+/// Filtered channel rows for the library panel (`group`: "" = all groups;
+/// `query`: Persian-aware ranked search, capped server-side).
+#[tauri::command]
+fn list_channels(
+    state: tauri::State<'_, AppState>,
+    group: String,
+    query: String,
+) -> Result<Vec<library::ChannelDto>, String> {
+    Ok(lock(&state.library).list(&group, &query))
+}
+
+#[derive(serde::Serialize)]
+struct SettingsView {
+    last_source: String,
+}
+
+/// Minimal settings snapshot for startup restore.
+#[tauri::command]
+fn settings_view(state: tauri::State<'_, AppState>) -> Result<SettingsView, String> {
+    Ok(SettingsView {
+        last_source: lock(&state.settings).last_source().to_string(),
+    })
+}
+
+/// Remembered engine preference for a channel URL (`""` when none stored;
+/// the frontend then falls through to its own auto/manual choice).
+#[tauri::command]
+fn channel_engine(state: tauri::State<'_, AppState>, url: String) -> Result<String, String> {
+    Ok(lock(&state.settings)
+        .engine_for(&url)
+        .map(|p| p.as_str().to_string())
+        .unwrap_or_default())
+}
+
+/// Remembers an explicit (non-auto) engine choice for a channel URL and
+/// persists it. Auto/bogus values are ignored by design.
+#[tauri::command]
+fn channel_engine_remember(
+    state: tauri::State<'_, AppState>,
+    url: String,
+    engine: String,
+) -> Result<(), String> {
+    use fourkings_core::policy::EnginePreference;
+    if let Some(pref) = EnginePreference::parse_exact(&engine)
+        .filter(|p| *p != EnginePreference::Auto)
+    {
+        let mut settings = lock(&state.settings);
+        settings.remember_engine(&url, pref);
+        settings.save(&state.settings_path)?;
+    }
+    Ok(())
+}
+
 pub fn run() {
+    let settings_path = settings::default_path();
     let shared: AppState = Arc::new(Inner {
         child_hwnd: Mutex::new(0),
         rect: Mutex::new(VideoRect::default()),
         pool: Mutex::new(EnginePool::default()),
         current: Mutex::new(CurrentPlay::default()),
+        library: Mutex::new(library::Library::default()),
+        settings: Mutex::new(settings::Settings::load(&settings_path)),
+        settings_path,
     });
     let setup_state = shared.clone();
     tauri::Builder::default()
@@ -239,7 +382,12 @@ pub fn run() {
             play_video,
             switch_engine,
             stop_video,
-            engine_status
+            engine_status,
+            load_playlist,
+            list_channels,
+            settings_view,
+            channel_engine,
+            channel_engine_remember
         ])
         .run(tauri::generate_context!())
         .expect("error while running 4Kings TV Desktop (Rust) Phase 0b");

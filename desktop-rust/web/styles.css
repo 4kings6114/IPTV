@@ -102,8 +102,107 @@ button.primary:hover { background: #155e75; }
 
 .status.error { color: #fca5a5; }
 
+.sourcebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #0d1729;
+  border-bottom: 1px solid #1c2942;
+}
+
+.sourcebar input[type="text"] {
+  flex: 1 1 320px;
+  min-width: 200px;
+  background: #0b1220;
+  color: #e5edf7;
+  border: 1px solid #2b3d5f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.source-status {
+  color: #a5f3fc;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.source-status.error { color: #fca5a5; }
+
+.main-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.library {
+  width: 320px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #0d1729;
+  border-inline-end: 1px solid #1c2942;
+}
+
+.library-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid #1c2942;
+}
+
+.library-controls input[type="search"],
+.library-controls select {
+  width: 100%;
+  background: #0b1220;
+  color: #e5edf7;
+  border: 1px solid #2b3d5f;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.channel-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 6px;
+}
+
+.group-head {
+  padding: 10px 10px 4px;
+  color: #67e8f9;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.channel-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.channel-row:hover { background: #16233c; }
+
+.channel-row.active { background: #0e7490; }
+
+.list-empty {
+  color: #64748b;
+  padding: 16px 12px;
+  font-size: 12px;
+  text-align: center;
+  line-height: 2;
+}
+
 .video-host {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   background: #000;
   display: grid;
@@ -119,4 +218,6 @@ button.primary:hover { background: #155e75; }
 
 #stage:fullscreen { background: #000; }
 #stage:fullscreen .toolbar,
-#stage:fullscreen .presets { display: none; }
+#stage:fullscreen .presets,
+#stage:fullscreen .sourcebar,
+#stage:fullscreen .library { display: none; }

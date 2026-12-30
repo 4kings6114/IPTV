@@ -84,7 +84,7 @@ jobs:
           Copy-Item desktop/vendor/vlc/plugins bundle/plugins -Recurse -Force
           if (Test-Path desktop/vendor/vlc/VLC-RUNTIME-NOTICE.txt) { Copy-Item desktop/vendor/vlc/VLC-RUNTIME-NOTICE.txt bundle/ -Force }
           if (Test-Path desktop/vendor/vlc/licenses) { Copy-Item desktop/vendor/vlc/licenses bundle/licenses -Recurse -Force }
-          Copy-Item desktop-rust/README.phase0b.fa.md bundle/
+          Copy-Item desktop-rust/README.phase1.fa.md bundle/
           Copy-Item docs/rust-iptv-roadmap.fa.md bundle/
           Write-Host "bundle staged:"; Get-ChildItem bundle | Select-Object Name, Length | Format-Table -AutoSize | Out-Host
 
@@ -206,19 +206,19 @@ jobs:
             "$h  $($_.Name)"
           }
           $lines | Out-File -Encoding ascii bundle/SHA256SUMS.txt
-          Compress-Archive -Path "bundle/*" -DestinationPath 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip
-          $zipHash = (Get-FileHash 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip -Algorithm SHA256).Hash.ToLower()
+          Compress-Archive -Path "bundle/*" -DestinationPath 4KingsTV-Desktop-Rust-Phase1-Windows-test.zip
+          $zipHash = (Get-FileHash 4KingsTV-Desktop-Rust-Phase1-Windows-test.zip -Algorithm SHA256).Hash.ToLower()
           Write-Host "ZIP SHA-256: $zipHash"
-          Write-Host "ZIP size: $((Get-Item 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip).Length) bytes"
+          Write-Host "ZIP size: $((Get-Item 4KingsTV-Desktop-Rust-Phase1-Windows-test.zip).Length) bytes"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 4KingsTV-Desktop-Rust-Phase0b-Windows-test
+          name: 4KingsTV-Desktop-Rust-Phase1-Windows-test
           path: |
             bundle/fourkings-tv-rust.exe
             bundle/SHA256SUMS.txt
-            4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip
+            4KingsTV-Desktop-Rust-Phase1-Windows-test.zip
 
       - name: Publish GitHub test release
         if: github.event_name == 'workflow_dispatch'
@@ -226,5 +226,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          $tag = "desktop-rust-phase0b-test-" + $env:GITHUB_RUN_ID
-          gh release create $tag --prerelease --target $env:GITHUB_SHA --title "4Kings TV Desktop Rust - Phase 0b GUI test build" --notes "Phase 0b GUI spike: Tauri shell with REAL libmpv and libVLC video surfaces (native Win32 child window, zero frame copies) and live engine switching. Extract the ZIP fully (keep libmpv-2.dll, libvlc.dll and plugins/ next to fourkings-tv-rust.exe), run the exe, pick a sample stream and press Play; use the switch-engine button to move playback between libmpv and libVLC. Console test harness from Phase 0 remains in desktop-rust-phase0-test releases. Verify files with SHA256SUMS.txt." bundle/fourkings-tv-rust.exe 4KingsTV-Desktop-Rust-Phase0b-Windows-test.zip bundle/SHA256SUMS.txt
+          $tag = "desktop-rust-phase1-test-" + $env:GITHUB_RUN_ID
+          gh release create $tag --prerelease --target $env:GITHUB_SHA --title "4Kings TV Desktop Rust - Phase 1 test build" --notes "Phase 1: Tauri shell with REAL libmpv/libVLC native video surfaces (zero frame copies), playlist loading from URL or local M3U file, grouped Persian-searchable channel list, per-channel engine memory (fourkings-settings.json beside the exe), and stream headers (User-Agent/Referer/Cookie) applied to the selected engine. Extract the ZIP fully (keep libmpv-2.dll, libvlc.dll and plugins/ next to fourkings-tv-rust.exe), run the exe, load a playlist, click a channel to play. Verify files with SHA256SUMS.txt." bundle/fourkings-tv-rust.exe 4KingsTV-Desktop-Rust-Phase1-Windows-test.zip bundle/SHA256SUMS.txt
