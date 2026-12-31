@@ -1,35 +1,35 @@
-OK: 5525 channels
-Added: 0 | Removed: 18 | Unavailable links: 2730
-URL changes: 224 | Quality up/down: 1/3 | Recovered: 78
-Checked now: 1221 | Cached successes: 6858 | Dead backoff: 1718
-Retained unverified: 7
-Channels with manual alternative: 1005
-Raw-IP published: 501 (http: 501)
+OK: 5544 channels
+Added: 16 | Removed: 7 | Unavailable links: 2760
+URL changes: 298 | Quality up/down: 11/0 | Recovered: 16
+Checked now: 2765 | Cached successes: 6330 | Dead backoff: 707
+Retained unverified: 43
+Channels with manual alternative: 1000
+Raw-IP published: 505 (http: 505)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4587 (no candidate: 4173 | no healthy candidate: 405 | candidate taken: 2 | primary unhealthy: 7)
+Without alternative: 4615 (no candidate: 4162 | no healthy candidate: 408 | candidate taken: 2 | primary unhealthy: 43)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 7 published links failing now — La 2 (720p) (restricted), La 2 Canarias (720p) (restricted), La Metro TV (1080p) (http_error)
-EPG: 2449/5525 covered (44.3%) | Missing: 3076 | Rewritten IDs: 792
+At risk: 43 published links failing now — ABTelevision (1080p) (http_error), Amazonica TV (720p) (http_error), American Horrors (480p) (timeout)
+EPG: 2427/5544 covered (43.8%) | Missing: 3117 | Rewritten IDs: 832
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
 Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
-Uptime: avg 76% over 189 channels with ≥7 observed days
-Stable list: 79 channels (uptime ≥90% over ≥7 days)
-  فارسی - استانی و محلی: 64
+Uptime: avg 85% over 406 channels with ≥7 observed days
+Stable list: 260 channels (uptime ≥90% over ≥7 days)
+  فارسی - استانی و محلی: 65
   فارسی - فیلم و سریال: 60
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 323
+  اخبار انگلیسی و سایر زبان‌ها: 324
   ورزشی: 235
   esport -poker: 21
-  موزیک انگلیسی و سایر: 408
-  موزیک راک و کلاسیک: 117
-  فیلم وسریال انگلیسی-سایر: 518
-  فیلم اکشن: 24
+  موزیک انگلیسی و سایر: 412
+  موزیک راک و کلاسیک: 116
+  فیلم وسریال انگلیسی-سایر: 521
+  فیلم اکشن: 23
   فیلم ترسناک: 8
-  سرگرمی انگلیسی و سایر: 3135
-  کارتون انگلیسی و سایر: 203
-  مستند وعلمی انگلیسی-سایر زبان ها: 205
+  سرگرمی انگلیسی و سایر: 3147
+  کارتون انگلیسی و سایر: 204
+  مستند وعلمی انگلیسی-سایر زبان ها: 204
   سبک زندگی، آشپزی و سفر: 139
   حیوانات و طبیعت: 22
-Published: 2026-12-30T21:09:26.374819+00:00
+Published: 2026-12-31T10:26:28.724419+00:00

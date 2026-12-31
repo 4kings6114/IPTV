@@ -1,9 +1,19 @@
 #EXTM3U url-tvg="https://4kings6114.github.io/IPTV/eastasia/guide.xml.gz" x-tvg-url="https://4kings6114.github.io/IPTV/eastasia/guide.xml.gz"
-#EXTINF:-1 tvg-id="HLDRDTV.kr@SD" tvg-logo="https://i.imgur.com/zVunmpQ.png" tvg-country="kr" tvg-language="ko" group-title="کرهٔ جنوبی" tvg-chno="8107",HLDR-DTV (540p)
+#EXTINF:-1 tvg-id="HarbinMovieChannel.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/haerbin.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8095" tvg-quality="SD",Harbin Movie Channel
+https://livenew.bingchengxinwen.cn/yspd_sd/sd/live.m3u8
+#EXTINF:-1 tvg-id="HLDRDTV.kr@SD" tvg-logo="https://i.imgur.com/zVunmpQ.png" tvg-country="kr" tvg-language="ko" group-title="کرهٔ جنوبی" tvg-chno="8108",HLDR-DTV (540p)
 http://1.222.207.80:1935/live/cjbtv/playlist.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8197",上虞3新商都 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="QTV4.cn@SD" tvg-logo="https://www.tvchinese.net/uploads/tv/qdtv4.jpg" tvg-country="cn" tvg-language="zho" group-title="چین" tvg-chno="8148",QTV-4
+https://video10.qtv.com.cn/drm/qtv4at/manifest.m3u8
+#EXTINF:-1 tvg-id="TaiwanIndigenousTV.tw@SD" tvg-logo="https://i.imgur.com/QqIdVqz.png" tvg-country="tw" tvg-language="zho" group-title="تایوان" tvg-chno="8165",Taiwan Indigenous TV (720p)
+https://streamipcfapp.akamaized.net/live/_definst_/live_720/key_b1500.m3u8
+#EXTINF:-1 tvg-id="ViuTV.hk" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/ViuTV_logo.svg/960px-ViuTV_logo.svg.png" tvg-country="hk" tvg-language="zho" group-title="هنگ‌کنگ" x-original-tvg-id="ViuTV.hk@SD" tvg-chno="8181",ViuTV
+https://php.jdshipin.com/TVOD/iptv.php?id=viutv
+#EXTINF:-1 tvg-id="XizangTVTibetan.cn@SD" tvg-logo="https://i.imgur.com/NtvfnVV.png" tvg-country="cn" tvg-language="bod" group-title="چین" tvg-chno="8191",Xizang TV Tibetan
+https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8198",上虞3新商都 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8227",萧山新闻综合 (720p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8228",萧山新闻综合 (720p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXxiaoshan1/720p.m3u8
-#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8234",餘姚姚江文化 (576p) [Not 24/7]
+#EXTINF:-1 tvg-id="" tvg-country="cn" group-title="چین" tvg-logo="https://4kings6114.github.io/IPTV/icons/tv.png" x-not24x7="1" tvg-chno="8235",餘姚姚江文化 (576p) [Not 24/7]
 https://l.cztvcloud.com/channels/lantian/SXyuyao2/720p.m3u8
