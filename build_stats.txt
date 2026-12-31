@@ -1,35 +1,35 @@
-OK: 5544 channels
-Added: 16 | Removed: 7 | Unavailable links: 2760
-URL changes: 298 | Quality up/down: 11/0 | Recovered: 16
-Checked now: 2765 | Cached successes: 6330 | Dead backoff: 707
-Retained unverified: 43
-Channels with manual alternative: 1000
-Raw-IP published: 505 (http: 505)
+OK: 5495 channels
+Added: 0 | Removed: 57 | Unavailable links: 2849
+URL changes: 303 | Quality up/down: 34/44 | Recovered: 44
+Checked now: 8147 | Cached successes: 527 | Dead backoff: 1077
+Retained unverified: 103
+Channels with manual alternative: 963
+Raw-IP published: 497 (http: 497)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4615 (no candidate: 4162 | no healthy candidate: 408 | candidate taken: 2 | primary unhealthy: 43)
+Without alternative: 4621 (no candidate: 4105 | no healthy candidate: 410 | candidate taken: 3 | primary unhealthy: 103)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 43 published links failing now — ABTelevision (1080p) (http_error), Amazonica TV (720p) (http_error), American Horrors (480p) (timeout)
-EPG: 2427/5544 covered (43.8%) | Missing: 3117 | Rewritten IDs: 832
+At risk: 103 published links failing now — ACTV (504p) [BE] (http_error), Agricultura TV (1080p) (http_error), Apostrophe TV (1080p) (http_error)
+EPG: 2459/5495 covered (44.7%) | Missing: 3036 | Rewritten IDs: 785
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
-Source scores: 45 evaluated | watch=6 | prune-candidates=0
+Source scores: 45 evaluated | watch=7 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
-Uptime: avg 85% over 406 channels with ≥7 observed days
-Stable list: 260 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 98% over 4504 channels with ≥7 observed days
+Stable list: 4258 channels (uptime ≥90% over ≥7 days)
   فارسی - استانی و محلی: 65
   فارسی - فیلم و سریال: 60
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 324
-  ورزشی: 235
-  esport -poker: 21
-  موزیک انگلیسی و سایر: 412
-  موزیک راک و کلاسیک: 116
-  فیلم وسریال انگلیسی-سایر: 521
+  اخبار انگلیسی و سایر زبان‌ها: 322
+  ورزشی: 224
+  esport -poker: 20
+  موزیک انگلیسی و سایر: 409
+  موزیک راک و کلاسیک: 115
+  فیلم وسریال انگلیسی-سایر: 519
   فیلم اکشن: 23
   فیلم ترسناک: 8
-  سرگرمی انگلیسی و سایر: 3147
-  کارتون انگلیسی و سایر: 204
-  مستند وعلمی انگلیسی-سایر زبان ها: 204
-  سبک زندگی، آشپزی و سفر: 139
+  سرگرمی انگلیسی و سایر: 3125
+  کارتون انگلیسی و سایر: 202
+  مستند وعلمی انگلیسی-سایر زبان ها: 200
+  سبک زندگی، آشپزی و سفر: 138
   حیوانات و طبیعت: 22
-Published: 2026-12-31T10:26:28.724419+00:00
+Published: 2026-12-31T21:16:59.528208+00:00
