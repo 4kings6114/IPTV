@@ -1,35 +1,35 @@
-OK: 5500 channels
-Added: 16 | Removed: 51 | Unavailable links: 2745
-URL changes: 223 | Quality up/down: 4/8 | Recovered: 96
-Checked now: 2003 | Cached successes: 6169 | Dead backoff: 1585
-Retained unverified: 40
-Channels with manual alternative: 984
-Raw-IP published: 527 (http: 527)
+OK: 5501 channels
+Added: 1 | Removed: 22 | Unavailable links: 2693
+URL changes: 227 | Quality up/down: 8/2 | Recovered: 42
+Checked now: 2863 | Cached successes: 5773 | Dead backoff: 1144
+Retained unverified: 26
+Channels with manual alternative: 991
+Raw-IP published: 535 (http: 535)
 Geo probe: 383 restricted links rechecked | healthy from another region: 1 | blocked everywhere: 342
-Without alternative: 4610 (no candidate: 4137 | no healthy candidate: 431 | candidate taken: 2 | primary unhealthy: 40)
+Without alternative: 4657 (no candidate: 4197 | no healthy candidate: 432 | candidate taken: 2 | primary unhealthy: 26)
 Alternative suggestions: 40 cross-identity matches for manual review (e.g. 24 Hour Free Movies → https://d1j2u714xk898n.cloudfront.net/v1/master/9d062541f2ff39b5c0f48b743c6411d25f62fc25/STIRR-MuxIP-24HourFreeMovies/145.m3u8)
-At risk: 40 published links failing now — ABTelevision (1080p) (http_error), AMGA TV (1080p) (timeout), ANC Television (720p) (timeout)
-EPG: 2381/5500 covered (43.3%) | Missing: 3119 | Rewritten IDs: 796
+At risk: 26 published links failing now — American Horrors (480p) (timeout), ANTENNA Action Comedy (http_error), ANTENNA Amoral (http_error)
+EPG: 2452/5501 covered (44.6%) | Missing: 3049 | Rewritten IDs: 790
 EPG suggestions: 150 pending manual aliases (e.g. AMC (1080p) → 45662|465032)
-Source scores: 45 evaluated | watch=7 | prune-candidates=0
+Source scores: 45 evaluated | watch=6 | prune-candidates=0
 Playback (ffmpeg): 0/36 decoded | Timeout: 0 | Failed: 0
-Uptime: avg 98% over 4550 channels with ≥7 observed days
-Stable list: 4312 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 98% over 5196 channels with ≥7 observed days
+Stable list: 4943 channels (uptime ≥90% over ≥7 days)
   فارسی - استانی و محلی: 65
   فارسی - فیلم و سریال: 61
   فارسی - موزیک: 11
   اخبار - فارسی: 32
-  اخبار انگلیسی و سایر زبان‌ها: 322
-  ورزشی: 233
+  اخبار انگلیسی و سایر زبان‌ها: 323
+  ورزشی: 234
   esport -poker: 20
-  موزیک انگلیسی و سایر: 409
+  موزیک انگلیسی و سایر: 414
   موزیک راک و کلاسیک: 116
-  فیلم وسریال انگلیسی-سایر: 523
-  فیلم اکشن: 23
+  فیلم وسریال انگلیسی-سایر: 522
+  فیلم اکشن: 24
   فیلم ترسناک: 8
-  سرگرمی انگلیسی و سایر: 3116
-  کارتون انگلیسی و سایر: 200
-  مستند وعلمی انگلیسی-سایر زبان ها: 199
-  سبک زندگی، آشپزی و سفر: 140
+  سرگرمی انگلیسی و سایر: 3103
+  کارتون انگلیسی و سایر: 202
+  مستند وعلمی انگلیسی-سایر زبان ها: 201
+  سبک زندگی، آشپزی و سفر: 143
   حیوانات و طبیعت: 22
-Published: 2027-01-01T10:51:05.858573+00:00
+Published: 2027-01-01T21:39:23.312089+00:00

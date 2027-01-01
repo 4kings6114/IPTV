@@ -1,16 +1,15 @@
 OK: 100 channels
-Added: 0 | Removed: 0 | Unavailable links: 18
-URL changes: 10 | Quality up/down: 1/4 | Recovered: 2
-Checked now: 18 | Cached successes: 147 | Dead backoff: 13
-Retained unverified: 1
+Added: 0 | Removed: 0 | Unavailable links: 17
+URL changes: 10 | Quality up/down: 4/0 | Recovered: 1
+Checked now: 43 | Cached successes: 128 | Dead backoff: 7
+Retained unverified: 0
 Channels with manual alternative: 66
 Raw-IP published: 4 (http: 4)
-Without alternative: 34 (no candidate: 26 | no healthy candidate: 7 | candidate taken: 0 | primary unhealthy: 1)
-At risk: 1 published links failing now — Suriyan TV (576p) (http_error)
-EPG: 75/100 covered (75.0%) | Missing: 25 | Rewritten IDs: 58
+Without alternative: 34 (no candidate: 26 | no healthy candidate: 8 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 60/100 covered (60.0%) | Missing: 40 | Rewritten IDs: 57
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
-Uptime: avg 98% over 100 channels with ≥7 observed days
+Uptime: avg 97% over 100 channels with ≥7 observed days
 Stable list: 97 channels (uptime ≥90% over ≥7 days)
   فیلم هندی و بالیوود: 51
   موزیک هندی: 49
-Published: 2027-01-01T10:51:05.828747+00:00
+Published: 2027-01-01T21:39:23.300443+00:00

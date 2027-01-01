@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 555
+# count: 547
 
 13 Siam Thai (1080p)
 https://live.x2.co.th/live/13livetv-th.m3u8
@@ -173,7 +173,7 @@ last_success: unknown
 
 Channel 5 (1080p)
 https://639bc5877c5fe.streamlock.net/tv5hdlive/tv5hdlive/playlist.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 Channel 7
@@ -253,7 +253,7 @@ last_success: 2026-12-25T21:49:37.199099+00:00
 
 CTi Variety (720p)
 http://23.237.10.66:16372
-timeout: Request timed out
+network_error: Connection interrupted
 last_success: unknown
 
 CTS News
@@ -393,7 +393,7 @@ last_success: unknown
 
 Good 2 (720p)
 https://live.streamingfast.net/osmflivech2.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 Good TV (1080p)
@@ -403,7 +403,7 @@ last_success: unknown
 
 Good TV (720p)
 https://live.streamingfast.net/osmflivech1.m3u8
-timeout: Request timed out
+timeout: Segment check failed: Request timed out
 last_success: unknown
 
 GOOD TV CH12 維他命施 (720p)
@@ -567,23 +567,13 @@ timeout: Request timed out
 last_success: unknown
 
 Harbin Comprehensive News Channel
-http://livenew.bingchengxinwen.cn/xwzh_sd/sd/live.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-30T10:30:51.479040+00:00
-
-Harbin Comprehensive News Channel
 https://stream.hrbtv.net/xwzh/playlist.m3u8?[redacted]
 invalid: Non-public network target in stream URL
 last_success: unknown
 
-Harbin Movie Channel
-http://livenew.bingchengxinwen.cn/yspd_sd/sd/live.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-30T10:30:47.656928+00:00
-
 Hebi News Channel (480p)
 http://pili-live-hls.hebitv.com/hebi/hebi.m3u8
-timeout: Request timed out
+http_error: HTTP 404
 last_success: unknown
 
 Heilongjiang TV (1080p)
@@ -690,11 +680,6 @@ Hunan Politics & Law Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8
 restricted: HTTP 403
 last_success: unknown
-
-Hunan Politics & Law Channel
-https://35848-live.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_348.m3u8?[redacted]
-restricted: HTTP 403
-last_success: 2026-12-31T21:17:18.320183+00:00
 
 Hunan Womens Channel
 http://35848.hlsplay.aodianyun.com/guangdianyun_35848/tv_channel_349.m3u8
@@ -1261,16 +1246,6 @@ http://119.166.53.110:85/tsfile/live/0002_1.m3u8?[redacted]
 timeout: Request timed out
 last_success: unknown
 
-RTHK TV 31 (1080p)
-https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8
-restricted: HTTP 403
-last_success: 2026-12-31T10:27:19.626447+00:00
-
-RTHK TV 31 (360p)
-https://rthklive1-lh.akamaihd.net/i/rthk31_1@167495/master.m3u8
-restricted: HTTP 403
-last_success: 2026-12-31T10:27:19.620554+00:00
-
 RTHK TV 32 (1080p)
 https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8
 restricted: HTTP 403
@@ -1656,11 +1631,6 @@ http://110.153.180.106:55555/out_2/index.m3u8
 timeout: Request timed out
 last_success: unknown
 
-Xinjiang TV 3
-https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
-timeout: Request timed out
-last_success: 2026-12-31T21:17:26.577682+00:00
-
 Xizang TV Tibetan (720p)
 http://php.jdshipin.com:8880/xztv.php?[redacted]
 restricted: HTTP 403
@@ -1823,12 +1793,12 @@ last_success: unknown
 
 乐清新闻 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_170.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 乐清生活 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_171.m3u8
-restricted: HTTP 403
+timeout: Request timed out
 last_success: unknown
 
 云南 Ⅰ 文山公共台 (1080p)
@@ -1865,11 +1835,6 @@ last_success: unknown
 http://220.180.110.101:8083/videos/live/33/59/NC7XQdEveyncq/NC7XQdEveyncq.m3u8
 timeout: Request timed out
 last_success: unknown
-
-余姚新闻综合 (576p)
-https://l.cztvcloud.com/channels/lantian/SXyuyao1/720p.m3u8
-timeout: Segment check failed: Request timed out
-last_success: 2026-12-31T21:18:24.343516+00:00
 
 内蒙古卫视 (576p)
 http://117.169.120.140:8080/live/neimenggustv/.m3u8
@@ -2720,11 +2685,6 @@ last_success: unknown
 http://hbbz.chinashadt.com:2036/live/stream:bzse.stream/playlist.m3u8
 invalid: Non-public network target in stream URL
 last_success: unknown
-
-靖江新闻綜合 (480p) [Not 24/7]
-http://visit.jjbctv.com:1935/live/xwzhmb/playlist.m3u8
-timeout: Request timed out
-last_success: 2026-12-30T10:29:59.034784+00:00
 
 静宁综合 (1080p)
 http://117.156.28.119/270000001111/1110000147/index.m3u8
