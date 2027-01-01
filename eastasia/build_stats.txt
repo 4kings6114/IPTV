@@ -1,22 +1,22 @@
-OK: 234 channels
-Added: 0 | Removed: 2 | Unavailable links: 554
-URL changes: 7 | Quality up/down: 1/1 | Recovered: 2
-Checked now: 667 | Cached successes: 19 | Dead backoff: 162
-Retained unverified: 5
-Channels with manual alternative: 36
-Raw-IP published: 36 (http: 36)
-Without alternative: 198 (no candidate: 177 | no healthy candidate: 16 | candidate taken: 0 | primary unhealthy: 5)
-At risk: 5 published links failing now — Beijing Satellite TV (2160p) (http_error), HLCT-DTV (480p) (http_error), 之江纪录 (timeout)
-EPG: 19/234 covered (8.1%) | Missing: 215 | Rewritten IDs: 18
-EPG suggestions: 14 pending manual aliases (e.g. CCTV-1 (1080p) → CCTV-1.hk)
+OK: 232 channels
+Added: 0 | Removed: 2 | Unavailable links: 555
+URL changes: 7 | Quality up/down: 0/2 | Recovered: 3
+Checked now: 364 | Cached successes: 254 | Dead backoff: 229
+Retained unverified: 3
+Channels with manual alternative: 35
+Raw-IP published: 35 (http: 35)
+Without alternative: 197 (no candidate: 178 | no healthy candidate: 16 | candidate taken: 0 | primary unhealthy: 3)
+At risk: 3 published links failing now — Global Travel Channel (timeout), RTHK TV 31 (360p) (restricted), 余姚新闻综合 (576p) (timeout)
+EPG: 44/232 covered (19.0%) | Missing: 188 | Rewritten IDs: 17
+EPG suggestions: 11 pending manual aliases (e.g. Disney Channel → DisneyChannel.cz@SD|DisneyChannel.hu@SD)
 Source scores: 7 evaluated | watch=0 | prune-candidates=0
 Uptime: avg 97% over 225 channels with ≥7 observed days
-Stable list: 204 channels (uptime ≥90% over ≥7 days)
+Stable list: 207 channels (uptime ≥90% over ≥7 days)
   تایلند: 59
   تایوان: 6
   مغولستان: 5
   هنگ‌کنگ: 4
-  چین: 97
+  چین: 95
   ژاپن: 11
   کرهٔ جنوبی: 52
-Published: 2026-12-31T21:16:59.450493+00:00
+Published: 2027-01-01T10:51:05.795383+00:00

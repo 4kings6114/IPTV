@@ -1,16 +1,16 @@
 OK: 100 channels
-Added: 0 | Removed: 0 | Unavailable links: 23
-URL changes: 2 | Quality up/down: 0/3 | Recovered: 0
-Checked now: 163 | Cached successes: 8 | Dead backoff: 7
-Retained unverified: 2
-Channels with manual alternative: 63
+Added: 0 | Removed: 0 | Unavailable links: 18
+URL changes: 10 | Quality up/down: 1/4 | Recovered: 2
+Checked now: 18 | Cached successes: 147 | Dead backoff: 13
+Retained unverified: 1
+Channels with manual alternative: 66
 Raw-IP published: 4 (http: 4)
-Without alternative: 37 (no candidate: 26 | no healthy candidate: 9 | candidate taken: 0 | primary unhealthy: 2)
-At risk: 2 published links failing now — Mastiii (576p) (timeout), Sana Plus (1080p) (timeout)
-EPG: 63/100 covered (63.0%) | Missing: 37 | Rewritten IDs: 56
+Without alternative: 34 (no candidate: 26 | no healthy candidate: 7 | candidate taken: 0 | primary unhealthy: 1)
+At risk: 1 published links failing now — Suriyan TV (576p) (http_error)
+EPG: 75/100 covered (75.0%) | Missing: 25 | Rewritten IDs: 58
 Source scores: 1 evaluated | watch=0 | prune-candidates=0
-Uptime: avg 98% over 98 channels with ≥7 observed days
-Stable list: 95 channels (uptime ≥90% over ≥7 days)
+Uptime: avg 98% over 100 channels with ≥7 observed days
+Stable list: 97 channels (uptime ≥90% over ≥7 days)
   فیلم هندی و بالیوود: 51
   موزیک هندی: 49
-Published: 2026-12-31T21:16:59.495946+00:00
+Published: 2027-01-01T10:51:05.828747+00:00
