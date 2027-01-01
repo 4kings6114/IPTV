@@ -1,21 +1,21 @@
-OK: 232 channels
-Added: 0 | Removed: 1 | Unavailable links: 547
-URL changes: 7 | Quality up/down: 1/0 | Recovered: 3
-Checked now: 395 | Cached successes: 278 | Dead backoff: 174
+OK: 233 channels
+Added: 1 | Removed: 0 | Unavailable links: 546
+URL changes: 7 | Quality up/down: 0/0 | Recovered: 0
+Checked now: 318 | Cached successes: 300 | Dead backoff: 229
 Retained unverified: 0
 Channels with manual alternative: 38
-Raw-IP published: 34 (http: 34)
-Without alternative: 194 (no candidate: 180 | no healthy candidate: 14 | candidate taken: 0 | primary unhealthy: 0)
-EPG: 18/232 covered (7.8%) | Missing: 214 | Rewritten IDs: 19
+Raw-IP published: 35 (http: 35)
+Without alternative: 195 (no candidate: 180 | no healthy candidate: 15 | candidate taken: 0 | primary unhealthy: 0)
+EPG: 18/233 covered (7.7%) | Missing: 215 | Rewritten IDs: 19
 EPG suggestions: 14 pending manual aliases (e.g. CCTV-1 (1080p) → CCTV-1.hk)
 Source scores: 7 evaluated | watch=0 | prune-candidates=0
-Uptime: avg 97% over 226 channels with ≥7 observed days
+Uptime: avg 97% over 227 channels with ≥7 observed days
 Stable list: 207 channels (uptime ≥90% over ≥7 days)
   تایلند: 59
   تایوان: 6
   مغولستان: 5
   هنگ‌کنگ: 4
-  چین: 95
+  چین: 96
   ژاپن: 11
   کرهٔ جنوبی: 52
-Published: 2027-01-01T21:39:23.264367+00:00
+Published: 2027-01-01T22:31:38.224194+00:00

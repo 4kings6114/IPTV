@@ -1,5 +1,5 @@
 # Unavailable links (not necessarily dead)
-# count: 547
+# count: 546
 
 13 Siam Thai (1080p)
 https://live.x2.co.th/live/13livetv-th.m3u8
@@ -159,11 +159,6 @@ last_success: unknown
 CETV-3
 http://38.75.136.137:98/gslb/dsdqpub/cetv3.m3u8?[redacted]
 invalid: HTML response instead of stream
-last_success: unknown
-
-CGTN Spanish (576p)
-http://45.186.106.147:8880/play/a06f/index.m3u8
-http_error: Segment check failed: HTTP 404
 last_success: unknown
 
 CGTN Spanish (720p)
@@ -393,7 +388,7 @@ last_success: unknown
 
 Good 2 (720p)
 https://live.streamingfast.net/osmflivech2.m3u8
-timeout: Segment check failed: Request timed out
+timeout: Request timed out
 last_success: unknown
 
 Good TV (1080p)
@@ -403,7 +398,7 @@ last_success: unknown
 
 Good TV (720p)
 https://live.streamingfast.net/osmflivech1.m3u8
-timeout: Segment check failed: Request timed out
+timeout: Request timed out
 last_success: unknown
 
 GOOD TV CH12 維他命施 (720p)
@@ -1793,12 +1788,12 @@ last_success: unknown
 
 乐清新闻 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_170.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 乐清生活 [Geo-blocked]
 http://33809.hlsplay.aodianyun.com/guangdianyun_33809/tv_channel_171.m3u8
-timeout: Request timed out
+restricted: HTTP 403
 last_success: unknown
 
 云南 Ⅰ 文山公共台 (1080p)
